@@ -108,7 +108,8 @@ function client(token) {
 
 function hint(err) {
   const m = String(err.message);
-  if (err.status === 403 || /permission|caller does not have/i.test(m)) {
+  if (/Billing Library/i.test(m)) return 'A plugin pulls in an old Play Billing Library. Keep store plugins out of android.includePlugins in capacitor.config.json.';
+  if (/caller does not have permission/i.test(m)) {
     return 'The service account has no access to this app. In Play Console → Users and permissions, invite its email and give it release rights for LaChart.';
   }
   if (/draft app/i.test(m)) return 'The app has never been published, so Play only accepts draft releases. Run again with --status draft, then roll it out in Play Console.';
