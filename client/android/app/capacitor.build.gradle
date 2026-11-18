@@ -21,6 +21,7 @@ dependencies {
     implementation project(':capacitor-status-bar')
     implementation project(':capgo-capacitor-health')
     implementation project(':codetrix-studio-capacitor-google-auth')
+    implementation project(':revenuecat-purchases-capacitor')
 
 }
 

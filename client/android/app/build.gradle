@@ -18,8 +18,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Keep in step with the iOS release. versionCode must rise with every
         // upload to Play; versionName is what a person reads.
-        versionCode 1
-        versionName "1.2.4"
+        versionCode 2
+        versionName "1.2.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
