@@ -10,6 +10,7 @@ secrets/
 credentials.json
 scripts/analytics/secrets/
 ga4-service-account*.json
+play-service-account*.json
 
 # ── Dependencies ─────────────────────────────────────────────────────────────
 node_modules/
