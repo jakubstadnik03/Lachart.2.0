@@ -23,4 +23,22 @@ stravaStreamSchema.index({ userId: 1, stravaId: 1 }, { unique: true });
 // for every reader and writer regardless of which form is on disk.
 stravaStreamSchema.plugin(streamStorage);
 
+
+/**
+ * The cache may not outlive the window the backfill scheduler re-warms.
+ *
+ * These documents are a cache of Strava's per-second traces, roughly 80 KB
+ * each, and nothing ever removed them. They reached 2.95 GB — 59 % of the
+ * whole database — and filled the 5 GB Atlas quota on 2026-11-28, which blocks
+ * every write in the product: no saved workouts, no syncs, no signups.
+ *
+ * 60 days, against the scheduler's 45-day window (STREAM_BACKFILL_DAYS), so an
+ * expiring trace is always for an activity the scheduler has stopped pre-warming
+ * and will not immediately fetch again. Losing one costs a single Strava call
+ * the next time somebody opens that activity — integrationsRoutes refetches on a
+ * miss and writes the trace back.
+ */
+const STREAM_TTL_DAYS = Number(process.env.STREAM_CACHE_TTL_DAYS || 60);
+stravaStreamSchema.index({ createdAt: 1 }, { expireAfterSeconds: STREAM_TTL_DAYS * 24 * 60 * 60 });
+
 module.exports = mongoose.model('StravaStream', stravaStreamSchema);
