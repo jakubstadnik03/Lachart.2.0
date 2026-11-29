@@ -29,6 +29,12 @@ import {
   deletePlannedWorkout, getWorkoutTemplates, deleteWorkoutTemplate,
 } from '../services/workoutPlannerApi';
 import api from '../services/api';
+// Every other screen that changes a plan announces it; this page was the one
+// that did not, so a workout saved here stayed invisible everywhere else —
+// see the note on dropCalendarCaches for what that cost.
+import {
+  notifyPlannedWorkoutUpdated, notifyPlannedWorkoutDeleted,
+} from '../utils/activityEventPatches';
 import {
   fetchCalendarActivitiesForPmc,
   readCalendarActivitiesCache,
@@ -416,6 +422,7 @@ export default function WorkoutPlannerPage() {
         setCommitting({ done: created.length, total: payloads.length });
       }
       setPlanned((prev) => [...prev, ...created]);
+      created.forEach(notifyPlannedWorkoutUpdated);
       // Keep what was created, and the draft that produced it, so the whole
       // block can be taken back off the calendar in one action. Forty sessions
       // deleted one at a time is not an undo.
@@ -425,6 +432,7 @@ export default function WorkoutPlannerPage() {
       addNotification(`${created.length} sessions added to your calendar`, 'success');
     } catch {
       setPlanned((prev) => [...prev, ...created]);
+      created.forEach(notifyPlannedWorkoutUpdated);
       setLastCommit(created.length
         ? { draft, ids: created.map((c) => c._id).filter(Boolean), at: Date.now(), partial: true }
         : null);
@@ -459,6 +467,7 @@ export default function WorkoutPlannerPage() {
         }
       }
       setPlanned((prev) => prev.filter((p) => !removed.has(String(p._id))));
+      removed.forEach(notifyPlannedWorkoutDeleted);
       if (lastCommit.draft) {
         saveDraft(lastCommit.draft);
         setDraft(lastCommit.draft);
@@ -484,9 +493,11 @@ export default function WorkoutPlannerPage() {
     if (modal.workout?._id) {
       const updated = await updatePlannedWorkout(modal.workout._id, data, coachAthleteId, { inline: true });
       setPlanned(prev => prev.map(p => p._id === updated._id ? updated : p));
+      notifyPlannedWorkoutUpdated(updated);
     } else {
       const created = await createPlannedWorkout(data, coachAthleteId, { inline: true });
       setPlanned(prev => [...prev, created]);
+      notifyPlannedWorkoutUpdated(created);
     }
     setModal(null);
     addNotification(modal.workout?._id ? 'Workout updated' : 'Workout planned', 'success');
@@ -507,6 +518,7 @@ export default function WorkoutPlannerPage() {
       };
       const created = await createPlannedWorkout(payload, coachAthleteId);
       setPlanned(prev => [...prev, created]);
+      notifyPlannedWorkoutUpdated(created);
       addNotification('Workout planned', 'success');
     } catch {
       addNotification('Failed to plan workout', 'error');
@@ -518,6 +530,7 @@ export default function WorkoutPlannerPage() {
     try {
       await deletePlannedWorkout(pw._id, coachAthleteId);
       setPlanned(prev => prev.filter(p => p._id !== pw._id));
+      notifyPlannedWorkoutDeleted(pw._id);
       setModal(null);
       addNotification('Deleted', 'success');
     } catch {
@@ -552,6 +565,7 @@ export default function WorkoutPlannerPage() {
     try {
       const updated = await updatePlannedWorkout(pw._id, { status: 'completed' }, coachAthleteId);
       setPlanned(prev => prev.map(p => p._id === updated._id ? updated : p));
+      notifyPlannedWorkoutUpdated(updated);
       addNotification('Marked as completed', 'success');
     } catch {
       addNotification('Failed to update', 'error');

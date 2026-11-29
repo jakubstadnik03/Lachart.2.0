@@ -170,6 +170,10 @@ export const deletePlannedWorkout = async (id, athleteId = null) => {
 export const completePlannedWorkout = async (id, { executionData, uploadToStrava = false, athleteId = null } = {}) => {
   const params = athleteId ? { athleteId } : {};
   const { data } = await api.post(`${BASE}/planned/${id}/complete`, { executionData, uploadToStrava }, { params });
+  // The only mutation in this file that used to skip this. Finishing a live
+  // workout left the caches holding status: 'planned', and the execution page
+  // navigates straight to the planner, which read it back from there.
+  invalidatePlannedWorkoutsCache();
   return data;
 };
 
