@@ -26,7 +26,7 @@
  *   STREAM_BACKFILL_INTERVAL_MS      default 20 min
  *   STREAM_BACKFILL_USERS            default 5  users per tick
  *   STREAM_BACKFILL_PER_USER         default 12 activities per user per tick
- *   STREAM_BACKFILL_DAYS             default 120 — how far back to bother
+ *   STREAM_BACKFILL_DAYS             default 45 — how far back to bother
  *   STREAM_BACKFILL_HEADROOM         default 15 — window slots left untouched
  */
 
@@ -46,7 +46,7 @@ function cfg() {
     intervalMs: Number(process.env.STREAM_BACKFILL_INTERVAL_MS || 20 * 60 * 1000),
     users: Number(process.env.STREAM_BACKFILL_USERS || 5),
     perUser: Number(process.env.STREAM_BACKFILL_PER_USER || 12),
-    days: Number(process.env.STREAM_BACKFILL_DAYS || 120),
+    days: Number(process.env.STREAM_BACKFILL_DAYS || 45),  // must stay under STREAM_CACHE_TTL_DAYS (60) or the cache re-fetches what the TTL just expired
     headroom: Number(process.env.STREAM_BACKFILL_HEADROOM || 15),
   };
 }
