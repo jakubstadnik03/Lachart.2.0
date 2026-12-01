@@ -3267,11 +3267,38 @@ async function getPowerMetrics(req, res) {
     }
     
     let rateLimitHit = false;
+
+    // One dashboard load must not become an unbounded upstream crawl.
+    //
+    // Every cache miss below costs a stravaBudget.take() — which waits up to
+    // 30s for window headroom — plus a Strava request with a 10s timeout. With
+    // 60 picks and a cold cache that is ~40 minutes inside a single request,
+    // far past any proxy timeout, while it holds a Mongo connection and the
+    // Strava budget the interactive syncs need. On 2026-12-01 the API went
+    // unreachable with the dashboard refiring this endpoint eight times.
+    //
+    // So: cap the *fetches* and the total wall clock. Cache hits stay
+    // uncapped — they are one findOne each and cost nothing upstream. Capping
+    // loses nothing permanently either: streamBackfillScheduler fills the same
+    // streams in overnight, so repeat loads sharpen on their own.
+    const UPSTREAM_DEADLINE_MS = Number(process.env.POWER_METRICS_DEADLINE_MS || 20000);
+    const MAX_STREAM_FETCHES = Number(process.env.POWER_METRICS_MAX_FETCHES || 8);
+    const upstreamDeadline = Date.now() + UPSTREAM_DEADLINE_MS;
+    let streamFetches = 0;
+    let skippedForBudget = 0;
+    let deadlineHit = false;
+
     // Only process Strava activities if we have any to process
     if (stravaActivitiesToProcess.length > 0) {
       for (let i = 0; i < stravaActivitiesToProcess.length; i++) {
         const activity = stravaActivitiesToProcess[i];
-      
+
+      // Out of time: return what we have rather than letting the caller hang.
+      if (Date.now() > upstreamDeadline) {
+        deadlineHit = true;
+        break;
+      }
+
       // Skip if we hit rate limit
       if (rateLimitHit) {
         if (process.env.NODE_ENV !== 'production') {
@@ -3296,6 +3323,13 @@ async function getPowerMetrics(req, res) {
         if (cached?.streams && Object.keys(cached.streams).length > 0) {
           streams = cached.streams;
         } else {
+          // Fetch budget spent — keep scanning for cache hits, but stop
+          // reaching out to Strava inside a request someone is waiting on.
+          if (streamFetches >= MAX_STREAM_FETCHES) {
+            skippedForBudget += 1;
+            continue;
+          }
+          streamFetches += 1;
           const stravaToken = await getValidStravaToken(user);
           if (!stravaToken) {
             if (process.env.NODE_ENV !== 'production') {
@@ -3377,7 +3411,18 @@ async function getPowerMetrics(req, res) {
     if (process.env.NODE_ENV !== 'production') {
       console.log(`[Power Metrics] Processed ${stravaTrainingsProcessed.length} Strava activities with power data`);
     }
-    
+
+    // Logged in production as well, unlike the rest of this function's chatter:
+    // when a request comes back thin, this is the line that says whether it was
+    // the fetch cap or the clock, and neither was visible anywhere before.
+    if (deadlineHit || skippedForBudget > 0) {
+      console.warn(
+        `[Power Metrics] bounded: ${streamFetches}/${MAX_STREAM_FETCHES} fetches used, `
+        + `${skippedForBudget} rides left to their laps`
+        + `${deadlineHit ? `, ${UPSTREAM_DEADLINE_MS}ms deadline reached` : ''}`,
+      );
+    }
+
     // Log date ranges for Strava activities
     if (stravaTrainingsProcessed.length > 0) {
       const stravaDates = stravaTrainingsProcessed
