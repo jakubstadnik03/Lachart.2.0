@@ -46,7 +46,7 @@
     "acc4": "Se quiser, conecte o Strava ou envie um arquivo FIT",
     "acc5": "Crie seu primeiro teste de lactato ou registre um treino no painel",
     "sports": "O LaChart oferece suporte completo a corrida, ciclismo e natação. Em todos você pode registrar potência, ritmo, frequência cardíaca, cadência e lactato. Outros esportes podem ser anotados no calendário.",
-    "free": "Sim. O plano Free inclui testes de lactato e curvas básicas, com limite de 5 testes por mês. Você também pode usar a calculadora pública de lactato sem conta. O Athlete libera testes ilimitados, exportação em PDF, análises avançadas e suporte prioritário.",
+    "free": "Sim. O plano Free inclui testes de lactato e curvas básicas, com limite de 2 testes salvos. Você também pode usar a calculadora pública de lactato sem conta. O Athlete libera testes ilimitados, exportação em PDF, análises avançadas e suporte prioritário.",
     "test0": "Vá em <0>Testes de lactato → Novo teste</0> e insira as etapas:",
     "test1": "<0>Potência / ritmo</0>: intensidade de cada etapa",
     "test2": "<0>Frequência cardíaca</0>: FC média da etapa",

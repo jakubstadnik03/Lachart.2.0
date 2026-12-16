@@ -46,7 +46,7 @@
     "acc4": "Optionally connect Strava or upload a FIT file to import training data",
     "acc5": "Create your first lactate test or log a workout from the dashboard",
     "sports": "LaChart fully supports running, cycling, and swimming — covering all core endurance disciplines. Power, pace, heart rate, cadence, and lactate values can be recorded for any of these sports. Additional sports can be logged in the training calendar.",
-    "free": "Yes — the Free plan gives you access to core lactate testing and curve generation, limited to 5 tests per month. You can also use the public Lactate Calculator without any account at all. Upgrading to Athlete unlocks unlimited tests, PDF export, advanced analytics, and priority support.",
+    "free": "Yes — the Free plan gives you access to core lactate testing and curve generation, limited to 2 saved tests. You can also use the public Lactate Calculator without any account at all. Upgrading to Athlete unlocks unlimited tests, PDF export, advanced analytics, and priority support.",
     "test0": "Navigate to <0>Lactate Tests → New Test</0> and enter your test steps:",
     "test1": "<0>Power / Pace</0> — intensity at each step",
     "test2": "<0>Heart rate</0> — average HR at that step",
