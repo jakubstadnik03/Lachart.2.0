@@ -293,7 +293,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
         intervalSummary: interval
       };
     });
-  }, [historical, findIntervalForTime, language]);
+  }, [historical, findIntervalForTime, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const metricAvailability = useMemo(() => {
     const availability = {};
@@ -420,7 +420,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
     [formatTimeLabel, selectedMetricKeys]
   );
 
-  const intervalBarData = useMemo(() => prepareIntervalBarData(intervalSummaries), [intervalSummaries, language]);
+  const intervalBarData = useMemo(() => prepareIntervalBarData(intervalSummaries), [intervalSummaries, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const renderIntervalTooltip = ({ active, payload }) => {
     if (!active || !payload || !payload.length) return null;

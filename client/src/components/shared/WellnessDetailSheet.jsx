@@ -259,7 +259,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
         ...(marks.length ? { markLine: { silent: true, symbol: 'none', data: marks } } : {}),
       }],
     };
-  }, [windowRows, metric, stats, resolvedIdx, language]);
+  }, [windowRows, metric, stats, resolvedIdx, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const onChartEvents = useMemo(() => {
     // Precise taps on a line symbol are hard on touch. Drive the selection
@@ -339,7 +339,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
         data,
       }],
     };
-  }, [selectedRow, language]);
+  }, [selectedRow, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   // Legend totals for the selected night (from per-stage minutes).
   const stageLegend = useMemo(() => {

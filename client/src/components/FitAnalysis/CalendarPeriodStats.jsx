@@ -1007,7 +1007,7 @@ export default function CalendarPeriodStats({
         isCurrent: wk === currentPeriodWeekKey,
       };
     });
-  }, [activities, tssProfile, user, period?.periodStart, language]);
+  }, [activities, tssProfile, user, period?.periodStart, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   /**
    * This week against the one before it.
@@ -1093,7 +1093,7 @@ export default function CalendarPeriodStats({
       overload: ratio != null ? ratio >= 1.35 : false,
       prevDistByProfileSport: prev.dist,
     };
-  }, [periodView, period?.periodStart, period?.periodEnd, activities, tssProfile, user, language]);
+  }, [periodView, period?.periodStart, period?.periodEnd, activities, tssProfile, user, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const prevPeriodBounds = useMemo(() => {
     if (!period?.periodStart || !period?.periodEnd) return null;
@@ -1108,7 +1108,7 @@ export default function CalendarPeriodStats({
     const prevStart = new Date(anchor.getFullYear(), anchor.getMonth() - 1, 1);
     const prevEnd = new Date(anchor.getFullYear(), anchor.getMonth(), 0);
     return { start: prevStart, end: prevEnd, label: tr('ps.lastMonth') };
-  }, [period?.periodStart, period?.periodEnd, periodView, language]);
+  }, [period?.periodStart, period?.periodEnd, periodView, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const filteredPrevPeriod = useMemo(() => {
     if (!prevPeriodBounds) return [];
@@ -1283,7 +1283,7 @@ export default function CalendarPeriodStats({
             },
           ],
     };
-  }, [aggregates.dayKeys, aggregates.dailyHoursBike, aggregates.dailyHoursRun, aggregates.dailyHoursSwim,
+  }, [aggregates.dayKeys, aggregates.dailyHoursBike, aggregates.dailyHoursRun, aggregates.dailyHoursSwim, // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
     aggregates.dailyTssBike, aggregates.dailyTssRun, aggregates.dailyTssSwim,
     aggregates.dailyTssOther, dailyLoadMode, periodView, language]);
 
@@ -1366,7 +1366,7 @@ export default function CalendarPeriodStats({
         },
       ],
     };
-  }, [weeklyTrend, language]);
+  }, [weeklyTrend, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   /**
    * Seconds per zone for one sport and one metric — the single place both the
@@ -1554,7 +1554,7 @@ export default function CalendarPeriodStats({
       return tr(`ps.unset.${label}`, { sport: tr(`ps.sport.${sport === 'all' ? 'any' : sport}`) });
     }
     return tr(`ps.nothing.${label}`);
-  }, [donutAvailable, effectiveProfile, language]);
+  }, [donutAvailable, effectiveProfile, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   /** How long the chosen sport was actually trained for in this period. */
   const donutSportSec = useMemo(() => {
@@ -1737,7 +1737,7 @@ export default function CalendarPeriodStats({
         },
       ],
     };
-  }, [filtered, tssProfile, user, language]);
+  }, [filtered, tssProfile, user, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   // --- Zone polarization computation ---
   const zonePolarization = useMemo(() => {
@@ -1839,7 +1839,7 @@ export default function CalendarPeriodStats({
       return `W${wn} · ${d.getDate()}.${d.getMonth() + 1} – ${e.getDate()}.${e.getMonth() + 1}.${e.getFullYear()}`;
     }
     return d.toLocaleDateString(getLocale('en-GB'), { month: 'long', year: 'numeric' });
-  }, [compareBounds, compareMode, language]);
+  }, [compareBounds, compareMode, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const cmpLYLabel = useMemo(() => {
     const d = compareBoundsLY.start;
@@ -1848,7 +1848,7 @@ export default function CalendarPeriodStats({
       return `${d.getDate()}.${d.getMonth() + 1} – ${e.getDate()}.${e.getMonth() + 1}.${e.getFullYear()}`;
     }
     return d.toLocaleDateString(getLocale('en-GB'), { month: 'long', year: 'numeric' });
-  }, [compareBoundsLY, compareMode, language]);
+  }, [compareBoundsLY, compareMode, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const cmpBreakdownOption = useMemo(() => {
     if (compareMode === 'week') {
