@@ -9,15 +9,16 @@
  */
 import React, { useMemo, useState, useEffect } from 'react';
 import { fmtViewerPaceBare, viewerPaceSuffix } from '../../utils/viewerUnits';
+import { useTranslation } from '../../i18n';
 
 const SPORTS = [
-  { id: 'cycling', label: 'Bike', icon: '/icon/bike.svg' },
-  { id: 'running', label: 'Run', icon: '/icon/run.svg' },
-  { id: 'swimming', label: 'Swim', icon: '/icon/swim.svg' },
+  { id: 'cycling', labelKey: 'sportTabs.cycling', icon: '/icon/bike.svg' },
+  { id: 'running', labelKey: 'sportTabs.running', icon: '/icon/run.svg' },
+  { id: 'swimming', labelKey: 'sportTabs.swimming', icon: '/icon/swim.svg' },
 ];
 
 const ZONE_COLORS = ['bg-[#22c55e]', 'bg-[#3b82f6]', 'bg-[#fbbf24]', 'bg-[#ef4444]', 'bg-[#8b5cf6]'];
-const ZONE_NAMES = ['Recovery / Easy', 'Aerobic Base', 'Tempo / Steady', 'Threshold', 'VO₂max / Sprint'];
+const ZONE_NAME_KEYS = ['zoneNames.z1', 'zoneNames.z2', 'zoneNames.z3', 'zoneNames.z4', 'zoneNames.z5'];
 
 const paceSportOf = (sport) => (sport === 'swimming' ? 'swim' : 'run');
 
@@ -34,6 +35,7 @@ const hasZonesFor = (powerZones, sport) => {
 };
 
 export default function TrainingZonesPanel({ powerZones, heartRateZones, onEdit, emptyHint }) {
+  const { t } = useTranslation('profile');
   const available = useMemo(
     () => SPORTS.map((s) => s.id).filter((id) => hasZonesFor(powerZones, id)),
     [powerZones]
@@ -84,7 +86,7 @@ export default function TrainingZonesPanel({ powerZones, heartRateZones, onEdit,
   return (
     <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-gray-100">
-        <h3 className="text-lg sm:text-xl font-bold text-gray-900">Training Zones</h3>
+        <h3 className="text-lg sm:text-xl font-bold text-gray-900">{t('zones.title')}</h3>
         <div className="flex items-center gap-2 flex-wrap">
           {SPORTS.filter((s) => available.includes(s.id)).map((s) => (
             <button
@@ -98,7 +100,7 @@ export default function TrainingZonesPanel({ powerZones, heartRateZones, onEdit,
               }`}
             >
               <img src={s.icon} alt="" className={`w-3.5 h-3.5 object-contain ${sport === s.id ? 'invert' : ''}`} />
-              {s.label}
+              {t(s.labelKey)}
             </button>
           ))}
           {onEdit && (
@@ -107,7 +109,7 @@ export default function TrainingZonesPanel({ powerZones, heartRateZones, onEdit,
               onClick={onEdit}
               className="px-3 py-1.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-all shadow-sm text-xs font-medium"
             >
-              Edit
+              {t('common:actions.edit')}
             </button>
           )}
         </div>
@@ -116,7 +118,7 @@ export default function TrainingZonesPanel({ powerZones, heartRateZones, onEdit,
       {available.length === 0 ? (
         <div className="px-4 sm:px-6 py-5">
           <p className="text-sm text-gray-500">
-            {emptyHint || 'No training zones set yet. Add them here, or let a lactate test fill them in.'}
+            {emptyHint || t('zones.emptyPanel')}
           </p>
         </div>
       ) : (
@@ -144,10 +146,10 @@ export default function TrainingZonesPanel({ powerZones, heartRateZones, onEdit,
             <table className="min-w-full text-sm">
               <thead>
                 <tr className="text-left text-[10px] uppercase tracking-wide text-gray-400">
-                  <th className="py-2 pr-3 font-semibold">Zone</th>
-                  <th className="py-2 pr-3 font-semibold">{sport === 'cycling' ? 'Power' : 'Pace'}</th>
-                  <th className="py-2 pr-3 font-semibold">HR</th>
-                  <th className="py-2 font-semibold">Lactate</th>
+                  <th className="py-2 pr-3 font-semibold">{t('common:metrics.zone')}</th>
+                  <th className="py-2 pr-3 font-semibold">{sport === 'cycling' ? t('common:metrics.power') : t('common:metrics.pace')}</th>
+                  <th className="py-2 pr-3 font-semibold">{t('common:metrics.hr')}</th>
+                  <th className="py-2 font-semibold">{t('common:metrics.lactate')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -160,7 +162,7 @@ export default function TrainingZonesPanel({ powerZones, heartRateZones, onEdit,
                         <span className="inline-flex items-center gap-2">
                           <span className={`w-2.5 h-2.5 rounded-full ${ZONE_COLORS[n - 1]}`} />
                           <span className="font-semibold text-gray-800">{n}</span>
-                          <span className="text-gray-500">{zone.description || ZONE_NAMES[n - 1]}</span>
+                          <span className="text-gray-500">{zone.description || t(ZONE_NAME_KEYS[n - 1])}</span>
                         </span>
                       </td>
                       <td className="py-2 pr-3 whitespace-nowrap text-gray-700">{fmtRange(zone)}</td>

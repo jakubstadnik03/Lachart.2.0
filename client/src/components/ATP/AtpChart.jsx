@@ -17,6 +17,11 @@ import React, { useMemo, useRef, useState, useEffect, useCallback } from 'react'
 import ReactDOM from 'react-dom';
 import { periodColor, PERIOD_META, periodLabel, PRIORITY_COLOR } from './atpPeriods';
 import { formatWeekRange, parseDayKey } from '../../utils/atpProjection';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('atp');
 
 const COLORS = {
   atpCtlFill: 'rgba(147, 197, 253, 0.55)',
@@ -33,10 +38,10 @@ const COLORS = {
 
 /** The bars can read as load or as hours; the sports keep the app's colours. */
 const VOLUME_SPORTS = [
-  { key: 'bike', label: 'Bike', color: '#767EB5' },
-  { key: 'run', label: 'Run', color: '#f97316' },
-  { key: 'swim', label: 'Swim', color: '#599FD0' },
-  { key: 'strength', label: 'Strength', color: '#8b5cf6' },
+  { key: 'bike', labelKey: 'planner:sports.bike', color: '#767EB5' },
+  { key: 'run', labelKey: 'planner:sports.run', color: '#f97316' },
+  { key: 'swim', labelKey: 'planner:sports.swim', color: '#599FD0' },
+  { key: 'strength', labelKey: 'strength', color: '#8b5cf6' },
 ];
 
 /** Hours in a week's sport, done and still planned. */
@@ -88,6 +93,7 @@ function areaPath(rows, valueFor, xFor, yFor, baseY) {
 export const ATP_SERIES = ['planTss', 'completed', 'ctlAtp', 'ctlActual', 'tsbAtp', 'tsbActual'];
 
 export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = 'load', hidden = [] }) {
+  const { language } = useTranslation('atp');
   const off = (key) => hidden.includes(key);
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(1100);
@@ -144,7 +150,7 @@ export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = '
       const key = d ? `${d.getFullYear()}-${d.getMonth()}` : 'x';
       const last = months[months.length - 1];
       if (last && last.key === key) last.end = i;
-      else months.push({ key, start: i, end: i, label: d ? d.toLocaleDateString('en-GB', { month: 'long' }) : '' });
+      else months.push({ key, start: i, end: i, label: d ? d.toLocaleDateString(getLocale('en-GB'), { month: 'long' }) : '' });
     });
 
     // Period ribbon: consecutive weeks sharing a period become one segment.
@@ -159,7 +165,8 @@ export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = '
       n, colW, plotW, svgW, svgH, plotTop, plotBottom,
       tssMax, volMax, metricMax, metricMin, xFor, yTss, yVol, yMetric, months, bands,
     };
-  }, [rows, width]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- month names follow the language
+  }, [rows, width, language]);
 
   const pointAt = useCallback((clientX, clientY, box) => {
     if (!geo) return;
@@ -187,7 +194,7 @@ export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = '
   if (!geo || !rows.length) {
     return (
       <div ref={wrapRef} className="h-[220px] flex items-center justify-center text-sm text-slate-400">
-        No weeks in this plan yet.
+        {tr('noWeeksIn')}
       </div>
     );
   }
@@ -362,7 +369,7 @@ export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = '
           return (
             <g>
               <line x1={x} y1={plotTop} x2={x} y2={plotBottom} stroke="#0f172a" strokeWidth="1" strokeDasharray="4 3" opacity="0.55" />
-              <text x={x + 3} y={plotTop + 10} fontSize="9" fill="#0f172a" opacity="0.7" fontWeight="700">today</text>
+              <text x={x + 3} y={plotTop + 10} fontSize="9" fill="#0f172a" opacity="0.7" fontWeight="700">{tr('today')}</text>
             </g>
           );
         })()}
@@ -399,7 +406,7 @@ export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = '
                   x={x + w / 2} y={plotBottom + 6 + (BAND_H - 8) / 2 + 3}
                   fontSize="9" fontWeight="700" fill={meta.text} textAnchor="middle"
                 >
-                  {w > 70 ? meta.label : meta.short}
+                  {tc(w > 70 ? meta.label : meta.short)}
                 </text>
               )}
             </g>
@@ -420,7 +427,7 @@ export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = '
               x={x} y={y} fontSize="8" fill={COLORS.axis} textAnchor="end"
               transform={`rotate(-45 ${x} ${y})`}
             >
-              {d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+              {d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })}
             </text>
           );
         })}
@@ -463,7 +470,7 @@ export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = '
               if (!done && !planned) return null;
               return (
                 <React.Fragment key={sp.key}>
-                  <span style={{ color: sp.color }}>{sp.label}</span>
+                  <span style={{ color: sp.color }}>{tr(sp.labelKey)}</span>
                   <span className="font-semibold text-slate-700 text-right">
                     {fmtH(done)}{planned > 0 && <span className="text-slate-400"> / {fmtH(done + planned)}</span>}
                   </span>
@@ -471,21 +478,21 @@ export default function AtpChart({ rows = [], totals = {}, onWeekClick, mode = '
               );
             }) : (
               <>
-                <span className="text-slate-400">Plan</span>
+                <span className="text-slate-400">{tr('plan')}</span>
                 <span className="font-semibold text-slate-700 text-right">{hoverRow.targetTss} TSS</span>
-                <span className="text-slate-400">Done</span>
+                <span className="text-slate-400">{tr('done')}</span>
                 <span className="font-semibold text-slate-700 text-right">{hoverRow.completedTss} TSS</span>
               </>
             )}
-            <span className="text-blue-500">CTL plan</span>
+            <span className="text-blue-500">{tr('ctlPlan')}</span>
             <span className="font-semibold text-right text-blue-600">{hoverRow.atpCtl}</span>
-            <span className="text-blue-700">CTL actual</span>
+            <span className="text-blue-700">{tr('ctlActual')}</span>
             <span className="font-semibold text-right text-blue-800">{hoverRow.actualCtl}</span>
-            <span className="text-amber-500">TSB plan</span>
+            <span className="text-amber-500">{tr('tsbPlan')}</span>
             <span className="font-semibold text-right text-amber-600">
               {hoverRow.atpTsb > 0 ? `+${hoverRow.atpTsb}` : hoverRow.atpTsb}
             </span>
-            <span className="text-orange-500">TSB actual</span>
+            <span className="text-orange-500">{tr('tsbActual')}</span>
             <span className="font-semibold text-right text-orange-600">
               {hoverRow.actualTsb > 0 ? `+${hoverRow.actualTsb}` : hoverRow.actualTsb}
             </span>

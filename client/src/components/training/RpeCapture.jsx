@@ -22,6 +22,10 @@ import {
   assessFeltVsData,
   rpeToBorg,
 } from '../../utils/feltVsData';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('training');
 
 const DIRECTION_STYLE = {
   harder: { bg: '#FFFBEB', border: '#FDE68A', accent: '#B45309', Icon: ArrowUpRightIcon },
@@ -44,6 +48,7 @@ export default function RpeCapture({
   onSave,
   compact = false,
 }) {
+  useTranslation('training'); // re-render on a language change
   const existing = Number(activity?.rpe ?? activity?.RPE) || null;
   const [value, setValue] = useState(existing);
   const [saving, setSaving] = useState(false);
@@ -62,7 +67,7 @@ export default function RpeCapture({
     try {
       await onSave(next);
     } catch (e) {
-      setError('Could not save — tap again.');
+      setError(tr('rpe.saveFailed'));
       setValue(existing);
     } finally {
       setSaving(false);
@@ -75,15 +80,15 @@ export default function RpeCapture({
     <div>
       <div className="flex items-baseline justify-between mb-1.5">
         <span className="text-[11px] font-bold uppercase tracking-wide text-gray-500">
-          How did it feel?
+          {tr('rpe.question')}
         </span>
         {value ? (
           <span className="text-[11px] text-gray-500">
             {scale === 'borg' ? `Borg ${rpeToBorg(value)}` : `${value}/10`}
-            <span className="text-gray-400"> · {RPE_LABELS[value]}</span>
+            <span className="text-gray-400"> · {tc(RPE_LABELS[value])}</span>
           </span>
         ) : (
-          <span className="text-[11px] text-gray-400">Tap a number</span>
+          <span className="text-[11px] text-gray-400">{tr('rpe.tap')}</span>
         )}
       </div>
 
@@ -96,7 +101,7 @@ export default function RpeCapture({
               type="button"
               disabled={saving}
               onClick={() => choose(n)}
-              aria-label={`${n} — ${RPE_LABELS[n]}`}
+              aria-label={`${n} — ${tc(RPE_LABELS[n])}`}
               className={`flex-1 rounded-md text-[11px] font-bold transition-all ${
                 compact ? 'h-7' : 'h-8'
               } ${active ? 'ring-2 ring-offset-1 ring-gray-800 text-gray-900' : 'text-gray-600 hover:brightness-95'}`}
@@ -121,15 +126,15 @@ export default function RpeCapture({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-bold" style={{ color: tone.accent }}>
               <tone.Icon className="w-3.5 h-3.5 shrink-0" />
-              {felt.verdict}
+              {tc(felt.verdict)}
             </span>
             {felt.expected !== null ? (
               <span className="text-[11px] text-gray-500">
-                you {felt.rpe} · data {felt.expected}
+                {tr('rpe.compare', { felt: felt.rpe, expected: felt.expected })}
               </span>
             ) : null}
           </div>
-          <p className="text-[11px] text-gray-600 leading-relaxed mt-0.5">{felt.note}</p>
+          <p className="text-[11px] text-gray-600 leading-relaxed mt-0.5">{tc(felt.note)}</p>
         </motion.div>
       ) : null}
     </div>

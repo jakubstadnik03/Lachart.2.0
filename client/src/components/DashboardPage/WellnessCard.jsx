@@ -7,6 +7,7 @@ import { fetchWellness } from '../../services/wellnessData';
 import { assessReadiness, baseline, metricDayStatus, READINESS_COLORS, READINESS_BASELINE_DAYS } from '../../utils/recovery';
 import { TSS_DISPLAY_MODE_EVENT } from '../../utils/uiPrefs';
 import WellnessDetailSheet from '../shared/WellnessDetailSheet';
+import { useTranslation } from '../../i18n';
 
 function fmtSleep(mins) {
   if (!mins || mins <= 0) return '—';
@@ -60,6 +61,7 @@ function Sparkline({ days, dataKey, color }) {
  */
 export default function WellnessCard({ athleteId = null }) {
   const { user } = useAuth();
+  const { t: tr, language } = useTranslation('dashboard');
   const targetId = athleteId || user?._id || null;
   const isCoachView = athleteId && user?._id && String(athleteId) !== String(user._id);
   const [days, setDays] = useState([]);
@@ -125,7 +127,8 @@ export default function WellnessCard({ athleteId = null }) {
   const sparkDays = useMemo(() => days.slice(-14), [days]);
   // The verdict reads against four weeks, like the daily card — one answer.
   const baselineDays = useMemo(() => days.slice(-READINESS_BASELINE_DAYS), [days]);
-  const readiness = useMemo(() => assessReadiness(baselineDays, { tsb }), [baselineDays, tsb]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reasons come back already translated
+  const readiness = useMemo(() => assessReadiness(baselineDays, { tsb }), [baselineDays, tsb, language]);
 
   const trend = useCallback((key, lowerIsBetter) => {
     if (!viewingLatest) return null;
@@ -150,7 +153,7 @@ export default function WellnessCard({ athleteId = null }) {
       return (
         <div className="rounded-2xl bg-white ring-1 ring-slate-200/70 shadow-sm p-4 sm:p-5">
           <p className="text-sm text-slate-500 m-0">
-            This athlete has not connected Apple Health yet. They need to open the LaChart iOS app → Settings → Integrations → Apple Health → Connect &amp; sync.
+            {tr('wellness.coachNotConnected')}
           </p>
         </div>
       );
@@ -180,7 +183,7 @@ export default function WellnessCard({ athleteId = null }) {
           <HeartIcon className="w-4 h-4 text-rose-500" />
         </span>
         <h3 className="text-sm font-bold text-slate-700">
-          Recovery &amp; readiness{isCoachView ? ' · athlete' : ''}
+          {isCoachView ? tr('wellness.titleAthlete') : tr('wellness.title')}
         </h3>
         {readiness && (
           <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ring-1 ${READINESS_COLORS[readiness.color].pill}`}>
@@ -189,7 +192,7 @@ export default function WellnessCard({ athleteId = null }) {
           </span>
         )}
         {tsb != null && (
-          <span className="text-[11px] text-slate-400">Form {Math.round(tsb) > 0 ? '+' : ''}{Math.round(tsb)}</span>
+          <span className="text-[11px] text-slate-400">{tr('wellness.form', { value: `${Math.round(tsb) > 0 ? '+' : ''}${Math.round(tsb)}` })}</span>
         )}
         {latest?.date && (
           <span className="ml-auto flex items-center gap-0.5">
@@ -198,7 +201,7 @@ export default function WellnessCard({ athleteId = null }) {
               onClick={() => canPrev && setDayIdx(effectiveIdx - 1)}
               disabled={!canPrev}
               className={`p-0.5 rounded ${canPrev ? 'text-slate-400 hover:text-slate-600' : 'text-slate-200'}`}
-              title="Previous day"
+              title={tr('wellness.previousDay')}
             >
               <ChevronLeftIcon className="w-3.5 h-3.5" />
             </button>
@@ -208,7 +211,7 @@ export default function WellnessCard({ athleteId = null }) {
               onClick={() => canNext && setDayIdx(effectiveIdx + 1)}
               disabled={!canNext}
               className={`p-0.5 rounded ${canNext ? 'text-slate-400 hover:text-slate-600' : 'text-slate-200'}`}
-              title="Next day"
+              title={tr('wellness.nextDay')}
             >
               <ChevronRightIcon className="w-3.5 h-3.5" />
             </button>
@@ -228,7 +231,7 @@ export default function WellnessCard({ athleteId = null }) {
             onClick={() => setMetricsOpen(true)}
             className="w-full rounded-xl border border-dashed border-slate-200 px-3 py-2 text-left text-[12px] font-semibold text-slate-500 hover:border-primary/40 hover:text-primary"
           >
-            + Log weight, sleep, steps &amp; feeling
+            {tr('wellness.logMetrics')}
           </button>
         )}
       </div>
@@ -236,7 +239,7 @@ export default function WellnessCard({ athleteId = null }) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button type="button" onClick={() => setDetailMetric('rhr')} className="rounded-xl bg-slate-50 p-3 text-left hover:ring-1 hover:ring-slate-300 transition-shadow cursor-pointer">
           <div className="flex items-center justify-center gap-1 text-[11px] text-slate-500 mb-1">
-            <HeartIcon className="w-3.5 h-3.5" /> Resting HR
+            <HeartIcon className="w-3.5 h-3.5" /> {tr('common:metrics.restingHr')}
           </div>
           <div className={`text-center text-xl font-extrabold tabular-nums mb-1 ${valCls('restingHeartRate', false)}`}>
             {latest?.restingHeartRate ?? '—'}
@@ -247,7 +250,7 @@ export default function WellnessCard({ athleteId = null }) {
         </button>
 
         <button type="button" onClick={() => setDetailMetric('lowhr')} className="rounded-xl bg-slate-50 p-3 text-left hover:ring-1 hover:ring-slate-300 transition-shadow cursor-pointer">
-          <div className="text-center text-[11px] text-slate-500 mb-1">Low HR</div>
+          <div className="text-center text-[11px] text-slate-500 mb-1">{tr('wellness.lowHr')}</div>
           <div className={`text-center text-xl font-extrabold tabular-nums mb-1 ${valCls('sleepingHeartRate', false)}`}>
             {latest?.sleepingHeartRate ?? '—'}
             {latest?.sleepingHeartRate != null && <span className="text-[11px] font-medium text-slate-400"> bpm</span>}
@@ -257,7 +260,7 @@ export default function WellnessCard({ athleteId = null }) {
 
         <button type="button" onClick={() => setDetailMetric('sleep')} className="rounded-xl bg-slate-50 p-3 text-left hover:ring-1 hover:ring-slate-300 transition-shadow cursor-pointer">
           <div className="flex items-center justify-center gap-1 text-[11px] text-slate-500 mb-1">
-            <MoonIcon className="w-3.5 h-3.5" /> Sleep
+            <MoonIcon className="w-3.5 h-3.5" /> {tr('common:metrics.sleep')}
           </div>
           <div className={`text-center text-xl font-extrabold tabular-nums mb-1 ${valCls('sleepMinutes', true)}`}>
             {fmtSleep(latest?.sleepMinutes)}
@@ -266,7 +269,7 @@ export default function WellnessCard({ athleteId = null }) {
         </button>
 
         <button type="button" onClick={() => setDetailMetric('hrv')} className="rounded-xl bg-slate-50 p-3 text-left hover:ring-1 hover:ring-slate-300 transition-shadow cursor-pointer">
-          <div className="text-center text-[11px] text-slate-500 mb-1">HRV</div>
+          <div className="text-center text-[11px] text-slate-500 mb-1">{tr('common:metrics.hrv')}</div>
           <div className={`text-center text-xl font-extrabold tabular-nums mb-1 ${valCls('hrvMs', true)}`}>
             {latest?.hrvMs ?? '—'}
             {latest?.hrvMs != null && <span className="text-[11px] font-medium text-slate-400"> ms</span>}
@@ -279,14 +282,13 @@ export default function WellnessCard({ athleteId = null }) {
       {readiness && readiness.reasons.length > 0 && (
         <p className={`mt-3 text-[12px] ${readiness.level === 'high' ? 'text-rose-600' : 'text-amber-600'}`}>
           {readiness.level === 'high'
-            ? 'Signs of overreaching — consider easier training or rest: '
-            : 'Recovery worth watching: '}
-          {readiness.reasons.join(', ')}.
+            ? tr('wellness.overreaching', { reasons: readiness.reasons.join(', ') })
+            : tr('wellness.watch', { reasons: readiness.reasons.join(', ') })}
         </p>
       )}
       {readiness && readiness.level === 'ok' && (
         <p className="mt-3 text-[12px] text-emerald-600">
-          Recovery markers are in your normal range — good to train.
+          {tr('wellness.allGood')}
         </p>
       )}
       <WellnessDetailSheet

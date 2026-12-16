@@ -1,0 +1,427 @@
+{
+  "appleHealth": {
+    "connectHint": "Conecte o Apple Health nas Configurações para ver FC de repouso, sono e VFC.",
+    "lowHr": "FC mín."
+  },
+  "formTeaser": {
+    "empty": "Quando seus treinos sincronizarem do Strava, Garmin ou Apple Health, o LaChart calcula todo dia o quanto você está descansado."
+  },
+  "healthEpisode": {
+    "noRunning": "Sem corrida",
+    "title": "Saúde",
+    "more": "+{{count}}",
+    "medical": "Procure avaliação antes do próximo treino.",
+    "volumePct": "{{pct}}% do volume pré-lesão",
+    "weeklyCeiling": "Teto semanal",
+    "speedCap": "Limite de vel. {{pct}}%",
+    "sessionsPerWeek": "Sessões / semana",
+    "checkIn": "Fazer check-in"
+  },
+  "newTest": {
+    "selectAthlete": "Selecione um atleta primeiro — contas de avaliador não podem salvar testes para si mesmas.",
+    "noAthlete": "Não foi possível identificar o atleta deste teste.",
+    "saveFailed": "Não foi possível salvar o teste",
+    "eyebrow": "Teste de laboratório",
+    "title": "Novo teste",
+    "saving": "Salvando teste…"
+  },
+  "dismiss": "Dispensar",
+  "checklist": {
+    "title": "Primeiros passos",
+    "connect": {
+      "label": "Conecte uma fonte de dados",
+      "desc": "Strava, Garmin ou Apple Health"
+    },
+    "zones": {
+      "label": "Defina suas zonas de treino",
+      "desc": "LT1, LT2 e FC máx. — de um teste ou à mão",
+      "cta": "Definir zonas"
+    },
+    "plan": {
+      "label": "Planeje um treino",
+      "desc": "Monte sua semana no planejador",
+      "cta": "Planejar"
+    },
+    "athlete": {
+      "label": "Convide um atleta",
+      "desc": "Treine e acompanhe seus atletas",
+      "cta": "Convidar"
+    }
+  },
+  "trialOffer": {
+    "headlineTest": "Suas zonas já medem seu treino. Veja o resto.",
+    "headlineNoTest": "Seu treino está aqui. Agora planeje.",
+    "bulletHistory": "Todo o seu histórico de testes, não só o último",
+    "bulletCalendar": "Planeje sua semana no calendário",
+    "bulletForm": "Forma, condicionamento e fadiga acompanhados a cada sessão",
+    "bulletWatch": "Treinos estruturados enviados ao seu relógio",
+    "bulletAthletes": "Atletas ilimitados em uma só lista",
+    "start": "Começar {{days}} dias grátis",
+    "terms": "{{days}} dias grátis, depois {{price}} por mês. Cancele a qualquer momento antes do fim e nada será cobrado. O teste começa em lachart.net, no seu navegador."
+  },
+  "connectModal": {
+    "appleHealthError": "Não foi possível ler o Apple Health. Em Saúde → Perfil → Apps → LaChart, ative Sono, FC de repouso e VFC e tente de novo.",
+    "title": "Conecte seus dados",
+    "subtitle": "Sincronize atividades e histórico de treinos do Strava ou Garmin — voltas, pace, frequência cardíaca e mais.",
+    "subtitleAppleHealth": "Adicione o Apple Health para sono, FC de repouso e recuperação por VFC.",
+    "openingStrava": "Abrindo Strava…",
+    "connectStrava": "Conectar com Strava",
+    "openingGarmin": "Abrindo Garmin…",
+    "connectGarmin": "Conectar com Garmin",
+    "readingAppleHealth": "Lendo Apple Health…",
+    "connectAppleHealth": "Conectar Apple Health",
+    "later": "Talvez depois"
+  },
+  "insights": {
+    "plannedDay": "{{date}} · planejado",
+    "title": "Análise de desempenho",
+    "prevDay": "Dia anterior",
+    "nextDay": "Próximo dia",
+    "basedOnPlanned": "Com base em {{tss}} TSS planejados",
+    "needZones": "Defina FTP / LT2 e zonas de frequência cardíaca para liberar Forma e Condicionamento a partir dos seus treinos.",
+    "setUpZones": "Configurar zonas"
+  },
+  "weekStrip": {
+    "prevWeek": "Semana anterior",
+    "nextWeek": "Próxima semana",
+    "raceDay": "Dia de prova"
+  },
+  "hero": {
+    "formLast": "Forma · últimos {{range}}",
+    "helpAria": "O que significam Condicionamento, Fadiga e Forma?",
+    "viewStatus": "Status",
+    "viewFormChart": "Gráfico de forma",
+    "noData": "Ainda sem dados",
+    "legendCtl": "CTL (Condicionamento)",
+    "legendAtl": "ATL (Fadiga)",
+    "legendTsb": "TSB (Forma)"
+  },
+  "zoneDist": {
+    "polarized": "Polarizado",
+    "zone2Focus": "Foco em Z2",
+    "thresholdHeavy": "Muito limiar",
+    "pyramidal": "Piramidal",
+    "all": "Todos",
+    "title": "Tempo nas zonas",
+    "rangeWeek": "Semana",
+    "rangeLastWeek": "Sem. ant.",
+    "rangeMonth": "Mês",
+    "rangeLastMonth": "Mês ant.",
+    "empty": {
+      "title": "Sem dados de zonas",
+      "power": "Envie arquivos FIT com dados de potência para ver as zonas de potência",
+      "all": "Envie arquivos FIT ou faça um teste de lactato para ativar o acompanhamento de zonas",
+      "sport": "Sem dados de zonas ({{sport}}) neste período"
+    },
+    "time": "Tempo",
+    "share": "Parcela"
+  },
+  "zones": {
+    "z1": {
+      "name": "Recuperação",
+      "desc": "Esforço muito leve. Estimula a circulação e a recuperação ativa e constrói a base aeróbia com fadiga mínima."
+    },
+    "z2": {
+      "name": "Endurance",
+      "desc": "Ritmo aeróbio confortável. A base do desenvolvimento de endurance — oxidação de gordura, densidade mitocondrial."
+    },
+    "z3": {
+      "name": "Tempo",
+      "desc": "Moderado a forte. Desenvolve o limiar de lactato e a resistência muscular. Use com moderação junto ao trabalho em Z2."
+    },
+    "z4": {
+      "name": "Limiar",
+      "desc": "Esforço forte perto do LT2. Eleva o limiar anaeróbio e melhora a capacidade de sustentar potência/pace altos."
+    },
+    "z5": {
+      "name": "VO2máx",
+      "desc": "Esforço máximo. Aumenta o VO₂máx e a potência neuromuscular. Só em tiros curtos — custo de recuperação muito alto."
+    }
+  },
+  "weekly": {
+    "shareLabel": "Resumo semanal",
+    "shareAria": "Compartilhar esta semana",
+    "time": "Tempo",
+    "dist": "Dist.",
+    "sessions": "Sessões",
+    "balance": "Equilíbrio do treino",
+    "helpAria": "O que significam Forma, Condicionamento e Fadiga?",
+    "whatIsThis": "O que é isso?",
+    "status": {
+      "achieved": "Concluído",
+      "onTarget": "Na meta",
+      "building": "Em andamento",
+      "below": "Abaixo da meta",
+      "notStarted": "Não iniciado"
+    },
+    "dailyTss": "TSS diário",
+    "dailyTime": "Tempo diário",
+    "dailyDistance": "Distância diária"
+  },
+  "sport": {
+    "bike": "Bike",
+    "run": "Corrida",
+    "swim": "Natação"
+  },
+  "carousel": {
+    "vsLastWeek": "— vs sem. ant.",
+    "ofPlanned": "de {{planned}}",
+    "backToThisWeek": "Voltar para esta semana",
+    "shareAria": "Compartilhar resumo semanal",
+    "activities": "Atividades",
+    "bySport": "{{week}} · por esporte",
+    "load": "{{week}} · carga",
+    "avgPerDay": "Média/dia",
+    "cardAria": "Cartão {{n}}"
+  },
+  "lastTest": {
+    "notEnoughData": "Dados insuficientes",
+    "noCurve": "Sem dados da curva",
+    "emptyTitle": "Último teste de laboratório",
+    "empty": "Nenhum teste registrado ainda",
+    "trendTitle": "Tendência dos limiares",
+    "trendSubtitle": "LT1 e LT2 ao longo do tempo",
+    "thresholdCaps": "LIMIAR",
+    "aerobicCaps": "AERÓBIO",
+    "nowTitle": "Onde você está agora",
+    "measuredTitle": "Último teste de lactato",
+    "estimatedFrom_one": "Estimado a partir de {{count}} sessão desde {{date}}",
+    "estimatedFrom_other": "Estimado a partir de {{count}} sessões desde {{date}}",
+    "stages_one": "{{count}} estágio",
+    "stages_other": "{{count}} estágios",
+    "viewNow": "Agora",
+    "viewTested": "Testado",
+    "reviewed": "Revisado",
+    "baseLa": "LA basal",
+    "peakLa": "LA pico",
+    "zonesHeader": "Zonas · {{metric}} · FC",
+    "openFull": "Abrir teste completo",
+    "trendFooter_one": "Último {{count}} teste · <b>{{pct}}</b> LT2 em 90 dias",
+    "trendFooter_other": "Últimos {{count}} testes · <b>{{pct}}</b> LT2 em 90 dias"
+  },
+  "editor": {
+    "plannedAvgSpeed": "Vel. média planejada",
+    "plannedAvgPace": "Pace médio planejado",
+    "errDuration": "Informe quanto tempo levou.",
+    "errTss": "Informe um TSS — sem potência ou FC não dá para calcular.",
+    "errSave": "Não foi possível salvar.",
+    "errPairing": "Não foi possível alterar o pareamento.",
+    "errSaveFailed": "Falha ao salvar",
+    "errDeleteFailed": "Falha ao excluir",
+    "eyebrowLinked": "Planejado · vinculado",
+    "eyebrow": "Treino planejado",
+    "untitled": "Sem título",
+    "editInPlanner": "Editar no planejador",
+    "enterDone": "+ Informar o que você fez de fato",
+    "saveCompleted": "Salvar como concluído",
+    "openCompleted": "Abrir atividade concluída",
+    "pairedSession": "Sessão pareada",
+    "pairWith": "Parear com uma sessão",
+    "activity": "Atividade",
+    "unpair": "Desparear",
+    "pairDifferent": "Parear com outra sessão",
+    "pair": "Parear",
+    "structure": "Estrutura do treino",
+    "titlePlaceholder": "ex.: Limiar 4×8'",
+    "category": "Categoria",
+    "noCategory": "Sem categoria",
+    "commentLabel": "Comentário · aparece no cartão do calendário",
+    "commentPlaceholder": "ex.: 3×30 LT1",
+    "descLabel": "Descrição / notas do treinador",
+    "descPlaceholder": "Foco, contexto, sensação…",
+    "editSteps": "Editar etapas e modelos",
+    "buildSession": "Montar a sessão — etapas, modelos",
+    "exportZwo": "Exportar ZWO",
+    "exportTcx": "Exportar TCX",
+    "exportFailed": "Falha na exportação",
+    "exportFailedMsg": "Falha na exportação: {{msg}}",
+    "startWorkout": "Iniciar treino",
+    "confirmDelete": "Confirmar?",
+    "autosaveHint": "As alterações são salvas automaticamente"
+  },
+  "teasers": {
+    "freeTests": "Testes grátis",
+    "yourLt2Value": "Seu LT2: {{value}}",
+    "allUsed": "Você usou todos os testes grátis",
+    "limitHintBike": "Do seu teste de bike em {{date}}. O próximo teste é o que mostra se ele mudou.",
+    "limitHintRun": "Do seu teste de corrida em {{date}}. O próximo teste é o que mostra se ele mudou.",
+    "limitHintSwim": "Do seu teste de natação em {{date}}. O próximo teste é o que mostra se ele mudou.",
+    "limitHintNone": "Seus testes continuam aqui de qualquer forma. Para adicionar o próximo, é preciso o Premium.",
+    "daysAgoLabel_one": "Dia atrás",
+    "daysAgoLabel_other": "Dias atrás",
+    "lt2OnTestDay": "LT2 no dia do teste: {{value}}",
+    "yourLastTest": "Seu último teste",
+    "sinceMoved": "Seu treino desde então provavelmente já o mudou.",
+    "sinceFresh": "Cada sessão sincronizada a partir de agora é lida com base neste teste.",
+    "benchEmptyBike": "Adicione um teste de bike com limiares claros e o LaChart o situa entre testes de lactato reais de outros atletas.",
+    "benchEmptyRun": "Adicione um teste de corrida com limiares claros e o LaChart o situa entre testes de lactato reais de outros atletas.",
+    "benchEmptySwim": "Adicione um teste de natação com limiares claros e o LaChart o situa entre testes de lactato reais de outros atletas.",
+    "yourLt2": "Seu LT2",
+    "benchHintBike": "Do seu último teste de bike. Onde isso fica entre os outros atletas do LaChart?",
+    "benchHintRun": "Do seu último teste de corrida. Onde isso fica entre os outros atletas do LaChart?",
+    "benchHintSwim": "Do seu último teste de natação. Onde isso fica entre os outros atletas do LaChart?",
+    "profileEmpty": "Quando seus pedais e corridas sincronizarem, o LaChart traça seu perfil de potência ou pace a partir deles.",
+    "bestAvgPace": "Melhor pace médio",
+    "bestAvg": "Melhor média",
+    "runs": "corridas",
+    "rides": "pedais",
+    "runsInView_one": "{{count}} corrida nesta visão",
+    "runsInView_other": "{{count}} corridas nesta visão",
+    "ridesInView_one": "{{count}} pedal nesta visão",
+    "ridesInView_other": "{{count}} pedais nesta visão",
+    "bestHintRide": "Sua melhor média em uma sessão.",
+    "bestHintRideDate": "Sua melhor média em uma sessão, {{date}}.",
+    "bestHintRun": "Sua melhor média em uma sessão de 3 km ou mais.",
+    "bestHintRunDate": "Sua melhor média em uma sessão de 3 km ou mais, {{date}}.",
+    "profileEnough": "O suficiente para começar a traçar seu perfil."
+  },
+  "trackerPrompt": {
+    "caption": "Do teste que você acabou de salvar",
+    "lt1": "LT1 · aeróbio",
+    "lt2": "LT2 · anaeróbio"
+  },
+  "verdict": {
+    "title": "Veredito",
+    "latest": "Último",
+    "hide": "Ocultar detalhes",
+    "more": "Melhor marca, eficiência e projeção",
+    "vsLast": "vs anterior",
+    "bestEver": "Melhor marca",
+    "efficiency": "Eficiência",
+    "needsPowerHr": "requer potência + FC",
+    "nextSession": "Próxima sessão",
+    "needsSessions": "requer 3+ sessões"
+  },
+  "benchmark": {
+    "top": "Top {{pct}}%",
+    "betterThan": "Melhor que {{pct}}%",
+    "median": "med. {{value}}",
+    "title": "Comparativo da comunidade",
+    "all": "Todos",
+    "subtitle": "{{sport}} · testes de lactato reais da comunidade LaChart",
+    "loading": "Carregando dados da comunidade…",
+    "notEnough": "Ainda não há atletas suficientes",
+    "pending": "Os dados da comunidade estão carregando — volte em breve.",
+    "lt2Title": "LT2 · Limiar anaeróbio",
+    "lt1Title": "LT1 · Limiar aeróbio",
+    "ratioTitle": "Razão de intensidade LT1 / LT2",
+    "saveTest": "Salve um teste de lactato com 4+ estágios para ver sua posição.",
+    "subtitleCount_one": "{{sport}} · teste de lactato mais recente de {{count}} atleta",
+    "subtitleCount_other": "{{sport}} · teste de lactato mais recente de {{count}} atletas",
+    "insufficientBike_one": "{{count}} atleta de ciclismo até agora — o comparativo libera com {{min}}. Tente o filtro \"Todos\" ou volte em breve.",
+    "insufficientBike_other": "{{count}} atletas de ciclismo até agora — o comparativo libera com {{min}}. Tente o filtro \"Todos\" ou volte em breve.",
+    "insufficientRun_one": "{{count}} atleta de corrida até agora — o comparativo libera com {{min}}. Tente o filtro \"Todos\" ou volte em breve.",
+    "insufficientRun_other": "{{count}} atletas de corrida até agora — o comparativo libera com {{min}}. Tente o filtro \"Todos\" ou volte em breve.",
+    "insufficientSwim_one": "{{count}} atleta de natação até agora — o comparativo libera com {{min}}. Tente o filtro \"Todos\" ou volte em breve.",
+    "insufficientSwim_other": "{{count}} atletas de natação até agora — o comparativo libera com {{min}}. Tente o filtro \"Todos\" ou volte em breve."
+  },
+  "predicted": {
+    "confidence": {
+      "high": "evidência forte",
+      "medium": "evidência razoável",
+      "low": "estimativa aproximada"
+    },
+    "zones": {
+      "z1": "Recuperação",
+      "z2": "Aeróbio",
+      "z3": "Tempo",
+      "z4": "Limiar",
+      "z5": "VO₂máx"
+    },
+    "derived": "derivado",
+    "typical": "(típico)",
+    "noTestBike": "Ainda sem teste de bike",
+    "noTestRun": "Ainda sem teste de corrida",
+    "emptyBike": "Também não há dados suficientes para estimar seus limiares. Defina seu FTP no perfil ou adicione um teste de lactato, e esta passa a ser a sua curva.",
+    "emptyRun": "Também não há dados suficientes para estimar seus limiares. Defina seu pace de limiar no perfil ou adicione um teste de lactato, e esta passa a ser a sua curva.",
+    "addLactateTest": "Adicionar teste de lactato",
+    "title": "Sua curva estimada",
+    "explainSourceHr": "Você ainda não registrou um teste de lactato, então esta é a curva que o seu treino sugere. Os limiares vêm de {{source}}, e as frequências cardíacas de um percentual típico da sua máxima. Os valores de lactato seguem a curva populacional ancorada em 4 mmol — não o seu sangue, por isso a linha é tracejada.",
+    "explainSource": "Você ainda não registrou um teste de lactato, então esta é a curva que o seu treino sugere. Os limiares vêm de {{source}}. Os valores de lactato seguem a curva populacional ancorada em 4 mmol — não o seu sangue, por isso a linha é tracejada.",
+    "explainHr": "Você ainda não registrou um teste de lactato, então esta é a curva que o seu treino sugere. As frequências cardíacas vêm de um percentual típico da sua máxima. Os valores de lactato seguem a curva populacional ancorada em 4 mmol — não o seu sangue, por isso a linha é tracejada.",
+    "explain": "Você ainda não registrou um teste de lactato, então esta é a curva que o seu treino sugere. Os valores de lactato seguem a curva populacional ancorada em 4 mmol — não o seu sangue, por isso a linha é tracejada.",
+    "doTheTest": "<b>Faça o teste e isso deixa de ser um palpite.</b> Uma curva real fixa seus limiares no sangue e, daí em diante, cada sessão é lida com base nela — você vê a curva se mover sem testar de novo.",
+    "addTest": "Adicionar teste",
+    "refine": "Refinar na web"
+  },
+  "sinceTest": {
+    "modeTraining": "Treino",
+    "modeHistory": "Histórico de testes",
+    "modeBoth": "Ambos",
+    "modeTest": "Só o teste",
+    "legendTestDay": "— — dia do teste",
+    "legendTraining": "— do treino",
+    "legendHistory": "— do histórico de testes",
+    "title": "Desde o seu teste",
+    "sessionsRead": "{{read}}/{{total}} sessões lidas",
+    "readAgainstBike": "Lido com base no seu último teste de bike ({{date}}) — só o treino depois dele pode dizer onde você está agora.",
+    "readAgainstRun": "Lido com base no seu último teste de corrida ({{date}}) — só o treino depois dele pode dizer onde você está agora.",
+    "measured": "medido",
+    "fromTraining": "do treino",
+    "fromHistory": "do histórico de testes",
+    "openFull": "Abrir a análise completa"
+  },
+  "day": {
+    "comments_one": "{{count}} comentário",
+    "comments_other": "{{count}} comentários",
+    "feeling": {
+      "great": "Ótimo",
+      "good": "Bom",
+      "ok": "OK",
+      "tough": "Difícil",
+      "rough": "Ruim"
+    },
+    "planAria": "Planejar treino para este dia",
+    "plan": "Plano",
+    "rpe": "· PSE {{rpe}}/10",
+    "noReflection": "Ainda sem reflexão da prova — adicione pelo cartão do painel.",
+    "training": "Treino",
+    "plannedWorkout": "Treino planejado",
+    "done": "Feito",
+    "planDur": "Plano: {{dur}}",
+    "restDay": "Dia de descanso"
+  },
+  "page": {
+    "lapsError": "Não foi possível carregar as voltas do Strava automaticamente — você pode adicionar linhas manualmente.",
+    "saveFailed": "Falha ao salvar",
+    "backHomeAria": "Voltar para o Início",
+    "home": "Início",
+    "overview": "Visão geral do treino",
+    "overviewHint": "Carga semanal, tempo nas zonas, provas, linha do tempo",
+    "yourForm": "Sua forma",
+    "yourZones": "Suas zonas",
+    "noTest": {
+      "title": "Ainda sem teste de lactato",
+      "body": "Adicione seu primeiro teste e o LaChart calcula seu LT1, LT2 e zonas de treino.",
+      "cta": "Adicionar teste →"
+    },
+    "trackerPrompt": {
+      "title": "Suas zonas estão esperando",
+      "subtitle": "Você tem limiares de um teste de lactato, mas nada está sendo medido com base neles. Conecte seu relógio e cada sessão será.",
+      "caption": "Do seu último teste"
+    }
+  },
+  "locks": {
+    "week": {
+      "title": "Sua semana em números",
+      "u1": "Planejado x feito, em cada semana",
+      "u2": "Carga por esporte e estresse de treino",
+      "u3": "Um resumo semanal para compartilhar"
+    },
+    "races": {
+      "title": "Contagem para a prova",
+      "u1": "Condicionamento no dia da prova x hoje",
+      "u2": "Um polimento montado no seu plano com um toque"
+    },
+    "daily": {
+      "title": "Estresse de treino diário",
+      "u1": "Estresse de treino de cada dia da semana, comparado ao seu plano"
+    },
+    "form": {
+      "title": "Forma e condicionamento",
+      "u1": "Condicionamento e fadiga, atualizados a cada sessão",
+      "u2": "Sua tendência de 90 dias, para ver um pico chegando",
+      "u3": "Qualquer dia passado, para comparar um bloco com outro"
+    }
+  }
+}

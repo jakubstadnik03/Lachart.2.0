@@ -1,0 +1,342 @@
+{
+  "health": {
+    "title": "Health",
+    "allDetails": "All details"
+  },
+  "trainingStatus": {
+    "title": "Training Status",
+    "showExplanation": "Show explanation"
+  },
+  "routes": {
+    "title": "Routes you repeat",
+    "subtitle": "The only fair outdoor comparison",
+    "same": "same",
+    "meta_one": "{{km}} km · {{count}} times",
+    "meta_other": "{{km}} km · {{count}} times",
+    "metaWithBest_one": "{{km}} km · {{count}} times · best {{time}}",
+    "metaWithBest_other": "{{km}} km · {{count}} times · best {{time}}",
+    "vsFirst": "{{delta}} vs first"
+  },
+  "postRace": {
+    "feelings": {
+      "great": "Great",
+      "good": "Good",
+      "ok": "OK",
+      "tough": "Tough",
+      "rough": "Bad"
+    },
+    "saveError": "Could not save feedback",
+    "eyebrow": "After the race",
+    "howDidItGo": "{{date}} — how did it go?",
+    "rpeLabel": "RPE (1–10):",
+    "feelingLabel": "How the race felt",
+    "notesPlaceholder": "Note for yourself or your coach…",
+    "save": "Save reflection"
+  },
+  "welcome": {
+    "title": "Welcome to LaChart",
+    "titleNamed": "Welcome, {{name}}!",
+    "intro": "Your dashboard is ready. Follow these steps to load trainings, charts, and stats — usually only takes a few minutes.",
+    "settings": "Settings",
+    "profile": {
+      "title": "Complete your profile",
+      "body": "Date of birth, height, weight, and sport help charts and zones match you.",
+      "cta": "Open profile"
+    },
+    "connect": {
+      "title": "Connect Garmin or Strava",
+      "body": "Activities sync in automatically. With Garmin, planned workouts also go back out to your watch.",
+      "garmin": "Connect Garmin",
+      "strava": "Connect Strava"
+    },
+    "calendar": {
+      "title": "Add your first activity",
+      "body": "Upload a FIT file or let Strava fill your Training Calendar.",
+      "cta": "Open Training Calendar"
+    },
+    "testing": {
+      "title": "Log a lactate test (optional)",
+      "body": "After a test in Testing, curves and comparisons appear on the dashboard.",
+      "ctaView": "View tests",
+      "ctaGo": "Go to Testing"
+    }
+  },
+  "wellness": {
+    "title": "Recovery & readiness",
+    "titleAthlete": "Recovery & readiness · athlete",
+    "coachNotConnected": "This athlete has not connected Apple Health yet. They need to open the LaChart iOS app → Settings → Integrations → Apple Health → Connect & sync.",
+    "form": "Form {{value}}",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "logMetrics": "+ Log weight, sleep, steps & feeling",
+    "lowHr": "Low HR",
+    "overreaching": "Signs of overreaching — consider easier training or rest: {{reasons}}.",
+    "watch": "Recovery worth watching: {{reasons}}.",
+    "allGood": "Recovery markers are in your normal range — good to train."
+  },
+  "coach": {
+    "relative": {
+      "today": "today",
+      "yesterday": "yesterday",
+      "daysAgo": "{{n}}d ago",
+      "weeksAgo": "{{n}}w ago",
+      "monthsAgo": "{{n}}mo ago"
+    },
+    "status": {
+      "active": "Active",
+      "dueSoon": "Due soon",
+      "overdue": "Overdue"
+    },
+    "empty": {
+      "title": "No athletes yet",
+      "body": "Add athletes to start coaching",
+      "cta": "Add Athlete"
+    },
+    "athletesCount_one": "<b>{{count}}</b> athletes",
+    "athletesCount_other": "<b>{{count}}</b> athletes",
+    "needsTesting_one": "{{count}} needs testing",
+    "needsTesting_other": "{{count}} need testing",
+    "pending_one": "{{count}} pending",
+    "pending_other": "{{count}} pending",
+    "manage": "Manage →",
+    "myOverview": "My overview",
+    "me": "Me",
+    "meBadge": "me",
+    "chipTitleTested": "{{name}} · Last test: {{when}}",
+    "chipTitleNoTest": "{{name}} · No test data",
+    "addAthlete": "Add athlete",
+    "lastTest": "Last test: {{when}}",
+    "noTestYet": "No test data yet",
+    "tests": "Tests",
+    "profile": "Profile →"
+  },
+  "race": {
+    "sports": {
+      "run": "run",
+      "bike": "bike",
+      "swim": "swim",
+      "triathlon": "triathlon",
+      "hyrox": "hyrox",
+      "other": "other"
+    },
+    "form": "Form {{value}}",
+    "hints": {
+      "ctlToTarget": "+{{gap}} CTL to target",
+      "ctlAboveTarget": "CTL {{ctl}} (target {{target}})",
+      "taper": "Week {{tss}} TSS → taper ~{{rec}}"
+    },
+    "addForm": {
+      "name": "Race name",
+      "priorityA": "A — goal race",
+      "priorityB": "B race",
+      "priorityC": "C race",
+      "targetCtl": "Target CTL (optional)"
+    },
+    "addRace": "Add race",
+    "addRacePlus": "+ Add race",
+    "upcoming": "Upcoming races",
+    "noRaces": "No races planned.",
+    "noRacesEditable": "No races planned. Add one to see your countdown.",
+    "raceDayLower": "race day",
+    "daysUntil_one": "days until",
+    "daysUntil_other": "days until",
+    "targetCtl": "Target {{ctl}} CTL",
+    "taper": {
+      "apply": "Apply taper to plan",
+      "calculating": "Calculating suggestion…",
+      "summary_one": "{{count}} workout(s) · {{before}} → {{after}} TSS",
+      "summary_other": "{{count}} workout(s) · {{before}} → {{after}} TSS",
+      "period": "+ Taper period ({{start}} – {{end}})",
+      "reschedule": "Reschedule",
+      "nothing": "No upcoming planned workouts to adjust — add workouts to the calendar."
+    },
+    "daysShort": "{{n}}d",
+    "daysShortSpaced": "{{n}} d",
+    "todayLower": "today",
+    "daysUnit_one": "day",
+    "daysUnit_other": "days",
+    "phase": {
+      "raceDay": "Race day",
+      "raceDayNote": "Go get it.",
+      "raceWeek": "Race week",
+      "raceWeekNote": "Short and sharp. Sleep is training now.",
+      "taper": "Taper",
+      "taperNote_one": "Volume down, intensity kept. {{count}} days to race week.",
+      "taperNote_other": "Volume down, intensity kept. {{count}} days to race week.",
+      "build": "Build",
+      "buildNote_one": "Taper starts in {{count}} day.",
+      "buildNote_other": "Taper starts in {{count}} days."
+    }
+  },
+  "daily": {
+    "doneTodayAria": "Done today: {{titles}}",
+    "restDay": "Rest day",
+    "gauge": {
+      "strained": "Strained",
+      "neutral": "Neutral",
+      "fresh": "Fresh"
+    },
+    "body": "Body",
+    "vsNormal": "{{delta}}% vs your normal",
+    "trustBody": "Your numbers and your body disagree today — trust the body.",
+    "felt": {
+      "rated": "— you rated it {{rpe}}",
+      "ratedExpected": "— you rated it {{rpe}}, the numbers say {{expected}}"
+    },
+    "donePrefix": "Done · ",
+    "hard": "HARD",
+    "hardLegend": "<b>HARD</b> — threshold work or above, or a plan of {{tss}}+ TSS an hour.",
+    "settings": {
+      "voice": "Coaching voice",
+      "open": "Card settings",
+      "morningCard": "Morning card",
+      "morningCardHint": "Push this card each day",
+      "deliveryTime": "Delivery time",
+      "localTime": "Your local time"
+    },
+    "minimise": "Minimise card",
+    "nothingPlanned": "Nothing planned",
+    "last7": {
+      "title": "Last 7 days",
+      "summary_one": "<b>{{tss}} TSS</b><m> across {{count}} session</m>",
+      "summary_other": "<b>{{tss}} TSS</b><m> across {{count}} sessions</m>",
+      "change": "({{pct}}% vs previous 7)"
+    },
+    "conditions": "Conditions",
+    "less": "Less",
+    "more": "Yesterday, tomorrow & load"
+  },
+  "weekly": {
+    "recovery": {
+      "poor": "Poor recovery (elevated HR + low HRV)",
+      "watch": "Watch recovery",
+      "good": "Good recovery"
+    },
+    "more": "+{{n}} more",
+    "exportFailed": "Export failed",
+    "exportFailedWith": "Export failed: {{msg}}",
+    "menu": {
+      "repeat": "Repeat ›",
+      "nextWeeks": "Next N weeks",
+      "export": "Export ›"
+    },
+    "plannedWorkout": "Planned workout",
+    "activity": "Activity",
+    "raceDetail": "{{name}} — race detail",
+    "uncategorized": "Uncategorized",
+    "planWorkout": "Plan workout",
+    "detail": {
+      "title": "Training Details",
+      "errorTitle": "Error saving title",
+      "saveTitle": "Save title",
+      "editTitle": "Edit title",
+      "anaerobic": "Anaerobic",
+      "errorCategory": "Error saving category",
+      "saveCategory": "Save category",
+      "category": "Category",
+      "editCategory": "Edit category",
+      "noData": "Training has no data to display charts (no records or laps)",
+      "loading": "Loading training details..."
+    }
+  },
+  "page": {
+    "defaults": {
+      "activity": "Activity",
+      "workout": "Workout",
+      "untitledTraining": "Untitled Training"
+    },
+    "notify": {
+      "stravaConnectFailed": "Failed to start Strava connection",
+      "stravaImported_one": "Strava: {{count}} new activity imported",
+      "stravaImported_other": "Strava: {{count}} new activities imported",
+      "stravaSyncError": "Strava sync: {{error}}",
+      "refreshed": "Dashboard refreshed.",
+      "upToDate": "Up to date.",
+      "plannedLoadFailed": "Could not load your planned workouts — check your connection and pull again.",
+      "refreshFailed": "Refresh failed. Please try again."
+    },
+    "errors": {
+      "loadTests": "Failed to load tests",
+      "serverBusy": "Server is busy — showing cached activities. Try again in a moment.",
+      "partialActivities": "Some activities could not be loaded. Calendar may be incomplete.",
+      "calendarLoad": "Calendar activities could not be loaded. Please retry.",
+      "waitingConfirmation": "Waiting for athlete confirmation",
+      "stravaLaps": "Couldn't load Strava laps automatically — you can add rows manually.",
+      "saveFailed": "Save failed"
+    },
+    "confirmDeletePlanned": "Delete this planned workout?",
+    "loginRequired": "Please log in to view this page",
+    "pendingAthlete": "This athlete is waiting for confirmation. Profile and historical data will unlock after the athlete accepts the invitation.",
+    "firstAthlete": {
+      "title": "Add your first athlete",
+      "body": "Invite athletes by email — they'll show up here with status, tests, and training load. You can also plan workouts for each of them.",
+      "cta": "Open Athletes"
+    },
+    "stravaBanner": {
+      "title": "Connect Strava to Unlock More Features",
+      "body": "Connect your Strava account to automatically sync your training activities and get personalized insights!",
+      "autoImport": "Auto-import all your activities",
+      "recommendations": "Smart test recommendations",
+      "progress": "Track progress over time",
+      "picture": "Sync profile picture",
+      "later": "Maybe Later"
+    },
+    "connectStrava": "Connect Strava",
+    "firstWorkout": {
+      "title": "Plan your first workout",
+      "body": "Build a structured session — warm-up, intervals with target zones, cooldown — and drop it onto today or any upcoming day.",
+      "cta": "Open Planner"
+    },
+    "calendarEmpty": {
+      "errorTitle": "Calendar sync needs attention",
+      "title": "No calendar activities yet",
+      "athlete": "This athlete has no synced activities yet. They can connect Strava or upload FIT files from their account.",
+      "coach": "Select an athlete above to view their training calendar, or connect Strava to sync your own activities.",
+      "connected": "{{provider}} is connected. Try refreshing the calendar or syncing new activities.",
+      "connect": "Connect Strava or Garmin, or upload a FIT file to fill the dashboard calendar."
+    },
+    "retry": "Retry",
+    "emptyCharts": "Form & Fitness, weekly load, calendar, and training charts will appear here after you add activities (upload FIT or sync from Strava).",
+    "tests": {
+      "emptyTitle": "No lactate tests yet",
+      "emptySelf": "When you log a test under Testing, charts and comparisons show up here.",
+      "emptyAthlete": "No tests available for this athlete.",
+      "open": "Open Testing"
+    },
+    "dismiss": "Dismiss"
+  },
+  "locked": {
+    "unlock": "Unlock with Pro",
+    "upgrade": "Upgrade to Pro",
+    "workoutPlanning": "Workout Planning",
+    "formFitness": {
+      "title": "Form & Fitness",
+      "body": "See your Fitness, Fatigue and Form trend over your full history — unlock with Pro."
+    },
+    "weeklyLoad": {
+      "title": "Weekly Training Load",
+      "body": "See your weekly TSS trend and training consistency."
+    },
+    "intensity": {
+      "title": "Intensity Distribution",
+      "body": "Analyse your training zone distribution across all sessions."
+    },
+    "zones": {
+      "title": "Zone Distribution",
+      "body": "See how your training time is split across HR and power zones."
+    },
+    "heatmap": {
+      "title": "Training Load Heatmap",
+      "body": "Visualise your yearly training distribution at a glance."
+    },
+    "profile": {
+      "title": "Performance Profile",
+      "gate": "Performance Profile (Spider Chart)",
+      "body": "Unlock the radar chart to see your power / pace profile across sprint, VO₂max, threshold and endurance efforts."
+    },
+    "graph": {
+      "title": "Training Graph",
+      "body": "Upgrade to Pro to view power, pace and heart rate trends across your training sessions."
+    }
+  }
+}

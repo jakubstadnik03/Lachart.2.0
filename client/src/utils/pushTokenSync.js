@@ -2,6 +2,7 @@
  * APNs device token: cache locally, upload after login / on foreground.
  */
 import { resolveNotificationTarget, applyNotificationNavigation } from './notificationNavigation';
+import { localizeNotification } from './notificationCopy';
 
 const PENDING_KEY = 'lachart_pending_push_token';
 /**
@@ -69,8 +70,11 @@ function navigateFromPushData(data = {}) {
 }
 
 async function showForegroundBanner(notification) {
-  const title = notification?.title || notification?.data?.title || 'LaChart';
-  const body = notification?.body || notification?.data?.body || '';
+  const { title, body } = localizeNotification({
+    type: notification?.data?.type,
+    title: notification?.title || notification?.data?.title || 'LaChart',
+    body: notification?.body || notification?.data?.body || '',
+  });
   if (!title && !body) return;
   try {
     const { withLocalNotificationsPermission } = await import('./localNotificationsHelper');

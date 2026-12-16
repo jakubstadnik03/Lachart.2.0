@@ -19,6 +19,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { BoltIcon as BoltSolid } from '@heroicons/react/24/solid';
 import { TrainerConnectModal } from '../../trainer/react/TrainerConnectModal.jsx';
+import { getFixedT, useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('workout');
 
 function DevicePill({ label, sublabel, color, connected, connecting, onConnect, onDisconnect, icon }) {
   return (
@@ -57,7 +62,7 @@ function DevicePill({ label, sublabel, color, connected, connecting, onConnect, 
             WebkitTapHighlightColor: 'transparent',
           }}
         >
-          Disconnect
+          {tr('common:actions.disconnect')}
         </button>
       ) : (
         <button
@@ -65,7 +70,7 @@ function DevicePill({ label, sublabel, color, connected, connecting, onConnect, 
           className="px-4 py-2 rounded-xl text-xs font-bold text-white border border-white/20 hover:bg-white/10 active:bg-white/15 min-w-[88px]"
           style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
         >
-          Connect
+          {tr('common:actions.connect')}
         </button>
       )}
     </div>
@@ -105,6 +110,7 @@ export default function WorkoutSettingsSheet({
   autoPauseEnabled,
   setAutoPauseEnabled,
 }) {
+  useTranslation('workout'); // re-render on a language change
   const [showTrainerModal, setShowTrainerModal] = useState(false);
 
   return (
@@ -143,10 +149,10 @@ export default function WorkoutSettingsSheet({
 
             {/* Header — close button is a 44 × 44 hit target */}
             <div className="flex items-center justify-between px-5 pb-2 flex-shrink-0">
-              <h3 className="text-base font-bold text-white">Workout Settings</h3>
+              <h3 className="text-base font-bold text-white">{tr('s.title')}</h3>
               <button
                 onClick={onClose}
-                aria-label="Close settings"
+                aria-label={tr('s.close')}
                 className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full hover:bg-white/10 active:bg-white/15 text-white"
                 style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
               >
@@ -159,19 +165,19 @@ export default function WorkoutSettingsSheet({
 
               {/* ── Devices ──────────────────────────────────────────── */}
               <h4 className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-500 mt-2 mb-2">
-                Devices
+                {tr('s.devices')}
               </h4>
               <div className="space-y-2.5">
                 <DevicePill
-                  label={trainer.status === 'connected' ? (trainer.deviceName || 'Smart Trainer') : 'Smart Trainer'}
+                  label={trainer.status === 'connected' ? (trainer.deviceName || tr('s.smart')) : tr('s.smart')}
                   sublabel={
                     trainer.status === 'connected'
                       ? trainer.protocol === 'cps-readonly'
-                        ? 'CPS · power only — no ERG'
+                        ? tr('s.cps')
                         : trainer.protocol === 'ftms'
-                          ? 'FTMS · power, cadence, ERG'
-                          : 'Connecting…'
-                      : 'FTMS · power, cadence, ERG'
+                          ? tr('s.ftms')
+                          : tr('s.connecting')
+                      : tr('s.ftms')
                   }
                   color="#a78bfa"
                   icon={<BoltSolid className="w-5 h-5" />}
@@ -184,8 +190,8 @@ export default function WorkoutSettingsSheet({
                   onDisconnect={trainer.disconnect}
                 />
                 <DevicePill
-                  label={hrStrap.status === 'connected' ? (hrStrap.deviceName || 'Heart Rate') : 'Heart Rate Strap'}
-                  sublabel={liveHr != null && hrStrap.status === 'connected' ? `Live: ${Math.round(liveHr)} bpm` : 'Polar / Wahoo TICKR / Garmin / Coros'}
+                  label={hrStrap.status === 'connected' ? (hrStrap.deviceName || tr('hr')) : tr('s.strap')}
+                  sublabel={liveHr != null && hrStrap.status === 'connected' ? tr('s.liveHr', { n: Math.round(liveHr) }) : 'Polar / Wahoo TICKR / Garmin / Coros'}
                   color="#fb7185"
                   icon={<span className="text-lg leading-none">♥</span>}
                   connected={hrStrap.status === 'connected'}
@@ -194,11 +200,11 @@ export default function WorkoutSettingsSheet({
                   onDisconnect={hrStrap.disconnect}
                 />
                 <DevicePill
-                  label={coreTemp.status === 'connected' ? (coreTemp.deviceName || 'CORE Body Temp') : 'CORE Body Temp'}
+                  label={coreTemp.status === 'connected' ? (coreTemp.deviceName || tr('s.core')) : tr('s.core')}
                   sublabel={
                     coreTemp.status === 'connected' && coreTemp.data?.coreTemp != null
-                      ? `Live: ${coreTemp.data.coreTemp.toFixed(2)} °C${coreTemp.data.hsi != null ? ` · HSI ${coreTemp.data.hsi.toFixed(1)}` : ''}`
-                      : 'greenTEG CORE — heat training'
+                      ? tr('s.liveCore', { value: `${coreTemp.data.coreTemp.toFixed(2)} °C${coreTemp.data.hsi != null ? ` · HSI ${coreTemp.data.hsi.toFixed(1)}` : ''}` })
+                      : tr('s.heat')
                   }
                   color="#f97316"
                   icon={
@@ -212,19 +218,19 @@ export default function WorkoutSettingsSheet({
               </div>
               {(trainer.error || hrStrap.error || coreTemp.error) && (
                 <p className="text-[11px] text-rose-400 mt-3 px-1">
-                  {trainer.error || hrStrap.error || coreTemp.error}
+                  {tc(trainer.error || hrStrap.error || coreTemp.error)}
                 </p>
               )}
 
               {/* ── ERG mode ─────────────────────────────────────────── */}
               <h4 className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-500 mt-6 mb-2">
-                ERG Mode
+                {tr('s.erg')}
               </h4>
               <div className="p-3.5 rounded-2xl border border-white/10 bg-white/[0.03]">
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <div>
-                    <div className="text-sm font-bold text-white">Auto power control</div>
-                    <div className="text-[11px] text-gray-400">Trainer holds prescribed wattage automatically.</div>
+                    <div className="text-sm font-bold text-white">{tr('s.auto')}</div>
+                    <div className="text-[11px] text-gray-400">{tr('s.autoHint')}</div>
                   </div>
                   <button
                     onClick={() => setErgMode(!ergMode)}
@@ -253,7 +259,7 @@ export default function WorkoutSettingsSheet({
                     return (
                       <div className="flex items-center gap-2 text-[11px] text-amber-400 bg-amber-400/10 rounded-xl px-3 py-2 mb-1">
                         <span className="text-base leading-none">⚡</span>
-                        <span>Connect a trainer to use ERG mode</span>
+                        <span>{tr('s.needTrainer')}</span>
                       </div>
                     );
                   }
@@ -261,7 +267,7 @@ export default function WorkoutSettingsSheet({
                     return (
                       <div className="flex items-center gap-2 text-[11px] text-rose-400 bg-rose-400/10 rounded-xl px-3 py-2 mb-1">
                         <span className="text-base leading-none">⚠</span>
-                        <span>This trainer is read-only (CPS) — ERG control not supported. Reconnect via FTMS for ERG.</span>
+                        <span>{tr('s.readOnly')}</span>
                       </div>
                     );
                   }
@@ -269,7 +275,7 @@ export default function WorkoutSettingsSheet({
                     return (
                       <div className="flex items-center gap-2 text-[11px] text-amber-400 bg-amber-400/10 rounded-xl px-3 py-2 mb-1">
                         <span className="text-base leading-none">⚡</span>
-                        <span>ERG on — no power target for current step (open power)</span>
+                        <span>{tr('s.ergNoTarget')}</span>
                       </div>
                     );
                   }
@@ -277,7 +283,7 @@ export default function WorkoutSettingsSheet({
                     return (
                       <div className="flex items-center gap-2 text-[11px] text-emerald-400 bg-emerald-400/10 rounded-xl px-3 py-2 mb-1">
                         <span className="text-base leading-none">✓</span>
-                        <span>ERG active — sending <strong>{effectiveErgWatts} W</strong> to trainer</span>
+                        <span><Trans i18nKey="workout:s.ergActive" values={{ w: effectiveErgWatts }} components={{ 0: <strong /> }} /></span>
                       </div>
                     );
                   }
@@ -285,7 +291,7 @@ export default function WorkoutSettingsSheet({
                     return (
                       <div className="flex items-center gap-2 text-[11px] text-gray-500 rounded-xl px-3 py-2 mb-1">
                         <span className="text-base leading-none">⚡</span>
-                        <span>Trainer supports ERG — toggle on to enable auto power</span>
+                        <span>{tr('s.ergReady')}</span>
                       </div>
                     );
                   }
@@ -296,7 +302,7 @@ export default function WorkoutSettingsSheet({
                     <button
                       onClick={() => bumpErgBias(-ergStep)}
                       disabled={ergBias <= ergMin + 1e-6}
-                      aria-label="Decrease ERG intensity"
+                      aria-label={tr('s.dec')}
                       className="w-12 h-12 rounded-xl bg-primary/20 text-primary text-2xl font-bold hover:bg-primary/30 active:bg-primary/40 disabled:opacity-40"
                       style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                     >
@@ -307,13 +313,13 @@ export default function WorkoutSettingsSheet({
                         {Math.round(ergBias * 100)}%
                       </div>
                       <div className="text-[10px] text-gray-500 uppercase tracking-wider mt-1">
-                        of prescribed power
+                        {tr('s.ofPower')}
                       </div>
                     </div>
                     <button
                       onClick={() => bumpErgBias(ergStep)}
                       disabled={ergBias >= ergMax - 1e-6}
-                      aria-label="Increase ERG intensity"
+                      aria-label={tr('s.inc')}
                       className="w-12 h-12 rounded-xl bg-primary/20 text-primary text-2xl font-bold hover:bg-primary/30 active:bg-primary/40 disabled:opacity-40"
                       style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                     >
@@ -325,35 +331,35 @@ export default function WorkoutSettingsSheet({
 
               {/* ── Coach (audio + safety) ───────────────────────────── */}
               <h4 className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-500 mt-6 mb-2">
-                Coach &amp; Safety
+                {tr('s.coach')}
               </h4>
               <div className="space-y-2">
                 {[
                   {
-                    label: 'Audio cues',
-                    sublabel: '3-2-1 countdown · off-target alerts · interval chime',
+                    label: tr('s.audio'),
+                    sublabel: tr('s.audioHint'),
                     value: audioEnabled,
                     setter: setAudioEnabled,
                   },
                   {
-                    label: 'Voice prompts',
+                    label: tr('s.voice'),
                     sublabel: '"Next: 3 minutes at 280 watts"',
                     value: voiceEnabled,
                     setter: setVoiceEnabled,
                     disabled: !audioEnabled,
                   },
                   {
-                    label: 'Keep screen on',
+                    label: tr('s.screen'),
                     sublabel: wakeLockSupported
-                      ? 'Phone stays awake for the whole workout'
-                      : 'Not supported in this browser',
+                      ? tr('s.screenHint')
+                      : tr('s.notSupported'),
                     value: wakeLockEnabled,
                     setter: setWakeLockEnabled,
                     disabled: !wakeLockSupported,
                   },
                   {
-                    label: 'Auto-pause',
-                    sublabel: 'Pause when power < 30 W and cadence < 30 rpm for 10 s',
+                    label: tr('s.autoPause'),
+                    sublabel: tr('s.autoPauseHint'),
                     value: autoPauseEnabled,
                     setter: setAutoPauseEnabled,
                   },
@@ -388,12 +394,12 @@ export default function WorkoutSettingsSheet({
 
               {/* ── Display ──────────────────────────────────────────── */}
               <h4 className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-500 mt-6 mb-2">
-                Display
+                {tr('s.display')}
               </h4>
               <div className="space-y-2">
                 {[
-                  { label: 'Live power + HR chart', value: showChart, setter: setShowChart },
-                  { label: 'Step navigator sidebar', value: showLapsSidebar, setter: setShowLapsSidebar },
+                  { label: tr('s.liveChart'), value: showChart, setter: setShowChart },
+                  { label: tr('s.sidebar'), value: showLapsSidebar, setter: setShowLapsSidebar },
                 ].map((toggle) => (
                   <button
                     key={toggle.label}

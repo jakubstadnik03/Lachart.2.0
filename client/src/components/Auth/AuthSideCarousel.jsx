@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useTranslation } from '../../i18n';
 
 const RESPONSIVE_SOURCES = {
   '/images/lactate_curve_calculator_lachart.jpg': {
@@ -32,60 +33,60 @@ const DEFAULT_SLIDES = [
     src: '/images/ios-launch/iphone-lactate-test.png',
     fit: 'contain',
     bg: 'linear-gradient(135deg, #5E6590 0%, #767EB5 55%, #599FD0 100%)',
-    tag: 'iPhone app — Just launched',
-    title: 'Take LaChart with you',
-    subtitle: 'Lactate tests, threshold zones, Apple Health sync — straight from your iPhone.',
+    tagKey: 'carousel.iosTag',
+    titleKey: 'carousel.iosTitle',
+    subtitleKey: 'carousel.iosSubtitle',
     accent: 'from-primary/40 to-secondary/30',
     cta: {
       href: 'https://apps.apple.com/cz/app/lachart/id6764768876?l=cs',
-      label: 'Download on the App Store',
+      labelKey: 'carousel.appStore',
       analytics: 'login_carousel_appstore_click',
     },
   },
   {
     src: '/images/lachart_training.png',
-    tag: 'Training',
-    title: 'Training analysis',
-    subtitle: 'Understand sessions in seconds with clear charts & intervals.',
+    tagKey: 'carousel.trainingTag',
+    titleKey: 'carousel.trainingTitle',
+    subtitleKey: 'carousel.trainingSubtitle',
     accent: 'from-blue-500/30 to-primary/20',
   },
   {
     src: '/images/lachart5.jpeg',
-    tag: 'Dashboard',
-    title: 'Form, fitness & load',
-    subtitle: 'CTL / ATL / TSB, weekly TSS, zone distribution and training insights on one screen.',
+    tagKey: 'carousel.dashboardTag',
+    titleKey: 'carousel.dashboardTitle',
+    subtitleKey: 'carousel.dashboardSubtitle',
     accent: 'from-emerald-500/25 to-secondary/20',
-    stat: { label: 'Form (TSB)', value: '+12' },
+    stat: { labelKey: 'carousel.statForm', value: '+12' },
   },
   {
     src: '/images/lactate_curve_calculator_lachart.jpg',
-    tag: 'Lactate Testing',
-    title: 'Progress, not guesswork',
-    subtitle: 'Track improvements and stay consistent with science-based structure.',
+    tagKey: 'carousel.progressTag',
+    titleKey: 'carousel.progressTitle',
+    subtitleKey: 'carousel.progressSubtitle',
     accent: 'from-primary/30 to-secondary/20',
-    stat: { label: 'LT2 Threshold', value: '340 W' },
+    stat: { labelKey: 'carousel.statLt2', value: '340 W' },
   },
   {
     src: '/images/lactate_testing.png',
-    tag: 'Thresholds',
-    title: 'Lactate testing',
-    subtitle: 'Turn data into actionable thresholds and training zones.',
+    tagKey: 'carousel.thresholdsTag',
+    titleKey: 'carousel.thresholdsTitle',
+    subtitleKey: 'carousel.thresholdsSubtitle',
     accent: 'from-violet-500/25 to-primary/20',
   },
   {
     src: '/images/lachart5.jpeg',
-    tag: 'Coaching',
-    title: 'Coach + athlete workflow',
-    subtitle: 'Share insights and keep everything in one place.',
+    tagKey: 'carousel.coachingTag',
+    titleKey: 'carousel.coachingTitle',
+    subtitleKey: 'carousel.coachingSubtitle',
     accent: 'from-secondary/30 to-teal-500/20',
   },
   {
     src: '/images/lactate_curve.jpg',
-    tag: 'Zones',
-    title: 'Better workouts',
-    subtitle: 'Make every interval count with the right intensity.',
+    tagKey: 'carousel.zonesTag',
+    titleKey: 'carousel.zonesTitle',
+    subtitleKey: 'carousel.zonesSubtitle',
     accent: 'from-emerald-500/25 to-secondary/20',
-    stat: { label: 'Zone 2 pace', value: '4:45 /km' },
+    stat: { labelKey: 'carousel.statZone2', value: '4:45 /km' },
   },
 ];
 
@@ -97,6 +98,10 @@ export default function AuthSideCarousel({
   const safeSlides = useMemo(() => (Array.isArray(slides) && slides.length ? slides : DEFAULT_SLIDES), [slides]);
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  // `tr`, not `t`: an effect below has a local timer called `t`.
+  const { t: tr } = useTranslation('auth');
+  // Built-in slides carry translation keys; slides passed in as props may carry plain text.
+  const text = (key, plain) => (key ? tr(key) : plain);
 
   useEffect(() => {
     try {
@@ -155,7 +160,7 @@ export default function AuthSideCarousel({
               src={current?.src}
               srcSet={currentSources.srcSet}
               sizes={CAROUSEL_SIZES}
-              alt={current?.title || 'LaChart'}
+              alt={text(current?.titleKey, current?.title) || 'LaChart'}
               className={`w-full h-full ${current?.fit === 'contain' ? 'object-contain p-8' : 'object-cover'}`}
               loading="eager"
               decoding="async"
@@ -197,7 +202,7 @@ export default function AuthSideCarousel({
         </div>
         <div className="text-white">
           <div className="text-sm font-bold tracking-tight">LaChart</div>
-          <div className="text-[10px] text-white/60 tracking-wide uppercase">Lactate · Zones · Training</div>
+          <div className="text-[10px] text-white/60 tracking-wide uppercase">{tr('carousel.tagline')}</div>
         </div>
       </div>
 
@@ -212,7 +217,7 @@ export default function AuthSideCarousel({
             transition={{ duration: 0.4, delay: 0.3 }}
             className="absolute top-6 right-6 z-10 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 shadow-xl"
           >
-            <div className="text-[10px] text-white/60 uppercase tracking-wider mb-0.5">{current.stat.label}</div>
+            <div className="text-[10px] text-white/60 uppercase tracking-wider mb-0.5">{text(current.stat.labelKey, current.stat.label)}</div>
             <div className="text-white font-extrabold text-lg leading-none">{current.stat.value}</div>
           </motion.div>
         )}
@@ -231,16 +236,16 @@ export default function AuthSideCarousel({
             {/* Tag pill */}
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-white text-[11px] font-semibold uppercase tracking-widest mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
-              {current.tag}
+              {text(current.tagKey, current.tag)}
             </div>
 
             {/* Title */}
             <h3 className="text-white text-2xl font-extrabold leading-tight tracking-tight mb-1.5">
-              {current.title}
+              {text(current.titleKey, current.title)}
             </h3>
 
             {/* Subtitle */}
-            <p className="text-white/70 text-sm leading-relaxed mb-4">{current.subtitle}</p>
+            <p className="text-white/70 text-sm leading-relaxed mb-4">{text(current.subtitleKey, current.subtitle)}</p>
 
             {/* Optional CTA — currently used by the iOS-launch slide. Stops
                 pointer events from bubbling so clicking the button doesn't
@@ -259,7 +264,7 @@ export default function AuthSideCarousel({
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M17.05 12.04c-.03-2.8 2.29-4.15 2.4-4.21-1.31-1.92-3.35-2.18-4.07-2.21-1.73-.17-3.38 1.02-4.26 1.02-.89 0-2.24-1-3.69-.97-1.9.03-3.65 1.1-4.62 2.8-1.97 3.42-.5 8.47 1.41 11.24.94 1.36 2.04 2.88 3.48 2.83 1.41-.06 1.94-.91 3.64-.91 1.69 0 2.18.91 3.65.88 1.51-.02 2.46-1.37 3.38-2.74 1.07-1.57 1.51-3.09 1.53-3.17-.03-.01-2.93-1.12-2.95-4.46zM14.4 4.34c.78-.95 1.31-2.28 1.17-3.59-1.13.05-2.49.75-3.29 1.7-.72.84-1.36 2.18-1.19 3.48 1.26.1 2.54-.64 3.31-1.59z"/>
                 </svg>
-                {current.cta.label}
+                {text(current.cta.labelKey, current.cta.label)}
               </a>
             )}
 
@@ -271,7 +276,7 @@ export default function AuthSideCarousel({
                   <button
                     key={i}
                     type="button"
-                    aria-label={`Go to slide ${i + 1}`}
+                    aria-label={tr('carousel.goToSlide', { n: i + 1 })}
                     onClick={() => go(i)}
                     className="relative h-1 rounded-full bg-white/25 overflow-hidden transition-all duration-300"
                     style={{ width: i === idx ? '2rem' : '0.5rem' }}
@@ -295,7 +300,7 @@ export default function AuthSideCarousel({
                   type="button"
                   onClick={() => go(idx - 1)}
                   className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors"
-                  aria-label="Previous"
+                  aria-label={tr('carousel.previous')}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -305,7 +310,7 @@ export default function AuthSideCarousel({
                   type="button"
                   onClick={() => go(idx + 1)}
                   className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors"
-                  aria-label="Next"
+                  aria-label={tr('common:actions.next')}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />

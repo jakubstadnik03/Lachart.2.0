@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthProvider';
 import { athleteRouteFor, useAthleteSelection } from '../context/AthleteSelectionContext';
 import api from '../services/api';
 import { getAthleteAvatar, getAvatarBySportAndGender, onAvatarError } from '../utils/avatarUtils';
+import { useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
 
 const isCoachRole = (user) =>
   ['coach', 'tester', 'testing', 'admin'].includes(user?.role) ||
@@ -29,6 +31,7 @@ export default function CoachAthleteBar() {
   const navigate = useNavigate();
   const location = useLocation();
   const isCoach = isCoachRole(user);
+  const { t } = useTranslation('nav');
 
   // Adopting the athlete named in the URL is AthleteSelectionProvider's job —
   // it watches the selection as well as the path, so a selection that moves
@@ -155,7 +158,7 @@ export default function CoachAthleteBar() {
             }}
             className={`flex-shrink-0 relative rounded-full transition-all ${isViewingSelf ? 'ring-2 ring-primary/50' : ''}`}
           >
-            <img src={getAvatarBySportAndGender(user)} alt="Me"
+            <img src={getAvatarBySportAndGender(user)} alt={t('coachBar.me')}
               className={`w-6 h-6 rounded-full object-cover border ${isViewingSelf ? 'border-primary' : 'border-transparent'}`}
               onError={e => { e.currentTarget.src = '/images/coach-avatar.webp'; }} />
           </button>
@@ -184,7 +187,7 @@ export default function CoachAthleteBar() {
 
           {/* Manage + expand */}
           <div className="flex items-center gap-1 flex-shrink-0 ml-1">
-            <button onClick={() => navigate('/athletes')} className="text-[10px] text-gray-400 hover:text-primary font-medium whitespace-nowrap">Manage →</button>
+            <button onClick={() => navigate('/athletes')} className="text-[10px] text-gray-400 hover:text-primary font-medium whitespace-nowrap">{t('coachBar.manage')}</button>
             <button onClick={() => toggleCollapsed(false)} className="p-0.5 text-gray-400 hover:text-gray-600 touch-manipulation">
               <ChevronDownIcon className="w-3.5 h-3.5" />
             </button>
@@ -218,12 +221,12 @@ export default function CoachAthleteBar() {
         <div className="flex items-center gap-1.5">
           {chip('me', {
             onClick: () => handleSelectAthlete(user?._id),
-            title: 'Show my own data',
+            title: t('coachBar.showMyData'),
             selected: isViewingSelf,
             ringClass: 'ring-primary/30',
             img: getAvatarBySportAndGender(user),
             onImgError: (e) => { e.currentTarget.src = '/images/coach-avatar.webp'; },
-            name: user?.name || 'Me',
+            name: user?.name || t('coachBar.me'),
             nameClass: isViewingSelf ? 'text-primary' : 'text-gray-600',
             dot: (
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-primary border-2 border-white flex items-center justify-center">
@@ -240,7 +243,7 @@ export default function CoachAthleteBar() {
             const isSelected = String(selectedAthleteId) === String(athlete._id);
             return chip(athlete._id, {
               onClick: () => handleSelectAthlete(athlete._id),
-              title: `${athlete.name} ${athlete.surname}${st?.lastTestDate ? '' : ' · No test data'}`,
+              title: st?.lastTestDate ? `${athlete.name} ${athlete.surname}` : t('coachBar.noTestData', { name: `${athlete.name} ${athlete.surname}` }),
               selected: isSelected,
               ringClass: STATUS_RING[statusKey],
               img: getAthleteAvatar(athlete),
@@ -251,7 +254,7 @@ export default function CoachAthleteBar() {
               ) : null,
             });
           })}
-          <button onClick={() => navigate('/athletes')} title="Add athlete"
+          <button onClick={() => navigate('/athletes')} title={t('coachBar.addAthlete')}
             className="flex-shrink-0 w-7 h-7 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-primary hover:text-primary transition-colors">
             <UserPlusIcon className="w-3.5 h-3.5" />
           </button>
@@ -259,16 +262,16 @@ export default function CoachAthleteBar() {
             {needsTestingCount > 0 && (
               <span className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                {needsTestingCount} need testing
+                {t('coachBar.needTesting', { count: needsTestingCount })}
               </span>
             )}
             {pendingCount > 0 && (
               <span className="hidden sm:flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-600 border border-amber-100 whitespace-nowrap">
-                {pendingCount} pending
+                {t('coachBar.pending', { count: pendingCount })}
               </span>
             )}
             <button onClick={() => navigate('/athletes')} className="text-[11px] text-gray-400 hover:text-primary transition-colors font-medium whitespace-nowrap">
-              Manage →
+              {t('coachBar.manage')}
             </button>
             <button onClick={() => toggleCollapsed(true)} className="p-0.5 text-gray-400 hover:text-gray-600 touch-manipulation">
               <ChevronUpIcon className="w-3.5 h-3.5" />
@@ -289,23 +292,23 @@ export default function CoachAthleteBar() {
       {/* Top row: stats + manage + collapse */}
       <div className="flex items-center gap-2">
         <span className="text-xs font-semibold text-gray-500">
-          <span className="text-gray-800">{activeAthletes.length}</span> athletes
+          <Trans i18nKey="nav:coachBar.athletes" count={activeAthletes.length} components={{ b: <span className="text-gray-800" /> }} />
         </span>
         {/* A count, not an alarm: half a roster due for a retest is normal, and
             red on every load made the bar read as something broken. */}
         {needsTestingCount > 0 && (
           <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
             <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-            {needsTestingCount} need testing
+            {t('coachBar.needTesting', { count: needsTestingCount })}
           </span>
         )}
         {pendingCount > 0 && (
           <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-600 border border-amber-100">
-            {pendingCount} pending
+            {t('coachBar.pending', { count: pendingCount })}
           </span>
         )}
         <button onClick={() => navigate('/athletes')} className="ml-auto text-xs text-gray-400 hover:text-primary transition-colors font-medium">
-          Manage →
+          {t('coachBar.manage')}
         </button>
         <button onClick={() => toggleCollapsed(true)} className="p-0.5 text-gray-400 hover:text-gray-600 touch-manipulation">
           <ChevronUpIcon className="w-3.5 h-3.5" />
@@ -320,11 +323,11 @@ export default function CoachAthleteBar() {
           onClick={() => {
             handleSelectAthlete(user?._id);
           }}
-          title="Show my own data"
+          title={t('coachBar.showMyData')}
           className={`flex-shrink-0 flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-all ${isViewingSelf ? 'bg-primary/10 ring-2 ring-primary/30' : 'hover:bg-gray-100'}`}
         >
           <div className="relative">
-            <img src={getAvatarBySportAndGender(user)} alt="Me"
+            <img src={getAvatarBySportAndGender(user)} alt={t('coachBar.me')}
               className={`w-9 h-9 rounded-full object-cover border-2 ${isViewingSelf ? 'border-primary' : 'border-transparent'}`}
               onError={e => { e.currentTarget.src = '/images/coach-avatar.webp'; }} />
             <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-primary border-2 border-white flex items-center justify-center">
@@ -334,7 +337,7 @@ export default function CoachAthleteBar() {
             </span>
           </div>
           <span className={`text-[9px] font-semibold truncate max-w-[3.5rem] ${isViewingSelf ? 'text-primary' : 'text-gray-600'}`}>
-            {user?.name || 'Me'}
+            {user?.name || t('coachBar.me')}
           </span>
         </button>
 
@@ -346,7 +349,7 @@ export default function CoachAthleteBar() {
           const isSelected = String(selectedAthleteId) === String(athlete._id);
           return (
             <button key={athlete._id} onClick={() => handleSelectAthlete(athlete._id)}
-              title={`${athlete.name} ${athlete.surname}${st?.lastTestDate ? '' : ' · No test data'}`}
+              title={st?.lastTestDate ? `${athlete.name} ${athlete.surname}` : t('coachBar.noTestData', { name: `${athlete.name} ${athlete.surname}` })}
               className={`flex-shrink-0 flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl transition-all ${isSelected ? `bg-violet-50 ring-2 ${STATUS_RING[statusKey]}` : 'hover:bg-gray-50'}`}
             >
               <div className="relative">
@@ -364,12 +367,12 @@ export default function CoachAthleteBar() {
         })}
 
         {/* Add athlete */}
-        <button onClick={() => navigate('/athletes')} title="Add athlete"
+        <button onClick={() => navigate('/athletes')} title={t('coachBar.addAthlete')}
           className="flex-shrink-0 flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-xl hover:bg-gray-50 transition-colors">
           <div className="w-8 h-8 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-primary hover:text-primary transition-colors">
             <UserPlusIcon className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[9px] text-gray-400">Add</span>
+          <span className="text-[9px] text-gray-400">{t('coachBar.add')}</span>
         </button>
       </div>
     </div>

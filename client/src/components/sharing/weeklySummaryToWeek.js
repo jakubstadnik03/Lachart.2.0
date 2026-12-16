@@ -7,6 +7,7 @@ import { pickSportKey } from './templates/ShareSportGlyph';
 import { completedSecs, completedTss } from '../../utils/completedSessionStats';
 import { paceToViewer, viewerPaceSuffix } from '../../utils/viewerUnits';
 import { KM_PER_MILE, testRunPaceStoredPerMile } from '../../utils/unitsConverter';
+import { getLocale } from '../../i18n/format';
 
 const DAY_KEYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 const SPORT_LABELS = {
@@ -351,7 +352,7 @@ function buildTop(weekActs, sparkByDate, thresholds) {
   const top = pick.act;
   const topTss = pick.tss;
   const d = actDate(top);
-  const dayLabel = d.toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' });
+  const dayLabel = d.toLocaleDateString(getLocale('en'), { weekday: 'long', month: 'short', day: 'numeric' });
   const secs = actSecs(top);
   const distM = actDist(top);
   const sport = pickSportKey(top.sport || top.type);
@@ -371,7 +372,7 @@ function buildTop(weekActs, sparkByDate, thresholds) {
     stats.push({ label: 'Avg speed', value: kmh.toFixed(1), unit: 'km/h' });
   }
   const elev = Number(top.totalElevationGain || top.elevation || top.elev_gain || 0);
-  if (elev > 0) stats.push({ label: 'Elevation', value: Math.round(elev).toLocaleString('en'), unit: 'm' });
+  if (elev > 0) stats.push({ label: 'Elevation', value: Math.round(elev).toLocaleString(getLocale('en')), unit: 'm' });
   const hr = Number(top.avgHeartRate || top.averageHeartRate || top.average_heartrate || 0);
   if (hr > 0) stats.push({ label: 'Avg HR', value: String(Math.round(hr)), unit: 'bpm' });
   return {
@@ -482,7 +483,7 @@ function buildLactate(tests, monday, sunday, allTests) {
 
   const testDay = new Date(test.date || test.testDate || 0);
   const dayKey = dayKeyForDate(testDay);
-  const dayLabel = testDay.toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' });
+  const dayLabel = testDay.toLocaleDateString(getLocale('en'), { weekday: 'long', month: 'short', day: 'numeric' });
 
   let deltaLt2;
   const prev = (allTests || [])
@@ -543,9 +544,9 @@ export function toWeek(summary = {}) {
   );
 
   const rangeLabel = summary.subtitle
-    || `${monday.toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${sunday.toLocaleDateString('en', { month: 'short', day: 'numeric' })}`;
+    || `${monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} – ${sunday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })}`;
   const rangeShort = summary.rangeShort
-    || `${monday.toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${sunday.getDate()}`;
+    || `${monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} – ${sunday.getDate()}`;
 
   const days = buildDays(weekDays, weekActs, sparkByDate, thresholds);
   const sports = buildSports(weekActs);

@@ -16,6 +16,11 @@ import {
   advanceStage, stepBackStage, markSpeedStepCleared,
   deleteEpisode, updateEpisode, setStage, todayKey,
 } from '../../services/healthApi';
+import tc from '../../i18n/content';
+import { getFixedT, useTranslation } from '../../i18n';
+import ht from './healthText';
+
+const tr = getFixedT('health');
 
 /**
  * Delete, correct the start date, or jump to the right stage.
@@ -41,7 +46,7 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
       setOpen(false);
       onChanged?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Did not work');
+      setError(e?.response?.data?.error || e.message || tr('didNotWork'));
     } finally {
       setBusy(false);
     }
@@ -55,7 +60,7 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
         type="button"
         onClick={() => { setOpen((v) => !v); setMode(null); setError(null); }}
         className="p-1 -mr-1 text-gray-400 hover:text-gray-600 rounded"
-        aria-label="Episode options"
+        aria-label={tr('options')}
       >
         <EllipsisHorizontalIcon className="w-5 h-5" />
       </button>
@@ -66,17 +71,17 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
           <div className="absolute right-0 top-7 z-20 w-64 bg-white border border-gray-200 rounded-xl shadow-lg p-1.5">
             {!mode && (
               <>
-                <MenuItem icon={PencilSquareIcon} label="Correct the start date" onClick={() => setMode('date')} />
+                <MenuItem icon={PencilSquareIcon} label={tr('correctStart')} onClick={() => setMode('date')} />
                 {stages.length > 1 && (
-                  <MenuItem icon={ForwardIcon} label="Set the current stage" onClick={() => setMode('stage')} />
+                  <MenuItem icon={ForwardIcon} label={tr('setStage')} onClick={() => setMode('stage')} />
                 )}
-                <MenuItem icon={TrashIcon} label="Delete this episode" danger onClick={() => setMode('delete')} />
+                <MenuItem icon={TrashIcon} label={tr('deleteEpisode')} danger onClick={() => setMode('delete')} />
               </>
             )}
 
             {mode === 'date' && (
               <div className="p-2">
-                <div className="text-xs font-semibold text-gray-800 mb-1.5">When did it actually start?</div>
+                <div className="text-xs font-semibold text-gray-800 mb-1.5">{tr('whenStart')}</div>
                 <input
                   type="date"
                   value={startDate}
@@ -85,13 +90,12 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
                   className="w-full px-2.5 py-2 border border-gray-300 rounded-md text-sm"
                 />
                 <p className="text-[11px] text-gray-500 mt-1.5 leading-snug">
-                  Changing this recalculates your pre-injury baseline, since that is the eight
-                  weeks before onset.
+                  {tr('recalcWeb')}
                 </p>
                 {error && <div className="text-[11px] text-red-600 mt-1">{error}</div>}
                 <div className="flex gap-1.5 mt-2">
                   <button type="button" onClick={() => setMode(null)} className="px-2.5 py-1.5 text-xs text-gray-600">
-                    Cancel
+                    {tr('common:actions.cancel')}
                   </button>
                   <button
                     type="button"
@@ -99,7 +103,7 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
                     onClick={() => run(() => updateEpisode(episode._id, { startDate }))}
                     className="flex-1 px-2.5 py-1.5 rounded-md bg-blue-600 text-white text-xs font-semibold disabled:bg-gray-300"
                   >
-                    {busy ? 'Saving...' : 'Save'}
+                    {busy ? tr('savingDots') : tr('common:actions.save')}
                   </button>
                 </div>
               </div>
@@ -107,7 +111,7 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
 
             {mode === 'stage' && (
               <div className="p-2">
-                <div className="text-xs font-semibold text-gray-800 mb-1.5">Which stage are you on?</div>
+                <div className="text-xs font-semibold text-gray-800 mb-1.5">{tr('whichStage')}</div>
                 <div className="space-y-1 max-h-56 overflow-y-auto">
                   {stages.map((s, i) => (
                     <button
@@ -121,7 +125,7 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
                           : 'hover:bg-gray-50 text-gray-700'
                       }`}
                     >
-                      {i + 1}. {s.name}
+                      {i + 1}. {ht(s.name)}
                     </button>
                   ))}
                 </div>
@@ -131,14 +135,14 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
 
             {mode === 'delete' && (
               <div className="p-2">
-                <div className="text-xs font-semibold text-gray-800">Delete this episode?</div>
+                <div className="text-xs font-semibold text-gray-800">{tr('deleteQ')}</div>
                 <p className="text-[11px] text-gray-500 mt-1 leading-snug">
-                  Its check-ins and its band on the calendar go with it. This cannot be undone.
+                  {tr('deleteHint')}
                 </p>
                 {error && <div className="text-[11px] text-red-600 mt-1">{error}</div>}
                 <div className="flex gap-1.5 mt-2">
                   <button type="button" onClick={() => setMode(null)} className="px-2.5 py-1.5 text-xs text-gray-600">
-                    Keep it
+                    {tr('keep')}
                   </button>
                   <button
                     type="button"
@@ -146,7 +150,7 @@ function EpisodeAdminMenu({ episode, catalogEntry, onChanged }) {
                     onClick={() => run(() => deleteEpisode(episode._id))}
                     className="flex-1 px-2.5 py-1.5 rounded-md bg-red-600 text-white text-xs font-semibold disabled:bg-gray-300"
                   >
-                    {busy ? 'Deleting...' : 'Delete'}
+                    {busy ? tr('deletingDots') : tr('common:actions.delete')}
                   </button>
                 </div>
               </div>
@@ -182,7 +186,7 @@ function SpeedLadder({ ladder, reached, onClear, busy }) {
   const next = ladder.find((v) => v > (reached || 0));
   return (
     <div className="mt-3 border-t border-gray-100 pt-2.5">
-      <div className="text-xs font-semibold text-gray-700 mb-1.5">Speed progression</div>
+      <div className="text-xs font-semibold text-gray-700 mb-1.5">{tr('speedProg')}</div>
       <div className="flex gap-1 mb-2">
         {ladder.map((pct) => {
           const done = (reached || 0) >= pct;
@@ -208,10 +212,10 @@ function SpeedLadder({ ladder, reached, onClear, busy }) {
           disabled={busy}
           className="w-full py-2 rounded-lg text-xs font-semibold bg-gray-100 text-gray-800 hover:bg-gray-200 disabled:opacity-50"
         >
-          I completed {next}% pain-free - unlock the next step
+          {tr('speedDoneWeb', { pct: next })}
         </button>
       ) : (
-        <div className="text-xs text-green-700">Full speed cleared.</div>
+        <div className="text-xs text-green-700">{tr('fullSpeed')}</div>
       )}
     </div>
   );
@@ -225,7 +229,7 @@ function StageTrack({ stages = [], currentIndex = 0 }) {
           key={s.id}
           className="flex-1 h-1.5 rounded-full"
           style={{ background: i < currentIndex ? '#16A34A' : i === currentIndex ? '#2563EB' : '#E5E7EB' }}
-          title={s.name}
+          title={ht(s.name)}
         />
       ))}
     </div>
@@ -248,10 +252,10 @@ function GateCondition({ condition }) {
       </span>
       <div className="flex-1 min-w-0">
         <div className={`text-sm ${condition.met ? 'text-gray-500 line-through' : 'text-gray-800'}`}>
-          {condition.label}
+          {ht(condition.label)}
         </div>
         {condition.detail && (
-          <div className="text-xs text-gray-500 mt-0.5">{condition.detail}</div>
+          <div className="text-xs text-gray-500 mt-0.5">{ht(condition.detail)}</div>
         )}
       </div>
     </div>
@@ -265,6 +269,7 @@ export default function EpisodeCard({
   onOpenDetail,
   compact = false,
 }) {
+  useTranslation('health'); // re-render on a language change
   const { episode, catalogEntry, gate, checkedInToday } = item || {};
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
@@ -285,7 +290,7 @@ export default function EpisodeCard({
       await advanceStage(episode._id);
       onChanged?.();
     } catch (e) {
-      setActionError(e?.response?.data?.error || 'Could not advance');
+      setActionError(e?.response?.data?.error || tr('advanceFailed'));
     } finally {
       setBusy(false);
     }
@@ -298,7 +303,7 @@ export default function EpisodeCard({
       await markSpeedStepCleared(episode._id);
       onChanged?.();
     } catch (e) {
-      setActionError(e?.response?.data?.error || 'Could not update');
+      setActionError(e?.response?.data?.error || tr('updateFailed'));
     } finally {
       setBusy(false);
     }
@@ -311,7 +316,7 @@ export default function EpisodeCard({
       await stepBackStage(episode._id, gate?.reasons?.[0]?.title || 'Symptoms flared');
       onChanged?.();
     } catch (e) {
-      setActionError(e?.response?.data?.error || 'Could not step back');
+      setActionError(e?.response?.data?.error || tr('stepBackFailed'));
     } finally {
       setBusy(false);
     }
@@ -323,10 +328,10 @@ export default function EpisodeCard({
       <div className={`px-4 py-3 ${colors.bg} border-b ${colors.border}`}>
         <div className="flex items-center gap-2.5">
           <span className={`w-2.5 h-2.5 rounded-full ${colors.dot} flex-shrink-0`} />
-          <div className={`text-sm font-semibold ${colors.text}`}>{LIGHT_LABELS[light]}</div>
+          <div className={`text-sm font-semibold ${colors.text}`}>{tc(LIGHT_LABELS[light])}</div>
           {!checkedInToday && (
             <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-white/70 text-gray-600 font-medium">
-              No check-in today
+              {tr('noCheckInToday')}
             </span>
           )}
         </div>
@@ -336,8 +341,8 @@ export default function EpisodeCard({
               <div key={`${r.id}-${i}`} className="flex items-start gap-2">
                 <ExclamationTriangleIcon className={`w-4 h-4 flex-shrink-0 mt-0.5 ${colors.text}`} />
                 <div className="min-w-0">
-                  <div className={`text-xs font-semibold ${colors.text}`}>{r.title}</div>
-                  <div className="text-xs text-gray-600 leading-snug">{r.body}</div>
+                  <div className={`text-xs font-semibold ${colors.text}`}>{ht(r.title)}</div>
+                  <div className="text-xs text-gray-600 leading-snug">{ht(r.body)}</div>
                 </div>
               </div>
             ))}
@@ -345,7 +350,7 @@ export default function EpisodeCard({
         )}
         {gate?.requiresMedicalAttention && (
           <div className="mt-2 text-xs text-red-700 bg-white/70 rounded-lg px-2.5 py-2">
-            This is not a training-load problem. Please get it looked at before your next session.
+            {tr('seeDoctor')}
           </div>
         )}
       </div>
@@ -360,14 +365,14 @@ export default function EpisodeCard({
               className="text-left"
             >
               <div className="text-sm font-semibold text-gray-900 truncate">
-                {catalogEntry.shortLabel || catalogEntry.label}
-                {episode.side && episode.side !== 'n/a' ? ` · ${episode.side}` : ''}
+                {ht(catalogEntry.shortLabel || catalogEntry.label)}
+                {episode.side && episode.side !== 'n/a' ? ` · ${tc(episode.side)}` : ''}
               </div>
             </button>
             <div className="text-xs text-gray-500 mt-0.5">
-              Day {Math.max(1, Math.round((Date.now() - new Date(`${episode.startDate}T00:00:00Z`)) / 86400000))}
-              {episode.isRecurrence && ' · repeat'}
-              {episode.stepBackCount > 0 && ` · ${episode.stepBackCount} step-back${episode.stepBackCount > 1 ? 's' : ''}`}
+              {tr('day', { n: Math.max(1, Math.round((Date.now() - new Date(`${episode.startDate}T00:00:00Z`)) / 86400000)) })}
+              {episode.isRecurrence && ` · ${tr('repeat')}`}
+              {episode.stepBackCount > 0 && ` · ${tr('stepBacks', { count: episode.stepBackCount })}`}
             </div>
           </div>
           {!compact && (
@@ -383,11 +388,11 @@ export default function EpisodeCard({
           <StageTrack stages={stages} currentIndex={stageIndex} />
           <div className="flex items-baseline justify-between mt-1.5">
             <div className="text-xs font-semibold text-gray-800">
-              {stage?.name} <span className="font-normal text-gray-400">· {stageIndex + 1}/{stages.length}</span>
+              {ht(stage?.name)} <span className="font-normal text-gray-400">· {stageIndex + 1}/{stages.length}</span>
             </div>
             {gate?.volumePctOfBaseline != null && (
               <div className="text-xs text-gray-500">
-                {gate.volumePctOfBaseline}% of pre-injury volume
+                {tr('preInjuryVol', { pct: gate.volumePctOfBaseline })}
               </div>
             )}
           </div>
@@ -395,13 +400,13 @@ export default function EpisodeCard({
 
         {!compact && stage?.focus && (
           <div className="mt-2.5 text-xs text-gray-600 leading-relaxed bg-gray-50 rounded-lg px-3 py-2.5">
-            {stage.focus}
+            {ht(stage.focus)}
           </div>
         )}
 
         {!compact && (
           <div className="mt-2 text-xs text-gray-500 italic">
-            {loadResponseHeadline(catalogEntry)}
+            {tc(loadResponseHeadline(catalogEntry))}
           </div>
         )}
 
@@ -409,16 +414,16 @@ export default function EpisodeCard({
         {!compact && caps && (
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="bg-gray-50 rounded-lg px-3 py-2">
-              <div className="text-[11px] text-gray-500">Weekly ceiling</div>
+              <div className="text-[11px] text-gray-500">{tr('weeklyCeiling')}</div>
               <div className="text-sm font-semibold text-gray-900">
                 {caps.runningAllowed === false
-                  ? 'No running'
+                  ? tr('noRunning')
                   : formatDistance(caps.weeklyDistanceCapM)}
               </div>
             </div>
             <div className="bg-gray-50 rounded-lg px-3 py-2">
               <div className="text-[11px] text-gray-500">
-                {caps.speedCapMps != null ? `Speed ceiling (${caps.speedCapPct}%)` : 'Sessions / week'}
+                {caps.speedCapMps != null ? tr('speedCeilingPct', { pct: caps.speedCapPct }) : tr('sessionsWeek')}
               </div>
               <div className="text-sm font-semibold text-gray-900">
                 {caps.speedCapMps != null
@@ -442,7 +447,7 @@ export default function EpisodeCard({
         {!compact && gate?.stageGate?.conditions?.length > 0 && (
           <div className="mt-3 border-t border-gray-100 pt-2.5">
             <div className="text-xs font-semibold text-gray-700 mb-1">
-              {gate.stageGate.met ? 'Ready for the next stage' : 'To unlock the next stage'}
+              {gate.stageGate.met ? tr('ready') : tr('toUnlock')}
             </div>
             {gate.stageGate.conditions.map((c) => (
               <GateCondition key={c.id} condition={c} />
@@ -453,7 +458,7 @@ export default function EpisodeCard({
         {!compact && gate?.stageGate?.isFinalStage && (
           <div className="mt-3 flex items-center gap-2 text-xs text-green-700 bg-green-50 rounded-lg px-3 py-2">
             <CheckCircleIcon className="w-4 h-4 flex-shrink-0" />
-            Final stage - the episode closes itself once you have been clear for a few weeks.
+            {tr('finalStage')}
           </div>
         )}
 
@@ -469,7 +474,7 @@ export default function EpisodeCard({
                 : 'bg-blue-600 text-white hover:bg-blue-700'
             }`}
           >
-            {checkedInToday ? 'Update check-in' : 'Check in'}
+            {checkedInToday ? tr('updateCheckIn') : tr('checkIn')}
           </button>
           {gate?.canAdvance && (
             <button
@@ -478,7 +483,7 @@ export default function EpisodeCard({
               disabled={busy}
               className="px-3 py-2 rounded-lg text-sm font-semibold bg-green-600 text-white hover:bg-green-700 disabled:bg-gray-300 flex items-center gap-1.5"
             >
-              Next stage <ArrowRightIcon className="w-4 h-4" />
+              {tr('nextStage')} <ArrowRightIcon className="w-4 h-4" />
             </button>
           )}
           {gate?.stepBack && stageIndex > 0 && (
@@ -487,9 +492,9 @@ export default function EpisodeCard({
               onClick={doStepBack}
               disabled={busy}
               className="px-3 py-2 rounded-lg text-sm font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 disabled:opacity-50 flex items-center gap-1.5"
-              title="Repeat the previous stage"
+              title={tr('repeatPrev')}
             >
-              <ArrowUturnLeftIcon className="w-4 h-4" /> Step back
+              <ArrowUturnLeftIcon className="w-4 h-4" /> {tr('stepBack')}
             </button>
           )}
         </div>

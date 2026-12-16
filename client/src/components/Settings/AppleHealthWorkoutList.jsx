@@ -5,6 +5,8 @@ import { collectAppleHealthWorkouts, isAppleHealthSupported } from '../../servic
 import { getAppleHealthWorkoutStatus, syncAppleHealth } from '../../services/api';
 import { SettingsSection, SettingsRow, DoneCheck, RowButton } from './HealthSettingsRows';
 import { fmtDistance, fmtDuration, fmtWhen } from './activityRowFormat';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 /** Same window the sync uses — and the one Health itself keeps handy. */
 const WINDOW_DAYS = 90;
@@ -22,6 +24,7 @@ const READ_TIMEOUT_MS = 30000;
  * the server so they match exactly what a sync would do.
  */
 export default function AppleHealthWorkoutList({ isMobile = false, refreshKey = 0, onImported }) {
+  const { t } = useTranslation('settings');
   const supported = isAppleHealthSupported();
   const [workouts, setWorkouts] = useState([]);
   const [statusById, setStatusById] = useState(new Map());
@@ -62,13 +65,13 @@ export default function AppleHealthWorkoutList({ isMobile = false, refreshKey = 
       if (!mountedRef.current) return;
       setError(
         e?.message === 'read_slow'
-          ? 'Reading workouts from Health took too long. Pull to refresh, or open Health → Profile → Apps → LaChart and allow Workouts.'
-          : (e?.response?.data?.error || e?.message || 'Could not read workouts from Health.')
+          ? t('healthWorkouts.readSlow')
+          : (e?.response?.data?.error || e?.message || t('healthWorkouts.readFailed'))
       );
     } finally {
       if (mountedRef.current) setLoading(false);
     }
-  }, [supported]);
+  }, [supported, t]);
 
   useEffect(() => { load(); }, [load, refreshKey]);
 
@@ -101,7 +104,7 @@ export default function AppleHealthWorkoutList({ isMobile = false, refreshKey = 
         : { id, state: 'imported', importedAt: new Date().toISOString() }));
       announce(imported);
     } catch (e) {
-      if (mountedRef.current) setError(e?.response?.data?.error || e?.message || 'Import failed');
+      if (mountedRef.current) setError(e?.response?.data?.error || e?.message || t('shared.importFailed'));
     } finally {
       if (mountedRef.current) {
         setImportingIds((prev) => {
@@ -127,7 +130,7 @@ export default function AppleHealthWorkoutList({ isMobile = false, refreshKey = 
       if (!mountedRef.current) return;
       setStatusById(new Map(statuses.map((s) => [String(s.id), s])));
     } catch (e) {
-      if (mountedRef.current) setError(e?.response?.data?.error || e?.message || 'Import failed');
+      if (mountedRef.current) setError(e?.response?.data?.error || e?.message || t('shared.importFailed'));
     } finally {
       if (mountedRef.current) setImportingAll(false);
     }
@@ -141,22 +144,22 @@ export default function AppleHealthWorkoutList({ isMobile = false, refreshKey = 
   return (
     <SettingsSection
       isMobile={isMobile}
-      title={`Workouts in the last ${WINDOW_DAYS} days`}
+      title={t('healthWorkouts.title', { days: WINDOW_DAYS })}
       trailing={loading ? '…' : workouts.length}
     >
       {(importable.length > 0 || importedCount > 0 || duplicateCount > 0) && (
         <SettingsRow
           isMobile={isMobile}
           title={importable.length > 0
-            ? `${importable.length} workout${importable.length === 1 ? '' : 's'} ready to import`
-            : 'Everything is in LaChart'}
+            ? t('healthWorkouts.ready', { count: importable.length })
+            : t('healthWorkouts.allIn')}
           subtitle={[
-            importedCount > 0 ? `${importedCount} imported` : null,
-            duplicateCount > 0 ? `${duplicateCount} already here from Strava/Garmin` : null,
-          ].filter(Boolean).join(' · ') || 'Nothing imported yet'}
+            importedCount > 0 ? t('healthWorkouts.importedCount', { count: importedCount }) : null,
+            duplicateCount > 0 ? t('healthWorkouts.duplicateCount', { count: duplicateCount }) : null,
+          ].filter(Boolean).join(' · ') || t('healthWorkouts.nothingImported')}
           trailing={importable.length > 0 ? (
             <RowButton isMobile={isMobile} onClick={importAll} disabled={busy}>
-              {importingAll ? 'Importing…' : 'Import all'}
+              {importingAll ? t('shared.importing') : t('shared.importAll')}
             </RowButton>
           ) : (
             <RowButton isMobile={isMobile} variant="ghost" onClick={load} disabled={busy}>
@@ -174,14 +177,13 @@ export default function AppleHealthWorkoutList({ isMobile = false, refreshKey = 
 
       {loading && workouts.length === 0 && (
         <div className={`${isMobile ? 'px-2.5 py-3 text-[10px]' : 'px-4 py-4 text-sm'} text-gray-500`}>
-          Reading workouts from Health…
+          {t('healthWorkouts.reading')}
         </div>
       )}
 
       {!loading && workouts.length === 0 && !error && (
         <div className={`${isMobile ? 'px-2.5 py-3 text-[10px]' : 'px-4 py-4 text-sm'} text-gray-500`}>
-          No workouts found in Health for the last {WINDOW_DAYS} days. If you record with an Apple Watch,
-          open Health → Profile → Apps → LaChart and allow <strong>Workouts</strong>.
+          <Trans i18nKey="settings:healthWorkouts.empty" values={{ days: WINDOW_DAYS }} components={{ b: <strong /> }} />
         </div>
       )}
 
@@ -197,14 +199,14 @@ export default function AppleHealthWorkoutList({ isMobile = false, refreshKey = 
             title={fmtWhen(w.startDate)}
             subtitle={[w.type, meta, w.sourceName].filter(Boolean).join(' · ')}
             trailing={
-              state === 'imported' ? <DoneCheck isMobile={isMobile} label="Imported" />
+              state === 'imported' ? <DoneCheck isMobile={isMobile} label={t('shared.imported')} />
                 : state === 'duplicate' ? (
                   <span className={`${isMobile ? 'text-[9px]' : 'text-[11px]'} text-gray-400 font-medium`}>
-                    In LaChart
+                    {t('healthWorkouts.inLaChart')}
                   </span>
                 ) : (
                   <RowButton isMobile={isMobile} onClick={() => importOne(w)} disabled={isImporting || importingAll}>
-                    {isImporting ? '…' : 'Import'}
+                    {isImporting ? '…' : t('common:actions.import')}
                   </RowButton>
                 )
             }
@@ -216,7 +218,7 @@ export default function AppleHealthWorkoutList({ isMobile = false, refreshKey = 
         <SettingsRow
           isMobile={isMobile}
           onClick={() => setExpanded((v) => !v)}
-          title={expanded ? 'Show less' : `Show all ${workouts.length} workouts`}
+          title={expanded ? t('common:actions.showLess') : t('healthWorkouts.showAll', { count: workouts.length })}
         />
       )}
     </SettingsSection>

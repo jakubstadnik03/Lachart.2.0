@@ -12,6 +12,12 @@
  * table preview a period change before the save round-trips.
  */
 
+import tc from '../../i18n/content';
+import { getFixedT } from '../../i18n';
+
+const tr = getFixedT('atp');
+
+// Stored on the plan, so they stay English; `tc` translates them for display.
 export const PERIODS = [
   'Prepare',
   'Base 1', 'Base 2', 'Base 3',
@@ -57,7 +63,7 @@ export function periodTextColor(period) {
 /** "Base 3 - Week 2", or just the period when it has no week number yet. */
 export function periodLabel(period, periodWeek) {
   if (!period) return '';
-  return periodWeek ? `${period} - Week ${periodWeek}` : period;
+  return periodWeek ? tr('periodWeek', { period: tc(period), n: periodWeek }) : tc(period);
 }
 
 /** What the pattern would put on this week — used to preview a period change. */

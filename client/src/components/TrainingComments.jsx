@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthProvider';
 import { getTrainingComments, addTrainingComment, deleteTrainingComment } from '../services/api';
+import { useTranslation } from '../i18n';
+import { getLocale } from '../i18n/format';
 
 export default function TrainingComments({ trainingId, trainingType = 'training', isMobile = false }) {
+  const { t: tr } = useTranslation('training');
   const { user } = useAuth();
   const [comments, setComments] = useState([]);
   const [text, setText] = useState('');
@@ -45,8 +48,8 @@ export default function TrainingComments({ trainingId, trainingType = 'training'
 
   const fmtTime = (d) => {
     const date = new Date(d);
-    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' +
-      date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' }) + ' ' +
+      date.toLocaleTimeString(getLocale('en-GB'), { hour: '2-digit', minute: '2-digit' });
   };
 
   const canDelete = (comment) => {
@@ -61,7 +64,7 @@ export default function TrainingComments({ trainingId, trainingType = 'training'
           <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-3 3v-3z" />
           </svg>
-          <h3 className="text-sm font-semibold text-gray-800">Comments</h3>
+          <h3 className="text-sm font-semibold text-gray-800">{tr('comments.title')}</h3>
           {comments.length > 0 && <span className="text-xs text-gray-400">({comments.length})</span>}
         </div>
       )}
@@ -70,13 +73,13 @@ export default function TrainingComments({ trainingId, trainingType = 'training'
           <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-3 3v-3z" />
           </svg>
-          <span className="text-sm font-semibold text-gray-800">Comments {comments.length > 0 ? `(${comments.length})` : ''}</span>
+          <span className="text-sm font-semibold text-gray-800">{tr('comments.title')} {comments.length > 0 ? `(${comments.length})` : ''}</span>
         </div>
       )}
       <div className={`${isMobile ? '' : 'px-5 py-4'} space-y-3 max-h-64 overflow-y-auto`}>
-        {loading && <p className="text-xs text-gray-400">Loading...</p>}
+        {loading && <p className="text-xs text-gray-400">{tr('comments.loading')}</p>}
         {!loading && comments.length === 0 && (
-          <p className="text-xs text-gray-400 italic">No comments yet. Be the first to add one.</p>
+          <p className="text-xs text-gray-400 italic">{tr('comments.empty')}</p>
         )}
         {comments.map(c => {
           const isOwn = String(c.authorId) === String(user?._id);
@@ -97,7 +100,7 @@ export default function TrainingComments({ trainingId, trainingType = 'training'
               <div className={`flex-1 min-w-0 flex flex-col gap-0.5 ${isOwn ? 'items-end' : 'items-start'}`}>
                 <div className={`flex items-center gap-2 ${isOwn ? 'flex-row-reverse' : ''}`}>
                   <span className="text-[10px] font-semibold text-gray-700">{c.authorName}</span>
-                  <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${c.authorRole === 'coach' ? 'bg-violet-100 text-violet-700' : 'bg-blue-100 text-blue-700'}`}>{c.authorRole}</span>
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${c.authorRole === 'coach' ? 'bg-violet-100 text-violet-700' : 'bg-blue-100 text-blue-700'}`}>{c.authorRole === 'coach' ? tr('comments.coach') : c.authorRole === 'athlete' ? tr('comments.athlete') : c.authorRole}</span>
                   <span className="text-[9px] text-gray-400">{fmtTime(c.createdAt)}</span>
                 </div>
                 <div className={`relative max-w-[85%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${
@@ -108,7 +111,7 @@ export default function TrainingComments({ trainingId, trainingType = 'training'
                     <button
                       onClick={() => handleDelete(c._id)}
                       className={`absolute -top-1.5 -right-1.5 w-4 h-4 items-center justify-center bg-red-100 text-red-500 rounded-full hover:bg-red-200 transition-colors ${showDelete || !isMobile ? 'flex' : 'hidden group-hover:flex'}`}
-                      title="Delete"
+                      title={tr('comments.delete')}
                     >
                       <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -127,7 +130,7 @@ export default function TrainingComments({ trainingId, trainingType = 'training'
           type="text"
           value={text}
           onChange={e => setText(e.target.value)}
-          placeholder="Add a comment…"
+          placeholder={tr('comments.placeholder')}
           className={`flex-1 ${isMobile ? 'text-xs px-3 py-2' : 'text-sm px-3 py-2'} border border-gray-200 rounded-xl bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition`}
           maxLength={2000}
           disabled={submitting}
@@ -137,7 +140,7 @@ export default function TrainingComments({ trainingId, trainingType = 'training'
           disabled={!text.trim() || submitting}
           className={`${isMobile ? 'px-3 py-2 text-xs' : 'px-4 py-2 text-sm'} bg-primary text-white rounded-xl font-semibold disabled:opacity-40 hover:bg-primary-dark transition`}
         >
-          Send
+          {tr('comments.send')}
         </button>
       </form>
     </div>

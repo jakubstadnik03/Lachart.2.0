@@ -35,6 +35,26 @@ import useBluetoothCoreTemp from '../hooks/useBluetoothCoreTemp';
 import { saveBleDevice, loadBleDevice } from '../utils/bleDeviceMemory';
 import useWakeLock from '../hooks/useWakeLock';
 import * as audioCoach from '../utils/audioCoach';
+import { getFixedT, getLanguage } from '../i18n';
+import { getLocale } from '../i18n/format';
+
+const voiceT = getFixedT('workout');
+
+/** The spoken cue for the step that just started, in the app's language. */
+function stepCue(step, watts) {
+  const total = step.durationSeconds || 0;
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  const dur = [
+    m > 0 ? voiceT('voice.min', { count: m }) : null,
+    s > 0 || m === 0 ? voiceT('voice.sec', { count: s }) : null,
+  ].filter(Boolean).join(' ');
+  const type = step.stepType
+    ? voiceT(`planner:stepLegend.${step.stepType}`, { defaultValue: step.stepType })
+    : voiceT('voice.next');
+  const vars = { step: step.label || type, dur, w: watts };
+  return watts ? voiceT('voice.cueWatts', vars) : voiceT('voice.cue', vars);
+}
 
 const Ctx = createContext(null);
 
@@ -654,11 +674,8 @@ export function WorkoutSessionProvider({ children }) {
             if (ns) {
               const nsT = resolveErgWattsForStep(ns, cn, ergBiasRef.current)
                 ?? (ns.powerTarget ? resolveTargetWatts(ns.powerTarget, cn) : null);
-              const m = Math.floor((ns.durationSeconds || 0) / 60);
-              const s = (ns.durationSeconds || 0) % 60;
-              const dur = m > 0 ? (s > 0 ? `${m} minute${m > 1 ? 's' : ''} ${s} seconds` : `${m} minute${m > 1 ? 's' : ''}`) : `${s} seconds`;
               audioCoach.beep(1320, 180, 0.5);
-              audioCoach.speak(`${ns.label || ns.stepType || 'next step'}, ${dur}${nsT ? ` at ${nsT} watts` : ''}`);
+              audioCoach.speak(stepCue(ns, nsT), { lang: getLanguage() === 'en' ? 'en-US' : getLocale() });
             }
             if (pushErgRef.current) {
               pushErgRef.current(null, 'auto lap (timer)', { stepIdx: nextIdx, retry: true });

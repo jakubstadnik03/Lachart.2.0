@@ -1,0 +1,480 @@
+{
+  "moveCost": {
+    "moveAnyway": "Move it anyway",
+    "move": "Move it",
+    "nothingElse": "Nothing else on those days.",
+    "keep": "Keep it where it is",
+    "headline": {
+      "none": "No cost — this one is free",
+      "low": "Small change",
+      "medium": "This costs you something",
+      "high": "This breaks the structure"
+    },
+    "collisionOne": "{{title}} is already on that day — you'd be doing both ({{tss}} TSS total).",
+    "collisionMany": "{{n}} sessions are already on that day — {{tss}} TSS in one day.",
+    "hardSession": "a hard session",
+    "twoSame": "two {{name}} sessions",
+    "and": "{{list}} and {{last}}",
+    "threeInARow": "That makes three hard days in a row — {{names}} sit either side of it.",
+    "backToBack": "Back-to-back hard days: {{names}} is right next to it.",
+    "spacingOk": "Keeps an easy day either side of it.",
+    "spacingImproved": "Better spaced than where it is now.",
+    "lastRestDay": "That was the only rest day that week — the move leaves you training seven days straight.",
+    "weekForward": "Moves {{tss}} TSS into the following week — that week becomes {{to}} TSS, this one drops to {{from}} TSS.",
+    "weekBack": "Pulls {{tss}} TSS back into the earlier week — that week becomes {{to}} TSS, the later one drops to {{from}} TSS.",
+    "yourRace": "Your race",
+    "raceSameDay": "{{race}} is that same day — a hard session this close eats into the taper.",
+    "raceLater_one": "{{race}} is {{count}} day later — a hard session this close eats into the taper.",
+    "raceLater_other": "{{race}} is {{count}} days later — a hard session this close eats into the taper.",
+    "race": "race",
+    "raceWeek": "Lands in race week ({{race}} in {{n}} days).",
+    "past": "That day has already passed — the session will show as missed unless you complete it.",
+    "session": "Session",
+    "noConflicts": "No conflicts."
+  },
+  "race": {
+    "feeling": {
+      "great": "Great",
+      "good": "Good",
+      "ok": "OK",
+      "tough": "Tough",
+      "rough": "Bad"
+    },
+    "formStatus": {
+      "overloading": "Overloading",
+      "fatigued": "Fatigued",
+      "building": "Building",
+      "fresh": "Fresh"
+    },
+    "sports": {
+      "run": "run",
+      "bike": "bike",
+      "swim": "swim",
+      "triathlon": "triathlon",
+      "hyrox": "hyrox",
+      "other": "other"
+    },
+    "priorityBadge": "{{priority}} race",
+    "raceDay": "race day",
+    "daysToGo_one": "days to go",
+    "daysToGo_other": "days to go",
+    "metrics": {
+      "formNow": "Form now",
+      "formRaceDay": "Form on race day",
+      "fitnessNow": "Fitness now",
+      "targetCtl": "Target CTL",
+      "projShort": "proj. {{value}}",
+      "fitnessRace": "Fitness on race"
+    },
+    "activities": "Race activities",
+    "activityFallback": "Activity",
+    "reflection": {
+      "title": "Race reflection",
+      "rpeValue": "RPE {{value}}/10",
+      "distanceKm": "Distance km",
+      "result": "Result",
+      "resultPlaceholder": "3rd AG",
+      "swimKm": "🏊 Swim km",
+      "bikeKm": "🚴 Bike km",
+      "runKm": "🏃 Run km",
+      "notePlaceholder": "Note for yourself or your coach…",
+      "save": "Save reflection",
+      "empty": "No reflection yet — how did it go?"
+    },
+    "chart": {
+      "raceLabel": "Race",
+      "notEnoughData": "Not enough training data yet — complete a few workouts to see your Form curve.",
+      "intro": "How your Form (freshness) should build toward race day based on your plan",
+      "form": "Form",
+      "formPlanned": "Form (planned)",
+      "fitness": "Fitness",
+      "fitnessPlanned": "Fitness (planned)",
+      "targetCtl": "Target {{value}} CTL",
+      "legendForm": "Form (TSB)",
+      "legendFitness": "Fitness (CTL)",
+      "legendProjection": "Planned projection",
+      "taperHint": "A-race taper window — Form should rise as fatigue drops. Check your planned volume in the calendar."
+    },
+    "edit": {
+      "title": "Edit race",
+      "namePlaceholder": "Race name",
+      "priorityA": "A — goal race",
+      "priorityB": "B race",
+      "priorityC": "C race",
+      "locationPlaceholder": "Location (optional)",
+      "notesPlaceholder": "Notes (optional)"
+    },
+    "delete": {
+      "confirm": "Tap again to confirm delete",
+      "button": "Delete race"
+    }
+  },
+  "trainingLog": {
+    "title": "Training Log",
+    "count_one": "{{count}} trainings",
+    "count_other": "{{count}} trainings",
+    "stravaImported_one": "Strava: {{count}} new activity imported",
+    "stravaImported_other": "Strava: {{count}} new activities imported",
+    "untitled": "Untitled Training",
+    "added": "Training successfully added!",
+    "uncategorized": "Uncategorized",
+    "categories": "Categories",
+    "allCategories": "All categories",
+    "addTraining": "Add Training",
+    "adding": "Adding…",
+    "dismiss": "Dismiss",
+    "loadingComparison": "Loading comparison…",
+    "loadingLapComparison": "Loading lap comparison…",
+    "addingLactate": "Adding <b>{{value}} mmol/L</b> — type it into the Lactate cell of the right lap below.",
+    "sports": {
+      "bike": "Bike",
+      "run": "Run",
+      "swim": "Swim"
+    },
+    "errors": {
+      "noStravaId": "No Strava ID found for this activity.",
+      "noIntervals": "No intervals found for this activity.",
+      "openLactateForm": "Could not open lactate form",
+      "saveFailed": "Save failed",
+      "trainingNotFound": "Training not found",
+      "notAuthenticated": "User not authenticated",
+      "addFailed": "Failed to add training",
+      "addFailedDetail": "Failed to add training: {{message}}",
+      "updateFailed": "Failed to update training"
+    },
+    "locked": {
+      "availableOn": "Available on Athlete plan",
+      "upgrade": "Upgrade to Pro",
+      "banner": "Training Load, LT2 Trend, Training History, and export are locked on the Free plan.",
+      "analytics": "Training Analytics",
+      "loadTrend": "Training Load & LT2 Trend",
+      "history": "Training History & Export",
+      "comparison": "Training Comparison",
+      "lapComparison": "Lap Comparison"
+    }
+  },
+  "compliance": {
+    "onTarget": "On target",
+    "good": "Good",
+    "short": "Short",
+    "missed": "Missed"
+  },
+  "monthPicker": {
+    "prevYear": "Previous year",
+    "nextYear": "Next year"
+  },
+  "hover": {
+    "sessionFallback": "Session",
+    "raceInDays_one": " · in {{count}} day",
+    "raceInDays_other": " · in {{count}} days",
+    "raceToday": " · today",
+    "raceDaysAgo_one": " · {{count}} day ago",
+    "raceDaysAgo_other": " · {{count}} days ago",
+    "raceClick": "Click for the form chart around it",
+    "seasonPlan": "season plan",
+    "periodClick": "Click to open the annual plan"
+  },
+  "pair": {
+    "withSession": "Pair with a session",
+    "pair": "Pair",
+    "unpair": "Unpair",
+    "pairWith": "Pair with…",
+    "unpairTitle": "This session is not this plan"
+  },
+  "activityFallback": "Activity",
+  "backArrow": "← Back",
+  "plannedCard": {
+    "repeatWeeks": "Repeat for N weeks",
+    "fallbackTitle": "Planned workout",
+    "skipped": "skipped",
+    "steps_one": "{{count}} steps",
+    "steps_other": "{{count}} steps",
+    "viewResults": "View Results",
+    "dragHint": "Drag to another day to move · drop on another workout to reorder"
+  },
+  "commentCount_one": "{{count}} comment",
+  "commentCount_other": "{{count}} comments",
+  "addLactate": "Add lactate",
+  "addLaShort": "+ La",
+  "lapChart": {
+    "lapN": "Lap {{n}}",
+    "lapsPace": "Laps · pace {{unit}}",
+    "lapsPower": "Laps · power",
+    "deselect": "deselect"
+  },
+  "category": {
+    "set": "Set category",
+    "none": "No category",
+    "categories": "Categories",
+    "all": "All categories",
+    "setup": "Setup categories",
+    "label": "Category",
+    "uncategorized": "Uncategorized"
+  },
+  "compare": {
+    "noLaps": "No laps",
+    "thisCol": "This",
+    "workLapsTitle": "Work laps, side by side",
+    "workLapsSubWatts": "watts · difference vs this · bpm",
+    "workLapsSubPace": "pace · difference vs this · bpm",
+    "showFewerLaps": "Show fewer laps",
+    "showMoreLaps_one": "Show {{count}} more lap",
+    "showMoreLaps_other": "Show {{count}} more laps",
+    "match": {
+      "strong": "Strong match",
+      "good": "Good match",
+      "similar": "Similar",
+      "weak": "Weak match"
+    },
+    "failed": "Failed",
+    "filters": {
+      "sameName": "Same name",
+      "structure": "Similar structure",
+      "category": "Same category",
+      "lactate": "Similar lactate"
+    },
+    "lacShort": "Lac",
+    "workOnly": "Work only",
+    "empty": "No similar sessions found.",
+    "emptyHint": "Try enabling <b>Similar structure</b> for rides with generic titles.",
+    "thisSession": "This session",
+    "noLapsAvailable": "No laps available",
+    "hide": "hide",
+    "lapsToggle": "laps"
+  },
+  "cols": {
+    "dist": "Dist",
+    "pwr": "Pwr",
+    "la": "La"
+  },
+  "lapTypes": {
+    "warmup": "Warm-up",
+    "work": "Work",
+    "recovery": "Recovery",
+    "cooldown": "Cool-down",
+    "rest": "Rest"
+  },
+  "mam": {
+    "heartRate": "Heart Rate"
+  },
+  "activity": {
+    "deleteFailed": "Failed to delete activity: {{error}}",
+    "unknownError": "unknown error",
+    "detailError": {
+      "status": "The server answered {{status}}.",
+      "noConnection": "No connection.",
+      "generic": "Could not load it.",
+      "title": "Laps, map and charts are missing:"
+    },
+    "laps": {
+      "saveUnsupportedGarmin": "Saving laps is not supported for Garmin activities yet.",
+      "saveUnsupported": "Saving laps is not supported for this activity yet."
+    },
+    "switchTo": "Switch to {{label}}",
+    "rename": {
+      "title": "Rename this activity after its interval structure",
+      "to": "Rename to",
+      "dismiss": "Dismiss the suggested name"
+    },
+    "plannedDescription": "Planned description",
+    "completedNotes": "Completed notes",
+    "share": "Share activity",
+    "tabs": {
+      "summary": "Summary",
+      "mapGraph": "Map/Graph",
+      "peaks": "Peaks"
+    },
+    "basedOnDuration": "Based on Duration",
+    "workoutMetrics": "Workout Metrics",
+    "addPlanned": "+ Add planned workout",
+    "addLactatePlus": "+ Lactate",
+    "peakAt": "Peak at <b>{{label}}</b>",
+    "dismiss": "Dismiss",
+    "reloadStreams": "Reload streams",
+    "noGraphData": "No graph data available",
+    "entireWorkout": "Entire Workout",
+    "editDetails": "Edit activity details",
+    "openFull": "Open full activity",
+    "plannedVsCompleted": "Planned vs Completed",
+    "trainingOverview": "Training Overview",
+    "loadingStrava": "Loading Strava data…",
+    "loadStrava": "Load detailed Strava data",
+    "compareWithPast": "Compare with past sessions"
+  },
+  "editor": {
+    "errors": {
+      "duration": "Invalid duration — use 1:30:00, 1:30, 90m or 2h30m",
+      "distance": "Invalid distance — use {{unit}}, e.g. {{example}}",
+      "dateTime": "Invalid date or time",
+      "unknownType": "Could not determine activity type to save",
+      "saveFailed": "Save failed"
+    },
+    "title": "Edit activity",
+    "titlePlaceholder": "Activity title",
+    "commentCard": "Comment · calendar card",
+    "commentPlaceholder": "Short note shown on the calendar…",
+    "plannedPlaceholder": "Workout plan, intervals, coach instructions…",
+    "notesPlaceholder": "How did it go?",
+    "saveChanges": "Save changes",
+    "deleteConfirm": "Tap again to confirm delete",
+    "delete": "Delete activity from LaChart",
+    "deleteHint": "Removes this workout from LaChart only — it stays on Strava.",
+    "plannedDuration": "Planned duration",
+    "completedDuration": "Completed duration"
+  },
+  "stats": {
+    "avgSpeed": "Avg Speed",
+    "avgPace": "Avg Pace",
+    "totalTime": "Total Time",
+    "elGain": "El. Gain",
+    "nPower": "N. Power",
+    "avgPower": "Avg Power",
+    "work": "Work",
+    "elLoss": "El. Loss",
+    "wAvg": "W avg",
+    "maxLower": "max",
+    "avgLower": "avg",
+    "elev": "Elev",
+    "cad": "Cad",
+    "paceUnit": "Pace {{unit}}",
+    "avgHr": "Avg HR",
+    "strokesMin": "Strokes/min"
+  },
+  "laps": {
+    "autoCount_one": "{{count}} auto laps",
+    "autoCount_other": "{{count}} auto laps",
+    "smart": "Smart",
+    "saveFailed": "Could not save laps.",
+    "save": "Save laps",
+    "saved": "✓ Saved",
+    "saveLa": "Save {{count}} La",
+    "autoLabel": "Auto laps:",
+    "smartDetect": "Smart detect",
+    "addLactateForLap": "Add lactate for lap {{n}}"
+  },
+  "popup": {
+    "openActivity": "Open Activity",
+    "editPlanned": "Edit Planned Workout",
+    "addLactateTest": "+ Add Lactate Test"
+  },
+  "addSheet": {
+    "uploadFailed": "Upload failed",
+    "plan": {
+      "title": "Plan workout",
+      "sub": "Create a training plan entry"
+    },
+    "log": {
+      "title": "Log completed workout",
+      "sub": "Upload FIT or enter manually"
+    },
+    "race": {
+      "title": "Plan a race",
+      "sub": "Add a race / goal event to this day",
+      "priorityA": "A — goal",
+      "targetCtl": "Target CTL (optional)",
+      "add": "Add race"
+    },
+    "theme": {
+      "title": "Day theme",
+      "sub": "Tag this day (LT2, Recovery, …)"
+    },
+    "period": {
+      "title": "Period",
+      "sub": "Vacation, training camp, work trip…"
+    },
+    "fit": {
+      "title": "Upload FIT file",
+      "sub": "Import from Garmin, Wahoo, etc.",
+      "choose": "Choose file"
+    },
+    "manual": {
+      "title": "Add manually",
+      "sub": "Enter distance, time, TSS…",
+      "heading": "Manual workout",
+      "titleLabel": "Title (optional)",
+      "titlePlaceholder": "{{sport}} workout",
+      "durationPlaceholder": "h:mm:ss",
+      "distance": "Distance ({{unit}})",
+      "elevation": "Elevation gain (m)",
+      "avgHr": "Avg heart rate (bpm)",
+      "notesPlaceholder": "How did it feel?",
+      "save": "Save workout"
+    },
+    "uploading": "Uploading…"
+  },
+  "weekReview": {
+    "title": "Week review",
+    "addNote": "Add note",
+    "placeholder": "How did the week go? Fatigue, sleep, anything your coach should know…",
+    "empty": "No note for this week yet."
+  },
+  "dayPlan": {
+    "saveFailed": "Failed to save day theme",
+    "deleteFailed": "Failed to delete day theme",
+    "theme": "Theme",
+    "themePlaceholder": "e.g. LT2, Threshold, Easy spin, Long run",
+    "notesPlaceholder": "Focus, intent, coach instructions…",
+    "repeatWeekly": "Repeat weekly",
+    "repeatNo": "No",
+    "repeatWks_one": "{{count}} wks",
+    "repeatWks_other": "{{count}} wks",
+    "repeatHint_one": "Also applied to every {{weekday}} for the next {{count}} weeks.",
+    "repeatHint_other": "Also applied to every {{weekday}} for the next {{count}} weeks.",
+    "remove": "Remove day theme"
+  },
+  "period": {
+    "pickDates": "Pick a start and end date.",
+    "saveFailed": "Failed to save period",
+    "deleteFailed": "Failed to delete period",
+    "edit": "Edit period",
+    "add": "Add period",
+    "notesPlaceholder": "e.g. Sierra Nevada camp, client visit…",
+    "remove": "Remove period"
+  },
+  "wellness": {
+    "stripTitle": "Apple Health — sleep · resting HR · HRV. Tap for trends."
+  },
+  "grid": {
+    "addDayTheme": "Add day theme",
+    "addThemeShort": "+ theme",
+    "summary": "Summary",
+    "move": "Move",
+    "copyHere": "Copy here",
+    "moveHere": "Move here",
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more"
+  },
+  "toolbar": {
+    "previous": "Previous",
+    "periodTitle": "Add a multi-day period (vacation, training camp, …)",
+    "period": "+ Period",
+    "injuryTitle": "Log an injury or illness",
+    "injury": "+ Injury",
+    "metricsTitle": "Log weight, sleep, steps and how you feel",
+    "metrics": "+ Metrics",
+    "raceTitle": "Plan a race / goal event",
+    "race": "+ Race",
+    "exitFullscreen": "Exit fullscreen",
+    "fullscreen": "Fullscreen"
+  },
+  "mobile": {
+    "tabs": {
+      "calendar": "Calendar",
+      "charts": "Charts",
+      "planner": "Planner"
+    },
+    "hideCalendar": "Hide calendar",
+    "showCalendar": "Show calendar",
+    "charts": {
+      "volume": "Volume",
+      "sports": "Sports",
+      "weeklyVolume": "Weekly volume (hours)",
+      "weeklyTss": "Weekly TSS",
+      "sportDistribution": "Sport distribution (hours)"
+    },
+    "addToDay": "Add to this day",
+    "restDay": "Rest day",
+    "weekSummary": "Week summary",
+    "donePlan": "done / plan"
+  }
+}

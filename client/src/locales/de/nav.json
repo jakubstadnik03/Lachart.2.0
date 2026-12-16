@@ -1,0 +1,229 @@
+{
+  "menu": {
+    "heading": "Menü",
+    "dashboard": "Dashboard",
+    "testing": "Tests",
+    "trainingCalendar": "Trainingskalender",
+    "workoutPlanner": "Trainingsplaner",
+    "annualPlan": "Jahresplan",
+    "lactateStatistics": "Laktatstatistik",
+    "training": "Training",
+    "lactateTesting": "Laktattest",
+    "athletes": "Athleten",
+    "profile": "Profil",
+    "adminDashboard": "Admin-Dashboard",
+    "settings": "Einstellungen",
+    "support": "Support",
+    "logOut": "Abmelden",
+    "logoAlt": "LaChart-Logo",
+    "avatarAlt": "Profilbild",
+    "loadingAthletes": "Athleten werden geladen…",
+    "pending": "ausstehend",
+    "noAthletes": "Noch keine Athleten.",
+    "addOne": "Hinzufügen",
+    "startTrial": "2 Wochen kostenlos testen"
+  },
+  "guest": {
+    "freeTools": "Kostenlose Tools",
+    "noAccount": "Kein Konto nötig",
+    "calculators": "Rechner",
+    "learn": "Wissen",
+    "signUpFree": "Kostenlos registrieren",
+    "signIn": "Anmelden",
+    "createFreeAccount": "Kostenlos registrieren"
+  },
+  "guestTools": {
+    "lactate": "Laktatkurven-Rechner",
+    "ftp": "FTP-Rechner",
+    "vo2max": "VO2max-Rechner",
+    "race": "Wettkampfprognose",
+    "tss": "TSS-Rechner",
+    "zones": "Trainingszonen-Rechner",
+    "env": "Hitze & Höhe",
+    "weight": "Gewicht & Leistung",
+    "zone2": "Zone-2-Helfer",
+    "guide": "Laktat-Guide",
+    "about": "Über LaChart",
+    "app": "iPhone-App"
+  },
+  "header": {
+    "toggleMenu": "Menü ein-/ausblenden",
+    "downloadAria": "LaChart im App Store laden",
+    "downloadTitle": "LaChart für das iPhone laden",
+    "downloadApp": "App laden",
+    "guideAria": "Was du in LaChart machen kannst",
+    "guideTitle": "Was alles geht",
+    "whatsNew": "Neuigkeiten",
+    "whatsNewTitle": "Neu in LaChart",
+    "unreadUpdates": "Ungelesene Neuigkeiten",
+    "hi": "Hi {{name}},",
+    "welcomeBack": "Willkommen zurück!"
+  },
+  "notifications": {
+    "title": "Mitteilungen",
+    "markAllRead": "Alle gelesen",
+    "clearAll": "Alle löschen",
+    "empty": "Keine Mitteilungen",
+    "emptyYet": "Noch keine Mitteilungen",
+    "from": "von {{name}}",
+    "justNow": "gerade eben",
+    "minutesAgo": "vor {{n}} Min.",
+    "hoursAgo": "vor {{n}} Std.",
+    "daysAgo": "vor {{n}} T."
+  },
+  "search": {
+    "placeholder": "Trainings, Tests, Athleten suchen...",
+    "minChars": "Mindestens 2 Zeichen eingeben...",
+    "noResults": "Keine Ergebnisse",
+    "searching": "Suche läuft...",
+    "untitledTraining": "Training ohne Titel",
+    "untitledActivity": "Aktivität ohne Titel",
+    "testOn": "Test {{date}}",
+    "types": {
+      "fitTraining": "FIT-Training",
+      "stravaActivity": "Strava-Aktivität",
+      "training": "Training",
+      "test": "Test",
+      "athlete": "Athlet"
+    }
+  },
+  "sportsSelector": {
+    "all": "Alle"
+  },
+  "tabs": {
+    "home": "Start",
+    "athletes": "Athleten",
+    "testing": "Tests",
+    "calendar": "Kalender",
+    "training": "Training"
+  },
+  "profileSheet": {
+    "openProfile": "Dein Profil öffnen",
+    "signOut": "Abmelden"
+  },
+  "roles": {
+    "athlete": "Athlet",
+    "coach": "Trainer",
+    "tester": "Tester",
+    "testing": "Tester",
+    "admin": "Admin"
+  },
+  "coachBar": {
+    "me": "Ich",
+    "manage": "Verwalten →",
+    "showMyData": "Meine eigenen Daten zeigen",
+    "noTestData": "{{name}} · Keine Testdaten",
+    "addAthlete": "Athlet hinzufügen",
+    "add": "Neu",
+    "needTesting_one": "{{count}} braucht einen Test",
+    "needTesting_other": "{{count}} brauchen einen Test",
+    "pending_one": "{{count}} ausstehend",
+    "pending_other": "{{count}} ausstehend",
+    "athletes_one": "<b>{{count}}</b> Athlet",
+    "athletes_other": "<b>{{count}}</b> Athleten"
+  },
+  "footer": {
+    "rights": "© 2026 LaChart. Alle Rechte vorbehalten.",
+    "supportTitle": "Die Entwicklung von LaChart unterstützen",
+    "coffee": "Spendier mir einen Kaffee"
+  },
+  "trial": {
+    "title": "LaChart Pro 2 Wochen kostenlos testen",
+    "text": "Unbegrenzte Tests, erweiterte Analysen, PDF-Berichte und mehr — jederzeit kündbar.",
+    "cta": "Kostenlos testen →",
+    "dismiss": "Ausblenden"
+  },
+  "athleteSelector": {
+    "loading": "Athleten werden geladen...",
+    "select": "Athlet auswählen",
+    "me": "{{name}} (ich)",
+    "waiting": "{{name}} (wartet auf Bestätigung)"
+  },
+  "impersonation": {
+    "thisAthlete": "dieser Athlet",
+    "admin": "Admin",
+    "signedInAs": "Angemeldet als {{who}}",
+    "note": "— du siehst die Daten einer anderen Person",
+    "switching": "Wechsle…",
+    "backTo": "Zurück zu {{name}}"
+  },
+  "upgrade": {
+    "thisFeature": "Diese Funktion",
+    "premiumFeature": "Premium-Funktion",
+    "includedStore": "Das ist in <b>LaChart {{plan}}</b> enthalten. Schon ein Abo über <site>lachart.net</site>? Dann melde dich hier mit derselben E-Mail an.",
+    "includedWeb": "Das ist in <b>LaChart {{plan}}</b> enthalten. Wenn du über dein Konto auf <site>lachart.net</site> schon Zugang hast, melde dich hier mit derselben E-Mail an.",
+    "managedOnWeb": "Abos werden auf lachart.net verwaltet.",
+    "openWebsite": "lachart.net öffnen",
+    "unlockWith": "Schalte das mit <b>LaChart {{plan}}</b> frei — die ersten 2 Wochen sind kostenlos, heute wird nichts abgebucht.",
+    "perMonthAfterTrial": "/ Monat nach 2 Wochen Testphase",
+    "redirecting": "Weiter zur Kasse…",
+    "tryFree": "🎁 {{plan}} 2 Wochen kostenlos testen",
+    "checkoutFailed": "Bezahlung fehlgeschlagen",
+    "subscriptionSettings": "Zu den Abo-Einstellungen",
+    "maybeLater": "Vielleicht später"
+  },
+  "lock": {
+    "unlock": "Mit Premium freischalten",
+    "premiumAdds": "Mit Premium dazu",
+    "tryDaysFree": "{{days}} Tage kostenlos testen",
+    "terms": "Danach {{price}} pro Monat. Kündige jederzeit vor Ende der Testphase, dann wird nichts berechnet.",
+    "opensWebsite": "Öffnet lachart.net in deinem Browser."
+  },
+  "paywall": {
+    "headlineCoach": "Coache dein Team<br/><g>vom Handy aus.</g>",
+    "headlineAthlete": "Wisse, dass dein Training<br/><g>wirkt.</g>",
+    "subCoach": "Alles über jeden Athleten, gemessen an den eigenen Schwellen.",
+    "subAthlete": "Jede Einheit gemessen an deinen eigenen Laktatschwellen.",
+    "notNow": "Nicht jetzt"
+  },
+  "paywallBenefits": {
+    "formFitness": {
+      "title": "Form & Fitness",
+      "text": "Nach jeder Einheit, mit 90-Tage-Trend"
+    },
+    "everyTest": {
+      "title": "Jeder Laktattest",
+      "text": "Wie sich LT1 und LT2 verschoben haben"
+    },
+    "gettingFaster": {
+      "title": "Wirst du schneller?",
+      "text": "Wiederholte Einheiten für dich verglichen"
+    },
+    "zonesKeepUp": {
+      "title": "Zonen, die mitziehen",
+      "text": "Schwellen zwischen den Tests geschätzt"
+    },
+    "wholeTeam": {
+      "title": "Dein ganzes Team",
+      "text": "Form, Tests und Training an einem Ort"
+    },
+    "testsForThem": {
+      "title": "Tests für sie",
+      "text": "Ihre Zonen aktualisieren sich mit jedem Test"
+    },
+    "planFromTemplates": {
+      "title": "Mit Vorlagen planen",
+      "text": "Direkt in ihren Kalender und auf die Uhr"
+    },
+    "isItWorking": {
+      "title": "Wirkt es?",
+      "text": "Ihre LT2-Einheiten über Monate verglichen"
+    }
+  },
+  "toasts": {
+    "zonesSavedAthlete": "Trainingszonen für deinen Athleten gespeichert",
+    "zonesSaveAthleteError": "Fehler beim Speichern der Trainingszonen des Athleten",
+    "profileUpdated": "Profil aktualisiert",
+    "profileUpdateError": "Fehler beim Aktualisieren des Profils",
+    "unitsSaved": "Einheiten gespeichert",
+    "unitsError": "Fehler beim Aktualisieren der Einheiten",
+    "zonesUpdatedOk": "Trainingszonen aktualisiert",
+    "zonesUpdated": "Trainingszonen aktualisiert",
+    "zonesUpdateError": "Fehler beim Aktualisieren der Trainingszonen",
+    "stravaConnected": "Strava verbunden",
+    "yourAthlete": "dein Athlet"
+  },
+  "layout": {
+    "loading": "Lädt..."
+  }
+}

@@ -3,6 +3,7 @@ import {
   extractLactateThresholds,
   formatThresholdIntensity,
 } from '../../utils/extractLactateThresholds';
+import { useTranslation } from '../../i18n';
 
 /**
  * LT1/LT2 read off a test, for the native tracker-connect prompts.
@@ -12,7 +13,8 @@ import {
  * sparse to fit a curve renders nothing and the prompt still works without it,
  * rather than showing a row of dashes.
  */
-export default function TrackerPromptThresholds({ test, caption = 'From the test you just saved' }) {
+export default function TrackerPromptThresholds({ test, caption }) {
+  const { t } = useTranslation('nativeDashboard');
   if (!test) return null;
   let thresholds = null;
   try {
@@ -43,11 +45,11 @@ export default function TrackerPromptThresholds({ test, caption = 'From the test
         fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase',
         color: '#9ca3af', marginBottom: 10,
       }}>
-        {caption}
+        {caption === undefined ? t('trackerPrompt.caption') : caption}
       </div>
       <div style={{ display: 'flex', gap: 12 }}>
-        {lt1 ? cell('LT1 · aerobic', lt1, thresholds?.lt1Hr) : null}
-        {lt2 ? cell('LT2 · anaerobic', lt2, thresholds?.lt2Hr) : null}
+        {lt1 ? cell(t('trackerPrompt.lt1'), lt1, thresholds?.lt1Hr) : null}
+        {lt2 ? cell(t('trackerPrompt.lt2'), lt2, thresholds?.lt2Hr) : null}
       </div>
     </div>
   );

@@ -1,0 +1,480 @@
+{
+  "moveCost": {
+    "moveAnyway": "Trotzdem verschieben",
+    "move": "Verschieben",
+    "nothingElse": "Sonst nichts an diesen Tagen.",
+    "keep": "Lassen, wo es ist",
+    "headline": {
+      "none": "Kostet nichts, das passt",
+      "low": "Kleine Änderung",
+      "medium": "Das kostet dich etwas",
+      "high": "Das bringt die Struktur durcheinander"
+    },
+    "collisionOne": "An dem Tag steht schon {{title}}. Du würdest beides machen (insgesamt {{tss}} TSS).",
+    "collisionMany": "An dem Tag stehen schon {{n}} Einheiten: {{tss}} TSS an einem Tag.",
+    "hardSession": "eine harte Einheit",
+    "twoSame": "2× {{name}}",
+    "and": "{{list}} und {{last}}",
+    "threeInARow": "Das wären drei harte Tage in Folge. Direkt daneben: {{names}}.",
+    "backToBack": "Zwei harte Tage hintereinander. Direkt daneben: {{names}}.",
+    "spacingOk": "Davor und danach bleibt ein lockerer Tag.",
+    "spacingImproved": "Besser verteilt als jetzt.",
+    "lastRestDay": "Das war der einzige Ruhetag der Woche. Damit trainierst du sieben Tage am Stück.",
+    "weekForward": "Verschiebt {{tss}} TSS in die Folgewoche: Sie kommt auf {{to}} TSS, diese sinkt auf {{from}} TSS.",
+    "weekBack": "Zieht {{tss}} TSS in die frühere Woche: Sie kommt auf {{to}} TSS, die spätere sinkt auf {{from}} TSS.",
+    "yourRace": "Dein Wettkampf",
+    "raceSameDay": "{{race}} ist am selben Tag. Eine harte Einheit so kurz davor stört das Tapering.",
+    "raceLater_one": "{{race}} ist {{count}} Tag später. Eine harte Einheit so kurz davor stört das Tapering.",
+    "raceLater_other": "{{race}} ist {{count}} Tage später. Eine harte Einheit so kurz davor stört das Tapering.",
+    "race": "Wettkampf",
+    "raceWeek": "Fällt in die Wettkampfwoche ({{race}}, Tage bis dahin: {{n}}).",
+    "past": "Der Tag ist schon vorbei. Die Einheit gilt als verpasst, wenn du sie nicht abschließt.",
+    "session": "Einheit",
+    "noConflicts": "Keine Konflikte."
+  },
+  "race": {
+    "feeling": {
+      "great": "Super",
+      "good": "Gut",
+      "ok": "Okay",
+      "tough": "Hart",
+      "rough": "Schlecht"
+    },
+    "formStatus": {
+      "overloading": "Überlastung",
+      "fatigued": "Ermüdet",
+      "building": "Im Aufbau",
+      "fresh": "Frisch"
+    },
+    "sports": {
+      "run": "Laufen",
+      "bike": "Rad",
+      "swim": "Schwimmen",
+      "triathlon": "Triathlon",
+      "hyrox": "Hyrox",
+      "other": "Sonstiges"
+    },
+    "priorityBadge": "{{priority}}-Wettkampf",
+    "raceDay": "Wettkampftag",
+    "daysToGo_one": "Tag noch",
+    "daysToGo_other": "Tage noch",
+    "metrics": {
+      "formNow": "Form jetzt",
+      "formRaceDay": "Form am Wettkampftag",
+      "fitnessNow": "Fitness jetzt",
+      "targetCtl": "Ziel-CTL",
+      "projShort": "Progn. {{value}}",
+      "fitnessRace": "Fitness am Wettkampf"
+    },
+    "activities": "Wettkampfaktivitäten",
+    "activityFallback": "Aktivität",
+    "reflection": {
+      "title": "Wettkampf-Rückblick",
+      "rpeValue": "RPE {{value}}/10",
+      "distanceKm": "Distanz km",
+      "result": "Ergebnis",
+      "resultPlaceholder": "3. AK",
+      "swimKm": "🏊 Schwimmen km",
+      "bikeKm": "🚴 Rad km",
+      "runKm": "🏃 Laufen km",
+      "notePlaceholder": "Notiz für dich oder deinen Trainer…",
+      "save": "Rückblick speichern",
+      "empty": "Noch kein Rückblick — wie lief es?"
+    },
+    "chart": {
+      "raceLabel": "Rennen",
+      "notEnoughData": "Noch nicht genug Trainingsdaten — absolviere ein paar Einheiten, um deine Formkurve zu sehen.",
+      "intro": "Wie sich deine Form (Frische) laut Plan bis zum Wettkampftag aufbauen sollte",
+      "form": "Form",
+      "formPlanned": "Form (geplant)",
+      "fitness": "Fitness",
+      "fitnessPlanned": "Fitness (geplant)",
+      "targetCtl": "Ziel {{value}} CTL",
+      "legendForm": "Form (TSB)",
+      "legendFitness": "Fitness (CTL)",
+      "legendProjection": "Geplante Prognose",
+      "taperHint": "Tapering-Fenster für den A-Wettkampf — die Form sollte steigen, während die Ermüdung sinkt. Prüfe dein geplantes Volumen im Kalender."
+    },
+    "edit": {
+      "title": "Wettkampf bearbeiten",
+      "namePlaceholder": "Name des Wettkampfs",
+      "priorityA": "A — Hauptwettkampf",
+      "priorityB": "B-Wettkampf",
+      "priorityC": "C-Wettkampf",
+      "locationPlaceholder": "Ort (optional)",
+      "notesPlaceholder": "Notizen (optional)"
+    },
+    "delete": {
+      "confirm": "Zum Löschen erneut tippen",
+      "button": "Wettkampf löschen"
+    }
+  },
+  "trainingLog": {
+    "title": "Trainingstagebuch",
+    "count_one": "{{count}} Training",
+    "count_other": "{{count}} Trainings",
+    "stravaImported_one": "Strava: {{count}} neue Aktivität importiert",
+    "stravaImported_other": "Strava: {{count}} neue Aktivitäten importiert",
+    "untitled": "Unbenanntes Training",
+    "added": "Training erfolgreich hinzugefügt!",
+    "uncategorized": "Ohne Kategorie",
+    "categories": "Kategorien",
+    "allCategories": "Alle Kategorien",
+    "addTraining": "Training hinzufügen",
+    "adding": "Wird hinzugefügt…",
+    "dismiss": "Schließen",
+    "loadingComparison": "Vergleich wird geladen…",
+    "loadingLapComparison": "Rundenvergleich wird geladen…",
+    "addingLactate": "<b>{{value}} mmol/L</b> wird hinzugefügt — trage den Wert unten in die Laktat-Zelle der richtigen Runde ein.",
+    "sports": {
+      "bike": "Rad",
+      "run": "Laufen",
+      "swim": "Schwimmen"
+    },
+    "errors": {
+      "noStravaId": "Keine Strava-ID für diese Aktivität gefunden.",
+      "noIntervals": "Keine Intervalle in dieser Aktivität gefunden.",
+      "openLactateForm": "Laktatformular konnte nicht geöffnet werden",
+      "saveFailed": "Speichern fehlgeschlagen",
+      "trainingNotFound": "Training nicht gefunden",
+      "notAuthenticated": "Benutzer nicht angemeldet",
+      "addFailed": "Training konnte nicht hinzugefügt werden",
+      "addFailedDetail": "Training konnte nicht hinzugefügt werden: {{message}}",
+      "updateFailed": "Training konnte nicht aktualisiert werden"
+    },
+    "locked": {
+      "availableOn": "Im Athlete-Tarif verfügbar",
+      "upgrade": "Auf Pro upgraden",
+      "banner": "Trainingsbelastung, LT2-Trend, Trainingsverlauf und Export sind im Free-Tarif gesperrt.",
+      "analytics": "Trainingsanalyse",
+      "loadTrend": "Trainingsbelastung & LT2-Trend",
+      "history": "Trainingsverlauf & Export",
+      "comparison": "Trainingsvergleich",
+      "lapComparison": "Rundenvergleich"
+    }
+  },
+  "compliance": {
+    "onTarget": "Im Soll",
+    "good": "Gut",
+    "short": "Zu kurz",
+    "missed": "Verpasst"
+  },
+  "monthPicker": {
+    "prevYear": "Vorheriges Jahr",
+    "nextYear": "Nächstes Jahr"
+  },
+  "hover": {
+    "sessionFallback": "Einheit",
+    "raceInDays_one": " · in {{count}} Tag",
+    "raceInDays_other": " · in {{count}} Tagen",
+    "raceToday": " · heute",
+    "raceDaysAgo_one": " · vor {{count}} Tag",
+    "raceDaysAgo_other": " · vor {{count}} Tagen",
+    "raceClick": "Klicken für den Formverlauf rund um den Wettkampf",
+    "seasonPlan": "Saisonplan",
+    "periodClick": "Klicken, um den Jahresplan zu öffnen"
+  },
+  "pair": {
+    "withSession": "Mit einer Einheit verknüpfen",
+    "pair": "Verknüpfen",
+    "unpair": "Trennen",
+    "pairWith": "Verknüpfen mit…",
+    "unpairTitle": "Diese Einheit gehört nicht zu diesem Plan"
+  },
+  "activityFallback": "Aktivität",
+  "backArrow": "← Zurück",
+  "plannedCard": {
+    "repeatWeeks": "N Wochen wiederholen",
+    "fallbackTitle": "Geplante Einheit",
+    "skipped": "ausgelassen",
+    "steps_one": "{{count}} Schritt",
+    "steps_other": "{{count}} Schritte",
+    "viewResults": "Ergebnisse ansehen",
+    "dragHint": "Auf einen anderen Tag ziehen zum Verschieben · auf eine andere Einheit ablegen zum Umsortieren"
+  },
+  "commentCount_one": "{{count}} Kommentar",
+  "commentCount_other": "{{count}} Kommentare",
+  "addLactate": "Laktat hinzufügen",
+  "addLaShort": "+ La",
+  "lapChart": {
+    "lapN": "Runde {{n}}",
+    "lapsPace": "Runden · Pace {{unit}}",
+    "lapsPower": "Runden · Leistung",
+    "deselect": "abwählen"
+  },
+  "category": {
+    "set": "Kategorie wählen",
+    "none": "Keine Kategorie",
+    "categories": "Kategorien",
+    "all": "Alle Kategorien",
+    "setup": "Kategorien einrichten",
+    "label": "Kategorie",
+    "uncategorized": "Ohne Kategorie"
+  },
+  "compare": {
+    "noLaps": "Keine Runden",
+    "thisCol": "Diese",
+    "workLapsTitle": "Belastungsrunden im Vergleich",
+    "workLapsSubWatts": "Watt · Differenz zu dieser · bpm",
+    "workLapsSubPace": "Pace · Differenz zu dieser · bpm",
+    "showFewerLaps": "Weniger Runden anzeigen",
+    "showMoreLaps_one": "{{count}} weitere Runde anzeigen",
+    "showMoreLaps_other": "{{count}} weitere Runden anzeigen",
+    "match": {
+      "strong": "Starke Übereinstimmung",
+      "good": "Gute Übereinstimmung",
+      "similar": "Ähnlich",
+      "weak": "Schwache Übereinstimmung"
+    },
+    "failed": "Fehlgeschlagen",
+    "filters": {
+      "sameName": "Gleicher Name",
+      "structure": "Ähnliche Struktur",
+      "category": "Gleiche Kategorie",
+      "lactate": "Ähnliches Laktat"
+    },
+    "lacShort": "Lak",
+    "workOnly": "Nur Belastung",
+    "empty": "Keine ähnlichen Einheiten gefunden.",
+    "emptyHint": "Aktiviere <b>Ähnliche Struktur</b> für Fahrten mit generischen Titeln.",
+    "thisSession": "Diese Einheit",
+    "noLapsAvailable": "Keine Runden verfügbar",
+    "hide": "ausblenden",
+    "lapsToggle": "Runden"
+  },
+  "cols": {
+    "dist": "Dist",
+    "pwr": "Leist.",
+    "la": "La"
+  },
+  "lapTypes": {
+    "warmup": "Warm-up",
+    "work": "Belastung",
+    "recovery": "Erholung",
+    "cooldown": "Cool-down",
+    "rest": "Pause"
+  },
+  "mam": {
+    "heartRate": "Herzfrequenz"
+  },
+  "activity": {
+    "deleteFailed": "Aktivität konnte nicht gelöscht werden: {{error}}",
+    "unknownError": "unbekannter Fehler",
+    "detailError": {
+      "status": "Der Server antwortete mit {{status}}.",
+      "noConnection": "Keine Verbindung.",
+      "generic": "Konnte nicht geladen werden.",
+      "title": "Runden, Karte und Diagramme fehlen:"
+    },
+    "laps": {
+      "saveUnsupportedGarmin": "Runden speichern wird für Garmin-Aktivitäten noch nicht unterstützt.",
+      "saveUnsupported": "Runden speichern wird für diese Aktivität noch nicht unterstützt."
+    },
+    "switchTo": "Zu {{label}} wechseln",
+    "rename": {
+      "title": "Aktivität nach ihrer Intervallstruktur umbenennen",
+      "to": "Umbenennen in",
+      "dismiss": "Vorgeschlagenen Namen verwerfen"
+    },
+    "plannedDescription": "Geplante Beschreibung",
+    "completedNotes": "Notizen zur Ausführung",
+    "share": "Aktivität teilen",
+    "tabs": {
+      "summary": "Übersicht",
+      "mapGraph": "Karte/Grafik",
+      "peaks": "Bestwerte"
+    },
+    "basedOnDuration": "Basierend auf Dauer",
+    "workoutMetrics": "Trainingsmetriken",
+    "addPlanned": "+ Geplante Einheit hinzufügen",
+    "addLactatePlus": "+ Laktat",
+    "peakAt": "Bestwert bei <b>{{label}}</b>",
+    "dismiss": "Schließen",
+    "reloadStreams": "Daten neu laden",
+    "noGraphData": "Keine Diagrammdaten verfügbar",
+    "entireWorkout": "Gesamtes Training",
+    "editDetails": "Aktivitätsdetails bearbeiten",
+    "openFull": "Vollständige Aktivität öffnen",
+    "plannedVsCompleted": "Geplant vs. absolviert",
+    "trainingOverview": "Trainingsübersicht",
+    "loadingStrava": "Strava-Daten werden geladen…",
+    "loadStrava": "Detaillierte Strava-Daten laden",
+    "compareWithPast": "Mit früheren Einheiten vergleichen"
+  },
+  "editor": {
+    "errors": {
+      "duration": "Ungültige Dauer — nutze 1:30:00, 1:30, 90m oder 2h30m",
+      "distance": "Ungültige Distanz — nutze {{unit}}, z. B. {{example}}",
+      "dateTime": "Ungültiges Datum oder ungültige Uhrzeit",
+      "unknownType": "Aktivitätstyp zum Speichern konnte nicht bestimmt werden",
+      "saveFailed": "Speichern fehlgeschlagen"
+    },
+    "title": "Aktivität bearbeiten",
+    "titlePlaceholder": "Titel der Aktivität",
+    "commentCard": "Kommentar · Kalenderkarte",
+    "commentPlaceholder": "Kurze Notiz, die im Kalender erscheint…",
+    "plannedPlaceholder": "Trainingsplan, Intervalle, Traineranweisungen…",
+    "notesPlaceholder": "Wie lief es?",
+    "saveChanges": "Änderungen speichern",
+    "deleteConfirm": "Zum Löschen erneut tippen",
+    "delete": "Aktivität aus LaChart löschen",
+    "deleteHint": "Entfernt dieses Training nur aus LaChart — auf Strava bleibt es erhalten.",
+    "plannedDuration": "Geplante Dauer",
+    "completedDuration": "Absolvierte Dauer"
+  },
+  "stats": {
+    "avgSpeed": "Ø Geschw.",
+    "avgPace": "Ø Pace",
+    "totalTime": "Gesamtzeit",
+    "elGain": "Höhenmeter",
+    "nPower": "Norm. Leistung",
+    "avgPower": "Ø Leistung",
+    "work": "Arbeit",
+    "elLoss": "Abstieg",
+    "wAvg": "W Ø",
+    "maxLower": "max",
+    "avgLower": "Ø",
+    "elev": "Höhe",
+    "cad": "TF",
+    "paceUnit": "Pace {{unit}}",
+    "avgHr": "Ø HF",
+    "strokesMin": "Züge/min"
+  },
+  "laps": {
+    "autoCount_one": "{{count}} Auto-Runde",
+    "autoCount_other": "{{count}} Auto-Runden",
+    "smart": "Smart",
+    "saveFailed": "Runden konnten nicht gespeichert werden.",
+    "save": "Runden speichern",
+    "saved": "✓ Gespeichert",
+    "saveLa": "{{count}} La speichern",
+    "autoLabel": "Auto-Runden:",
+    "smartDetect": "Smart-Erkennung",
+    "addLactateForLap": "Laktat für Runde {{n}} hinzufügen"
+  },
+  "popup": {
+    "openActivity": "Aktivität öffnen",
+    "editPlanned": "Geplante Einheit bearbeiten",
+    "addLactateTest": "+ Laktattest hinzufügen"
+  },
+  "addSheet": {
+    "uploadFailed": "Upload fehlgeschlagen",
+    "plan": {
+      "title": "Einheit planen",
+      "sub": "Eintrag im Trainingsplan anlegen"
+    },
+    "log": {
+      "title": "Absolviertes Training eintragen",
+      "sub": "FIT hochladen oder manuell eingeben"
+    },
+    "race": {
+      "title": "Wettkampf planen",
+      "sub": "Wettkampf / Ziel-Event an diesem Tag eintragen",
+      "priorityA": "A — Ziel",
+      "targetCtl": "Ziel-CTL (optional)",
+      "add": "Wettkampf hinzufügen"
+    },
+    "theme": {
+      "title": "Tagesthema",
+      "sub": "Diesen Tag markieren (LT2, Erholung, …)"
+    },
+    "period": {
+      "title": "Zeitraum",
+      "sub": "Urlaub, Trainingslager, Dienstreise…"
+    },
+    "fit": {
+      "title": "FIT-Datei hochladen",
+      "sub": "Import von Garmin, Wahoo usw.",
+      "choose": "Datei auswählen"
+    },
+    "manual": {
+      "title": "Manuell hinzufügen",
+      "sub": "Distanz, Zeit, TSS eingeben…",
+      "heading": "Manuelles Training",
+      "titleLabel": "Titel (optional)",
+      "titlePlaceholder": "{{sport}}-Training",
+      "durationPlaceholder": "h:mm:ss",
+      "distance": "Distanz ({{unit}})",
+      "elevation": "Höhenmeter (m)",
+      "avgHr": "Ø Herzfrequenz (bpm)",
+      "notesPlaceholder": "Wie hat es sich angefühlt?",
+      "save": "Training speichern"
+    },
+    "uploading": "Wird hochgeladen…"
+  },
+  "weekReview": {
+    "title": "Wochenrückblick",
+    "addNote": "Notiz hinzufügen",
+    "placeholder": "Wie lief die Woche? Ermüdung, Schlaf, alles, was dein Trainer wissen sollte…",
+    "empty": "Noch keine Notiz für diese Woche."
+  },
+  "dayPlan": {
+    "saveFailed": "Tagesthema konnte nicht gespeichert werden",
+    "deleteFailed": "Tagesthema konnte nicht gelöscht werden",
+    "theme": "Thema",
+    "themePlaceholder": "z. B. LT2, Schwelle, Lockeres Rollen, Langer Lauf",
+    "notesPlaceholder": "Fokus, Ziel, Traineranweisungen…",
+    "repeatWeekly": "Wöchentlich wiederholen",
+    "repeatNo": "Nein",
+    "repeatWks_one": "{{count}} Wo.",
+    "repeatWks_other": "{{count}} Wo.",
+    "repeatHint_one": "Gilt auch am gleichen Wochentag ({{weekday}}) in der nächsten Woche.",
+    "repeatHint_other": "Gilt auch am gleichen Wochentag ({{weekday}}) in den nächsten {{count}} Wochen.",
+    "remove": "Tagesthema entfernen"
+  },
+  "period": {
+    "pickDates": "Wähle ein Start- und Enddatum.",
+    "saveFailed": "Zeitraum konnte nicht gespeichert werden",
+    "deleteFailed": "Zeitraum konnte nicht gelöscht werden",
+    "edit": "Zeitraum bearbeiten",
+    "add": "Zeitraum hinzufügen",
+    "notesPlaceholder": "z. B. Trainingslager Sierra Nevada, Kundentermin…",
+    "remove": "Zeitraum entfernen"
+  },
+  "wellness": {
+    "stripTitle": "Apple Health — Schlaf · Ruhe-HF · HRV. Tippen für Trends."
+  },
+  "grid": {
+    "addDayTheme": "Tagesthema hinzufügen",
+    "addThemeShort": "+ Thema",
+    "summary": "Übersicht",
+    "move": "Verschieben",
+    "copyHere": "Hierher kopieren",
+    "moveHere": "Hierher verschieben",
+    "showMore_one": "{{count}} weitere anzeigen",
+    "showMore_other": "{{count}} weitere anzeigen"
+  },
+  "toolbar": {
+    "previous": "Zurück",
+    "periodTitle": "Mehrtägigen Zeitraum hinzufügen (Urlaub, Trainingslager, …)",
+    "period": "+ Zeitraum",
+    "injuryTitle": "Verletzung oder Krankheit eintragen",
+    "injury": "+ Verletzung",
+    "metricsTitle": "Gewicht, Schlaf, Schritte und Befinden eintragen",
+    "metrics": "+ Werte",
+    "raceTitle": "Wettkampf / Ziel-Event planen",
+    "race": "+ Wettkampf",
+    "exitFullscreen": "Vollbild beenden",
+    "fullscreen": "Vollbild"
+  },
+  "mobile": {
+    "tabs": {
+      "calendar": "Kalender",
+      "charts": "Diagramme",
+      "planner": "Planer"
+    },
+    "hideCalendar": "Kalender ausblenden",
+    "showCalendar": "Kalender einblenden",
+    "charts": {
+      "volume": "Umfang",
+      "sports": "Sportarten",
+      "weeklyVolume": "Wochenumfang (Stunden)",
+      "weeklyTss": "Wochen-TSS",
+      "sportDistribution": "Verteilung nach Sportart (Stunden)"
+    },
+    "addToDay": "Zu diesem Tag hinzufügen",
+    "restDay": "Ruhetag",
+    "weekSummary": "Wochenübersicht",
+    "donePlan": "erledigt / Plan"
+  }
+}

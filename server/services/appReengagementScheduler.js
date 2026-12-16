@@ -1,7 +1,7 @@
 /**
  * appReengagementScheduler.js
  *
- * Automatically drains the 3-step web-only re-engagement drip with
+ * Sends the automatic letters (Strava → app → Premium) with
  * Zoho-safe pacing:
  *   • tick every 30 min (configurable)
  *   • max N emails per tick with gap between sends
@@ -13,8 +13,7 @@
  *   APP_REENGAGEMENT_EMAILS_PER_TICK=3       default 3
  *   APP_REENGAGEMENT_EMAIL_GAP_MS=120000     default 2 min between sends
  *   APP_REENGAGEMENT_DAILY_CAP=15            default 15/day
- *   APP_REENGAGEMENT_STEP_GAP_DAYS=7         days between drip steps
- *   APP_REENGAGEMENT_MIN_GAP_DAYS=6          min days between any step mail
+ *   APP_REENGAGEMENT_STEP_GAP_DAYS=7         days between letters
  */
 
 'use strict';

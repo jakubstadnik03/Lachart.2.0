@@ -18,6 +18,10 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
+import { getFixedT, useTranslation } from '../i18n';
+import { getLocale } from '../i18n/format';
+
+const tr = getFixedT('training');
 
 ChartJS.register(
   CategoryScale,
@@ -30,6 +34,7 @@ ChartJS.register(
 );
 
 const TrainingHistory = () => {
+  useTranslation('training'); // re-render on a language change
   const { title } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -55,7 +60,7 @@ const TrainingHistory = () => {
   })();
   const isPaceSport = normSport === 'run' || normSport === 'swim';
   const activePaceUnit = normSport === 'swim' ? swimPaceUnit : runPaceUnit;
-  const powerOrPaceLabel = isPaceSport ? `Pace (${activePaceUnit})` : 'Power (W)';
+  const powerOrPaceLabel = isPaceSport ? tr('th.paceUnit', { unit: activePaceUnit }) : tr('log.powerW');
   const [trainingToEdit, setTrainingToEdit] = useState(null);
   const [trainingToDelete, setTrainingToDelete] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -269,11 +274,11 @@ const TrainingHistory = () => {
           setTrainings(merged);
           setSelectedSport(merged[0].sport);
         } else {
-          setError('No trainings found for this title');
+          setError(tr('th.none'));
         }
       } catch (error) {
         console.error('Error fetching trainings:', error);
-        setError(error.message || 'Failed to fetch trainings');
+        setError(error.message || tr('th.fetchFailed'));
       } finally {
         setLoading(false);
       }
@@ -313,7 +318,7 @@ const TrainingHistory = () => {
   const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(getLocale('en-US'), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
@@ -426,7 +431,7 @@ const TrainingHistory = () => {
         yAxisID: 'y',
       },
       {
-        label: 'Heart Rate (BPM)',
+        label: tr('th.hrBPM'),
         data: progress ? progress.hrData : trainings.map(t => {
           const validHRs = t.results.filter(r => r.heartRate > 0).map(r => r.heartRate);
           return validHRs.length > 0 
@@ -442,7 +447,7 @@ const TrainingHistory = () => {
         yAxisID: 'y1',
       },
       {
-        label: 'Lactate (mmol/L)',
+        label: tr('form.laMmol'),
         data: progress ? progress.lactateData : trainings.map(t => {
           const validLactates = t.results.filter(r => r.lactate > 0).map(r => r.lactate);
           return validLactates.length > 0 
@@ -530,7 +535,7 @@ const TrainingHistory = () => {
         },
       },
       y1: {
-        title: { display: true, text: 'Heart Rate (BPM)' },
+        title: { display: true, text: tr('th.hrBPM') },
         min: 100,
         max: 210,
         position: 'right',
@@ -542,7 +547,7 @@ const TrainingHistory = () => {
         },
       },
       y2: {
-        title: { display: true, text: 'Lactate (mmol/L)' },
+        title: { display: true, text: tr('form.laMmol') },
         min: 0,
         max: 8,
         position: 'right',
@@ -555,7 +560,7 @@ const TrainingHistory = () => {
         },
       },
       x: {
-        title: { display: true, text: 'Date' },
+        title: { display: true, text: tr('date') },
         border: { dash: [6, 6] },
         grid: {
           color: 'rgba(0, 0, 0, 0.15)',
@@ -596,15 +601,15 @@ const TrainingHistory = () => {
         <div className="font-bold text-gray-900 mb-1">{date}</div>
         <div className="flex items-center gap-2 text-blue-600">
           <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-          {isPaceSport ? 'Pace' : 'Power'}: {power} {isPaceSport ? activePaceUnit : 'W'}
+          {isPaceSport ? tr('pace') : tr('power')}: {power} {isPaceSport ? activePaceUnit : 'W'}
         </div>
         <div className="flex items-center gap-2 text-red-600">
           <span className="w-2 h-2 rounded-full bg-red-500"></span>
-          Heart Rate: {hr} BPM
+          {tr('log.heartRateCol')}: {hr} BPM
         </div>
         <div className="flex items-center gap-2 text-green-600">
           <span className="w-2 h-2 rounded-full bg-green-500"></span>
-          Lactate: {lactate} mmol/L
+          {tr('lactate')}: {lactate} mmol/L
         </div>
         <div
           className="absolute w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-8 border-t-white"
@@ -646,7 +651,7 @@ const TrainingHistory = () => {
 
   const handleConfirmDelete = async () => {
     if (!trainingToDelete || !trainingToDelete._id) {
-      setError("Cannot delete training without ID");
+      setError(tr('th.noId'));
       return;
     }
 
@@ -657,7 +662,7 @@ const TrainingHistory = () => {
       await deleteTraining(trainingToDelete._id);
       setShowDeleteModal(false);
       setTrainingToDelete(null);
-      addNotification(`Training "${trainingToDelete.title}" was successfully deleted`, 'success');
+      addNotification(tr('th.deleted', { title: trainingToDelete.title }), 'success');
       
       // Refresh the trainings list
       const data = await getTrainingsByTitle(decodeURIComponent(title));
@@ -666,8 +671,8 @@ const TrainingHistory = () => {
       }
     } catch (error) {
       console.error("Error deleting training:", error);
-      setError("Failed to delete training. " + (error.response?.data?.message || error.message));
-      addNotification("Failed to delete training", 'error');
+      setError(tr('th.deleteFailedX', { error: error.response?.data?.message || error.message }));
+      addNotification(tr('th.deleteFailed'), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -688,12 +693,12 @@ const TrainingHistory = () => {
       
       setShowEditModal(false);
       setTrainingToEdit(null);
-      addNotification("Training updated successfully", 'success');
+      addNotification(tr('form.updated'), 'success');
       
     } catch (error) {
       console.error("Error updating training:", error);
-      setError("Failed to update training. " + (error.response?.data?.message || error.message));
-      addNotification("Failed to update training", 'error');
+      setError(tr('th.updateFailedX', { error: error.response?.data?.message || error.message }));
+      addNotification(tr('th.updateFailed'), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -712,12 +717,12 @@ const TrainingHistory = () => {
       
       setShowAddModal(false);
       setTrainingToEdit(null);
-      addNotification("Training added successfully", 'success');
+      addNotification(tr('form.added'), 'success');
       
     } catch (error) {
       console.error("Error adding training:", error);
-      setError("Failed to add training. " + (error.response?.data?.message || error.message));
-      addNotification("Failed to add training", 'error');
+      setError(tr('th.addFailedX', { error: error.response?.data?.message || error.message }));
+      addNotification(tr('th.addFailed'), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -734,12 +739,12 @@ const TrainingHistory = () => {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
-        <h1 className="text-2xl font-bold mb-4 text-red-600">Error: {error}</h1>
+        <h1 className="text-2xl font-bold mb-4 text-red-600">{tr('th.error', { error })}</h1>
         <button
           onClick={() => navigate(-1)}
           className="px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark"
         >
-          Back
+          {tr('th.back')}
         </button>
       </div>
     );
@@ -748,12 +753,12 @@ const TrainingHistory = () => {
   if (trainings.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
-        <h1 className="text-2xl font-bold mb-4">No trainings found for "{decodeURIComponent(title)}"</h1>
+        <h1 className="text-2xl font-bold mb-4">{tr('th.noneFor', { title: decodeURIComponent(title) })}</h1>
         <button
           onClick={() => navigate(-1)}
           className="px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark"
         >
-          Back
+          {tr('th.back')}
         </button>
       </div>
     );
@@ -776,7 +781,7 @@ const TrainingHistory = () => {
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               className="px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark flex items-center"
             >
-              <span>Change Training</span>
+              <span>{tr('th.change')}</span>
               <svg 
                 className={`ml-2 h-5 w-5 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} 
                 fill="none" 
@@ -815,17 +820,17 @@ const TrainingHistory = () => {
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
-          Add New Training
+          {tr('th.addNew')}
         </button>
       </div>
 
       {/* Progress Summary */}
       {progress && (
         <div className="mb-8 bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Progress Summary</h2>
+          <h2 className="text-xl font-semibold mb-4">{tr('th.progress')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-blue-50 p-4 rounded-lg">
-              <h3 className="text-blue-700 font-medium">{isPaceSport ? 'Pace' : 'Power'}</h3>
+              <h3 className="text-blue-700 font-medium">{isPaceSport ? tr('pace') : tr('power')}</h3>
               <div className="flex items-center justify-between mt-2">
                 <span className="text-2xl font-bold text-blue-600">
                   {isPaceSport
@@ -838,10 +843,10 @@ const TrainingHistory = () => {
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-500 mt-1">Latest average {isPaceSport ? 'pace' : 'power'}</p>
+              <p className="text-sm text-gray-500 mt-1">{isPaceSport ? tr('th.latestPace') : tr('th.latestPower')}</p>
             </div>
             <div className="bg-red-50 p-4 rounded-lg">
-              <h3 className="text-red-700 font-medium">Heart Rate</h3>
+              <h3 className="text-red-700 font-medium">{tr('log.heartRateCol')}</h3>
               <div className="flex items-center justify-between mt-2">
                 <span className="text-2xl font-bold text-red-600">
                   {progress.hrData[progress.hrData.length - 1] || '-'} BPM
@@ -852,10 +857,10 @@ const TrainingHistory = () => {
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-500 mt-1">Latest average heart rate</p>
+              <p className="text-sm text-gray-500 mt-1">{tr('th.latestHr')}</p>
             </div>
             <div className="bg-green-50 p-4 rounded-lg">
-              <h3 className="text-green-700 font-medium">Lactate</h3>
+              <h3 className="text-green-700 font-medium">{tr('lactate')}</h3>
               <div className="flex items-center justify-between mt-2">
                 <span className="text-2xl font-bold text-green-600">
                   {progress.lactateData[progress.lactateData.length - 1]?.toFixed(1) || '-'} mmol/L
@@ -866,7 +871,7 @@ const TrainingHistory = () => {
                   </span>
                 )}
               </div>
-              <p className="text-sm text-gray-500 mt-1">Latest max lactate</p>
+              <p className="text-sm text-gray-500 mt-1">{tr('th.latestLa')}</p>
             </div>
           </div>
         </div>
@@ -874,7 +879,7 @@ const TrainingHistory = () => {
 
       {/* Charts */}
       <div className="mb-8 bg-white rounded-lg shadow-lg p-6">
-        <h2 className="text-xl font-semibold mb-4">Training History</h2>
+        <h2 className="text-xl font-semibold mb-4">{tr('th.history')}</h2>
         <div className="relative" style={{ width: '100%', height: '400px' }}>
           <Line data={chartData} options={chartOptions} />
           {tooltip && <CustomTooltip tooltip={tooltip} datasets={chartData.datasets} />}
@@ -895,7 +900,7 @@ const TrainingHistory = () => {
               <button 
                 onClick={() => handleEditTraining(training)}
                 className="p-2 text-primary hover:text-primary-dark hover:bg-blue-100 rounded-full bg-white shadow-sm"
-                title="Edit training"
+                title={tr('log.editTraining')}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -904,7 +909,7 @@ const TrainingHistory = () => {
               <button 
                 onClick={() => handleDeleteTraining(training)}
                 className="p-2 text-red hover:text-red-dark hover:bg-red-100 rounded-full bg-white shadow-sm"
-                title="Delete training"
+                title={tr('log.deleteTraining')}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -914,7 +919,7 @@ const TrainingHistory = () => {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <p className="font-medium text-lg">{formatDate(training.date)}</p>
-                <p className="text-gray-600">{training.specifics?.specific || 'No specifics'}</p>
+                <p className="text-gray-600">{training.specifics?.specific || tr('th.noSpecifics')}</p>
               </div>
               
               {training.description && (
@@ -923,15 +928,15 @@ const TrainingHistory = () => {
               
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-gray-600">Sport</p>
+                  <p className="text-gray-600">{tr('sport')}</p>
                   <p className="font-medium">{training.sport}</p>
                 </div>
                 <div>
-                  <p className="text-gray-600">Type</p>
+                  <p className="text-gray-600">{tr('th.type')}</p>
                   <p className="font-medium">{training.type}</p>
                 </div>
                 <div>
-                  <p className="text-gray-600">Weather</p>
+                  <p className="text-gray-600">{tr('form.weather')}</p>
                   <p className="font-medium">{training.specifics?.weather || 'N/A'}</p>
                 </div>
               </div>
@@ -941,12 +946,12 @@ const TrainingHistory = () => {
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
+                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{tr('duration')}</th>
                       <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        {(() => { const s = String(training.sport||'').toLowerCase(); return s.includes('run') || s.includes('swim') ? 'Pace' : 'Power'; })()}
+                        {(() => { const s = String(training.sport||'').toLowerCase(); return s.includes('run') || s.includes('swim') ? tr('pace') : tr('power'); })()}
                       </th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">HR</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">La</th>
+                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{tr('hr')}</th>
+                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{tr('la')}</th>
                       <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">RPE</th>
                     </tr>
                   </thead>
@@ -977,10 +982,9 @@ const TrainingHistory = () => {
       {showDeleteModal && trainingToDelete && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 max-w-md w-full">
-            <h3 className="text-xl font-bold mb-4">Delete Training</h3>
+            <h3 className="text-xl font-bold mb-4">{tr('log.deleteTitle')}</h3>
             <p className="mb-6">
-              Are you sure you want to delete the training "{trainingToDelete.title}" from {formatDate(trainingToDelete.date)}? 
-              This action cannot be undone.
+              {tr('log.deleteConfirm', { title: trainingToDelete.title, date: formatDate(trainingToDelete.date) })}
             </p>
             
             {error && (
@@ -999,14 +1003,14 @@ const TrainingHistory = () => {
                 className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 disabled={isLoading}
               >
-                Cancel
+                {tr('cancel')}
               </button>
               <button
                 onClick={handleConfirmDelete}
                 className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:bg-red-300"
                 disabled={isLoading}
               >
-                {isLoading ? "Deleting..." : "Delete"}
+                {isLoading ? tr('log.deleting') : tr('delete')}
               </button>
             </div>
           </div>

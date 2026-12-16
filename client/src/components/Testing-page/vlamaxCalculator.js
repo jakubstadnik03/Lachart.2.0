@@ -10,6 +10,8 @@
  * meaningful lactate accumulates yet.
  */
 
+import i18n from '../../i18n';
+
 /** Compute VLamax + peak from raw inputs. Returns null when inputs invalid. */
 export function computeVLamax({ preLactate, samples, sprintDurationSec, alacticOffsetSec = 3.0 }) {
   const pre = Number(preLactate);
@@ -36,9 +38,9 @@ export function computeVLamax({ preLactate, samples, sprintDurationSec, alacticO
 /** Interpret a VLamax number into a profile label + colour. */
 export function interpretVLamax(vlamax) {
   if (vlamax == null || !Number.isFinite(vlamax)) return null;
-  if (vlamax >= 0.90) return { label: 'Sprinter / power',     color: 'text-red-700 bg-red-50 border-red-200',          hint: 'Very high glycolytic capacity — power events.' };
-  if (vlamax >= 0.65) return { label: 'Explosive / mixed',   color: 'text-orange-700 bg-orange-50 border-orange-200', hint: 'High glycolytic, well-rounded.' };
-  if (vlamax >= 0.45) return { label: 'All-rounder',         color: 'text-amber-700 bg-amber-50 border-amber-200',    hint: 'Balanced — typical road cyclist / 5–10k runner.' };
-  if (vlamax >= 0.30) return { label: 'Endurance-leaning',   color: 'text-emerald-700 bg-emerald-50 border-emerald-200', hint: 'Lower lactate production — good for TT / long climbs.' };
-  return                    { label: 'Pure endurance',       color: 'text-teal-700 bg-teal-50 border-teal-200',        hint: 'Very low glycolytic — ultra / Ironman profile.' };
+  if (vlamax >= 0.90) return { label: i18n.t('testAnalysis:vlamax.profile.sprinterLabel'), color: 'text-red-700 bg-red-50 border-red-200',          hint: i18n.t('testAnalysis:vlamax.profile.sprinterHint') };
+  if (vlamax >= 0.65) return { label: i18n.t('testAnalysis:vlamax.profile.explosiveLabel'), color: 'text-orange-700 bg-orange-50 border-orange-200', hint: i18n.t('testAnalysis:vlamax.profile.explosiveHint') };
+  if (vlamax >= 0.45) return { label: i18n.t('testAnalysis:vlamax.profile.allRounderLabel'), color: 'text-amber-700 bg-amber-50 border-amber-200',    hint: i18n.t('testAnalysis:vlamax.profile.allRounderHint') };
+  if (vlamax >= 0.30) return { label: i18n.t('testAnalysis:vlamax.profile.enduranceLeaningLabel'), color: 'text-emerald-700 bg-emerald-50 border-emerald-200', hint: i18n.t('testAnalysis:vlamax.profile.enduranceLeaningHint') };
+  return                    { label: i18n.t('testAnalysis:vlamax.profile.pureEnduranceLabel'), color: 'text-teal-700 bg-teal-50 border-teal-200',        hint: i18n.t('testAnalysis:vlamax.profile.pureEnduranceHint') };
 }

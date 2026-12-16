@@ -19,6 +19,7 @@ import {
   buildExtendedPmcSeries,
 } from '../../utils/formFitnessFromActivities';
 import { buildWeeklyProgressPoints, samplePmcByWeek } from './plannerProgressUtils';
+import { useTranslation } from '../../i18n';
 
 const SPORT_COLORS = { bike: '#767EB5', run: '#f97316', swim: '#38bdf8', other: '#94a3b8' };
 
@@ -30,6 +31,7 @@ function TrendIcon({ change, className = 'w-3 h-3' }) {
 }
 
 function WeeklyBarChart({ points, mode = 'volume', showPlan = true }) {
+  const { t } = useTranslation('planner');
   const maxVal = Math.max(
     ...points.map((p) => {
       const done = mode === 'volume' ? p.doneHours : p.doneTss;
@@ -59,14 +61,14 @@ function WeeklyBarChart({ points, mode = 'volume', showPlan = true }) {
                 <div
                   className="w-[42%] rounded-t-sm bg-primary/20 border border-primary/30 border-b-0"
                   style={{ height: `${Math.max(planPct, doneVal > 0 ? 4 : 8)}%`, minHeight: 3 }}
-                  title={`Plan: ${mode === 'volume' ? `${planVal.toFixed(1)}h` : Math.round(planVal)}`}
+                  title={t('progress.planTooltip', { value: mode === 'volume' ? `${planVal.toFixed(1)}h` : Math.round(planVal) })}
                 />
               )}
               {doneVal > 0 && (
                 <div
                   className={`w-[42%] rounded-t-sm ${p.isCurrent ? 'bg-primary' : 'bg-primary/70'}`}
                   style={{ height: `${Math.max(donePct, 8)}%`, minHeight: 3 }}
-                  title={`Done: ${mode === 'volume' ? `${doneVal.toFixed(1)}h` : Math.round(doneVal)}`}
+                  title={t('progress.doneTooltip', { value: mode === 'volume' ? `${doneVal.toFixed(1)}h` : Math.round(doneVal) })}
                 />
               )}
               {!doneVal && !planVal && (
@@ -84,6 +86,7 @@ function WeeklyBarChart({ points, mode = 'volume', showPlan = true }) {
 }
 
 function PmcTooltip({ active, payload, label }) {
+  const { t } = useTranslation('planner');
   if (!active || !payload?.length) return null;
   const d = payload[0]?.payload;
   return (
@@ -92,7 +95,7 @@ function PmcTooltip({ active, payload, label }) {
       {d?.fitness != null && <div className="text-blue-600">CTL {d.fitness}</div>}
       {d?.fatigue != null && <div className="text-purple-600">ATL {d.fatigue}</div>}
       {d?.form != null && <div className="text-orange-500">TSB {d.form >= 0 ? `+${d.form}` : d.form}</div>}
-      {d?.projected && <div className="text-slate-400 italic mt-0.5">projected</div>}
+      {d?.projected && <div className="text-slate-400 italic mt-0.5">{t('progress.projected')}</div>}
     </div>
   );
 }
@@ -109,6 +112,7 @@ export default function PlannerProgressPanel({
   compact = false,
   onClose = null,
 }) {
+  const { t } = useTranslation('planner');
   const [metricTab, setMetricTab] = useState('volume');
   const today = useMemo(() => new Date(), []);
 
@@ -163,7 +167,7 @@ export default function PlannerProgressPanel({
 
   const tabs = (
     <div className="flex gap-0.5 bg-slate-100 rounded-lg p-0.5">
-      {[['volume', 'Hours'], ['tss', 'TSS']].map(([id, label]) => (
+      {[['volume', t('block.hours')], ['tss', 'TSS']].map(([id, label]) => (
         <button
           key={id}
           type="button"
@@ -183,15 +187,15 @@ export default function PlannerProgressPanel({
       <div>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-xs font-bold text-slate-800 mb-0.5">Training progress</h3>
-            <p className="text-[10px] text-slate-400 mb-2">Plan vs done · weekly load</p>
+            <h3 className="text-xs font-bold text-slate-800 mb-0.5">{t('progress.title')}</h3>
+            <p className="text-[10px] text-slate-400 mb-2">{t('progress.subtitle')}</p>
           </div>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              aria-label="Hide training progress"
-              title="Hide training progress"
+              aria-label={t('progress.hide')}
+              title={t('progress.hide')}
               className="-mr-1 -mt-1 p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 6l6 6-6 6" /></svg>
@@ -204,7 +208,7 @@ export default function PlannerProgressPanel({
       <div className="rounded-xl ring-1 ring-slate-200/70 bg-slate-50/50 p-2.5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
-            {metricTab === 'volume' ? 'Weekly volume' : 'Weekly TSS'}
+            {metricTab === 'volume' ? t('progress.weeklyVolume') : t('progress.weeklyTss')}
           </span>
           {hourGrowth != null && metricTab === 'volume' && (
             <span className={`text-[10px] font-bold tabular-nums flex items-center gap-0.5 ${hourGrowth >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
@@ -215,14 +219,14 @@ export default function PlannerProgressPanel({
         </div>
         <WeeklyBarChart points={weekPoints} mode={metricTab} />
         <div className="flex items-center gap-3 mt-2 text-[9px] text-slate-400">
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-primary/70" /> Done</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Plan</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-primary/70" /> {t('progress.done')}</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> {t('progress.plan')}</span>
         </div>
       </div>
 
       {/* Week-over-week growth list */}
       <div className="rounded-xl ring-1 ring-slate-200/70 bg-white p-2.5">
-        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1.5">Hourly trend</div>
+        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1.5">{t('progress.hourlyTrend')}</div>
         <div className="space-y-1 max-h-[120px] overflow-y-auto">
           {weekPoints.map((p) => {
             const hrs = p.isFuture ? p.planHours : p.doneHours || p.planHours;
@@ -245,7 +249,7 @@ export default function PlannerProgressPanel({
 
       {/* CTL / ATL / TSB */}
       <div className="rounded-xl ring-1 ring-slate-200/70 bg-slate-50/50 p-2.5">
-        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">Fitness · Fatigue · Form</div>
+        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">{t('progress.pmcTitle')}</div>
         {(todayMetrics || endMetrics) && (
           <div className="flex gap-2 mb-2">
             {[
@@ -277,7 +281,7 @@ export default function PlannerProgressPanel({
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <div className="text-[10px] text-slate-400 italic py-4 text-center">Log activities to see PMC</div>
+          <div className="text-[10px] text-slate-400 italic py-4 text-center">{t('progress.noPmc')}</div>
         )}
         <div className="flex flex-wrap gap-x-2 gap-y-0.5 mt-1 text-[8px] text-slate-400">
           <span><span className="text-blue-500">—</span> CTL</span>
@@ -288,17 +292,17 @@ export default function PlannerProgressPanel({
 
       {/* Block totals */}
       <div className="rounded-xl ring-1 ring-slate-200/70 bg-white p-2.5">
-        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1.5">{weekStarts.length}-week block</div>
+        <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1.5">{t('progress.blockWeeks', { count: weekStarts.length })}</div>
         <div className="grid grid-cols-2 gap-2 text-[10px]">
           <div>
-            <div className="text-slate-400">Planned</div>
+            <div className="text-slate-400">{t('common:status.planned')}</div>
             <div className="font-extrabold text-slate-800 tabular-nums">{totalPlanHours.toFixed(1)}h</div>
             {totalPlanTss > 0 && <div className="text-primary font-bold tabular-nums">{Math.round(totalPlanTss)} TSS</div>}
           </div>
           <div>
-            <div className="text-slate-400">Done</div>
+            <div className="text-slate-400">{t('progress.done')}</div>
             <div className="font-extrabold text-slate-800 tabular-nums">{totalDoneHours.toFixed(1)}h</div>
-            <div className="text-slate-400 tabular-nums">~{avgWeeklyHours.toFixed(1)}h/wk avg plan</div>
+            <div className="text-slate-400 tabular-nums">{t('progress.avgPlan', { hours: avgWeeklyHours.toFixed(1) })}</div>
           </div>
         </div>
         {weekPoints.some((p) => p.planBySport?.length > 0) && (
@@ -312,7 +316,7 @@ export default function PlannerProgressPanel({
               return (
                 <div key={sport} className="flex items-center gap-1.5 text-[10px]">
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: SPORT_COLORS[sport] || SPORT_COLORS.other }} />
-                  <span className="flex-1 text-slate-600 capitalize">{sport}</span>
+                  <span className="flex-1 text-slate-600 capitalize">{t(`sports.${sport}`)}</span>
                   <span className="font-semibold text-slate-700 tabular-nums">{(sec / 3600).toFixed(1)}h</span>
                 </div>
               );

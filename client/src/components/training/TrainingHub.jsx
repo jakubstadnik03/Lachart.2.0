@@ -15,6 +15,9 @@
 import React, { useMemo, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom';
 import { groupTrend, lowerIsBetter, workLaps } from '../../utils/trainingTrends';
+import { getFixedT, useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale } from '../../i18n/format';
 
 // The activity modal's own lap chart, so a session reads the same here as it
 // does when opened in full. Lazy for the same reason the modal is: CalendarView
@@ -29,8 +32,10 @@ const MONTH_WORDS = [
   'july cervenec', 'august srpen', 'september zari', 'october rijen', 'november listopad', 'december prosinec',
 ];
 const fold = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[×✕]/g, 'x');
-const shortDate = (d) => d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
-const monthName = (d) => d.toLocaleDateString('en', { month: 'long' });
+const shortDate = (d) => d.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' });
+const monthName = (d) => d.toLocaleDateString(getLocale('en'), { month: 'long' });
+
+const tr = getFixedT('training');
 
 const GROUPS_SHOWN = 8;
 const ONE_OFFS_SHOWN = 6;
@@ -50,60 +55,68 @@ const tap = { cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAc
 
 // ─── trend wording ────────────────────────────────────────────────────────────
 
-function trendChip(tr, sport) {
-  if (!tr) return null;
-  if (sport === 'bike' && tr.trend !== 'holding') {
-    const w = Math.round(tr.delta);
-    return { text: `${w > 0 ? '+' : '−'}${Math.abs(w)} W`, tone: tr.trend };
+function trendChip(trend, sport) {
+  if (!trend) return null;
+  if (sport === 'bike' && trend.trend !== 'holding') {
+    const w = Math.round(trend.delta);
+    return { text: `${w > 0 ? '+' : '−'}${Math.abs(w)} W`, tone: trend.trend };
   }
-  return { text: tr.trend === 'better' ? 'Faster' : tr.trend === 'worse' ? 'Slower' : 'Holding', tone: tr.trend };
+  return { text: trend.trend === 'better' ? tr('hub.faster') : trend.trend === 'worse' ? tr('hub.slower') : tr('hub.holdingShort'), tone: trend.trend };
 }
 
-function deltaText(tr, sport) {
-  if (!tr) return '';
-  const n = Math.round(Math.abs(tr.delta));
+function deltaText(trend, sport) {
+  if (!trend) return '';
+  const n = Math.round(Math.abs(trend.delta));
   if (n === 0) return '±0';
-  if (sport === 'bike') return `${tr.delta > 0 ? '+' : '−'}${n} W`;
-  return `${tr.delta > 0 ? '+' : '−'}${n} s`;
+  if (sport === 'bike') return `${trend.delta > 0 ? '+' : '−'}${n} W`;
+  return `${trend.delta > 0 ? '+' : '−'}${n} s`;
 }
 
 function verdict(group, fmt) {
-  const tr = group.trend;
-  if (!tr) return 'Do it once more and LaChart will tell you whether it is moving.';
+  const trend = group.trend;
+  if (!trend) {
+    // Two sessions are enough for a trend; without one the laps are still coming.
+    if (group.sessions.some((s) => s.lapsPending)) return tr('hub.readingLaps');
+    return tr(group.sessions.length >= 2 ? 'hub.notEnough' : 'hub.onceMore');
+  }
   const since = monthName(group.sessions[0].date);
-  const n = Math.round(Math.abs(tr.delta));
+  const n = Math.round(Math.abs(trend.delta));
   const unit = group.sport === 'bike' ? 'W' : group.sport === 'swim' ? 's/100 m' : 's/km';
   let hr = '';
-  if (tr.hrDelta != null && Math.abs(tr.hrDelta) >= 2) {
-    const b = Math.round(Math.abs(tr.hrDelta));
-    hr = tr.hrDelta < 0 ? ` at ${b} bpm less` : ` with ${b} bpm more`;
+  if (trend.hrDelta != null && Math.abs(trend.hrDelta) >= 2) {
+    const b = Math.round(Math.abs(trend.hrDelta));
+    hr = ` ${trend.hrDelta < 0 ? tr('hub.hrLess', { n: b }) : tr('hub.hrMore', { n: b })}`;
   }
-  if (tr.trend === 'holding') {
-    return `Holding ${fmt(tr.last, group.sport)} since ${since}${hr}.`;
+  if (trend.trend === 'holding') {
+    return tr('hub.holding', { value: fmt(trend.last, group.sport), since, hr });
   }
   if (group.sport === 'bike') {
-    return tr.delta > 0 ? `${n} W more than in ${since}${hr}.` : `${n} W less than in ${since}${hr}.`;
+    return trend.delta > 0 ? tr('hub.wattsMore', { n, since, hr }) : tr('hub.wattsLess', { n, since, hr });
   }
-  if (n === 0) return `Same pace as in ${since}${hr}.`;
-  return lowerIsBetter(group.sport) === (tr.delta < 0)
-    ? `${n} ${unit} faster than in ${since}${hr}.`
-    : `${n} ${unit} slower than in ${since}${hr}.`;
+  if (n === 0) return tr('hub.samePace', { since, hr });
+  return lowerIsBetter(group.sport) === (trend.delta < 0)
+    ? tr('hub.fasterThan', { n, unit, since, hr })
+    : tr('hub.slowerThan', { n, unit, since, hr });
 }
 
 function why(group, fmt) {
-  const tr = group.trend;
-  if (!tr) return null;
+  const trend = group.trend;
+  if (!trend) return null;
   const basis = (group.trendBasis && group.trendBasis.length ? group.trendBasis : group.sessions);
   const first = basis[0];
   const last = basis[basis.length - 1];
-  const parts = [`Work ${group.sport === 'bike' ? 'power' : 'pace'} went from ${fmt(tr.first, group.sport)} to ${fmt(tr.last, group.sport)}`];
-  if (first.summary.hr && last.summary.hr) parts.push(`heart rate from ${Math.round(first.summary.hr)} to ${Math.round(last.summary.hr)}`);
+  const ends = { from: fmt(trend.first, group.sport), to: fmt(trend.last, group.sport) };
+  const parts = [group.sport === 'bike' ? tr('hub.whyPower', ends) : tr('hub.whyPace', ends)];
+  if (first.summary.hr && last.summary.hr) parts.push(tr('hub.whyHr', { from: Math.round(first.summary.hr), to: Math.round(last.summary.hr) }));
   const withLa = basis.filter((s) => s.summary.lactate != null);
   if (withLa.length >= 2) {
-    parts.push(`lactate from ${withLa[0].summary.lactate.toFixed(1)} to ${withLa[withLa.length - 1].summary.lactate.toFixed(1)} mmol`);
+    parts.push(tr('hub.whyLactate', {
+      from: withLa[0].summary.lactate.toFixed(1),
+      to: withLa[withLa.length - 1].summary.lactate.toFixed(1),
+    }));
   }
   let text = `${parts.join(', ')}.`;
-  if (tr.trend === 'worse' && basis.length >= 3) text += ' If your form is low, this is usually fatigue rather than lost fitness — check again after an easy week.';
+  if (trend.trend === 'worse' && basis.length >= 3) text += ` ${tr('hub.whyFatigue')}`;
   return text;
 }
 
@@ -177,7 +190,7 @@ function GroupChart({ group, metric, fmt, picked = null, onPick = null }) {
   const sport = group.sport;
   const pick = (s) => (metric === 'hr' ? s.summary.hr : metric === 'lactate' ? s.summary.lactate : s.summary.value);
   const pts = group.sessions.map((s, i) => [i, pick(s)]).filter(([, v]) => Number.isFinite(v) && v > 0);
-  if (pts.length < 2) return <div style={{ fontSize: 13, color: C.faint, padding: '24px 0', textAlign: 'center' }}>Not enough data yet.</div>;
+  if (pts.length < 2) return <div style={{ fontSize: 13, color: C.faint, padding: '24px 0', textAlign: 'center' }}>{tr('hub.notEnough')}</div>;
   const W = 340, H = 160, L = 46, R = 10, T = 12, B = 24;
   const ys = pts.map(([, v]) => v), min = Math.min(...ys), max = Math.max(...ys), span = max - min || 1;
   const invert = metric === 'main' && lowerIsBetter(sport);
@@ -317,20 +330,20 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.title}</div>
             <div style={{ fontSize: 12.5, color: C.muted, marginTop: 1 }}>
-              {s.date.toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+              {s.date.toLocaleDateString(getLocale('en'), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
               {group?.shape ? ` · ${group.shape}` : ''}
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" style={{ ...tap, width: 30, height: 30, borderRadius: 15, border: 'none', background: 'rgba(94,101,144,.1)', color: C.accent, fontSize: 14 }}>✕</button>
+          <button type="button" onClick={onClose} aria-label={tr('close')} style={{ ...tap, width: 30, height: 30, borderRadius: 15, border: 'none', background: 'rgba(94,101,144,.1)', color: C.accent, fontSize: 14 }}>✕</button>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 12 }}>
-          {stat('Time', s.secs ? fmtDur(s.secs) : '–')}
-          {stat('Distance', s.dist ? fmtDist(s.dist) : '–')}
+          {stat(tr('time'), s.secs ? fmtDur(s.secs) : '–')}
+          {stat(tr('distance'), s.dist ? fmtDist(s.dist) : '–')}
           {stat('TSS', s.tss ? Math.round(s.tss) : '–')}
-          {stat(s.sport === 'bike' ? 'Work power' : 'Work pace', s.summary.value ? fmt(s.summary.value, s.sport, true) : '–')}
-          {stat('Avg HR', s.summary.hr ? Math.round(s.summary.hr) : (s.avgHr ? Math.round(s.avgHr) : '–'))}
-          {stat('Lactate', s.summary.lactate != null ? s.summary.lactate.toFixed(1) : '–', s.summary.lactate != null ? C.la : C.faint)}
+          {stat(s.sport === 'bike' ? tr('workPower') : tr('workPace'), s.summary.value ? fmt(s.summary.value, s.sport, true) : '–')}
+          {stat(tr('avgHr'), s.summary.hr ? Math.round(s.summary.hr) : (s.avgHr ? Math.round(s.avgHr) : '–'))}
+          {stat(tr('lactate'), s.summary.lactate != null ? s.summary.lactate.toFixed(1) : '–', s.summary.lactate != null ? C.la : C.faint)}
         </div>
 
         {group && group.sessions.length > 1 && (
@@ -339,8 +352,8 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
             padding: '12px 14px', background: '#fff', borderRadius: 14, border: '1px solid #EEF0F4', fontSize: 13, color: '#374151',
           }}>
             <span style={{ flex: 1 }}>
-              Part of <b style={{ color: C.ink }}>{group.label}</b> · {group.sessions.length} sessions.{' '}
-              {rank === 1 ? <b style={{ color: C.good }}>Your best one.</b> : rank > 0 ? `#${rank} of ${group.sessions.length}.` : ''}
+              <Trans i18nKey="training:hub.partOf" values={{ label: group.label, n: group.sessions.length }} components={{ 0: <b style={{ color: C.ink }} /> }} />{' '}
+              {rank === 1 ? <b style={{ color: C.good }}>{tr('hub.bestOne')}</b> : rank > 0 ? tr('hub.rank', { rank, n: group.sessions.length }) : ''}
             </span>
             <span style={{ color: '#C4C7D4', fontSize: 18 }}>›</span>
           </button>
@@ -368,7 +381,7 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
         {laps.length >= 2 && (
           <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #EEF0F4', marginTop: 12, overflow: 'hidden' }}>
             <div style={lapRowStyle(true)}>
-              <span>Lap</span><span>{s.sport === 'bike' ? 'Power' : 'Pace'}</span><span>Dist</span><span>Time</span><span>HR</span><span>La</span>
+              <span>{tr('lap')}</span><span>{s.sport === 'bike' ? tr('power') : tr('pace')}</span><span>{tr('dist')}</span><span>{tr('time')}</span><span>{tr('hr')}</span><span>{tr('la')}</span>
             </div>
             {laps.map((l, k) => {
               const isWork = work.includes(l);
@@ -390,15 +403,15 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
           </div>
         )}
         {laps.length < 2 && s.lapsPending && (
-          <div style={{ fontSize: 12.5, color: C.faint, textAlign: 'center', padding: '16px 0' }}>Loading laps…</div>
+          <div style={{ fontSize: 12.5, color: C.faint, textAlign: 'center', padding: '16px 0' }}>{tr('loadingLaps')}</div>
         )}
 
         <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
           <button type="button" onClick={() => onAddLactate(s.raw)} style={{ ...tap, flex: 1, padding: 12, borderRadius: 13, border: 'none', background: 'rgba(94,101,144,.1)', color: C.accent, fontSize: 14, fontWeight: 700 }}>
-            {s.summary.lactate != null ? 'Edit lactate' : 'Add lactate'}
+            {s.summary.lactate != null ? tr('editLactate') : tr('addLactate')}
           </button>
           <button type="button" onClick={() => onOpenFull(s.raw)} style={{ ...tap, flex: 1, padding: 12, borderRadius: 13, border: 'none', background: C.accent, color: '#fff', fontSize: 14, fontWeight: 700 }}>
-            Open full activity
+            {tr('openFull')}
           </button>
         </div>
       </div>
@@ -462,7 +475,7 @@ function GroupDetail({ group, onBack, onOpenSession, fmt }) {
   };
   const hasHr = group.sessions.filter((s) => s.summary.hr).length >= 2;
   const hasLa = group.sessions.filter((s) => s.summary.lactate != null).length >= 2;
-  const tabs = [['main', group.sport === 'bike' ? 'Work power' : 'Work pace'], hasHr && ['hr', 'Heart rate'], hasLa && ['lactate', 'Lactate']].filter(Boolean);
+  const tabs = [['main', group.sport === 'bike' ? tr('workPower') : tr('workPace')], hasHr && ['hr', tr('heartRate')], hasLa && ['lactate', tr('lactate')]].filter(Boolean);
   const best = group.sessions.reduce((a, s) => {
     if (!Number.isFinite(s.summary.value)) return a;
     if (!a) return s;
@@ -472,14 +485,14 @@ function GroupDetail({ group, onBack, onOpenSession, fmt }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <button type="button" onClick={onBack} style={{ ...tap, alignSelf: 'flex-start', border: 'none', background: 'transparent', color: C.accent, fontSize: 15, fontWeight: 600, padding: '4px 0' }}>
-        ‹ Training
+        {tr('hub.back')}
       </button>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <Dot sport={group.sport} size={10} />
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>{group.label}</div>
           <div style={{ fontSize: 12.5, color: C.muted }}>
-            {group.shape ? `${group.shape} · ` : ''}{group.sessions.length} sessions since {shortDate(group.sessions[0].date)}
+            {group.shape ? `${group.shape} · ` : ''}{tr('hub.sessionsSince', { n: group.sessions.length, date: shortDate(group.sessions[0].date) })}
           </div>
         </div>
       </div>
@@ -507,18 +520,18 @@ function GroupDetail({ group, onBack, onOpenSession, fmt }) {
         <div style={{ minHeight: 18, margin: '0 4px 2px', fontSize: 12.5, color: pickedSession ? C.ink : C.faint }}>
           {pickedSession
             ? <><b>{pickedSession.title}</b> · {shortDate(pickedSession.date)} · {pickedValue(pickedSession)}</>
-            : 'Tap a point to find the session'}
+            : tr('hub.tapPoint')}
         </div>
         <GroupChart group={group} metric={metric} fmt={fmt} picked={picked} onPick={pickSession} />
       </div>
 
-      <SectionLabel right="tap one to open it">Every session</SectionLabel>
+      <SectionLabel right={tr('hub.tapOne')}>{tr('hub.everySession')}</SectionLabel>
       <div style={{ ...glass, padding: '2px 0', overflow: 'hidden' }}>
         {[...group.sessions].reverse().map((s, k) => (
           <Row key={s.id} s={s} onOpen={() => onOpenSession(s, group)}
             id={`th-sess-${s.id}`}
             highlight={pickedSession === s}
-            sub={`${shortDate(s.date)}${k === 0 ? ' · latest' : ''}${s === best ? ' · best' : ''}`}
+            sub={`${shortDate(s.date)}${k === 0 ? ` · ${tr('hub.latest')}` : ''}${s === best ? ` · ${tr('hub.best')}` : ''}`}
             right={
               <div style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                 <div style={{ fontSize: 14, fontWeight: 700, color: s === best ? C.good : C.ink }}>
@@ -558,6 +571,7 @@ export default function TrainingHub({
   onOpenClassic,
   onSessionOpen,
 }) {
+  useTranslation('training'); // re-render on a language change; `tr` reads the language per call
   const [query, setQuery] = useState('');
   const [openGroupKey, setOpenGroupKey] = useState(null);
   const [sheet, setSheet] = useState(null); // { s, group }
@@ -691,12 +705,12 @@ export default function TrainingHub({
         {pending && !lapPatience && shownValue ? (
           <div style={{ marginTop: 10 }}>
             <span style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', opacity: 0.45 }}>{fmt(shownValue, g.sport)}</span>
-            <div style={{ fontSize: 11, color: C.faint, marginTop: 1 }}>Provisional · reading laps…</div>
+            <div style={{ fontSize: 11, color: C.faint, marginTop: 1 }}>{tr('hub.provisional')}</div>
           </div>
         ) : pending ? (
           <div style={{ marginTop: 10 }}>
-            <div aria-label="Reading laps" style={{ height: 22, width: 92, borderRadius: 6, background: 'rgba(118,126,181,.14)', animation: 'thPulse 1.2s ease-in-out infinite alternate' }} />
-            <div style={{ fontSize: 11, color: C.faint, marginTop: 4 }}>Reading laps…</div>
+            <div aria-label={tr('hub.readingLapsAria')} style={{ height: 22, width: 92, borderRadius: 6, background: 'rgba(118,126,181,.14)', animation: 'thPulse 1.2s ease-in-out infinite alternate' }} />
+            <div style={{ fontSize: 11, color: C.faint, marginTop: 4 }}>{tr('hub.readingLaps')}</div>
           </div>
         ) : shownValue ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, gap: 10 }}>
@@ -706,7 +720,7 @@ export default function TrainingHub({
                 {g.trend && !trendPending && <span style={{ fontSize: 12, fontWeight: 700, marginLeft: 6, color }}>{deltaText(g.trend, g.sport)}</span>}
               </div>
               <div style={{ fontSize: 11, color: C.faint, marginTop: 1 }}>
-                {g.sport === 'bike' ? 'Work power' : 'Work pace'} · since {shortDate(g.sessions[0].date)}
+                {g.sport === 'bike' ? tr('workPower') : tr('workPace')} · {tr('hub.since', { date: shortDate(g.sessions[0].date) })}
               </div>
             </div>
             {trendPending ? null : <Spark values={basis.map((s) => s.summary.value)} sport={g.sport} color={color} />}
@@ -734,7 +748,7 @@ export default function TrainingHub({
           inputMode="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search, e.g. LT2, 1 km, October"
+          placeholder={tr('hub.searchPlaceholder')}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -744,7 +758,7 @@ export default function TrainingHub({
           }}
         />
         {query && (
-          <button type="button" aria-label="Clear" onClick={() => setQuery('')} style={{
+          <button type="button" aria-label={tr('clear')} onClick={() => setQuery('')} style={{
             ...tap, position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 20, height: 20,
             borderRadius: 10, border: 'none', background: '#A3A8BF', color: '#fff', fontSize: 11, lineHeight: '20px', padding: 0,
           }}>✕</button>
@@ -753,7 +767,7 @@ export default function TrainingHub({
 
       {/* sport */}
       <div style={{ display: 'flex', background: 'rgba(118,126,181,.12)', borderRadius: 12, padding: 3, gap: 2 }}>
-        {[['all', 'All'], ['run', 'Run'], ['bike', 'Bike'], ['swim', 'Swim']].map(([k, l]) => (
+        {[['all', tr('all')], ['run', tr('planner:sports.run')], ['bike', tr('planner:sports.bike')], ['swim', tr('planner:sports.swim')]].map(([k, l]) => (
           <button key={k} type="button" onClick={() => onSport(k)} style={{
             ...tap, flex: 1, border: 'none', padding: '8px 0', borderRadius: 9, fontSize: 13, fontWeight: 600,
             background: sport === k ? '#fff' : 'transparent', color: sport === k ? C.ink : C.muted,
@@ -787,16 +801,16 @@ export default function TrainingHub({
         <>
           {results.groups.length === 0 && results.sessions.length === 0 && (
             <div style={{ ...glass, padding: '26px 16px', textAlign: 'center', fontSize: 14, color: C.muted, marginTop: 6 }}>
-              Nothing for “{query}”.
-              <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>Try a sport, a month or part of the name.</div>
+              {tr('hub.nothingFor', { query })}
+              <div style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>{tr('hub.tryHint')}</div>
             </div>
           )}
           {results.groups.length > 0 && (
             <>
-              <SectionLabel right={results.groups.length}>Groups</SectionLabel>
+              <SectionLabel right={results.groups.length}>{tr('hub.groups')}</SectionLabel>
               <div style={{ ...glass, padding: '2px 0', overflow: 'hidden' }}>
                 {results.groups.map((g) => (
-                  <Row key={g.key} s={{ sport: g.sport, title: g.label }} sub={`${g.shape ? `${g.shape} · ` : ''}${g.sessions.length} sessions`}
+                  <Row key={g.key} s={{ sport: g.sport, title: g.label }} sub={`${g.shape ? `${g.shape} · ` : ''}${tr('hub.nSessions', { n: g.sessions.length })}`}
                     onOpen={() => { setQuery(''); setOpenGroupKey(g.key); }} right={<Chip chip={trendChip(g.trend, g.sport)} />} />
                 ))}
               </div>
@@ -804,7 +818,7 @@ export default function TrainingHub({
           )}
           {results.sessions.length > 0 && (
             <>
-              <SectionLabel right={results.sessions.length}>Sessions</SectionLabel>
+              <SectionLabel right={results.sessions.length}>{tr('hub.sessions')}</SectionLabel>
               <div style={{ ...glass, padding: '2px 0', overflow: 'hidden' }}>
                 {results.sessions.slice(0, 60).map((s) => (
                   <Row key={s.id} s={s} onOpen={() => openSession(s)}
@@ -819,7 +833,7 @@ export default function TrainingHub({
         <>
           {categoryCompared.length > 0 && (
             <>
-              <SectionLabel right="across every session name">Compared together</SectionLabel>
+              <SectionLabel right={tr('hub.acrossNames')}>{tr('hub.compared')}</SectionLabel>
               {categoryCompared.map(renderGroupCard)}
             </>
           )}
@@ -831,9 +845,9 @@ export default function TrainingHub({
                   or more, the latest within three months — "1 of 1" above a
                   list of six read as a miscount. */}
               {active.length === 1
-                ? <><b style={{ color: C.ink }}>{active[0].label}</b>, the one session you have repeated three times or more lately, {better.length ? 'got better' : worse.length ? 'is slipping' : 'is holding'}.</>
-                : <><b style={{ color: C.ink }}>{better.length} of {active.length}</b> sessions you have repeated three times or more lately got better.</>}
-              {active.length > 1 && worse.length > 0 && <> <b style={{ color: C.ink }}>{worse[0].label}</b> is slipping.</>}
+                ? <Trans i18nKey={better.length ? 'training:hub.oneBetter' : worse.length ? 'training:hub.oneWorse' : 'training:hub.oneHolding'} values={{ label: active[0].label }} components={{ 0: <b style={{ color: C.ink }} /> }} />
+                : <Trans i18nKey="training:hub.manyBetter" values={{ n: better.length, total: active.length }} components={{ 0: <b style={{ color: C.ink }} /> }} />}
+              {active.length > 1 && worse.length > 0 && <>{' '}<Trans i18nKey="training:hub.slipping" values={{ label: worse[0].label }} components={{ 0: <b style={{ color: C.ink }} /> }} /></>}
             </div>
           )}
 
@@ -844,8 +858,8 @@ export default function TrainingHub({
                 background: 'transparent', border: 'none', textAlign: 'left', fontSize: 13, color: '#374151',
               }}>
                 <span style={{ width: 8, height: 8, borderRadius: 4, background: C.la }} />
-                <span style={{ flex: 1 }}><b style={{ color: C.ink }}>{lactateReady.length} session{lactateReady.length === 1 ? '' : 's'} this week</b> can take a lactate value</span>
-                <span style={{ color: C.accent, fontWeight: 700 }}>{showLactate ? 'Hide' : 'Show'}</span>
+                <span style={{ flex: 1 }}><Trans i18nKey="training:hub.canTake" count={lactateReady.length} components={{ 0: <b style={{ color: C.ink }} /> }} /></span>
+                <span style={{ color: C.accent, fontWeight: 700 }}>{showLactate ? tr('hide') : tr('show')}</span>
               </button>
               {showLactate && lactateReady.map((s) => (
                 <Row key={s.id} s={s} onOpen={() => openSession(s)} />
@@ -855,30 +869,30 @@ export default function TrainingHub({
 
           {repeated.length > 0 ? (
             <>
-              <SectionLabel right="grouped automatically">Sessions you repeat</SectionLabel>
+              <SectionLabel right={tr('hub.groupedAuto')}>{tr('hub.repeat')}</SectionLabel>
               {shownGroups.map(renderGroupCard)}
               {repeated.length > GROUPS_SHOWN && (
                 <button type="button" onClick={() => setShowAllGroups((v) => !v)} style={linkBtn}>
-                  {showAllGroups ? 'Show fewer' : `Show all ${repeated.length}`}
+                  {showAllGroups ? tr('showFewer') : tr('showAll', { n: repeated.length })}
                 </button>
               )}
             </>
           ) : loading ? (
             <>
-              <SectionLabel>Sessions you repeat</SectionLabel>
+              <SectionLabel>{tr('hub.repeat')}</SectionLabel>
               {[0, 1, 2].map((i) => (
                 <div key={i} style={{ ...glass, height: 112, opacity: 0.7, animation: 'thPulse 1.2s ease-in-out infinite alternate' }} />
               ))}
             </>
           ) : (
             <div style={{ ...glass, padding: '18px 16px', fontSize: 13, color: C.muted, lineHeight: 1.45, marginTop: 6 }}>
-              Nothing repeated yet. Do a session twice — same name, or the same intervals — and it shows up here with its trend.
+              {tr('hub.nothingRepeated')}
             </div>
           )}
 
           {oneOffs.length > 0 && (
             <>
-              <SectionLabel right={`${oneOffs.length} sessions`}>One-offs</SectionLabel>
+              <SectionLabel right={tr('hub.nSessions', { n: oneOffs.length })}>{tr('hub.oneOffs')}</SectionLabel>
               <div style={{ ...glass, padding: '2px 0', overflow: 'hidden' }}>
                 {shownOneOffs.map(({ s, g }) => (
                   <Row key={s.id} s={s} onOpen={() => openSession(s, g)} sub={relative(s.date)} />
@@ -886,17 +900,17 @@ export default function TrainingHub({
               </div>
               {oneOffs.length > ONE_OFFS_SHOWN && (
                 <button type="button" onClick={() => setShowAllOneOffs((v) => !v)} style={linkBtn}>
-                  {showAllOneOffs ? 'Show fewer' : `Show all ${oneOffs.length}`}
+                  {showAllOneOffs ? tr('showFewer') : tr('showAll', { n: oneOffs.length })}
                 </button>
               )}
             </>
           )}
 
           <button type="button" onClick={onOpenClassic} style={{ ...linkBtn, marginTop: 10 }}>
-            Lap-by-lap comparison & lactate log ›
+            {tr('hub.classic')}
           </button>
           <div style={{ fontSize: 11.5, color: C.faint, textAlign: 'center', margin: '0 18px', lineHeight: 1.5 }}>
-            Grouped by the name you gave a session, or by its shape — sport, number of work intervals and their length — when the watch named it.
+            {tr('hub.groupingNote')}
           </div>
         </>
       )}
@@ -917,10 +931,10 @@ const SHEET_KEYFRAMES = '@keyframes thSheetIn { from { transform: translateY(100
 function relative(d) {
   const day = (x) => { const c = new Date(x); c.setHours(0, 0, 0, 0); return c.getTime(); };
   const days = Math.round((day(Date.now()) - day(d)) / 86400000);
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 7) return `${days} d ago`;
-  if (days < 30) return `${Math.floor(days / 7)} w ago`;
-  if (days < 365) return `${Math.floor(days / 30)} mo ago`;
+  if (days <= 0) return tr('ago.today');
+  if (days === 1) return tr('ago.yesterday');
+  if (days < 7) return tr('ago.days', { n: days });
+  if (days < 30) return tr('ago.weeks', { n: Math.floor(days / 7) });
+  if (days < 365) return tr('ago.months', { n: Math.floor(days / 30) });
   return shortDate(d);
 }

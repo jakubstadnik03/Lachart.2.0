@@ -31,6 +31,7 @@ const { createCampaignTransporter, campaignSender } = require('../utils/createEm
 const { getClientUrl } = require('../utils/emailTemplate');
 const { shouldPitchPremium, pitchState, STATE_KEY } = require('../utils/premiumPitchEligibility');
 const { emailReachability } = require('../utils/emailReachability');
+const { STEP, nextStep } = require('../utils/lifecycleSequence');
 
 const UTM_CAMPAIGN = 'premium-recurring';
 const SENT_KEY = `${STATE_KEY}.lastAt`;
@@ -186,7 +187,7 @@ async function findReadyCandidates(limit = 20) {
     marketingEmails: { $ne: false },
     [`retentionEmails.${STATE_KEY}.count`]: { $not: { $gte: 3 } },
   })
-    .select('_id email name surname isActive notifications marketingEmails retentionEmails createdAt appDownloadEmail premium')
+    .select('_id email name surname isActive notifications marketingEmails retentionEmails createdAt appDownloadEmail premium strava.athleteId garmin.accessToken appleHealth.connectedAt mobileApp expoPushTokens')
     // Oldest accounts first: they have had the longest to decide and the
     // longest since anybody wrote to them.
     .sort({ createdAt: 1 })
@@ -211,6 +212,8 @@ async function findReadyCandidates(limit = 20) {
       if (ready.length >= limit) break;
       if (testers.has(String(user._id)) !== hasTest) continue;
       if (!deliverable(user.email)) continue;
+      // The first letter waits its turn behind Strava and the app.
+      if ([STEP.TRACKER, STEP.APP].includes(nextStep(user)) && pitchState(user).count === 0) continue;
       const verdict = shouldPitchPremium({ user, isPaying: paying.has(String(user._id)) });
       if (!verdict.ok) continue;
       ready.push({ user, hasTest });
@@ -220,11 +223,11 @@ async function findReadyCandidates(limit = 20) {
   return ready;
 }
 
-async function sendPremiumPitch(user, { dryRun = false, track = true, preview = false, hasTest = null } = {}) {
+async function sendPremiumPitch(user, { dryRun = false, track = true, preview = false, hasTest = null, quietDays } = {}) {
   let withTest = hasTest;
   if (!preview) {
     const paying = await payingUserIds();
-    const verdict = shouldPitchPremium({ user, isPaying: paying.has(String(user._id)) });
+    const verdict = shouldPitchPremium({ user, isPaying: paying.has(String(user._id)), quietDays });
     if (!verdict.ok) return { sent: false, reason: verdict.reason };
     if (withTest === null) withTest = await hasSavedTest(user._id);
   }

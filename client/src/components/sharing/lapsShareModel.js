@@ -1,7 +1,9 @@
 /**
- * Lap normalisation + colours for share SVG — mirrors LapsBarChart.jsx so
- * exported cards match the in-app laps chart.
+ * Lap normalisation, sizing and colours for the share cards. Widths follow the
+ * in-app LapsBarChart (distance for run and swim, time for the bike); colours
+ * are stronger than there, because a card is read on a phone over a photo.
  */
+import { fmtViewerPaceBare } from '../../utils/viewerUnits';
 
 export function resolveLapSport(sport) {
   const v = String(sport || '').toLowerCase();
@@ -39,7 +41,8 @@ function lapSpeedMps(lap, isRun, isSwim) {
   return 0;
 }
 
-export function buildLapShareEntries(laps = [], sport = '') {
+/** `metricChoice` 'hr' draws heart rate; anything else is the sport's own measure. */
+export function buildLapShareEntries(laps = [], sport = '', metricChoice = 'main') {
   const { isRun, isSwim, isBike } = resolveLapSport(sport);
   return (laps || []).map((lap, i) => {
     const lapNumber = lap?.lapNumber ?? (i + 1);
@@ -56,6 +59,7 @@ export function buildLapShareEntries(laps = [], sport = '') {
     let value = 0;
     let metric = 'hr';
     if (isPause) { value = 0; metric = 'pause'; }
+    else if (metricChoice === 'hr') { value = hr; }
     else if (isBike && power > 0) { value = power; metric = 'power'; }
     else if ((isRun || isSwim) && speedMps > 0) {
       value = speedMps;
@@ -69,83 +73,100 @@ export function buildLapShareEntries(laps = [], sport = '') {
   });
 }
 
+/** Laps between the efforts: rest, warm-up, cool-down. */
+export function isEasyLap(entry) {
+  return entry.isPause || ['recovery', 'rest', 'warmup', 'cooldown'].includes(entry.intervalType);
+}
+
 export function lapShareScales(entries) {
   const active = entries.filter((e) => !e.isPause && e.value > 0);
   const maxVal = Math.max(...active.map((e) => e.value), 1);
-  const minVal = active.length ? Math.min(...active.map((e) => e.value).filter((v) => v > 0)) : 0;
+  const minVal = active.length ? Math.min(...active.map((e) => e.value)) : 0;
   const chartFloor = minVal > 0 ? minVal * 0.92 : 0;
-  const intensityMap = new Map();
-  const range = maxVal - minVal;
-  active.forEach((e) => {
-    intensityMap.set(e.lapNumber, range > 0 ? (e.value - minVal) / range : 0.5);
+  return { active, maxVal, minVal, chartFloor };
+}
+
+/**
+ * Bar widths that fill `plotW` exactly. A 500 m rep is five times as wide as a
+ * 100 m one in run and swim; on the bike the same goes for minutes. Short laps
+ * keep a visible minimum, paid for by the long ones.
+ */
+export function layoutLapBars(entries, plotW, sport) {
+  const { isRun, isSwim } = resolveLapSport(sport);
+  const n = entries.length;
+  if (!n) return [];
+  const gap = n > 60 ? 2 : n > 30 ? 4 : n > 14 ? 7 : 10;
+  const room = plotW - gap * (n - 1);
+  const min = Math.min(n > 30 ? 6 : 14, room / n);
+  const byDistance = (isRun || isSwim) && entries.some((e) => e.distanceM >= 10);
+  // A lap without a distance (a treadmill rest) is sized by what it would have
+  // covered at the pace of the others.
+  const timed = entries.filter((e) => e.distanceM >= 10);
+  const mps = timed.reduce((sum, e) => sum + e.distanceM, 0) / (timed.reduce((sum, e) => sum + e.duration, 0) || 1);
+  const weights = entries.map((e) => {
+    if (e.isPause) return 0;
+    if (!byDistance) return e.duration;
+    return e.distanceM >= 10 ? e.distanceM : e.duration * mps;
   });
-  const yTicks = [];
-  for (let i = 0; i <= 4; i++) {
-    const frac = i / 4;
-    yTicks.push(chartFloor + (maxVal - chartFloor) * (1 - frac));
-  }
-  return { active, maxVal, chartFloor, intensityMap, yTicks };
-}
 
-function swimBarColor(entry, intensityMap) {
-  if (entry.isPause) return '#475569';
-  const intensity = intensityMap.get(entry.lapNumber) ?? 0.5;
-  const light = [191, 219, 254];
-  const dark = [30, 58, 138];
-  const r = Math.round(light[0] + (dark[0] - light[0]) * intensity);
-  const g = Math.round(light[1] + (dark[1] - light[1]) * intensity);
-  const b = Math.round(light[2] + (dark[2] - light[2]) * intensity);
-  return `rgb(${r},${g},${b})`;
-}
-
-export function lapShareBarColor(entry, { isSwim, intensityMap }) {
-  if (isSwim) return swimBarColor(entry, intensityMap);
-  const itype = entry.intervalType;
-  if (entry.isPause) return '#64748b';
-  if (itype === 'warmup') return '#fbbf24';
-  if (itype === 'cooldown') return '#38bdf8';
-  if (itype === 'recovery') return '#94a3b8';
-  if (entry.lactate != null) return '#a78bfa';
-  if (entry.metric === 'power') return '#74c0fc';
-  if (entry.metric === 'pace' || entry.metric === 'speed') return '#8ce99a';
-  return '#ffa8a8';
-}
-
-export function formatLapMetricY(val, metric) {
-  if (!val || val <= 0) return '';
-  if (metric === 'power') return `${Math.round(val)}`;
-  if (metric === 'speed') {
-    const sec = 1000 / val;
-    return `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
-  }
-  if (metric === 'pace') {
-    const sec = 100 / val;
-    return `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
-  }
-  return `${Math.round(val)}`;
-}
-
-export function lapMetricTitle(metric) {
-  if (metric === 'power') return 'POWER';
-  if (metric === 'pace') return 'PACE';
-  if (metric === 'speed') return 'PACE';
-  if (metric === 'hr') return 'HR';
-  return 'LAPS';
-}
-
-export function formatLapBarLabel(entry, isRun) {
-  if (entry.isPause) return '';
-  if (entry.metric === 'power') return `${Math.round(entry.power)}W`;
-  if (entry.metric === 'pace') {
-    const sec = 100 / entry.speedMps;
-    return `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
-  }
-  if (entry.metric === 'speed') {
-    if (isRun) {
-      const sec = 1000 / entry.speedMps;
-      return `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+  const widths = new Array(n).fill(null);
+  for (;;) {
+    const open = weights.map((_, i) => i).filter((i) => widths[i] == null);
+    const left = room - widths.reduce((sum, w) => sum + (w || 0), 0);
+    const total = open.reduce((sum, i) => sum + weights[i], 0);
+    const tooThin = open.filter((i) => !total || (weights[i] / total) * left < min);
+    if (!tooThin.length || tooThin.length === open.length) {
+      open.forEach((i) => { widths[i] = total ? Math.max(min, (weights[i] / total) * left) : left / open.length; });
+      break;
     }
-    return `${(entry.speedMps * 3.6).toFixed(1)}`;
+    tooThin.forEach((i) => { widths[i] = min; });
   }
-  return `${Math.round(entry.hr)}`;
+  let x = 0;
+  return widths.map((w) => {
+    const bar = { x, w };
+    x += w + gap;
+    return bar;
+  });
+}
+
+const BAR = {
+  warmup: '#FFB020', cooldown: '#22B8E6', recovery: '#8794AB', rest: '#8794AB', pause: '#8794AB',
+  lactate: '#9B7BFF', power: '#3B9BFF', pace: '#2FCB7A', hr: '#FF6B6B',
+};
+
+export function lapShareBarColor(entry, { isSwim, minVal, maxVal }) {
+  if (entry.isPause) return BAR.pause;
+  if (entry.metric === 'hr') return BAR.hr;
+  if (isSwim) {
+    // Faster is deeper, but never so deep it sinks into a dark card.
+    const k = maxVal > minVal ? (entry.value - minVal) / (maxVal - minVal) : 0.5;
+    const mix = (from, to) => Math.round(from + (to - from) * k);
+    return `rgb(${mix(125, 37)},${mix(211, 99)},${mix(252, 235)})`;
+  }
+  if (BAR[entry.intervalType]) return BAR[entry.intervalType];
+  if (entry.lactate != null) return BAR.lactate;
+  return entry.metric === 'power' ? BAR.power : BAR.pace;
+}
+
+/** The number on a bar or an axis, without its unit (the chart title has it). */
+export function formatLapValue(value, metric) {
+  if (!(value > 0)) return '';
+  if (metric === 'speed') return fmtViewerPaceBare(1000 / value, 'run');
+  if (metric === 'pace') return fmtViewerPaceBare(100 / value, 'swim');
+  return `${Math.round(value)}`;
+}
+
+/** "500 m", "1.2 km", "4:00": how long a lap was, the way its width was set. */
+export function formatLapSize(entry, sport) {
+  const { isRun, isSwim } = resolveLapSport(sport);
+  if ((isRun || isSwim) && entry.distanceM >= 10) {
+    return entry.distanceM < 1000 || isSwim
+      ? `${Math.round(entry.distanceM)} m`
+      : `${Number((entry.distanceM / 1000).toFixed(entry.distanceM < 10000 ? 2 : 1))} km`;
+  }
+  const sec = Math.round(entry.duration);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const ss = String(sec % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }

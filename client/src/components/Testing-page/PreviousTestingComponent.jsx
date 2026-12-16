@@ -19,6 +19,7 @@ import { LockClosedIcon, ClipboardDocumentListIcon } from '@heroicons/react/24/o
 import { trackEvent } from '../../utils/analytics';
 import TestSection from './TestSection';
 import { FREE_TEST_LIMIT } from '../../constants/planLimits';
+import { useTranslation } from '../../i18n';
 
 const KM_PER_MILE = 1.609344;
 
@@ -109,7 +110,8 @@ function buildPredictorTraining(externalActivities, sport) {
   };
 }
 
-function PremiumLockedCard({ title, description, onUpgrade, ctaLabel = 'Upgrade to Pro' }) {
+function PremiumLockedCard({ title, description, onUpgrade, ctaLabel }) {
+  const { t } = useTranslation('testing');
   return (
     <div className="rounded-2xl bg-white ring-1 ring-slate-200/70 shadow-sm p-8 flex flex-col items-center justify-center gap-3 text-center min-h-[160px]">
       <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -123,7 +125,7 @@ function PremiumLockedCard({ title, description, onUpgrade, ctaLabel = 'Upgrade 
         onClick={onUpgrade}
         className="mt-1 px-4 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors"
       >
-        {ctaLabel}
+        {ctaLabel === undefined ? t('previous.upgradeToPro') : ctaLabel}
       </button>
     </div>
   );
@@ -139,6 +141,7 @@ const PreviousTestingComponent = ({
   athleteId = null,
 }) => {
   const { user } = useAuth();
+  const { t } = useTranslation('testing');
   const viewingOtherAthlete = Boolean(athleteId && user?._id && String(athleteId) !== String(user._id));
   // usePremium already force-unlocks on native iOS for App Store 3.1.1 —
   // see comment in client/src/hooks/usePremium.js.
@@ -507,12 +510,12 @@ const PreviousTestingComponent = ({
             // A coach looking at an athlete was told "You've saved 14 tests",
             // as if they were the coach's own.
             title={viewingOtherAthlete
-              ? `This athlete has ${uniqueTests.length} tests`
-              : `You've saved ${uniqueTests.length} tests`}
+              ? t('previous.wall.athleteTitle', { count: uniqueTests.length })
+              : t('previous.wall.ownTitle', { count: uniqueTests.length })}
             description={viewingOtherAthlete
-              ? `Free covers the first ${FREE_TEST_LIMIT}. Unlock full history to switch between all ${uniqueTests.length} of their tests and follow their thresholds over time.`
-              : `Free covers your first ${FREE_TEST_LIMIT}. Unlock your full history to switch between all ${uniqueTests.length} tests and watch your thresholds move over time.`}
-            ctaLabel="Unlock full history"
+              ? t('previous.wall.athleteBody', { limit: FREE_TEST_LIMIT, total: uniqueTests.length })
+              : t('previous.wall.ownBody', { limit: FREE_TEST_LIMIT, total: uniqueTests.length })}
+            ctaLabel={t('previous.wall.cta')}
             onUpgrade={() => {
               trackEvent('test_history_upsell_click', { testCount: uniqueTests.length, source: 'history_wall' });
               gate('Test History', 'pro');
@@ -527,7 +530,7 @@ const PreviousTestingComponent = ({
             exit={{ opacity: 0 }}
             className="rounded-2xl bg-white ring-1 ring-slate-200/70 shadow-sm text-center py-8 text-sm text-slate-500"
           >
-            No tests available for {selectedSport === 'all' ? 'any sport' : selectedSport}
+            {selectedSport === 'all' ? t('previous.noTestsAny') : t('previous.noTestsSport', { sport: selectedSport === 'run' ? t('sportLower.run') : selectedSport === 'bike' ? t('sportLower.bike') : selectedSport === 'swim' ? t('sportLower.swim') : selectedSport })}
           </motion.div>
         )}
       </AnimatePresence>
@@ -548,7 +551,7 @@ const PreviousTestingComponent = ({
               id="test-details"
               icon={ClipboardDocumentListIcon}
               tint="amber"
-              title="Test details"
+              title={t('previous.details')}
               flush
               className="lg:flex-1 w-full min-h-[380px] sm:min-h-[500px] lg:h-[600px] flex flex-col overflow-hidden"
               bodyClassName="flex-1 min-h-0 flex flex-col overflow-hidden p-1 sm:p-2 md:p-4"
@@ -591,8 +594,8 @@ const PreviousTestingComponent = ({
           <TrainingZonesGenerator mockData={currentTest} />
         ) : (
           <PremiumLockedCard
-            title="Training Zones"
-            description="Unlock personalised training zones based on your lactate thresholds."
+            title={t('previous.zones.title')}
+            description={t('previous.zones.body')}
             onUpgrade={() => gate('Training Zones', 'pro')}
           />
         )}
@@ -632,7 +635,7 @@ const PreviousTestingComponent = ({
             <Suspense
               fallback={
                 <div className="rounded-2xl bg-white ring-1 ring-slate-200/70 shadow-sm p-4 text-center text-sm text-slate-500">
-                  Loading race predictor…
+                  {t('previous.loadingPredictor')}
                 </div>
               }
             >
@@ -640,8 +643,8 @@ const PreviousTestingComponent = ({
                 <RacePacePredictorCard {...racePredictorProps} />
               ) : (
                 <PremiumLockedCard
-                  title="Race Pace Predictor"
-                  description="Predict your race paces based on your lactate test thresholds."
+                  title={t('previous.predictor.title')}
+                  description={t('previous.predictor.body')}
                   onUpgrade={() => gate('Race Pace Predictor', 'pro')}
                 />
               )}
@@ -664,8 +667,8 @@ const PreviousTestingComponent = ({
           />
         ) : (
           <PremiumLockedCard
-            title="Compare tests over time"
-            description="Overlay your lactate curves from different dates to see exactly how your fitness has moved."
+            title={t('previous.compare.title')}
+            description={t('previous.compare.body')}
             onUpgrade={() => gate('Test Comparison', 'pro')}
           />
         )}

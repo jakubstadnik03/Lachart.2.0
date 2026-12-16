@@ -6,6 +6,9 @@ import { trackCheckoutStarted } from '../utils/analytics';
 import { createCheckoutSession } from '../services/api';
 import { ATHLETE_PLAN_PRICE_LABEL, COACH_PLAN_PRICE_LABEL } from '../constants/planPricing';
 import { PLAN_FEATURES, trackLabel } from '../constants/planFeatures';
+import { useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
+import tc from '../i18n/content';
 
 /**
  * WelcomePaywallModal
@@ -25,19 +28,19 @@ import { PLAN_FEATURES, trackLabel } from '../constants/planFeatures';
 const PLANS = [
   {
     id: 'pro',
-    name: 'Athlete',
+    nameKey: 'paywall.plans.athleteName',
     price: ATHLETE_PLAN_PRICE_LABEL,
-    tagline: 'For serious athletes',
+    taglineKey: 'paywall.plans.athleteTagline',
     accent: 'from-primary to-primary/80',
     border: 'border-primary',
-    badge: 'Most popular',
+    badgeKey: 'paywall.mostPopular',
     ...PLAN_FEATURES.pro,
   },
   {
     id: 'coach',
-    name: 'Coach',
+    nameKey: 'paywall.plans.coachName',
     price: COACH_PLAN_PRICE_LABEL,
-    tagline: 'For coaches & teams',
+    taglineKey: 'paywall.plans.coachTagline',
     accent: 'from-purple-600 to-purple-500',
     border: 'border-purple-500',
     ...PLAN_FEATURES.coach,
@@ -46,6 +49,7 @@ const PLANS = [
 
 export default function WelcomePaywallModal({ open, onClose, userName }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('onboarding');
   const [loadingPlan, setLoadingPlan] = useState(null);
   const [error, setError] = useState(null);
 
@@ -71,7 +75,7 @@ export default function WelcomePaywallModal({ open, onClose, userName }) {
       const debug = err?.response?.data?.debug;
       const msg = debug?.hint || debug?.message ||
                   err?.response?.data?.message || err?.response?.data?.error ||
-                  err?.message || 'Could not start checkout';
+                  err?.message || t('paywall.checkoutError');
       setError(msg);
     } finally {
       setLoadingPlan(null);
@@ -93,7 +97,7 @@ export default function WelcomePaywallModal({ open, onClose, userName }) {
         <button
           onClick={continueFree}
           className="absolute top-4 right-4 z-10 p-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
-          aria-label="Close"
+          aria-label={t('common:actions.close')}
         >
           <XMarkIcon className="w-4 h-4 text-gray-600" />
         </button>
@@ -104,10 +108,10 @@ export default function WelcomePaywallModal({ open, onClose, userName }) {
             <SparklesIcon className="w-6 h-6 text-primary" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900">
-            Welcome to LaChart{userName ? `, ${userName}` : ''}!
+            {userName ? t('paywall.titleNamed', { name: userName }) : t('paywall.title')}
           </h2>
           <p className="mt-2 text-sm text-gray-600 max-w-lg mx-auto">
-            Pick a plan to get started. Try Athlete or Coach <strong>free for 2 weeks</strong> — no charge today, cancel anytime.
+            <Trans i18nKey="onboarding:paywall.lead" components={{ b: <strong /> }} />
           </p>
         </div>
 
@@ -120,28 +124,28 @@ export default function WelcomePaywallModal({ open, onClose, userName }) {
                 key={plan.id}
                 className={`relative rounded-2xl border-2 ${plan.border} p-5 flex flex-col bg-white`}
               >
-                {plan.badge && (
+                {plan.badgeKey && (
                   <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 text-[11px] font-semibold bg-primary text-white rounded-full whitespace-nowrap">
-                    {plan.badge}
+                    {t(plan.badgeKey)}
                   </span>
                 )}
 
                 <div className="mb-3">
-                  <h3 className="text-lg font-bold text-gray-900">{plan.name}</h3>
-                  <p className="text-xs text-gray-500">{plan.tagline}</p>
+                  <h3 className="text-lg font-bold text-gray-900">{t(plan.nameKey)}</h3>
+                  <p className="text-xs text-gray-500">{t(plan.taglineKey)}</p>
                 </div>
 
                 <div className="mb-4">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-bold text-gray-900">Free</span>
-                    <span className="text-xs text-gray-500">for 2 weeks</span>
+                    <span className="text-2xl font-bold text-gray-900">{t('paywall.free')}</span>
+                    <span className="text-xs text-gray-500">{t('paywall.forTwoWeeks')}</span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-0.5">then {plan.price} / month</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{t('paywall.thenPrice', { price: plan.price })}</p>
                 </div>
 
                 <div className="mb-4 space-y-1.5">
                   {plan.valueLines.map((line) => (
-                    <p key={line.track} className="text-xs leading-snug text-gray-800">{line.text}</p>
+                    <p key={line.track} className="text-xs leading-snug text-gray-800">{tc(line.text)}</p>
                   ))}
                 </div>
 
@@ -149,13 +153,13 @@ export default function WelcomePaywallModal({ open, onClose, userName }) {
                   {plan.groups.map((group) => (
                     <div key={group.track}>
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-1">
-                        {trackLabel(group.track)}
+                        {tc(trackLabel(group.track))}
                       </p>
                       <ul className="space-y-1.5">
                         {group.items.map((f) => (
                           <li key={f} className="flex items-start gap-2 text-xs text-gray-700">
                             <CheckIcon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                            <span>{f}</span>
+                            <span>{tc(f)}</span>
                           </li>
                         ))}
                       </ul>
@@ -168,7 +172,7 @@ export default function WelcomePaywallModal({ open, onClose, userName }) {
                   disabled={loadingPlan !== null}
                   className={`w-full py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-sm disabled:opacity-60 disabled:cursor-wait text-white bg-gradient-to-br ${plan.accent} hover:opacity-90`}
                 >
-                  {isLoading ? 'Redirecting…' : `Try ${plan.name} free for 2 weeks`}
+                  {isLoading ? t('paywall.redirecting') : t('paywall.tryPlan', { plan: t(plan.nameKey) })}
                 </button>
               </div>
             );
@@ -187,10 +191,10 @@ export default function WelcomePaywallModal({ open, onClose, userName }) {
             onClick={continueFree}
             className="text-sm text-gray-600 hover:text-gray-900 underline-offset-2 hover:underline"
           >
-            Continue with the Free plan
+            {t('paywall.continueFree')}
           </button>
           <p className="text-[11px] text-gray-400 mt-1">
-            You can upgrade anytime from Settings → Subscription.
+            {t('paywall.upgradeHint')}
           </p>
         </div>
       </div>

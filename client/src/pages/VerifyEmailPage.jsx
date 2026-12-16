@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
+import i18n, { useTranslation } from '../i18n';
 
 const VerifyEmailPage = () => {
   const { token } = useParams();
@@ -8,20 +9,21 @@ const VerifyEmailPage = () => {
   const [status, setStatus] = useState('verifying'); // 'verifying', 'success', 'error', 'already-verified'
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation('auth');
 
   useEffect(() => {
     const verifyEmail = async () => {
       try {
         const response = await api.get(`/user/verify-email/${token}`);
         setStatus('success');
-        setMessage(response.data.message || 'Email successfully verified!');
+        setMessage(response.data.message || i18n.t('auth:verify.verified'));
         setLoading(false);
         
         // Redirect to login after 3 seconds
         setTimeout(() => {
           navigate('/login', { 
             state: { 
-              message: 'Email verified successfully. You can now log in.' 
+              message: i18n.t('auth:verify.loginState') 
             }
           });
         }, 3000);
@@ -31,10 +33,10 @@ const VerifyEmailPage = () => {
         
         if (errorData?.error === 'Email already verified') {
           setStatus('already-verified');
-          setMessage('This email address has already been verified.');
+          setMessage(i18n.t('auth:verify.alreadyVerified'));
         } else {
           setStatus('error');
-          setMessage(errorData?.message || errorData?.error || 'Invalid or expired verification link.');
+          setMessage(errorData?.message || errorData?.error || i18n.t('auth:verify.invalidOrExpired'));
         }
       }
     };
@@ -43,7 +45,7 @@ const VerifyEmailPage = () => {
       verifyEmail();
     } else {
       setStatus('error');
-      setMessage('Invalid verification link.');
+      setMessage(i18n.t('auth:verify.invalidLink'));
       setLoading(false);
     }
   }, [token, navigate]);
@@ -53,7 +55,7 @@ const VerifyEmailPage = () => {
       <div className="min-h-screen flex items-center justify-center bg-[#EEF2FF]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-gray-600">Verifying your email...</p>
+          <p className="mt-4 text-gray-600">{t('verify.verifying')}</p>
         </div>
       </div>
     );
@@ -74,14 +76,14 @@ const VerifyEmailPage = () => {
               <img
                 className="h-12 w-auto"
                 src="/images/LaChart.png"
-                alt="LaChart Logo"
+                alt={t('shared.logoAlt')}
               />
               <h1 className='text-2xl font-bold text-primary'>LaChart</h1>
             </div>
             <h2 className="mt-6 text-center text-3xl font-bold text-gray-900">
-              {status === 'success' && 'Email Verified!'}
-              {status === 'already-verified' && 'Already Verified'}
-              {status === 'error' && 'Verification Failed'}
+              {status === 'success' && t('verify.titleSuccess')}
+              {status === 'already-verified' && t('verify.titleAlready')}
+              {status === 'error' && t('verify.titleError')}
             </h2>
           </div>
 
@@ -94,12 +96,12 @@ const VerifyEmailPage = () => {
                   </svg>
                 </div>
                 <p className="text-gray-600">{message}</p>
-                <p className="text-sm text-gray-500">Redirecting to login page...</p>
+                <p className="text-sm text-gray-500">{t('verify.redirecting')}</p>
                 <Link
                   to="/login"
                   className="inline-block mt-4 text-primary hover:text-primary-dark font-medium"
                 >
-                  Go to login now →
+                  {t('verify.goNow')}
                 </Link>
               </div>
             )}
@@ -116,7 +118,7 @@ const VerifyEmailPage = () => {
                   to="/login"
                   className="inline-block mt-4 px-6 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors"
                 >
-                  Go to Login
+                  {t('verify.goToLogin')}
                 </Link>
               </div>
             )}
@@ -134,12 +136,12 @@ const VerifyEmailPage = () => {
                     to="/login"
                     className="inline-block w-full px-6 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors text-center"
                   >
-                    Go to Login
+                    {t('verify.goToLogin')}
                   </Link>
                   <p className="text-sm text-gray-500">
-                    Need a new verification email?{' '}
+                    {t('verify.needNew')}{' '}
                     <Link to="/resend-verification" className="text-primary hover:text-primary-dark font-medium">
-                      Request one here
+                      {t('verify.requestHere')}
                     </Link>
                   </p>
                 </div>

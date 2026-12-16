@@ -102,6 +102,10 @@ import { MapContainer, TileLayer, Polyline, CircleMarker, Tooltip as LeafletTool
 import 'leaflet/dist/leaflet.css';
 import TrainingChart from '../FitAnalysis/TrainingChart';
 import RaceDetailModal from './RaceDetailModal';
+import i18n, { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale, weekdayNames, monthNames } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 // Swim stroke rate tops out well under 100/min; higher readings are glitches.
 const SWIM_CADENCE_CEILING = 100;
@@ -290,10 +294,10 @@ function getCompliance(plannedSecs, actualSecs) {
   const r = actualSecs / plannedSecs;
   // Green from 0.85 so it matches the compliance gauge's green band (~86%+):
   // when the marker is green, the rows and calendar read green too.
-  if (r >= 0.85) return { color: '#22c55e', bg: '#f0fdf4', label: 'On target',  ring: '#22c55e' };
-  if (r >= 0.75) return { color: '#eab308', bg: '#fefce8', label: 'Good',        ring: '#eab308' };
-  if (r >= 0.55) return { color: '#f97316', bg: '#fff7ed', label: 'Short',       ring: '#f97316' };
-  return           { color: '#ef4444', bg: '#fef2f2', label: 'Missed',       ring: '#ef4444' };
+  if (r >= 0.85) return { color: '#22c55e', bg: '#f0fdf4', label: 'On target',  labelKey: 'compliance.onTarget', ring: '#22c55e' };
+  if (r >= 0.75) return { color: '#eab308', bg: '#fefce8', label: 'Good',        labelKey: 'compliance.good', ring: '#eab308' };
+  if (r >= 0.55) return { color: '#f97316', bg: '#fff7ed', label: 'Short',       labelKey: 'compliance.short', ring: '#f97316' };
+  return           { color: '#ef4444', bg: '#fef2f2', label: 'Missed',       labelKey: 'compliance.missed', ring: '#ef4444' };
 }
 
 /** Table cell colour — aligned with the duration compliance gauge (rounded %). */
@@ -355,6 +359,7 @@ function pairingStateFor(pw, acts, todayDateStr) {
  * day grid and picking a day here would only fight it.
  */
 function MonthYearPicker({ date, onPick, label }) {
+  const { t } = useTranslation('calendar');
   const [open, setOpen] = React.useState(false);
   const [year, setYear] = React.useState(date.getFullYear());
   const ref = React.useRef(null);
@@ -372,11 +377,7 @@ function MonthYearPicker({ date, onPick, label }) {
     };
   }, [open, date]);
 
-  const months = React.useMemo(
-    () => Array.from({ length: 12 }, (_, m) =>
-      new Date(2000, m, 1).toLocaleDateString('en-GB', { month: 'short' })),
-    [],
-  );
+  const months = monthNames('short', 'en-GB');
   const now = new Date();
 
   return (
@@ -399,7 +400,7 @@ function MonthYearPicker({ date, onPick, label }) {
               type="button"
               onClick={() => setYear(y => y - 1)}
               className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500"
-              aria-label="Previous year"
+              aria-label={t('monthPicker.prevYear')}
             >
               <ChevronLeftIcon className="w-4 h-4" />
             </button>
@@ -408,7 +409,7 @@ function MonthYearPicker({ date, onPick, label }) {
               type="button"
               onClick={() => setYear(y => y + 1)}
               className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500"
-              aria-label="Next year"
+              aria-label={t('monthPicker.nextYear')}
             >
               <ChevronRightIcon className="w-4 h-4" />
             </button>
@@ -483,17 +484,18 @@ function sessionLactateDisplay(activity, bars) {
  * went against the plan, the shape of it.
  */
 function SessionHoverContent({ planned, activity, profile, getCategory }) {
+  const { t } = useTranslation('calendar');
   const source = activity || planned;
   if (!source) return null;
   const sport = String(activity?.sport || planned?.sport || '');
-  const title = planned?.title || activity?.title || activity?.name || 'Session';
+  const title = planned?.title || activity?.title || activity?.name || t('hover.sessionFallback');
   const when = activity?.date || activity?.timestamp || planned?.date;
   const dateStr = when
-    ? new Date(when).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+    ? new Date(when).toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })
     : null;
 
   const category = activity?.category || planned?.category || null;
-  const catLabel = category && getCategory ? getCategory(category)?.label : null;
+  const catLabel = category && getCategory ? tc(getCategory(category)?.label) : null;
 
   const done = activity ? activityCompletedStats(activity, profile) : null;
   const plannedLine = planned ? plannedWorkoutPreviewStats(planned, sport || planned.sport) : null;
@@ -525,19 +527,19 @@ function SessionHoverContent({ planned, activity, profile, getCategory }) {
         <div className="flex flex-col gap-0.5 pt-1 border-t border-gray-100">
           {plannedLine && (
             <div className="flex items-baseline gap-1.5 text-[11px]">
-              <span className="text-gray-400 w-[54px] flex-shrink-0">Planned</span>
+              <span className="text-gray-400 w-[54px] flex-shrink-0">{t('common:status.planned')}</span>
               <span className="tabular-nums text-gray-600">{plannedLine}</span>
             </div>
           )}
           {done && (
             <div className="flex items-baseline gap-1.5 text-[11px]">
-              <span className="text-gray-400 w-[54px] flex-shrink-0">Done</span>
+              <span className="text-gray-400 w-[54px] flex-shrink-0">{t('common:actions.done')}</span>
               <span className="tabular-nums font-semibold text-gray-800">{done}</span>
             </div>
           )}
           {lactateLine && (
             <div className="flex items-baseline gap-1.5 text-[11px]">
-              <span className="text-gray-400 w-[54px] flex-shrink-0">Lactate</span>
+              <span className="text-gray-400 w-[54px] flex-shrink-0">{t('common:metrics.lactate')}</span>
               <span className="tabular-nums font-semibold" style={{ color: LACTATE_INK }}>{lactateLine}</span>
             </div>
           )}
@@ -557,6 +559,7 @@ function SessionHoverContent({ planned, activity, profile, getCategory }) {
 
 /** A race's own line: what it is, when, and how far off it still is. */
 function RaceHoverContent({ race, color }) {
+  const { t } = useTranslation('calendar');
   if (!race) return null;
   const day = String(race.date || '').slice(0, 10);
   const [y, m, d] = day.split('-').map(Number);
@@ -575,28 +578,29 @@ function RaceHoverContent({ race, color }) {
       </div>
       {when && (
         <div className="text-[11px] text-gray-500">
-          {when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+          {when.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           {days != null && (
             <span className="text-gray-400">
-              {days > 0 ? ` · in ${days} day${days === 1 ? '' : 's'}` : days === 0 ? ' · today' : ` · ${-days} day${days === -1 ? '' : 's'} ago`}
+              {days > 0 ? t('hover.raceInDays', { count: days }) : days === 0 ? t('hover.raceToday') : t('hover.raceDaysAgo', { count: -days })}
             </span>
           )}
         </div>
       )}
       {race.sport && <div className="text-[11px] text-gray-500 capitalize">{race.sport}</div>}
       {race.notes && <p className="text-[11px] text-gray-600 whitespace-pre-line">{race.notes}</p>}
-      <div className="text-[10px] text-gray-400 pt-0.5">Click for the form chart around it</div>
+      <div className="text-[10px] text-gray-400 pt-0.5">{t('hover.raceClick')}</div>
     </div>
   );
 }
 
 /** A period band's own line: what it is, and how long it runs. */
 function PeriodHoverContent({ periods }) {
+  const { t } = useTranslation('calendar');
   if (!periods?.length) return null;
   const fmt = (key) => {
     const [y, m, d] = String(key).split('-').map(Number);
     if (!y) return key;
-    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return new Date(y, m - 1, d).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
   };
   return (
     <div className="flex flex-col gap-2">
@@ -604,9 +608,9 @@ function PeriodHoverContent({ periods }) {
         <div key={p._id || i} className="flex flex-col gap-0.5">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: periodColor(p) }} />
-            <span className="text-[13px] font-bold text-gray-900">{p.type}</span>
+            <span className="text-[13px] font-bold text-gray-900">{tc(p.type)}</span>
             {p.source === 'atp' && (
-              <span className="text-[9px] font-bold uppercase tracking-wide text-gray-400">season plan</span>
+              <span className="text-[9px] font-bold uppercase tracking-wide text-gray-400">{t('hover.seasonPlan')}</span>
             )}
           </div>
           <div className="text-[11px] text-gray-500 tabular-nums pl-4">
@@ -614,7 +618,7 @@ function PeriodHoverContent({ periods }) {
           </div>
           {p.notes && <p className="text-[11px] text-gray-600 pl-4 whitespace-pre-line">{p.notes}</p>}
           {p.source === 'atp' && (
-            <div className="text-[10px] text-gray-400 pl-4 pt-0.5">Click to open the annual plan</div>
+            <div className="text-[10px] text-gray-400 pl-4 pt-0.5">{t('hover.periodClick')}</div>
           )}
         </div>
       ))}
@@ -627,6 +631,7 @@ function PeriodHoverContent({ periods }) {
  * menu. Folded to one line until tapped; each candidate is one tap.
  */
 function PairWithSession({ pw, options, onPair, color = '#767EB5' }) {
+  const { t } = useTranslation('calendar');
   const [open, setOpen] = React.useState(false);
   if (!onPair || !options?.length) return null;
   return (
@@ -635,7 +640,7 @@ function PairWithSession({ pw, options, onPair, color = '#767EB5' }) {
         onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
         className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] font-semibold touch-manipulation"
         style={{ color, backgroundColor: color + '0d', WebkitTapHighlightColor: 'transparent' }}>
-        <span>Pair with a session</span>
+        <span>{t('pair.withSession')}</span>
         <ChevronDownIcon className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
@@ -649,8 +654,8 @@ function PairWithSession({ pw, options, onPair, color = '#767EB5' }) {
                 style={{ WebkitTapHighlightColor: 'transparent' }}>
                 <div className="flex items-center gap-2 min-w-0">
                   <SportGlyph sport={a.sport || a.type} size={13} />
-                  <span className="text-[12px] font-semibold text-gray-800 truncate flex-1">{a.title || a.name || a.titleManual || 'Activity'}</span>
-                  <span className="text-[11px] font-bold" style={{ color }}>Pair</span>
+                  <span className="text-[12px] font-semibold text-gray-800 truncate flex-1">{a.title || a.name || a.titleManual || t('activityFallback')}</span>
+                  <span className="text-[11px] font-bold" style={{ color }}>{t('pair.pair')}</span>
                 </div>
                 {stats ? <div className="text-[10.5px] text-gray-400 truncate pl-5">{stats}</div> : null}
               </button>
@@ -664,6 +669,7 @@ function PairWithSession({ pw, options, onPair, color = '#767EB5' }) {
 
 // ─── Planned workout card (desktop) ──────────────────────────────────────────
 function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescription = false, onDragStart, onDragEnd, isDragging = false, compliance = null, pairingState = null, linkedActivity = null, onSelectLinked = null, onDuplicate = null, onDelete = null, onRepeat = null, pairCandidates = null, onUnpair = null, onPair = null, onReorderDragOver = null, onReorderDrop = null, reorderHint = null }) {
+  const { t } = useTranslation('calendar');
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [repeatOpen, setRepeatOpen] = React.useState(false);
   const [pairOpen, setPairOpen] = React.useState(false);
@@ -771,7 +777,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
         onDragOver={onReorderDragOver || undefined}
         onDrop={onReorderDrop || undefined}
         title={!isCompleted && !isSkipped && onReorderDragOver
-          ? 'Drag to another day to move · drop on another workout to reorder'
+          ? t('plannedCard.dragHint')
           : undefined}
       >
         {reorderHint === 'before' && (
@@ -800,15 +806,15 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
               className="text-[11px] font-bold truncate flex-1 leading-tight"
               style={{ color: isCompletedPair ? '#166534' : isMissedPair ? '#991b1b' : isSkipped ? '#9ca3af' : isPurelyPlanned ? color : '#1e293b' }}
             >
-              {pw.title || 'Planned'}
+              {pw.title || t('common:status.planned')}
             </span>
             {effectiveCategory && getCategory(effectiveCategory) && (
               <span
                 className="text-[8px] uppercase tracking-wide px-1 py-0 rounded font-bold border leading-none flex-shrink-0 max-w-[64px] truncate"
                 style={getCatStyle(effectiveCategory)}
-                title={getCategory(effectiveCategory)?.label}
+                title={tc(getCategory(effectiveCategory)?.label)}
               >
-                {getCategory(effectiveCategory)?.label}
+                {tc(getCategory(effectiveCategory)?.label)}
               </span>
             )}
           </div>
@@ -859,12 +865,12 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
               <div className="px-3 py-2">
                 <button className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-600 mb-2 transition-colors"
                   onClick={e => { e.stopPropagation(); setPairOpen(false); }}>
-                  ← Back
+                  {t('backArrow')}
                 </button>
-                <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Pair with a session</div>
+                <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">{t('pair.withSession')}</div>
                 <div className="flex flex-col gap-1 max-h-56 overflow-y-auto">
                   {pairOptions.map((a) => {
-                    const title = a.title || a.name || a.titleManual || 'Activity';
+                    const title = a.title || a.name || a.titleManual || t('activityFallback');
                     const stats = activityCompletedStats(a);
                     return (
                       <button key={getActivityAppId(a)}
@@ -884,7 +890,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
               <>
                 <button className="w-full text-left px-3 py-2 hover:bg-gray-50 flex items-center gap-2.5 text-gray-700 transition-colors"
                   onClick={e => { e.stopPropagation(); setMenuOpen(false); onSelect?.(pw); }}>
-                  <PencilIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" /> Edit
+                  <PencilIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" /> {t('common:actions.edit')}
                 </button>
                 {onDuplicate && (
                   <button className="w-full text-left px-3 py-2 hover:bg-gray-50 flex items-center gap-2.5 text-gray-700 transition-colors"
@@ -892,7 +898,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
                     <svg className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8}>
                       <rect x="4" y="4" width="9" height="9" rx="1.5"/><path d="M3 12V3h9" strokeLinecap="round"/>
                     </svg>
-                    Copy
+                    {t('common:actions.copy')}
                   </button>
                 )}
                 {onRepeat && (
@@ -901,13 +907,13 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
                     <svg className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8}>
                       <path d="M2 8a6 6 0 1 0 6-6" strokeLinecap="round"/><path d="M2 3v5h5" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
-                    Repeat
+                    {t('common:metrics.repeat')}
                   </button>
                 )}
                 {!isCompleted && !isSkipped && onStart && (
                   <button className="w-full text-left px-3 py-2 hover:bg-gray-50 flex items-center gap-2.5 text-gray-700 transition-colors"
                     onClick={e => { e.stopPropagation(); setMenuOpen(false); onStart(pw); }}>
-                    <PlayIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" /> Start
+                    <PlayIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" /> {t('common:actions.start')}
                   </button>
                 )}
                 {/* Which session this plan stands for is the athlete's call, not the sport matcher's. */}
@@ -918,7 +924,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
                     <svg className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
                       <path d="M6.5 9.5 3.8 12.2a2 2 0 0 0 2.8 2.8l2.7-2.7M9.5 6.5l2.7-2.7a2 2 0 0 0-2.8-2.8L6.7 3.7M2 2l12 12"/>
                     </svg>
-                    Unpair
+                    {t('pair.unpair')}
                   </button>
                 )}
                 {pairOptions.length > 0 && (
@@ -927,7 +933,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
                     <svg className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
                       <path d="M6.5 9.5 3.8 12.2a2 2 0 0 0 2.8 2.8l2.7-2.7M9.5 6.5l2.7-2.7a2 2 0 0 0-2.8-2.8L6.7 3.7M6 10l4-4"/>
                     </svg>
-                    Pair with…
+                    {t('pair.pairWith')}
                   </button>
                 )}
                 {onDelete && (
@@ -938,7 +944,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
                       <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8}>
                         <path d="M3 4h10M6 4V3h4v1M5 4l.5 9h5L11 4" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
-                      Delete
+                      {t('common:actions.delete')}
                     </button>
                   </>
                 )}
@@ -947,9 +953,9 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
               <div className="px-3 py-2">
                 <button className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-600 mb-2 transition-colors"
                   onClick={e => { e.stopPropagation(); setRepeatOpen(false); }}>
-                  ← Back
+                  {t('backArrow')}
                 </button>
-                <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Repeat for N weeks</div>
+                <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">{t('plannedCard.repeatWeeks')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {[2, 3, 4, 6, 8, 12].map(w => (
                     <button key={w}
@@ -993,16 +999,16 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
         )}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-sm font-semibold text-gray-900 truncate flex-1">{pw.title || 'Planned workout'}</span>
+            <span className="text-sm font-semibold text-gray-900 truncate flex-1">{pw.title || t('plannedCard.fallbackTitle')}</span>
             {!compliance && isCompleted && <CheckCircleIcon className="w-4 h-4 text-green-500 flex-shrink-0" />}
-            {isSkipped && <span className="text-xs text-gray-400 flex-shrink-0">skipped</span>}
+            {isSkipped && <span className="text-xs text-gray-400 flex-shrink-0">{t('plannedCard.skipped')}</span>}
             {!isCompleted && !isSkipped && (
               <PencilIcon className="w-3.5 h-3.5 flex-shrink-0 opacity-40" style={{ color }} />
             )}
           </div>
           <div className="flex items-center gap-3 text-xs text-gray-500">
             {duration > 0 && <span>{fmtPlanDuration(duration)}</span>}
-            {pw.steps?.length > 0 && <span>{pw.steps.filter(s => !s.isGroupHeader).length} steps</span>}
+            {pw.steps?.length > 0 && <span>{t('plannedCard.steps', { count: pw.steps.filter(s => !s.isGroupHeader).length })}</span>}
             {pw.targetTss > 0 && <span>{pw.targetTss} TSS</span>}
           </div>
           {pw.steps?.length > 0 && (
@@ -1022,7 +1028,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
               className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors touch-manipulation min-h-[44px]"
               style={{ color, backgroundColor: color + '08', WebkitTapHighlightColor: 'transparent' }}
             >
-              <PencilIcon className="w-3.5 h-3.5" /> Edit
+              <PencilIcon className="w-3.5 h-3.5" /> {t('common:actions.edit')}
             </button>
           )}
           {isCompleted && onSelect && (
@@ -1031,7 +1037,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
               className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors touch-manipulation min-h-[44px]"
               style={{ color, backgroundColor: color + '08', WebkitTapHighlightColor: 'transparent' }}
             >
-              <CheckCircleIcon className="w-3.5 h-3.5 text-green-500" /> View Results
+              <CheckCircleIcon className="w-3.5 h-3.5 text-green-500" /> {t('plannedCard.viewResults')}
             </button>
           )}
           {!isCompleted && !isSkipped && onStart && (
@@ -1040,7 +1046,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
               className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors touch-manipulation border-l min-h-[44px]"
               style={{ color: '#fff', backgroundColor: color, borderColor: color + '40', WebkitTapHighlightColor: 'transparent' }}
             >
-              <PlayIcon className="w-3.5 h-3.5" /> Start
+              <PlayIcon className="w-3.5 h-3.5" /> {t('common:actions.start')}
             </button>
           )}
         </div>
@@ -1052,12 +1058,13 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
 // ─── Week view activity card (richer, TrainingPeaks style) ───────────────────
 /** Small speech-bubble badge shown on an activity that has coach/athlete comments. */
 function CommentBadge({ count, isSelected = false, className = '' }) {
+  const { t } = useTranslation('calendar');
   if (!count || count <= 0) return null;
   return (
     <span
       className={`flex items-center gap-0.5 flex-shrink-0 text-[9px] font-bold leading-none ${className}`}
       style={{ color: isSelected ? 'rgba(255,255,255,0.9)' : '#767EB5' }}
-      title={`${count} comment${count > 1 ? 's' : ''}`}
+      title={t('commentCount', { count: Number(count) })}
     >
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
@@ -1075,7 +1082,8 @@ function activityCommentCount(a, commentCounts) {
 
 function WeekActivityCard({ a, isSelected, onSelect, onActivityClick, onAddLactate, catBadgeStyle, catLabel, userProfile = null, commentCount = 0 }) {
   const { getCategory } = useCategories();
-  const title = a.title || a.name || a.originalFileName || 'Activity';
+  const { t } = useTranslation('calendar');
+  const title = a.title || a.name || a.originalFileName || t('activityFallback');
   const statsLine = activityCompletedStats(a, userProfile);
   // Category first, sport as the fallback — the same rule the dashboard's week
   // strip uses. Colouring by sport alone here is why a red "heat" session read
@@ -1155,10 +1163,10 @@ function WeekActivityCard({ a, isSelected, onSelect, onActivityClick, onAddLacta
       {onAddLactate && a.type === 'strava' && (
         <button
           onClick={(e) => { e.stopPropagation(); onAddLactate(a); }}
-          title="Add lactate"
+          title={t('addLactate')}
           className="absolute top-0.5 right-0.5 hidden group-hover/act:flex items-center gap-0.5 px-1 py-0.5 rounded text-[9px] font-bold bg-violet-100 text-violet-700 hover:bg-violet-200 border border-violet-200 leading-none z-10"
         >
-          + La
+          {t('addLaShort')}
         </button>
       )}
       {commentCount > 0 && (
@@ -1186,6 +1194,7 @@ function solidBarColor(hex) {
 }
 
 export function LapChart({ laps, color, isBike, isRun, isSwim, unitSystem = 'metric', selectedLap, onSelectLap, chartScrollRef, onScrollCenter, scaleOverride = null, records = null, sport = '', isStravaActivity = false }) {
+  const { t } = useTranslation('calendar');
   const CHART_H   = 200;
   const Y_AXIS_W  = 54;
   const X_LABEL_H = 16;
@@ -1567,7 +1576,7 @@ export function LapChart({ laps, color, isBike, isRun, isSwim, unitSystem = 'met
         <div className="flex items-center flex-wrap gap-x-2 gap-y-1 px-3 py-2 bg-gray-50 rounded-lg flex-1 mr-2 min-h-[30px]">
           {sel != null ? (
             <>
-              <span className="text-xs font-bold text-gray-900">Lap {selLapNum}</span>
+              <span className="text-xs font-bold text-gray-900">{t('lapChart.lapN', { n: selLapNum })}</span>
               <span className="text-gray-300 text-xs">·</span>
               <span className="text-xs font-semibold text-gray-600">{selDurStr}</span>
               {selDistStr && <><span className="text-gray-300 text-xs">·</span><span className="text-xs text-gray-500">{selDistStr}</span></>}
@@ -1583,7 +1592,7 @@ export function LapChart({ laps, color, isBike, isRun, isSwim, unitSystem = 'met
             </>
           ) : (
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">
-              {isSwim ? `Laps · pace ${paceUnitShort(unitSystem, 'swim')}` : isRun ? `Laps · pace ${paceUnitShort(unitSystem, 'run')}` : isBike ? 'Laps · power' : 'Laps'}
+              {isSwim ? t('lapChart.lapsPace', { unit: paceUnitShort(unitSystem, 'swim') }) : isRun ? t('lapChart.lapsPace', { unit: paceUnitShort(unitSystem, 'run') }) : isBike ? t('lapChart.lapsPower') : t('common:metrics.laps')}
             </span>
           )}
         </div>
@@ -1592,7 +1601,7 @@ export function LapChart({ laps, color, isBike, isRun, isSwim, unitSystem = 'met
             onClick={() => onSelectLap(null)}
             className="flex-shrink-0 text-[10px] px-2 py-1.5 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 font-semibold leading-none transition-colors"
           >
-            deselect
+            {t('lapChart.deselect')}
           </button>
         )}
       </div>
@@ -1767,6 +1776,7 @@ export function LapChart({ laps, color, isBike, isRun, isSwim, unitSystem = 'met
 // ─── Activity Full Modal ──────────────────────────────────────────────────────
 // Standalone Category picker — drops into both the desktop and mobile modal.
 function CategoryPicker({ value, onChange }) {
+  const { t } = useTranslation('calendar');
   const { categories, getCategoryStyle } = useCategories();
   const [open, setOpen] = useState(false);
   const [panelPos, setPanelPos] = useState(null);
@@ -1851,12 +1861,12 @@ function CategoryPicker({ value, onChange }) {
         {current ? (
           <>
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: current.color }} />
-            {current.label}
+            {tc(current.label)}
           </>
         ) : (
           <>
             <span className="w-2 h-2 rounded-full border border-gray-300" />
-            Set category
+            {t('category.set')}
           </>
         )}
         <svg className="w-3 h-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -1891,7 +1901,7 @@ function CategoryPicker({ value, onChange }) {
               style={{ WebkitTapHighlightColor: 'transparent' }}
             >
               <span className="w-2.5 h-2.5 rounded-full border border-gray-300" />
-              <span>No category</span>
+              <span>{t('category.none')}</span>
             </button>
             <div className="border-t border-gray-100" />
             {categories.map(c => (
@@ -1904,7 +1914,7 @@ function CategoryPicker({ value, onChange }) {
                 style={{ WebkitTapHighlightColor: 'transparent' }}
               >
                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c.color }} />
-                <span>{c.label}</span>
+                <span>{tc(c.label)}</span>
               </button>
             ))}
           </div>
@@ -1933,6 +1943,7 @@ function PlannedVsCompletedRow({ label, labelCol, plannedInput, children, accent
 // Small dropdown filter for the calendar toolbar — choose a category and
 // hide every activity that isn't tagged with it (or leave "All" to keep them).
 function CalendarCategoryFilter({ value, onChange, activities }) {
+  const { t } = useTranslation('calendar');
   const { categories, getCategoryStyle } = useCategories();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
@@ -1962,10 +1973,10 @@ function CalendarCategoryFilter({ value, onChange, activities }) {
         {active ? (
           <>
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: active.color }} />
-            <span>{active.label}</span>
+            <span>{tc(active.label)}</span>
           </>
         ) : (
-          <span>Categories</span>
+          <span>{t('category.categories')}</span>
         )}
         <svg className="w-3 h-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
@@ -1976,7 +1987,7 @@ function CalendarCategoryFilter({ value, onChange, activities }) {
             onClick={() => { onChange('all'); setOpen(false); }}
             className={`w-full px-3 py-2 text-left text-xs flex items-center gap-2 hover:bg-gray-50 ${value === 'all' ? 'bg-gray-50 font-bold text-gray-900' : 'text-gray-600'}`}
           >
-            <span>All categories</span>
+            <span>{t('category.all')}</span>
             <span className="ml-auto text-[10px] text-gray-400">{activities?.length || 0}</span>
           </button>
           <div className="border-t border-gray-100" />
@@ -1991,7 +2002,7 @@ function CalendarCategoryFilter({ value, onChange, activities }) {
                 className={`w-full px-3 py-2 text-left text-xs flex items-center gap-2 ${n === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-gray-50'} ${value === c.id ? 'bg-gray-50 font-bold' : 'text-gray-700'}`}
               >
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.color }} />
-                <span>{c.label}</span>
+                <span>{tc(c.label)}</span>
                 <span className="ml-auto text-[10px] text-gray-400">{n}</span>
               </button>
             );
@@ -2010,7 +2021,7 @@ function CalendarCategoryFilter({ value, onChange, activities }) {
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M12 5v14M5 12h14" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span>Setup categories</span>
+            <span>{t('category.setup')}</span>
           </a>
         </div>
       )}
@@ -2026,8 +2037,9 @@ const COMPARE_TYPE_LABELS = { warmup:'Warm-up', work:'Work', recovery:'Recovery'
 
 
 function CompareLapTable({ laps, isBike, isRun, isSwim, workOnly, unitSystem = 'metric' }) {
+  const { t } = useTranslation('calendar');
   if (!Array.isArray(laps) || laps.length === 0) return (
-    <div className="text-[10px] text-gray-400 italic px-1 py-2">No laps</div>
+    <div className="text-[10px] text-gray-400 italic px-1 py-2">{t('compare.noLaps')}</div>
   );
   const fmtSec = s => {
     if (!s || s <= 0) return '—';
@@ -2058,10 +2070,10 @@ function CompareLapTable({ laps, isBike, isRun, isSwim, workOnly, unitSystem = '
       <thead>
         <tr className="border-b border-gray-100">
           <th className="text-left font-bold text-gray-400 py-1 pr-1 w-5">#</th>
-          <th className="text-left font-bold text-gray-400 py-1 pr-1">Type</th>
-          <th className="text-right font-bold text-gray-400 py-1 pr-1">Time</th>
-          {(isRun || isSwim) && <th className="text-right font-bold text-gray-400 py-1 pr-1">Dist</th>}
-          <th className="text-right font-bold text-gray-400 py-1 pr-1">{isBike ? 'Power' : 'Pace'}</th>
+          <th className="text-left font-bold text-gray-400 py-1 pr-1">{t('common:people.type')}</th>
+          <th className="text-right font-bold text-gray-400 py-1 pr-1">{t('common:metrics.time')}</th>
+          {(isRun || isSwim) && <th className="text-right font-bold text-gray-400 py-1 pr-1">{t('cols.dist')}</th>}
+          <th className="text-right font-bold text-gray-400 py-1 pr-1">{isBike ? t('common:metrics.power') : t('common:metrics.pace')}</th>
           <th className="text-right font-bold text-gray-400 py-1"><HeartIcon className="w-3 h-3 inline" /></th>
         </tr>
       </thead>
@@ -2072,7 +2084,7 @@ function CompareLapTable({ laps, isBike, isRun, isSwim, workOnly, unitSystem = '
           const color  = COMPARE_STEP_COLORS[type] || '#6b7280';
           const bg     = COMPARE_STEP_BG[type]     || '#f9fafb';
           const txtCol = COMPARE_STEP_TEXT[type]   || '#374151';
-          const label  = COMPARE_TYPE_LABELS[type] || type;
+          const label  = COMPARE_TYPE_LABELS[type] ? t(`lapTypes.${type}`) : type;
           return (
             <tr key={i} style={{ backgroundColor: bg }} className="border-b border-white">
               <td className="py-0.5 pr-1 font-bold tabular-nums" style={{ color: txtCol }}>{i+1}</td>
@@ -2095,12 +2107,13 @@ function CompareLapTable({ laps, isBike, isRun, isSwim, workOnly, unitSystem = '
 }
 
 export function WorkLapCompareTable({ currentLaps, results, isBike, isRun, isSwim, unitSystem = 'metric' }) {
+  const { t } = useTranslation('calendar');
   const [showAllRows, setShowAllRows] = useState(false);
   const sessions = [
-    { label: 'This', laps: currentLaps, isRef: true },
+    { label: t('compare.thisCol'), laps: currentLaps, isRef: true },
     ...results.map(r => ({
-      label: r.date ? new Date(r.date).toLocaleDateString('en', { day: 'numeric', month: 'short' }) : '?',
-      year: r.date ? new Date(r.date).toLocaleDateString('en', { year: '2-digit' }) : '',
+      label: r.date ? new Date(r.date).toLocaleDateString(getLocale('en-US'), { day: 'numeric', month: 'short' }) : '?',
+      year: r.date ? new Date(r.date).toLocaleDateString(getLocale('en-US'), { year: '2-digit' }) : '',
       laps: Array.isArray(r.laps) ? r.laps : [], isRef: false, id: r.id,
     })),
   ];
@@ -2160,14 +2173,14 @@ export function WorkLapCompareTable({ currentLaps, results, isBike, isRun, isSwi
   return (
     <div className="mt-3 rounded-2xl bg-white overflow-hidden" style={{ boxShadow: '0 0 0 0.5px rgba(60,60,67,0.14)' }}>
       <div className="px-3 py-2.5 flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-semibold text-gray-900">Work laps, side by side</span>
-        <span className="text-[10.5px] text-gray-400">{isBike ? 'watts' : 'pace'} · difference vs this · bpm</span>
+        <span className="text-[13px] font-semibold text-gray-900">{t('compare.workLapsTitle')}</span>
+        <span className="text-[10.5px] text-gray-400">{isBike ? t('compare.workLapsSubWatts') : t('compare.workLapsSubPace')}</span>
       </div>
       <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         <table className="border-collapse text-[11px]" style={{ minWidth: '100%' }}>
           <thead>
             <tr className="border-b border-gray-100">
-              <th className="sticky left-0 z-10 bg-white text-left font-semibold text-gray-400 py-1.5 pl-3 pr-2 text-[10px] uppercase tracking-wide">Lap</th>
+              <th className="sticky left-0 z-10 bg-white text-left font-semibold text-gray-400 py-1.5 pl-3 pr-2 text-[10px] uppercase tracking-wide">{t('common:metrics.lap')}</th>
               {sessions.map((sess, si) => (
                 <th key={si} className={`text-right font-semibold py-1.5 px-2 whitespace-nowrap ${sess.isRef ? 'text-blue-600' : 'text-gray-600'}`} style={{ minWidth: 76 }}>
                   <div>{sess.label}</div>
@@ -2218,7 +2231,7 @@ export function WorkLapCompareTable({ currentLaps, results, isBike, isRun, isSwi
           onClick={() => setShowAllRows((v) => !v)}
           className="w-full py-2 text-[11px] font-semibold text-blue-600 border-t border-gray-50 active:bg-gray-50"
         >
-          {showAllRows ? 'Show fewer laps' : `Show ${maxWork - defaultRows} more lap${maxWork - defaultRows === 1 ? '' : 's'}`}
+          {showAllRows ? t('compare.showFewerLaps') : t('compare.showMoreLaps', { count: maxWork - defaultRows })}
         </button>
       )}
     </div>
@@ -2226,6 +2239,7 @@ export function WorkLapCompareTable({ currentLaps, results, isBike, isRun, isSwi
 }
 
 function CompareContent({ merged, athleteId, onOpen }) {
+  const { t } = useTranslation('calendar');
   const { user: authUser } = useAuth() || {};
   const unitSystem = userUnitSystem(authUser);
   const hasTitle    = !!(merged?.titleManual || (merged?.title && String(merged.title).trim()));
@@ -2369,10 +2383,10 @@ function CompareContent({ merged, athleteId, onOpen }) {
   }, [currentDurSec, currentWorkLapCount, currentTitle, currentTitleGeneric, currentCategory, currentTokens, currentLaps, currentDistM, normSport]);
 
   const matchLabel = (score) => {
-    if (score >= 0.65) return 'Strong match';
-    if (score >= 0.40) return 'Good match';
-    if (score >= 0.22) return 'Similar';
-    return 'Weak match';
+    if (score >= 0.65) return t('compare.match.strong');
+    if (score >= 0.40) return t('compare.match.good');
+    if (score >= 0.22) return t('compare.match.similar');
+    return t('compare.match.weak');
   };
 
   useEffect(() => {
@@ -2422,7 +2436,7 @@ function CompareContent({ merged, athleteId, onOpen }) {
         setResults(sorted);
         setLoading(false);
       })
-      .catch(e => { if (!cancelled) { setError(e?.message || 'Failed'); setLoading(false); } });
+      .catch(e => { if (!cancelled) { setError(e?.message || t('compare.failed')); setLoading(false); } });
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFilters, merged?.id, merged?._id, currentDurSec, currentDistM, currentLaps.length]);
@@ -2605,25 +2619,25 @@ function CompareContent({ merged, athleteId, onOpen }) {
         {(hasTitle && hasDistinctTitle) && (
           <button onClick={() => toggleFilter('title')}
             className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${activeFilters.includes('title') ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-500 border-gray-200'}`}>
-            Same name
+            {t('compare.filters.sameName')}
           </button>
         )}
         {hasLapsForCompare && (
           <button onClick={() => toggleFilter('structure')}
             className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${activeFilters.includes('structure') ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-200'}`}>
-            Similar structure
+            {t('compare.filters.structure')}
           </button>
         )}
         {hasCategory && (
           <button onClick={() => toggleFilter('category')}
             className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${activeFilters.includes('category') ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-500 border-gray-200'}`}>
-            Same category
+            {t('compare.filters.category')}
           </button>
         )}
         {hasLactate && (
           <button onClick={() => toggleFilter('lactate')}
             className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${activeFilters.includes('lactate') ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-gray-500 border-gray-200'}`}>
-            Similar lactate
+            {t('compare.filters.lactate')}
           </button>
         )}
       </div>
@@ -2634,10 +2648,10 @@ function CompareContent({ merged, athleteId, onOpen }) {
           {/* Metric selector */}
           <div className="flex items-center gap-0 px-3 pt-2.5 pb-0 border-b border-gray-100">
             {[
-              { id: 'power',     label: isBike ? 'Power' : 'Pace' },
-              { id: 'heartRate', label: 'HR' },
-              { id: 'lactate',   label: 'Lac' },
-              { id: 'RPE',       label: 'RPE' },
+              { id: 'power',     label: isBike ? t('common:metrics.power') : t('common:metrics.pace') },
+              { id: 'heartRate', label: t('common:metrics.hr') },
+              { id: 'lactate',   label: t('compare.lacShort') },
+              { id: 'RPE',       label: t('common:metrics.rpe') },
             ].map(m => (
               <button key={m.id} onClick={() => setMetric(m.id)}
                 className={`px-2.5 py-1.5 text-[11px] font-bold border-b-2 transition-colors -mb-px shrink-0 ${metric === m.id ? 'border-[#767EB5] text-[#767EB5]' : 'border-transparent text-gray-400 hover:text-gray-600'}`}>
@@ -2650,7 +2664,7 @@ function CompareContent({ merged, athleteId, onOpen }) {
                 <button onClick={() => setWorkOnly(w => !w)}
                   className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition-colors whitespace-nowrap ${workOnly ? 'bg-[#767EB5] text-white border-[#767EB5]' : 'bg-white text-gray-400 border-gray-200'}`}>
                   <BoltIcon className="w-3 h-3" />
-                  Work only
+                  {t('compare.workOnly')}
                 </button>
               )}
               <button onClick={() => setHideWarmCool(h => !h)}
@@ -2723,9 +2737,9 @@ function CompareContent({ merged, athleteId, onOpen }) {
       {!loading && error && <div className="text-xs text-red-500 py-2">{error}</div>}
       {!loading && !error && results.length === 0 && activeFilters.length > 0 && (
         <div className="text-xs text-gray-400 py-4 text-center space-y-1">
-          <div>No similar sessions found.</div>
+          <div>{t('compare.empty')}</div>
           {activeFilters.includes('title') && !activeFilters.includes('structure') && (
-            <div className="text-[10px]">Try enabling <span className="font-semibold text-emerald-600">Similar structure</span> for rides with generic titles.</div>
+            <div className="text-[10px]"><Trans i18nKey="calendar:compare.emptyHint" components={{ b: <span className="font-semibold text-emerald-600" /> }} /></div>
           )}
         </div>
       )}
@@ -2735,12 +2749,12 @@ function CompareContent({ merged, athleteId, onOpen }) {
         <div className="rounded-xl border-2 bg-white overflow-hidden" style={{ borderColor: sportColor }}>
           <div className="px-3 pt-2.5 pb-1 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: sportColor }}>This session</span>
+              <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: sportColor }}>{t('compare.thisSession')}</span>
               <span className="text-[10px] text-gray-400">{fmtDate(merged?.start_date || merged?.startDate || merged?.date)}</span>
             </div>
             <button onClick={() => toggleCard('__current')}
               className="text-[10px] text-gray-400 hover:text-gray-600 transition-colors flex items-center gap-0.5">
-              {expandedCards['__current'] ? 'hide' : 'laps'}
+              {expandedCards['__current'] ? t('compare.hide') : t('compare.lapsToggle')}
               <ChevronDownIcon className={`w-3 h-3 transition-transform ${expandedCards['__current'] ? 'rotate-180' : ''}`} />
             </button>
           </div>
@@ -2798,7 +2812,7 @@ function CompareContent({ merged, athleteId, onOpen }) {
                 {compLaps.length > 0 && (
                   <button onClick={() => toggleCard(act.id)}
                     className="flex items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-bold border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors">
-                    {isExpanded ? 'hide' : 'laps'}
+                    {isExpanded ? t('compare.hide') : t('compare.lapsToggle')}
                     <ChevronDownIcon className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                   </button>
                 )}
@@ -2807,14 +2821,14 @@ function CompareContent({ merged, athleteId, onOpen }) {
                   <button onClick={() => setEditTarget(buildEditTarget(act))}
                     className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border border-gray-200 text-gray-600 hover:bg-gray-50 active:bg-gray-100 transition-colors">
                     <PencilIcon className="w-3 h-3" />
-                    Edit
+                    {t('common:actions.edit')}
                   </button>
                 )}
                 {onOpen && (
                   <button onClick={() => onOpen(act)}
                     className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-gray-200 text-gray-600 hover:bg-gray-50 active:bg-gray-100 transition-colors">
                     <ArrowTopRightOnSquareIcon className="w-3 h-3" />
-                    Open
+                    {t('common:actions.open')}
                   </button>
                 )}
               </div>
@@ -2833,7 +2847,7 @@ function CompareContent({ merged, athleteId, onOpen }) {
                 chartScrollRef={lapScrollRef(act.id)} onScrollCenter={() => {}} scaleOverride={sharedScale} />
             )}
             {compLaps.length === 0 && (
-              <div className="px-3 pb-3 text-[10px] text-gray-400 italic">No laps available</div>
+              <div className="px-3 pb-3 text-[10px] text-gray-400 italic">{t('compare.noLapsAvailable')}</div>
             )}
             {/* Expandable lap detail table */}
             {isExpanded && compLaps.length > 0 && (
@@ -2905,13 +2919,13 @@ function buildWorkoutMamRows({ recs, isBike, isRun, isSwim, sport, power, hr, ca
     const speedMult = unitSystem === 'imperial' ? 3.6 * 0.621371 : 3.6;
     const summarySpeed = avgSpeed > 0 ? avgSpeed * speedMult : null;
     const d = mamFromRecords(recs, 'speed', speedMult, summarySpeed);
-    if (d) rows.push({ label: 'Speed', unit: unitSystem === 'imperial' ? 'mph' : 'km/h', d, dec: 1 });
+    if (d) rows.push({ label: i18n.t('common:metrics.speed'), unit: unitSystem === 'imperial' ? 'mph' : 'km/h', d, dec: 1 });
   } else if (isRun || isSwim) {
     const d = mamPaceFromRecords(recs, { isSwim, avgSpeed });
     if (d) {
       const paceSport = isSwim ? 'swim' : 'run';
       rows.push({
-        label: 'Pace',
+        label: i18n.t('common:metrics.pace'),
         unit: paceUnitShort(unitSystem, paceSport),
         d,
         dec: 0,
@@ -2927,18 +2941,18 @@ function buildWorkoutMamRows({ recs, isBike, isRun, isSwim, sport, power, hr, ca
     }
   }
   const hrD = mamFromRecords(recs, 'heartRate', 1, hr > 0 ? hr : null);
-  if (hrD) rows.push({ label: 'Heart Rate', unit: 'bpm', d: hrD, dec: 0 });
+  if (hrD) rows.push({ label: i18n.t('calendar:mam.heartRate'), unit: 'bpm', d: hrD, dec: 0 });
   if (isBike) {
     const d = mamFromRecords(recs, 'power', 1, power > 0 ? power : null);
-    if (d) rows.push({ label: 'Power', unit: 'W', d, dec: 0 });
+    if (d) rows.push({ label: i18n.t('common:metrics.power'), unit: 'W', d, dec: 0 });
   }
   // Swim stroke rate tops out well under 100/min; 176 in a pool is a glitch.
   const cadRecs = isSwim ? recs.filter(r => !(Number(r.cadence) > SWIM_CADENCE_CEILING)) : recs;
   const cadD = mamFromRecords(cadRecs, 'cadence', 1, cadence > 0 ? cadence : null);
-  if (cadD) rows.push({ label: 'Cadence', unit: isSwim ? 'spm' : cadenceDisplayUnit(sport), d: cadD, dec: 0 });
+  if (cadD) rows.push({ label: i18n.t('common:metrics.cadence'), unit: isSwim ? 'spm' : cadenceDisplayUnit(sport), d: cadD, dec: 0 });
   if (includeElevation) {
     const d = mamFromRecords(recs, 'altitude', 1, null);
-    if (d) rows.push({ label: 'Elevation', unit: 'm', d, dec: 0 });
+    if (d) rows.push({ label: i18n.t('common:metrics.elevation'), unit: 'm', d, dec: 0 });
   }
   return rows;
 }
@@ -2976,6 +2990,7 @@ function resolveCommentsTarget(activity, plannedWorkout) {
 
 export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWorkout, onClose, onEditPlanned, onAddLactate, onPlannedSaved, onCompletedSaved = null, onOpenFull = null, athleteId = null, onDeleted = null, highlightMetric: highlightMetricProp = null, radarWatts: radarWattsProp = null, profile: profileProp = null }) {
   const a = activity;
+  const { t } = useTranslation('calendar');
   const { getCategory } = useCategories();
 
   // Read highlightMetric + radarWatts from props (passed by SpiderChart navigation) or URL params
@@ -3027,7 +3042,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
       // Reset confirm state on failure so user can retry.
       setConfirmDelete(false);
       // eslint-disable-next-line no-alert
-      window.alert(`Failed to delete activity: ${e?.response?.data?.error || e?.message || 'unknown error'}`);
+      window.alert(t('activity.deleteFailed', { error: e?.response?.data?.error || e?.message || t('activity.unknownError') }));
     } finally {
       setDeleting(false);
     }
@@ -3193,9 +3208,9 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
           setDetailError(
             e?.response?.data?.error
             || e?.response?.data?.message
-            || (status ? `The server answered ${status}.` : null)
-            || (e?.message === 'Network Error' ? 'No connection.' : null)
-            || 'Could not load it.'
+            || (status ? t('activity.detailError.status', { status }) : null)
+            || (e?.message === 'Network Error' ? t('activity.detailError.noConnection') : null)
+            || t('activity.detailError.generic')
           );
         }
       } finally {
@@ -3204,18 +3219,18 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     };
     load();
     return () => { cancelled = true; };
-  }, [a.id, a._id, athleteId, detailRetry]);
+  }, [a.id, a._id, athleteId, detailRetry, t]);
 
   /** The one line both layouts show when the session did not come. */
   const detailErrorNote = detailError && !detailLoading ? (
     <div className="mx-4 mt-3 rounded-xl px-3 py-2.5 text-xs leading-snug" style={{ background: 'rgba(255,149,0,.12)', color: '#B25000' }}>
-      <span className="font-semibold">Laps, map and charts are missing:</span> {detailError}
+      <span className="font-semibold">{t('activity.detailError.title')}</span> {detailError}
       <button
         type="button"
         onClick={() => setDetailRetry((n) => n + 1)}
         className="ml-2 font-bold underline underline-offset-2"
       >
-        Try again
+        {t('common:actions.retry')}
       </button>
     </div>
   ) : null;
@@ -3570,8 +3585,8 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     const isFit = id.startsWith('fit-') || merged?.source === 'fit' || merged?.type === 'fit';
     const isGarmin = id.startsWith('garmin-') || merged?.source === 'garmin' || merged?.type === 'garmin';
     const isWatch = id.startsWith('polar-') || id.startsWith('coros-') || merged?.source === 'polar' || merged?.source === 'coros';
-    if (isGarmin) throw new Error('Saving laps is not supported for Garmin activities yet.');
-    if (isWatch) throw new Error('Saving laps is not supported for this activity yet.');
+    if (isGarmin) throw new Error(t('activity.laps.saveUnsupportedGarmin'));
+    if (isWatch) throw new Error(t('activity.laps.saveUnsupported'));
     setSavingLapsSet(true);
     try {
       if (isStrava) {
@@ -3589,7 +3604,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     } finally {
       setSavingLapsSet(false);
     }
-  }, [merged, athleteId]);
+  }, [merged, athleteId, t]);
 
   const computeAutoLaps = useCallback((records, splitMinutes = null) => {
     if (!Array.isArray(records) || records.length < 30) return;
@@ -3926,13 +3941,13 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     }, 60);
     return () => clearTimeout(id);
   }, [editingCompleted]);
-  const title = merged.titleManual || merged.title || merged.name || merged.originalFileName || 'Activity';
+  const title = merged.titleManual || merged.title || merged.name || merged.originalFileName || t('activityFallback');
   const displayTitle = (() => {
     const fromPlan = String(plannedWorkout?.title || '').trim();
     if (fromPlan) return fromPlan;
     const linked = String(merged.linkedTrainingTitle || '').trim();
     if (linked) return linked;
-    return String(title || 'Activity').trim() || 'Activity';
+    return String(title || t('activityFallback')).trim() || t('activityFallback');
   })();
   // Prefer *moving* time (excludes pauses / auto-stop) over elapsed time so
   // a Strava ride with 30 min of coffee-stop pauses reports the actual saddle
@@ -3950,7 +3965,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
   const tssToggleable = canToggleTss(merged, tssProfile);
   const tssLabel = tssModeLabel(tssMode, { isBike, isRun, isSwim, activity: merged });
   const nextTssLabel = tssModeLabel(cycleTssMode(tssMode, availableTssModes), { isBike, isRun, isSwim, activity: merged });
-  const tssToggleHint = tssToggleable ? `Switch to ${nextTssLabel}` : tssToggleDisabledReason(merged, tssProfile);
+  const tssToggleHint = tssToggleable ? t('activity.switchTo', { label: nextTssLabel }) : tssToggleDisabledReason(merged, tssProfile);
   const tss = resolveActivityTss(merged, tssProfile, { user: tssProfile, mode: tssMode });
   const activityKey = getActivityAppId(a);
   useEffect(() => {
@@ -4035,7 +4050,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     : cadenceRaw;
   const avgSpeed  = Number(merged.avgSpeed || merged.averageSpeed || merged.average_speed || 0);
   const actDate   = merged.date || merged.timestamp || merged.startDate || merged.start_time;
-  const dateStr   = actDate ? new Date(actDate).toLocaleDateString('en-GB', { weekday:'long', month:'long', day:'numeric', year:'numeric' }) : '';
+  const dateStr   = actDate ? new Date(actDate).toLocaleDateString(getLocale('en-GB'), { weekday:'long', month:'long', day:'numeric', year:'numeric' }) : '';
   const notes = merged.description || merged.notes || '';
   const planComment = plannedCommentText(plannedWorkout);
   const planDescription = plannedDescriptionOnly(plannedWorkout);
@@ -4092,7 +4107,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
   // ── Title suggested from the detected interval structure ──
   // When an activity still has a generic name ("Morning Ride", "Afternoon
   // Swim"…) and no manual title, and its laps reveal a repeated structure, we
-  // offer a name such as "5×8min LT2". It used to be SAVED the moment the
+  // offer a name such as "Bike LT2 5×8min". It used to be SAVED the moment the
   // activity was opened — by whoever opened it, a coach included — so simply
   // looking at a swim renamed it, and the calendar went on showing the old
   // name until a reload. Now it is only offered; one tap applies it.
@@ -4148,16 +4163,16 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
         onClick={applySuggestedTitle}
         disabled={applyingTitle}
         className="inline-flex items-center gap-1 min-w-0 px-2 py-0.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-[11px] font-semibold hover:bg-primary/10 disabled:opacity-50"
-        title="Rename this activity after its interval structure"
+        title={t('activity.rename.title')}
       >
-        <span className="shrink-0">Rename to</span>
+        <span className="shrink-0">{t('activity.rename.to')}</span>
         <span className="truncate">“{suggestedTitle}”</span>
       </button>
       <button
         type="button"
         onClick={() => setSuggestedTitle(null)}
         className="shrink-0 text-[11px] text-gray-400 hover:text-gray-600 px-1"
-        aria-label="Dismiss the suggested name"
+        aria-label={t('activity.rename.dismiss')}
       >
         ×
       </button>
@@ -4488,13 +4503,13 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
 
       if (String(completedForm.durationDisplay || '').trim()) {
         const secs = parseDurationToSeconds(completedForm.durationDisplay, 'auto');
-        if (secs == null) throw new Error('Invalid duration — use 1:30:00, 1:30, 90m or 2h30m');
+        if (secs == null) throw new Error(t('editor.errors.duration'));
         extraFields.movingTime = secs;
         extraFields.duration = secs;
       }
       if (String(completedForm.distanceKm || '').trim()) {
         const metres = parseDistanceInputToMetres(completedForm.distanceKm, unitSystem, { isSwim: isSwimForm });
-        if (metres == null) throw new Error(`Invalid distance — use ${distanceInputUnitLabel(unitSystem, isSwimForm)}, e.g. ${unitSystem === 'imperial' ? '26.2' : '42.2'}`);
+        if (metres == null) throw new Error(t('editor.errors.distance', { unit: distanceInputUnitLabel(unitSystem, isSwimForm), example: unitSystem === 'imperial' ? '26.2' : '42.2' }));
         extraFields.distance = Math.round(metres);
       }
 
@@ -4516,7 +4531,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
           || completedForm.whenTime !== initialWhenRef.current.whenTime);
       if (whenChanged) {
         const when = new Date(`${completedForm.whenDate}T${completedForm.whenTime || '00:00'}:00`);
-        if (Number.isNaN(when.getTime())) throw new Error('Invalid date or time');
+        if (Number.isNaN(when.getTime())) throw new Error(t('editor.errors.dateTime'));
         extraFields.startDate = when.toISOString();
       }
 
@@ -4568,7 +4583,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
       };
 
       if (!kind || !externalId) {
-        throw new Error('Could not determine activity type to save');
+        throw new Error(t('editor.errors.unknownType'));
       }
 
       let savedResponse = null;
@@ -4793,7 +4808,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
         }
         onSaved?.();
       } catch (err) {
-        const msg = err?.response?.data?.error || err?.message || 'Save failed';
+        const msg = err?.response?.data?.error || err?.message || t('editor.errors.saveFailed');
         setSaveError(String(msg));
         throw err;
       }
@@ -4803,11 +4818,11 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
       <>
       <div className={mobile ? 'px-4 py-3 space-y-2.5' : 'px-5 py-4 border-b border-gray-100 bg-gray-50/60'}>
         {!mobile && (
-          <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Edit activity</div>
+          <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">{t('editor.title')}</div>
         )}
 
         <div>
-          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Title</div>
+          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:people.title')}</div>
           <input
             type="text"
             value={completedForm.title}
@@ -4816,7 +4831,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               setCompletedForm((p) => ({ ...p, title: v }));
               setPlanForm((p) => ({ ...p, title: v }));
             }}
-            placeholder="Activity title"
+            placeholder={t('editor.titlePlaceholder')}
             className={`w-full px-3 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${mobile ? 'py-2' : 'py-2.5'}`}
           />
         </div>
@@ -4826,7 +4841,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             overflowed the narrow column). */}
         <div className={`flex gap-2 ${mobile ? '' : 'mt-3 mb-3'}`}>
           <div className="flex-1 min-w-0">
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Date</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:time.date')}</div>
             <input
               type="date"
               value={completedForm.whenDate}
@@ -4836,7 +4851,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Time</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:metrics.time')}</div>
             <input
               type="time"
               value={completedForm.whenTime}
@@ -4850,12 +4865,12 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
         <div className={`rounded-xl border border-gray-200 bg-white divide-y divide-gray-100 ${mobile ? 'px-2 py-0.5' : 'px-3 py-1'}`}>
           <div className={`grid ${mobile ? 'gap-1 pb-0.5 pt-0.5' : 'gap-2 pb-1.5 pt-1'}`} style={{ gridTemplateColumns: `${labelCol} 1fr 1fr` }}>
             <div />
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide text-right pr-1">Planned</div>
-            <div className="text-[10px] font-bold text-blue-500 uppercase tracking-wide text-right pr-1">Completed</div>
+            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide text-right pr-1">{t('common:status.planned')}</div>
+            <div className="text-[10px] font-bold text-blue-500 uppercase tracking-wide text-right pr-1">{t('common:status.completed')}</div>
           </div>
           <PlannedVsCompletedRow
             labelCol={labelCol}
-            label="Duration"
+            label={t('common:metrics.duration')}
             compact={mobile}
             plannedInput={mobile ? (
               <DurationPickerField
@@ -4907,7 +4922,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
           </PlannedVsCompletedRow>
           <PlannedVsCompletedRow
             labelCol={labelCol}
-            label="Distance"
+            label={t('common:metrics.distance')}
             compact={mobile}
             plannedInput={(
               <input
@@ -4959,7 +4974,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                   type="button"
                   onClick={flipTssMode}
                   className="text-left text-[10px] font-semibold uppercase tracking-wide text-blue-600 active:opacity-70"
-                  title={`Switch to ${nextTssLabel}`}
+                  title={t('activity.switchTo', { label: nextTssLabel })}
                 >
                   {tssLabel} ⇄
                 </button>
@@ -4991,7 +5006,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               style={doneStyle(tssColor)}
             />
           </PlannedVsCompletedRow>
-          <PlannedVsCompletedRow labelCol={labelCol} label="Calories" compact={mobile}>
+          <PlannedVsCompletedRow labelCol={labelCol} label={t('common:metrics.calories')} compact={mobile}>
             <input
               type="number"
               inputMode="numeric"
@@ -5001,7 +5016,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               className={inputCls}
             />
           </PlannedVsCompletedRow>
-          <PlannedVsCompletedRow labelCol={labelCol} label="RPE" compact={mobile}>
+          <PlannedVsCompletedRow labelCol={labelCol} label={t('common:metrics.rpe')} compact={mobile}>
             <input
               type="number"
               inputMode="numeric"
@@ -5013,7 +5028,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               className={inputCls}
             />
           </PlannedVsCompletedRow>
-          <PlannedVsCompletedRow labelCol={labelCol} label="Lactate" accent="#7c3aed" compact={mobile}>
+          <PlannedVsCompletedRow labelCol={labelCol} label={t('common:metrics.lactate')} accent="#7c3aed" compact={mobile}>
             <input
               type="text"
               inputMode="decimal"
@@ -5027,41 +5042,41 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
 
         <div className={`grid grid-cols-1 sm:grid-cols-2 ${mobile ? 'gap-2' : 'gap-3'}`}>
           <div>
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Comment · calendar card</div>
+            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">{t('editor.commentCard')}</div>
             <textarea
               value={planForm.comment}
               onChange={(e) => setPlanForm((p) => ({ ...p, comment: e.target.value }))}
               rows={mobile ? 2 : 2}
-              placeholder="Short note shown on the calendar…"
+              placeholder={t('editor.commentPlaceholder')}
               className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 resize-none focus:outline-none focus:ring-2 focus:ring-slate-400"
             />
           </div>
           <div>
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Planned description</div>
+            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">{t('activity.plannedDescription')}</div>
             <textarea
               value={planForm.description}
               onChange={(e) => setPlanForm((p) => ({ ...p, description: e.target.value }))}
               rows={mobile ? 2 : 3}
-              placeholder="Workout plan, intervals, coach instructions…"
+              placeholder={t('editor.plannedPlaceholder')}
               className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 resize-none focus:outline-none focus:ring-2 focus:ring-slate-400"
             />
           </div>
         </div>
 
         <div>
-          <div className="text-[10px] font-bold text-blue-500 uppercase tracking-wide mb-1">Completed notes</div>
+          <div className="text-[10px] font-bold text-blue-500 uppercase tracking-wide mb-1">{t('activity.completedNotes')}</div>
           <textarea
             value={completedForm.description}
             onChange={(e) => setCompletedForm((p) => ({ ...p, description: e.target.value }))}
             rows={mobile ? 2 : 3}
-            placeholder="How did it go?"
+            placeholder={t('editor.notesPlaceholder')}
             className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
         {!mobile && (
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Category</span>
+            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">{t('category.label')}</span>
             <CategoryPicker value={merged.category || null} onChange={handleCategoryChange} />
           </div>
         )}
@@ -5073,7 +5088,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               onClick={onCancel}
               className={`${mobile ? 'flex-1 py-2.5' : 'px-4 py-2'} rounded-xl border border-gray-200 text-sm font-semibold text-gray-500 active:bg-gray-50`}
             >
-              Cancel
+              {t('common:actions.cancel')}
             </button>
           )}
           <button
@@ -5083,7 +5098,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             className={`${mobile ? 'flex-[2] py-2.5' : 'px-5 py-2'} rounded-xl text-sm font-bold text-white disabled:opacity-50`}
             style={{ backgroundColor: color }}
           >
-            {(savingCompleted || savingPlan) ? 'Saving…' : 'Save changes'}
+            {(savingCompleted || savingPlan) ? t('common:actions.saving') : t('editor.saveChanges')}
           </button>
         </div>
         {stravaIdForDelete && (
@@ -5100,10 +5115,10 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               style={{ padding: mobile ? '10px 12px' : '8px 12px' }}
             >
               <TrashIcon className="w-4 h-4" />
-              {deleting ? 'Deleting…' : confirmDelete ? 'Tap again to confirm delete' : 'Delete activity from LaChart'}
+              {deleting ? t('common:actions.deleting') : confirmDelete ? t('editor.deleteConfirm') : t('editor.delete')}
             </button>
             <p className={`text-[10px] text-gray-400 mt-1.5 ${mobile ? 'text-center' : ''}`}>
-              Removes this workout from LaChart only — it stays on Strava.
+              {t('editor.deleteHint')}
             </p>
           </div>
         )}
@@ -5117,7 +5132,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
       {mobile && (
         <DurationPickerSheet
           open={!!durationPickerField}
-          title={durationPickerField === 'planned' ? 'Planned duration' : 'Completed duration'}
+          title={durationPickerField === 'planned' ? t('editor.plannedDuration') : t('editor.completedDuration')}
           seconds={durationPickerField === 'planned' ? plannedDurationSecs() : completedDurationSecs()}
           onChange={durationPickerField === 'planned' ? applyPlannedDurationSecs : applyCompletedDurationSecs}
           onClose={() => setDurationPickerField(null)}
@@ -5162,11 +5177,11 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             )}
             {onAddLactate && hasLaps && (
               <button onClick={() => { onAddLactate(merged); onClose(); }}
-                title="Add lactate"
+                title={t('addLactate')}
                 className="flex items-center gap-1 px-2 py-1.5 rounded-lg border-2 text-xs font-bold flex-shrink-0 active:opacity-70"
                 style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff' }}>
                 <BeakerIcon className="w-4 h-4" />
-                <span>Lactate</span>
+                <span>{t('common:metrics.lactate')}</span>
               </button>
             )}
             {/* Edit — opens the Planned | Completed editor (Edit tab; not on tab bar) */}
@@ -5180,7 +5195,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                   setMobileView('edit');
                 }
               }}
-              title="Edit activity"
+              title={t('editor.title')}
               className={`p-2 rounded-lg active:bg-gray-200 flex-shrink-0 hover:bg-gray-100 touch-manipulation ${
                 mobileView === 'edit' ? 'bg-blue-50 text-blue-700' : 'text-gray-500'
               }`}
@@ -5190,7 +5205,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             </button>
             <button
               onClick={() => setShareOpen(true)}
-              title="Share activity"
+              title={t('activity.share')}
               className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 active:bg-gray-200 flex-shrink-0"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
@@ -5208,11 +5223,11 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
         {/* Tab bar — Summary · Map/Graph · Laps · Peaks (edit via pencil only) */}
         <div className="flex border-b border-gray-100 flex-shrink-0">
           {[
-            { id: 'summary', label: 'Summary' },
-            ...((gpsData.length > 0 || chartTraining?.records?.length > 0) ? [{ id: 'mapgraph', label: 'Map/Graph' }] : []),
-            ...(hasLaps ? [{ id: 'laps', label: 'Laps' }] : []),
-            ...((chartTraining?.records?.length > 10) ? [{ id: 'peaks', label: 'Peaks' }] : []),
-            ...(showCompare ? [{ id: 'compare', label: 'Compare' }] : []),
+            { id: 'summary', label: t('activity.tabs.summary') },
+            ...((gpsData.length > 0 || chartTraining?.records?.length > 0) ? [{ id: 'mapgraph', label: t('activity.tabs.mapGraph') }] : []),
+            ...(hasLaps ? [{ id: 'laps', label: t('common:metrics.laps') }] : []),
+            ...((chartTraining?.records?.length > 10) ? [{ id: 'peaks', label: t('activity.tabs.peaks') }] : []),
+            ...(showCompare ? [{ id: 'compare', label: t('common:actions.compare') }] : []),
           ].map(tab => (
             <button key={tab.id} onClick={() => setMobileView(tab.id)}
               className={`flex-1 py-2.5 text-[13px] font-semibold transition-colors whitespace-nowrap ${mobileView === tab.id ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-500'}`}>
@@ -5268,21 +5283,21 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                 const plPaceUnit = plPaceFull ? ((plPaceFull.match(/(\/\S+)\s*$/) || [])[1] || '') : '';
 
                 const speedRow = isBike
-                  ? { label: 'Avg Speed', pl: null, co: speedCo ? speedCo.value.toFixed(1) : null, unit: speedCo?.unit || '' }
-                  : { label: 'Avg Pace', pl: plPaceVal, co: paceTable.co, unit: paceTable.unit || plPaceUnit };
+                  ? { label: t('stats.avgSpeed'), pl: null, co: speedCo ? speedCo.value.toFixed(1) : null, unit: speedCo?.unit || '' }
+                  : { label: t('stats.avgPace'), pl: plPaceVal, co: paceTable.co, unit: paceTable.unit || plPaceUnit };
 
                 const rows = [
-                  { label: 'Duration', pl: plDur > 0 ? fmtDur(plDur) : null, co: dur > 0 ? fmtDur(dur) : null, unit: 'h:m:s', color: rowColor(dur, plDur, true), delta: deltaPct(dur, plDur) },
-                  (elapsedTime > 0 && Math.abs(elapsedTime - dur) > 1) ? { label: 'Total Time', pl: null, co: fmtDur(elapsedTime), unit: 'h:m:s' } : null,
-                  { label: 'Distance', pl: distPl.val, co: distCo.val, unit: distCo.unit || distPl.unit || '', color: rowColor(dist, plDist), delta: deltaPct(dist, plDist) },
+                  { label: t('common:metrics.duration'), pl: plDur > 0 ? fmtDur(plDur) : null, co: dur > 0 ? fmtDur(dur) : null, unit: 'h:m:s', color: rowColor(dur, plDur, true), delta: deltaPct(dur, plDur) },
+                  (elapsedTime > 0 && Math.abs(elapsedTime - dur) > 1) ? { label: t('stats.totalTime'), pl: null, co: fmtDur(elapsedTime), unit: 'h:m:s' } : null,
+                  { label: t('common:metrics.distance'), pl: distPl.val, co: distCo.val, unit: distCo.unit || distPl.unit || '', color: rowColor(dist, plDist), delta: deltaPct(dist, plDist) },
                   (speedRow.co || speedRow.pl) ? { label: speedRow.label, pl: speedRow.pl, co: speedRow.co, unit: speedRow.unit } : null,
-                  calories > 0 ? { label: 'Calories', pl: null, co: Math.round(calories), unit: 'kcal' } : null,
-                  elevCo ? { label: 'El. Gain', pl: null, co: Math.round(elevCo.value).toLocaleString(), unit: elevCo.unit } : null,
+                  calories > 0 ? { label: t('common:metrics.calories'), pl: null, co: Math.round(calories), unit: 'kcal' } : null,
+                  elevCo ? { label: t('stats.elGain'), pl: null, co: Math.round(elevCo.value).toLocaleString(), unit: elevCo.unit } : null,
                   { label: tssLabel, pl: plTss > 0 ? Math.round(plTss) : null, co: tss > 0 ? Math.round(tss) : null, unit: 'TSS', color: rowColor(tss, plTss), delta: deltaPct(tss, plTss), tssToggle: true },
                   (ifVal > 0 || plIf > 0) ? { label: 'IF', pl: plIf > 0 ? plIf.toFixed(2) : null, co: ifVal > 0 ? ifVal.toFixed(2) : null, unit: '', color: rowColor(ifVal, plIf), delta: deltaPct(ifVal, plIf) } : null,
-                  (isBike && np > 0) ? { label: 'N. Power', pl: null, co: Math.round(np), unit: 'W' } : null,
-                  (isBike && power > 0) ? { label: 'Avg Power', pl: null, co: Math.round(power), unit: 'W' } : null,
-                  (isBike && workKj > 0) ? { label: 'Work', pl: null, co: Math.round(workKj).toLocaleString(), unit: 'kJ' } : null,
+                  (isBike && np > 0) ? { label: t('stats.nPower'), pl: null, co: Math.round(np), unit: 'W' } : null,
+                  (isBike && power > 0) ? { label: t('stats.avgPower'), pl: null, co: Math.round(power), unit: 'W' } : null,
+                  (isBike && workKj > 0) ? { label: t('stats.work'), pl: null, co: Math.round(workKj).toLocaleString(), unit: 'kJ' } : null,
                 ].filter(Boolean).filter(r => r.co != null || r.pl != null);
 
                 // ── Min / Avg / Max from per-second records ──
@@ -5352,7 +5367,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                         </div>
                         <div className="text-center mt-1.5">
                           <div className="text-2xl font-extrabold text-gray-900 leading-none">{compliancePct}%</div>
-                          <div className="text-[11px] font-semibold text-gray-400 mt-0.5">Based on Duration</div>
+                          <div className="text-[11px] font-semibold text-gray-400 mt-0.5">{t('activity.basedOnDuration')}</div>
                         </div>
                       </div>
                     )}
@@ -5366,12 +5381,12 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                               {plannedWorkout?._id ? (
                                 <button type="button" onClick={unpairPlan} disabled={unpairing}
                                   className="text-[10px] font-semibold text-gray-400 active:text-red-500">
-                                  Unpair
+                                  {t('pair.unpair')}
                                 </button>
                               ) : null}
                             </div>
-                            <div className="text-[9px] font-bold text-slate-500 uppercase tracking-wide text-right">Planned</div>
-                            <div className="text-[9px] font-bold text-blue-500 uppercase tracking-wide text-right">Completed</div>
+                            <div className="text-[9px] font-bold text-slate-500 uppercase tracking-wide text-right">{t('common:status.planned')}</div>
+                            <div className="text-[9px] font-bold text-blue-500 uppercase tracking-wide text-right">{t('common:status.completed')}</div>
                             <div />
                             <div />
                           </div>
@@ -5402,7 +5417,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                         <>
                           <div className="grid grid-cols-[1fr_auto_28px] items-center px-3 py-1.5 bg-gray-50/80">
                             <div />
-                            <div className="text-[9px] font-bold text-blue-500 uppercase tracking-wide text-right">Completed</div>
+                            <div className="text-[9px] font-bold text-blue-500 uppercase tracking-wide text-right">{t('common:status.completed')}</div>
                             <div />
                           </div>
                           {rows.map((r, i) => (
@@ -5426,13 +5441,13 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                     {/* Workout Metrics — Min / Avg / Max */}
                     {mamRows.length > 0 && (
                       <div>
-                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1 px-1">Workout Metrics</div>
+                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1 px-1">{t('activity.workoutMetrics')}</div>
                         <div className="rounded-xl border border-gray-200 overflow-hidden">
                           <div className="grid grid-cols-[1fr_52px_52px_52px_30px] items-center px-3 py-1.5 bg-gray-50/80">
                             <div></div>
-                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide text-right">Min</div>
-                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide text-right">Avg</div>
-                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide text-right">Max</div>
+                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide text-right">{t('common:metrics.min')}</div>
+                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide text-right">{t('common:metrics.avg')}</div>
+                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide text-right">{t('common:metrics.max')}</div>
                             <div></div>
                           </div>
                           {mamRows.map((r, i) => (
@@ -5453,13 +5468,13 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                       <div className="grid grid-cols-2 gap-1.5">
                         {rpe > 0 && (
                           <div className="rounded-xl bg-gray-50 px-3 py-2">
-                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">RPE</div>
+                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">{t('common:metrics.rpe')}</div>
                             <div className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{rpe} / 10</div>
                           </div>
                         )}
                         {sessionLactate != null && (
                           <div className="rounded-xl bg-gray-50 px-3 py-2">
-                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">Lactate</div>
+                            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">{t('common:metrics.lactate')}</div>
                             <div className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{sessionLactate.toFixed(1)} mmol</div>
                           </div>
                         )}
@@ -5471,7 +5486,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
 
               {/* Category */}
               <div className="flex items-center gap-2 px-1 pt-0.5">
-                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">Category</span>
+                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">{t('category.label')}</span>
                 <CategoryPicker value={merged.category || null} onChange={handleCategoryChange} />
               </div>
             </div>
@@ -5483,19 +5498,19 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               <div className="px-4 py-3 space-y-2 border-b border-gray-50">
                 {planComment && (
                   <div>
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Comment</div>
+                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:people.comment')}</div>
                     <p className="text-sm text-gray-700 whitespace-pre-line">{planComment}</p>
                   </div>
                 )}
                 {planDescription && (
                   <div>
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Planned description</div>
+                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('activity.plannedDescription')}</div>
                     <p className="text-sm text-gray-600 whitespace-pre-line">{planDescription}</p>
                   </div>
                 )}
                 {notes && (
                   <div>
-                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Completed notes</div>
+                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('activity.completedNotes')}</div>
                     <p className="text-sm text-gray-700 whitespace-pre-line">{notes}</p>
                   </div>
                 )}
@@ -5561,7 +5576,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               <div className="px-4 py-3 border-t border-gray-100">
                 <button onClick={() => setMobileView('edit')}
                   className="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border border-dashed border-gray-300 text-gray-500 active:bg-gray-50">
-                  + Add planned workout
+                  {t('activity.addPlanned')}
                 </button>
               </div>
             )}
@@ -5572,7 +5587,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               <button onClick={() => { onAddLactate(merged); onClose(); }}
                 className="w-full py-3 rounded-xl text-sm font-semibold border-2"
                 style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff' }}>
-                + Lactate
+                {t('activity.addLactatePlus')}
               </button>
             </div>
           )}
@@ -5601,10 +5616,10 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                     <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}" />
                     <Polyline positions={gpsData} pathOptions={{ color, weight: 4, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }} />
                     <CircleMarker center={gpsData[0]} radius={6} pathOptions={{ color: '#fff', weight: 2, fillColor: '#22c55e', fillOpacity: 1 }}>
-                      <LeafletTooltip permanent direction="top" offset={[0, -10]}>Start</LeafletTooltip>
+                      <LeafletTooltip permanent direction="top" offset={[0, -10]}>{t('common:actions.start')}</LeafletTooltip>
                     </CircleMarker>
                     <CircleMarker center={gpsData[gpsData.length - 1]} radius={6} pathOptions={{ color: '#fff', weight: 2, fillColor: '#ef4444', fillOpacity: 1 }}>
-                      <LeafletTooltip permanent direction="top" offset={[0, -10]}>Finish</LeafletTooltip>
+                      <LeafletTooltip permanent direction="top" offset={[0, -10]}>{t('common:actions.finish')}</LeafletTooltip>
                     </CircleMarker>
                   </MapContainer>
                 </div>
@@ -5621,10 +5636,10 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                 {peaksFocus && (
                   <div className="mb-2 flex items-center justify-between px-3 py-2 rounded-xl bg-violet-50 border border-violet-100">
                     <span className="text-[12px] text-violet-800">
-                      Peak at <strong>{peaksFocus.label}</strong>
+                      <Trans i18nKey="calendar:activity.peakAt" values={{ label: peaksFocus.label }} components={{ b: <strong /> }} />
                     </span>
                     <button type="button" onClick={() => setPeaksFocus(null)} className="text-[11px] font-semibold text-violet-600 px-3 py-1 rounded-lg hover:bg-violet-100 active:bg-violet-200" style={{ touchAction: 'manipulation' }}>
-                      Dismiss
+                      {t('activity.dismiss')}
                     </button>
                   </div>
                 )}
@@ -5633,7 +5648,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                     <button onClick={refreshStreams} disabled={streamsRefreshing}
                       className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 border border-amber-200 text-amber-700 active:bg-amber-100 disabled:opacity-60">
                       <svg className={`w-3 h-3 ${streamsRefreshing ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                      {streamsRefreshing ? 'Loading…' : 'Reload streams'}
+                      {streamsRefreshing ? t('common:status.loading') : t('activity.reloadStreams')}
                     </button>
                   </div>
                 )}
@@ -5657,7 +5672,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                 <LapChart laps={laps} color={color} isBike={isBike} isRun={isRun} isSwim={isSwim} unitSystem={unitSystem} selectedLap={null} onSelectLap={() => {}} chartScrollRef={{ current: null }} onScrollCenter={() => {}} records={chartTraining?.records} />
               </div>
             ) : (
-              <div className="px-4 py-10 text-center text-sm text-gray-400">No graph data available</div>
+              <div className="px-4 py-10 text-center text-sm text-gray-400">{t('activity.noGraphData')}</div>
             )}
 
             {hasRunSplits && (
@@ -5707,14 +5722,14 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                 recs, isBike, isRun, isSwim, sport, power, hr, cadence, avgSpeed, includeElevation: true, unitSystem,
               });
               const facts = [
-                workKj > 0 ? { k: 'Work', v: `${Math.round(workKj).toLocaleString()} kJ` } : null,
+                workKj > 0 ? { k: t('stats.work'), v: `${Math.round(workKj).toLocaleString()} kJ` } : null,
                 ifVal > 0 ? { k: 'IF', v: ifVal.toFixed(2) } : null,
-                gain > 0 ? { k: 'El. Gain', v: formatElevation(gain, unitSystem).formatted } : null,
-                loss > 0 ? { k: 'El. Loss', v: formatElevation(loss, unitSystem).formatted } : null,
+                gain > 0 ? { k: t('stats.elGain'), v: formatElevation(gain, unitSystem).formatted } : null,
+                loss > 0 ? { k: t('stats.elLoss'), v: formatElevation(loss, unitSystem).formatted } : null,
               ].filter(Boolean);
               return (
                 <div className="px-4 py-3">
-                  <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">Entire Workout</div>
+                  <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">{t('activity.entireWorkout')}</div>
                   {facts.length > 0 && (
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
                       {facts.map(f => (
@@ -5729,9 +5744,9 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                     <div className="rounded-xl border border-gray-200 overflow-hidden">
                       <div className="grid grid-cols-[1fr_52px_52px_52px_30px] items-center px-3 py-1.5 bg-gray-50/80">
                         <div></div>
-                        <div className="text-[9px] font-bold text-gray-400 uppercase text-right">Min</div>
-                        <div className="text-[9px] font-bold text-gray-400 uppercase text-right">Avg</div>
-                        <div className="text-[9px] font-bold text-gray-400 uppercase text-right">Max</div>
+                        <div className="text-[9px] font-bold text-gray-400 uppercase text-right">{t('common:metrics.min')}</div>
+                        <div className="text-[9px] font-bold text-gray-400 uppercase text-right">{t('common:metrics.avg')}</div>
+                        <div className="text-[9px] font-bold text-gray-400 uppercase text-right">{t('common:metrics.max')}</div>
                         <div></div>
                       </div>
                       {mamRows.map((r, i) => (
@@ -5792,12 +5807,12 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               <div className="flex-shrink-0 flex items-center gap-2 px-4 py-2 border-b border-gray-100 bg-gray-50/80">
                 {autoLaps ? (
                   <>
-                    <span className="text-[10px] font-bold text-primary">{autoLaps.length} auto laps</span>
+                    <span className="text-[10px] font-bold text-primary">{t('laps.autoCount', { count: autoLaps.length })}</span>
                     <div className="flex gap-1.5 ml-auto items-center">
                       <button
                         onClick={() => { setSelectedLap(null); setAutoLapLactates({}); computeAutoLaps(chartTraining.records, null); }}
                         className="px-2 py-0.5 rounded-full text-[10px] font-bold border border-primary/40 bg-primary/5 text-primary active:bg-primary/10 flex items-center gap-1">
-                        <BoltIcon className="w-3 h-3" />Smart
+                        <BoltIcon className="w-3 h-3" />{t('laps.smart')}
                       </button>
                       {autoLapsUnsaved ? (
                         <button
@@ -5807,15 +5822,15 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                             catch (e) {
                               console.error('Save auto-lap set failed:', e);
                               // eslint-disable-next-line no-alert
-                              window.alert(e?.response?.data?.error || e?.message || 'Could not save laps.');
+                              window.alert(e?.response?.data?.error || e?.message || t('laps.saveFailed'));
                             }
                           }}
                           className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white active:bg-emerald-700 disabled:opacity-50 touch-manipulation flex items-center gap-1"
                           style={{ WebkitTapHighlightColor: 'transparent' }}>
-                          {savingLapsSet ? 'Saving…' : 'Save laps'}
+                          {savingLapsSet ? t('common:actions.saving') : t('laps.save')}
                         </button>
                       ) : (persistedAutoLaps.length >= 2 && (
-                        <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5">✓ Saved</span>
+                        <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5">{t('laps.saved')}</span>
                       ))}
                       {Object.keys(autoLapLactates).length > 0 && (
                         <button
@@ -5862,7 +5877,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                           className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-600 text-white active:bg-violet-700 disabled:opacity-50 touch-manipulation"
                           style={{ WebkitTapHighlightColor: 'transparent' }}
                         >
-                          {savingAutoLaps ? 'Saving…' : `Save ${Object.keys(autoLapLactates).length} La`}
+                          {savingAutoLaps ? t('common:actions.saving') : t('laps.saveLa', { count: Object.keys(autoLapLactates).length })}
                         </button>
                       )}
                       <button
@@ -5877,18 +5892,18 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                           }
                         }}
                         className="px-2 py-0.5 rounded-full text-[10px] font-bold border border-gray-200 bg-white text-gray-400 active:bg-gray-100 disabled:opacity-50 flex items-center gap-0.5">
-                        <XMarkIcon className="w-3 h-3" />Reset
+                        <XMarkIcon className="w-3 h-3" />{t('common:actions.reset')}
                       </button>
                     </div>
                   </>
                 ) : (
                   <div className="flex items-center gap-2 w-full">
-                    <span className="text-[10px] text-gray-400">Auto laps:</span>
+                    <span className="text-[10px] text-gray-400">{t('laps.autoLabel')}</span>
                     <button
                       onClick={() => { setSelectedLap(null); computeAutoLaps(chartTraining.records, null); }}
                       className="px-3 py-1 rounded-full text-[11px] font-bold border border-primary/40 bg-primary/5 text-primary active:bg-primary/10 flex items-center gap-1 touch-manipulation"
                       style={{ WebkitTapHighlightColor: 'transparent' }}>
-                      <BoltIcon className="w-3.5 h-3.5" />Smart detect
+                      <BoltIcon className="w-3.5 h-3.5" />{t('laps.smartDetect')}
                     </button>
                   </div>
                 )}
@@ -5942,20 +5957,20 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                   if (hasCadence) colTokens.push('1fr');
                   if (showLactate) colTokens.push('1fr');
                   const cols = colTokens.join(' ');
-                  const paceHeader = isBike ? 'Pwr' : paceUnitShort(unitSystem, isSwim ? 'swim' : 'run');
+                  const paceHeader = isBike ? t('cols.pwr') : paceUnitShort(unitSystem, isSwim ? 'swim' : 'run');
                   const speedHeader = unitSystem === 'imperial' ? 'mph' : 'km/h';
                   return (
                     <div className="rounded-xl border border-gray-100 overflow-hidden">
                       <div className="grid text-[11px] font-bold text-gray-400 uppercase tracking-wide bg-gray-50 px-3 py-2 border-b border-gray-100"
                         style={{ gridTemplateColumns: cols }}>
                         <span>#</span>
-                        <span className="text-right">Time</span>
-                        <span className="text-right">Dist</span>
+                        <span className="text-right">{t('common:metrics.time')}</span>
+                        <span className="text-right">{t('cols.dist')}</span>
                         {(hasPower || hasPace) && <span className="text-right">{paceHeader}</span>}
-                        <span className="text-right">HR</span>
+                        <span className="text-right">{t('common:metrics.hr')}</span>
                         {hasSpeed && <span className="text-right">{speedHeader}</span>}
                         {hasCadence && <span className="text-right">{isSwim ? 'SPM' : cadenceDisplayUnit(sport)}</span>}
-                        {showLactate && <span className="text-right">La</span>}
+                        {showLactate && <span className="text-right">{t('cols.la')}</span>}
                       </div>
                       <div className="divide-y divide-gray-50">
                         {displayLaps.map((lap, i) => {
@@ -6120,7 +6135,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               onSaved: () => { setDurationPickerField(null); setMobileView('summary'); },
             })}
             <div className="px-4 pb-6">
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Category</div>
+              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('category.label')}</div>
               <CategoryPicker value={merged.category || null} onChange={handleCategoryChange} />
             </div>
           </div>
@@ -6173,21 +6188,21 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 text-xs font-bold flex-shrink-0 hover:opacity-80 transition-opacity"
               style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff' }}>
               <BeakerIcon className="w-4 h-4" />
-              <span>Lactate</span>
+              <span>{t('common:metrics.lactate')}</span>
             </button>
           )}
           {/* Edit the completed activity (title / distance / duration / TSS …) */}
           <button
             onClick={() => setEditingCompleted(v => !v)}
-            title="Edit activity details"
+            title={t('activity.editDetails')}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex-shrink-0 transition-colors ${
               editingCompleted ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-700'
             }`}>
             <PencilIcon className="w-4 h-4" />
-            <span>Edit</span>
+            <span>{t('common:actions.edit')}</span>
           </button>
           {onOpenFull && (
-            <button onClick={onOpenFull} title="Open full activity" className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
+            <button onClick={onOpenFull} title={t('activity.openFull')} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
               <ArrowTopRightOnSquareIcon className="w-5 h-5" />
             </button>
           )}
@@ -6243,13 +6258,13 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               <div className="px-5 pt-3 pb-3 flex flex-wrap gap-1.5 items-start border-b border-gray-50">
                 {/* Duration */}
                 <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                  <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">Duration</span>
+                  <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">{t('common:metrics.duration')}</span>
                   <span className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{fmtDur(dur)}</span>
                   </div>
                 {/* Distance */}
                 {dist > 0 && (
                   <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">Distance</span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">{t('common:metrics.distance')}</span>
                     <span className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{fmtDist(dist)}</span>
                   </div>
                 )}
@@ -6269,53 +6284,53 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                 {/* Pace/Speed */}
                 {paceStr && (
                   <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">Pace</span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">{t('common:metrics.pace')}</span>
                     <span className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{paceStr}</span>
                   </div>
                 )}
                 {isBike && avgSpeed > 0 && (
                   <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">Speed</span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">{t('common:metrics.speed')}</span>
                     <span className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{formatSpeed(avgSpeed, unitSystem).formatted}</span>
                   </div>
                 )}
                 {/* Power group — avg + NP + max in one pill */}
                 {isBike && power > 0 && (
                   <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none mb-1">Power</span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none mb-1">{t('common:metrics.power')}</span>
                     <div className="flex items-baseline gap-3">
-                      <span className="text-sm font-bold text-gray-800 tabular-nums">{Math.round(power)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">W avg</span></span>
+                      <span className="text-sm font-bold text-gray-800 tabular-nums">{Math.round(power)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">{t('stats.wAvg')}</span></span>
                       {np > 0 && np !== power && <span className="text-sm font-bold text-gray-600 tabular-nums">{Math.round(np)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">NP</span></span>}
-                      {maxPower > 0 && <span className="text-sm font-bold text-gray-600 tabular-nums">{Math.round(maxPower)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">max</span></span>}
+                      {maxPower > 0 && <span className="text-sm font-bold text-gray-600 tabular-nums">{Math.round(maxPower)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">{t('stats.maxLower')}</span></span>}
                     </div>
                   </div>
                 )}
                 {/* HR group — avg + max in one pill */}
                 {hr > 0 && (
                   <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none mb-1">HR</span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none mb-1">{t('common:metrics.hr')}</span>
                     <div className="flex items-baseline gap-3">
-                      <span className="text-sm font-bold text-gray-800 tabular-nums">{Math.round(hr)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">avg</span></span>
-                      {maxHR > 0 && <span className="text-sm font-bold text-gray-600 tabular-nums">{Math.round(maxHR)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">max</span></span>}
+                      <span className="text-sm font-bold text-gray-800 tabular-nums">{Math.round(hr)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">{t('stats.avgLower')}</span></span>
+                      {maxHR > 0 && <span className="text-sm font-bold text-gray-600 tabular-nums">{Math.round(maxHR)}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">{t('stats.maxLower')}</span></span>}
                     </div>
                   </div>
                 )}
                 {/* Elev / Cad */}
                 {elevation > 0 && (
                   <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">Elev</span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">{t('stats.elev')}</span>
                     <span className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{fmtElev(elevation)}</span>
                   </div>
                 )}
                 {cadence > 0 && (
                   <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">{isSwim ? 'SPM' : 'Cad'}</span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">{isSwim ? 'SPM' : t('stats.cad')}</span>
                     <span className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{Math.round(cadence)}</span>
                   </div>
                 )}
                 {calories > 0 && (
                   <div className="rounded-xl bg-gray-50 px-3 py-2 flex flex-col">
-                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">Calories</span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide leading-none">{t('common:metrics.calories')}</span>
                     <span className="text-sm font-bold text-gray-800 tabular-nums mt-0.5">{Math.round(calories).toLocaleString()}<span className="text-[10px] font-semibold text-gray-400 ml-0.5">kcal</span></span>
                   </div>
                 )}
@@ -6325,7 +6340,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                   {complianceRow && (
                     <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-50">
                       <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: complianceRow.color }} />
-                      <span className="text-xs font-bold" style={{ color: complianceRow.color }}>{complianceRow.label}</span>
+                      <span className="text-xs font-bold" style={{ color: complianceRow.color }}>{t(complianceRow.labelKey)}</span>
                     </div>
                   )}
                 </div>
@@ -6346,19 +6361,19 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                 <div className="px-5 py-3 border-b border-gray-50 flex flex-wrap gap-4">
                   {planComment && (
                     <div className="flex-1 min-w-[200px]">
-                      <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-1">Comment</div>
+                      <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:people.comment')}</div>
                       <p className="text-sm text-gray-700 whitespace-pre-line">{planComment}</p>
                     </div>
                   )}
                   {planDescription && (
                     <div className="flex-1 min-w-[200px]">
-                      <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-1">Planned description</div>
+                      <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('activity.plannedDescription')}</div>
                       <p className="text-sm text-gray-600 whitespace-pre-line">{planDescription}</p>
                     </div>
                   )}
                   {notes && (
                     <div className="flex-1 min-w-[200px]">
-                      <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-1">Completed notes</div>
+                      <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('activity.completedNotes')}</div>
                       <p className="text-sm text-gray-700 whitespace-pre-line">{notes}</p>
                     </div>
                   )}
@@ -6390,10 +6405,10 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                       <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}" />
                       <Polyline positions={gpsData} pathOptions={{ color, weight: 4, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }} />
                       <CircleMarker center={gpsData[0]} radius={6} pathOptions={{ color: '#fff', weight: 2, fillColor: '#22c55e', fillOpacity: 1 }}>
-                        <LeafletTooltip permanent direction="top" offset={[0, -10]}>Start</LeafletTooltip>
+                        <LeafletTooltip permanent direction="top" offset={[0, -10]}>{t('common:actions.start')}</LeafletTooltip>
                       </CircleMarker>
                       <CircleMarker center={gpsData[gpsData.length - 1]} radius={6} pathOptions={{ color: '#fff', weight: 2, fillColor: '#ef4444', fillOpacity: 1 }}>
-                        <LeafletTooltip permanent direction="top" offset={[0, -10]}>Finish</LeafletTooltip>
+                        <LeafletTooltip permanent direction="top" offset={[0, -10]}>{t('common:actions.finish')}</LeafletTooltip>
                       </CircleMarker>
                     </MapContainer>
                   </div>
@@ -6413,7 +6428,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               {/* ── Planned section (edit / view) ── */}
               <div className="border-t border-gray-100 px-5 py-4">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{plannedWorkout && dur > 0 ? 'Planned vs Completed' : 'Planned'}</span>
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{plannedWorkout && dur > 0 ? t('activity.plannedVsCompleted') : t('common:status.planned')}</span>
                   {/* One Edit for the session, not one per side. There used to be
                       a second form here that could only touch the plan, so
                       correcting a duration on both sides meant finding two
@@ -6423,7 +6438,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                       onClick={() => setEditingCompleted(true)}
                       className="flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors"
                     >
-                      <PencilIcon className="w-3 h-3" /> Edit
+                      <PencilIcon className="w-3 h-3" /> {t('common:actions.edit')}
                     </button>
                   )}
                 </div>
@@ -6441,19 +6456,19 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                         };
                         const stripUnit = (s) => (s ? s.replace(/\s*\/\s*\S+$/, '').trim() : '—');
                         const rows = [];
-                        rows.push(['Duration', plannedDur > 0 ? fmtDur(plannedDur) : '—', dur > 0 ? fmtDur(dur) : '—']);
+                        rows.push([t('common:metrics.duration'), plannedDur > 0 ? fmtDur(plannedDur) : '—', dur > 0 ? fmtDur(dur) : '—']);
                         if (plannedDist > 0 || dist > 0) {
-                          rows.push(['Distance', plannedDist > 0 ? fmtDist(plannedDist) : '—', dist > 0 ? fmtDist(dist) : '—']);
+                          rows.push([t('common:metrics.distance'), plannedDist > 0 ? fmtDist(plannedDist) : '—', dist > 0 ? fmtDist(dist) : '—']);
                         }
                         if (isBike) {
-                          if (power > 0) rows.push(['Avg Power', '—', `${Math.round(power)} W`]);
+                          if (power > 0) rows.push([t('stats.avgPower'), '—', `${Math.round(power)} W`]);
                         } else if (isRun || isSwim) {
-                          rows.push([`Pace ${paceUnitShort(unitSystem, isSwim ? 'swim' : 'run')}`, fmtPaceDD(plannedDist, plannedDur), stripUnit(paceStr)]);
+                          rows.push([t('stats.paceUnit', { unit: paceUnitShort(unitSystem, isSwim ? 'swim' : 'run') }), fmtPaceDD(plannedDist, plannedDur), stripUnit(paceStr)]);
                         }
                         if (plannedTss > 0 || tss > 0) {
                           rows.push(['TSS', plannedTss > 0 ? String(Math.round(plannedTss)) : '—', tss > 0 ? String(Math.round(tss)) : '—']);
                         }
-                        if (hr > 0) rows.push(['Avg HR', '—', `${Math.round(hr)} bpm`]);
+                        if (hr > 0) rows.push([t('stats.avgHr'), '—', `${Math.round(hr)} bpm`]);
                         return (
                           <div className="w-full sm:w-auto sm:min-w-[280px] rounded-xl border border-gray-100 overflow-hidden">
                             <div className="grid grid-cols-[1fr_5.5rem_5.5rem] bg-gray-50 border-b border-gray-100 text-[9px] font-bold uppercase tracking-wide text-gray-400">
@@ -6461,13 +6476,13 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                                 {plannedWorkout?._id ? (
                                   <button type="button" onClick={unpairPlan} disabled={unpairing}
                                     className="normal-case tracking-normal text-[10px] font-semibold text-gray-400 hover:text-red-500 transition-colors"
-                                    title="This session is not this plan">
-                                    Unpair
+                                    title={t('pair.unpairTitle')}>
+                                    {t('pair.unpair')}
                                   </button>
                                 ) : '\u00a0'}
                               </span>
-                              <span className="px-3 py-1.5 text-right">Planned</span>
-                              <span className="px-3 py-1.5 text-right text-emerald-600">Completed</span>
+                              <span className="px-3 py-1.5 text-right">{t('common:status.planned')}</span>
+                              <span className="px-3 py-1.5 text-right text-emerald-600">{t('common:status.completed')}</span>
                             </div>
                             <div className="divide-y divide-gray-50">
                               {rows.map(([label, p, c]) => (
@@ -6499,7 +6514,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                     </div>
                   ) : (
                     <button onClick={() => setEditingCompleted(true)} className="text-sm font-semibold px-4 py-2 rounded-xl border border-dashed border-gray-300 text-gray-400 hover:border-gray-400 hover:text-gray-600 transition-colors">
-                      + Add planned workout
+                      {t('activity.addPlanned')}
                     </button>
                   )
                 )}
@@ -6510,18 +6525,18 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               {/* ── Training Overview (desktop) ── */}
               {detailLoading ? (
                 <div className="px-5 py-3 border-b border-gray-50">
-                  <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-2">Training Overview</div>
+                  <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide mb-2">{t('activity.trainingOverview')}</div>
                   <div className="rounded-xl bg-gray-100 animate-pulse" style={{ height: 120 }} />
                 </div>
               ) : chartTraining?.records?.length > 0 ? (
                 <div className="px-5 py-3 border-b border-gray-50">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">Training Overview</div>
+                    <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">{t('activity.trainingOverview')}</div>
                     {isSyntheticData && (
                       streamsRefreshing ? (
                         <span className="flex items-center gap-1.5 text-xs text-gray-400">
                           <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
-                          Loading Strava data…
+                          {t('activity.loadingStrava')}
                         </span>
                       ) : (
                         <button
@@ -6529,7 +6544,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                           className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 transition-colors"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                          Load detailed Strava data
+                          {t('activity.loadStrava')}
                         </button>
                       )
                     )}
@@ -6650,20 +6665,20 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                       return Number(l.distance || l.totalDistance || 0) > 0 && lapMovingSecs(l) > 0;
                     });
                     const cols = ['1.5rem', '1fr', '1fr', ...(showPace ? ['1fr'] : []), '1fr', ...(hasSpeed ? ['1fr'] : []), ...(hasCadence ? ['1fr'] : []), ...(showLactate ? ['1fr'] : [])].join(' ');
-                    const paceHeader = isBike ? 'Pwr' : paceUnitShort(unitSystem, isSwim ? 'swim' : 'run');
+                    const paceHeader = isBike ? t('cols.pwr') : paceUnitShort(unitSystem, isSwim ? 'swim' : 'run');
                     const speedHeader = unitSystem === 'imperial' ? 'mph' : 'km/h';
                     return (
                       <div className="rounded-xl overflow-hidden border border-gray-100">
                         <div className="grid text-[9px] font-bold text-gray-400 uppercase tracking-wide bg-gray-50 px-3 py-1.5 border-b border-gray-100"
                           style={{ gridTemplateColumns: cols }}>
                           <span>#</span>
-                          <span className="text-right">Dist</span>
-                          <span className="text-right">Time</span>
+                          <span className="text-right">{t('cols.dist')}</span>
+                          <span className="text-right">{t('common:metrics.time')}</span>
                           {showPace && <span className="text-right">{paceHeader}</span>}
-                          <span className="text-right">HR</span>
+                          <span className="text-right">{t('common:metrics.hr')}</span>
                           {hasSpeed && <span className="text-right">{speedHeader}</span>}
                           {hasCadence && <span className="text-right">{isSwim ? 'SPM' : cadenceDisplayUnit(sport)}</span>}
-                          {showLactate && <span className="text-right">La</span>}
+                          {showLactate && <span className="text-right">{t('cols.la')}</span>}
                         </div>
                         <div className="divide-y divide-gray-50">
                           {laps.map((lap, i) => {
@@ -6744,7 +6759,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                                       <button onClick={e => { e.stopPropagation(); onAddLactate(merged, i); onClose(); }}
                                         className="flex items-center justify-center w-5 h-5 rounded-full hover:opacity-80 transition-opacity"
                                         style={{ backgroundColor: '#f5f3ff', color: '#7c3aed' }}
-                                        title={`Add lactate for lap ${lapNum}`}>
+                                        title={t('laps.addLactateForLap', { n: lapNum })}>
                                         <span className="text-xs font-bold leading-none">+</span>
                                       </button>
                                     </div>
@@ -6792,7 +6807,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                     onClick={() => setShowCompareDesktop(v => !v)}
                     className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wide w-full text-left mb-3"
                   >
-                    <span>Compare with past sessions</span>
+                    <span>{t('activity.compareWithPast')}</span>
                     <ChevronDownIcon className={`w-4 h-4 transition-transform ${showCompareDesktop ? 'rotate-180' : ''}`} />
                   </button>
                   {showCompareDesktop && <CompareContent merged={merged} athleteId={athleteId} onOpen={act => setNestedActivity(act)} />}
@@ -6840,6 +6855,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
 
 // ─── Activity Detail Popup ────────────────────────────────────────────────────
 function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, onAddLactate, plannedWorkout = null, onEditPlanned = null, onOpenFull = null }) {
+  const { t } = useTranslation('calendar');
   const { user: authUser } = useAuth() || {};
   const unitSystem = userUnitSystem(authUser);
   const popupRef = useRef(null);
@@ -6900,7 +6916,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
 
   // Data extraction
   const { getCategory } = useCategories();
-  const title = a.title || a.name || a.originalFileName || 'Activity';
+  const title = a.title || a.name || a.originalFileName || t('activityFallback');
   const color = activityAccentColor(a, getCategory);
   const sport = String(a.sport || '').toLowerCase();
   const isRun = sport.includes('run') || sport.includes('walk') || sport.includes('hike');
@@ -6933,7 +6949,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
 
   const actDate = a.date || a.timestamp || a.startDate || a.start_time;
   const dateStr = actDate
-    ? new Date(actDate).toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+    ? new Date(actDate).toLocaleDateString(getLocale('en-GB'), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
     : '';
 
   const notes = a.description || a.notes || '';
@@ -6941,16 +6957,16 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
 
   // Build stats — only include rows with actual data
   const stats = [
-    { label: 'Duration',  value: durStr },
-    { label: 'Distance',  value: distStr },
+    { label: t('common:metrics.duration'),  value: durStr },
+    { label: t('common:metrics.distance'),  value: distStr },
     ...(tss > 0  ? [{ label: 'TSS',      value: Math.round(tss) }] : []),
     ...(hrTss > 0 && hrTss !== tss ? [{ label: 'hrTSS', value: Math.round(hrTss) }] : []),
-    ...(paceStr  ? [{ label: 'Avg Pace', value: paceStr }]  : []),
-    ...(isBike && power > 0 ? [{ label: 'Avg Power', value: `${Math.round(power)} W` }] : []),
+    ...(paceStr  ? [{ label: t('stats.avgPace'), value: paceStr }]  : []),
+    ...(isBike && power > 0 ? [{ label: t('stats.avgPower'), value: `${Math.round(power)} W` }] : []),
     ...(isBike && np > 0 ? [{ label: 'NP', value: `${Math.round(np)} W` }] : []),
-    ...(hr > 0   ? [{ label: 'Avg HR',   value: `${Math.round(hr)} bpm` }] : []),
-    ...(elevation > 0 ? [{ label: 'Elevation', value: formatElevation(elevation, unitSystem).formatted }] : []),
-    ...(cadence > 0   ? [{ label: isSwim ? 'Strokes/min' : 'Cadence', value: `${Math.round(cadence)}` }] : []),
+    ...(hr > 0   ? [{ label: t('stats.avgHr'),   value: `${Math.round(hr)} bpm` }] : []),
+    ...(elevation > 0 ? [{ label: t('common:metrics.elevation'), value: formatElevation(elevation, unitSystem).formatted }] : []),
+    ...(cadence > 0   ? [{ label: isSwim ? t('stats.strokesMin') : t('common:metrics.cadence'), value: `${Math.round(cadence)}` }] : []),
   ];
 
   const fmtDurShort = (s) => {
@@ -6963,8 +6979,8 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
   const plannedDistFmt = plannedDist > 0 ? distDisplayParts(plannedDist, unitSystem) : { val: null, unit: '' };
   const completedDistFmt = dist > 0 ? distDisplayParts(dist, unitSystem) : { val: null, unit: '' };
   const compRows = hasPlanned ? [
-    { label: 'Duration', planned: fmtDurShort(plannedDur), completed: fmtDurShort(dur), unit: 'h:mm' },
-    ...(plannedDist > 0 || dist > 0 ? [{ label: 'Distance', planned: plannedDistFmt.val || '—', completed: completedDistFmt.val || '—', unit: completedDistFmt.unit || plannedDistFmt.unit || '' }] : []),
+    { label: t('common:metrics.duration'), planned: fmtDurShort(plannedDur), completed: fmtDurShort(dur), unit: 'h:mm' },
+    ...(plannedDist > 0 || dist > 0 ? [{ label: t('common:metrics.distance'), planned: plannedDistFmt.val || '—', completed: completedDistFmt.val || '—', unit: completedDistFmt.unit || plannedDistFmt.unit || '' }] : []),
     ...(plannedTss > 0 || tss > 0 ? [{ label: 'TSS', planned: plannedTss > 0 ? plannedTss : '—', completed: tss > 0 ? Math.round(tss) : '—', unit: '' }] : []),
   ] : [];
 
@@ -6996,8 +7012,8 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
           {/* Header row */}
           <div className="grid grid-cols-[1fr_auto_auto] bg-gray-50 px-3 py-1.5 border-b border-gray-100">
             <div />
-            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide w-14 text-right">Planned</div>
-            <div className="text-[9px] font-bold uppercase tracking-wide w-14 text-right" style={{ color }}>Done</div>
+            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide w-14 text-right">{t('common:status.planned')}</div>
+            <div className="text-[9px] font-bold uppercase tracking-wide w-14 text-right" style={{ color }}>{t('common:actions.done')}</div>
           </div>
           {compRows.map(({ label, planned, completed, unit }) => (
             <div key={label} className="grid grid-cols-[1fr_auto_auto] px-3 py-2 border-b border-gray-50 last:border-0">
@@ -7010,7 +7026,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
           {complianceRow && (
             <div className="flex items-center gap-2 px-3 py-2 bg-gray-50">
               <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: complianceRow.color }} />
-              <span className="text-[10px] font-bold" style={{ color: complianceRow.color }}>{complianceRow.label}</span>
+              <span className="text-[10px] font-bold" style={{ color: complianceRow.color }}>{t(complianceRow.labelKey)}</span>
               {plannedWorkout?.title && <span className="text-[9px] text-gray-400 truncate flex-1 text-right">{plannedWorkout.title}</span>}
             </div>
           )}
@@ -7019,7 +7035,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
 
       {/* Stats grid */}
       <div className={`px-4 pb-3 grid grid-cols-2 gap-x-3 gap-y-2.5 ${hasPlanned ? 'pt-1' : ''}`}>
-        {stats.filter(s => hasPlanned ? !['Duration','Distance','TSS'].includes(s.label) : true).map(({ label, value }) => (
+        {stats.filter(s => hasPlanned ? ![t('common:metrics.duration'), t('common:metrics.distance'), 'TSS'].includes(s.label) : true).map(({ label, value }) => (
           <div key={label}>
             <div className="text-[9px] font-semibold text-gray-400 uppercase tracking-wide">{label}</div>
             <div className="text-xs font-bold text-gray-800">{value}</div>
@@ -7030,7 +7046,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
       {/* Notes */}
       {notes && (
         <div className="mx-4 mb-3 p-2.5 bg-gray-50 rounded-xl">
-          <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Notes</div>
+          <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1">{t('common:people.notes')}</div>
           <p className="text-xs text-gray-600 line-clamp-3">{notes}</p>
         </div>
       )}
@@ -7042,7 +7058,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
           className="w-full py-2.5 rounded-xl text-sm font-semibold text-white transition-colors touch-manipulation"
           style={{ backgroundColor: color, WebkitTapHighlightColor: 'transparent' }}
         >
-          Open Activity
+          {t('popup.openActivity')}
         </button>
         {hasPlanned && onEditPlanned && (
           <button
@@ -7050,7 +7066,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
             className="w-full py-2.5 rounded-xl text-sm font-semibold border transition-colors touch-manipulation flex items-center justify-center gap-1.5"
             style={{ borderColor: color + '60', color, backgroundColor: color + '08', WebkitTapHighlightColor: 'transparent' }}
           >
-            <PencilIcon className="w-3.5 h-3.5" /> Edit Planned Workout
+            <PencilIcon className="w-3.5 h-3.5" /> {t('popup.editPlanned')}
           </button>
         )}
         {isStrava && onAddLactate && (
@@ -7059,7 +7075,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
             className="w-full py-2.5 rounded-xl text-sm font-semibold border-2 transition-colors touch-manipulation"
             style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff', WebkitTapHighlightColor: 'transparent' }}
           >
-            + Add Lactate Test
+            {t('popup.addLactateTest')}
           </button>
         )}
       </div>
@@ -7109,14 +7125,15 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
 
 // ─── Add Completed Workout Sheet ──────────────────────────────────────────────
 const SPORT_OPTIONS_COMPLETED = [
-  { key: 'bike',     label: 'Cycling',   icon: '/icon/bike.svg',   color: '#767EB5' },
-  { key: 'run',      label: 'Running',   icon: '/icon/run.svg',    color: '#f97316' },
-  { key: 'swim',     label: 'Swimming',  icon: '/icon/swim.svg',   color: '#599FD0' },
-  { key: 'strength', label: 'Strength',  icon: null,               color: '#9ca3af' },
-  { key: 'other',    label: 'Other',     icon: null,               color: '#9ca3af' },
+  { key: 'bike',     labelKey: 'common:sports.bike', label: 'Cycling',   icon: '/icon/bike.svg',   color: '#767EB5' },
+  { key: 'run',      labelKey: 'common:sports.run', label: 'Running',   icon: '/icon/run.svg',    color: '#f97316' },
+  { key: 'swim',     labelKey: 'common:sports.swim', label: 'Swimming',  icon: '/icon/swim.svg',   color: '#599FD0' },
+  { key: 'strength', labelKey: 'common:sports.strength', label: 'Strength',  icon: null,               color: '#9ca3af' },
+  { key: 'other',    labelKey: 'common:sports.other', label: 'Other',     icon: null,               color: '#9ca3af' },
 ];
 
 function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, initialStep = null, onAddDayTheme = null, onAddPeriod = null, user = null }) {
+  const { t } = useTranslation('calendar');
   const sheetUnitSystem = userUnitSystem(user);
   // step: 'menu' (when plan option available) | 'pick' | 'manual' | 'fit' | 'race'
   const [step, setStep]     = useState(initialStep || (onPlanWorkout ? 'menu' : 'pick'));
@@ -7183,7 +7200,7 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
       const payload = {
         date: form.date,
         sport: form.sport,
-        title: form.title || (SPORT_OPTIONS_COMPLETED.find(s => s.key === form.sport)?.label ?? form.sport),
+        title: form.title || (SPORT_OPTIONS_COMPLETED.some(s => s.key === form.sport) ? t(SPORT_OPTIONS_COMPLETED.find(s => s.key === form.sport).labelKey) : form.sport),
         duration: durSec || undefined,
         elapsed_time: durSec || undefined,
         distance: dist || undefined,
@@ -7214,7 +7231,7 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
       onSaved?.();
       onClose();
     } catch (err) {
-      setFitError(err?.response?.data?.message || err?.message || 'Upload failed');
+      setFitError(err?.response?.data?.message || err?.message || t('addSheet.uploadFailed'));
       setSaving(false);
     }
   };
@@ -7248,7 +7265,7 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
           {/* ── Step: menu (plan vs log) ── */}
           {step === 'menu' && (
             <div className="px-5 pb-8 pt-2">
-              <p className="text-xs text-gray-400 mb-5 text-center">{date?.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+              <p className="text-xs text-gray-400 mb-5 text-center">{date?.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
               <div className="flex flex-col gap-3">
                 <button
                   onClick={() => { onClose(); setTimeout(() => onPlanWorkout(date), 50); }}
@@ -7258,8 +7275,8 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                     <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-gray-800">Plan workout</div>
-                    <div className="text-[11px] text-gray-400">Create a training plan entry</div>
+                    <div className="text-sm font-semibold text-gray-800">{t('addSheet.plan.title')}</div>
+                    <div className="text-[11px] text-gray-400">{t('addSheet.plan.sub')}</div>
                   </div>
                 </button>
                 <button
@@ -7270,8 +7287,8 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                     <CheckCircleIcon className="w-5 h-5 text-green-500" />
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-gray-800">Log completed workout</div>
-                    <div className="text-[11px] text-gray-400">Upload FIT or enter manually</div>
+                    <div className="text-sm font-semibold text-gray-800">{t('addSheet.log.title')}</div>
+                    <div className="text-[11px] text-gray-400">{t('addSheet.log.sub')}</div>
                   </div>
                 </button>
                 <button
@@ -7282,8 +7299,8 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                     <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 21V5a2 2 0 012-2h11l-2 4 2 4H5" /></svg>
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-gray-800">Plan a race</div>
-                    <div className="text-[11px] text-gray-400">Add a race / goal event to this day</div>
+                    <div className="text-sm font-semibold text-gray-800">{t('addSheet.race.title')}</div>
+                    <div className="text-[11px] text-gray-400">{t('addSheet.race.sub')}</div>
                   </div>
                 </button>
                 {onAddDayTheme && (
@@ -7293,8 +7310,8 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                   >
                     <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0 text-lg">🎯</div>
                     <div>
-                      <div className="text-sm font-semibold text-gray-800">Day theme</div>
-                      <div className="text-[11px] text-gray-400">Tag this day (LT2, Recovery, …)</div>
+                      <div className="text-sm font-semibold text-gray-800">{t('addSheet.theme.title')}</div>
+                      <div className="text-[11px] text-gray-400">{t('addSheet.theme.sub')}</div>
                     </div>
                   </button>
                 )}
@@ -7305,8 +7322,8 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                   >
                     <div className="w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center flex-shrink-0 text-lg">🏝️</div>
                     <div>
-                      <div className="text-sm font-semibold text-gray-800">Period</div>
-                      <div className="text-[11px] text-gray-400">Vacation, training camp, work trip…</div>
+                      <div className="text-sm font-semibold text-gray-800">{t('addSheet.period.title')}</div>
+                      <div className="text-[11px] text-gray-400">{t('addSheet.period.sub')}</div>
                     </div>
                   </button>
                 )}
@@ -7319,15 +7336,15 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
             <div className="px-5 pb-8 pt-2">
               <div className="flex items-center justify-between mb-1">
                 <button onClick={() => setStep('menu')} className="text-xs text-gray-400 flex items-center gap-1">
-                  <ChevronLeftIcon className="w-3.5 h-3.5" />Back
+                  <ChevronLeftIcon className="w-3.5 h-3.5" />{t('common:actions.back')}
                 </button>
-                <h2 className="text-base font-bold text-gray-800">Plan a race</h2>
+                <h2 className="text-base font-bold text-gray-800">{t('addSheet.race.title')}</h2>
                 <div className="w-10" />
               </div>
-              <p className="text-xs text-gray-400 mb-4">{date?.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+              <p className="text-xs text-gray-400 mb-4">{date?.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
               <div className="flex flex-col gap-3">
                 <input
-                  autoFocus placeholder="Race name" value={raceForm.name}
+                  autoFocus placeholder={t('race.edit.namePlaceholder')} value={raceForm.name}
                   onChange={e => setRaceForm(f => ({ ...f, name: e.target.value }))}
                   className="w-full text-sm px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 outline-none focus:border-primary/40"
                 />
@@ -7339,17 +7356,17 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                 <div className="flex gap-3">
                   <select value={raceForm.sport} onChange={e => setRaceForm(f => ({ ...f, sport: e.target.value }))}
                     className="flex-1 text-sm px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 outline-none">
-                    {['run', 'bike', 'swim', 'triathlon', 'hyrox', 'other'].map(s => <option key={s} value={s}>{s}</option>)}
+                    {['run', 'bike', 'swim', 'triathlon', 'hyrox', 'other'].map(s => <option key={s} value={s}>{t(`race.sports.${s}`)}</option>)}
                   </select>
                   <select value={raceForm.priority} onChange={e => setRaceForm(f => ({ ...f, priority: e.target.value }))}
                     className="flex-1 text-sm px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 outline-none">
-                    <option value="A">A — goal</option>
-                    <option value="B">B race</option>
-                    <option value="C">C race</option>
+                    <option value="A">{t('addSheet.race.priorityA')}</option>
+                    <option value="B">{t('race.edit.priorityB')}</option>
+                    <option value="C">{t('race.edit.priorityC')}</option>
                   </select>
                 </div>
                 <input
-                  type="number" placeholder="Target CTL (optional)" value={raceForm.targetCTL}
+                  type="number" placeholder={t('addSheet.race.targetCtl')} value={raceForm.targetCTL}
                   onChange={e => setRaceForm(f => ({ ...f, targetCTL: e.target.value }))}
                   className="w-full text-sm px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 outline-none focus:border-primary/40"
                 />
@@ -7358,7 +7375,7 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                   disabled={saving || !raceForm.name}
                   className="w-full py-3 rounded-xl bg-primary text-white text-sm font-semibold disabled:opacity-50"
                 >
-                  {saving ? 'Saving…' : 'Add race'}
+                  {saving ? t('common:actions.saving') : t('addSheet.race.add')}
                 </button>
               </div>
             </div>
@@ -7370,13 +7387,13 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
               <div className="flex items-center justify-between mb-1">
                 {onPlanWorkout ? (
                   <button onClick={() => setStep('menu')} className="text-xs text-gray-400 flex items-center gap-1">
-                    <ChevronLeftIcon className="w-3.5 h-3.5" />Back
+                    <ChevronLeftIcon className="w-3.5 h-3.5" />{t('common:actions.back')}
                   </button>
                 ) : <div />}
-                <h2 className="text-base font-bold text-gray-800">Log completed workout</h2>
+                <h2 className="text-base font-bold text-gray-800">{t('addSheet.log.title')}</h2>
                 <div className="w-10" />
               </div>
-              <p className="text-xs text-gray-400 mb-5">{date?.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</p>
+              <p className="text-xs text-gray-400 mb-5">{date?.toLocaleDateString(getLocale('en-GB'), { weekday: 'short', day: 'numeric', month: 'short' })}</p>
               <div className="flex flex-col gap-3">
                 <button
                   onClick={() => { setStep('fit'); setTimeout(() => fitInputRef.current?.click(), 50); }}
@@ -7386,8 +7403,8 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                     <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 8l-3-3m3 3l3-3" /></svg>
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-gray-800">Upload FIT file</div>
-                    <div className="text-[11px] text-gray-400">Import from Garmin, Wahoo, etc.</div>
+                    <div className="text-sm font-semibold text-gray-800">{t('addSheet.fit.title')}</div>
+                    <div className="text-[11px] text-gray-400">{t('addSheet.fit.sub')}</div>
                   </div>
                 </button>
 
@@ -7399,8 +7416,8 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                     <svg className="w-5 h-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-6-6l6 6M13 3l4 4-9 9H4v-4l9-9z" /></svg>
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-gray-800">Add manually</div>
-                    <div className="text-[11px] text-gray-400">Enter distance, time, TSS…</div>
+                    <div className="text-sm font-semibold text-gray-800">{t('addSheet.manual.title')}</div>
+                    <div className="text-[11px] text-gray-400">{t('addSheet.manual.sub')}</div>
                   </div>
                 </button>
               </div>
@@ -7414,14 +7431,14 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                 onChange={handleFitChange}
               />
               {fitError && <p className="mt-3 text-xs text-red-500">{fitError}</p>}
-              {saving && <p className="mt-3 text-xs text-primary text-center">Uploading…</p>}
+              {saving && <p className="mt-3 text-xs text-primary text-center">{t('addSheet.uploading')}</p>}
             </div>
           )}
 
           {/* ── Step: FIT upload (file picker launched; just show spinner if saving) ── */}
           {step === 'fit' && (
             <div className="px-5 pb-8 pt-2 text-center">
-              <h2 className="text-base font-bold text-gray-800 mb-2">Upload FIT file</h2>
+              <h2 className="text-base font-bold text-gray-800 mb-2">{t('addSheet.fit.title')}</h2>
               <input
                 ref={fitInputRef}
                 type="file"
@@ -7430,15 +7447,15 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                 onChange={handleFitChange}
               />
               {saving ? (
-                <p className="text-sm text-primary py-6">Uploading…</p>
+                <p className="text-sm text-primary py-6">{t('addSheet.uploading')}</p>
               ) : (
                 <>
                   {fitError && <p className="text-xs text-red-500 mb-3">{fitError}</p>}
                   <button
                     onClick={() => fitInputRef.current?.click()}
                     className="w-full py-3 rounded-xl bg-primary text-white text-sm font-semibold mb-2"
-                  >Choose file</button>
-                  <button onClick={() => setStep('pick')} className="text-xs text-gray-400">← Back</button>
+                  >{t('addSheet.fit.choose')}</button>
+                  <button onClick={() => setStep('pick')} className="text-xs text-gray-400">{t('backArrow')}</button>
                 </>
               )}
             </div>
@@ -7449,9 +7466,9 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
             <div className="px-4 pb-6 pt-2 max-h-[80vh] overflow-y-auto">
               <div className="flex items-center justify-between mb-3">
                 <button onClick={() => setStep('pick')} className="text-xs text-gray-400 flex items-center gap-1">
-                  <ChevronLeftIcon className="w-3.5 h-3.5" />Back
+                  <ChevronLeftIcon className="w-3.5 h-3.5" />{t('common:actions.back')}
                 </button>
-                <h2 className="text-sm font-bold text-gray-800">Manual workout</h2>
+                <h2 className="text-sm font-bold text-gray-800">{t('addSheet.manual.heading')}</h2>
                 <div className="w-10" />
               </div>
 
@@ -7468,26 +7485,26 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                       ? <img src={s.icon} alt={s.key} className="w-3.5 h-3.5" style={form.sport === s.key ? { filter: 'brightness(10)' } : { opacity: 0.6 }} />
                       : <BoltIcon className="w-3.5 h-3.5" />
                     }
-                    {s.label}
+                    {t(s.labelKey)}
                   </button>
                 ))}
               </div>
 
               {/* Title */}
               <div className="mb-3">
-                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">Title (optional)</label>
+                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">{t('addSheet.manual.titleLabel')}</label>
                 <input
                   type="text"
                   value={form.title}
                   onChange={e => set('title', e.target.value)}
-                  placeholder={sportOpt.label + ' workout'}
+                  placeholder={t('addSheet.manual.titlePlaceholder', { sport: t(sportOpt.labelKey) })}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:border-primary"
                 />
               </div>
 
               {/* Date */}
               <div className="mb-3">
-                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">Date</label>
+                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">{t('common:time.date')}</label>
                 <input
                   type="date"
                   value={form.date}
@@ -7499,18 +7516,18 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
               {/* Duration + Distance row */}
               <div className="grid grid-cols-2 gap-3 mb-3">
                 <div>
-                  <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">Duration</label>
+                  <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">{t('common:metrics.duration')}</label>
                   <input
                     type="text"
                     value={form.duration}
                     onChange={e => set('duration', e.target.value)}
-                    placeholder="h:mm:ss"
+                    placeholder={t('addSheet.manual.durationPlaceholder')}
                     className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
                   <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">
-                    Distance ({distanceInputUnitLabel(sheetUnitSystem, String(form.sport).includes('swim'))})
+                    {t('addSheet.manual.distance', { unit: distanceInputUnitLabel(sheetUnitSystem, String(form.sport).includes('swim')) })}
                   </label>
                   <input
                     type="text"
@@ -7526,7 +7543,7 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
               {/* Elevation + TSS row */}
               <div className="grid grid-cols-2 gap-3 mb-3">
                 <div>
-                  <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">Elevation gain (m)</label>
+                  <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">{t('addSheet.manual.elevation')}</label>
                   <input
                     type="number"
                     value={form.elevationM}
@@ -7549,7 +7566,7 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
 
               {/* Avg HR */}
               <div className="mb-3">
-                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">Avg heart rate (bpm)</label>
+                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">{t('addSheet.manual.avgHr')}</label>
                 <input
                   type="number"
                   value={form.avgHr}
@@ -7561,11 +7578,11 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
 
               {/* Notes */}
               <div className="mb-5">
-                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">Notes</label>
+                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-1 block">{t('common:people.notes')}</label>
                 <textarea
                   value={form.notes}
                   onChange={e => set('notes', e.target.value)}
-                  placeholder="How did it feel?"
+                  placeholder={t('addSheet.manual.notesPlaceholder')}
                   rows={2}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:border-primary resize-none"
                 />
@@ -7577,7 +7594,7 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
                 className="w-full py-3.5 rounded-2xl text-white font-bold text-sm disabled:opacity-50 transition-opacity"
                 style={{ backgroundColor: sportOpt.color }}
               >
-                {saving ? 'Saving…' : 'Save workout'}
+                {saving ? t('common:actions.saving') : t('addSheet.manual.save')}
               </button>
             </div>
           )}
@@ -7599,6 +7616,7 @@ function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, i
  * and the athlete had no place to answer it.
  */
 function WeeklyReviewNote({ weekKey, review, onSave, highlight, canEdit = true }) {
+  const { t } = useTranslation('calendar');
   const [editing, setEditing] = React.useState(false);
   const [text, setText] = React.useState(review?.text || '');
   const [rating, setRating] = React.useState(review?.rating || null);
@@ -7625,12 +7643,12 @@ function WeeklyReviewNote({ weekKey, review, onSave, highlight, canEdit = true }
   return (
     <div ref={ref} className={`px-4 py-3 border-t border-primary/10 ${highlight ? 'bg-amber-50' : 'bg-white'}`}>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-xs font-bold uppercase tracking-wide text-gray-500">Week review</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('weekReview.title')}</span>
         {!editing && canEdit && (
           <button
             onClick={(e) => { e.stopPropagation(); setEditing(true); }}
             className="text-xs font-semibold text-primary hover:underline"
-          >{hasContent ? 'Edit' : 'Add note'}</button>
+          >{hasContent ? t('common:actions.edit') : t('weekReview.addNote')}</button>
         )}
       </div>
 
@@ -7641,7 +7659,7 @@ function WeeklyReviewNote({ weekKey, review, onSave, highlight, canEdit = true }
             onChange={(e) => setText(e.target.value)}
             rows={3}
             autoFocus
-            placeholder="How did the week go? Fatigue, sleep, anything your coach should know…"
+            placeholder={t('weekReview.placeholder')}
             className="w-full text-sm border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
           <div className="flex items-center justify-between mt-2">
@@ -7657,10 +7675,10 @@ function WeeklyReviewNote({ weekKey, review, onSave, highlight, canEdit = true }
             </div>
             <div className="flex gap-2">
               <button onClick={() => { setEditing(false); setText(review?.text || ''); setRating(review?.rating || null); }}
-                className="text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600">Cancel</button>
+                className="text-xs px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600">{t('common:actions.cancel')}</button>
               <button onClick={commit} disabled={saving}
                 className="text-xs px-3 py-1.5 rounded-lg bg-primary text-white font-semibold disabled:opacity-50">
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? t('common:actions.saving') : t('common:actions.save')}
               </button>
             </div>
           </div>
@@ -7675,7 +7693,7 @@ function WeeklyReviewNote({ weekKey, review, onSave, highlight, canEdit = true }
           {review.text}
         </div>
       ) : (
-        <div className="text-sm text-gray-400">No note for this week yet.</div>
+        <div className="text-sm text-gray-400">{t('weekReview.empty')}</div>
       )}
     </div>
   );
@@ -7686,6 +7704,7 @@ function WeeklyReviewNote({ weekKey, review, onSave, highlight, canEdit = true }
 // Lightweight (no FIT pickers, no steps), portal'd so it sits above the
 // activity modal stack. Used by the mobile day-list header.
 export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
+  const { t } = useTranslation('calendar');
   const { categories } = useCategories();
   const [title, setTitle]       = useState(plan?.title || '');
   const [category, setCategory] = useState(plan?.category || null);
@@ -7704,8 +7723,8 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
     const [y, m, d] = String(date).split('-').map(Number);
     return new Date(y, m - 1, d);
   }, [date]);
-  const niceDate = dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const weekdayName = dateObj.toLocaleDateString('en-GB', { weekday: 'long' });
+  const niceDate = dateObj.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' });
+  const weekdayName = dateObj.toLocaleDateString(getLocale('en-GB'), { weekday: 'long' });
 
   // Build the list of YYYY-MM-DD target dates: the base day plus one per week
   // for `repeatWeeks` weeks ahead (same weekday).
@@ -7739,7 +7758,7 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
       // Surface API errors inline so the user knows WHY nothing changed
       // instead of just watching the sheet stay open.
       console.error('[DayPlan] save failed', e);
-      setError(e?.response?.data?.error || e?.message || 'Failed to save day theme');
+      setError(e?.response?.data?.error || e?.message || t('dayPlan.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -7750,7 +7769,7 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
     try { await onDelete(); }
     catch (e) {
       console.error('[DayPlan] delete failed', e);
-      setError(e?.response?.data?.error || e?.message || 'Failed to delete day theme');
+      setError(e?.response?.data?.error || e?.message || t('dayPlan.deleteFailed'));
     }
     finally { setSaving(false); }
   };
@@ -7833,16 +7852,16 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
           className="px-5 pb-3 border-b border-gray-100 flex items-center justify-between"
           style={{ touchAction: 'none' }}
         >
-          <button onClick={onClose} className="text-sm font-semibold text-gray-700">Cancel</button>
+          <button onClick={onClose} className="text-sm font-semibold text-gray-700">{t('common:actions.cancel')}</button>
           <div className="text-center">
-            <div className="text-base font-bold text-gray-900">Day theme</div>
+            <div className="text-base font-bold text-gray-900">{t('addSheet.theme.title')}</div>
             <div className="text-xs text-gray-400">{niceDate}</div>
           </div>
           <button
             onClick={handleSave}
             disabled={saving}
             className="text-sm font-bold text-primary disabled:opacity-50"
-          >{saving ? 'Saving…' : 'Save'}</button>
+          >{saving ? t('common:actions.saving') : t('common:actions.save')}</button>
         </div>
         {error && (
           <div className="mx-5 mt-2 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-[11px] font-semibold text-red-700">
@@ -7852,7 +7871,7 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
 
         <div className="px-5 py-4 overflow-y-auto space-y-4">
           <div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">Theme</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">{t('dayPlan.theme')}</div>
             <div className="flex flex-wrap gap-1.5 mb-2">
               {DAY_THEME_PRESETS.map(preset => (
                 <button
@@ -7860,51 +7879,51 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
                   type="button"
                   onClick={() => setTitle(preset)}
                   className={`text-[11px] uppercase tracking-wide px-2.5 py-1 rounded-md font-bold border leading-none ${title === preset ? 'bg-primary text-white border-primary' : 'bg-white text-gray-600 border-gray-200 hover:border-primary/40'}`}
-                >{preset}</button>
+                >{tc(preset)}</button>
               ))}
             </div>
             <input
               type="text"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              placeholder="e.g. LT2, Threshold, Easy spin, Long run"
+              placeholder={t('dayPlan.themePlaceholder')}
               className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             />
           </div>
 
           <div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">Category</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">{t('category.label')}</div>
             <div className="flex flex-wrap gap-1.5">
               <button
                 onClick={() => setCategory(null)}
                 className={`text-[11px] uppercase tracking-wide px-2.5 py-1 rounded-md font-bold border leading-none ${category === null ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-500 border-gray-200'}`}
-              >None</button>
+              >{t('common:status.none')}</button>
               {(categories || []).filter(c => c && c.id).map(c => (
                 <button
                   key={c.id}
                   onClick={() => setCategory(c.id)}
                   className="text-[11px] uppercase tracking-wide px-2.5 py-1 rounded-md font-bold border leading-none"
                   style={category === c.id ? { background: c.color, color: '#fff', borderColor: c.color } : { background: hexToRgba(c.color, 0.1), color: c.color, borderColor: hexToRgba(c.color, 0.3) }}
-                >{c.label || c.id}</button>
+                >{tc(c.label) || c.id}</button>
               ))}
             </div>
           </div>
 
           <div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Notes <span className="text-gray-300 normal-case font-medium">(optional)</span></div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:people.notes')} <span className="text-gray-300 normal-case font-medium">({t('common:status.optional')})</span></div>
             <textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
               rows={3}
-              placeholder="Focus, intent, coach instructions…"
+              placeholder={t('dayPlan.notesPlaceholder')}
               className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             />
           </div>
 
           <div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">Repeat weekly</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">{t('dayPlan.repeatWeekly')}</div>
             <div className="flex flex-wrap gap-1.5">
-              {[{ w: 0, label: 'No' }, { w: 4, label: '4 wks' }, { w: 8, label: '8 wks' }, { w: 12, label: '12 wks' }].map(opt => (
+              {[{ w: 0, label: t('dayPlan.repeatNo') }, { w: 4, label: t('dayPlan.repeatWks', { count: 4 }) }, { w: 8, label: t('dayPlan.repeatWks', { count: 8 }) }, { w: 12, label: t('dayPlan.repeatWks', { count: 12 }) }].map(opt => (
                 <button
                   key={opt.w}
                   type="button"
@@ -7915,7 +7934,7 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
             </div>
             {repeatWeeks > 0 && (
               <div className="mt-1.5 text-[11px] text-gray-400">
-                Also applied to every {weekdayName} for the next {repeatWeeks} weeks.
+                {t('dayPlan.repeatHint', { weekday: weekdayName, count: repeatWeeks })}
               </div>
             )}
           </div>
@@ -7925,7 +7944,7 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
               onClick={handleDelete}
               disabled={saving}
               className="w-full py-2.5 text-sm font-semibold text-red-500 rounded-xl border border-red-200 bg-red-50/50 active:bg-red-50 disabled:opacity-50"
-            >Remove day theme</button>
+            >{t('dayPlan.remove')}</button>
           )}
         </div>
       </div>
@@ -7939,6 +7958,7 @@ export function DayPlanEditSheet({ date, plan, onClose, onSave, onDelete }) {
 // mirroring DayPlanEditSheet. onSave receives a single payload object with
 // { _id?, startDate, endDate, type, color, notes }.
 export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete }) {
+  const { t } = useTranslation('calendar');
   const initialStart = period?.startDate || defaultDate || '';
   const initialEnd   = period?.endDate   || defaultDate || '';
   const [type, setType]           = useState(period?.type || PERIOD_TYPES[0].type);
@@ -7965,7 +7985,7 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
   const selectedColor = (PERIOD_TYPES.find(p => p.type === type) || PERIOD_TYPES[0]).color;
 
   const handleSave = async () => {
-    if (!startDate || !endDate) { setError('Pick a start and end date.'); return; }
+    if (!startDate || !endDate) { setError(t('period.pickDates')); return; }
     setSaving(true);
     setError(null);
     try {
@@ -7977,7 +7997,7 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
         startDate: s, endDate: e, type, color: selectedColor, notes: notes.trim(),
       });
     } catch (err) {
-      setError(err?.response?.data?.error || err?.message || 'Failed to save period');
+      setError(err?.response?.data?.error || err?.message || t('period.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -7986,7 +8006,7 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
     if (!period?._id || !onDelete) return;
     setSaving(true); setError(null);
     try { await onDelete(period._id); }
-    catch (err) { setError(err?.response?.data?.error || err?.message || 'Failed to delete period'); }
+    catch (err) { setError(err?.response?.data?.error || err?.message || t('period.deleteFailed')); }
     finally { setSaving(false); }
   };
 
@@ -8022,10 +8042,10 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
           style={{ touchAction: 'none' }}
           className="px-5 pb-3 border-b border-gray-100 flex items-center justify-between"
         >
-          <button onClick={onClose} className="text-sm font-semibold text-gray-700">Cancel</button>
-          <div className="text-base font-bold text-gray-900">{period ? 'Edit period' : 'Add period'}</div>
+          <button onClick={onClose} className="text-sm font-semibold text-gray-700">{t('common:actions.cancel')}</button>
+          <div className="text-base font-bold text-gray-900">{period ? t('period.edit') : t('period.add')}</div>
           <button onClick={handleSave} disabled={saving} className="text-sm font-bold text-primary disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? t('common:actions.saving') : t('common:actions.save')}
           </button>
         </div>
         {error && (
@@ -8034,7 +8054,7 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
 
         <div className="px-5 py-4 overflow-y-auto space-y-4">
           <div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">Type</div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">{t('common:people.type')}</div>
             <div className="flex flex-wrap gap-1.5">
               {PERIOD_TYPES.map(pt => (
                 <button
@@ -8045,14 +8065,14 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
                   style={type === pt.type
                     ? { background: pt.color, color: '#fff', borderColor: pt.color }
                     : { background: hexToRgba(pt.color, 0.1), color: pt.color, borderColor: hexToRgba(pt.color, 0.3) }}
-                >{pt.label}</button>
+                >{tc(pt.label)}</button>
               ))}
             </div>
           </div>
 
           <div className="flex gap-3">
             <div className="flex-1">
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">From</div>
+              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:time.from')}</div>
               <input
                 type="date" value={startDate}
                 onChange={e => { setStartDate(e.target.value); if (!endDate || e.target.value > endDate) setEndDate(e.target.value); }}
@@ -8060,7 +8080,7 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
               />
             </div>
             <div className="flex-1">
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">To</div>
+              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:time.to')}</div>
               <input
                 type="date" value={endDate} min={startDate || undefined}
                 onChange={e => setEndDate(e.target.value)}
@@ -8070,10 +8090,10 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
           </div>
 
           <div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Notes <span className="text-gray-300 normal-case font-medium">(optional)</span></div>
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">{t('common:people.notes')} <span className="text-gray-300 normal-case font-medium">({t('common:status.optional')})</span></div>
             <textarea
               value={notes} onChange={e => setNotes(e.target.value)} rows={2}
-              placeholder="e.g. Sierra Nevada camp, client visit…"
+              placeholder={t('period.notesPlaceholder')}
               className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             />
           </div>
@@ -8082,7 +8102,7 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
             <button
               onClick={handleDelete} disabled={saving}
               className="w-full py-2.5 text-sm font-semibold text-red-500 rounded-xl border border-red-200 bg-red-50/50 active:bg-red-50 disabled:opacity-50"
-            >Remove period</button>
+            >{t('period.remove')}</button>
           )}
         </div>
       </div>
@@ -8097,6 +8117,7 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
  * recovery-status dot colored like the dashboard WeeklyCalendar badges.
  */
 function DayWellnessStrip({ w, status, className = '', onOpen = null }) {
+  const { t } = useTranslation('calendar');
   if (!w) return null;
   const hasSleep = w.sleepMinutes > 0;
   const hasRhr = w.restingHeartRate > 0;
@@ -8111,7 +8132,7 @@ function DayWellnessStrip({ w, status, className = '', onOpen = null }) {
       type={onOpen ? 'button' : undefined}
       onClick={onOpen ? (e) => { e.stopPropagation(); onOpen(); } : undefined}
       className={`flex items-center gap-1.5 text-[10px] leading-none text-gray-400 ${onOpen ? 'cursor-pointer active:opacity-60' : ''} ${className}`}
-      title="Apple Health — sleep · resting HR · HRV. Tap for trends."
+      title={t('wellness.stripTitle')}
       style={onOpen ? { WebkitTapHighlightColor: 'transparent' } : undefined}
     >
       {status && <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: status.hex }} />}
@@ -8212,6 +8233,7 @@ export default function CalendarView({
   /** Called after completed metrics are saved — parent should patch its activity list. */
   onCompletedSaved = null,
 }) {
+  const { t } = useTranslation('calendar');
   const { getCategory } = useCategories();
 
   /** Returns inline style for a category tag badge. */
@@ -8234,7 +8256,7 @@ export default function CalendarView({
   /** Returns the display label for a category. */
   const catLabel = (catId) => {
     const cat = getCategory(catId);
-    return cat ? cat.label : (catId ? catId.charAt(0).toUpperCase() + catId.slice(1) : 'Uncategorized');
+    return cat ? tc(cat.label) : (catId ? catId.charAt(0).toUpperCase() + catId.slice(1) : t('category.uncategorized'));
   };
 
   const plannedEffectiveCategory = (pw, act) => act?.category || pw?.category || null;
@@ -8509,9 +8531,9 @@ export default function CalendarView({
             onClick={clickable(p) ? activate(p) : undefined}
             className="mt-0.5 text-[10px] font-bold uppercase tracking-wide leading-none truncate pl-3"
             style={{ color: periodColor(p), cursor: clickable(p) ? 'pointer' : 'default' }}
-            title={`${p.type}${p.notes ? ` — ${p.notes}` : ''}`}
+            title={`${tc(p.type)}${p.notes ? ` — ${p.notes}` : ''}`}
           >
-            {(p.notes && p.notes.trim()) || p.type}
+            {(p.notes && p.notes.trim()) || tc(p.type)}
           </div>
         ))}
       </div>
@@ -8525,7 +8547,7 @@ export default function CalendarView({
     const ps = periodsByDate.get(key);
     if (!ps || !ps.length) return null;
     return (
-      <span className="flex gap-px mt-0.5" style={{ width: 16, height: 2 }} title={ps.map(p => `${p.type}${p.notes ? ` — ${p.notes}` : ''}`).join(', ')}>
+      <span className="flex gap-px mt-0.5" style={{ width: 16, height: 2 }} title={ps.map(p => `${tc(p.type)}${p.notes ? ` — ${p.notes}` : ''}`).join(', ')}>
         {ps.slice(0, 2).map((p, i) => (
           <span key={p._id || i} style={{ flex: 1, background: periodColor(p), borderRadius: 2 }} />
         ))}
@@ -8537,18 +8559,18 @@ export default function CalendarView({
   const renderDayThemeChip = (key) => {
     const dp = dayPlanByDate.get(key);
     if (!dp || (!dp.title && !dp.category)) return null;
-    const tc = dayThemePresetColor(dp.title);
+    const themeColor = dayThemePresetColor(dp.title);
     const catColor = dp.category ? (getCategory(dp.category)?.color) : null;
-    const color = tc || catColor || '#5E6590';
+    const color = themeColor || catColor || '#5E6590';
     const open = (e) => { e.stopPropagation(); if (onDayPlanSave) setDayPlanEditDate(key); };
     return (
       <button
         onClick={open}
-        title={dp.notes || dp.title || catLabel(dp.category)}
+        title={dp.notes || tc(dp.title) || catLabel(dp.category)}
         className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded font-bold border leading-none truncate max-w-[90px] flex-shrink-0"
         style={{ background: hexToRgba(color, 0.12), color, borderColor: hexToRgba(color, 0.35), cursor: onDayPlanSave ? 'pointer' : 'default' }}
       >
-        {dp.title || catLabel(dp.category)}
+        {tc(dp.title) || catLabel(dp.category)}
       </button>
     );
   };
@@ -8606,8 +8628,8 @@ export default function CalendarView({
       <button
         onClick={(e) => { e.stopPropagation(); setDayPlanEditDate(key); }}
         className={`text-[10px] font-bold uppercase tracking-wide text-gray-300 hover:text-primary px-1 ${className}`}
-        title="Add day theme"
-      >+ theme</button>
+        title={t('grid.addDayTheme')}
+      >{t('grid.addThemeShort')}</button>
     );
   };
 
@@ -9010,14 +9032,14 @@ export default function CalendarView({
       const endLabel = new Date(periodStart);
       endLabel.setDate(endLabel.getDate() + 6);
       const opt = { month: 'short', day: 'numeric' };
-      label = `${periodStart.toLocaleDateString(undefined, opt)} – ${endLabel.toLocaleDateString(undefined, {
+      label = `${periodStart.toLocaleDateString(getLocale('en-GB'), opt)} – ${endLabel.toLocaleDateString(getLocale('en-GB'), {
         ...opt,
         year: 'numeric',
       })}`;
     } else {
       periodStart = startOfMonth(anchorDate);
       periodEnd = endOfMonth(anchorDate);
-      label = anchorDate.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+      label = anchorDate.toLocaleString(getLocale('en-GB'), { month: 'long', year: 'numeric' });
     }
     onVisiblePeriodChange({
       view: useWeek ? 'week' : 'month',
@@ -9025,7 +9047,7 @@ export default function CalendarView({
       periodEnd,
       label,
     });
-  }, [view, anchorDate, isMobile, onVisiblePeriodChange]);
+  }, [view, anchorDate, isMobile, onVisiblePeriodChange, t]);
 
   // Save view to localStorage when it changes
   useEffect(() => {
@@ -9828,7 +9850,7 @@ export default function CalendarView({
           <button
             onClick={prev}
             className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition-colors flex items-center justify-center"
-            aria-label="Previous"
+            aria-label={t('toolbar.previous')}
           >
             <ChevronLeftIcon className="w-4 h-4 md:w-5 md:h-5" />
           </button>
@@ -9836,12 +9858,12 @@ export default function CalendarView({
             onClick={today}
             className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition-colors text-sm md:text-base"
           >
-            Today
+            {t('common:time.today')}
           </button>
           <button
             onClick={next}
             className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 shadow-sm transition-colors flex items-center justify-center"
-            aria-label="Next"
+            aria-label={t('common:actions.next')}
           >
             <ChevronRightIcon className="w-4 h-4 md:w-5 md:h-5" />
           </button>
@@ -9851,7 +9873,7 @@ export default function CalendarView({
             {(() => {
               const ws = startOfWeek(anchorDate);
               const we = addDays(addDays(ws, -2*7), 16*7 - 1);
-              return `${ws.toLocaleDateString('en-GB',{month:'short',year:'numeric'})} – ${we.toLocaleDateString('en-GB',{month:'short',year:'numeric'})}`;
+              return `${ws.toLocaleDateString(getLocale('en-GB'),{month:'short',year:'numeric'})} – ${we.toLocaleDateString(getLocale('en-GB'),{month:'short',year:'numeric'})}`;
             })()}
           </div>
         ) : (
@@ -9859,7 +9881,7 @@ export default function CalendarView({
             <MonthYearPicker
               date={anchorDate}
               onPick={setAnchorDate}
-              label={anchorDate.toLocaleString('en-GB', { month: 'long', year: 'numeric' })}
+              label={anchorDate.toLocaleString(getLocale('en-GB'), { month: 'long', year: 'numeric' })}
             />
           </span>
         )}
@@ -9871,7 +9893,7 @@ export default function CalendarView({
               onClick={() => setView('week')}
               className={`px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border shadow-sm transition-colors text-sm md:text-base ${view==='week'?'bg-primary text-white border-primary hover:bg-primary-dark':'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'}`}
             >
-              Week
+              {t('common:time.week')}
             </button>
           )}
           {!isFullscreen && !isPhoneLandscape && (
@@ -9879,16 +9901,16 @@ export default function CalendarView({
               onClick={() => setView('month')}
               className={`px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border shadow-sm transition-colors text-sm md:text-base ${view==='month'?'bg-primary text-white border-primary hover:bg-primary-dark':'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'}`}
             >
-              Month
+              {t('common:time.month')}
             </button>
           )}
           {onPeriodSave && (
             <button
               onClick={() => setPeriodEdit({ defaultDate: getLocalDateString(new Date()) })}
-              title="Add a multi-day period (vacation, training camp, …)"
+              title={t('toolbar.periodTitle')}
               className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border shadow-sm transition-colors text-xs md:text-sm bg-white border-gray-200 hover:bg-gray-50 text-gray-700"
             >
-              + Period
+              {t('toolbar.period')}
             </button>
           )}
           {/* An injury is something that happens to a week, like a camp or a
@@ -9897,29 +9919,29 @@ export default function CalendarView({
           {onLogInjury && (
             <button
               onClick={onLogInjury}
-              title="Log an injury or illness"
+              title={t('toolbar.injuryTitle')}
               className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border shadow-sm transition-colors text-xs md:text-sm bg-white border-amber-200 hover:bg-amber-50 text-amber-700"
             >
-              + Injury
+              {t('toolbar.injury')}
             </button>
           )}
           <button
             onClick={() => setMetricsDay(localCalendarDateKey(new Date()))}
-            title="Log weight, sleep, steps and how you feel"
+            title={t('toolbar.metricsTitle')}
             className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border shadow-sm transition-colors text-xs md:text-sm bg-white border-emerald-200 hover:bg-emerald-50 text-emerald-700"
           >
-            + Metrics
+            {t('toolbar.metrics')}
           </button>
           <button
             onClick={() => setAddRaceOpen(true)}
-            title="Plan a race / goal event"
+            title={t('toolbar.raceTitle')}
             className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg md:rounded-xl border shadow-sm transition-colors text-xs md:text-sm bg-white border-red-200 hover:bg-red-50 text-red-600"
           >
-            + Race
+            {t('toolbar.race')}
           </button>
           <button
             onClick={() => setIsFullscreen(v => !v)}
-            title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+            title={isFullscreen ? t('toolbar.exitFullscreen') : t('toolbar.fullscreen')}
             className="p-1.5 md:p-2 rounded-lg md:rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-500 shadow-sm transition-colors"
           >
             {isFullscreen ? (
@@ -9940,7 +9962,7 @@ export default function CalendarView({
             {/* Tab switcher */}
             <div className="flex items-center gap-1 mx-3 mt-2 mb-2">
             <div className="flex flex-1 bg-gray-100 rounded-xl p-0.5">
-              {[['calendar', 'Calendar'], ['charts', 'Charts'], ['planner', 'Planner']].map(([tab, label]) => (
+              {[['calendar', t('mobile.tabs.calendar')], ['charts', t('mobile.tabs.charts')], ['planner', t('mobile.tabs.planner')]].map(([tab, label]) => (
                 <button
                   key={tab}
                   onClick={() => {
@@ -9961,8 +9983,8 @@ export default function CalendarView({
               <button
                 type="button"
                 onClick={() => setIsFullscreen(false)}
-                title="Exit fullscreen"
-                aria-label="Exit fullscreen"
+                title={t('toolbar.exitFullscreen')}
+                aria-label={t('toolbar.exitFullscreen')}
                 className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 active:bg-gray-50"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" /></svg>
@@ -9981,7 +10003,7 @@ export default function CalendarView({
                   className="flex items-center gap-1 text-sm font-bold text-primary uppercase tracking-wide touch-manipulation active:opacity-70"
                   style={{ WebkitTapHighlightColor: 'transparent' }}
                 >
-                  {anchorDate.toLocaleString('en-GB', { month: 'long', year: 'numeric' })}
+                  {anchorDate.toLocaleString(getLocale('en-GB'), { month: 'long', year: 'numeric' })}
                   <ChevronDownIcon className="w-3.5 h-3.5 text-primary/60" />
                 </button>
                 <div className="flex items-center gap-1">
@@ -9992,7 +10014,7 @@ export default function CalendarView({
                     onClick={() => setShowMiniCal(v => !v)}
                     className="p-1.5 rounded-full active:bg-gray-100 touch-manipulation transition-transform"
                     style={{ WebkitTapHighlightColor: 'transparent' }}
-                    title={showMiniCal ? 'Hide calendar' : 'Show calendar'}
+                    title={showMiniCal ? t('mobile.hideCalendar') : t('mobile.showCalendar')}
                   >
                     <ChevronDownIcon className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${showMiniCal ? '' : 'rotate-180'}`} />
                   </button>
@@ -10046,7 +10068,7 @@ export default function CalendarView({
                   className="flex items-center gap-1 text-sm font-bold text-primary uppercase tracking-wide touch-manipulation active:opacity-70"
                   style={{ WebkitTapHighlightColor: 'transparent' }}
                 >
-                  {anchorDate.toLocaleString('en-GB', { month: 'long', year: 'numeric' })}
+                  {anchorDate.toLocaleString(getLocale('en-GB'), { month: 'long', year: 'numeric' })}
                   <ChevronDownIcon className="w-3.5 h-3.5 text-primary/60" />
                 </button>
                 <div className="flex items-center gap-1">
@@ -10057,7 +10079,7 @@ export default function CalendarView({
                     onClick={() => setShowMiniCalCharts(v => !v)}
                     className="p-1.5 rounded-full active:bg-gray-100 touch-manipulation transition-transform"
                     style={{ WebkitTapHighlightColor: 'transparent' }}
-                    title={showMiniCalCharts ? 'Hide calendar' : 'Show calendar'}
+                    title={showMiniCalCharts ? t('mobile.hideCalendar') : t('mobile.showCalendar')}
                   >
                     <ChevronDownIcon className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${showMiniCalCharts ? '' : 'rotate-180'}`} />
                   </button>
@@ -10103,7 +10125,7 @@ export default function CalendarView({
               <div className="pb-2">
                 <div className="flex items-center justify-center px-3 mb-2">
                   <div className="flex bg-gray-100 rounded-lg p-0.5 gap-0.5">
-                    {[['month', 'Month'], ['week', 'Week']].map(([v, lbl]) => (
+                    {[['month', t('common:time.month')], ['week', t('common:time.week')]].map(([v, lbl]) => (
                       <button key={v} onClick={() => setView(v)}
                         className={`px-3 py-0.5 text-xs font-semibold rounded-md transition-all touch-manipulation ${view === v ? 'bg-white shadow text-gray-900' : 'text-gray-500'}`}
                         style={{ WebkitTapHighlightColor: 'transparent' }}
@@ -10112,14 +10134,14 @@ export default function CalendarView({
                   </div>
                   {view === 'week' && (
                     <span className="ml-2 text-[11px] font-medium text-gray-500">
-                      {`${startOfWeek(anchorDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${addDays(startOfWeek(anchorDate), 6).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
+                      {`${startOfWeek(anchorDate).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })} – ${addDays(startOfWeek(anchorDate), 6).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })}`}
                     </span>
                   )}
                 </div>
                 {/* Chart type switcher */}
                 {!mobileChartsContent && (
                   <div className="flex gap-1.5 px-3">
-                    {[['volume', 'Volume'], ['tss', 'TSS'], ['sports', 'Sports']].map(([type, label]) => (
+                    {[['volume', t('mobile.charts.volume')], ['tss', 'TSS'], ['sports', t('mobile.charts.sports')]].map(([type, label]) => (
                       <button
                         key={type}
                         onClick={() => setChartType(type)}
@@ -10152,7 +10174,7 @@ export default function CalendarView({
                 const isSelected = key === selectedMobileDay;
                 const isCurrentMonth = dayDate.getMonth() === anchorDate.getMonth() && dayDate.getFullYear() === anchorDate.getFullYear();
                 const hasItems = acts.length > 0 || planned.length > 0;
-                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const dayNames = (() => { const wd = weekdayNames('short', 'en-GB'); return [wd[6], ...wd.slice(0, 6)]; })();
                 const isSunday = dayDate.getDay() === 0;
                 const weekKey = startOfWeek(dayDate).toISOString().slice(0, 10);
                 const wkSummary = isSunday ? weeklySummary.find(w => w.weekStart.toISOString().slice(0, 10) === weekKey) : null;
@@ -10164,7 +10186,7 @@ export default function CalendarView({
                   {showMonthHeader && (
                     <div className="flex items-center gap-2 py-2 mt-1 mb-0.5">
                       <span className="text-[11px] font-bold uppercase tracking-wide text-primary">
-                        {dayDate.toLocaleString('en-GB', { month: 'long', year: 'numeric' })}
+                        {dayDate.toLocaleString(getLocale('en-GB'), { month: 'long', year: 'numeric' })}
                       </span>
                       <div className="flex-1 h-px bg-gray-200" />
                     </div>
@@ -10186,7 +10208,7 @@ export default function CalendarView({
                       <div className="flex items-center gap-2 min-w-0">
                         <span className={`text-xs font-bold flex-shrink-0 ${isToday ? 'text-primary' : isCurrentMonth ? 'text-gray-400' : 'text-gray-300'}`}>{dayNames[dayDate.getDay()]}</span>
                         <span className={`text-base font-extrabold flex-shrink-0 ${isToday ? 'text-primary' : isCurrentMonth ? 'text-gray-800' : 'text-gray-500'}`}>{dayDate.getDate()}</span>
-                        {isToday && <span className="text-[9px] bg-primary text-white px-1.5 py-0.5 rounded-full font-bold flex-shrink-0">Today</span>}
+                        {isToday && <span className="text-[9px] bg-primary text-white px-1.5 py-0.5 rounded-full font-bold flex-shrink-0">{t('common:time.today')}</span>}
                         {renderDayThemeChip(key)}
                         {renderWellness(key, { className: 'min-w-0 overflow-hidden' })}
                       </div>
@@ -10208,7 +10230,7 @@ export default function CalendarView({
                             onClick={e => { e.stopPropagation(); setAddMenuKey(k => (k === key ? null : key)); }}
                             className={`w-6 h-6 flex-shrink-0 flex items-center justify-center text-lg leading-none touch-manipulation ${addMenuKey === key ? 'text-primary' : 'text-gray-300'} active:text-primary`}
                             style={{ WebkitTapHighlightColor: 'transparent' }}
-                            aria-label="Add to this day"
+                            aria-label={t('mobile.addToDay')}
                           >+</button>
                         ) : onPlanWorkout ? (
                         <button
@@ -10221,7 +10243,7 @@ export default function CalendarView({
                           onClick={e => { e.stopPropagation(); setDayPlanEditDate(key); }}
                           className="w-6 h-6 flex-shrink-0 flex items-center justify-center text-gray-300 active:text-primary text-lg leading-none touch-manipulation"
                           style={{ WebkitTapHighlightColor: 'transparent' }}
-                          aria-label="Add day theme"
+                          aria-label={t('grid.addDayTheme')}
                         >+</button>
                         )
                       )}
@@ -10232,12 +10254,12 @@ export default function CalendarView({
                           type="button"
                           onClick={() => { setAddMenuKey(null); onPlanWorkout(dayDate); }}
                           className="flex-1 px-3 py-2.5 text-left text-sm font-semibold text-gray-800 active:bg-gray-50"
-                        >Plan workout</button>
+                        >{t('addSheet.plan.title')}</button>
                         <button
                           type="button"
                           onClick={() => { setAddMenuKey(null); setDayPlanEditDate(key); }}
                           className="flex-1 px-3 py-2.5 text-left text-sm font-semibold text-gray-800 border-l border-gray-100 active:bg-gray-50"
-                        >Day theme</button>
+                        >{t('addSheet.theme.title')}</button>
                       </div>
                     )}
                     {/* Content */}
@@ -10258,7 +10280,7 @@ export default function CalendarView({
                                   const activityId = a.id || a._id;
                                   const isActSelected = effectiveSelectedId && String(activityId) === String(effectiveSelectedId);
                                   const color = activityAccentColor(a, getCategory);
-                                  const title = a.title || a.name || a.originalFileName || 'Activity';
+                                  const title = a.title || a.name || a.originalFileName || t('activityFallback');
                                   const statsLine = activityCompletedStats(a, userProfile);
                                   const actBars = activityProfileBars(a);
                                   // No hover on a phone, so the card itself has to carry the blood.
@@ -10327,7 +10349,7 @@ export default function CalendarView({
                                   const actStats = activityCompletedStats(act, userProfile);
                                   const pairBars = activityProfileBars(act);
                                   const pairLa = sessionLactateDisplay(act, pairBars);
-                                  const cc = compliance || { color: '#22c55e', bg: '#f0fdf4', label: 'Done' };
+                                  const cc = compliance || { color: '#22c55e', bg: '#f0fdf4', label: 'Done', labelKey: 'common:actions.done' };
                                   return (
                                     <button key={`pw-${pi}`}
                                       onClick={e => { e.stopPropagation(); handleActivityClick(act, null); }}
@@ -10339,8 +10361,8 @@ export default function CalendarView({
                                       }}>
                                       <div className="flex items-center gap-2">
                                         <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: cc.color }} />
-                                        <span className="text-sm font-bold flex-1 truncate" style={{ color: planColor }}>{pw.title || 'Planned workout'}</span>
-                                        <span className="text-[11px] font-bold flex-shrink-0" style={{ color: cc.color }}>{cc.label}</span>
+                                        <span className="text-sm font-bold flex-1 truncate" style={{ color: planColor }}>{pw.title || t('plannedCard.fallbackTitle')}</span>
+                                        <span className="text-[11px] font-bold flex-shrink-0" style={{ color: cc.color }}>{t(cc.labelKey)}</span>
                                       </div>
                                       {/* The coach's instruction, whole and unclamped.
                                           On a planned session this is the
@@ -10395,10 +10417,10 @@ export default function CalendarView({
                                     }}>
                                     <div className="flex items-center gap-2 min-w-0">
                                       <SportIcon sport={pwSport} className="w-4 h-4 flex-shrink-0 opacity-80" style={{ color: isMissed ? '#ef4444' : planColor }} />
-                                      <span className="text-sm font-bold flex-1 truncate" style={{ color: isSkipped ? '#9ca3af' : isMissed ? '#991b1b' : planColor }}>{pw.title || 'Planned workout'}</span>
+                                      <span className="text-sm font-bold flex-1 truncate" style={{ color: isSkipped ? '#9ca3af' : isMissed ? '#991b1b' : planColor }}>{pw.title || t('plannedCard.fallbackTitle')}</span>
                                       {renderCategoryBadge(pwCategory, 'text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded-md flex-shrink-0 font-bold border leading-none max-w-[88px] truncate')}
                                       {isMissed && (
-                                        <span className="text-[11px] font-bold flex-shrink-0" style={{ color: '#ef4444' }}>Missed</span>
+                                        <span className="text-[11px] font-bold flex-shrink-0" style={{ color: '#ef4444' }}>{t('common:status.missed')}</span>
                                       )}
                                     </div>
                                     {/* Whole, for the same reason as the paired
@@ -10439,7 +10461,7 @@ export default function CalendarView({
                         })()}
                       </div>
                     ) : (
-                      <div className="px-4 py-3 text-sm text-gray-300">Rest day</div>
+                      <div className="px-4 py-3 text-sm text-gray-300">{t('mobile.restDay')}</div>
                     )}
                   </div>
                   {/* Weekly summary card — shown after each Sunday */}
@@ -10450,9 +10472,9 @@ export default function CalendarView({
                       style={mobileScrollMargin ? { scrollMarginTop: mobileScrollMargin } : undefined}
                     >
                       <div className="flex items-center justify-between px-4 py-2.5 bg-primary/5">
-                        <span className="text-base font-bold text-primary">Week summary</span>
+                        <span className="text-base font-bold text-primary">{t('mobile.weekSummary')}</span>
                         {wkSummary?.plannedSeconds > 0 && (
-                          <span className="text-[11px] font-semibold text-primary/60 uppercase tracking-wide">done / plan</span>
+                          <span className="text-[11px] font-semibold text-primary/60 uppercase tracking-wide">{t('mobile.donePlan')}</span>
                         )}
                       </div>
                       <WeekSummaryCell
@@ -10492,7 +10514,7 @@ export default function CalendarView({
                 </div>
               ) : (<>
               {weeklySummary.length === 0 ? (
-                <div className="text-center text-gray-400 text-sm py-10">No data</div>
+                <div className="text-center text-gray-400 text-sm py-10">{t('common:status.noData')}</div>
               ) : (() => {
                 const sorted = [...weeklySummary].reverse();
                 const maxVal = chartType === 'tss'
@@ -10507,7 +10529,7 @@ export default function CalendarView({
                     {(chartType === 'volume' || chartType === 'tss') && (
                       <div className="bg-white rounded-xl border border-gray-100 p-3 mb-3">
                         <div className="text-xs font-bold text-gray-500 mb-3">
-                          {chartType === 'volume' ? 'Weekly volume (hours)' : 'Weekly TSS'}
+                          {chartType === 'volume' ? t('mobile.charts.weeklyVolume') : t('mobile.charts.weeklyTss')}
                         </div>
                         <div className="flex items-end gap-1.5 h-28">
                           {sorted.map(wk => {
@@ -10537,7 +10559,7 @@ export default function CalendarView({
                                   )}
                                 </div>
                                 <span className={`text-[8px] font-bold ${isCurrentWeek ? 'text-primary' : 'text-gray-400'}`}>
-                                  {wk.weekStart.toLocaleDateString(undefined, { day: 'numeric', month: 'numeric' })}
+                                  {wk.weekStart.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'numeric' })}
                                 </span>
                               </div>
                             );
@@ -10549,7 +10571,7 @@ export default function CalendarView({
                     {/* Sports breakdown */}
                     {chartType === 'sports' && (
                       <div className="bg-white rounded-xl border border-gray-100 p-3 mb-3">
-                        <div className="text-xs font-bold text-gray-500 mb-3">Sport distribution (hours)</div>
+                        <div className="text-xs font-bold text-gray-500 mb-3">{t('mobile.charts.sportDistribution')}</div>
                         {(() => {
                           const totals = { bike: 0, run: 0, swim: 0, strength: 0 };
                           sorted.forEach(wk => {
@@ -10560,10 +10582,10 @@ export default function CalendarView({
                           });
                           const total = totals.bike + totals.run + totals.swim + totals.strength;
                           const sports = [
-                            { key: 'bike', label: 'Bike', color: SPORT_COLORS_CELL.bike, sec: totals.bike },
-                            { key: 'run', label: 'Run', color: SPORT_COLORS_CELL.run, sec: totals.run },
-                            { key: 'swim', label: 'Swim', color: SPORT_COLORS_CELL.swim, sec: totals.swim },
-                            { key: 'strength', label: 'Strength', color: SPORT_COLORS_CELL.other, sec: totals.strength },
+                            { key: 'bike', label: t('trainingLog.sports.bike'), color: SPORT_COLORS_CELL.bike, sec: totals.bike },
+                            { key: 'run', label: t('trainingLog.sports.run'), color: SPORT_COLORS_CELL.run, sec: totals.run },
+                            { key: 'swim', label: t('trainingLog.sports.swim'), color: SPORT_COLORS_CELL.swim, sec: totals.swim },
+                            { key: 'strength', label: t('common:sports.strength'), color: SPORT_COLORS_CELL.other, sec: totals.strength },
                           ].filter(s => s.sec > 0);
                           return (<>
                             <div className="flex h-4 rounded-full overflow-hidden gap-px mb-3">
@@ -10596,14 +10618,14 @@ export default function CalendarView({
                           style={{ backgroundColor: isCurrentWeek ? 'rgba(118,126,181,0.04)' : undefined }}>
                           <div className="flex items-center justify-between mb-2">
                             <span className={`text-xs font-bold ${isCurrentWeek ? 'text-primary' : 'text-gray-500'}`}>
-                              {wk.weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – {weekEnd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                              {wk.weekStart.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })} – {weekEnd.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })}
                             </span>
-                            {isCurrentWeek && <span className="text-[9px] bg-primary text-white px-1.5 py-0.5 rounded-full font-bold">This week</span>}
+                            {isCurrentWeek && <span className="text-[9px] bg-primary text-white px-1.5 py-0.5 rounded-full font-bold">{t('common:time.thisWeek')}</span>}
                           </div>
                           <div className="grid grid-cols-3 gap-2 mb-2">
                             {[
-                              { label: 'Time', value: formatHours(wk.totalSeconds) },
-                              { label: 'Distance', value: formatKm(totalDist) },
+                              { label: t('common:metrics.time'), value: formatHours(wk.totalSeconds) },
+                              { label: t('common:metrics.distance'), value: formatKm(totalDist) },
                               { label: 'TSS', value: wk.totalTSS > 0 ? Math.round(wk.totalTSS) : '–', highlight: true },
                             ].map(({ label, value, highlight }) => (
                               <div key={label} className="bg-gray-50 rounded-lg p-1.5 text-center">
@@ -10631,7 +10653,7 @@ export default function CalendarView({
               {/* Sentinel: scrolling to the bottom advances to next month */}
               <div ref={monthSentinelBottomRef} className="flex items-center justify-center py-4 gap-2 text-gray-300 text-xs select-none">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5l7 7-7 7"/></svg>
-                <span>{new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' })}</span>
+                <span>{new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 1).toLocaleString(getLocale('en-GB'), { month: 'long', year: 'numeric' })}</span>
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5l7 7-7 7"/></svg>
               </div>
             </div>
@@ -10642,7 +10664,7 @@ export default function CalendarView({
         <div ref={fullscreenScrollRef} onScroll={handleFullscreenScroll} className="flex-1 overflow-y-auto -mx-4 md:-mx-5 px-0">
           {/* Sticky column headers */}
           <div className="sticky top-0 z-20 grid gap-px bg-gray-200 shadow-sm" style={{ gridTemplateColumns: 'repeat(7, 1fr) minmax(145px,185px)' }}>
-            {['Mon','Tue','Wed','Thu','Fri','Sat','Sun','Summary'].map(d => (
+            {[...weekdayNames('short', 'en-GB'), t('grid.summary')].map(d => (
               <div key={d} className="bg-gray-50 text-xs font-semibold text-center py-2.5 text-gray-500">{d}</div>
             ))}
           </div>
@@ -10653,14 +10675,14 @@ export default function CalendarView({
             const weekKey = weekStart.toISOString().slice(0, 10);
             const wkSummary = weeklySummary.find(w => w.weekStart.toISOString().slice(0, 10) === weekKey);
             const isCurrentWeek = weekDays.some(d => isSameDay(d, new Date()));
-            const weekLabel = `${weekStart.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} – ${weekEnd.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
+            const weekLabel = `${weekStart.toLocaleDateString(getLocale('en-GB'),{day:'numeric',month:'short'})} – ${weekEnd.toLocaleDateString(getLocale('en-GB'),{day:'numeric',month:'short',year:'numeric'})}`;
 
             return (
               <div key={weekKey} className={`border-b border-gray-100 ${isCurrentWeek ? 'border-l-4 border-l-primary' : 'border-l-4 border-l-transparent'}`}>
                 {/* Week header */}
                 <div className={`flex items-center gap-3 px-4 py-2 text-sm ${isCurrentWeek ? 'bg-primary/5' : 'bg-gray-50'}`}>
                   <span className={`font-bold ${isCurrentWeek ? 'text-primary' : 'text-gray-500'}`}>{weekLabel}</span>
-                  {isCurrentWeek && <span className="bg-primary text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">Now</span>}
+                  {isCurrentWeek && <span className="bg-primary text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">{t('common:time.now')}</span>}
                   {wkSummary && wkSummary.totalSeconds > 0 && (
                     <div className="flex items-center gap-2 ml-auto text-gray-500">
                       <span className="font-semibold text-gray-700">{formatHours(wkSummary.totalSeconds)}</span>
@@ -10713,7 +10735,7 @@ export default function CalendarView({
                             {renderDayThemeChip(key)}
                             {renderAddThemeBtn(key, { className: 'opacity-0 group-hover/day:opacity-100 transition-opacity' })}
                           </div>
-                          {isDragTarget && <span className="text-[10px] font-semibold text-primary/70">{draggedPw?.isCopy ? 'Copy' : 'Move'}</span>}
+                          {isDragTarget && <span className="text-[10px] font-semibold text-primary/70">{draggedPw?.isCopy ? t('common:actions.copy') : t('grid.move')}</span>}
                           {!isDragTarget && onPlanWorkout && (
                             <button
                               onClick={e => { e.stopPropagation(); onPlanWorkout(dayDate); }}
@@ -10822,7 +10844,7 @@ export default function CalendarView({
           className="grid gap-px bg-gray-100 rounded-xl overflow-hidden"
           style={{ gridTemplateColumns: 'repeat(7, 1fr) minmax(155px,195px)' }}
         >
-        {['Mon','Tue','Wed','Thu','Fri','Sat','Sun', 'Summary'].map((d) => (
+        {[...weekdayNames('short', 'en-GB'), t('grid.summary')].map((d) => (
           <div key={d} className="bg-gray-50 text-sm md:text-base font-medium p-1.5 md:p-3 text-center text-gray-600">{d}</div>
         ))}
         {(() => {
@@ -10900,18 +10922,18 @@ export default function CalendarView({
                     <div className={`flex items-center justify-between mb-1.5`}>
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className={`text-sm md:text-base font-semibold ${isToday ? 'text-primary font-bold' : 'text-gray-700'}`}>
-                          {view === 'week' ? `${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][dayIdx]} ${dayDate.getDate()}` : dayDate.getDate()}
+                          {view === 'week' ? `${weekdayNames('short', 'en-GB')[dayIdx]} ${dayDate.getDate()}` : dayDate.getDate()}
                         </span>
                         {renderDayThemeChip(key)}
                         {renderAddThemeBtn(key, { className: 'opacity-0 group-hover:opacity-100 transition-opacity hidden md:inline-block' })}
                       </div>
                       {isDragTarget && (
-                        <span className="text-[10px] font-semibold text-primary/70 ml-1">{draggedPw?.isCopy ? 'Copy here' : 'Move here'}</span>
+                        <span className="text-[10px] font-semibold text-primary/70 ml-1">{draggedPw?.isCopy ? t('grid.copyHere') : t('grid.moveHere')}</span>
                       )}
                       {!isDragTarget && onPlanWorkout && (
                         <button
                           onClick={e => { e.stopPropagation(); onPlanWorkout(dayDate); }}
-                          title="Plan workout"
+                          title={t('addSheet.plan.title')}
                           className="opacity-0 group-hover:opacity-100 transition-opacity w-5 h-5 rounded flex items-center justify-center text-gray-400 hover:text-primary hover:bg-primary/10"
                         >
                           <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -10969,7 +10991,7 @@ export default function CalendarView({
                         const a = item.act;
                         const activityId = a.id || a._id;
                         const isSelected = effectiveSelectedId && String(activityId) === String(effectiveSelectedId);
-                        const activityTitle = a.title || a.name || a.originalFileName || 'Activity';
+                        const activityTitle = a.title || a.name || a.originalFileName || t('activityFallback');
                         if (view === 'week') {
                           return (
                             <WeekActivityCard
@@ -11061,10 +11083,10 @@ export default function CalendarView({
                             {onAddLactate && a.type === 'strava' && (
                               <button
                                 onClick={(e) => { e.stopPropagation(); onAddLactate(a); }}
-                                title="Add lactate"
+                                title={t('addLactate')}
                                 className="absolute top-0.5 right-0.5 hidden group-hover/act:flex items-center gap-0.5 px-1 py-0.5 rounded text-[9px] font-bold bg-violet-100 text-violet-700 hover:bg-violet-200 border border-violet-200 leading-none z-10"
                               >
-                                + La
+                                {t('addLaShort')}
                               </button>
                             )}
                             {activityCommentCount(a, commentCounts) > 0 && (
@@ -11087,12 +11109,12 @@ export default function CalendarView({
                           {isExpanded ? (
                             <>
                               <ChevronDownIcon className="w-3 h-3 flex-shrink-0 text-gray-500 rotate-180 transition-transform duration-300" />
-                              <span className="text-gray-600">Show less</span>
+                              <span className="text-gray-600">{t('common:actions.showLess')}</span>
                             </>
                           ) : (
                             <>
                               <span className="text-primary font-bold">+</span>
-                              <span className="text-gray-600">Show {remainingCount} more</span>
+                              <span className="text-gray-600">{t('grid.showMore', { count: remainingCount })}</span>
                             </>
                           )}
                         </button>
@@ -11204,7 +11226,7 @@ export default function CalendarView({
               {Array.from({ length: 12 }, (_, i) => {
                 const isSelected = pickerYear === anchorDate.getFullYear() && i === anchorDate.getMonth();
                 const isCurrentMonth = pickerYear === new Date().getFullYear() && i === new Date().getMonth();
-                const label = new Date(pickerYear, i, 1).toLocaleString('en-GB', { month: 'short' });
+                const label = new Date(pickerYear, i, 1).toLocaleString(getLocale('en-GB'), { month: 'short' });
                 return (
                   <button
                     key={i}
@@ -11311,7 +11333,7 @@ export default function CalendarView({
                 onClick={() => setMetricsDay(null)}
                 className="ml-auto rounded-lg px-2 py-1 text-sm font-semibold text-gray-400 hover:bg-gray-100"
               >
-                Done
+                {t('common:actions.done')}
               </button>
             </div>
             <DailyMetricsCard key={metricsDay} date={metricsDay} athleteId={athleteId || null} />

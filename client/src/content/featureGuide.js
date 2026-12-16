@@ -33,6 +33,7 @@ import {
   SunIcon,
 } from '@heroicons/react/24/outline';
 import { WHATS_NEW_SLIDES } from './whatsNewSlides';
+import tc from '../i18n/content';
 
 /** Ordered — this is the order they appear on the guide page. */
 export const GUIDE_SECTIONS = [
@@ -530,8 +531,11 @@ export function matchesQuery(entry, query) {
   const q = normalize(query).trim();
   if (!q) return true;
   const haystack = normalize(
-    [entry.title, entry.body, entry.label, ...(entry.bullets || []), FEATURE_KEYWORDS[entry.id] || '']
+    [entry.title, entry.body, entry.label, ...(entry.bullets || [])]
       .filter(Boolean)
+      // Both the English copy and what the reader actually sees on the card.
+      .flatMap((text) => [text, tc(text)])
+      .concat(FEATURE_KEYWORDS[entry.id] || '')
       .join(' '),
   );
   // Every word has to appear somewhere, so "lactate zones" narrows rather than widens.

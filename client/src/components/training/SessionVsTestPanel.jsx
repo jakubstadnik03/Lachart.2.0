@@ -36,6 +36,11 @@ import { extractLactateThresholds } from '../../utils/extractLactateThresholds';
 import { ltZoneBounds, measuredMaxHr } from '../../utils/trainingZoneBounds';
 import { axisTick, fmtDemand, fmtDemandDelta, fmtDemandRange, fmtDemandOver, fmtDemandUnder } from '../../utils/thresholdFormat';
 import { requestTrainingZonesModal } from '../../utils/trainingZonesSetup';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import Trans from '../../i18n/Trans';
+
+const tr = getFixedT('training');
 
 /**
  * Apple's semantic colours, light-mode values, for everything this panel says
@@ -145,7 +150,7 @@ function Segmented({ value, options, onChange }) {
  * them would make the panel dishonest and leaving them all open is what made
  * it exhausting, so they collapse.
  */
-function Note({ children, label = 'How this is read' }) {
+function Note({ children, label = tr('vs.howRead') }) {
   const [open, setOpen] = useState(false);
   if (!children) return null;
   return (
@@ -156,7 +161,7 @@ function Note({ children, label = 'How this is read' }) {
         className="min-h-[28px] text-[12px] font-medium"
         style={{ color: IOS.blue }}
       >
-        {open ? 'Hide details' : label}
+        {open ? tr('vs.hideDetails') : label}
       </button>
       {open && (
         <div className="mt-1 space-y-1 text-[12px] leading-[1.45]" style={{ color: IOS.secondary }}>
@@ -210,19 +215,16 @@ function Dot({ cx, cy, r, color, opacity }) {
 }
 
 const CONFIDENCE_UI = {
-  high: { label: 'Solid read', bg: 'rgba(52,199,89,0.14)', fg: '#248A3D' },
-  medium: { label: 'Indicative', bg: 'rgba(255,149,0,0.16)', fg: '#B25000' },
-  low: { label: 'Rough', bg: 'rgba(118,118,128,0.12)', fg: 'rgba(60,60,67,0.6)' },
+  high: { bg: 'rgba(52,199,89,0.14)', fg: '#248A3D' },
+  medium: { bg: 'rgba(255,149,0,0.16)', fg: '#B25000' },
+  low: { bg: 'rgba(118,118,128,0.12)', fg: 'rgba(60,60,67,0.6)' },
 };
 
 const DRIFT_REASONS = {
-  'not-enough-steady-state': 'Not enough steady riding to re-estimate your threshold — that needs '
-    + 'roughly 10 minutes held near endurance pace or above.',
-  'fit-failed': 'The steady segments did not form a usable line.',
-  'implausible-shift': 'The threshold this session implied is too large a change to be real — usually '
-    + 'a miscalibrated treadmill or a strap dropping out.',
-  'implausible-drift': 'Heart rate climbed far faster than a steady session allows, so the fit is '
-    + 'reading something other than effort.',
+  'not-enough-steady-state': 'vs.drift.notEnough',
+  'fit-failed': 'vs.drift.fitFailed',
+  'implausible-shift': 'vs.drift.shift',
+  'implausible-drift': 'vs.drift.drift',
 };
 
 // ── Lactate samples off the session's laps ─────────────────────────────────
@@ -251,7 +253,7 @@ function lactateSamplesFromLaps(laps, kind) {
         ? num(lap.average_watts ?? lap.avgPower ?? lap.averagePower)
         : num(lap.average_speed ?? lap.avgSpeed);
       if (!demand) return null;
-      return { demand, lactate, label: `Lap ${lap.lapNumber ?? i + 1}` };
+      return { demand, lactate, label: tr('vs.lapN', { n: lap.lapNumber ?? i + 1 }) };
     })
     .filter(Boolean);
 }
@@ -276,7 +278,8 @@ function ConfidenceChip({ level }) {
   return (
     <span className="shrink-0 rounded-full px-2 py-[3px] text-[11px] font-semibold"
       style={{ background: c.bg, color: c.fg }}>
-      {c.label}
+      {tr(`vs.conf.${CONFIDENCE_UI[level] ? level : 'low'}`)}
+
     </span>
   );
 }
@@ -328,21 +331,21 @@ function ZoneSplitBars({ agreement, kind }) {
 
   const agreePct = totalSec > 0 ? Math.round((agreeSec / totalSec) * 100) : 0;
   const VERDICTS = {
-    'hr-higher': 'Where they differ, heart rate sits in a higher zone than the effort does — the '
-      + 'signature of heat, accumulated fatigue, illness or altitude.',
-    'hr-lower': 'Where they differ, heart rate sits below the effort\u2019s zone — normal for short '
-      + 'intervals, where the heart never catches up before the effort ends.',
-    aligned: 'The two track each other closely, which is what a fresh session in normal conditions '
-      + 'looks like.',
+    'hr-higher': tr('vs.hrHigher'),
+    'hr-lower': tr('vs.hrLower'),
+    aligned: tr('vs.aligned'),
   };
 
   return (
     <div className="mt-3 space-y-2 border-t pt-3" style={{ borderColor: IOS.separator }}>
-      <Bar label={kind === 'bike' ? 'Power' : 'Pace'} secs={demandSec} />
-      <Bar label="Heart" secs={hrSec} />
+      <Bar label={tr(kind === 'bike' ? 'power' : 'pace')} secs={demandSec} />
+      <Bar label={tr('vs.heart')} secs={hrSec} />
       <p className="text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>
-        <strong style={{ color: IOS.label }}>{agreePct}%</strong> of the session your heart rate was in the
-        same zone as your {kind === 'bike' ? 'power' : 'pace'}. {VERDICTS[verdict]}
+        <Trans
+          i18nKey={`training:vs.agree_${kind === 'bike' ? 'bike' : 'run'}`}
+          values={{ pct: agreePct, verdict: VERDICTS[verdict] }}
+          components={{ 0: <strong style={{ color: IOS.label }} /> }}
+        />
       </p>
     </div>
   );
@@ -373,7 +376,7 @@ function AtTheSameIntensity({ comparison, kind, storageMode }) {
   const notable = Math.abs(meanDeltaHr) >= 3;
 
   return (
-    <Section title="At the same intensity">
+    <Section title={tr('vs.same.title')}>
       <div>
         {blocks.map((b, i) => {
           const delta = Math.round(b.deltaHr);
@@ -384,9 +387,9 @@ function AtTheSameIntensity({ comparison, kind, storageMode }) {
             // on their values collides the moment it happens.
             <Row
               key={i}
-              label={`${fmtBlock(b.sec)} at ${fmtDemand(b.demand, kind, storageMode)}`}
-              sub={`${Math.round(b.hr)} bpm today · ${Math.round(b.testHr)} bpm on test day`}
-              value={Math.abs(delta) < 1 ? 'same' : `${delta > 0 ? '+' : ''}${delta} bpm`}
+              label={tr('vs.same.row', { time: fmtBlock(b.sec), demand: fmtDemand(b.demand, kind, storageMode) })}
+              sub={tr('vs.same.sub', { hr: Math.round(b.hr), testHr: Math.round(b.testHr) })}
+              value={Math.abs(delta) < 1 ? tr('vs.same.same') : `${delta > 0 ? '+' : ''}${delta} bpm`}
               tone={tone}
             />
           );
@@ -396,17 +399,16 @@ function AtTheSameIntensity({ comparison, kind, storageMode }) {
       {notable && (
         <p className="mt-2.5 text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>
           {lower
-            ? 'A lower heart rate for the same effort is the shape aerobic fitness improves in.'
-            : 'A higher heart rate for the same effort usually means heat, fatigue or illness before it means lost fitness.'}
+            ? tr('vs.same.lower')
+            : tr('vs.same.higher')}
         </p>
       )}
 
-      <Note label="Where these came from">
+      <Note label={tr('vs.same.note')}>
         <p>
           {fromAverage
-            ? 'Nothing held still for long enough to quote, so this is the session average.'
-            : 'Read straight off your test\u2019s stages — nothing here is extrapolated. The athlete held '
-              + 'an intensity the test measured, and the two heart rates are simply subtracted.'}
+            ? tr('vs.same.average')
+            : tr('vs.same.direct')}
         </p>
       </Note>
     </Section>
@@ -450,18 +452,18 @@ function TimeAtThresholds({ result, anchor, kind, storageMode, title, plannedTar
   };
 
   const rows = [
-    { key: 'aboveLt2', label: 'Above LT2', color: '#ef4444', sec: split.aboveLt2 },
-    { key: 'atLt2', label: 'At LT2', color: '#f97316', sec: split.atLt2 },
-    { key: 'between', label: 'Between LT1 and LT2', color: '#fbbf24', sec: split.between },
-    { key: 'atLt1', label: 'At LT1', color: '#34d399', sec: split.atLt1 },
-    { key: 'belowLt1', label: 'Below LT1', color: '#60a5fa', sec: split.belowLt1 },
+    { key: 'aboveLt2', label: tr('vs.time.aboveLt2'), color: '#ef4444', sec: split.aboveLt2 },
+    { key: 'atLt2', label: tr('vs.time.atLt2'), color: '#f97316', sec: split.atLt2 },
+    { key: 'between', label: tr('vs.time.between'), color: '#fbbf24', sec: split.between },
+    { key: 'atLt1', label: tr('vs.time.atLt1'), color: '#34d399', sec: split.atLt1 },
+    { key: 'belowLt1', label: tr('vs.time.belowLt1'), color: '#60a5fa', sec: split.belowLt1 },
   ].filter((r) => r.sec > 0).map((r) => {
     const held = split.bands?.[r.key] || {};
     return {
       ...r,
       // Held first: it is the reading, and the band is the context for it.
       detail: [
-        held.demand > 0 ? `${fd(held.demand)} avg` : null,
+        held.demand > 0 ? tr('vs.time.avg', { value: fd(held.demand) }) : null,
         held.hr > 0 ? `${Math.round(held.hr)} bpm` : null,
         ranges[r.key],
       ].filter(Boolean).join(' · '),
@@ -480,7 +482,7 @@ function TimeAtThresholds({ result, anchor, kind, storageMode, title, plannedTar
 
   return (
     <Section
-      title="Time at your thresholds"
+      title={tr('vs.time.title')}
       aside={[
         e.lt2Demand > 0 ? `LT2 ${fd(e.lt2Demand)}` : null,
         e.lt1Demand > 0 ? `LT1 ${fd(e.lt1Demand)}` : null,
@@ -520,30 +522,28 @@ function TimeAtThresholds({ result, anchor, kind, storageMode, title, plannedTar
 
       {intent && (
         <p className="mt-2.5 text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>
-          {intent === 'easy'
-            ? <>Read as an easy session: <strong style={{ color: IOS.green }}>{fmtBlock(good)}</strong> below
-              threshold{short > 0 ? <>, <strong style={{ color: IOS.red }}>{fmtBlock(short)}</strong> harder than that</> : ' throughout'}.</>
-            : <>Read as {intent === 'lt2' ? 'a threshold' : 'an aerobic'} session:{' '}
-              <strong style={{ color: IOS.green }}>{fmtBlock(good)}</strong> in the range it was aimed at
-              {short > 0 ? <>, <strong style={{ color: IOS.red }}>{fmtBlock(short)}</strong> below it</> : ''}.</>}
+          <Trans
+                i18nKey={`training:vs.time.${intent === 'easy' || intent === 'lt2' ? intent : 'lt1'}${short > 0 ? 'Short' : 'All'}`}
+                values={{ good: fmtBlock(good), short: fmtBlock(short) }}
+                components={{
+                  0: <strong style={{ color: IOS.green }} />,
+                  1: <strong style={{ color: IOS.red }} />,
+                }}
+              />
         </p>
       )}
 
-      <Note label="What “at” means">
+      <Note label={tr('vs.time.note')}>
         <p>
-          Within {Math.round((e.band ?? 0.03) * 100)}% of the threshold your test measured, which is the
-          band {ranges.atLt2} around LT2{e.lt1Demand > 0 ? ` and ${ranges.atLt1} around LT1` : ''}. Wide
-          enough that holding an effort steady lands in one band rather than flickering across a boundary.
+          {tr(e.lt1Demand > 0 ? 'vs.time.bandBoth' : 'vs.time.band', {
+            pct: Math.round((e.band ?? 0.03) * 100), lt2: ranges.atLt2, lt1: ranges.atLt1,
+          })}
         </p>
         <p>
-          Under each row is what was actually held there — the average of the session's own time in that
-          band, and the heart rate that went with it. An average sits inside the band for the two "at"
-          rows and can sit well past it for the open-ended ones, which is the point of printing it: thirty
-          minutes a second past LT2 and thirty minutes a minute past it are not the same session.
+          {tr('vs.time.held')}
         </p>
         <p>
-          These are measured intensities, not zones derived from them: five-zone time-in-zone answers a
-          question the zone model invented, LT1 and LT2 are the two intensities this athlete had measured.
+          {tr('vs.time.measured')}
         </p>
       </Note>
     </Section>
@@ -618,8 +618,8 @@ function ZoneScatter({ result, anchor, governingTest, slopeFit, kind, storageMod
 
   return (
     <Section
-      title={kind === 'bike' ? 'Power against heart rate' : 'Pace against heart rate'}
-      aside={kind === 'bike' ? 'bpm vs W' : 'bpm vs grade-adjusted pace'}
+      title={kind === 'bike' ? tr('vs.scatter.power') : tr('vs.scatter.pace')}
+      aside={kind === 'bike' ? tr('vs.scatter.asidePower') : tr('vs.scatter.asidePace')}
     >
       {/* Shorter on a phone: at 224 px the chart pushed everything below it off
           a 375 px screen, and this is a shape, not a table of values. */}
@@ -666,7 +666,7 @@ function ZoneScatter({ result, anchor, governingTest, slopeFit, kind, storageMod
                 fontSize: 12, borderRadius: 12, border: 'none', fontFamily: FONT,
                 boxShadow: '0 4px 16px rgba(0,0,0,0.12)', padding: '6px 10px',
               }}
-              formatter={(v, name) => [`${Math.round(v)} bpm`, name === 'testHr' ? 'Test curve' : 'This session']}
+              formatter={(v, name) => [`${Math.round(v)} bpm`, name === 'testHr' ? tr('vs.testCurve') : tr('vs.thisSession')]}
               labelFormatter={(v) => `${axisTick(v, kind, storageMode)}${kind === 'bike' ? ' W' : ''}`}
             />
             <ReferenceLine x={chart.lt2Demand} stroke={TEST_COLOR} strokeDasharray="4 4"
@@ -694,11 +694,11 @@ function ZoneScatter({ result, anchor, governingTest, slopeFit, kind, storageMod
         ))}
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-full" style={{ background: NOW_COLOR, opacity: 0.42 }} />
-          this session
+          {tr('vs.thisSessionLc')}
         </span>
         {slopeFit && (
           <span className="flex items-center gap-1">
-            <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: TEST_COLOR }} /> test curve
+            <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: TEST_COLOR }} /> {tr('vs.testCurveLc')}
           </span>
         )}
       </div>
@@ -738,18 +738,18 @@ function LactateVsCurve({ anchor, samples, kind, storageMode }) {
   const moved = shift ? Math.abs(shift.shiftPct) >= 2 : false;
 
   return (
-    <Section title="Measured lactate" aside={kind === 'bike' ? 'mmol/L vs W' : 'mmol/L vs pace'}>
+    <Section title={tr('vs.lac.title')} aside={kind === 'bike' ? tr('vs.lac.asidePower') : tr('vs.lac.asidePace')}>
       {shift ? (
         <>
           <div className="flex items-start justify-between gap-3">
             <BigStat
-              label={shift.n === 1 ? 'One sample places your curve' : `${shift.n} samples place your curve`}
+              label={shift.n === 1 ? tr('vs.lac.one') : tr('vs.lac.many', { n: shift.n })}
               value={moved
                 ? fmtDemandDelta(shift.shift, shift.samples[0].demand, kind, storageMode)
-                : 'unchanged'}
+                : tr('vs.unchanged')}
               delta={moved
-                ? `${improved ? 'right of' : 'left of'} test day · ${Math.abs(shift.shiftPct).toFixed(1)}% of LT2`
-                : 'where the test drew it'}
+                ? tr(improved ? 'vs.lac.right' : 'vs.lac.left', { pct: Math.abs(shift.shiftPct).toFixed(1) })
+                : tr('vs.lac.where')}
               tone={moved ? (improved ? 'good' : 'bad') : 'default'}
             />
             <ConfidenceChip level={shift.confidence} />
@@ -757,15 +757,14 @@ function LactateVsCurve({ anchor, samples, kind, storageMode }) {
           {moved && (
             <p className="mt-1.5 text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>
               {improved
-                ? 'You are producing the same lactate at a higher intensity.'
-                : 'The same lactate is arriving at a lower intensity than on test day.'}
+                ? tr('vs.lac.better')
+                : tr('vs.lac.worse')}
             </p>
           )}
         </>
       ) : (
         <p className="text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>
-          {samples.length === 1 ? 'This sample sits' : 'These samples sit'} outside the range your test
-          covered, so there is no point on the curve to compare against.
+          {tr(samples.length === 1 ? 'vs.lac.outsideOne' : 'vs.lac.outsideMany')}
         </p>
       )}
 
@@ -811,10 +810,10 @@ function LactateVsCurve({ anchor, samples, kind, storageMode }) {
 
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" style={{ color: IOS.secondary }}>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: TEST_COLOR }} /> your test
+          <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: TEST_COLOR }} /> {tr('vs.yourTest')}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-full" style={{ background: LACTATE_COLOR }} /> measured today
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: LACTATE_COLOR }} /> {tr('vs.measuredToday')}
         </span>
       </div>
 
@@ -827,8 +826,11 @@ function LactateVsCurve({ anchor, samples, kind, storageMode }) {
             <Row
               key={sm.label}
               label={sm.label}
-              sub={`${sm.lactate.toFixed(1)} mmol at ${fmtDemand(sm.demand, kind, storageMode)}`
-                + ` · test needed ${fmtDemand(sm.expectedDemand, kind, storageMode)}`}
+              sub={tr('vs.lac.sub', {
+                lactate: sm.lactate.toFixed(1),
+                demand: fmtDemand(sm.demand, kind, storageMode),
+                expected: fmtDemand(sm.expectedDemand, kind, storageMode),
+              })}
               value={fmtDemandDelta(sm.shift, sm.demand, kind, storageMode)}
               tone={sm.shift > 0 ? 'good' : 'bad'}
             />
@@ -837,8 +839,8 @@ function LactateVsCurve({ anchor, samples, kind, storageMode }) {
       )}
 
       {kind !== 'bike' && (
-        <Note label="One caveat">
-          <p>Lap pace is not grade-adjusted, so a hilly session reads optimistically here.</p>
+        <Note label={tr('vs.lac.caveat')}>
+          <p>{tr('vs.lac.hilly')}</p>
         </Note>
       )}
     </Section>
@@ -852,8 +854,8 @@ function DriftFromHeartRate({ result, kind, storageMode, testDateLabel }) {
     const why = DRIFT_REASONS[result?.reason];
     if (!why) return null;
     return (
-      <Section title="Threshold from heart rate">
-        <p className="text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>{why}</p>
+      <Section title={tr('vs.hr.title')}>
+        <p className="text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>{tr(why)}</p>
       </Section>
     );
   }
@@ -862,15 +864,17 @@ function DriftFromHeartRate({ result, kind, storageMode, testDateLabel }) {
   const meaningful = Math.abs(result.deltaPct) >= 1.5;
 
   return (
-    <Section title="Threshold from heart rate">
+    <Section title={tr('vs.hr.title')}>
       <div className="flex items-start justify-between gap-3">
         <BigStat
-          label={`At your test LT2 heart rate of ${Math.round(result.lt2Hr)} bpm you held`}
+          label={tr('vs.hr.held', { hr: Math.round(result.lt2Hr) })}
           value={fmtDemand(result.demandAtLt2Hr, kind, storageMode)}
           delta={meaningful
-            ? `${fmtDemandDelta(result.deltaDemand, result.demandAtLt2Hr, kind, storageMode)} against `
-              + `${fmtDemand(result.lt2Demand, kind, storageMode)} from your test`
-            : `in line with your test${testDateLabel ? ` on ${testDateLabel}` : ''}`}
+            ? tr('vs.hr.against', {
+                delta: fmtDemandDelta(result.deltaDemand, result.demandAtLt2Hr, kind, storageMode),
+                test: fmtDemand(result.lt2Demand, kind, storageMode),
+              })
+            : tr(testDateLabel ? 'vs.hr.inLineOn' : 'vs.hr.inLine', { date: testDateLabel })}
           tone={meaningful ? (improved ? 'good' : 'bad') : 'default'}
         />
         <ConfidenceChip level={result.confidence} />
@@ -878,49 +882,47 @@ function DriftFromHeartRate({ result, kind, storageMode, testDateLabel }) {
 
       <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         <StatTile
-          label={`HR at ${fmtDemand(result.lt2Demand, kind, storageMode)}`}
+          label={tr('vs.hr.hrAt', { demand: fmtDemand(result.lt2Demand, kind, storageMode) })}
           value={`${Math.round(result.hrAtLt2)} bpm`}
-          sub={`${result.deltaHr > 0 ? '+' : ''}${Math.round(result.deltaHr)} vs test`}
+          sub={tr('vs.hr.vsTest', { delta: `${result.deltaHr > 0 ? '+' : ''}${Math.round(result.deltaHr)}` })}
           tone={meaningful ? (result.deltaHr < 0 ? 'good' : 'bad') : 'default'}
         />
         <StatTile
-          label={`${kind === 'bike' ? 'Power' : 'Pace'} at ${Math.round(result.lt2Hr)} bpm`}
+          label={tr(kind === 'bike' ? 'vs.hr.powerAt' : 'vs.hr.paceAt', { hr: Math.round(result.lt2Hr) })}
           value={fmtDemand(result.demandAtLt2Hr, kind, storageMode)}
-          sub={`${fmtDemandDelta(result.deltaDemand, result.demandAtLt2Hr, kind, storageMode)} vs test`}
+          sub={tr('vs.hr.vsTest', { delta: fmtDemandDelta(result.deltaDemand, result.demandAtLt2Hr, kind, storageMode) })}
           tone={meaningful ? (improved ? 'good' : 'bad') : 'default'}
         />
         <StatTile
-          label="Cardiac drift"
+          label={tr('vs.hr.drift')}
           value={`${result.fit.drift >= 0 ? '+' : ''}${result.fit.drift.toFixed(1)}`}
-          sub="bpm/h at constant effort"
+          sub={tr('vs.hr.driftSub')}
         />
         <StatTile
-          label="Decoupling"
+          label={tr('vs.hr.decoupling')}
           value={Number.isFinite(result.decoupling) ? `${result.decoupling.toFixed(1)}%` : '—'}
-          sub="first half vs second"
+          sub={tr('vs.hr.decouplingSub')}
         />
       </div>
 
       <Note>
         <p>
-          {result.points.length} steady segments of 2.5 min, where{' '}
-          {kind === 'bike' ? 'power' : 'grade-adjusted pace'} held still and heart rate had stopped climbing.
+          {tr(kind === 'bike' ? 'vs.hr.segPower' : 'vs.hr.segPace', { n: result.points.length })}
         </p>
         <p>
-          Slope {result.slopeSource === 'test'
-            ? `taken from your test\u2019s own stages (r² ${(result.slopeR2 ?? 0).toFixed(2)}) — this session did not span enough intensity to fit its own.`
-            : `fitted from this session itself (r² ${result.fit.r2.toFixed(2)}).`}
+          {result.slopeSource === 'test'
+            ? tr('vs.hr.slopeTest', { r2: (result.slopeR2 ?? 0).toFixed(2) })
+            : tr('vs.hr.slopeOwn', { r2: result.fit.r2.toFixed(2) })}
         </p>
-        <p>Heart rate shifted back {result.lagSec} s to line up with the effort that caused it.</p>
+        <p>{tr('vs.hr.lag', { n: result.lagSec })}</p>
         {result.tempAdjustBpm > 0 && (
           <p>
-            {result.tempAdjustBpm.toFixed(1)} bpm removed for {Math.round(result.tempC)} °C — without it the
-            session would read as lost fitness.
+            {tr('vs.hr.temp', { bpm: result.tempAdjustBpm.toFixed(1), temp: Math.round(result.tempC) })}
           </p>
         )}
         {result.extrapolation > 0.3 && (
           <p style={{ color: IOS.orange }}>
-            This session stayed well below LT2, so the value at LT2 is extrapolated — treat it as a hint.
+            {tr('vs.hr.extrapolated')}
           </p>
         )}
       </Note>
@@ -946,15 +948,15 @@ function DriftFromHeartRate({ result, kind, storageMode, testDateLabel }) {
 function ProjectedThresholds({ projection, anchor, kind, storageMode }) {
   if (!projection) return null;
   const rows = [
-    { key: 'LT1', label: 'Aerobic threshold', est: projection.lt1, hr: Number(anchor?.lt1Hr) || null },
-    { key: 'LT2', label: 'Anaerobic threshold', est: projection.lt2, hr: Number(anchor?.lt2Hr) || null },
+    { key: 'LT1', label: tr('vs.proj.lt1'), est: projection.lt1, hr: Number(anchor?.lt1Hr) || null },
+    { key: 'LT2', label: tr('vs.proj.lt2'), est: projection.lt2, hr: Number(anchor?.lt2Hr) || null },
   ].filter((r) => r.est);
   if (!rows.length) return null;
 
   return (
     <Section
-      title="Where your thresholds sit now"
-      aside={`${projection.sessions} sessions · ${Math.round(projection.minutes / 60)}h`}
+      title={tr('vs.proj.title')}
+      aside={tr('vs.proj.aside', { n: projection.sessions, h: Math.round(projection.minutes / 60) })}
     >
       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
         {rows.map(({ key, label, est, hr }) => {
@@ -983,28 +985,30 @@ function ProjectedThresholds({ projection, anchor, kind, storageMode }) {
                   beside the watts is what makes the estimate legible. */}
               {hr ? (
                 <div className="text-[12px] tabular-nums" style={{ color: IOS.secondary }}>
-                  at <strong style={{ color: IOS.label }}>{Math.round(hr)} bpm</strong> — unchanged, it is
-                  what this is measured against
+                  <Trans i18nKey="training:vs.proj.anchor" values={{ hr: Math.round(hr) }} components={{ 0: <strong style={{ color: IOS.label }} /> }} />
                 </div>
               ) : null}
               <div className="text-[12px] tabular-nums" style={{ color: IOS.secondary }}>
                 {moved
-                  ? `${fmtDemandDelta(est.shift, est.toDemand, kind, storageMode)} (${est.shiftPct > 0 ? '+' : ''}${est.shiftPct.toFixed(1)}%) · ${est.minutes} min near ${key}`
-                  : `unchanged · ${est.minutes} min near ${key}`}
+                  ? tr('vs.proj.moved', {
+                    delta: fmtDemandDelta(est.shift, est.toDemand, kind, storageMode),
+                    pct: `${est.shiftPct > 0 ? '+' : ''}${est.shiftPct.toFixed(1)}`,
+                    min: est.minutes,
+                    key,
+                  })
+                  : tr('vs.proj.same', { min: est.minutes, key })}
               </div>
             </div>
           );
         })}
       </div>
 
-      <Note label="Why LT1 and LT2 are separate">
+      <Note label={tr('vs.proj.note')}>
         <p>
-          They move separately: a block of easy volume lifts LT1 while LT2 sits still, and one averaged
-          number would hide exactly the thing that block was for.
+          {tr('vs.proj.note1')}
         </p>
         <p>
-          Estimated from heart rate, not measured — heat, fatigue and illness move it too. Treat a change
-          here as a reason to retest, never as a replacement for one.
+          {tr('vs.proj.note2')}
         </p>
       </Note>
     </Section>
@@ -1055,7 +1059,7 @@ function CurveShift({ anchor, projection, kind, storageMode }) {
   if (!chart) return null;
 
   return (
-    <Section title="How the curve has moved" aside={kind === 'bike' ? 'mmol/L vs W' : 'mmol/L vs pace'}>
+    <Section title={tr('vs.curve.title')} aside={kind === 'bike' ? tr('vs.lac.asidePower') : tr('vs.lac.asidePace')}>
       <div className="-mx-1 h-44 w-[calc(100%+0.5rem)] sm:h-52">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chart.rows} margin={{ top: 18, right: 10, bottom: 14, left: 0 }}>
@@ -1077,7 +1081,7 @@ function CurveShift({ anchor, projection, kind, storageMode }) {
                 boxShadow: '0 4px 16px rgba(0,0,0,0.12)', padding: '6px 10px',
               }}
               formatter={(v, name) => [`${Number(v).toFixed(1)} mmol/L`,
-                name === 'testLac' ? 'On test day' : 'Estimated now']}
+                name === 'testLac' ? tr('vs.curve.onTest') : tr('vs.curve.now')]}
               labelFormatter={(v) => `${axisTick(v, kind, storageMode)}${kind === 'bike' ? ' W' : ''}`}
             />
             {/* Each threshold's travel, drawn as the gap it moved across. */}
@@ -1108,10 +1112,10 @@ function CurveShift({ anchor, projection, kind, storageMode }) {
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" style={{ color: IOS.secondary }}>
         <span className="flex items-center gap-1">
           <span className="inline-block h-0 w-4 border-t-2 border-dashed" style={{ borderColor: TEST_COLOR }} />
-          your test
+          {tr('vs.yourTest')}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: NOW_COLOR }} /> estimated now
+          <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: NOW_COLOR }} /> {tr('vs.curve.nowLc')}
         </span>
       </div>
 
@@ -1120,19 +1124,16 @@ function CurveShift({ anchor, projection, kind, storageMode }) {
           <Row
             key={m.key}
             label={m.key}
-            sub={thresholdHr[m.key] ? `at ${Math.round(thresholdHr[m.key])} bpm` : undefined}
+            sub={thresholdHr[m.key] ? tr('vs.atBpm', { hr: Math.round(thresholdHr[m.key]) }) : undefined}
             value={fmtDemandDelta(m.est.shift, m.est.toDemand, kind, storageMode)}
             tone={Math.abs(m.est.shiftPct) < 1.5 ? 'default' : m.est.shift > 0 ? 'good' : 'bad'}
           />
         ))}
       </div>
 
-      <Note label="Why draw the whole curve">
+      <Note label={tr('vs.curve.note')}>
         <p>
-          “LT2 is 22 W lower than your test” is a fact about one point, and it reads like an accusation.
-          The curve is the object you recognise: the test curve as measured, and the same shape redrawn at
-          the intensities your training puts it at. It tilts as well as slides, because LT1 and LT2 are
-          estimated separately and genuinely move by different amounts.
+          {tr('vs.curve.body')}
         </p>
       </Note>
     </Section>
@@ -1189,7 +1190,7 @@ function ThresholdTimeline({ timeline, testMarkers, anchor, kind, storageMode })
   const hasLt1 = data.some((r) => Number.isFinite(r.lt1) || Number.isFinite(r.testLt1));
 
   return (
-    <Section title="Across the season" aside="weekly estimate">
+    <Section title={tr('vs.season.title')} aside={tr('vs.season.aside')}>
       <div className="-mx-1 h-40 w-[calc(100%+0.5rem)] sm:h-44">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 10, bottom: 4, left: 0 }}>
@@ -1197,7 +1198,7 @@ function ThresholdTimeline({ timeline, testMarkers, anchor, kind, storageMode })
             <XAxis
               dataKey="ms" type="number" scale="time" domain={['dataMin', 'dataMax']}
               ticks={monthTicks}
-              tickFormatter={(v) => new Date(v).toLocaleDateString('en-GB', { month: 'short' })}
+              tickFormatter={(v) => new Date(v).toLocaleDateString(getLocale('en-GB'), { month: 'short' })}
               tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
               axisLine={false} tickLine={false} tickMargin={6}
             />
@@ -1212,10 +1213,15 @@ function ThresholdTimeline({ timeline, testMarkers, anchor, kind, storageMode })
                 fontSize: 12, borderRadius: 12, border: 'none', fontFamily: FONT,
                 boxShadow: '0 4px 16px rgba(0,0,0,0.12)', padding: '6px 10px',
               }}
-              labelFormatter={(v) => new Date(v).toLocaleDateString()}
+              labelFormatter={(v) => new Date(v).toLocaleDateString(getLocale([]))}
               formatter={(v, name) => [
                 fmtDemand(v, kind, storageMode),
-                { lt1: 'LT1 (estimated)', lt2: 'LT2 (estimated)', testLt1: 'LT1 (tested)', testLt2: 'LT2 (tested)' }[name] || name,
+                {
+                  lt1: tr('vs.season.est', { key: 'LT1' }),
+                  lt2: tr('vs.season.est', { key: 'LT2' }),
+                  testLt1: tr('vs.season.tested', { key: 'LT1' }),
+                  testLt2: tr('vs.season.tested', { key: 'LT2' }),
+                }[name] || name,
               ]}
             />
             {hasLt1 && (
@@ -1234,24 +1240,21 @@ function ThresholdTimeline({ timeline, testMarkers, anchor, kind, storageMode })
         {hasLt1 && (
           <span className="flex items-center gap-1">
             <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: LT1_COLOR }} />
-            LT1{anchor?.lt1Hr ? ` at ${Math.round(anchor.lt1Hr)} bpm` : ''}
+            LT1{anchor?.lt1Hr ? ` ${tr('vs.atBpm', { hr: Math.round(anchor.lt1Hr) })}` : ''}
           </span>
         )}
         <span className="flex items-center gap-1">
           <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: LT2_COLOR }} />
-          LT2{anchor?.lt2Hr ? ` at ${Math.round(anchor.lt2Hr)} bpm` : ''}
+          LT2{anchor?.lt2Hr ? ` ${tr('vs.atBpm', { hr: Math.round(anchor.lt2Hr) })}` : ''}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-full" style={{ background: IOS.tertiary }} /> a test you did
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: IOS.tertiary }} /> {tr('vs.season.dot')}
         </span>
       </div>
 
-      <Note label="How the line is drawn">
+      <Note label={tr('vs.season.note')}>
         <p>
-          Each point is re-estimated from a trailing six weeks using only sessions that had happened by
-          then, so it is what the app would have said on that date rather than a curve fitted with
-          hindsight. Where a test dot sits off the line, the line was wrong — that comparison is the
-          honest way to show what an estimate from heart rate is worth.
+          {tr('vs.season.body')}
         </p>
       </Note>
     </Section>
@@ -1300,7 +1303,7 @@ function ZoneAdvice({ advice, projection, anchor, kind, storageMode, athleteId =
       prefill: {
         lt1: toProfile(lt1),
         lt2: toProfile(lt2),
-        note: `Estimated from ${advice.sessions} sessions since your test — review, then save.`,
+        note: tr('vs.adv.note', { n: advice.sessions }),
       },
       ...(athleteId ? { athleteId: String(athleteId) } : {}),
     });
@@ -1308,18 +1311,22 @@ function ZoneAdvice({ advice, projection, anchor, kind, storageMode, athleteId =
 
   return (
     <div className="mt-4 rounded-2xl px-3.5 py-3" style={{ background: 'rgba(88,86,214,0.08)' }}>
-      <div className="text-[15px] font-semibold" style={{ color: IOS.indigo }}>Worth rewriting your zones</div>
+      <div className="text-[15px] font-semibold" style={{ color: IOS.indigo }}>{tr('vs.adv.title')}</div>
       <p className="mt-1 text-[13px] leading-[1.45]" style={{ color: IOS.label }}>
-        {advice.reason} Across {advice.sessions} sessions
-        {advice.testAgeDays ? ` and ${Math.round(advice.testAgeDays / 7)} weeks since you tested` : ''},
-        your {kind === 'bike' ? 'power' : 'pace'} zones would move to{' '}
-        {advice.thresholds.lt1 ? <>LT1 <strong>{fmtDemand(lt1, kind, storageMode)}</strong>, </> : null}
-        LT2 <strong>{fmtDemand(lt2, kind, storageMode)}</strong>
-        {anchor?.lt2Hr ? <> — the intensity at which you now reach {Math.round(anchor.lt2Hr)} bpm</> : null}.
+        {tr(advice.direction === 'up' ? 'vs.adv.up' : 'vs.adv.down')}{' '}
+        <Trans
+          i18nKey={`training:vs.adv.${kind === 'bike' ? 'bodyPower' : 'bodyPace'}`}
+          values={{
+            n: advice.sessions,
+            age: advice.testAgeDays ? ` ${tr('vs.adv.age', { n: Math.round(advice.testAgeDays / 7) })}` : '',
+            target: `${advice.thresholds.lt1 ? `LT1 <0>${fmtDemand(lt1, kind, storageMode)}</0>, ` : ''}LT2 <0>${fmtDemand(lt2, kind, storageMode)}</0>`,
+            hr: anchor?.lt2Hr ? ` ${tr('vs.adv.hr', { hr: Math.round(anchor.lt2Hr) })}`.replace(' ,', ',') : '',
+          }}
+          components={{ 0: <strong /> }}
+        />
       </p>
       <p className="mt-1 text-[12px] leading-[1.45]" style={{ color: IOS.secondary }}>
-        Heart-rate zones stay as the test measured them — only the intensity moved. A real test beats
-        this; treat it as a stopgap until you do one.
+        {tr('vs.adv.hrZones')}
       </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         <button
@@ -1328,9 +1335,9 @@ function ZoneAdvice({ advice, projection, anchor, kind, storageMode, athleteId =
           className="min-h-[36px] rounded-[10px] px-4 text-[15px] font-semibold text-white"
           style={{ background: IOS.indigo }}
         >
-          Update my zones
+          {tr('vs.adv.update')}
         </button>
-        <span className="text-[12px]" style={{ color: IOS.secondary }}>Opens the editor with these numbers filled in.</span>
+        <span className="text-[12px]" style={{ color: IOS.secondary }}>{tr('vs.adv.opens')}</span>
       </div>
     </div>
   );
@@ -1357,7 +1364,7 @@ function Contributors({ contributors, athleteId, kind }) {
         className="min-h-[28px] text-[12px] font-medium"
         style={{ color: IOS.blue }}
       >
-        {open ? 'Hide the sessions this came from' : `Show the ${contributors.length} sessions this came from`}
+        {open ? tr('vs.contrib.hide') : tr('vs.contrib.show', { n: contributors.length })}
       </button>
       {open && (
         <ul className="mt-1 max-h-64 overflow-y-auto">
@@ -1374,9 +1381,9 @@ function Contributors({ contributors, athleteId, kind }) {
                   style={{ borderColor: IOS.separator }}
                 >
                   <span className="w-14 shrink-0 tabular-nums" style={{ color: IOS.tertiary }}>
-                    {new Date(c.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                    {new Date(c.date).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })}
                   </span>
-                  <span className="min-w-0 flex-1 truncate" style={{ color: IOS.label }}>{c.title || 'Session'}</span>
+                  <span className="min-w-0 flex-1 truncate" style={{ color: IOS.label }}>{c.title || tr('vs.contrib.session')}</span>
                   <span className="shrink-0 tabular-nums" style={{ color: IOS.tertiary }}>{c.minutes} min</span>
                   <span className="w-14 shrink-0 text-right font-semibold tabular-nums" style={{ color }}>
                     {delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta} bpm`}
@@ -1387,7 +1394,7 @@ function Contributors({ contributors, athleteId, kind }) {
           })}
           {contributors.length > 40 && (
             <li className="border-t py-2 text-[12px]" style={{ borderColor: IOS.separator, color: IOS.tertiary }}>
-              …and {contributors.length - 40} more, not listed.
+              {tr('vs.contrib.more', { n: contributors.length - 40 })}
             </li>
           )}
         </ul>
@@ -1451,13 +1458,14 @@ function AgainstYourZones({ data, athleteId, anchor, kind, storageMode, governin
         const up = havePair ? pct > 0 : data.retest.direction === 'up';
         return (
           <div className="mt-4 rounded-2xl px-3.5 py-3" style={{ background: 'rgba(255,149,0,0.12)' }}>
-            <div className="text-[15px] font-semibold" style={{ color: '#B25000' }}>Worth retesting</div>
+            <div className="text-[15px] font-semibold" style={{ color: '#B25000' }}>{tr('vs.retest.title')}</div>
             <p className="mt-1 text-[13px] leading-[1.45]" style={{ color: IOS.label }}>
-              Across {data.retest.sessions} recent sessions your threshold reads{' '}
-              {Math.abs(pct).toFixed(1)}% {up ? 'above' : 'below'}{' '}
-              the {fmtDemand(anchorLt2, kind, storageMode)} on file
-              {data.retest.testAgeDays ? `, and that test is ${Math.round(data.retest.testAgeDays / 7)} weeks old` : ''}.
-              Your zones are probably {up ? 'too easy' : 'too hard'}.
+              {tr(up ? 'vs.retest.up' : 'vs.retest.down', {
+                n: data.retest.sessions,
+                pct: Math.abs(pct).toFixed(1),
+                demand: fmtDemand(anchorLt2, kind, storageMode),
+                age: data.retest.testAgeDays ? tr('vs.retest.age', { n: Math.round(data.retest.testAgeDays / 7) }) : '',
+              })}
             </p>
           </div>
         );
@@ -1481,15 +1489,15 @@ function AgainstYourZones({ data, athleteId, anchor, kind, storageMode, governin
           the two sections above are built on. */}
       {series.length > 0 && (
         <Section
-          title="Session by session"
-          aside={`${data.coverage?.compared ?? data.coverage?.read} of ${data.coverage?.considered} read`}
+          title={tr('vs.each.title')}
+          aside={tr('vs.each.aside', { read: data.coverage?.compared ?? data.coverage?.read, total: data.coverage?.considered })}
         >
           <div className="-mx-1 h-32 w-[calc(100%+0.5rem)] sm:h-36">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={series} margin={{ top: 6, right: 10, bottom: 4, left: 0 }}>
                 <CartesianGrid stroke={IOS.separator} vertical={false} />
                 <XAxis dataKey="ms" type="number" scale="time" domain={['dataMin', 'dataMax']}
-                  tickFormatter={(v) => new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                  tickFormatter={(v) => new Date(v).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })}
                   tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
                   axisLine={false} tickLine={false} tickMargin={6} />
                 <YAxis tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }} axisLine={false} tickLine={false} width={34}
@@ -1500,10 +1508,10 @@ function AgainstYourZones({ data, athleteId, anchor, kind, storageMode, governin
                     fontSize: 12, borderRadius: 12, border: 'none', fontFamily: FONT,
                     boxShadow: '0 4px 16px rgba(0,0,0,0.12)', padding: '6px 10px',
                   }}
-                  labelFormatter={(v) => new Date(v).toLocaleDateString()}
+                  labelFormatter={(v) => new Date(v).toLocaleDateString(getLocale([]))}
                   formatter={(v, name) => [
                     kind === 'bike' ? `${v > 0 ? '+' : ''}${Math.round(v)} W` : `${v > 0 ? '+' : ''}${Number(v).toFixed(2)} m/s`,
-                    name === 'trendDelta' ? '28-day trend' : 'That session',
+                    name === 'trendDelta' ? tr('vs.each.trend') : tr('vs.each.that'),
                   ]} />
                 <ReferenceLine y={0} stroke={TEST_COLOR} strokeDasharray="4 4" />
                 <Scatter dataKey="deltaDemand" shape={<Dot r={3} color={NOW_COLOR} opacity={0.3} />} isAnimationActive={false} />
@@ -1512,7 +1520,7 @@ function AgainstYourZones({ data, athleteId, anchor, kind, storageMode, governin
             </ResponsiveContainer>
           </div>
           <p className="mt-1 text-[11px]" style={{ color: IOS.secondary }}>
-            Each dot is one session against your test; the line is the 28-day trend through them.
+            {tr('vs.each.body')}
           </p>
           <Contributors contributors={data.contributors} athleteId={athleteId} kind={kind} />
         </Section>
@@ -1538,6 +1546,7 @@ export default function SessionVsTestPanel({
   tempC: tempCProp = null,
   className = '',
 }) {
+  useTranslation('training'); // re-render on a language change
   const [tests, setTests] = useState(testsProp);
   const [tempC, setTempC] = useState(tempCProp);
   const [tab, setTab] = useState('session');
@@ -1633,11 +1642,10 @@ export default function SessionVsTestPanel({
     return (
       <div className={`rounded-2xl px-4 py-3.5 ${className}`} style={{ background: IOS.grouped, fontFamily: FONT }}>
         <h3 className="text-[17px] font-semibold tracking-[-0.01em]" style={{ color: IOS.label }}>
-          Against your test
+          {tr('vs.againstTest')}
         </h3>
         <p className="mt-1 text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>
-          No lactate test on file for {kind === 'bike' ? 'cycling' : 'running'} yet. A test is what turns
-          these sessions into zones, and what everything here compares against.
+          {tr(kind === 'bike' ? 'vs.noTestBike' : 'vs.noTestRun')}
         </p>
       </div>
     );
@@ -1646,7 +1654,7 @@ export default function SessionVsTestPanel({
   const storageMode = anchor.storageMode;
   const hasCloud = (result?.cloud?.length || 0) >= 3;
   const testDateLabel = governingTest?.date
-    ? new Date(governingTest.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    ? new Date(governingTest.date).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' })
     : null;
 
   const zones = drift.data;
@@ -1658,13 +1666,13 @@ export default function SessionVsTestPanel({
       style={{ background: IOS.grouped, fontFamily: FONT }}>
       <div className="px-1">
         <h3 className="text-[20px] font-semibold tracking-[-0.02em]" style={{ color: IOS.label }}>
-          {showing === 'zones' ? 'Against your zones' : 'Against your test'}
+          {showing === 'zones' ? tr('vs.againstZones') : tr('vs.againstTest')}
         </h3>
         <p className="mt-0.5 text-[12px]" style={{ color: IOS.secondary }}>
           {showing === 'zones'
-            ? 'Every session since the test, and where they put your thresholds now.'
-            : 'This session, read against the physiology your test measured.'}
-          {testDateLabel && ` ${governingTest.title || 'Lactate test'} · ${testDateLabel}.`}
+            ? tr('vs.introZones')
+            : tr('vs.introSession')}
+          {testDateLabel && ` ${governingTest.title || tr('vs.lactateTest')} · ${testDateLabel}.`}
         </p>
       </div>
 
@@ -1674,8 +1682,8 @@ export default function SessionVsTestPanel({
             value={showing}
             onChange={setTab}
             options={[
-              { id: 'session', label: 'This session' },
-              { id: 'zones', label: 'Your zones' },
+              { id: 'session', label: tr('vs.thisSession') },
+              { id: 'zones', label: tr('vs.yourZones') },
             ]}
           />
         </div>
@@ -1696,8 +1704,8 @@ export default function SessionVsTestPanel({
               <Section>
                 <p className="text-[13px] leading-[1.45]" style={{ color: IOS.secondary }}>
                   {result?.reason === 'no-usable-stream'
-                    ? 'This activity has no second-by-second data to place against your zones.'
-                    : 'No heart rate recorded on this session, so there is nothing to compare with your test.'}
+                    ? tr('vs.noStream')
+                    : tr('vs.noHr')}
                 </p>
               </Section>
             )}

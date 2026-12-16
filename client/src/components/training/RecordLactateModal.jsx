@@ -2,8 +2,12 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { BeakerIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 export default function RecordLactateModal({ onClose, onSave }) {
+  useTranslation('training'); // re-render on a language change
   const now = new Date();
   // Format date/time for display as two separate fields (datetime-local crashes iOS native)
   const pad = (n) => String(n).padStart(2, '0');
@@ -77,7 +81,7 @@ export default function RecordLactateModal({ onClose, onSave }) {
       await onSave({ value: v, recordedAt, notes });
       onClose();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || 'Save failed');
+      setError(e?.response?.data?.error || e?.message || tr('rec.saveFailed'));
       setSaving(false);
     }
   };
@@ -129,7 +133,7 @@ export default function RecordLactateModal({ onClose, onSave }) {
             <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center">
               <BeakerIcon className="w-5 h-5 text-violet-600" />
             </div>
-            <h2 className="text-[15px] font-bold text-gray-900">Record Lactate</h2>
+            <h2 className="text-[15px] font-bold text-gray-900">{tr('rec.title')}</h2>
           </div>
           <button
             onPointerDown={e => e.stopPropagation()}
@@ -152,7 +156,7 @@ export default function RecordLactateModal({ onClose, onSave }) {
             {/* Value */}
             <div>
               <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">
-                Blood Lactate (mmol/L)
+                {tr('rec.blood')}
               </label>
               <div className="flex items-center gap-2 mt-1.5">
                 <input
@@ -175,7 +179,7 @@ export default function RecordLactateModal({ onClose, onSave }) {
             {/* Date + Time — split so iOS native handles them correctly */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Date</label>
+                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">{tr('date')}</label>
                 <input
                   type="date"
                   value={dateVal}
@@ -185,7 +189,7 @@ export default function RecordLactateModal({ onClose, onSave }) {
                 />
               </div>
               <div>
-                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Time</label>
+                <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">{tr('time')}</label>
                 <input
                   type="time"
                   value={timeVal}
@@ -198,10 +202,10 @@ export default function RecordLactateModal({ onClose, onSave }) {
 
             {/* Notes */}
             <div>
-              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Notes (optional)</label>
+              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">{tr('rec.notes')}</label>
               <input
                 type="text"
-                placeholder="e.g. after interval 3, feeling good"
+                placeholder={tr('rec.notesPlaceholder')}
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent"
@@ -218,7 +222,7 @@ export default function RecordLactateModal({ onClose, onSave }) {
               className="w-full py-4 rounded-2xl text-sm font-bold text-white transition-all disabled:opacity-50 active:scale-[0.98]"
               style={{ backgroundColor: '#7c3aed', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
             >
-              {saving ? 'Saving…' : 'Save Measurement'}
+              {saving ? tr('savingDots') : tr('rec.save')}
             </button>
           </div>
         </div>

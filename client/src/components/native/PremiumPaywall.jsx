@@ -13,19 +13,21 @@ import { shouldShowPaywall, markPaywallShown } from '../../utils/paywallPrompt';
 import { ATHLETE_PLAN_PRICE_LABEL, COACH_PLAN_PRICE_LABEL } from '../../constants/planPricing';
 import StorePurchaseFooter, { StorePriceBlock, storeButtonLabel } from '../StorePurchaseFooter';
 import { PremiumButton, PREMIUM_DEEP, PREMIUM_GRADIENT } from '../PremiumButton';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 const BENEFITS = {
   pro: [
-    [ChartBarIcon, 'Form & fitness', 'After every session, with the 90-day trend'],
-    [BeakerIcon, 'Every lactate test', 'How your LT1 and LT2 have moved'],
-    [ArrowTrendingUpIcon, 'Are you getting faster?', 'Repeated sessions compared for you'],
-    [BoltIcon, 'Zones that keep up', 'Thresholds estimated between tests'],
+    [ChartBarIcon, 'paywallBenefits.formFitness.title', 'paywallBenefits.formFitness.text'],
+    [BeakerIcon, 'paywallBenefits.everyTest.title', 'paywallBenefits.everyTest.text'],
+    [ArrowTrendingUpIcon, 'paywallBenefits.gettingFaster.title', 'paywallBenefits.gettingFaster.text'],
+    [BoltIcon, 'paywallBenefits.zonesKeepUp.title', 'paywallBenefits.zonesKeepUp.text'],
   ],
   coach: [
-    [UserGroupIcon, 'Your whole team', 'Form, tests and training in one place'],
-    [BeakerIcon, 'Tests for them', 'Their zones update from every test'],
-    [CalendarDaysIcon, 'Plan from templates', 'Straight to their calendar and watch'],
-    [ArrowTrendingUpIcon, 'Is it working?', 'Their LT2 sessions compared over months'],
+    [UserGroupIcon, 'paywallBenefits.wholeTeam.title', 'paywallBenefits.wholeTeam.text'],
+    [BeakerIcon, 'paywallBenefits.testsForThem.title', 'paywallBenefits.testsForThem.text'],
+    [CalendarDaysIcon, 'paywallBenefits.planFromTemplates.title', 'paywallBenefits.planFromTemplates.text'],
+    [ArrowTrendingUpIcon, 'paywallBenefits.isItWorking.title', 'paywallBenefits.isItWorking.text'],
   ],
 };
 
@@ -63,6 +65,7 @@ function HeroCurve() {
  */
 export default function PremiumPaywall() {
   const { user } = useAuth();
+  const { t: tr } = useTranslation('nav');
   const { isPremium, premiumResolved } = usePremium();
   const plan = planForUser('pro', user);
   const store = useStorePurchase(plan, 'paywall', { loadOffer: Boolean(user?._id) && !isPremium && premiumResolved });
@@ -137,7 +140,7 @@ export default function PremiumPaywall() {
           <button
             type="button"
             onClick={close}
-            aria-label="Close"
+            aria-label={tr('common:actions.close')}
             style={{
               width: 34, height: 34, borderRadius: 17, border: '1px solid rgba(255,255,255,.18)',
               background: 'rgba(255,255,255,.12)', color: '#fff', padding: 0, cursor: 'pointer',
@@ -158,16 +161,15 @@ export default function PremiumPaywall() {
             LaChart {isCoach ? 'Coach' : 'Athlete'}
           </span>
           <h2 style={{ margin: '14px 0 8px', fontSize: 34, lineHeight: 1.06, fontWeight: 800, letterSpacing: '-0.03em' }}>
-            {isCoach ? (
-              <>Coach your team<br /><span style={gradientText}>from your phone.</span></>
-            ) : (
-              <>Know your training<br /><span style={gradientText}>is working.</span></>
-            )}
+            <Trans
+              i18nKey={isCoach ? 'nav:paywall.headlineCoach' : 'nav:paywall.headlineAthlete'}
+              components={{ br: <br />, g: <span style={gradientText} /> }}
+            />
           </h2>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45, color: 'rgba(255,255,255,.72)', maxWidth: 320 }}>
             {isCoach
-              ? 'Everything about every athlete, measured against their own thresholds.'
-              : 'Every session measured against your own lactate thresholds.'}
+              ? tr('paywall.subCoach')
+              : tr('paywall.subAthlete')}
           </p>
         </div>
       </div>
@@ -181,8 +183,8 @@ export default function PremiumPaywall() {
         <div style={{
           display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, maxWidth: 440, width: '100%', margin: '0 auto',
         }}>
-          {BENEFITS[isCoach ? 'coach' : 'pro'].map(([Icon, title, text], k) => (
-            <div key={title} style={{
+          {BENEFITS[isCoach ? 'coach' : 'pro'].map(([Icon, titleKey, textKey], k) => (
+            <div key={titleKey} style={{
               background: '#fff', borderRadius: 18, padding: '14px 13px', border: '1px solid rgba(15,23,41,.06)',
               boxShadow: '0 8px 20px -14px rgba(20,24,51,.35)',
               animation: `lcPwCard .45s ${0.15 + k * 0.07}s cubic-bezier(.2,.8,.2,1) both`,
@@ -194,8 +196,8 @@ export default function PremiumPaywall() {
               }}>
                 <Icon style={{ width: 19, height: 19 }} />
               </span>
-              <div style={{ marginTop: 10, fontSize: 14, fontWeight: 800, color: '#0F1729', lineHeight: 1.2 }}>{title}</div>
-              <div style={{ marginTop: 3, fontSize: 12.5, color: '#6B7280', lineHeight: 1.35 }}>{text}</div>
+              <div style={{ marginTop: 10, fontSize: 14, fontWeight: 800, color: '#0F1729', lineHeight: 1.2 }}>{tr(titleKey)}</div>
+              <div style={{ marginTop: 3, fontSize: 12.5, color: '#6B7280', lineHeight: 1.35 }}>{tr(textKey)}</div>
             </div>
           ))}
         </div>
@@ -212,7 +214,7 @@ export default function PremiumPaywall() {
             onClick={close}
             style={{ background: 'none', border: 'none', color: '#6B7280', fontSize: 14, fontWeight: 600, padding: 4, cursor: 'pointer' }}
           >
-            Not now
+            {tr('paywall.notNow')}
           </button>
           <StorePurchaseFooter store={store} price={price} trialEligible={store.trialEligible} />
         </div>

@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { ArrowRightOnRectangleIcon, CalculatorIcon, UserPlusIcon } from '@heroicons/react/24/outline';
 import { PUBLIC_LINKS, PUBLIC_TOOLS, ZONE2_TOOL } from '../constants/publicTools';
 import { isCapacitorNative } from '../utils/isNativeApp';
+import { useTranslation } from '../i18n';
 
 /**
  * The sidebar a visitor sees on the free calculators.
@@ -48,35 +49,37 @@ function Item({ to, Icon, children, onClick, external = false, badge = null }) {
 
 /** Where the signed-in sidebar shows the user: who this is for instead. */
 export function GuestIntro() {
+  const { t } = useTranslation('nav');
   return (
     <div className="flex items-center gap-3 border-b border-slate-200 p-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
         <CalculatorIcon className="h-5 w-5" />
       </span>
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-slate-800">Free tools</p>
-        <p className="text-xs text-slate-500">No account needed</p>
+        <p className="text-sm font-semibold text-slate-800">{t('guest.freeTools')}</p>
+        <p className="text-xs text-slate-500">{t('guest.noAccount')}</p>
       </div>
     </div>
   );
 }
 
 export function GuestMenuList({ onItemClick }) {
+  const { t: tr } = useTranslation('nav');
   const web = !isCapacitorNative();
   return (
-    <nav aria-label="Free tools">
-      <GroupLabel>Calculators</GroupLabel>
+    <nav aria-label={tr('guest.freeTools')}>
+      <GroupLabel>{tr('guest.calculators')}</GroupLabel>
       <ul className="space-y-0.5">
         {PUBLIC_TOOLS.map((t) => (
-          <li key={t.id}><Item to={t.path} Icon={t.Icon} onClick={onItemClick}>{t.menu}</Item></li>
+          <li key={t.id}><Item to={t.path} Icon={t.Icon} onClick={onItemClick}>{tr(`guestTools.${t.id}`, { defaultValue: t.menu })}</Item></li>
         ))}
-        <li><Item to={ZONE2_TOOL.path} Icon={ZONE2_TOOL.Icon} onClick={onItemClick}>{ZONE2_TOOL.menu}</Item></li>
+        <li><Item to={ZONE2_TOOL.path} Icon={ZONE2_TOOL.Icon} onClick={onItemClick}>{tr('guestTools.zone2')}</Item></li>
       </ul>
-      <GroupLabel>Learn</GroupLabel>
+      <GroupLabel>{tr('guest.learn')}</GroupLabel>
       <ul className="space-y-0.5 pb-2">
-        <li><Item to={PUBLIC_LINKS.guide.path} Icon={PUBLIC_LINKS.guide.Icon} onClick={onItemClick}>{PUBLIC_LINKS.guide.menu}</Item></li>
+        <li><Item to={PUBLIC_LINKS.guide.path} Icon={PUBLIC_LINKS.guide.Icon} onClick={onItemClick}>{tr('guestTools.guide')}</Item></li>
         {web && (
-          <li><Item to={PUBLIC_LINKS.about.path} Icon={PUBLIC_LINKS.about.Icon} onClick={onItemClick}>{PUBLIC_LINKS.about.menu}</Item></li>
+          <li><Item to={PUBLIC_LINKS.about.path} Icon={PUBLIC_LINKS.about.Icon} onClick={onItemClick}>{tr('guestTools.about')}</Item></li>
         )}
         {web && (
           <li>
@@ -84,13 +87,13 @@ export function GuestMenuList({ onItemClick }) {
               to={PUBLIC_LINKS.app.path}
               Icon={PUBLIC_LINKS.app.Icon}
               external
-              badge={PUBLIC_LINKS.app.badge}
+              badge={PUBLIC_LINKS.app.badge ? tr('common:status.new') : null}
               onClick={() => {
                 onItemClick?.();
                 try { window.gtag && window.gtag('event', 'menu_download_app_click'); } catch { /* no analytics */ }
               }}
             >
-              {PUBLIC_LINKS.app.menu}
+              {tr('guestTools.app')}
             </Item>
           </li>
         )}
@@ -101,6 +104,7 @@ export function GuestMenuList({ onItemClick }) {
 
 /** The two doors in, where the signed-in sidebar has Settings and Log out. */
 export function GuestMenuFooter({ onItemClick }) {
+  const { t } = useTranslation('nav');
   return (
     <div className="space-y-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:p-4">
       <NavLink
@@ -109,7 +113,7 @@ export function GuestMenuFooter({ onItemClick }) {
         className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-primary to-pink-500 px-3 text-sm font-semibold text-white shadow-sm transition hover:shadow-md touch-manipulation"
       >
         <UserPlusIcon className="h-5 w-5" />
-        Sign up for free
+        {t('guest.signUpFree')}
       </NavLink>
       <NavLink
         to="/login"
@@ -117,7 +121,7 @@ export function GuestMenuFooter({ onItemClick }) {
         className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50 touch-manipulation"
       >
         <ArrowRightOnRectangleIcon className="h-5 w-5" />
-        Sign in
+        {t('guest.signIn')}
       </NavLink>
       <p className="pt-1 text-center text-[11px] text-slate-400">© 2026 LaChart</p>
     </div>

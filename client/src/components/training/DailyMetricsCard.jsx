@@ -17,6 +17,10 @@ import {
   Scale, HeartPulse, BedDouble, Briefcase, Footprints, Droplet,
   Laugh, Smile, Meh, BatteryLow, Frown,
 } from 'lucide-react';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 const FEELINGS = [
   { id: 'great', label: 'Great', Icon: Laugh },
@@ -54,6 +58,7 @@ function Field({ label, unit, value, onCommit, placeholder, inputMode = 'decimal
 }
 
 export default function DailyMetricsCard({ date, athleteId = null, compact = false }) {
+  const { language } = useTranslation('training');
   const [entry, setEntry] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -107,37 +112,38 @@ export default function DailyMetricsCard({ date, athleteId = null, compact = fal
     const bits = [];
     if (entry.weightKg) bits.push(`${entry.weightKg} kg`);
     if (entry.morningPulse) bits.push(`${entry.morningPulse} bpm`);
-    if (entry.sleepMinutes) bits.push(`${formatMinutesAsClock(entry.sleepMinutes)} sleep`);
-    if (entry.steps) bits.push(`${Number(entry.steps).toLocaleString('en-US')} steps`);
+    if (entry.sleepMinutes) bits.push(tr('daily.nSleep', { time: formatMinutesAsClock(entry.sleepMinutes) }));
+    if (entry.steps) bits.push(tr('daily.nSteps', { n: Number(entry.steps).toLocaleString(getLocale('en-US')) }));
     return bits.join(' · ');
-  }, [entry]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the sentence is already translated
+  }, [entry, language]);
 
   if (loading) {
-    return <div className="rounded-xl bg-gray-50 p-4 text-xs text-gray-400">Loading your day…</div>;
+    return <div className="rounded-xl bg-gray-50 p-4 text-xs text-gray-400">{tr('daily.loading')}</div>;
   }
 
   return (
     <div className="rounded-xl bg-gray-50 p-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wide text-gray-500">Daily metrics</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-gray-500">{tr('daily.title')}</span>
         <span className="text-[11px] text-gray-400">
-          {saving ? 'Saving…' : (error || summary || 'Nothing logged yet')}
+          {saving ? tr('savingDots') : (error || summary || tr('daily.none'))}
         </span>
       </div>
 
       <div className={`grid gap-3 ${compact ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
         <Field
-          label="Weight" Icon={Scale} unit="kg" placeholder="70.5"
+          label={tr('daily.weight')} Icon={Scale} unit="kg" placeholder="70.5"
           value={entry?.weightKg ?? ''}
           onCommit={(v) => commit('weightKg', num(v))}
         />
         <Field
-          label="Morning pulse" Icon={HeartPulse} unit="bpm" placeholder="45" inputMode="numeric"
+          label={tr('daily.pulse')} Icon={HeartPulse} unit="bpm" placeholder="45" inputMode="numeric"
           value={entry?.morningPulse ?? ''}
           onCommit={(v) => commit('morningPulse', num(v, { round: true }))}
         />
         <Field
-          label="Sleep" Icon={BedDouble} unit="h" placeholder="8:15"
+          label={tr('daily.sleep')} Icon={BedDouble} unit="h" placeholder="8:15"
           value={formatMinutesAsClock(entry?.sleepMinutes)}
           onCommit={(v) => {
             const mins = String(v).trim() === '' ? null : parseHoursToMinutes(v);
@@ -145,7 +151,7 @@ export default function DailyMetricsCard({ date, athleteId = null, compact = fal
           }}
         />
         <Field
-          label="Work" Icon={Briefcase} unit="h" placeholder="7:15"
+          label={tr('daily.work')} Icon={Briefcase} unit="h" placeholder="7:15"
           value={formatMinutesAsClock(entry?.workMinutes)}
           onCommit={(v) => {
             const mins = String(v).trim() === '' ? null : parseHoursToMinutes(v);
@@ -153,19 +159,19 @@ export default function DailyMetricsCard({ date, athleteId = null, compact = fal
           }}
         />
         <Field
-          label="Steps" Icon={Footprints} unit="" placeholder="10550" inputMode="numeric" width="w-28"
+          label={tr('daily.steps')} Icon={Footprints} unit="" placeholder="10550" inputMode="numeric" width="w-28"
           value={entry?.steps ?? ''}
           onCommit={(v) => commit('steps', num(v, { round: true }))}
         />
         <Field
-          label="Cycle day" Icon={Droplet} unit="" placeholder="—" inputMode="numeric" width="w-16"
+          label={tr('daily.cycleDay')} Icon={Droplet} unit="" placeholder="—" inputMode="numeric" width="w-16"
           value={entry?.cycleDay ?? ''}
           onCommit={(v) => commit('cycleDay', num(v, { round: true }))}
         />
       </div>
 
       <div className="mt-3">
-        <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">General feeling</span>
+        <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">{tr('daily.feeling')}</span>
         <div className="mt-1 flex flex-wrap gap-1.5">
           {FEELINGS.map((f) => (
             <button
@@ -179,7 +185,7 @@ export default function DailyMetricsCard({ date, athleteId = null, compact = fal
               }`}
             >
               <f.Icon className="mr-1 inline h-3.5 w-3.5 align-[-2px]" strokeWidth={2} aria-hidden="true" />
-              {f.label}
+              {tr(`feel.${f.id}`)}
             </button>
           ))}
         </div>

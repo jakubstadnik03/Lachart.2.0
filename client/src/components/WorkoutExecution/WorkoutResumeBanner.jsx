@@ -25,6 +25,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useHasActiveSession } from '../../context/WorkoutSessionContext';
 import { PlayIcon, PauseIcon, XMarkIcon, BoltIcon, HeartIcon } from '@heroicons/react/24/solid';
 import { isCapacitorNative } from '../../utils/isNativeApp';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('workout');
 
 function fmtTime(s) {
   const sec = Math.max(0, Math.round(s || 0));
@@ -34,6 +37,7 @@ function fmtTime(s) {
 }
 
 export default function WorkoutResumeBanner() {
+  useTranslation('workout'); // re-render on a language change
   const session = useHasActiveSession();
   const navigate = useNavigate();
   const location = useLocation();
@@ -97,7 +101,7 @@ export default function WorkoutResumeBanner() {
           to the workout page. The right-side × is a separate button. */}
       <button
         onClick={handleResume}
-        aria-label="Return to active workout"
+        aria-label={tr('return')}
         className="flex items-center gap-2 text-left"
         style={{ background: 'transparent', border: 0, color: 'inherit', padding: 0 }}
       >
@@ -109,7 +113,7 @@ export default function WorkoutResumeBanner() {
 
         <span className="flex flex-col items-start min-w-0">
           <span className="text-[9px] uppercase tracking-wider font-bold opacity-90 leading-none">
-            {autoPausedAt ? 'Auto-paused' : isRunning ? 'Workout · live' : 'Paused'}
+            {autoPausedAt ? tr('autoPaused') : isRunning ? tr('live') : tr('paused')}
           </span>
           <span className="text-xs font-bold tabular-nums leading-tight">
             {fmtTime(totalElapsed)}
@@ -136,10 +140,10 @@ export default function WorkoutResumeBanner() {
       </button>
 
       {/* Quit — two-tap to confirm. First tap turns it red and
-          shows "Quit?", second tap actually ends the session. */}
+          shows tr('quitShort'), second tap actually ends the session. */}
       <button
         onClick={handleQuitTap}
-        aria-label={confirmQuit ? 'Confirm quit workout' : 'Quit workout'}
+        aria-label={confirmQuit ? tr('confirmQuit') : tr('quitW')}
         className="flex-shrink-0 flex items-center justify-center rounded-full transition-all"
         style={{
           width: confirmQuit ? 'auto' : 26,
@@ -153,7 +157,7 @@ export default function WorkoutResumeBanner() {
         }}
       >
         {confirmQuit
-          ? <span className="text-[10px] font-extrabold uppercase tracking-wider">Quit?</span>
+          ? <span className="text-[10px] font-extrabold uppercase tracking-wider">{tr('quitShort')}</span>
           : <XMarkIcon className="w-3.5 h-3.5" />}
       </button>
     </div>

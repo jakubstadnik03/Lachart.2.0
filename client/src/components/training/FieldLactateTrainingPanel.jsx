@@ -13,12 +13,16 @@ import RecordLactateModal from './RecordLactateModal';
 import AssignLactateModal from './AssignLactateModal';
 import { scoreIntervalSession, LIKELY_TEST_SCORE, LIKELY_INTERVALS_SCORE } from '../../utils/intervalSessionScore';
 import { sortPendingRows, sportLabel } from '../../utils/fieldLactateRows';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 function formatWhen(iso) {
   if (!iso) return '—';
   try {
     const d = new Date(iso);
-    return d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+    return d.toLocaleDateString(getLocale('en-US'), { weekday: 'short', day: 'numeric', month: 'short' });
   } catch { return '—'; }
 }
 
@@ -26,7 +30,7 @@ function formatTime(iso) {
   if (!iso) return '';
   try {
     const d = new Date(iso);
-    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return d.toLocaleTimeString(getLocale('en-US'), { hour: '2-digit', minute: '2-digit', hour12: false });
   } catch { return ''; }
 }
 
@@ -45,12 +49,12 @@ const scoreActivity = scoreIntervalSession;
 function ConfidenceBadge({ score }) {
   if (score >= LIKELY_TEST_SCORE) return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-700 border border-violet-200 shrink-0">
-      🧪 Likely test
+      {tr('field.likelyTest')}
     </span>
   );
   if (score >= LIKELY_INTERVALS_SCORE) return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
-      <BoltIcon className="w-3 h-3" /> Intervals?
+      <BoltIcon className="w-3 h-3" /> {tr('field.intervals')}
     </span>
   );
   return null;
@@ -67,6 +71,7 @@ export default function FieldLactateTrainingPanel({
   onSelectActivity = null,
   selectedActivityId = null,
 }) {
+  useTranslation('training'); // re-render on a language change
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   // Both, because either one can supply the activities this panel lists. Only
@@ -96,7 +101,7 @@ export default function FieldLactateTrainingPanel({
       });
       setRows(Array.isArray(pending?.activities) ? pending.activities : []);
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || 'Could not load');
+      setError(e?.response?.data?.error || e?.message || tr('field.loadFailed'));
       setRows([]);
     } finally {
       setLoading(false);
@@ -149,8 +154,8 @@ export default function FieldLactateTrainingPanel({
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100">
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-slate-900 leading-tight">Field Lactate</h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Strava &amp; Garmin · add blood lactate per lap</p>
+            <h3 className="text-sm font-bold text-slate-900 leading-tight">{tr('field.title')}</h3>
+            <p className="text-[11px] text-slate-400 mt-0.5">{tr('field.subtitle')}</p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Record new measurement button */}
@@ -159,16 +164,16 @@ export default function FieldLactateTrainingPanel({
               onClick={() => setShowRecord(true)}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border-2 transition-colors"
               style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff' }}
-              title="Record a new lactate measurement"
+              title={tr('field.recordTip')}
             >
               <BeakerIcon className="w-3.5 h-3.5" />
-              <span>Record</span>
+              <span>{tr('field.record')}</span>
             </button>
             <button
               type="button"
               onClick={() => { load(); loadMeasurements(); }}
               className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
-              title="Refresh"
+              title={tr('field.refresh')}
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -178,7 +183,7 @@ export default function FieldLactateTrainingPanel({
               to={calendarHref}
               className="px-2.5 py-1 rounded-lg bg-primary text-white text-[11px] font-semibold hover:opacity-90 transition-all"
             >
-              Calendar
+              {tr('field.calendar')}
             </Link>
           </div>
         </div>
@@ -192,7 +197,7 @@ export default function FieldLactateTrainingPanel({
               <div className="px-4 py-2 flex items-center gap-2">
                 <BeakerIcon className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#7c3aed' }} />
                 <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: '#7c3aed' }}>
-                  Pending measurements
+                  {tr('field.pending')}
                 </span>
               </div>
               {measLoading ? (
@@ -231,12 +236,12 @@ export default function FieldLactateTrainingPanel({
                           className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors"
                           style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff' }}
                         >
-                          Assign
+                          {tr('field.assign')}
                         </button>
                         <button
                           onClick={() => handleDeleteMeasurement(m._id)}
                           className="p-1 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors"
-                          title="Discard"
+                          title={tr('field.discard')}
                         >
                           <XMarkIcon className="w-3.5 h-3.5" />
                         </button>
@@ -255,8 +260,8 @@ export default function FieldLactateTrainingPanel({
               was refusing to fill from the source they did have. */}
           {sourcesConnected && !sourcesConnected.strava && !sourcesConnected.garmin && (
             <div className="m-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              No activity source connected.{' '}
-              <Link to="/settings" className="font-semibold underline">Settings → Integrations</Link>
+              {tr('field.noSource')}{' '}
+              <Link to="/settings" className="font-semibold underline">{tr('field.settingsLink')}</Link>
             </div>
           )}
 
@@ -273,7 +278,7 @@ export default function FieldLactateTrainingPanel({
           {!loading && !error && scored.length === 0 && measurements.length === 0 && (
             <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
               <span className="text-2xl mb-2">✅</span>
-              <p className="text-xs text-slate-500">No pending activities in last 21 days</p>
+              <p className="text-xs text-slate-500">{tr('field.none')}</p>
             </div>
           )}
 
@@ -305,7 +310,7 @@ export default function FieldLactateTrainingPanel({
                           <span className="text-[11px] text-slate-400">
                             {formatWhen(a.startDate)}
                             {a.sport ? ` · ${sportLabel(a.sport)}` : ''}
-                            {a.lapCount > 0 ? ` · ${a.lapCount} ${a.lapCount === 1 ? 'lap' : 'laps'}` : ''}
+                            {a.lapCount > 0 ? ` · ${tr('field.nLaps', { count: a.lapCount })}` : ''}
                             {a.movingTime ? ` · ${formatDuration(a.movingTime)}` : ''}
                           </span>
                         </div>
@@ -324,14 +329,14 @@ export default function FieldLactateTrainingPanel({
                           onClick={() => onAddLactate(a)}
                           className="shrink-0 rounded-lg border border-primary/30 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-indigo-100 disabled:opacity-60 transition-colors"
                         >
-                          {isLoading ? '…' : '+ Lactate'}
+                          {isLoading ? '…' : tr('field.addLactate')}
                         </button>
                       ) : (
                         <Link
                           to={a.openPath || `/training-calendar/strava-${a.stravaId}`}
                           className="shrink-0 rounded-lg border border-primary/30 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-indigo-100 transition-colors"
                         >
-                          + Lactate
+                          {tr('field.addLactate')}
                         </Link>
                       )}
                     </div>

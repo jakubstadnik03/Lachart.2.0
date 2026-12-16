@@ -19,6 +19,9 @@ import { ltZones } from '../../utils/trainingZoneBounds';
 import { requestTrainingZonesModal } from '../../utils/trainingZonesSetup';
 import { parsePaceSeconds } from '../../utils/paceText';
 import { paceFromViewer, viewerPaceSuffix, viewerIsImperial } from '../../utils/viewerUnits';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 const IOS = {
   blue: '#007AFF',
@@ -68,19 +71,19 @@ export { parsePaceSeconds };
  */
 export function buildZonesFor(sportKind, lt1Text, lt2Text) {
   const meta = SPORTS[sportKind];
-  if (!meta) return { error: 'Unsupported sport' };
+  if (!meta) return { error: tr('nudge.unsupported') };
   const { unit } = sportUnits(sportKind);
   const parse = meta.pace
     ? (t) => { const v = parsePaceSeconds(t); return v == null ? null : paceFromViewer(v, sportKind); }
     : (t) => { const n = Number(t); return Number.isFinite(n) && n > 0 ? n : null; };
   const lt1 = parse(lt1Text);
   const lt2 = parse(lt2Text);
-  if (lt1 == null || lt2 == null) return { error: meta.pace ? 'Enter both as m:ss.' : 'Enter both in watts.' };
+  if (lt1 == null || lt2 == null) return { error: meta.pace ? tr('nudge.bothPace') : tr('nudge.bothWatts') };
   if (meta.pace ? lt2 >= lt1 : lt2 <= lt1) {
-    return { error: meta.pace ? 'LT2 is faster than LT1 — fewer minutes per ' + unit.slice(1) + '.' : 'LT2 is above LT1.' };
+    return { error: meta.pace ? tr('nudge.lt2Faster', { unit: unit.slice(1) }) : tr('nudge.lt2Above') };
   }
   const zones = ltZones({ lt1, lt2, ascending: !meta.pace });
-  if (!zones) return { error: 'Those two do not make a set of zones.' };
+  if (!zones) return { error: tr('nudge.noZones') };
   return { key: meta.key, zones: { ...zones, lt1, lt2 } };
 }
 
@@ -105,6 +108,7 @@ function Field({ label, unit, value, onChange, placeholder, pace }) {
 }
 
 export default function ZonesNudgeSheet({ sport = 'bike', user, onClose, onSaved }) {
+  useTranslation('training'); // re-render on a language change
   const meta = SPORTS[sport] || SPORTS.bike;
   const units = sportUnits(sport);
   const [lt1, setLt1] = useState('');
@@ -164,23 +168,25 @@ export default function ZonesNudgeSheet({ sport = 'bike', user, onClose, onSaved
         <div className="mx-auto mb-4 h-1 w-9 rounded-full sm:hidden" style={{ background: IOS.tertiary }} />
 
         <h2 id="zones-nudge-title" className="text-[22px] font-semibold tracking-[-0.02em]" style={{ color: IOS.label }}>
-          Set your {meta.noun} zones
+          {tr(`nudge.title_${meta.noun}`)}
         </h2>
         <p className="mt-1.5 text-[15px] leading-[1.4]" style={{ color: IOS.secondary }}>
-          Two numbers turn every {meta.noun} into time in zones, a TSS, and a comparison
-          against your test. Everything else is derived.
+          {tr(`nudge.body_${meta.noun}`)}
         </p>
 
         <div className="mt-5 flex gap-2.5">
-          <Field label="LT1 · aerobic" unit={units.unit} value={lt1} onChange={setLt1} placeholder={units.hint[0]} pace={meta.pace} />
-          <Field label="LT2 · threshold" unit={units.unit} value={lt2} onChange={setLt2} placeholder={units.hint[1]} pace={meta.pace} />
+          <Field label={tr('nudge.lt1')} unit={units.unit} value={lt1} onChange={setLt1} placeholder={units.hint[0]} pace={meta.pace} />
+          <Field label={tr('nudge.lt2')} unit={units.unit} value={lt2} onChange={setLt2} placeholder={units.hint[1]} pace={meta.pace} />
         </div>
 
         {/* Live check, so the mistake is named before the button is pressed. */}
         <p className="mt-2 min-h-[18px] text-[12px]" style={{ color: error || built?.error ? IOS.red : IOS.tertiary }}>
           {error || built?.error || (built?.zones
-            ? `Zone 2 up to ${meta.pace ? fmtPace(built.zones.zone2.max) : built.zones.zone2.max + ' W'}, zone 4 from ${meta.pace ? fmtPace(built.zones.zone4.min) : built.zones.zone4.min + ' W'}.`
-            : meta.pace ? 'Enter as m:ss, the way your watch shows it.' : ' ')}
+            ? tr('nudge.preview', {
+            z2: meta.pace ? fmtPace(built.zones.zone2.max) : `${built.zones.zone2.max} W`,
+            z4: meta.pace ? fmtPace(built.zones.zone4.min) : `${built.zones.zone4.min} W`,
+          })
+            : meta.pace ? tr('nudge.enterPace') : ' ')}
         </p>
 
         <button
@@ -190,15 +196,15 @@ export default function ZonesNudgeSheet({ sport = 'bike', user, onClose, onSaved
           className="mt-3 w-full rounded-[14px] py-3.5 text-[17px] font-semibold text-white transition-opacity disabled:opacity-40"
           style={{ background: IOS.blue }}
         >
-          {saving ? 'Saving…' : 'Save zones'}
+          {saving ? tr('savingDots') : tr('nudge.save')}
         </button>
 
         <div className="mt-2 flex items-center justify-between">
           <button type="button" onClick={openFull} className="min-h-[40px] text-[15px] font-medium" style={{ color: IOS.blue }}>
-            Open the full editor
+            {tr('nudge.openFull')}
           </button>
           <button type="button" onClick={later} className="min-h-[40px] text-[15px] font-medium" style={{ color: IOS.secondary }}>
-            Later
+            {tr('nudge.later')}
           </button>
         </div>
       </div>

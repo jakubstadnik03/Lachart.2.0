@@ -27,6 +27,7 @@ export const extractUserDataForStorage = (user) => {
     powerZones: user.powerZones || null,
     heartRateZones: user.heartRateZones || null,
     units: user.units || { distance: 'metric', weight: 'kg', temperature: 'celsius' },
+    language: user.language || null,
     strava: user.strava ? {
       athleteId: user.strava.athleteId,
       autoSync: user.strava.autoSync !== undefined ? user.strava.autoSync : false,

@@ -52,6 +52,9 @@ import { plannedWorkoutDurationSecs } from '../../utils/planCompliance';
 import { dayThemePresetColor, periodColor, buildPeriodsByDate } from '../../utils/calendarThemes';
 import { stravaHalfCadenceToSpm } from '../../utils/cadenceDisplay';
 import { findCompliance, outlineBorder } from '../../utils/planCompliance';
+import { useTranslation } from '../../i18n';
+import { getLocale, weekdayNames } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 function mapStravaStreamCadence(cadenceArray, index, sport) {
   const raw = cadenceArray[index];
@@ -101,12 +104,13 @@ function getLocalDateString(date) {
 
 /** Small Apple Health recovery indicator shown in a day header. */
 function RecoveryDot({ status, size = 7 }) {
+  const { t } = useTranslation('dashboard');
   if (!status) return null;
   const title = status.level === 'high'
-    ? 'Poor recovery (elevated HR + low HRV)'
+    ? t('weekly.recovery.poor')
     : status.level === 'watch'
-      ? 'Watch recovery'
-      : 'Good recovery';
+      ? t('weekly.recovery.watch')
+      : t('weekly.recovery.good');
   return (
     <span
       title={title}
@@ -244,6 +248,7 @@ function WeeklyDayChronologicalList({
   userProfile = null,
   overflowClassName = 'text-[11px] text-gray-400 text-center',
 }) {
+  const { t } = useTranslation('dashboard');
   const { items, pwToAct } = buildChronologicalDayItems(dayPlanned, allActivities, pairPlannedWithActivities);
   const visible = itemLimit != null ? items.slice(0, itemLimit) : items;
   const overflow = itemLimit != null ? Math.max(0, items.length - itemLimit) : 0;
@@ -292,13 +297,14 @@ function WeeklyDayChronologicalList({
         );
       })}
       {overflow > 0 && (
-        <div className={overflowClassName}>+{overflow} more</div>
+        <div className={overflowClassName}>{t('weekly.more', { n: overflow })}</div>
       )}
     </>
   );
 }
 
 function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pairingState = null, linkedActivity = null, onSelectLinked = null }) {
+  const { t: tr } = useTranslation('dashboard');
   const [menuOpen, setMenuOpen] = useState(false);
   const [repeatOpen, setRepeatOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -317,9 +323,9 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
         suggestedName: (pw.title || 'workout').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 50),
       });
     } catch (err) {
-      const msg = err?.response?.data?.error || err?.message || 'Export failed';
+      const msg = err?.response?.data?.error || err?.message || tr('weekly.exportFailed');
       // eslint-disable-next-line no-alert
-      alert(`Export failed: ${msg}`);
+      alert(tr('weekly.exportFailedWith', { msg }));
     } finally {
       setExportBusy(false);
       setExportOpen(false);
@@ -454,24 +460,24 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
       {onSelect && (
         <button onClick={() => { setMenuOpen(false); onSelect(pw); }}
           className="w-full text-left px-3 py-1.5 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-          <PencilIcon className="w-3.5 h-3.5" /> Edit
+          <PencilIcon className="w-3.5 h-3.5" /> {tr('common:actions.edit')}
         </button>
       )}
       {onCopy && (
         <button onClick={() => { setMenuOpen(false); onCopy(pw, pw.date); }}
           className="w-full text-left px-3 py-1.5 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-          <DocumentDuplicateIcon className="w-3.5 h-3.5" /> Copy
+          <DocumentDuplicateIcon className="w-3.5 h-3.5" /> {tr('common:actions.copy')}
         </button>
       )}
       {onRepeat && (
         <>
           <button onClick={() => setRepeatOpen(v => !v)}
             className="w-full text-left px-3 py-1.5 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-            <ArrowPathIcon className="w-3.5 h-3.5" /> Repeat ›
+            <ArrowPathIcon className="w-3.5 h-3.5" /> {tr('weekly.menu.repeat')}
           </button>
           {repeatOpen && (
             <div className="px-3 pb-2">
-              <p className="text-[11px] text-gray-400 py-1">Next N weeks</p>
+              <p className="text-[11px] text-gray-400 py-1">{tr('weekly.menu.nextWeeks')}</p>
               <div className="grid grid-cols-3 gap-1">
                 {[2,3,4,6,8,12].map(n => (
                   <button key={n}
@@ -488,7 +494,7 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
       {onStart && !isCompleted && (
         <button onClick={() => { setMenuOpen(false); onStart(pw); }}
           className="w-full text-left px-3 py-1.5 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-          <PlayIcon className="w-3.5 h-3.5" /> Start
+          <PlayIcon className="w-3.5 h-3.5" /> {tr('common:actions.start')}
         </button>
       )}
       {/* Export — only meaningful when the workout has structured steps */}
@@ -499,7 +505,7 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
             className="w-full text-left px-3 py-1.5 text-gray-700 hover:bg-gray-50 flex items-center gap-2"
             disabled={exportBusy}
           >
-            <ArrowDownTrayIcon className="w-3.5 h-3.5" /> Export ›
+            <ArrowDownTrayIcon className="w-3.5 h-3.5" /> {tr('weekly.menu.export')}
           </button>
           {exportOpen && (
             <div className="px-3 pb-2 space-y-0.5">
@@ -518,7 +524,7 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
       {onDelete && (
         <button onClick={() => { setMenuOpen(false); onDelete(pw); }}
           className="w-full text-left px-3 py-1.5 text-red-500 hover:bg-red-50 flex items-center gap-2">
-          <TrashIcon className="w-3.5 h-3.5" /> Delete
+          <TrashIcon className="w-3.5 h-3.5" /> {tr('common:actions.delete')}
         </button>
       )}
     </div>,
@@ -575,7 +581,7 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
             className="text-[13px] font-bold truncate flex-1"
             style={{ color: isCompletedPair ? '#166534' : isMissedPair ? '#991b1b' : isPurelyPlanned ? planColor : '#1e293b' }}
           >
-            {pw.title || 'Planned workout'}
+            {pw.title || tr('weekly.plannedWorkout')}
           </span>
         </div>
         {/* The coach's instruction, the same two lines the calendar shows. */}
@@ -598,9 +604,9 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
               <span
                 className="text-[10px] uppercase tracking-wide px-1.5 py-[1px] rounded-md font-bold border leading-tight flex-shrink-0 max-w-full truncate"
                 style={getCatStyle(effectiveCategory)}
-                title={getCategory(effectiveCategory)?.label}
+                title={tc(getCategory(effectiveCategory)?.label)}
               >
-                {getCategory(effectiveCategory)?.label}
+                {tc(getCategory(effectiveCategory)?.label)}
               </span>
             )}
           </div>
@@ -611,9 +617,9 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
               <span
                 className="text-[10px] uppercase tracking-wide px-1.5 py-[1px] rounded-md font-bold border leading-tight flex-shrink-0 max-w-full truncate"
                 style={getCatStyle(effectiveCategory)}
-                title={getCategory(effectiveCategory)?.label}
+                title={tc(getCategory(effectiveCategory)?.label)}
               >
-                {getCategory(effectiveCategory)?.label}
+                {tc(getCategory(effectiveCategory)?.label)}
               </span>
             )}
             {displayDurStr && <span className="tabular-nums">{displayDurStr}</span>}
@@ -646,7 +652,8 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
 
 function WeekActCard({ act, isSelected, onClick, catBadgeStyle, compact = false, userProfile = null }) {
   const { getCategory } = useCategories();
-  const title = act.title || act.name || act.originalFileName || 'Activity';
+  const { t } = useTranslation('dashboard');
+  const title = act.title || act.name || act.originalFileName || t('weekly.activity');
   const statsLine = activityCompletedStats(act, userProfile);
   const bars = activityProfileBars(act);
   // Shared with the calendar page. This used to take the badge's border colour,
@@ -732,6 +739,7 @@ const WeeklyCalendar = ({
   activitiesLoading = false,
 }) => {
   const { user } = useAuth();
+  const { t: tr, language } = useTranslation('dashboard');
 
   // Races — flag ribbon on their day + detail modal (shared 60s cache with
   // RaceCountdownCard, so this costs nothing extra).
@@ -768,7 +776,7 @@ const WeeklyCalendar = ({
         onClick={(e) => { e.stopPropagation(); setSelectedRace(r); }}
         className="w-full flex items-center gap-1 rounded-md px-1.5 py-0.5 mb-1 text-white text-[10px] font-extrabold uppercase tracking-wide truncate cursor-pointer hover:brightness-110"
         style={{ background: RACE_RIBBON_COLOR[r.priority] || '#dc2626' }}
-        title={`${r.name} — race detail`}
+        title={tr('weekly.raceDetail', { name: r.name })}
       >
         <span aria-hidden>🚩</span>
         <span className="truncate">{r.name}</span>
@@ -784,7 +792,7 @@ const WeeklyCalendar = ({
   };
   const catLabel = (catId) => {
     const cat = getCategory(catId);
-    return cat ? cat.label : (catId ? catId.charAt(0).toUpperCase() + catId.slice(1) : 'Uncategorized');
+    return cat ? tc(cat.label) : (catId ? catId.charAt(0).toUpperCase() + catId.slice(1) : tr('weekly.uncategorized'));
   };
   const stravaDetailAthleteId = useMemo(() => {
     const role = String(user?.role || '').toLowerCase();
@@ -1151,7 +1159,7 @@ const WeeklyCalendar = ({
     if (!weekDays?.length) return { primary: '', secondary: '' };
     const start = weekDays[0];
     const end = weekDays[6];
-    const fmt = (d, o) => d.toLocaleDateString(undefined, o);
+    const fmt = (d, o) => d.toLocaleDateString(language === 'en' ? undefined : getLocale(), o);
     const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear();
     const primary = sameMonth
       ? `${fmt(start, { weekday: 'short', day: 'numeric' })} – ${fmt(end, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}`
@@ -1160,7 +1168,7 @@ const WeeklyCalendar = ({
       ? fmt(start, { month: 'long', year: 'numeric' })
       : `${fmt(start, { month: 'long', year: 'numeric' })} → ${fmt(end, { month: 'long', year: 'numeric' })}`;
     return { primary, secondary };
-  }, [weekDays]);
+  }, [weekDays, language]);
 
   const { weekSummary, prevWeekSummary } = useMemo(() => {
     const empty = { sessions: 0, totalTss: 0, totalSec: 0, totalDist: 0, bySport: [] };
@@ -1489,7 +1497,9 @@ const WeeklyCalendar = ({
   const nextWeek = () => setCurrentWeek(d => addDays(d, 7));
   const today = () => setCurrentWeek(startOfWeek(new Date()));
 
-  const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const dayNames = language === 'en'
+    ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    : weekdayNames('short');
 
   const weekPlannedWorkouts = useMemo(() => {
     const start = startOfWeek(currentWeek);
@@ -1542,7 +1552,7 @@ const WeeklyCalendar = ({
             onClick={today}
             className="px-2 sm:px-2.5 py-0.5 sm:py-1 text-xs sm:text-sm bg-white hover:bg-gray-50 text-gray-700 rounded-lg border border-gray-200 shadow-sm transition-colors font-medium"
           >
-            Today
+            {tr('common:time.today')}
           </button>
           <button
             onClick={nextWeek}
@@ -1556,7 +1566,7 @@ const WeeklyCalendar = ({
             style={{ WebkitTapHighlightColor: 'transparent' }}
           >
             <PlusIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-            Training
+            {tr('common:metrics.training')}
           </button>
         </div>
       </div>
@@ -1633,7 +1643,7 @@ const WeeklyCalendar = ({
                         {onPlanWorkout && (
                           <button onClick={() => onPlanWorkout(day)}
                             className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all opacity-0 group-hover:opacity-100"
-                            title="Plan workout">
+                            title={tr('weekly.planWorkout')}>
                             <PlusIcon className="w-3 h-3" />
                           </button>
                         )}
@@ -1696,7 +1706,7 @@ const WeeklyCalendar = ({
                     {onPlanWorkout && (
                       <button onClick={() => onPlanWorkout(day)}
                         className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all opacity-0 group-hover:opacity-100"
-                        title="Plan workout">
+                        title={tr('weekly.planWorkout')}>
                         <PlusIcon className="w-3 h-3" />
                       </button>
                     )}
@@ -1867,14 +1877,14 @@ const WeeklyCalendar = ({
                             setIsEditingTitle(false);
                           } catch (error) {
                             console.error('Error saving title:', error);
-                            alert('Error saving title');
+                            alert(tr('weekly.detail.errorTitle'));
                           } finally {
                             setSaving(false);
                           }
                         }}
                         disabled={saving}
                         className="p-1.5 bg-white/30 backdrop-blur-md text-text rounded-lg hover:bg-white/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm border border-white/20"
-                        title="Save title"
+                        title={tr('weekly.detail.saveTitle')}
                       >
                         <CheckIcon className="w-4 h-4" />
                       </button>
@@ -1884,7 +1894,7 @@ const WeeklyCalendar = ({
                           setEditingTitle(trainingDetail?.title || trainingDetail?.name || '');
                         }}
                         className="p-1.5 bg-white/20 backdrop-blur-md text-text rounded-lg hover:bg-white/30 transition-all shadow-sm border border-white/15"
-                        title="Cancel"
+                        title={tr('common:actions.cancel')}
                       >
                         <XMarkIcon className="w-4 h-4" />
                       </button>
@@ -1898,7 +1908,7 @@ const WeeklyCalendar = ({
                           setIsEditingTitle(true);
                         }}
                       >
-                        {trainingDetail?.linkedTrainingTitle || trainingDetail?.title || trainingDetail?.name || selectedTraining?.linkedTrainingTitle || selectedTraining?.title || selectedTraining?.name || 'Training Details'}
+                        {trainingDetail?.linkedTrainingTitle || trainingDetail?.title || trainingDetail?.name || selectedTraining?.linkedTrainingTitle || selectedTraining?.title || selectedTraining?.name || tr('weekly.detail.title')}
                       </h4>
                       <button
                         onClick={() => {
@@ -1906,7 +1916,7 @@ const WeeklyCalendar = ({
                           setIsEditingTitle(true);
                         }}
                         className="opacity-0 group-hover:opacity-100 p-1.5 text-lighterText hover:text-text hover:bg-white/20 rounded-lg transition-all"
-                        title="Edit title"
+                        title={tr('weekly.detail.editTitle')}
                       >
                         <PencilIcon className="w-4 h-4" />
                       </button>
@@ -1923,13 +1933,13 @@ const WeeklyCalendar = ({
                           className="px-2 py-1.5 border border-white/20 rounded-lg bg-white/10 backdrop-blur-md text-xs text-text focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent"
                           autoFocus
                         >
-                          <option value="">None</option>
-                          <option value="endurance">Endurance</option>
-                          <option value="tempo">Tempo</option>
-                          <option value="threshold">Threshold</option>
-                          <option value="vo2max">VO2max</option>
-                          <option value="anaerobic">Anaerobic</option>
-                          <option value="recovery">Recovery</option>
+                          <option value="">{tr('common:status.none')}</option>
+                          <option value="endurance">{tr('common:metrics.endurance')}</option>
+                          <option value="tempo">{tr('common:metrics.tempo')}</option>
+                          <option value="threshold">{tr('common:metrics.threshold')}</option>
+                          <option value="vo2max">{tr('common:metrics.vo2max')}</option>
+                          <option value="anaerobic">{tr('weekly.detail.anaerobic')}</option>
+                          <option value="recovery">{tr('common:metrics.recovery')}</option>
                         </select>
                         <button
                           onClick={async () => {
@@ -2031,14 +2041,14 @@ const WeeklyCalendar = ({
                               setIsEditingCategory(false);
                             } catch (error) {
                               console.error('Error saving category:', error);
-                              alert('Error saving category');
+                              alert(tr('weekly.detail.errorCategory'));
                             } finally {
                               setSaving(false);
                             }
                           }}
                           disabled={saving}
                           className="p-1.5 bg-white/30 backdrop-blur-md text-text rounded-lg hover:bg-white/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm border border-white/20"
-                          title="Save category"
+                          title={tr('weekly.detail.saveCategory')}
                         >
                           <CheckIcon className="w-4 h-4" />
                         </button>
@@ -2048,7 +2058,7 @@ const WeeklyCalendar = ({
                             setEditingCategory(trainingDetail?.category || '');
                           }}
                           className="p-1.5 bg-white/20 backdrop-blur-md text-text rounded-lg hover:bg-white/30 transition-all shadow-sm border border-white/15"
-                          title="Cancel"
+                          title={tr('common:actions.cancel')}
                         >
                           <XMarkIcon className="w-4 h-4" />
                         </button>
@@ -2059,7 +2069,7 @@ const WeeklyCalendar = ({
                           className="px-2.5 py-1 rounded-lg text-xs font-medium border"
                           style={catBadgeStyle(trainingDetail?.category)}
                         >
-                          {trainingDetail?.category ? catLabel(trainingDetail.category) : 'Category'}
+                          {trainingDetail?.category ? catLabel(trainingDetail.category) : tr('weekly.detail.category')}
                         </span>
                         <button
                           onClick={() => {
@@ -2067,7 +2077,7 @@ const WeeklyCalendar = ({
                             setIsEditingCategory(true);
                           }}
                           className="opacity-0 group-hover:opacity-100 p-1.5 text-lighterText hover:text-text hover:bg-white/20 rounded-lg transition-all"
-                          title="Edit category"
+                          title={tr('weekly.detail.editCategory')}
                         >
                           <PencilIcon className="w-4 h-4" />
                         </button>
@@ -2085,7 +2095,7 @@ const WeeklyCalendar = ({
                     setIsEditingCategory(false);
                   }}
                   className="text-lighterText hover:text-text p-1.5 rounded-lg hover:bg-white/20 flex-shrink-0 transition-all"
-                  title="Close"
+                  title={tr('common:actions.close')}
                 >
                   <XMarkIcon className="w-5 h-5" />
                 </button>
@@ -2252,13 +2262,13 @@ const WeeklyCalendar = ({
                     </div>
                   ) : (
                     <div className="text-lighterText text-center py-8 bg-white/10 backdrop-blur-md rounded-xl p-4 border border-white/20">
-                      Training has no data to display charts (no records or laps)
+                      {tr('weekly.detail.noData')}
                     </div>
                   )}
                 </div>
               ) : (
                 <div className="text-lighterText text-center py-8">
-                  Loading training details...
+                  {tr('weekly.detail.loading')}
                 </div>
               )}
             </motion.div>
@@ -2327,15 +2337,15 @@ const WeeklyCalendar = ({
                   const starting = ps.filter(p => p.startDate === key);
                   return (
                     <div className="mb-1">
-                      <div className="flex gap-px" style={{ height: 4 }} title={ps.map(p => `${p.type}${p.notes ? ` — ${p.notes}` : ''}`).join(', ')}>
+                      <div className="flex gap-px" style={{ height: 4 }} title={ps.map(p => `${tc(p.type)}${p.notes ? ` — ${p.notes}` : ''}`).join(', ')}>
                         {ps.slice(0, 3).map((p, i) => (
                           <div key={p._id || i} style={{ flex: 1, background: periodColor(p), borderRadius: 2 }} />
                         ))}
                       </div>
                       {starting.map(p => (
                         <div key={`lbl-${p._id}`} className="mt-0.5 text-[9px] font-bold uppercase tracking-wide leading-none truncate"
-                          style={{ color: periodColor(p) }} title={`${p.type}${p.notes ? ` — ${p.notes}` : ''}`}>
-                          {(p.notes && p.notes.trim()) || p.type}
+                          style={{ color: periodColor(p) }} title={`${tc(p.type)}${p.notes ? ` — ${p.notes}` : ''}`}>
+                          {(p.notes && p.notes.trim()) || tc(p.type)}
                         </div>
                       ))}
                     </div>
@@ -2356,19 +2366,19 @@ const WeeklyCalendar = ({
                       const dp = dayPlanByDate.get(key);
                       if (!dp || (!dp.title && !dp.category)) return null;
                       const cat = dp.category ? getCategory(dp.category) : null;
-                      const tc = dayThemePresetColor(dp.title);
+                      const themeColor = dayThemePresetColor(dp.title);
                       // Display-only chip on Dashboard. Editing happens on the
                       // Calendar tab where the full DayPlanEditSheet lives.
-                      const style = tc
-                        ? { background: hexToRgba(tc, 0.12), color: tc, borderColor: hexToRgba(tc, 0.35) }
+                      const style = themeColor
+                        ? { background: hexToRgba(themeColor, 0.12), color: themeColor, borderColor: hexToRgba(themeColor, 0.35) }
                         : (cat ? { background: hexToRgba(cat.color, 0.12), color: cat.color, borderColor: hexToRgba(cat.color, 0.35) } : { background: 'rgba(118,126,181,.12)', color: '#5E6590', borderColor: 'rgba(118,126,181,.25)' });
                       return (
                         <span
                           className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded font-bold border leading-none truncate max-w-[80px]"
                           style={style}
-                          title={dp.notes || dp.title || (cat?.label || dp.category)}
+                          title={dp.notes || tc(dp.title) || (tc(cat?.label) || dp.category)}
                         >
-                          {dp.title || cat?.label || dp.category}
+                          {tc(dp.title) || tc(cat?.label) || dp.category}
                         </span>
                       );
                     })()}
@@ -2376,7 +2386,7 @@ const WeeklyCalendar = ({
                   {onPlanWorkout && (
                     <button onClick={() => onPlanWorkout(day)}
                       className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all opacity-0 group-hover:opacity-100"
-                      title="Plan workout">
+                      title={tr('weekly.planWorkout')}>
                       <PlusIcon className="w-3 h-3" />
                     </button>
                   )}
@@ -2451,7 +2461,7 @@ const WeeklyCalendar = ({
                       <button
                         onClick={() => onPlanWorkout(day)}
                         className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all opacity-0 group-hover:opacity-100"
-                        title="Plan workout"
+                        title={tr('weekly.planWorkout')}
                       >
                         <PlusIcon className="w-3.5 h-3.5" />
                       </button>

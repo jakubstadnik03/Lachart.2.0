@@ -1,12 +1,12 @@
 /**
- * Automated 3-step re-engagement drip for registered web-only users.
+ * Automatic letters to registered users, one at a time and a week apart:
  *
- *   Step 1 — Download the iPhone app (App Store)
- *   Step 2 — Connect Strava (auto-import, TSS, calendar) — skipped if already linked
- *   Step 3 — Plan & track training (workout planner, Form / Fitness / Fatigue)
+ *   Connect Strava  → skipped when a tracker is linked
+ *   Get the app     → skipped when they have it
+ *   Go Premium      → skipped when they pay; the letter itself is premiumCampaignService
  *
- * English-only, modern HTML, Zoho-safe pacing via appReengagementScheduler.js.
- * One step per user at a time; 7-day gap between steps; respects marketing opt-out.
+ * The order and the waiting live in utils/lifecycleSequence. Paced by
+ * appReengagementScheduler.js; respects the marketing opt-out.
  */
 
 const crypto = require('crypto');
@@ -14,16 +14,17 @@ const { emailLinkBase } = require('../utils/emailLinkBase');
 const User = require('../models/UserModel');
 const { createCampaignTransporter, campaignSender } = require('../utils/createEmailTransporter');
 const { getClientUrl } = require('../utils/emailTemplate');
+const { STEP, QUIET_DAYS, nextStep, isReady, hasApp, stepGapDays } = require('../utils/lifecycleSequence');
+const premium = require('./premiumCampaignService');
+
+const { deliverable } = premium;
 
 const APP_STORE_URL = 'https://apps.apple.com/cz/app/lachart/id6764768876?l=cs';
 const UTM_CAMPAIGN = '2026-07-app-reengagement';
 const STEP_KEYS = {
   1: 'appReengagementStep1Sent',
   2: 'appReengagementStep2Sent',
-  3: 'appReengagementStep3Sent',
 };
-
-const MS_DAY = 24 * 60 * 60 * 1000;
 
 const BRAND = {
   primary: '#767EB5',
@@ -41,7 +42,7 @@ const BRAND = {
 const STEPS = {
   1: {
     subject: 'Your training brain fits in your pocket — LaChart for iPhone',
-    pill: 'Step 1 of 3 · iPhone app',
+    pill: 'iPhone app',
     heroTitle: 'Train smarter from your home screen',
     heroBody:
       'LaChart for iPhone is free on the App Store. Sign in with your existing account — your tests, zones and calendar are already there.',
@@ -58,7 +59,7 @@ const STEPS = {
   },
   2: {
     subject: 'Connect Strava — your training calendar fills itself',
-    pill: 'Step 2 of 3 · Strava sync',
+    pill: 'Strava sync',
     heroTitle: 'Stop copy-pasting workouts',
     heroBody:
       'Link Strava once and LaChart imports your rides, runs and swims — calculates TSS from your zones and builds your Form / Fitness chart automatically.',
@@ -72,23 +73,6 @@ const STEPS = {
       { icon: '📅', title: 'One calendar for everything', body: 'Strava activities, planned workouts and lactate tests in a single TrainingPeaks-style view.' },
     ],
     footerNote: 'Strava connection is optional and can be removed anytime in Settings → Integrations.',
-  },
-  3: {
-    subject: 'Plan your week like a pro — Form, Fitness & Fatigue included',
-    pill: 'Step 3 of 3 · Workout planning',
-    heroTitle: 'Your TrainingPeaks-style command centre',
-    heroBody:
-      'Plan sessions in the calendar, compare planned vs completed load, and watch Form / Fitness / Fatigue update every day — on web or iPhone.',
-    cta: 'Open training calendar',
-    ctaUrl: null,
-    secondaryCta: 'Plan a workout',
-    features: [
-      { icon: '📝', title: 'Workout planner', body: 'Drag-and-drop planned rides, runs and swims with duration, distance and target TSS.' },
-      { icon: '🎯', title: 'Planned vs completed', body: 'See whether you hit the week\'s load — green when on track, amber when under, red when over.' },
-      { icon: '📉', title: 'Form / Fitness / Fatigue', body: 'CTL, ATL and TSB from your real zones — the same numbers as the iPhone widget.' },
-      { icon: '🗓️', title: 'Weekly load chart', body: 'Bar chart of daily TSS with an optimal-load band — know when to push and when to recover.' },
-    ],
-    footerNote: 'Workout planning is included in your LaChart account. Open Calendar → + Plan to get started.',
   },
 };
 
@@ -130,98 +114,15 @@ function verifyUnsubscribeToken(userId, token) {
   }
 }
 
-function hasMobileApp(user) {
-  const pushCount = Array.isArray(user?.expoPushTokens) ? user.expoPushTokens.length : 0;
-  return !!(user?.mobileApp?.lastSeenAt || pushCount > 0);
-}
-
-function hasStrava(user) {
-  return !!(user?.strava?.athleteId);
-}
-
-function getStep1Anchor(user) {
-  const re = user?.retentionEmails || {};
-  return re.appReengagementStep1Sent
-    || re.iosLaunchJun2026Sent
-    || user?.appDownloadEmail?.lastSent
-    || null;
-}
-
-function daysSince(date) {
-  if (!date) return Infinity;
-  return (Date.now() - new Date(date).getTime()) / MS_DAY;
-}
-
-function lastReengagementSend(user) {
-  const re = user?.retentionEmails || {};
-  const dates = [
-    re.appReengagementStep1Sent,
-    re.appReengagementStep2Sent,
-    re.appReengagementStep3Sent,
-  ].filter(Boolean).map((d) => new Date(d).getTime());
-  return dates.length ? new Date(Math.max(...dates)) : null;
-}
-
-function stepGapDays() {
-  return Number(process.env.APP_REENGAGEMENT_STEP_GAP_DAYS || 7);
-}
-
-function minGapBetweenSendsDays() {
-  return Number(process.env.APP_REENGAGEMENT_MIN_GAP_DAYS || 6);
-}
+const hasMobileApp = hasApp;
 
 function isEligibleBase(user) {
   if (!user?.email) return false;
   if (user.isActive === false) return false;
+  if (user.signupMethod === 'coach_invite') return false; // a coach's client record, not a sign-up
   if (user.notifications?.emailNotifications === false) return false;
   if (user.notifications?.marketingEmails === false) return false;
-  if (hasMobileApp(user)) return false;
-  return true;
-}
-
-/**
- * Returns 1, 2, 3, or null (drip complete).
- */
-function determineNextStep(user) {
-  const re = user?.retentionEmails || {};
-  const anchor = getStep1Anchor(user);
-
-  if (!anchor) return 1;
-  if (!hasStrava(user) && !re.appReengagementStep2Sent) return 2;
-  if (!re.appReengagementStep3Sent) return 3;
-  return null;
-}
-
-function isStepReady(user, step) {
-  const re = user?.retentionEmails || {};
-  const gap = stepGapDays();
-  const minGap = minGapBetweenSendsDays();
-  const lastSend = lastReengagementSend(user);
-  if (lastSend && daysSince(lastSend) < minGap) return false;
-
-  const anchor = getStep1Anchor(user);
-
-  if (step === 1) {
-    if (anchor) return false;
-    return true;
-  }
-
-  if (step === 2) {
-    if (!anchor || re.appReengagementStep2Sent) return false;
-    if (hasStrava(user)) return false;
-    return daysSince(anchor) >= gap;
-  }
-
-  if (step === 3) {
-    if (re.appReengagementStep3Sent) return false;
-    if (hasStrava(user)) {
-      return daysSince(anchor) >= gap;
-    }
-    if (!re.appReengagementStep2Sent) return false;
-    return daysSince(re.appReengagementStep2Sent) >= gap;
-  }
-
-  return false;
+  return deliverable(user.email);
 }
 
 function resolveStepUrls(step) {
@@ -230,12 +131,9 @@ function resolveStepUrls(step) {
   if (step === 1) {
     copy.ctaUrl = appendUtm(APP_STORE_URL);
     copy.secondaryUrl = appendUtm(`${clientUrl}/dashboard`);
-  } else if (step === 2) {
+  } else {
     copy.ctaUrl = appendUtm(`${clientUrl}/settings?tab=integrations`);
     copy.secondaryUrl = appendUtm(`${clientUrl}/training-calendar`);
-  } else {
-    copy.ctaUrl = appendUtm(`${clientUrl}/training-calendar`);
-    copy.secondaryUrl = appendUtm(`${clientUrl}/dashboard`);
   }
   return copy;
 }
@@ -319,13 +217,16 @@ async function sendStep(user, step, { dryRun = false, track = true, preview = fa
   if (!isEligibleBase(user) && !preview) {
     return { sent: false, reason: 'not_eligible' };
   }
-  if (!preview) {
-    if (determineNextStep(user) !== step) {
-      return { sent: false, reason: 'wrong_step' };
-    }
-    if (!isStepReady(user, step)) {
-      return { sent: false, reason: 'not_ready' };
-    }
+  if (!preview && nextStep(user) !== step) {
+    return { sent: false, reason: 'wrong_step' };
+  }
+  if (step === STEP.PREMIUM) {
+    // It looks up who pays by itself, right before sending.
+    const result = await premium.sendPremiumPitch(user, { dryRun, track, preview, quietDays: QUIET_DAYS });
+    return { ...result, step };
+  }
+  if (!preview && !isReady(user, step)) {
+    return { sent: false, reason: 'not_ready' };
   }
 
   const key = STEP_KEYS[step];
@@ -382,87 +283,45 @@ async function sendStep(user, step, { dryRun = false, track = true, preview = fa
   }
 }
 
-function webOnlyQuery() {
-  return {
-    $and: [
-      {
-        $or: [
-          { 'mobileApp.lastSeenAt': { $exists: false } },
-          { 'mobileApp.lastSeenAt': null },
-        ],
-      },
-      {
-        $or: [
-          { expoPushTokens: { $exists: false } },
-          { expoPushTokens: null },
-          { expoPushTokens: { $size: 0 } },
-        ],
-      },
-    ],
-  };
+/** Everyone who could still get a letter, with the one that is next and due. */
+async function dueLetters() {
+  const [users, paying] = await Promise.all([
+    User.find({
+      email: { $exists: true, $nin: [null, ''] },
+      isActive: { $ne: false },
+      signupMethod: { $ne: 'coach_invite' },
+      'notifications.emailNotifications': { $ne: false },
+      'notifications.marketingEmails': { $ne: false },
+    })
+      .select('_id email name surname isActive signupMethod notifications marketingEmails premium retentionEmails strava.athleteId garmin.accessToken appleHealth.connectedAt mobileApp expoPushTokens appDownloadEmail createdAt')
+      .lean(),
+    premium.payingUserIds(),
+  ]);
+  return users
+    .filter(isEligibleBase)
+    .map((user) => ({ user, step: nextStep(user) }))
+    .filter(({ user, step }) => step && isReady(user, step, { isPaying: paying.has(String(user._id)) }));
 }
 
 async function findReadyCandidates(limit = 50) {
-  const users = await User.find({
-    email: { $exists: true, $ne: null, $ne: '' },
-    isActive: { $ne: false },
-    'notifications.emailNotifications': { $ne: false },
-    'notifications.marketingEmails': { $ne: false },
-    ...webOnlyQuery(),
-  })
-    .select('_id email name surname isActive notifications retentionEmails strava mobileApp expoPushTokens appDownloadEmail createdAt')
-    .sort({ createdAt: 1 })
-    .limit(Math.max(limit * 4, 200))
-    .lean();
-
-  const ready = [];
-  for (const user of users) {
-    if (!isEligibleBase(user)) continue;
-    const step = determineNextStep(user);
-    if (!step) continue;
-    if (!isStepReady(user, step)) continue;
-    ready.push({ user, step });
-  }
-
-  ready.sort((a, b) => {
-    if (a.step !== b.step) return a.step - b.step;
-    return new Date(a.user.createdAt) - new Date(b.user.createdAt);
-  });
-
-  return ready.slice(0, limit);
+  const due = await dueLetters();
+  // Newest accounts first: they are the ones still deciding. The oldest used to
+  // go first, and as they finished the sequence they filled the whole query, so
+  // it stopped reaching new sign-ups at all.
+  due.sort((a, b) => new Date(b.user.createdAt) - new Date(a.user.createdAt));
+  return due.slice(0, limit);
 }
 
 async function getCampaignStats() {
-  const base = {
-    email: { $exists: true, $ne: null, $ne: '' },
-    isActive: { $ne: false },
-    'notifications.emailNotifications': { $ne: false },
-  };
-  const webOnly = {
-    ...base,
-    ...webOnlyQuery(),
-  };
-
-  const [eligible, step1Sent, step2Sent, step3Sent, readyNow] = await Promise.all([
-    User.countDocuments(webOnly),
-    User.countDocuments({ ...webOnly, 'retentionEmails.appReengagementStep1Sent': { $ne: null, $exists: true } }),
-    User.countDocuments({ ...webOnly, 'retentionEmails.appReengagementStep2Sent': { $ne: null, $exists: true } }),
-    User.countDocuments({ ...webOnly, 'retentionEmails.appReengagementStep3Sent': { $ne: null, $exists: true } }),
-    findReadyCandidates(500),
+  const sent = (key) => User.countDocuments({ [`retentionEmails.${key}`]: { $ne: null, $exists: true } });
+  const [step1Sent, step2Sent, step3Sent, due] = await Promise.all([
+    sent(STEP_KEYS[STEP.APP]), sent(STEP_KEYS[STEP.TRACKER]), sent('premiumPitch.lastAt'), dueLetters(),
   ]);
-
   const readyByStep = { 1: 0, 2: 0, 3: 0 };
-  for (const r of readyNow) readyByStep[r.step] += 1;
-
+  due.forEach(({ step }) => { readyByStep[step] += 1; });
   return {
-    eligibleWebOnly: eligible,
-    step1Sent,
-    step2Sent,
-    step3Sent,
-    readyNow: readyNow.length,
-    readyByStep,
-    stepGapDays: stepGapDays(),
-    minGapDays: minGapBetweenSendsDays(),
+    order: ['strava', 'app', 'premium'],
+    step1Sent, step2Sent, step3Sent, readyNow: due.length, readyByStep, stepGapDays: stepGapDays(),
   };
 }
 
@@ -472,8 +331,6 @@ module.exports = {
   sendStep,
   findReadyCandidates,
   getCampaignStats,
-  determineNextStep,
-  isStepReady,
   isEligibleBase,
   renderHtml,
   verifyUnsubscribeToken,

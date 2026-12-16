@@ -9,6 +9,8 @@ import {
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthProvider';
 import { resolveDistanceUnitSystem, paceUnit } from '../../utils/unitsConverter';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const PRIMARY = '#767EB5';
 
@@ -108,6 +110,10 @@ function availableSports(tests) {
  */
 export default function LT2TrendSparkline({ tests = [], sport = 'all', getLT2 = null }) {
   const { user } = useAuth();
+  // `tr`: the test objects below are called `t`.
+  const { t: tr } = useTranslation('dashboardCharts');
+  const dateLocale = getLocale('en-US');
+  const sportLabel = (s) => tr(`sportShort.${s}`, { defaultValue: s.charAt(0).toUpperCase() + s.slice(1) });
   const unitSystem = resolveDistanceUnitSystem(user);
 
   // When parent says 'all', let the user pick inside the card
@@ -140,11 +146,11 @@ export default function LT2TrendSparkline({ tests = [], sport = 'all', getLT2 = 
           : estimateLT2(t.results, t.sport, unitSystem);
         if (!lt2) return null;
         const date = new Date(t.date);
-        const label = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+        const label = date.toLocaleDateString(dateLocale, { month: 'short', year: '2-digit' });
         return { label, value: lt2.value, unit: lt2.unit, date };
       })
       .filter(Boolean);
-  }, [tests, activeSport, unitSystem, getLT2]);
+  }, [tests, activeSport, unitSystem, getLT2, dateLocale]);
 
   const hasData = chartData.length >= 2;
 
@@ -179,7 +185,7 @@ export default function LT2TrendSparkline({ tests = [], sport = 'all', getLT2 = 
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-gray-800">LT2 Trend</h3>
+          <h3 className="text-sm font-semibold text-gray-800">{tr('lt2Trend.title')}</h3>
           {/* Sport tabs — only show when multiple sports available or parent is 'all' */}
           {(sport === 'all' || sports.length > 1) && sports.length > 0 && (
             <div className="flex gap-1">
@@ -193,14 +199,14 @@ export default function LT2TrendSparkline({ tests = [], sport = 'all', getLT2 = 
                       : 'text-gray-400 hover:text-gray-600'
                   }`}
                 >
-                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                  {sportLabel(s)}
                 </button>
               ))}
             </div>
           )}
           {sport !== 'all' && sports.length <= 1 && (
             <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-600">
-              {activeSport.charAt(0).toUpperCase() + activeSport.slice(1)}
+              {sportLabel(activeSport)}
             </span>
           )}
         </div>
@@ -228,7 +234,7 @@ export default function LT2TrendSparkline({ tests = [], sport = 'all', getLT2 = 
             </svg>
           </div>
           <p className="text-xs text-gray-500 max-w-[180px]">
-            Enter more tests to see LT2 trend
+            {tr('lt2Trend.empty')}
           </p>
         </div>
       ) : (
@@ -262,8 +268,10 @@ export default function LT2TrendSparkline({ tests = [], sport = 'all', getLT2 = 
             </span>
             {delta !== null && (
               <span className={improving ? 'text-green-600 font-medium' : declining ? 'text-red-500 font-medium' : 'text-gray-400'}>
-                {delta > 0 ? '+' : delta < 0 ? '−' : ''}
-                {fmtV(Math.abs(delta))} {latest.unit} over {monthsDiff} mo
+                {tr('lt2Trend.deltaOver', {
+                  delta: `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${fmtV(Math.abs(delta))} ${latest.unit}`,
+                  months: monthsDiff,
+                })}
               </span>
             )}
           </div>

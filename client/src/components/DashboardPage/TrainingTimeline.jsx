@@ -27,12 +27,25 @@ import {
   formatHours,
 } from '../../utils/trainingTimeline';
 import { localCalendarDateKey } from '../../utils/calendarDateKeys';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale } from '../../i18n/format';
 
 const WINDOWS = [
-  { id: 14, label: '2w' },
-  { id: 42, label: '6w' },
-  { id: 90, label: '3m' },
+  { id: 14, labelKey: 'timeline.windows.w2' },
+  { id: 42, labelKey: 'timeline.windows.w6' },
+  { id: 90, labelKey: 'timeline.windows.m3' },
 ];
+
+// The timeline builder formats its day labels in English; redo them from the
+// date key in the current language.
+function pointDate(p, options, fallback) {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(String(p?.date || '')) ? new Date(`${p.date}T12:00:00`) : null;
+  if (!d || Number.isNaN(d.getTime())) return fallback;
+  return d.toLocaleDateString(getLocale('en-GB'), options);
+}
+const pointLabel = (p) => pointDate(p, { day: 'numeric', month: 'short' }, p?.label);
+const pointWeekday = (p) => pointDate(p, { weekday: 'short' }, p?.weekday);
 
 const PREFS_KEY = 'lachart:timelinePrefs';
 
@@ -212,17 +225,18 @@ function PlanChart({ timeline, onHover, hovered }) {
 // ── Card ───────────────────────────────────────────────────────────
 
 function Legend({ view }) {
+  const { t } = useTranslation('dashboardCharts');
   if (view === 'balance') {
     return (
       <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
         {ZONE_META.map((z) => (
           <span key={z.key} className="inline-flex items-center gap-1 text-[10px] text-gray-500">
             <span className="w-2 h-2 rounded-sm" style={{ background: z.color }} />
-            {z.label} {z.name}
+            {z.label} {t(`zoneNames.${z.key}`, { defaultValue: z.name })}
           </span>
         ))}
         <span className="inline-flex items-center gap-1 text-[10px] text-gray-400">
-          <span className="w-2 h-2 rounded-sm bg-gray-200" /> No HR data
+          <span className="w-2 h-2 rounded-sm bg-gray-200" /> {t('timeline.noHrData')}
         </span>
       </div>
     );
@@ -231,10 +245,10 @@ function Legend({ view }) {
     return (
       <div className="flex gap-3 mt-2">
         <span className="inline-flex items-center gap-1 text-[10px] text-gray-500">
-          <span className="w-2 h-2 rounded-sm bg-orange-500" /> Did more than planned
+          <span className="w-2 h-2 rounded-sm bg-orange-500" /> {t('timeline.didMore')}
         </span>
         <span className="inline-flex items-center gap-1 text-[10px] text-gray-500">
-          <span className="w-2 h-2 rounded-sm bg-blue-400" /> Did less
+          <span className="w-2 h-2 rounded-sm bg-blue-400" /> {t('timeline.didLess')}
         </span>
       </div>
     );
@@ -242,27 +256,28 @@ function Legend({ view }) {
   return (
     <div className="flex gap-3 mt-2">
       <span className="inline-flex items-center gap-1 text-[10px] text-gray-500">
-        <span className="w-2 h-2 rounded-sm bg-indigo-400" /> Daily TSS
+        <span className="w-2 h-2 rounded-sm bg-indigo-400" /> {t('timeline.dailyTss')}
       </span>
       <span className="inline-flex items-center gap-1 text-[10px] text-gray-500">
-        <span className="w-3 h-[2px] bg-orange-500" /> Rolling 7 days
+        <span className="w-3 h-[2px] bg-orange-500" /> {t('timeline.rolling7')}
       </span>
     </div>
   );
 }
 
 function HoverDetail({ point }) {
+  const { t } = useTranslation('dashboardCharts');
   if (!point) return null;
   return (
     <div className="mt-2 rounded-lg bg-gray-50 px-2.5 py-2 text-[11px]">
       <div className="flex items-center justify-between">
         <span className="font-bold text-gray-900">
-          {point.weekday} {point.label}
-          {point.isToday ? <span className="ml-1 text-indigo-600">· today</span> : null}
+          {pointWeekday(point)} {pointLabel(point)}
+          {point.isToday ? <span className="ml-1 text-indigo-600">· {t('timeline.todayAxis')}</span> : null}
         </span>
         <span className="text-gray-500">
           {point.actual} TSS
-          {point.planned > 0 ? <span className="text-gray-400"> / {point.planned} planned</span> : null}
+          {point.planned > 0 ? <span className="text-gray-400"> / {t('timeline.plannedValue', { value: point.planned })}</span> : null}
         </span>
       </div>
       {point.sessions.length ? (
@@ -270,7 +285,7 @@ function HoverDetail({ point }) {
           {point.sessions.map((s) => s.title).join(' · ')}
         </div>
       ) : (
-        <div className="text-gray-400 mt-0.5">No session</div>
+        <div className="text-gray-400 mt-0.5">{t('timeline.noSession')}</div>
       )}
       {point.zones ? (
         <div className="flex flex-wrap gap-x-2 mt-1">
@@ -282,13 +297,14 @@ function HoverDetail({ point }) {
         </div>
       ) : null}
       {point.rolling7Complete ? (
-        <div className="text-gray-400 mt-0.5">Carrying {point.rolling7} TSS over 7 days</div>
+        <div className="text-gray-400 mt-0.5">{t('timeline.carrying7', { tss: point.rolling7 })}</div>
       ) : null}
     </div>
   );
 }
 
 function Summary({ timeline, view, zoneReason = null, backfill = null }) {
+  const { t } = useTranslation('dashboardCharts');
   if (view === 'balance') {
     if (!timeline.split) {
       // Two different problems, two different fixes — telling someone to set
@@ -296,47 +312,46 @@ function Summary({ timeline, view, zoneReason = null, backfill = null }) {
       // The server says which of these it is; earlier versions guessed and got
       // it wrong twice.
       const MESSAGES = {
-        'no-zones': 'Your profile has no heart-rate zones yet. Set them in Settings — or run a lactate test, which fills them in — and this view works from your existing sessions.',
-        'no-sessions': 'No sessions in this window.',
+        'no-zones': t('timeline.noZones'),
+        'no-sessions': t('timeline.noSessions'),
       };
       return (
         <p className="text-[11px] text-gray-500 mt-2">
           {MESSAGES[zoneReason]
             || (timeline.coverage.unmeasuredSec > 0
-              ? 'None of the sessions in this window recorded heart rate.'
-              : 'No sessions in this window.')}
+              ? t('timeline.noHrRecorded')
+              : t('timeline.noSessions'))}
         </p>
       );
     }
     return (
       <div className="mt-2">
         <div className="flex items-baseline gap-3 text-xs">
-          <span><span className="font-bold text-emerald-600">{timeline.split.easyPct}%</span> <span className="text-gray-500">easy (Z1–2)</span></span>
-          <span><span className="font-bold text-amber-600">{timeline.split.greyPct}%</span> <span className="text-gray-500">grey (Z3)</span></span>
-          <span><span className="font-bold text-rose-600">{timeline.split.hardPct}%</span> <span className="text-gray-500">hard (Z4–5)</span></span>
+          <span><span className="font-bold text-emerald-600">{timeline.split.easyPct}%</span> <span className="text-gray-500">{t('timeline.easy')}</span></span>
+          <span><span className="font-bold text-amber-600">{timeline.split.greyPct}%</span> <span className="text-gray-500">{t('timeline.grey')}</span></span>
+          <span><span className="font-bold text-rose-600">{timeline.split.hardPct}%</span> <span className="text-gray-500">{t('timeline.hard')}</span></span>
         </div>
         {/* An average never reaches Z4, so an estimated week always reports no
             hard work. Saying 0% without that caveat is worse than saying
             nothing — an athlete could read it as a training problem. */}
         {timeline.split.hardPct === 0 && timeline.coverage.estimatedPct > 50 ? (
           <p className="text-[10px] text-amber-700 mt-1">
-            The 0% hard is the estimate, not your training: a session average never lands in
-            Z4–5, however hard the intervals were.
+            {t('timeline.zeroHardNote')}
           </p>
         ) : null}
         {timeline.coverage.estimatedPct > 0 ? (
           <p className="text-[10px] text-gray-400 mt-1">
-            {timeline.coverage.estimatedPct}% of this is still estimated from session averages,
-            which flattens every interval into one zone.
+            {t('timeline.estimatedNote', { pct: timeline.coverage.estimatedPct })}
+            {' '}
             {backfill?.remaining > 0
-              ? ` Fetching the real traces a few at a time — ${backfill.remaining} left. Reopen this and it sharpens.`
+              ? t('timeline.backfillRemaining', { remaining: backfill.remaining })
               : backfill?.fetched > 0
-                ? ` Just fetched ${backfill.fetched} — reopen this to see them.`
-                : ' Waiting on Strava for the traces; it retries each time you open this.'}
+                ? t('timeline.backfillFetched', { fetched: backfill.fetched })
+                : t('timeline.backfillWaiting')}
           </p>
         ) : timeline.coverage.pct < 90 ? (
           <p className="text-[10px] text-gray-400 mt-1">
-            Based on {timeline.coverage.pct}% of recorded time — the rest had no heart-rate data.
+            {t('timeline.basedOn', { pct: timeline.coverage.pct })}
           </p>
         ) : null}
       </div>
@@ -345,25 +360,32 @@ function Summary({ timeline, view, zoneReason = null, backfill = null }) {
 
   if (view === 'plan') {
     if (!timeline.compliance) {
-      return <p className="text-[11px] text-gray-500 mt-2">Nothing planned in this window.</p>;
+      return <p className="text-[11px] text-gray-500 mt-2">{t('timeline.nothingPlanned')}</p>;
     }
     const c = timeline.compliance;
     return (
       <div className="mt-2 text-xs text-gray-600">
-        <span className="font-bold text-gray-900">{c.pct}%</span> of planned load completed
-        <span className="text-gray-400"> ({c.actualTss} of {c.plannedTss} TSS)</span>
-        {c.missedDays > 0 ? <span className="text-blue-600"> · {c.missedDays} missed</span> : null}
-        {c.extraDays > 0 ? <span className="text-orange-600"> · {c.extraDays} unplanned</span> : null}
+        <Trans
+          i18nKey="dashboardCharts:timeline.compliance"
+          values={{ pct: c.pct, actual: c.actualTss, planned: c.plannedTss }}
+          components={{ b: <span className="font-bold text-gray-900" />, muted: <span className="text-gray-400" /> }}
+        />
+        {c.missedDays > 0 ? <span className="text-blue-600"> · {t('timeline.missed', { days: c.missedDays })}</span> : null}
+        {c.extraDays > 0 ? <span className="text-orange-600"> · {t('timeline.unplanned', { days: c.extraDays })}</span> : null}
       </div>
     );
   }
 
   return (
     <div className="mt-2 text-xs text-gray-600">
-      Carrying <span className="font-bold text-gray-900">{timeline.rolling7} TSS</span> over the last 7 days
+      <Trans
+        i18nKey="dashboardCharts:timeline.carryingLast7"
+        values={{ tss: timeline.rolling7 }}
+        components={{ b: <span className="font-bold text-gray-900" /> }}
+      />
       {timeline.rolling7Change !== null ? (
         <span className={timeline.rolling7Change >= 0 ? 'text-orange-600' : 'text-blue-600'}>
-          {' '}({timeline.rolling7Change >= 0 ? '+' : ''}{timeline.rolling7Change}% vs a week ago)
+          {' '}{t('timeline.vsWeekAgo', { change: `${timeline.rolling7Change >= 0 ? '+' : ''}${timeline.rolling7Change}` })}
         </span>
       ) : null}
     </div>
@@ -378,6 +400,7 @@ export default function TrainingTimeline({
   user = null,
   loading = false,
 }) {
+  const { t } = useTranslation('dashboardCharts');
   const saved = useMemo(readPrefs, []);
   const [view, setView] = useState(saved.view || 'flow');
   const [sportFilter, setSportFilter] = useState(saved.sportFilter || 'all');
@@ -440,12 +463,12 @@ export default function TrainingTimeline({
               key={v.id}
               type="button"
               onClick={() => setView(v.id)}
-              title={v.hint}
+              title={t(`timeline.viewHint.${v.id}`, { defaultValue: v.hint })}
               className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                 view === v.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              {v.label}
+              {t(`timeline.viewLabel.${v.id}`, { defaultValue: v.label })}
             </button>
           ))}
         </div>
@@ -453,7 +476,7 @@ export default function TrainingTimeline({
           type="button"
           onClick={() => setFullscreen((f) => !f)}
           className="p-1.5 hover:bg-gray-100 rounded-lg"
-          aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
+          aria-label={fullscreen ? t('timeline.exitFullScreen') : t('timeline.fullScreen')}
         >
           {fullscreen
             ? <ArrowsPointingInIcon className="w-4 h-4 text-gray-400" />
@@ -475,7 +498,7 @@ export default function TrainingTimeline({
                   : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
               }`}
             >
-              {s.label}
+              {s.id === 'all' ? t('filters.all') : t(`sportShort.${s.id}`, { defaultValue: s.label })}
             </button>
           ))}
         </div>
@@ -491,13 +514,13 @@ export default function TrainingTimeline({
                   : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-50'
               }`}
             >
-              {w.label}
+              {t(w.labelKey)}
             </button>
           ))}
         </div>
         {view === 'balance' ? (
           <div className="inline-flex p-0.5 rounded-lg bg-gray-100">
-            {[{ id: 'hr', label: 'HR' }, { id: 'power', label: 'Power / Pace' }].map((m) => (
+            {[{ id: 'hr', label: t('common:metrics.hr') }, { id: 'power', label: t('timeline.powerPace') }].map((m) => (
               <button
                 key={m.id}
                 type="button"
@@ -519,7 +542,7 @@ export default function TrainingTimeline({
               onChange={(e) => setShowPlan(e.target.checked)}
               className="rounded border-gray-300 text-primary focus:ring-primary w-3.5 h-3.5"
             />
-            Overlay plan
+            {t('timeline.overlayPlan')}
           </label>
         ) : null}
       </div>
@@ -558,7 +581,7 @@ export default function TrainingTimeline({
                 ? { right: 0 }
                 : { left: `${pct}%`, transform: 'translateX(-50%)' }}
             >
-              {isLast ? 'today' : p.label}
+              {isLast ? t('timeline.todayAxis') : pointLabel(p)}
             </span>
           );
         })}
@@ -579,7 +602,7 @@ export default function TrainingTimeline({
       >
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between px-4 sm:px-6 pt-4">
-            <h3 className="text-lg font-bold text-gray-900">Training Timeline</h3>
+            <h3 className="text-lg font-bold text-gray-900">{t('timeline.title')}</h3>
           </div>
           {body}
         </div>
@@ -591,13 +614,13 @@ export default function TrainingTimeline({
   return (
     <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-lg">
       <div className="flex items-center justify-between gap-2 mb-1">
-        <h3 className="text-base font-bold text-gray-900 whitespace-nowrap">Training Timeline</h3>
+        <h3 className="text-base font-bold text-gray-900 whitespace-nowrap">{t('timeline.title')}</h3>
         {/* Hidden on phones: at that width it wraps the title onto two lines and
             squeezes itself onto two more, for a sentence the view tabs and the
             summary line underneath already convey. */}
         <span className="hidden sm:flex text-[10px] text-gray-400 items-center gap-1 text-right">
           <InformationCircleIcon className="w-3.5 h-3.5 shrink-0" />
-          {TIMELINE_VIEWS.find((v) => v.id === view)?.hint}
+          {t(`timeline.viewHint.${view}`, { defaultValue: TIMELINE_VIEWS.find((v) => v.id === view)?.hint })}
         </span>
       </div>
       {body}

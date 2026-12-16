@@ -13,6 +13,9 @@ import {
 } from "chart.js";
 import { ChartBarIcon } from '@heroicons/react/24/outline';
 import SessionMetricsChart from './SessionMetricsChart';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('liveTest');
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -26,6 +29,7 @@ const formatValue = (value, unit = '') => {
  * the parent already provides its own card wrapper (e.g. LactateTestingPage).
  */
 const LactateChart = ({ lactateValues, historicalData, laps, embedded = false }) => {
+  useTranslation('liveTest'); // re-render on a language change
   const chartData = useMemo(() => {
     if (!lactateValues.length) return { labels: [], datasets: [] };
 
@@ -60,7 +64,7 @@ const LactateChart = ({ lactateValues, historicalData, laps, embedded = false })
       labels: powerData.map(p => `${Math.round(p)}W`),
       datasets: [
         {
-          label: "Lactate (mmol/L)",
+          label: tr('laMmol'),
           data: lactateData,
           borderColor: "#3F8CFE",
           backgroundColor: "#3F8CFE",
@@ -71,7 +75,7 @@ const LactateChart = ({ lactateValues, historicalData, laps, embedded = false })
           yAxisID: "y",
         },
         {
-          label: "Heart Rate (BPM)",
+          label: tr('hrBPM'),
           data: heartRateData,
           borderColor: "#E7515A",
           backgroundColor: "#E7515A",
@@ -150,12 +154,12 @@ const LactateChart = ({ lactateValues, historicalData, laps, embedded = false })
               const sortedValues = [...lactateValues].sort((a, b) => (a.power || 0) - (b.power || 0));
               const lv = sortedValues[index];
               
-              if (label === "Lactate (mmol/L)") {
+              if (label === tr('laMmol')) {
                 if (lv) {
-                  return `${label}: ${value.toFixed(2)} mmol/L | Power: ${Math.round(lv.power)}W`;
+                  return `${label}: ${value.toFixed(2)} mmol/L | ${tr('power')}: ${Math.round(lv.power)}W`;
                 }
                 return `${label}: ${value.toFixed(2)} mmol/L`;
-              } else if (label === "Heart Rate (BPM)") {
+              } else if (label === tr('hrBPM')) {
                 if (value === null || value === undefined || value === 0) return null;
                 return `${label}: ${Math.round(value)} bpm`;
               }
@@ -217,14 +221,14 @@ const LactateChart = ({ lactateValues, historicalData, laps, embedded = false })
     <>
       {!hasData ? (
         <div className="text-center py-8 text-gray-500 bg-white/60 border border-white/40 rounded-2xl text-sm">
-          <p>No lactate values entered yet.</p>
-          <p className="mt-1 text-xs">Add lactate values after each work interval to see the curve.</p>
+          <p>{tr('noLactate')}</p>
+          <p className="mt-1 text-xs">{tr('noLactateHint')}</p>
         </div>
       ) : (
         <div className="space-y-4">
           <div>
             {!embedded && (
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">Lactate vs Power</h3>
+              <h3 className="text-sm font-semibold text-gray-700 mb-2">{tr('laVsPower')}</h3>
             )}
             {/* No extra padding here — let the parent card provide it */}
             <div style={{ width: '100%', height: 280 }}>
@@ -244,14 +248,14 @@ const LactateChart = ({ lactateValues, historicalData, laps, embedded = false })
           )}
 
           <div className="pt-4 border-t border-white/40">
-            <h3 className="text-sm font-semibold text-gray-700 mb-2">Test Summary</h3>
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">{tr('testSummary')}</h3>
             <div className="grid grid-cols-3 gap-3 text-sm">
               <div>
-                <div className="text-gray-500 text-xs">Lactate Values</div>
+                <div className="text-gray-500 text-xs">{tr('laValues')}</div>
                 <div className="font-semibold text-gray-900">{lactateValues.length}</div>
               </div>
               <div>
-                <div className="text-gray-500 text-xs">Power Range</div>
+                <div className="text-gray-500 text-xs">{tr('powerRange')}</div>
                 <div className="font-semibold text-gray-900">
                   {(() => {
                     const sortedValues = [...lactateValues].sort((a, b) => (a.power || 0) - (b.power || 0));
@@ -261,7 +265,7 @@ const LactateChart = ({ lactateValues, historicalData, laps, embedded = false })
                 </div>
               </div>
               <div>
-                <div className="text-gray-500 text-xs">Max Lactate</div>
+                <div className="text-gray-500 text-xs">{tr('maxLactate')}</div>
                 <div className="font-semibold text-gray-900">
                   {Math.max(...lactateValues.map((lv) => lv.lactate)).toFixed(2)} mmol/L
                 </div>
@@ -284,8 +288,7 @@ const LactateChart = ({ lactateValues, historicalData, laps, embedded = false })
       className="bg-white/60 backdrop-blur-lg rounded-3xl border border-white/30 shadow-xl p-4 sm:p-6"
     >
       <h2 className="text-base font-bold mb-3 flex items-center gap-2">
-        <ChartBarIcon className="w-5 h-5" />
-        Lactate Curve Analysis
+        <ChartBarIcon className="w-5 h-5" /> {tr('analysis')}
       </h2>
       {inner}
     </motion.div>

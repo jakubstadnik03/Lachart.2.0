@@ -11,9 +11,11 @@ import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { fetchHealthToday, fetchHealthCatalog } from '../../services/healthApi';
 import EpisodeCard from '../Health/EpisodeCard';
 import HealthCheckInModal from '../Health/HealthCheckInModal';
+import { useTranslation } from '../../i18n';
 
 export default function HealthStatusCard({ athleteId = null }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('dashboard');
   const [items, setItems] = useState([]);
   const [functionalTests, setFunctionalTests] = useState({});
   const [checkInTarget, setCheckInTarget] = useState(null);
@@ -41,13 +43,13 @@ export default function HealthStatusCard({ athleteId = null }) {
   return (
     <div className="mb-4">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-sm font-semibold text-gray-800">Health</h2>
+        <h2 className="text-sm font-semibold text-gray-800">{t('health.title')}</h2>
         <button
           type="button"
           onClick={() => navigate('/health')}
           className="flex items-center gap-0.5 text-xs text-blue-600 font-medium"
         >
-          All details <ChevronRightIcon className="w-3.5 h-3.5" />
+          {t('health.allDetails')} <ChevronRightIcon className="w-3.5 h-3.5" />
         </button>
       </div>
 

@@ -9,6 +9,10 @@
  */
 
 import { paceToViewer, viewerPaceSuffix, viewerPaceUnitLabel, viewerUnitSystem } from './viewerUnits';
+import { getFixedT } from '../i18n';
+import { getLocale } from '../i18n/format';
+
+const tr = getFixedT('training');
 
 /**
  * Pace leaves the engine as seconds per kilometre. The viewer may read in
@@ -91,21 +95,19 @@ export function fmtDemandRange(lo, hi, kind, storageMode) {
 
 /** "faster than 10:31/mi" for a pace sport, "above 288 W" for the bike. */
 export function fmtDemandOver(demand, kind, storageMode) {
-  const word = kind === 'bike' ? 'above' : 'faster than';
-  return `${word} ${fmtDemand(demand, kind, storageMode)}`;
+  return tr(kind === 'bike' ? 'vs.above' : 'vs.faster', { value: fmtDemand(demand, kind, storageMode) });
 }
 
 /** The other end of the same sentence. */
 export function fmtDemandUnder(demand, kind, storageMode) {
-  const word = kind === 'bike' ? 'below' : 'slower than';
-  return `${word} ${fmtDemand(demand, kind, storageMode)}`;
+  return tr(kind === 'bike' ? 'vs.below' : 'vs.slower', { value: fmtDemand(demand, kind, storageMode) });
 }
 
 /** What the demand axis is measuring, for the axis label. */
 export function demandUnitLabel(kind, storageMode) {
-  if (kind === 'bike') return 'Watts';
+  if (kind === 'bike') return tr('insights:axis.watts');
   if (storageMode === 'speed') return viewerUnitSystem() === 'imperial' ? 'mph' : 'km/h';
-  return `Pace (${viewerPaceUnitLabel('run')})`;
+  return tr('insights:axis.pace', { unit: viewerPaceUnitLabel('run') });
 }
 
 export function fmtHours(sec) {
@@ -121,19 +123,19 @@ export function fmtHours(sec) {
 export function fmtShortDate(d) {
   const t = new Date(d);
   if (Number.isNaN(t.getTime())) return '';
-  return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return t.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
 }
 
 export function fmtLongDate(d) {
   const t = new Date(d);
   if (Number.isNaN(t.getTime())) return '';
-  return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return t.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** "3 weeks" / "4 months" — how a coach says how old a test is. */
 export function fmtAge(days) {
   const d = Math.round(Number(days) || 0);
-  if (d < 14) return `${d} day${d === 1 ? '' : 's'}`;
-  if (d < 70) return `${Math.round(d / 7)} weeks`;
-  return `${Math.round(d / 30)} months`;
+  if (d < 14) return tr('insights:age.days', { count: d });
+  if (d < 70) return tr('insights:age.weeks', { count: Math.round(d / 7) });
+  return tr('insights:age.months', { count: Math.round(d / 30) });
 }

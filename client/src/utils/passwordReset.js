@@ -1,3 +1,5 @@
+import tc from '../i18n/content';
+
 // Matches the server's rule in forgot-password-abl.js (resetPassword).
 export const MIN_PASSWORD_LENGTH = 8;
 
@@ -7,7 +9,7 @@ export const RESET_LINK_INVALID =
 /** Client-side checks before the request; returns an error message or ''. */
 export function validateNewPassword(password, confirmPassword) {
   if (!password || password.length < MIN_PASSWORD_LENGTH) {
-    return `Your password must have at least ${MIN_PASSWORD_LENGTH} characters.`;
+    return tc('Your password must have at least {{n}} characters.', { n: MIN_PASSWORD_LENGTH });
   }
   if (password !== confirmPassword) return 'The passwords do not match.';
   return '';

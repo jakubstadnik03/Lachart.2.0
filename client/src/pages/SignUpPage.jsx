@@ -18,6 +18,9 @@ import { isCapacitorNative } from '../utils/isNativeApp';
 import { signInWithGoogleNative } from '../utils/nativeGoogleAuth';
 import { signInWithAppleNative } from '../utils/nativeAppleAuth';
 import { signInWithAppleWeb } from '../utils/webAppleAuth';
+import { useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
+import LanguageSelect from '../components/Settings/LanguageSelect';
 
 const SignUpPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -43,6 +46,7 @@ const SignUpPage = () => {
   const [googleRoleChoice, setGoogleRoleChoice] = useState('athlete');
   const [googleModalAcceptedTerms, setGoogleModalAcceptedTerms] = useState(false);
   const { addNotification } = useNotification();
+  const { t } = useTranslation('auth');
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -81,19 +85,19 @@ const SignUpPage = () => {
     setError(null);
     setEmailExists(false);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      setError('Please enter a valid email address.');
+      setError(t('signupErrors.invalidEmail'));
       return;
     }
     if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+      setError(t('signupErrors.passwordTooShort'));
       return;
     }
     if (formData.password !== formData.confirmPassword) {
-      setError("Passwords don't match.");
+      setError(t('signupErrors.passwordMismatch'));
       return;
     }
     if (!acceptedTerms) {
-      setError('You must accept the Terms and Privacy Policy.');
+      setError(t('signupErrors.mustAcceptTerms'));
       return;
     }
     try {
@@ -116,11 +120,12 @@ const SignUpPage = () => {
     } catch (error) {
       const data = error.response?.data;
       if (data?.code === 'EMAIL_EXISTS') setEmailExists(true);
-      const message = data?.error || data?.message || data?.details || 'Registration failed';
+      const serverMessage = data?.error || data?.message || data?.details;
+      const message = serverMessage || t('signupErrors.registrationFailed');
       setError(message);
       trackEvent('register_error', {
         method: 'email',
-        error: data?.code || message,
+        error: data?.code || serverMessage || 'Registration failed',
       });
     }
   };
@@ -136,7 +141,7 @@ const SignUpPage = () => {
       setShowGoogleRoleModal(true);
     } catch (error) {
       console.error('Google auth error:', error);
-      addNotification('Google authentication failed', 'error');
+      addNotification(t('signupErrors.googleAuthFailed'), 'error');
     }
   };
 
@@ -149,8 +154,8 @@ const SignUpPage = () => {
     } catch (err) {
       console.error('Native Google Sign-Up error:', err);
       const msg = err?.message?.includes('cancel') || err?.message?.includes('Cancel')
-        ? 'Google sign-up was cancelled.'
-        : 'Google sign-up failed. Please try again.';
+        ? t('signupErrors.googleCancelled')
+        : t('signupErrors.googleFailed');
       addNotification(msg, 'error');
       setError(msg);
     }
@@ -163,7 +168,7 @@ const SignUpPage = () => {
     try {
       setError(null);
       if (!acceptedTerms) {
-        setError('Please accept the Terms & Privacy Policy first.');
+        setError(t('signupErrors.acceptTermsFirst'));
         return;
       }
       const { identityToken, user: appleUser } = await signInWithAppleNative();
@@ -180,7 +185,7 @@ const SignUpPage = () => {
         await login(null, null, result.data.token, result.data.user);
         return;
       }
-      addNotification('Apple authentication failed', 'error');
+      addNotification(t('signupErrors.appleAuthFailed'), 'error');
     } catch (err) {
       // ASAuthorizationError.canceled = 1001 — silent on cancel.
       const msg = String(err?.message || err || '').toLowerCase();
@@ -193,8 +198,8 @@ const SignUpPage = () => {
       if (!isCancel) {
         const serverErr = err?.response?.data;
         const detail = serverErr?.reason || serverErr?.error || err?.message;
-        addNotification(detail || 'Apple sign-up failed', 'error');
-        setError(detail || 'Apple sign-up failed');
+        addNotification(detail || t('signupErrors.appleFailed'), 'error');
+        setError(detail || t('signupErrors.appleFailed'));
       }
     }
   };
@@ -215,13 +220,13 @@ const SignUpPage = () => {
         saveUserToStorage(result.data.user);
         api.defaults.headers.common['Authorization'] = `Bearer ${result.data.token}`;
         await login(null, null, result.data.token, result.data.user);
-        addNotification('Signed up with Apple', 'success');
+        addNotification(t('signupErrors.appleSuccess'), 'success');
         navigate('/dashboard', { replace: true });
       }
     } catch (err) {
       if (!err?.cancelled) {
         const serverErr = err?.response?.data;
-        const detail = serverErr?.reason || serverErr?.error || err?.message || 'Apple sign-up failed';
+        const detail = serverErr?.reason || serverErr?.error || err?.message || t('signupErrors.appleFailed');
         addNotification(detail, 'error');
       }
     }
@@ -230,7 +235,7 @@ const SignUpPage = () => {
   const finalizeGoogleSignup = async () => {
     if (!pendingGoogleCredential) return;
     if (!googleModalAcceptedTerms) {
-      addNotification('Please accept the Terms & Conditions and Privacy Policy to continue.', 'error');
+      addNotification(t('signupErrors.acceptTermsToContinue'), 'error');
       return;
     }
 
@@ -267,13 +272,13 @@ const SignUpPage = () => {
       // Surface the real server error (and its code) instead of a generic
       // message — both so the user knows what to do and so analytics can
       // finally tell us WHY Google sign-ups fail.
-      const message = data.error || 'Google sign-up failed. Please try again.';
+      const message = data.error || t('signupErrors.googleFailed');
       addNotification(message, 'error');
       setError(message);
-      trackEvent('register_error', { method: 'google', error: data.code || message });
+      trackEvent('register_error', { method: 'google', error: data.code || data.error || 'Google sign-up failed. Please try again.' });
     } catch (error) {
       console.error('Google finalize error:', error);
-      const message = 'Network error during Google sign-up. Please check your connection and try again.';
+      const message = t('signupErrors.googleNetwork');
       addNotification(message, 'error');
       setError(message);
       trackEvent('register_error', { method: 'google', error: 'network_error' });
@@ -293,7 +298,7 @@ const SignUpPage = () => {
           paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)',
         }}>
 
-        <div className="px-5 pt-1 pb-2">
+        <div className="px-5 pt-1 pb-2 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate('/login')}
@@ -302,7 +307,7 @@ const SignUpPage = () => {
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
-            Sign In
+            {t('shared.signIn')}
           </button>
         </div>
 
@@ -312,7 +317,7 @@ const SignUpPage = () => {
               <img className="w-full h-full object-contain" src="/images/LaChart.png" alt="LaChart" />
             </div>
             <h1 className="text-xl font-bold text-primary tracking-tight">LaChart</h1>
-            <p className="mt-0.5 text-xs text-gray-500">Join LaChart to start tracking</p>
+            <p className="mt-0.5 text-xs text-gray-500">{t('signup.subtitleNative')}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-2">
@@ -321,7 +326,7 @@ const SignUpPage = () => {
                 type="text"
                 autoComplete="given-name"
                 required
-                placeholder="First Name"
+                placeholder={t('shared.firstName')}
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="flex-1 min-w-0 px-3.5 py-2.5 bg-gray-100 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none focus:bg-gray-200 transition-colors"
@@ -330,7 +335,7 @@ const SignUpPage = () => {
                 type="text"
                 autoComplete="family-name"
                 required
-                placeholder="Last Name"
+                placeholder={t('shared.lastName')}
                 value={formData.surname}
                 onChange={(e) => setFormData({ ...formData, surname: e.target.value })}
                 className="flex-1 min-w-0 px-3.5 py-2.5 bg-gray-100 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none focus:bg-gray-200 transition-colors"
@@ -341,7 +346,7 @@ const SignUpPage = () => {
               type="email"
               autoComplete="email"
               required
-              placeholder="Email"
+              placeholder={t('common:people.email')}
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="w-full px-3.5 py-2.5 bg-gray-100 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none focus:bg-gray-200 transition-colors"
@@ -352,7 +357,7 @@ const SignUpPage = () => {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 required
-                placeholder="Password"
+                placeholder={t('common:people.password')}
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 className="w-full px-3.5 py-2.5 bg-gray-100 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none focus:bg-gray-200 transition-colors pr-11"
@@ -370,7 +375,7 @@ const SignUpPage = () => {
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 required
-                placeholder="Confirm Password"
+                placeholder={t('shared.confirmPassword')}
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                 className="w-full px-3.5 py-2.5 bg-gray-100 rounded-xl text-[15px] text-gray-900 placeholder-gray-400 outline-none focus:bg-gray-200 transition-colors pr-11"
@@ -384,12 +389,12 @@ const SignUpPage = () => {
             </div>
 
             <div>
-              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide px-0.5 mb-1.5">I am a...</p>
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide px-0.5 mb-1.5">{t('signup.iAmA')}</p>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'athlete', icon: '🏃', label: 'Athlete' },
-                  { id: 'coach', icon: '📋', label: 'Coach' },
-                  { id: 'tester', icon: '🔬', label: 'Lab' },
+                  { id: 'athlete', icon: '🏃', label: t('common:people.athlete') },
+                  { id: 'coach', icon: '📋', label: t('common:people.coach') },
+                  { id: 'tester', icon: '🔬', label: t('signup.roleLab') },
                 ].map((r) => (
                   <button
                     key={r.id}
@@ -418,14 +423,13 @@ const SignUpPage = () => {
                 required
               />
               <label htmlFor="nativeAcceptTerms" className="text-xs text-gray-500 leading-snug">
-                I agree to the{' '}
-                <button type="button" onClick={() => setShowTermsModal(true)} className="text-primary font-medium">
-                  Terms &amp; Conditions
-                </button>{' '}
-                and{' '}
-                <a href="https://lachart.net/privacy" target="_blank" rel="noopener noreferrer" className="text-primary font-medium">
-                  Privacy Policy
-                </a>
+                <Trans
+                  i18nKey="auth:signup.agree"
+                  components={{
+                    terms: <button type="button" onClick={() => setShowTermsModal(true)} className="text-primary font-medium" />,
+                    privacy: <a href="https://lachart.net/privacy" target="_blank" rel="noopener noreferrer" className="text-primary font-medium">{null}</a>,
+                  }}
+                />
               </label>
             </div>
 
@@ -435,7 +439,7 @@ const SignUpPage = () => {
                 {emailExists && (
                   <>
                     {' '}
-                    <Link to="/login" className="font-semibold underline">Log in instead</Link>.
+                    <Link to="/login" className="font-semibold underline">{t('signup.logInInstead')}</Link>.
                   </>
                 )}
               </p>
@@ -446,13 +450,13 @@ const SignUpPage = () => {
               disabled={!acceptedTerms}
               className="w-full py-3 rounded-xl bg-primary text-white text-[15px] font-semibold disabled:opacity-40 active:opacity-70 transition-opacity"
             >
-              Create Account
+              {t('signup.createAccount')}
             </button>
           </form>
 
           <div className="mt-3 flex items-center gap-3">
             <div className="flex-1 h-px bg-gray-200" />
-            <span className="text-[11px] text-gray-400 font-medium">nebo</span>
+            <span className="text-[11px] text-gray-400 font-medium">{t('shared.or')}</span>
             <div className="flex-1 h-px bg-gray-200" />
           </div>
 
@@ -467,7 +471,7 @@ const SignUpPage = () => {
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
             </svg>
-            <span className="text-[15px] font-medium text-gray-700">Continue with Google</span>
+            <span className="text-[15px] font-medium text-gray-700">{t('shared.continueGoogle')}</span>
           </button>
 
           <button
@@ -479,18 +483,18 @@ const SignUpPage = () => {
               <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.54 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09z"/>
               <path d="M15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701z"/>
             </svg>
-            <span className="text-[15px] font-medium text-white">Continue with Apple</span>
+            <span className="text-[15px] font-medium text-white">{t('shared.continueApple')}</span>
           </button>
 
           <p className="mt-3 text-center text-xs text-gray-500">
-            Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-primary">Sign In</Link>
+            {t('signup.haveAccount')}{' '}
+            <Link to="/login" className="font-semibold text-primary">{t('shared.signIn')}</Link>
           </p>
 
           <div className="mt-2 flex items-center justify-center gap-2 text-[11px] text-gray-400">
-            <a href="https://lachart.net/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+            <a href="https://lachart.net/privacy" target="_blank" rel="noopener noreferrer">{t('shared.privacyPolicy')}</a>
             <span>·</span>
-            <a href="/terms">Terms of Use</a>
+            <a href="/terms">{t('shared.termsOfUse')}</a>
           </div>
         </div>
         </div>
@@ -508,27 +512,27 @@ const SignUpPage = () => {
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
-                <h2 className="text-xl font-bold mb-4 text-gray-900">Terms &amp; Conditions</h2>
+                <h2 className="text-xl font-bold mb-4 text-gray-900">{t('terms.title')}</h2>
                 <div className="text-sm text-gray-600 space-y-3 mb-6">
-                  <p><strong>Welcome to LaChart!</strong> To use our application, you must accept the following Terms and Privacy Policy.</p>
+                  <p><Trans i18nKey="auth:terms.intro" components={{ b: <strong /> }} /></p>
                   <ol className="list-decimal ml-5 space-y-2">
-                    <li><strong>Data Storage:</strong> Your account and test entries are stored securely.</li>
-                    <li><strong>Privacy:</strong> See our <a href="/privacy" className="text-primary underline">Privacy Policy</a> for full details.</li>
-                    <li><strong>Usage:</strong> You agree to use the application for lawful purposes only.</li>
-                    <li><strong>Account:</strong> You are responsible for keeping your password safe.</li>
-                    <li><strong>Analytics:</strong> The app collects anonymous usage stats to improve the product.</li>
-                    <li><strong>Consent:</strong> By signing up, you consent to receive transactional emails.</li>
+                    <li><Trans i18nKey="auth:terms.dataStorage" components={{ b: <strong /> }} /></li>
+                    <li><Trans i18nKey="auth:terms.privacy" components={{ b: <strong />, link: <a href="/privacy" className="text-primary underline">{null}</a> }} /></li>
+                    <li><Trans i18nKey="auth:terms.usage" components={{ b: <strong /> }} /></li>
+                    <li><Trans i18nKey="auth:terms.account" components={{ b: <strong /> }} /></li>
+                    <li><Trans i18nKey="auth:terms.analytics" components={{ b: <strong /> }} /></li>
+                    <li><Trans i18nKey="auth:terms.consent" components={{ b: <strong /> }} /></li>
                   </ol>
-                  <p>Contact: <a href="mailto:lachart@lachart.net" className="text-primary underline">lachart@lachart.net</a></p>
+                  <p><Trans i18nKey="auth:terms.contact" components={{ link: <a href="mailto:lachart@lachart.net" className="text-primary underline">{null}</a> }} /></p>
                 </div>
                 <button
                   className="w-full py-4 rounded-2xl bg-primary text-white font-semibold"
                   onClick={() => { setAcceptedTerms(true); setShowTermsModal(false); }}
                 >
-                  I Accept
+                  {t('terms.accept')}
                 </button>
                 <button className="w-full py-3 mt-2 text-sm text-gray-500" onClick={() => setShowTermsModal(false)}>
-                  Close
+                  {t('common:actions.close')}
                 </button>
               </m.div>
             </m.div>
@@ -551,13 +555,13 @@ const SignUpPage = () => {
                 style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)' }}
               >
                 <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5" />
-                <h2 className="text-2xl font-bold mb-2 text-gray-900">Choose your role</h2>
-                <p className="text-sm text-gray-500 mb-5">How will you use LaChart? You can update this later.</p>
+                <h2 className="text-2xl font-bold mb-2 text-gray-900">{t('signup.chooseRole')}</h2>
+                <p className="text-sm text-gray-500 mb-5">{t('signup.chooseRoleHintNative')}</p>
                 <div className="space-y-3 mb-5">
                   {[
-                    { id: 'athlete', icon: '🏃', label: 'Athlete', desc: 'Track my own training & tests' },
-                    { id: 'coach', icon: '📋', label: 'Coach', desc: 'Manage athletes & analyse training' },
-                    { id: 'tester', icon: '🔬', label: 'Tester / Lab', desc: 'Run lactate tests & generate reports' },
+                    { id: 'athlete', icon: '🏃', label: t('common:people.athlete'), desc: t('signup.roleAthleteShort') },
+                    { id: 'coach', icon: '📋', label: t('common:people.coach'), desc: t('signup.roleCoachShort') },
+                    { id: 'tester', icon: '🔬', label: t('signup.roleTesterLab'), desc: t('signup.roleTesterShort') },
                   ].map((r) => (
                     <label key={r.id} className={`flex items-center gap-3 rounded-2xl border-2 p-4 cursor-pointer ${googleRoleChoice === r.id ? 'border-primary bg-primary/5' : 'border-gray-200'}`}>
                       <input type="radio" name="nativeGoogleRole" value={r.id} checked={googleRoleChoice === r.id} onChange={() => setGoogleRoleChoice(r.id)} className="h-4 w-4 text-primary" />
@@ -571,14 +575,14 @@ const SignUpPage = () => {
                 </div>
                 <label className="flex items-start gap-3 mb-5">
                   <input type="checkbox" checked={googleModalAcceptedTerms} onChange={(e) => setGoogleModalAcceptedTerms(e.target.checked)} className="mt-0.5 h-4 w-4 accent-primary shrink-0" />
-                  <span className="text-sm text-gray-500">I agree to the <button type="button" className="text-primary font-medium" onClick={() => setShowTermsModal(true)}>Terms &amp; Conditions</button> and <a href="https://lachart.net/privacy" target="_blank" rel="noopener noreferrer" className="text-primary font-medium">Privacy Policy</a></span>
+                  <span className="text-sm text-gray-500"><Trans i18nKey="auth:signup.agree" components={{ terms: <button type="button" className="text-primary font-medium" onClick={() => setShowTermsModal(true)} />, privacy: <a href="https://lachart.net/privacy" target="_blank" rel="noopener noreferrer" className="text-primary font-medium">{null}</a> }} /></span>
                 </label>
                 <button
                   disabled={!googleModalAcceptedTerms}
                   onClick={finalizeGoogleSignup}
                   className="w-full py-4 rounded-2xl bg-primary text-white font-semibold disabled:opacity-40 active:opacity-70"
                 >
-                  Continue with Google
+                  {t('shared.continueGoogle')}
                 </button>
               </m.div>
             </m.div>
@@ -639,6 +643,11 @@ const SignUpPage = () => {
           className="max-w-md w-full space-y-8 px-2 py-2"
           style={{ overflow: 'visible' }}
         >
+          {/* Language — reachable before signing up */}
+          <div className="flex justify-end -mb-4">
+            <LanguageSelect compact />
+          </div>
+
           <motion.div
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
@@ -654,10 +663,10 @@ const SignUpPage = () => {
               <h1 className="text-2xl font-bold text-primary-dark tracking-tight">LaChart</h1>
             </div>
             <h2 className="mt-6 text-center text-3xl font-bold text-gray-900">
-              Sign Up for an Account
+              {t('signup.title')}
             </h2>
             <p className="mt-2 text-center text-sm text-gray-600">
-              Please enter your details
+              {t('signup.subtitle')}
             </p>
           </motion.div>
 
@@ -690,7 +699,7 @@ const SignUpPage = () => {
                     autoComplete="off"
                     required
                     className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-violet-500 focus:border-violet-500"
-                    placeholder="First Name"
+                    placeholder={t('shared.firstName')}
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   />
@@ -709,7 +718,7 @@ const SignUpPage = () => {
                     autoComplete="off"
                     required
                     className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-violet-500 focus:border-violet-500"
-                    placeholder="Last Name"
+                    placeholder={t('shared.lastName')}
                     value={formData.surname}
                     onChange={(e) => setFormData({ ...formData, surname: e.target.value })}
                   />
@@ -735,7 +744,7 @@ const SignUpPage = () => {
                   required
                   className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-violet-500 focus:border-violet-500"
                   style={{ margin: '5px', width: 'calc(100% - 10px)' }}
-                  placeholder="Email"
+                  placeholder={t('common:people.email')}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
@@ -761,7 +770,7 @@ const SignUpPage = () => {
                   required
                   className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-violet-500 focus:border-violet-500"
                   style={{ margin: '5px', width: 'calc(100% - 10px)' }}
-                  placeholder="Password"
+                  placeholder={t('common:people.password')}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 />
@@ -804,7 +813,7 @@ const SignUpPage = () => {
                   required
                   className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-violet-500 focus:border-violet-500"
                   style={{ margin: '5px', width: 'calc(100% - 10px)' }}
-                  placeholder="Confirm Password"
+                  placeholder={t('shared.confirmPassword')}
                   value={formData.confirmPassword}
                   onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                 />
@@ -840,7 +849,7 @@ const SignUpPage = () => {
               transition={{ duration: 0.5, delay: 1.2 }}
               className="text-xs text-gray-500"
             >
-              Your password must have at least 8 characters
+              {t('signup.passwordHint')}
             </motion.p>
 
             <motion.div 
@@ -860,7 +869,7 @@ const SignUpPage = () => {
                   className="h-4 w-4 text-violet-600 focus:ring-violet-500 border-gray-300 rounded"
                 />
                 <label htmlFor="role-athlete" className="ml-2 block text-sm text-gray-900">
-                  Athlete
+                  {t('common:people.athlete')}
                 </label>
               </div>
       
@@ -875,7 +884,7 @@ const SignUpPage = () => {
                   className="h-4 w-4 text-violet-600 focus:ring-violet-500 border-gray-300 rounded"
                 />
                 <label htmlFor="role-coach" className="ml-2 block text-sm text-gray-900">
-                  Coach
+                  {t('common:people.coach')}
                 </label>
               </div>
             </motion.div>
@@ -891,7 +900,7 @@ const SignUpPage = () => {
                 {emailExists && (
                   <>
                     {' '}
-                    <Link to="/login" className="font-semibold underline">Log in instead</Link>.
+                    <Link to="/login" className="font-semibold underline">{t('signup.logInInstead')}</Link>.
                   </>
                 )}
               </motion.div>
@@ -914,11 +923,13 @@ const SignUpPage = () => {
                 required
               />
               <label htmlFor="acceptTerms">
-                I agree to the{' '}
-                <button type="button" className="underline text-primary-dark hover:text-primary mr-1" onClick={() => setShowTermsModal(true)}>
-                  Terms & Conditions
-                </button>
-                and <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-primary-dark hover:text-primary">Privacy Policy</a>.
+                <Trans
+                  i18nKey="auth:signup.agree"
+                  components={{
+                    terms: <button type="button" className="underline text-primary-dark hover:text-primary" onClick={() => setShowTermsModal(true)} />,
+                    privacy: <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-primary-dark hover:text-primary">{null}</a>,
+                  }}
+                />.
               </label>
             </motion.div>
 
@@ -931,7 +942,7 @@ const SignUpPage = () => {
                 className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary-dark hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet-500"
                 disabled={!acceptedTerms}
               >
-                Sign Up
+                {t('shared.signUp')}
               </button>
             </motion.div>
 
@@ -947,18 +958,18 @@ const SignUpPage = () => {
                   <div className="w-full border-t border-gray-300"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-500">Or sign up with</span>
+                  <span className="px-2 bg-white text-gray-500">{t('signup.orSignUpWith')}</span>
                 </div>
               </div>
 
               <p className="text-xs text-center text-gray-500 mt-2">
-                After Google sign-in you&apos;ll choose your role and accept the Terms &amp; Privacy Policy.
+                {t('signup.googleNote')}
               </p>
 
               <div className="mt-4 flex flex-col items-center gap-3">
                 <GoogleLogin
                   onSuccess={handleGoogleSuccess}
-                  onError={() => addNotification('Google authentication failed', 'error')}
+                  onError={() => addNotification(t('signupErrors.googleAuthFailed'), 'error')}
                   useOneTap={false}
                   auto_select={false}
                   theme="filled_white"
@@ -985,7 +996,7 @@ const SignUpPage = () => {
                     <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.54 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09z"/>
                     <path d="M15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701z"/>
                   </svg>
-                  <span>Sign up with Apple</span>
+                  <span>{t('signup.signUpApple')}</span>
                 </button>
               </div>
             </motion.div>
@@ -998,9 +1009,9 @@ const SignUpPage = () => {
             transition={{ duration: 0.5, delay: 2 }}
             className="text-center text-sm text-gray-600"
           >
-            Already have an account?{' '}
+            {t('signup.haveAccount')}{' '}
             <Link to="/login" className="font-medium text-primary-dark hover:text-primary">
-              Sign In
+              {t('shared.signIn')}
             </Link>
           </motion.p>
         </motion.div>
@@ -1034,9 +1045,9 @@ const SignUpPage = () => {
               >
                 &times;
               </button>
-              <h2 className="text-2xl font-bold mb-2 text-primary-dark pr-8">Choose your role</h2>
+              <h2 className="text-2xl font-bold mb-2 text-primary-dark pr-8">{t('signup.chooseRole')}</h2>
               <p className="text-sm text-gray-600 mb-5">
-                Pick how you&apos;ll use LaChart. You can change details later in your profile.
+                {t('signup.chooseRoleHint')}
               </p>
 
               <div className="space-y-3">
@@ -1057,11 +1068,9 @@ const SignUpPage = () => {
                       className="mt-1 h-4 w-4 text-primary"
                     />
                     <div>
-                      <span className="font-semibold text-gray-900">Athlete</span>
+                      <span className="font-semibold text-gray-900">{t('common:people.athlete')}</span>
                       <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-                        For your own training and testing. You can create and manage your lactate tests, view curves and
-                        results, set up training zones, and keep everything in one place. Ideal if you&apos;re testing
-                        yourself and tracking your progress over time.
+                        {t('signup.roleAthleteLong')}
                       </p>
                     </div>
                   </div>
@@ -1084,11 +1093,9 @@ const SignUpPage = () => {
                       className="mt-1 h-4 w-4 text-primary"
                     />
                     <div>
-                      <span className="font-semibold text-gray-900">Coach</span>
+                      <span className="font-semibold text-gray-900">{t('common:people.coach')}</span>
                       <p className="text-sm text-gray-600 mt-2 leading-relaxed">
-                        For coaches and practitioners working with athletes. You can create athletes, assign tests, follow
-                        their profiles and results, send test outcomes by email, generate PDF reports, and keep a clear
-                        overview of each athlete&apos;s lactate data.
+                        {t('signup.roleCoachLong')}
                       </p>
                     </div>
                   </div>
@@ -1104,24 +1111,13 @@ const SignUpPage = () => {
                   className="h-4 w-4 mt-0.5 accent-primary shrink-0"
                 />
                 <label htmlFor="googleModalAcceptTerms" className="leading-snug">
-                  I agree to the{' '}
-                  <button
-                    type="button"
-                    className="underline text-primary-dark hover:text-primary"
-                    onClick={() => setShowTermsModal(true)}
-                  >
-                    Terms &amp; Conditions
-                  </button>{' '}
-                  and{' '}
-                  <a
-                    href="/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline text-primary-dark hover:text-primary"
-                  >
-                    Privacy Policy
-                  </a>
-                  .
+                  <Trans
+                    i18nKey="auth:signup.agree"
+                    components={{
+                      terms: <button type="button" className="underline text-primary-dark hover:text-primary" onClick={() => setShowTermsModal(true)} />,
+                      privacy: <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline text-primary-dark hover:text-primary">{null}</a>,
+                    }}
+                  />.
                 </label>
               </div>
 
@@ -1135,7 +1131,7 @@ const SignUpPage = () => {
                   }}
                   className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-gray-200 text-gray-800 font-semibold hover:bg-gray-300"
                 >
-                  Cancel
+                  {t('common:actions.cancel')}
                 </button>
                 <button
                   type="button"
@@ -1143,7 +1139,7 @@ const SignUpPage = () => {
                   disabled={!googleModalAcceptedTerms}
                   className="flex-1 px-5 py-2.5 rounded-lg bg-primary-dark text-white font-semibold hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Continue
+                  {t('common:actions.continue')}
                 </button>
               </div>
             </m.div>
@@ -1170,19 +1166,19 @@ const SignUpPage = () => {
               onClick={e => e.stopPropagation()}
             >
               <button className="absolute top-3 right-3 text-gray-500 hover:text-primary-dark font-bold text-lg" onClick={() => setShowTermsModal(false)}>&times;</button>
-              <h2 className="text-2xl font-bold mb-4 text-primary-dark">Terms & Conditions</h2>
+              <h2 className="text-2xl font-bold mb-4 text-primary-dark">{t('terms.title')}</h2>
               <div className="prose max-w-none text-sm text-gray-700 mb-4 overflow-y-auto max-h-[50vh]">
-                <p><b>Welcome to LaChart!</b> To use our application, you must accept the following Terms and Privacy Policy. Please read carefully:</p>
+                <p><Trans i18nKey="auth:terms.introLong" components={{ b: <b /> }} /></p>
                 <ol className="list-decimal ml-6">
-                  <li><b>Data Storage:</b> Your account and test entries are stored securely. Data is not shared with third parties except as required by law.</li>
-                  <li><b>Privacy:</b> See our <a href="/privacy" className="underline text-primary-dark">Privacy Policy</a> for full details.</li>
-                  <li><b>Usage:</b> You agree to use the application for lawful purposes. No abusive, fraudulent, or unauthorized activities are allowed.</li>
-                  <li><b>Account:</b> Users are responsible for keeping passwords safe. LaChart is not liable for unauthorized access caused by user negligence.</li>
-                  <li><b>Analytics:</b> The app collects anonymous usage stats to improve the product.</li>
-                  <li><b>Consent:</b> By signing up, you consent to receive transactional emails (activation, password, notifications).</li>
+                  <li><Trans i18nKey="auth:terms.dataStorageLong" components={{ b: <b /> }} /></li>
+                  <li><Trans i18nKey="auth:terms.privacy" components={{ b: <b />, link: <a href="/privacy" className="underline text-primary-dark">{null}</a> }} /></li>
+                  <li><Trans i18nKey="auth:terms.usageLong" components={{ b: <b /> }} /></li>
+                  <li><Trans i18nKey="auth:terms.accountLong" components={{ b: <b /> }} /></li>
+                  <li><Trans i18nKey="auth:terms.analytics" components={{ b: <b /> }} /></li>
+                  <li><Trans i18nKey="auth:terms.consentLong" components={{ b: <b /> }} /></li>
                 </ol>
-                <p>For more details or concerns, contact us at <a href="mailto:lachart@lachart.net" className="underline text-primary-dark">lachart@lachart.net</a>.</p>
-                <p className="text-xs text-gray-600 mt-2">This is a demo EULA. Your real legal text goes here.</p>
+                <p><Trans i18nKey="auth:terms.contactLong" components={{ link: <a href="mailto:lachart@lachart.net" className="underline text-primary-dark">{null}</a> }} /></p>
+                <p className="text-xs text-gray-600 mt-2">{t('terms.demoNote')}</p>
               </div>
               <div className="flex justify-end gap-2">
                 <button
@@ -1193,13 +1189,13 @@ const SignUpPage = () => {
                     setShowTermsModal(false);
                   }}
                 >
-                  I Accept
+                  {t('terms.accept')}
                 </button>
                 <button
                   className="px-5 py-2 rounded-lg bg-gray-200 text-gray-800 font-semibold hover:bg-gray-300"
                   onClick={() => setShowTermsModal(false)}
                 >
-                  Close
+                  {t('common:actions.close')}
                 </button>
               </div>
             </m.div>
@@ -1233,7 +1229,7 @@ const SignUpPage = () => {
               }
             } catch (error) {
               console.error('Error updating profile:', error);
-              addNotification('Error updating profile', 'error');
+              addNotification(t('onboarding.profileError'), 'error');
             }
           }}
           userData={newUser}
@@ -1269,41 +1265,41 @@ const SignUpPage = () => {
               <a href="/" className="flex items-center gap-2">
                 <picture>
                   
-                  <img src="/images/LaChart.png" alt="LaChart Logo" className="h-9 w-auto object-contain" />
+                  <img src="/images/LaChart.png" alt={t('shared.logoAlt')} className="h-9 w-auto object-contain" />
                 </picture>
                 <span className="text-2xl font-bold text-primary-dark tracking-tight">LaChart</span>
               </a>
               <p className="mt-4 text-gray-600">
-                Advanced lactate testing and analysis for athletes and coaches.
+                {t('footer.tagline')}
               </p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 tracking-wider uppercase">Quick Links</h3>
+              <h3 className="text-sm font-semibold text-gray-900 tracking-wider uppercase">{t('footer.quickLinks')}</h3>
               <ul className="mt-4 space-y-4">
                 <li>
                   <a href="/lactate-curve-calculator" className="text-base text-gray-600 hover:text-primary">
-                    Try Demo
+                    {t('footer.tryDemo')}
                   </a>
                 </li>
                 <li>
                   <a href="/lactate-guide" className="text-base text-gray-600 hover:text-primary">
-                    Lactate Guide
+                    {t('footer.lactateGuide')}
                   </a>
                 </li>
                 <li>
                   <a href="/login" className="text-base text-gray-600 hover:text-primary">
-                    Login
+                    {t('footer.login')}
                   </a>
                 </li>
                 <li>
                   <a href="/signup" className="text-base text-gray-600 hover:text-primary">
-                    Register
+                    {t('footer.register')}
                   </a>
                 </li>
               </ul>
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 tracking-wider uppercase">Contact</h3>
+              <h3 className="text-sm font-semibold text-gray-900 tracking-wider uppercase">{t('footer.contact')}</h3>
               <ul className="mt-4 space-y-4">
                 <li className="flex items-center">
                   <svg className="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1323,7 +1319,7 @@ const SignUpPage = () => {
                     rel="noopener noreferrer"
                     className="ml-2 text-gray-600 hover:text-primary"
                   >
-                    @lachartapp on Instagram
+                    {t('footer.instagram')}
                   </a>
                 </li>
               </ul>
@@ -1331,7 +1327,7 @@ const SignUpPage = () => {
           </div>
           <div className="mt-8 border-t border-gray-200 pt-8 text-center space-y-3">
             <p className="text-base text-gray-600">
-              &copy; {new Date().getFullYear()} LaChart. All rights reserved.
+              {t('footer.rights', { year: new Date().getFullYear() })}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-gray-500">
               <a
@@ -1340,25 +1336,21 @@ const SignUpPage = () => {
                 rel="noopener noreferrer"
                 className="hover:text-primary transition-colors"
               >
-                Privacy Policy
+                {t('shared.privacyPolicy')}
               </a>
               <span className="text-gray-300">•</span>
               <a
                 href="/terms"
                 className="hover:text-primary transition-colors"
               >
-                Terms of Use
+                {t('shared.termsOfUse')}
               </a>
             </div>
             <p className="text-sm text-gray-500">
-              Need help or have questions?{" "}
-              <a
-                href="/about#contact"
-                className="text-primary-dark hover:text-primary font-medium"
-              >
-                Contact us
-              </a>
-              .
+              <Trans
+                i18nKey="auth:footer.needHelp"
+                components={{ link: <a href="/about#contact" className="text-primary-dark hover:text-primary font-medium">{null}</a> }}
+              />
             </p>
           </div>
         </div>

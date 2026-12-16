@@ -25,6 +25,8 @@ import {
   parseDistanceInputToMetres,
   resolveDistanceUnitSystem,
 } from '../../utils/unitsConverter';
+import { useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
 
 /** Total seconds across all steps, respecting repeat groups. */
 function planStepSecs(steps) {
@@ -84,15 +86,15 @@ function plannedPaceReadout({ sport, metres, seconds, unitSystem, user }) {
   if (!Number.isFinite(m) || !Number.isFinite(s) || m <= 0 || s <= 0) return null;
   const mps = m / s;
   if (sport === 'bike') {
-    return { label: 'Avg speed', value: formatSpeed(mps, unitSystem).formatted };
+    return { labelKey: 'editor.plannedAvgSpeed', value: formatSpeed(mps, unitSystem).formatted };
   }
   if (sport === 'swim') {
     const value = formatPaceFromSpeedMps(mps, unitSystem, 'swim');
-    return value ? { label: 'Avg pace', value } : null;
+    return value ? { labelKey: 'editor.plannedAvgPace', value } : null;
   }
   if (sport === 'run') {
     return {
-      label: getPaceDisplay(user) === 'kmh' ? 'Avg speed' : 'Avg pace',
+      labelKey: getPaceDisplay(user) === 'kmh' ? 'editor.plannedAvgSpeed' : 'editor.plannedAvgPace',
       value: formatRunPace(1000 / mps, user),
     };
   }
@@ -125,6 +127,7 @@ export default function PlannedWorkoutEditor({
 }) {
   const isOpen = !!plannedWorkout;
   const navigate = useNavigate();
+  const { t: tr } = useTranslation('nativeDashboard');
   const unitSystem = resolveDistanceUnitSystem(user);
 
   // ── Form state ─────────────────────────────────────────────────────────────
@@ -189,8 +192,8 @@ export default function PlannedWorkoutEditor({
   const saveDone = async () => {
     const secs = (Number(doneH) || 0) * 3600 + (Number(doneM) || 0) * 60;
     const tssNum = Number(doneTss);
-    if (secs <= 0) { setDoneError('Enter how long it took.'); return; }
-    if (!(tssNum > 0)) { setDoneError('Enter a TSS — without power or HR it cannot be derived.'); return; }
+    if (secs <= 0) { setDoneError(tr('editor.errDuration')); return; }
+    if (!(tssNum > 0)) { setDoneError(tr('editor.errTss')); return; }
 
     setSavingDone(true);
     setDoneError(null);
@@ -230,7 +233,7 @@ export default function PlannedWorkoutEditor({
       setEnteringDone(false);
       onClose && onClose();
     } catch (e) {
-      setDoneError(e?.response?.data?.error || e?.message || 'Could not save.');
+      setDoneError(e?.response?.data?.error || e?.message || tr('editor.errSave'));
     } finally {
       setSavingDone(false);
     }
@@ -463,7 +466,7 @@ export default function PlannedWorkoutEditor({
       onSaved && onSaved(saved);
       onClose && onClose();
     } catch (e) {
-      setDoneError(e?.response?.data?.error || e?.message || 'Could not change the pairing.');
+      setDoneError(e?.response?.data?.error || e?.message || tr('editor.errPairing'));
     } finally {
       setPairing(false);
     }
@@ -594,7 +597,7 @@ export default function PlannedWorkoutEditor({
       setSavedAt(Date.now());
       if (close) doClose.current();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || 'Failed to save');
+      setError(e?.response?.data?.error || e?.message || tr('editor.errSaveFailed'));
     } finally {
       setSaving(false);
     }
@@ -612,7 +615,7 @@ export default function PlannedWorkoutEditor({
       notifyPlannedWorkoutDeleted(plannedWorkout._id);
       onClose && onClose();
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || 'Failed to delete');
+      setError(e?.response?.data?.error || e?.message || tr('editor.errDeleteFailed'));
       setDeleting(false);
     }
   };
@@ -678,11 +681,11 @@ export default function PlannedWorkoutEditor({
           <SportTile sport={sport === 'strength' ? 'gym' : sport} size={36} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: tint, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              {isCompleted ? 'Planned · linked' : 'Planned workout'}
+              {isCompleted ? tr('editor.eyebrowLinked') : tr('editor.eyebrow')}
             </div>
             <div style={{ fontSize: 16, fontWeight: 800, color: '#0A0E1A', letterSpacing: '-0.01em',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {title || 'Untitled'}
+              {title || tr('editor.untitled')}
             </div>
           </div>
           {/* Edit in Planner button */}
@@ -701,13 +704,13 @@ export default function PlannedWorkoutEditor({
               WebkitTapHighlightColor: 'transparent',
               boxShadow: `0 4px 10px -4px ${tint}99`,
             }}
-            aria-label="Edit in Planner"
+            aria-label={tr('editor.editInPlanner')}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
             </svg>
-            Edit
+            {tr('common:actions.edit')}
           </button>
 
           <button
@@ -719,7 +722,7 @@ export default function PlannedWorkoutEditor({
               color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
               WebkitTapHighlightColor: 'transparent',
             }}
-            aria-label="Close"
+            aria-label={tr('common:actions.close')}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
@@ -742,12 +745,12 @@ export default function PlannedWorkoutEditor({
                 numbers sat on the sheet twice and the sheet was a screen
                 longer for it. */}
             <div style={{ flex: 1, padding: '10px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #eef2f7' }}>
-              <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: .6, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Planned</div>
-              <DoneRow label="Time">
+              <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: .6, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>{tr('common:status.planned')}</div>
+              <DoneRow label={tr('weekly.time')}>
                 <DoneInput value={durH} onChange={setDurH} suffix="h" width={34} />
                 <DoneInput value={durM} onChange={setDurM} suffix="m" width={34} />
               </DoneRow>
-              <DoneRow label="Dist">
+              <DoneRow label={tr('weekly.dist')}>
                 <DoneInput value={plannedDist} onChange={setPlannedDist} decimal
                   suffix={distanceInputUnitLabel(unitSystem, sport === 'swim')} width={62} />
               </DoneRow>
@@ -760,14 +763,14 @@ export default function PlannedWorkoutEditor({
               background: isCompleted ? 'rgba(34,197,94,.06)' : '#fff',
               border: `1px solid ${isCompleted ? 'rgba(34,197,94,.25)' : '#eef2f7'}`,
             }}>
-              <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: .6, color: isCompleted ? '#15803d' : '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Completed</div>
+              <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: .6, color: isCompleted ? '#15803d' : '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>{tr('common:status.completed')}</div>
               {enteringDone ? (
                 <>
-                  <DoneRow label="Time">
+                  <DoneRow label={tr('weekly.time')}>
                     <DoneInput value={doneH} onChange={setDoneH} suffix="h" width={34} />
                     <DoneInput value={doneM} onChange={setDoneM} suffix="m" width={34} />
                   </DoneRow>
-                  <DoneRow label="Dist">
+                  <DoneRow label={tr('weekly.dist')}>
                     <DoneInput value={doneDist} onChange={setDoneDist} suffix="m" width={62} />
                   </DoneRow>
                   <DoneRow label="TSS">
@@ -776,8 +779,8 @@ export default function PlannedWorkoutEditor({
                 </>
               ) : (
                 <>
-                  <PvcRow label="Time" value={completedSummary.time} muted={!isCompleted} />
-                  <PvcRow label="Distance" value={completedSummary.distance} muted={!isCompleted} />
+                  <PvcRow label={tr('weekly.time')} value={completedSummary.time} muted={!isCompleted} />
+                  <PvcRow label={tr('common:metrics.distance')} value={completedSummary.distance} muted={!isCompleted} />
                   <PvcRow label="TSS" value={completedSummary.tss} muted={!isCompleted} />
                 </>
               )}
@@ -798,7 +801,7 @@ export default function PlannedWorkoutEditor({
                 WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
               }}
             >
-              + Enter what you actually did
+              {tr('editor.enterDone')}
             </button>
           )}
 
@@ -813,7 +816,7 @@ export default function PlannedWorkoutEditor({
                   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                 }}
               >
-                Cancel
+                {tr('common:actions.cancel')}
               </button>
               <button
                 onClick={saveDone}
@@ -826,7 +829,7 @@ export default function PlannedWorkoutEditor({
                   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                 }}
               >
-                {savingDone ? 'Saving…' : 'Save as completed'}
+                {savingDone ? tr('common:actions.saving') : tr('editor.saveCompleted')}
               </button>
             </div>
           )}
@@ -853,7 +856,7 @@ export default function PlannedWorkoutEditor({
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
-                Open completed activity
+                {tr('editor.openCompleted')}
               </span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="9 18 15 12 9 6" />
@@ -870,12 +873,12 @@ export default function PlannedWorkoutEditor({
               border: '1px solid rgba(118,126,181,.15)', padding: '10px 12px',
             }}>
               <div style={{ fontSize: 9, fontWeight: 800, color: '#9CA3AF', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>
-                {isCompleted ? 'Paired session' : 'Pair with a session'}
+                {isCompleted ? tr('editor.pairedSession') : tr('editor.pairWith')}
               </div>
               {isCompleted && (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: pairOptions.length ? 8 : 0 }}>
                   <div style={{ minWidth: 0, fontSize: 12, fontWeight: 700, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {linkedActivity.title || linkedActivity.name || linkedActivity.titleManual || 'Activity'}
+                    {linkedActivity.title || linkedActivity.name || linkedActivity.titleManual || tr('editor.activity')}
                   </div>
                   <button
                     type="button"
@@ -888,14 +891,14 @@ export default function PlannedWorkoutEditor({
                       WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation', opacity: pairing ? .6 : 1,
                     }}
                   >
-                    Unpair
+                    {tr('editor.unpair')}
                   </button>
                 </div>
               )}
               {pairOptions.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {isCompleted && (
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#9CA3AF' }}>Pair with a different session</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#9CA3AF' }}>{tr('editor.pairDifferent')}</div>
                   )}
                   {pairOptions.map((a) => {
                     const stats = activityCompletedStats(a);
@@ -915,11 +918,11 @@ export default function PlannedWorkoutEditor({
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontSize: 12, fontWeight: 700, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              {a.title || a.name || a.titleManual || 'Activity'}
+                              {a.title || a.name || a.titleManual || tr('editor.activity')}
                             </div>
                             {stats ? <div style={{ fontSize: 10.5, color: '#6B7280' }}>{stats}</div> : null}
                           </div>
-                          <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 800, color: '#4f46e5' }}>Pair</span>
+                          <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 800, color: '#4f46e5' }}>{tr('editor.pair')}</span>
                         </div>
                       </button>
                     );
@@ -946,7 +949,7 @@ export default function PlannedWorkoutEditor({
                 letterSpacing: '0.08em', textTransform: 'uppercase',
                 marginBottom: 6,
               }}>
-                Workout structure
+                {tr('editor.structure')}
               </div>
               <WorkoutChart steps={plannedWorkout.steps} context={chartContext} />
             </div>
@@ -971,12 +974,12 @@ export default function PlannedWorkoutEditor({
         {/* Form fields */}
         <div style={{ padding: '4px 18px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           {/* Title */}
-          <Field label="Title">
+          <Field label={tr('common:people.title')}>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Threshold 4×8'"
+              placeholder={tr('editor.titlePlaceholder')}
               style={input}
             />
           </Field>
@@ -987,7 +990,7 @@ export default function PlannedWorkoutEditor({
               same question two different ways. */}
           <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
             <FieldSelect
-              label="Sport"
+              label={tr('common:people.sport')}
               value={sport === 'gym' ? 'strength' : sport}
               onChange={(k) => setSport(k)}
               options={SPORT_OPTIONS.filter(o => !o.isTest).map(opt => ({
@@ -998,19 +1001,19 @@ export default function PlannedWorkoutEditor({
               }))}
             />
             <FieldSelect
-              label="Category"
+              label={tr('editor.category')}
               value={category || ''}
               onChange={(k) => setCategory(k)}
-              placeholder="No category"
+              placeholder={tr('editor.noCategory')}
               options={[
-                { key: '', label: 'No category' },
-                ...categories.map(c => ({ key: c.id, label: c.label, color: c.color, dot: c.color })),
+                { key: '', label: tr('editor.noCategory') },
+                ...categories.map(c => ({ key: c.id, label: tc(c.label), color: c.color, dot: c.color })),
               ]}
             />
           </div>
 
           {/* Date */}
-          <Field label="Date">
+          <Field label={tr('common:time.date')}>
             <input
               type="date"
               value={date}
@@ -1032,7 +1035,7 @@ export default function PlannedWorkoutEditor({
                 fontSize: 9.5, fontWeight: 800, color: '#6B7280',
                 letterSpacing: '0.08em', textTransform: 'uppercase',
               }}>
-                Planned {paceReadout.label}
+                {tr(paceReadout.labelKey)}
               </span>
               <span style={{
                 fontSize: 14, fontWeight: 800, color: tint,
@@ -1044,24 +1047,24 @@ export default function PlannedWorkoutEditor({
           )}
 
           {/* Comment — short note shown on the calendar card */}
-          <Field label="Comment · shown on calendar card">
+          <Field label={tr('editor.commentLabel')}>
             <textarea
               ref={commentRef}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="e.g. 3×30 LT1"
+              placeholder={tr('editor.commentPlaceholder')}
               rows={4}
               style={{ ...input, resize: 'none', overflow: 'hidden', minHeight: 96, lineHeight: 1.5, padding: '10px 12px' }}
             />
           </Field>
 
           {/* Description / coach notes */}
-          <Field label="Description / coach notes">
+          <Field label={tr('editor.descLabel')}>
             <textarea
               ref={descRef}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Focus, context, feel…"
+              placeholder={tr('editor.descPlaceholder')}
               rows={4}
               style={{ ...input, resize: 'none', overflow: 'hidden', minHeight: 96, lineHeight: 1.5, padding: '10px 12px' }}
             />
@@ -1109,7 +1112,7 @@ export default function PlannedWorkoutEditor({
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 19h16M4 15l4-4 4 4 8-8" />
               </svg>
-              {hasSteps ? 'Edit steps & templates' : 'Build the session — steps, templates'}
+              {hasSteps ? tr('editor.editSteps') : tr('editor.buildSession')}
             </button>
           )}
 
@@ -1121,8 +1124,8 @@ export default function PlannedWorkoutEditor({
           {Array.isArray(plannedWorkout?.steps) && plannedWorkout.steps.length > 0 && (
             <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
               {[
-                { label: 'Export ZWO', tip: 'Zwift / TrainerRoad', format: 'zwo' },
-                { label: 'Export TCX', tip: 'Garmin / TrainingPeaks', format: 'tcx' },
+                { label: tr('editor.exportZwo'), tip: 'Zwift / TrainerRoad', format: 'zwo' },
+                { label: tr('editor.exportTcx'), tip: 'Garmin / TrainingPeaks', format: 'tcx' },
               ].map((b) => (
                 <button
                   key={b.format}
@@ -1135,9 +1138,9 @@ export default function PlannedWorkoutEditor({
                         suggestedName: (plannedWorkout.title || 'workout').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 50),
                       });
                     } catch (err) {
-                      const msg = err?.response?.data?.error || err?.message || 'Export failed';
+                      const msg = err?.response?.data?.error || err?.message || tr('editor.exportFailed');
                       // eslint-disable-next-line no-alert
-                      alert(`Export failed: ${msg}`);
+                      alert(tr('editor.exportFailedMsg', { msg }));
                     }
                   }}
                   style={{
@@ -1199,7 +1202,7 @@ export default function PlannedWorkoutEditor({
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M8 5v14l11-7z" />
               </svg>
-              Start Workout
+              {tr('editor.startWorkout')}
             </button>
           )}
 
@@ -1225,7 +1228,7 @@ export default function PlannedWorkoutEditor({
                 <polyline points="3 6 5 6 21 6" />
                 <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
               </svg>
-              {confirmDelete ? 'Confirm?' : 'Delete'}
+              {confirmDelete ? tr('editor.confirmDelete') : tr('common:actions.delete')}
             </button>
 
             <button
@@ -1246,7 +1249,7 @@ export default function PlannedWorkoutEditor({
                 transition: 'opacity .2s ease, transform .12s ease',
               }}
             >
-              {saving ? 'Saving…' : 'Done'}
+              {saving ? tr('common:actions.saving') : tr('common:actions.done')}
             </button>
           </div>
 
@@ -1259,7 +1262,7 @@ export default function PlannedWorkoutEditor({
             color: saving ? '#8A8A8E' : savedAt ? '#34C759' : '#8A8A8E',
             transition: 'color .2s ease',
           }}>
-            {saving ? 'Saving…' : savedAt ? 'Saved' : 'Changes save as you make them'}
+            {saving ? tr('common:actions.saving') : savedAt ? tr('common:status.saved') : tr('editor.autosaveHint')}
           </div>
         </div>
       </div>

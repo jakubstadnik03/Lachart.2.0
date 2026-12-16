@@ -14,6 +14,11 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { createEpisode, catalogForBodySite, todayKey } from '../../services/healthApi';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+import ht from './healthText';
+
+const tr = getFixedT('health');
 
 const SHEET_KEYFRAMES = `
 @keyframes ndSheetIn  { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -55,6 +60,7 @@ export default function NativeNewEpisodeSheet({
       record, and the athlete never sees it. */
   athleteId = null,
 }) {
+  useTranslation('health'); // re-render on a language change
   const [site, setSite] = useState(null);
   const [entry, setEntry] = useState(null);
   const [side, setSide] = useState('n/a');
@@ -189,7 +195,7 @@ export default function NativeNewEpisodeSheet({
       onCreated?.(created);
       triggerClose();
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Could not save');
+      setError(e?.response?.data?.error || e.message || tr('saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -212,7 +218,7 @@ export default function NativeNewEpisodeSheet({
   const sheetTransform = dragY > 0 ? `translateY(${dragY}px)` : undefined;
   const sheetTransition = dragY > 0 ? 'none' : (closing ? 'none' : 'transform .3s cubic-bezier(.22,1,.36,1)');
 
-  const stepTitle = !site ? 'Where is it?' : !entry ? 'What is it?' : 'Details';
+  const stepTitle = !site ? tr('whereIs') : !entry ? tr('whatIs') : tr('details');
 
   const content = (
     <div style={{ position: 'fixed', inset: 0, zIndex: 200, pointerEvents: 'auto' }}>
@@ -283,7 +289,7 @@ export default function NativeNewEpisodeSheet({
               onClick={() => (entry ? setEntry(null) : setSite(null))}
               onTouchStart={(e) => e.stopPropagation()}
               style={{ ...sx.roundBtn, marginLeft: -4 }}
-              aria-label="Back"
+              aria-label={tr('common:actions.back')}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />
@@ -296,7 +302,7 @@ export default function NativeNewEpisodeSheet({
               letterSpacing: '0.06em', textTransform: 'uppercase',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>
-              {site ? site.label : 'Injury or illness'}
+              {site ? ht(site.label) : tr('injuryOrIllness')}
             </div>
             <div style={{
               fontSize: 17, fontWeight: 800, color: '#0A0E1A',
@@ -310,7 +316,7 @@ export default function NativeNewEpisodeSheet({
             onClick={triggerClose}
             onTouchStart={(e) => e.stopPropagation()}
             style={sx.roundBtn}
-            aria-label="Close"
+            aria-label={tr('common:actions.close')}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
@@ -335,7 +341,7 @@ export default function NativeNewEpisodeSheet({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {grouped.map(({ region, sites }) => (
                 <div key={region}>
-                  <div style={sx.groupLabel}>{REGION_LABELS[region] || region}</div>
+                  <div style={sx.groupLabel}>{tc(REGION_LABELS[region] || region)}</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     {sites.map((s) => (
                       <button
@@ -344,7 +350,7 @@ export default function NativeNewEpisodeSheet({
                         onClick={() => setSite(s)}
                         style={sx.tileBtn}
                       >
-                        {s.label}
+                        {ht(s.label)}
                       </button>
                     ))}
                   </div>
@@ -374,7 +380,7 @@ export default function NativeNewEpisodeSheet({
                   >
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
                       <div style={{ fontSize: 14, fontWeight: 700, color: '#0A0E1A', minWidth: 0 }}>
-                        {e.label}
+                        {ht(e.label)}
                       </div>
                       {badge && (
                         <span style={{
@@ -383,22 +389,20 @@ export default function NativeNewEpisodeSheet({
                           padding: '3px 8px', borderRadius: 9999,
                           background: badge.bg, color: badge.color,
                         }}>
-                          {badge.label}
+                          {tc(badge.label)}
                         </span>
                       )}
                     </div>
                     {e.summary && (
                       <div style={{ fontSize: 12, color: '#6B7280', marginTop: 5, lineHeight: 1.45 }}>
-                        {e.summary}
+                        {ht(e.summary)}
                       </div>
                     )}
                   </button>
                 );
               })}
               <p style={{ fontSize: 12, color: '#6B7280', lineHeight: 1.5, marginTop: 6 }}>
-                Not sure which one? Pick the closest, you can change it later. If you have not had it
-                looked at and it is not settling, a diagnosis is worth more than any plan this app can
-                build.
+                {tr('notSure')}
               </p>
             </div>
           )}
@@ -409,25 +413,23 @@ export default function NativeNewEpisodeSheet({
               <div style={{
                 background: 'rgba(118,126,181,.07)', borderRadius: 14, padding: '12px 14px',
               }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#0A0E1A' }}>{entry.label}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: '#0A0E1A' }}>{ht(entry.label)}</div>
                 <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4, lineHeight: 1.45 }}>
-                  {entry.summary}
+                  {ht(entry.summary)}
                 </div>
               </div>
 
               {entry.requiresMedicalClearance && (
                 <div style={sx.warnRed}>
-                  This site needs imaging and medical supervision. The app will track your symptoms
-                  and cross-training, but it will not build you a return-to-running plan without a
-                  clinician&apos;s clearance.
+                  {tr('needsClearance')}
                 </div>
               )}
 
               {needsSide && (
                 <div>
-                  <div style={sx.question}>Side</div>
+                  <div style={sx.question}>{tr('side')}</div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    {[['L', 'Left'], ['R', 'Right'], ['bilateral', 'Both']].map(([v, label]) => (
+                    {[['L', tr('left')], ['R', tr('right')], ['bilateral', tr('both')]].map(([v, label]) => (
                       <button
                         key={v}
                         type="button"
@@ -442,13 +444,13 @@ export default function NativeNewEpisodeSheet({
               )}
 
               <div>
-                <div style={sx.question}>How bad is it?</div>
+                <div style={sx.question}>{tr('howBad')}</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   {[
-                    [1, 'A niggle'],
-                    [2, 'Affects training'],
-                    [3, 'Stops training'],
-                    [4, 'Affects daily life'],
+                    [1, tr('sev.1')],
+                    [2, tr('sev.2')],
+                    [3, tr('sev.3')],
+                    [4, tr('sev.4')],
                   ].map(([v, label]) => (
                     <button
                       key={v}
@@ -463,13 +465,13 @@ export default function NativeNewEpisodeSheet({
               </div>
 
               <div>
-                <div style={sx.question}>Who identified it?</div>
+                <div style={sx.question}>{tr('whoId')}</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   {[
-                    ['self', 'Just me'],
-                    ['physio', 'Physio'],
-                    ['doctor', 'Doctor'],
-                    ['imaging', 'Scan / imaging'],
+                    ['self', tr('who.self')],
+                    ['physio', tr('who.physio')],
+                    ['doctor', tr('who.doctor')],
+                    ['imaging', tr('who.imaging')],
                   ].map(([v, label]) => (
                     <button
                       key={v}
@@ -484,7 +486,7 @@ export default function NativeNewEpisodeSheet({
               </div>
 
               <div>
-                <div style={sx.question}>When did it start?</div>
+                <div style={sx.question}>{tr('whenDid')}</div>
                 <input
                   type="date"
                   value={startDate}
@@ -496,13 +498,13 @@ export default function NativeNewEpisodeSheet({
 
               <div>
                 <div style={sx.question}>
-                  Diagnosis or notes <span style={{ fontWeight: 600, color: '#9CA3AF' }}>(optional)</span>
+                  {tr('diagnosis')} <span style={{ fontWeight: 600, color: '#9CA3AF' }}>{tr('optionalP')}</span>
                 </div>
                 <textarea
                   value={diagnosis}
                   onChange={(e) => setDiagnosis(e.target.value)}
                   rows={3}
-                  placeholder="What the physio said, scan results, anything useful"
+                  placeholder={tr('diagnosisPh')}
                   style={{ ...sx.input, resize: 'none' }}
                 />
               </div>
@@ -534,17 +536,16 @@ export default function NativeNewEpisodeSheet({
                 </span>
                 <span style={{ minWidth: 0 }}>
                   <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: '#0A0E1A' }}>
-                    Share with my coach
+                    {tr('share')}
                   </span>
                   <span style={{ display: 'block', fontSize: 11.5, color: '#6B7280', marginTop: 3, lineHeight: 1.45 }}>
-                    They see the stage and your symptom trend. Private notes stay private either way.
+                    {tr('shareHint')}
                   </span>
                 </span>
               </button>
 
               <p style={{ fontSize: 11.5, color: '#9CA3AF', lineHeight: 1.5 }}>
-                LaChart is a training log, not a medical device. It does not diagnose anything and
-                cannot replace a physiotherapist or doctor.
+                {tr('notMedical')}
               </p>
 
               {error && <div style={sx.warnRed}>{error}</div>}
@@ -565,7 +566,7 @@ export default function NativeNewEpisodeSheet({
                   transition: 'opacity .2s ease',
                 }}
               >
-                {saving ? 'Saving…' : 'Start tracking'}
+                {saving ? tr('common:actions.saving') : tr('startTracking')}
               </button>
             </div>
           )}

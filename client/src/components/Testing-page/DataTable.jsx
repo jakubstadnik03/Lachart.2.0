@@ -9,6 +9,8 @@ import { getEffectiveLactateInputMode, getLactateDisplayMode } from '../../utils
 import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
 import { computeLactateThresholds } from './lactateThresholdSegmented';
 import { analyzeLactateTest, withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 /** Dev: podrobné logy LT1/LT2 jsou ve vývoji zapnuté výchozí. Vypnout: `localStorage.setItem('lachart:debugThresholds','0')`. */
 export const isThresholdDebugEnabled = () => {
@@ -4023,77 +4025,20 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
   };
   
   // Zkrácené a výstižnější popisy metod
-  const methodDescriptions = {
-    'Log-log': `A mathematical method that identifies the anaerobic threshold by plotting lactate values against 
-    power/pace on logarithmic scales. The deflection point in this transformed curve represents 
-    the transition between aerobic and anaerobic metabolism.`,
-    
-    'IAT': `Individual Anaerobic Threshold (IAT) is determined by finding the point of maximum lactate 
-    increase relative to power/pace increase. This method accounts for individual metabolic responses 
-    and is particularly useful for trained athletes.`,
-    
-    'OBLA 2.0': `Onset of Blood Lactate Accumulation at 2.0 mmol/L. This fixed threshold typically represents 
-    the aerobic threshold and is often used to determine the upper limit of low-intensity training zones. 
-    Particularly suitable for endurance training.`,
-    
-    'OBLA 2.5': `Fixed lactate threshold at 2.5 mmol/L, representing a moderate-intensity marker. This level 
-    often corresponds to the intensity that can be sustained for longer endurance events and serves as 
-    a reference point for tempo training.`,
-    
-    'OBLA 3.0': `A fixed threshold at 3.0 mmol/L, commonly used to approximate the anaerobic threshold in 
-    endurance athletes. This intensity typically represents the upper limit of steady-state exercise 
-    and is useful for determining threshold training zones.`,
-    
-    'OBLA 3.5': `Fixed threshold at 3.5 mmol/L, typically used for well-trained athletes who show lactate 
-    deflection points at higher concentrations. This level often corresponds to high-intensity interval 
-    training zones.`,
-    
-    'Bsln + 0.5': `An individualized method that identifies the power/pace where lactate rises 0.5 mmol/L 
-    above the athlete's baseline. This approach accounts for individual variations in resting lactate 
-    levels and metabolic efficiency.`,
-    
-    'Bsln + 1.0': `Power/pace where lactate is 1.0 mmol/L above individual baseline. This threshold often 
-    corresponds to moderate-intensity training zones and provides a personalized reference point for 
-    training intensity.`,
-    
-    'Bsln + 1.5': `Identifies the point where lactate is 1.5 mmol/L above baseline. This higher threshold 
-    typically indicates the transition to more intensive training zones and helps define upper limits 
-    of steady-state exercise.`,
-    
-    'LTP1': `First Lactate Turn Point (LTP1) is identified using the D-max method on the first portion 
-    of the lactate curve. It represents the aerobic threshold and the transition from low to moderate 
-    exercise intensity. (Hofmann & Tschakert, 2017)
-    
-    **How it's calculated:** The D-max method finds the point with the maximum perpendicular distance 
-    from a straight line connecting the first and last points of the curve segment.
-    
-    **Important notes:** 
-    - Results are estimates and may vary based on test protocol and individual physiology
-    - If LTP1 seems too low or high, consider using fixed thresholds (e.g., OBLA 2.0, Bsln + 0.5) 
-      or consult with a sports scientist
-    - For training zones, you may find that fixed lactate values (e.g., OBLA 3.5) provide more 
-      consistent and practical guidance`,
-    
-    'LTP2': `Second Lactate Turn Point (LTP2) is determined using the D-max method on the entire lactate 
-    curve or the second half. It marks the anaerobic threshold and represents the highest sustainable 
-    steady-state exercise intensity. (Hofmann & Tschakert, 2017)
-    
-    **How it's calculated:** The D-max method finds the point with the maximum perpendicular distance 
-    from a straight line connecting the first and last points of the curve. For LTP2, we focus on 
-    the second half of the curve where lactate values are typically 3.5-5.0 mmol/L.
-    
-    **Important notes:**
-    - Results are estimates and may not always match your perceived threshold
-    - If LTP2 seems too low (e.g., 2.9 mmol/L) but OBLA 3.5 shows a faster pace that feels more 
-      appropriate, consider using OBLA 3.5 for your training zones
-    - Fixed thresholds (OBLA 3.0, OBLA 3.5) often provide more practical and consistent guidance 
-      for interval training, especially for well-trained athletes
-    - The D-max method can be sensitive to test protocol and data quality - always compare with 
-      other methods and your subjective perception`,
-    
-    'LTRatio': `The ratio between LTP2 and LTP1 powers/paces (typically 1.15-1.25). This metric helps 
-    monitor training adaptations and assess the relationship between aerobic and anaerobic thresholds 
-    over time.`
+  // Method → translation key (testing:table.methods.*); the text is resolved at render.
+  const methodDescriptionKeys = {
+    'Log-log': 'table.methods.logLog',
+    'IAT': 'table.methods.iat',
+    'OBLA 2.0': 'table.methods.obla20',
+    'OBLA 2.5': 'table.methods.obla25',
+    'OBLA 3.0': 'table.methods.obla30',
+    'OBLA 3.5': 'table.methods.obla35',
+    'Bsln + 0.5': 'table.methods.baseline05',
+    'Bsln + 1.0': 'table.methods.baseline10',
+    'Bsln + 1.5': 'table.methods.baseline15',
+    'LTP1': 'table.methods.ltp1',
+    'LTP2': 'table.methods.ltp2',
+    'LTRatio': 'table.methods.ltRatio'
   };
   
   // Context pro správu aktivního tooltipu
@@ -4114,6 +4059,7 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
   // Vlastní jednoduchý Tooltip komponent – renderuje přes portal na document.body,
   // takže není oříznutý žádným overflow-x-auto kontejnerem.
   const CustomTooltip = ({ children, title, methodName }) => {
+    const { t } = useTranslation('testing');
     const triggerRef = useRef(null);
     const tooltipNodeRef = useRef(null);
     const { activeTooltip, setActiveTooltip, isLocked, setIsLocked } = useContext(TooltipContext);
@@ -4245,7 +4191,7 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
           {/* Reference */}
           {(methodName === 'LTP1' || methodName === 'LTP2') && (
             <div className="px-4 py-2 bg-gray-50 border-t border-gray-200">
-              <p className="text-xs text-gray-500 italic">Reference: Hofmann & Tschakert, 2017</p>
+              <p className="text-xs text-gray-500 italic">{t('table.tooltip.reference')}</p>
             </div>
           )}
         </div>
@@ -4289,6 +4235,7 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
   };
   
   const DataTable = ({ mockData }) => {
+    const { t } = useTranslation('testing');
     const [showInfoBox, setShowInfoBox] = useState(false);
     
     // Get user from context for unitSystem
@@ -4336,20 +4283,20 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
     // Definice sloupců (Method, Power/Pace, HR, La)
     const columns = [
       {
-        header: 'Method',
+        header: t('table.columns.method'),
         data: methods,
-        descriptions: methods.map(method => methodDescriptions[method])
+        descriptions: methods.map(method => (methodDescriptionKeys[method] ? t(methodDescriptionKeys[method]) : undefined))
       },
       {
-        header: sport === 'bike' ? 'Pwr (W)' : 
+        header: sport === 'bike' ? t('table.columns.power') : 
                 (sport === 'run' || sport === 'swim') ? 
                   (displayMode === 'pace' ? 
                     (sport === 'swim' ? 
-                      (unitSystem === 'imperial' ? 'Pace (/100yd)' : 'Pace (/100m)') :
-                      (unitSystem === 'imperial' ? 'Pace(/mile)' : 'Pace(/km)')
+                      (unitSystem === 'imperial' ? t('table.columns.paceSwimImperial') : t('table.columns.paceSwimMetric')) :
+                      (unitSystem === 'imperial' ? t('table.columns.paceRunImperial') : t('table.columns.paceRunMetric'))
                     ) :
-                    (unitSystem === 'imperial' ? 'Speed(mph)' : 'Speed(km/h)')
-                  ) : 'Pace (km)',
+                    (unitSystem === 'imperial' ? t('table.columns.speedImperial') : t('table.columns.speedMetric'))
+                  ) : t('table.columns.paceFallback'),
         data: methods.map((method) => {
           // LTRatio je poměr, ne hodnota power/pace, takže ho nezobrazovat v tomto sloupci
           if (method === 'LTRatio') {
@@ -4365,7 +4312,7 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
         })
       },
       {
-        header: 'HR (bpm)',
+        header: t('table.columns.hr'),
         data: methods.map((method) => {
           // LTRatio nemá HR hodnotu
           if (method === 'LTRatio') {
@@ -4377,7 +4324,7 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
         })
       },
       {
-        header: 'La (mmol) ',
+        header: t('table.columns.lactate'),
         data: methods.map((method) => {
           // LTRatio je poměr, zobrazit ho v tomto sloupci jako poměr
           if (method === 'LTRatio') {
@@ -4409,13 +4356,13 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
                 <button
                   onClick={() => setShowInfoBox(true)}
                   className="w-full bg-blue-50 border border-blue-200 rounded-lg p-2 text-xs text-blue-700 hover:bg-blue-100 transition-colors flex items-center justify-center gap-2"
-                  aria-label="Show info about threshold values"
-                  title="Show info"
+                  aria-label={t('table.info.showAria')}
+                  title={t('table.info.showTitle')}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span className="font-semibold">Understanding Threshold Values</span>
+                  <span className="font-semibold">{t('table.info.title')}</span>
                 </button>
               )}
               {showInfoBox && (
@@ -4423,8 +4370,8 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
               <button
                 onClick={() => setShowInfoBox(false)}
                 className="absolute top-2 right-2 text-blue-600 hover:text-blue-800 transition-colors"
-                aria-label="Close info box"
-                title="Close"
+                aria-label={t('table.info.closeAria')}
+                title={t('common:actions.close')}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -4434,22 +4381,17 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Understanding Threshold Values
+                {t('table.info.title')}
               </div>
               <div className="text-blue-800 space-y-1">
                 <p>
-                  <strong>LTP1 and LTP2 are calculated estimates</strong> using the D-max method. 
-                  Results may vary based on test protocol, data quality, and individual physiology.
+                  <Trans i18nKey="testing:table.info.estimates" components={{ b: <strong /> }} />
                 </p>
                 <p>
-                  <strong>Practical guidance:</strong> If LTP2 seems too low but OBLA 3.5 shows a 
-                  faster pace that feels more appropriate for your training, consider using OBLA 3.5 
-                  for interval training zones. Fixed thresholds (OBLA 2.0, 2.5, 3.0, 3.5) often 
-                  provide more consistent and practical guidance.
+                  <Trans i18nKey="testing:table.info.guidance" components={{ b: <strong /> }} />
                 </p>
                 <p>
-                  <strong>Always compare</strong> multiple methods and use the value that best 
-                  matches your perceived effort and training goals.
+                  <Trans i18nKey="testing:table.info.compare" components={{ b: <strong /> }} />
                 </p>
               </div>
             </div>

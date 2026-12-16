@@ -29,6 +29,9 @@ import {
 } from '../../services/workoutPlannerApi';
 import { useNotification } from '../../context/NotificationContext';
 import { trackFeatureUsage } from '../../utils/analytics';
+import { useTranslation } from '../../i18n';
+import { getLocale, weekdayNames } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 const DOT = { warmup: '#fbbf24', work: '#767EB5', recovery: '#34d399', cooldown: '#38bdf8', rest: '#cbd5e1', group: '#767EB5' };
 const ZONE_COLORS = ['#93c5fd', '#86efac', '#fde68a', '#fb923c', '#f87171'];
@@ -53,7 +56,7 @@ function fmtAnchor(value, sport, imperialRun) {
 }
 
 function dayLabel(date) {
-  return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return date.toLocaleDateString(getLocale('en-GB'), { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 function plannedDayKey(date) {
@@ -124,6 +127,7 @@ function sessionFromPreset(preset) {
 }
 
 export default function TrainFromTestCard({ test, isPremium, athleteId = null, onUpgrade }) {
+  const { t: tr } = useTranslation('testAnalysis');
   const navigate = useNavigate();
   const { addNotification } = useNotification();
   const [busy, setBusy] = useState(null);
@@ -205,8 +209,8 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
     await createWorkoutTemplate({
       name: item.name,
       sport: prescription.sport,
-      description: item.why,
-      comment: 'From your lactate test. Drag it onto any day.',
+      description: tc(item.why),
+      comment: tr('trainFromTest.comments.template'),
       tags: [item.category, 'from-test'].filter(Boolean),
       steps: item.steps,
     });
@@ -235,8 +239,8 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
           date,
           sport: prescription.sport,
           title: session.name,
-          description: session.why,
-          comment: 'Prescribed from your lactate test. Targets follow your LT1 and LT2.',
+          description: tc(session.why),
+          comment: tr('trainFromTest.comments.planned'),
           steps: session.steps,
           plannedDuration: session.seconds,
           category: session.category,
@@ -246,14 +250,14 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
       trackFeatureUsage('testing', 'create', { action_detail: 'test_prescription_one' });
       addNotification(
         already
-          ? `${session.name} is already on ${dayLabel(picked)}.`
-          : `Added ${session.name} to ${dayLabel(picked)}.`,
+          ? tr('trainFromTest.toast.alreadyOn', { name: session.name, day: dayLabel(picked) })
+          : tr('trainFromTest.toast.added', { name: session.name, day: dayLabel(picked) }),
         'success',
       );
       setPlanTick((n) => n + 1);
     } catch (err) {
       if (err?.response?.status === 403) onUpgrade?.();
-      else addNotification('Could not add the session. Try again in a moment.', 'error');
+      else addNotification(tr('trainFromTest.toast.errorOne'), 'error');
     } finally {
       setBusy(null);
     }
@@ -286,8 +290,8 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
             date,
             sport: prescription.sport,
             title: item.name,
-            description: item.why,
-            comment: 'Prescribed from your lactate test. Targets follow your LT1 and LT2.',
+            description: tc(item.why),
+            comment: tr('trainFromTest.comments.planned'),
             steps: item.steps,
             plannedDuration: item.seconds,
             category: item.category,
@@ -302,15 +306,15 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
       trackFeatureUsage('testing', 'create', { action_detail: 'test_prescription' });
       addNotification(
         plannedAdded === 0 && templatesAdded === 0
-          ? 'That week already has these sessions.'
-          : 'Added to your planner, and saved as templates you can reuse.',
+          ? tr('trainFromTest.toast.weekAlready')
+          : tr('trainFromTest.toast.weekAdded'),
         'success',
       );
       const q = athleteId ? `?athleteId=${encodeURIComponent(athleteId)}` : '';
       navigate(`/workout-planner${q}`, { state: { fromTest: true, focusDate: from } });
     } catch (err) {
       if (err?.response?.status === 403) onUpgrade?.();
-      else addNotification('Could not add the sessions. Try again in a moment.', 'error');
+      else addNotification(tr('trainFromTest.toast.errorWeek'), 'error');
     } finally {
       setBusy(null);
     }
@@ -328,7 +332,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
   const weeks = [0, 1, 2, 3].map((w) => addDays(cursor, w * 7));
   const lines = session ? stepsToLines(session.steps) : [];
   const today = new Date();
-  const monthLabel = cursor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const monthLabel = cursor.toLocaleDateString(getLocale('en-GB'), { month: 'long', year: 'numeric' });
 
   const catOrder = Object.keys(PRESET_CATEGORY_LABELS);
   const catalogGroups = catOrder
@@ -341,7 +345,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
       onClick={() => setOpen(false)}
       role="dialog"
       aria-modal="true"
-      aria-label={showAll ? 'All trainings' : session?.name || 'Add training'}
+      aria-label={showAll ? tr('trainFromTest.modal.allTrainings') : session?.name || tr('trainFromTest.modal.addTraining')}
     >
       <div
         className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl ring-1 ring-slate-200 sm:rounded-2xl"
@@ -349,7 +353,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
       >
         <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
           <h3 className="min-w-0 flex-1 truncate text-sm font-bold text-slate-900">
-            {showAll ? 'All trainings' : session?.name}
+            {showAll ? tr('trainFromTest.modal.allTrainings') : session?.name}
           </h3>
           {session && (
             <button
@@ -357,13 +361,13 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
               onClick={() => setShowAll((v) => !v)}
               className="shrink-0 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold text-primary hover:bg-primary/5"
             >
-              {showAll ? 'Back to this session' : 'Show all trainings'}
+              {showAll ? tr('trainFromTest.modal.backToSession') : tr('trainFromTest.showAll')}
             </button>
           )}
           <button
             type="button"
             onClick={() => setOpen(false)}
-            aria-label="Close"
+            aria-label={tr('common:actions.close')}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
             <XMarkIcon className="h-4 w-4" />
@@ -392,7 +396,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
                           <span className="text-[13px] font-bold text-slate-900">{item.name}</span>
                           <span className="text-[11px] tabular-nums text-slate-400">{fmtDuration(item.seconds)}</span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-slate-500">{item.why}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">{tc(item.why)}</p>
                         <div className="mt-2 overflow-hidden rounded-md bg-white">
                           <ProfileChart steps={item.steps} height={36} />
                         </div>
@@ -404,7 +408,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
             </div>
           ) : session && picked && (
             <>
-              <p className="text-[12.5px] leading-snug text-slate-500">{session.why}</p>
+              <p className="text-[12.5px] leading-snug text-slate-500">{tc(session.why)}</p>
               <div className="mt-2 overflow-hidden rounded-lg bg-slate-50 ring-1 ring-slate-200/80">
                 <ProfileChart steps={session.steps} height={88} />
               </div>
@@ -425,7 +429,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
                   <button
                     type="button"
                     onClick={() => setCursor((c) => addDays(c, -7))}
-                    aria-label="Previous week"
+                    aria-label={tr('trainFromTest.modal.prevWeek')}
                     className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                   >
                     <ChevronLeftIcon className="h-4 w-4" />
@@ -433,7 +437,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
                   <button
                     type="button"
                     onClick={() => setCursor((c) => addDays(c, 7))}
-                    aria-label="Next week"
+                    aria-label={tr('trainFromTest.modal.nextWeek')}
                     className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                   >
                     <ChevronRightIcon className="h-4 w-4" />
@@ -441,8 +445,8 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
                 </div>
               </div>
               <div className="mt-2 grid grid-cols-7 gap-1">
-                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-                  <div key={d} className="text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400">{d}</div>
+                {weekdayNames('short').map((d, i) => (
+                  <div key={i} className="text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400">{d}</div>
                 ))}
               </div>
               <div className="mt-1 space-y-1">
@@ -499,8 +503,8 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
           <div className="flex flex-col gap-2 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[12px] leading-snug text-slate-500">
               {isPremium
-                ? `Adds ${session.name} on ${dayLabel(picked)}, and keeps it as a template.`
-                : 'Premium adds it to that day and keeps it as a template in the planner.'}
+                ? tr('trainFromTest.modal.addsOn', { name: session.name, day: dayLabel(picked) })
+                : tr('trainFromTest.modal.premiumAdds')}
             </p>
             <button
               type="button"
@@ -509,7 +513,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
             >
               {!isPremium && <LockClosedIcon className="h-3.5 w-3.5" />}
-              {busy === 'one' ? 'Adding…' : `Add to ${dayLabel(picked)}`}
+              {busy === 'one' ? tr('trainFromTest.adding') : tr('trainFromTest.modal.addTo', { day: dayLabel(picked) })}
             </button>
           </div>
         )}
@@ -523,11 +527,11 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
       id="train-from-test"
       icon={CalendarDaysIcon}
       tint="primary"
-      title="Train from this test"
-      subtitle={prescription.headline}
+      title={tr('trainFromTest.title')}
+      subtitle={tc(prescription.headline)}
       meta={meta}
     >
-      <p className="mb-3 text-[13px] leading-snug text-slate-600">{prescription.detail}</p>
+      <p className="mb-3 text-[13px] leading-snug text-slate-600">{tc(prescription.detail)}</p>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {sessions.map((item) => (
@@ -538,7 +542,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
             className="flex flex-col rounded-xl bg-slate-50 p-3 text-left ring-1 ring-slate-200/80 transition-colors hover:ring-slate-300"
           >
             <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-              Suggested {dayLabel(item.date)}
+              {tr('trainFromTest.suggested', { day: dayLabel(item.date) })}
               {item.seconds > 0 && (
                 <span className="ml-1.5 font-medium normal-case tracking-normal text-slate-300">
                   · {fmtDuration(item.seconds)}
@@ -546,7 +550,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
               )}
             </div>
             <div className="mt-1 text-sm font-bold text-slate-900">{item.name}</div>
-            <p className="mt-1 text-[12px] leading-snug text-slate-500">{item.why}</p>
+            <p className="mt-1 text-[12px] leading-snug text-slate-500">{tc(item.why)}</p>
             <div className="mt-3 overflow-hidden rounded-lg bg-white ring-1 ring-slate-200/70">
               <ProfileChart steps={item.steps} height={56} />
             </div>
@@ -566,7 +570,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
           }}
           className="text-[12px] font-semibold text-primary hover:underline"
         >
-          Show all trainings
+          {tr('trainFromTest.showAll')}
         </button>
         <button
           type="button"
@@ -574,7 +578,7 @@ export default function TrainFromTestCard({ test, isPremium, athleteId = null, o
           disabled={busy != null}
           className="text-[12px] font-semibold text-slate-500 hover:text-slate-800 disabled:opacity-60"
         >
-          {busy === 'week' ? 'Adding…' : 'Add all three on the suggested days'}
+          {busy === 'week' ? tr('trainFromTest.adding') : tr('trainFromTest.addAllThree')}
         </button>
       </div>
       {modal}

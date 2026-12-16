@@ -1,0 +1,64 @@
+{
+  "language": "Jazyk",
+  "languageAuto": "Automaticky (podle zařízení)",
+  "languageHint": "Platí pro celou aplikaci. E-maily zatím chodí anglicky.",
+  "actions": {
+    "save": "Uložit", "saving": "Ukládám…", "cancel": "Zrušit", "delete": "Smazat", "deleting": "Mažu…",
+    "edit": "Upravit", "close": "Zavřít", "back": "Zpět", "next": "Další", "done": "Hotovo", "ok": "OK",
+    "confirm": "Potvrdit", "continue": "Pokračovat", "add": "Přidat", "remove": "Odebrat", "create": "Vytvořit",
+    "update": "Aktualizovat", "apply": "Použít", "reset": "Obnovit", "retry": "Zkusit znovu", "refresh": "Obnovit",
+    "search": "Hledat", "filter": "Filtr", "clear": "Vymazat", "select": "Vybrat", "upload": "Nahrát",
+    "download": "Stáhnout", "export": "Exportovat", "import": "Importovat", "share": "Sdílet", "copy": "Kopírovat",
+    "copied": "Zkopírováno", "duplicate": "Duplikovat", "view": "Zobrazit", "viewAll": "Zobrazit vše", "showMore": "Zobrazit více",
+    "showLess": "Zobrazit méně", "learnMore": "Zjistit více", "skip": "Přeskočit", "send": "Odeslat", "connect": "Připojit",
+    "disconnect": "Odpojit", "sync": "Synchronizovat", "upgrade": "Přejít na Premium", "open": "Otevřít", "start": "Start",
+    "stop": "Stop", "pause": "Pozastavit", "resume": "Pokračovat", "finish": "Dokončit", "yes": "Ano", "no": "Ne",
+    "undo": "Vrátit zpět", "print": "Tisk", "compare": "Porovnat", "seeDetails": "Zobrazit detail", "getStarted": "Začít"
+  },
+  "status": {
+    "loading": "Načítám…", "saved": "Uloženo", "error": "Něco se pokazilo", "tryAgain": "Zkuste to prosím znovu.",
+    "noData": "Žádná data", "noResults": "Nic nenalezeno", "none": "Žádné", "optional": "nepovinné", "required": "povinné",
+    "new": "Nové", "connected": "Připojeno", "notConnected": "Nepřipojeno", "completed": "Splněno",
+    "planned": "Naplánováno", "missed": "Vynecháno", "active": "Aktivní", "inactive": "Neaktivní", "on": "Zapnuto", "off": "Vypnuto",
+    "premium": "Premium", "free": "Zdarma", "comingSoon": "Již brzy", "beta": "Beta"
+  },
+  "sports": {
+    "all": "Všechny sporty", "bike": "Kolo", "run": "Běh", "swim": "Plavání", "strength": "Síla",
+    "other": "Ostatní", "triathlon": "Triatlon", "walk": "Chůze", "hike": "Turistika", "ski": "Lyžování",
+    "xcSki": "Běžky", "row": "Veslování", "ride": "Jízda", "runActivity": "Běh", "swimActivity": "Plavání"
+  },
+  "metrics": {
+    "power": "Výkon", "heartRate": "Tepová frekvence", "hr": "TF", "pace": "Tempo", "speed": "Rychlost", "cadence": "Kadence",
+    "lactate": "Laktát", "distance": "Vzdálenost", "duration": "Doba trvání", "time": "Čas", "elevation": "Převýšení",
+    "calories": "Kalorie", "weight": "Hmotnost", "height": "Výška", "load": "Zátěž", "trainingLoad": "Tréninková zátěž",
+    "intensity": "Intenzita", "fitness": "Kondice", "fatigue": "Únava", "form": "Forma", "zone": "Zóna",
+    "zones": "Zóny", "threshold": "Práh", "lactateThreshold": "Laktátový práh",
+    "aerobicThreshold": "Aerobní práh", "anaerobicThreshold": "Anaerobní práh", "avg": "Prům.", "max": "Max",
+    "min": "Min", "average": "Průměr", "total": "Celkem", "normalizedPower": "Normalizovaný výkon", "rpe": "RPE",
+    "temperature": "Teplota", "sleep": "Spánek", "restingHr": "Klidová TF", "hrv": "HRV", "maxHr": "Max. TF",
+    "vo2max": "VO2max", "recovery": "Regenerace", "warmup": "Rozjetí", "cooldown": "Vyjetí", "interval": "Interval",
+    "intervals": "Intervaly", "rest": "Pauza", "lap": "Kolo", "laps": "Kola", "step": "Krok", "stage": "Stupeň",
+    "repeat": "Opakování", "effort": "Úsilí", "endurance": "Vytrvalost", "tempo": "Tempo", "sweetSpot": "Sweet spot",
+    "easy": "Volně", "hard": "Těžké", "race": "Závod", "test": "Test", "workout": "Trénink", "training": "Trénink"
+  },
+  "time": {
+    "today": "Dnes", "yesterday": "Včera", "tomorrow": "Zítra", "week": "Týden", "month": "Měsíc",
+    "year": "Rok", "day": "Den", "thisWeek": "Tento týden", "lastWeek": "Minulý týden", "nextWeek": "Příští týden",
+    "thisMonth": "Tento měsíc", "lastMonth": "Minulý měsíc", "thisYear": "Letos", "allTime": "Celé období",
+    "date": "Datum", "from": "Od", "to": "Do", "now": "Teď", "justNow": "Právě teď",
+    "days_one": "{{count}} den", "days_few": "{{count}} dny", "days_many": "{{count}} dne", "days_other": "{{count}} dní",
+    "weeks_one": "{{count}} týden", "weeks_few": "{{count}} týdny", "weeks_many": "{{count}} týdne", "weeks_other": "{{count}} týdnů",
+    "months_one": "{{count}} měsíc", "months_few": "{{count}} měsíce", "months_many": "{{count}} měsíce", "months_other": "{{count}} měsíců",
+    "daysAgo_one": "před {{count}} dnem", "daysAgo_few": "před {{count}} dny", "daysAgo_many": "před {{count}} dne", "daysAgo_other": "před {{count}} dny",
+    "weeksAgo_one": "před {{count}} týdnem", "weeksAgo_few": "před {{count}} týdny", "weeksAgo_many": "před {{count}} týdne", "weeksAgo_other": "před {{count}} týdny",
+    "hoursAgo_one": "před {{count}} hodinou", "hoursAgo_few": "před {{count}} hodinami", "hoursAgo_many": "před {{count}} hodiny", "hoursAgo_other": "před {{count}} hodinami",
+    "minutesAgo_one": "před {{count}} minutou", "minutesAgo_few": "před {{count}} minutami", "minutesAgo_many": "před {{count}} minuty", "minutesAgo_other": "před {{count}} minutami",
+    "lastNDays_one": "Poslední {{count}} den", "lastNDays_few": "Poslední {{count}} dny", "lastNDays_many": "Posledního {{count}} dne", "lastNDays_other": "Posledních {{count}} dní"
+  },
+  "people": {
+    "athlete": "Sportovec", "athletes": "Sportovci", "coach": "Trenér", "tester": "Tester", "you": "Vy",
+    "name": "Jméno", "firstName": "Jméno", "lastName": "Příjmení", "email": "E-mail", "password": "Heslo",
+    "notes": "Poznámky", "description": "Popis", "title": "Název", "type": "Typ", "sport": "Sport",
+    "comment": "Komentář", "comments": "Komentáře", "male": "Muž", "female": "Žena"
+  }
+}

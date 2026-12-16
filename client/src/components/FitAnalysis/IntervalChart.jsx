@@ -7,6 +7,9 @@ import {
 } from '../../utils/fitAnalysisUtils';
 import { useAuth } from '../../context/AuthProvider';
 import { formatDistance } from '../../utils/unitsConverter';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 // Treat very slow "running pace" as pause so it doesn't squash the Y axis (e.g. pauses between intervals).
 // 20:00/km threshold => 1200 seconds per km.
@@ -75,6 +78,7 @@ const IntervalChart = ({
   /** 'strava' = same duration/distance rules as Strava intervals table; 'fit' = LapsTable (moving_time first) */
   lapTimeSource = 'fit'
 }) => {
+  useTranslation('training'); // re-render on a language change
   const { user: authUser } = useAuth();
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [hoveredBar, setHoveredBar] = useState(null);
@@ -824,7 +828,7 @@ const IntervalChart = ({
   if (!processedLaps || processedLaps.length === 0) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <p className="text-gray-500 text-center">No interval data available</p>
+        <p className="text-gray-500 text-center">{tr('iv.none')}</p>
       </div>
     );
   }
@@ -852,7 +856,7 @@ const IntervalChart = ({
               }}
               className={`${isMobile ? 'px-2 py-1 text-xs' : 'px-3 py-1.5 text-sm'} font-medium rounded-lg transition-colors bg-gray-100 text-gray-700 hover:bg-gray-200`}
             >
-              Reset zoom
+              {tr('ch.resetZoomLc')}
             </button>
           )}
           {(isRun || isSwim) && (
@@ -864,7 +868,7 @@ const IntervalChart = ({
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-              Pace
+              {tr('pace')}
           </button>
           )}
           {/* Only show power button if power data exists and it's not running or swimming */}
@@ -877,7 +881,7 @@ const IntervalChart = ({
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            Power
+            {tr('power')}
           </button>
           )}
           <button
@@ -888,7 +892,7 @@ const IntervalChart = ({
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            Heart Rate
+            {tr('log.heartRateCol')}
           </button>
           <button
             onClick={() => setSelectedMetric('speed')}
@@ -898,7 +902,7 @@ const IntervalChart = ({
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            Speed
+            {tr('speed')}
           </button>
           <button
             onClick={() => setSelectedMetric('cadence')}
@@ -908,7 +912,7 @@ const IntervalChart = ({
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            Cadence
+            {tr('cadence')}
           </button>
         </div>
       </div>
@@ -1064,12 +1068,12 @@ const IntervalChart = ({
 
               const tooltipTitle =
                 selectedMetric === 'pace'
-                  ? `Lap ${bar.lapNumber}\nTime: ${formatDuration(lapDur)}\nAvg. pace: ${paceFormatted}\nAvg. Speed: ${avgSpeed}\nAvg. HR: ${avgHr}`
+                  ? `${tr('lap')} ${bar.lapNumber}\n${tr('time')}: ${formatDuration(lapDur)}\n${tr('iv.avgPace')}: ${paceFormatted}\n${tr('iv.avgSpeed')}: ${avgSpeed}\n${tr('iv.avgHr')}: ${avgHr}`
                   : selectedMetric === 'power'
-                    ? `Lap ${bar.lapNumber}\nTime: ${formatDuration(lapDur)}\nAvg. Power: ${avgPower} W\nAvg. Speed: ${avgSpeed}\nAvg. HR: ${avgHr}`
+                    ? `${tr('lap')} ${bar.lapNumber}\n${tr('time')}: ${formatDuration(lapDur)}\n${tr('iv.avgPower')}: ${avgPower} W\n${tr('iv.avgSpeed')}: ${avgSpeed}\n${tr('iv.avgHr')}: ${avgHr}`
                     : selectedMetric === 'cadence'
-                      ? `Lap ${bar.lapNumber}\nTime: ${formatDuration(lapDur)}\nAvg. Cadence: ${avgCadence}\nAvg. Speed: ${avgSpeed}\nAvg. HR: ${avgHr}`
-                      : `Lap ${bar.lapNumber}\nTime: ${formatDuration(lapDur)}\nAvg. Speed: ${avgSpeed}\nAvg. HR: ${avgHr}`;
+                      ? `${tr('lap')} ${bar.lapNumber}\n${tr('time')}: ${formatDuration(lapDur)}\n${tr('iv.avgCadence')}: ${avgCadence}\n${tr('iv.avgSpeed')}: ${avgSpeed}\n${tr('iv.avgHr')}: ${avgHr}`
+                      : `${tr('lap')} ${bar.lapNumber}\n${tr('time')}: ${formatDuration(lapDur)}\n${tr('iv.avgSpeed')}: ${avgSpeed}\n${tr('iv.avgHr')}: ${avgHr}`;
               
               return (
                 <div
@@ -1281,42 +1285,42 @@ const IntervalChart = ({
                     <div className={`space-y-1 ${isMobile ? 'text-[10px]' : 'text-xs'}`}>
                         <div className="font-semibold text-gray-900">
                           {isSwim
-                            ? `Lap ${bar.lapNumber}`
+                            ? `${tr('lap')} ${bar.lapNumber}`
                             : isRun
                               ? `Km ${bar.lapNumber}`
-                              : `Lap ${bar.lapNumber}`}
+                              : `${tr('lap')} ${bar.lapNumber}`}
                         </div>
                         <div className="text-gray-600">
-                          Distance: {bar.distance > 0 ? formatDistance(bar.distance, unitSystem).formatted : '-'}
+                          {tr('distance')}: {bar.distance > 0 ? formatDistance(bar.distance, unitSystem).formatted : '-'}
                         </div>
                         <div className="text-gray-600">
-                          Time: {formatDuration(lapDurTooltip)}
+                          {tr('time')}: {formatDuration(lapDurTooltip)}
                         </div>
                         {(isRun || isSwim) ? (
                           <>
                         <div className="text-greenos font-medium">
-                          Avg. pace: {paceFormatted}
+                          {tr('iv.avgPace')}: {paceFormatted}
                         </div>
                         <div className="text-secondary font-medium">
-                          Avg. Speed: {avgSpeed}
+                          {tr('iv.avgSpeed')}: {avgSpeed}
                         </div>
                           </>
                         ) : (
                         <div className="text-secondary font-medium">
-                          Avg. Speed: {avgSpeed}
+                          {tr('iv.avgSpeed')}: {avgSpeed}
                         </div>
                         )}
                         {!isRun && !isSwim && (
                         <div className="text-purple-600 font-medium">
-                          Avg. Power: {Math.round(bar.lap.average_watts || bar.lap.avgPower || 0)} W
+                          {tr('iv.avgPower')}: {Math.round(bar.lap.average_watts || bar.lap.avgPower || 0)} W
                         </div>
                         )}
                         <div className="text-red font-medium">
-                          Avg. HR: {Math.round(bar.lap.average_heartrate || bar.lap.avgHeartRate || 0)}
+                          {tr('iv.avgHr')}: {Math.round(bar.lap.average_heartrate || bar.lap.avgHeartRate || 0)}
                         </div>
                     {(bar.lap.max_heartrate || bar.lap.maxHeartRate || bar.maxHeartRate) > 0 && (
                         <div className="text-red-dark font-semibold">
-                      Max. HR: {Math.round(bar.lap.max_heartrate || bar.lap.maxHeartRate || bar.maxHeartRate)}
+                      {tr('iv.maxHr')}: {Math.round(bar.lap.max_heartrate || bar.lap.maxHeartRate || bar.maxHeartRate)}
                         </div>
                         )}
                       </div>

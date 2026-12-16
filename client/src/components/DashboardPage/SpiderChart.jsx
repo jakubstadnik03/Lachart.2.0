@@ -8,6 +8,8 @@ import { hasRadar, dominantRadarSport } from "../../utils/radarSport";
 import { defaultMonthRange, monthKeysBetween, rangeEnds } from "../../utils/monthRange";
 import { SPORT_ICON_COLORS } from "../shared/SportIcon";
 import { paceToViewer, viewerPaceSuffix } from '../../utils/viewerUnits';
+import i18n, { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 import {
   Chart as ChartJS,
@@ -88,7 +90,7 @@ function fmtDate(dateVal, opts = { month: 'short', day: 'numeric', year: 'numeri
       d = new Date(y, (mo || 1) - 1, day || 1);
     }
   }
-  return isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-US', opts);
+  return isNaN(d.getTime()) ? '—' : d.toLocaleDateString(getLocale('en-US'), opts);
 }
 
 function parseDurSec(v) {
@@ -234,13 +236,13 @@ function describeSources(sources) {
   const processed = Number(sources.strava?.processed) || 0;
   const pool = Number(sources.strava?.pool) || 0;
   if (fit === 0 && pool === 0) {
-    return 'No cycling activities found. Connect Strava or upload a FIT file.';
+    return i18n.t('dashboardCharts:radar.noCycling');
   }
   if (withPower === 0 && fit === 0) {
-    return `${pool} ride${pool === 1 ? '' : 's'} found, none with power recorded.`;
+    return i18n.t('dashboardCharts:radar.ridesNoPower', { count: pool });
   }
   if (processed === 0 && withPower > 0) {
-    return `${withPower} ride${withPower === 1 ? '' : 's'} have power, but none of their per-second traces are stored yet. They arrive in the background — check back shortly.`;
+    return i18n.t('dashboardCharts:radar.ridesNoTraces', { count: withPower });
   }
   return null;
 }
@@ -262,6 +264,11 @@ export default function SpiderChart({
 }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation('dashboardCharts');
+  const monthLocale = getLocale('en-US');
+  // Axis ids stay as they are; only the drawn name and label are translated.
+  const axisName = (ax) => (ax ? t(`radar.axes.${ax.id}`, { defaultValue: ax.name }) : '');
+  const axisLabel = (ax) => (ax?.id === 'runHalf' ? t('radar.halfPlus') : ax?.label);
 
   const isCoachLike =
     ['coach', 'tester', 'testing', 'admin'].includes(user?.role) ||
@@ -557,7 +564,7 @@ export default function SpiderChart({
       } catch (err) {
         const status = err.response?.status;
         if (status === 404 || status === 403) {
-          setLoadError(err.response?.data?.error || (status === 404 ? 'Athlete not found' : 'Access denied'));
+          setLoadError(err.response?.data?.error || (status === 404 ? i18n.t('dashboardCharts:radar.athleteNotFound') : i18n.t('dashboardCharts:radar.accessDenied')));
         }
         setBikeReady(true);
       } finally {
@@ -590,7 +597,7 @@ export default function SpiderChart({
   const availableMonths = useMemo(() => {
     const toEntry = mk => {
       const d = mkToLocalDate(mk); // local-timezone 1st of month
-      return { key: mk, label: d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), date: d };
+      return { key: mk, label: d.toLocaleDateString(monthLocale, { month: 'short', year: 'numeric' }), date: d };
     };
     let keys;
     if (sport === 'bike') {
@@ -603,7 +610,7 @@ export default function SpiderChart({
       keys = [...new Set([...srvKeys, ...manKeys])];
     }
     return keys.map(toEntry).filter(m => !isNaN(m.date)).sort((a, b) => b.date - a.date);
-  }, [sport, bikeMetrics, serverRunMetrics, manualRunMetrics]);
+  }, [sport, bikeMetrics, serverRunMetrics, manualRunMetrics, monthLocale]);
 
   // Opening the monthly view used to tick every month on record — nine years
   // of rings nobody asked for. Start on the most recent six.
@@ -617,7 +624,7 @@ export default function SpiderChart({
   const chartData = useMemo(() => {
     if (sport === 'bike') {
       if (!bikeMetrics?.allTime || typeof bikeMetrics.allTime !== 'object') return null;
-      const labels = BIKE_AXES.map(a => a.label);
+      const labels = BIKE_AXES.map(a => axisLabel(a));
       const normBike = (val, k) => {
         const max = bikeAllTimeBest[k] || 0;
         const v = extractVal(val);
@@ -630,7 +637,7 @@ export default function SpiderChart({
         return {
           labels,
           datasets: [
-            { label: 'All Time', data: [100, 100, 100, 100, 100], borderColor: RADAR_REF.line, backgroundColor: RADAR_REF.fill, borderWidth: 1.5, pointBackgroundColor: RADAR_REF.line, pointRadius: 3, fill: true, __kind: 'alltime' },
+            { label: t('radar.allTimeSeries'), data: [100, 100, 100, 100, 100], borderColor: RADAR_REF.line, backgroundColor: RADAR_REF.fill, borderWidth: 1.5, pointBackgroundColor: RADAR_REF.line, pointRadius: 3, fill: true, __kind: 'alltime' },
             ...selectedMonths.map((mk, i) => {
               const md = bikeMetrics.monthlyMetrics?.[mk];
               const lbl = availableMonths.find(m => m.key === mk)?.label || mk;
@@ -658,9 +665,9 @@ export default function SpiderChart({
       return {
         labels,
         datasets: [
-          { label: 'All Time', data: [100, 100, 100, 100, 100], borderColor: RADAR_REF.line, backgroundColor: RADAR_REF.fill, borderWidth: 1.5, pointBackgroundColor: RADAR_REF.line, pointRadius: 3, fill: true, __kind: 'alltime' },
+          { label: t('radar.allTimeSeries'), data: [100, 100, 100, 100, 100], borderColor: RADAR_REF.line, backgroundColor: RADAR_REF.fill, borderWidth: 1.5, pointBackgroundColor: RADAR_REF.line, pointRadius: 3, fill: true, __kind: 'alltime' },
           ...(comparePeriod !== 'alltime' && comparePeriod !== 'monthly' && compareHasData ? [{
-            label: comparePeriod === '90days' ? 'Past 90 days' : 'Past 30 days',
+            label: comparePeriod === '90days' ? t('formFitness.ranges.d90') : t('formFitness.ranges.d30'),
             data: compareVals,
             borderColor: radarSportColor(sport), backgroundColor: withAlpha(radarSportColor(sport), 0.16),
             borderWidth: 2.5, pointBackgroundColor: radarSportColor(sport), pointRadius: 4, fill: true, __kind: 'compare',
@@ -672,7 +679,7 @@ export default function SpiderChart({
 
     // ── Run ──
     if (!runMetrics?.hasData) return null;
-    const labels = RUN_AXES.map(a => a.label);
+    const labels = RUN_AXES.map(a => axisLabel(a));
 
     // For run: normalize as (allTimeBestPace / currentPace) * 100
     // so fastest pace = 100%
@@ -686,7 +693,7 @@ export default function SpiderChart({
       return {
         labels,
         datasets: [
-          { label: 'All Time', data: [100, 100, 100, 100, 100], borderColor: RADAR_REF.line, backgroundColor: RADAR_REF.fill, borderWidth: 1.5, pointBackgroundColor: RADAR_REF.line, pointRadius: 3, fill: true, __kind: 'alltime' },
+          { label: t('radar.allTimeSeries'), data: [100, 100, 100, 100, 100], borderColor: RADAR_REF.line, backgroundColor: RADAR_REF.fill, borderWidth: 1.5, pointBackgroundColor: RADAR_REF.line, pointRadius: 3, fill: true, __kind: 'alltime' },
           ...selectedMonths.map((mk, i) => {
             const md = runMetrics.monthlyBests?.[mk];
             const lbl = availableMonths.find(m => m.key === mk)?.label || mk;
@@ -711,16 +718,16 @@ export default function SpiderChart({
     return {
       labels,
       datasets: [
-        { label: 'All Time', data: [100, 100, 100, 100, 100], borderColor: RADAR_REF.line, backgroundColor: RADAR_REF.fill, borderWidth: 1.5, pointBackgroundColor: RADAR_REF.line, pointRadius: 3, fill: true, __kind: 'alltime' },
+        { label: t('radar.allTimeSeries'), data: [100, 100, 100, 100, 100], borderColor: RADAR_REF.line, backgroundColor: RADAR_REF.fill, borderWidth: 1.5, pointBackgroundColor: RADAR_REF.line, pointRadius: 3, fill: true, __kind: 'alltime' },
         ...(comparePeriod !== 'alltime' && comparePeriod !== 'monthly' ? [{
-          label: comparePeriod === '90days' ? 'Past 90 days' : 'Past 30 days',
+          label: comparePeriod === '90days' ? t('formFitness.ranges.d90') : t('formFitness.ranges.d30'),
           data: RUN_AXES.map(a => normRun(comparePaces?.[a.id], a.id)),
           borderColor: radarSportColor(sport), backgroundColor: withAlpha(radarSportColor(sport), 0.16),
           borderWidth: 2.5, pointBackgroundColor: radarSportColor(sport), pointRadius: 4, fill: true, __kind: 'compare',
         }] : []),
       ],
     };
-  }, [sport, bikeMetrics, bikeAllTimeBest, runMetrics, comparePeriod, selectedMonths, availableMonths]);
+  }, [sport, bikeMetrics, bikeAllTimeBest, runMetrics, comparePeriod, selectedMonths, availableMonths, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Chart options ─────────────────────────────────────────────────────────
   const chartOptions = useMemo(() => ({
@@ -779,7 +786,7 @@ export default function SpiderChart({
           title: items => {
             if (!items?.[0]) return '';
             const axes = sport === 'bike' ? BIKE_AXES : RUN_AXES;
-            return axes[items[0].dataIndex]?.name || '';
+            return axisName(axes[items[0].dataIndex]) || '';
           },
           label: item => {
             if (!item?.dataset) return '';
@@ -817,14 +824,14 @@ export default function SpiderChart({
               const k = axis.id;
               const allV = bikeAllTimeBest[k] || 0;
               const cmpV = extractVal(bikeMetrics?.compare?.[k]);
-              if (cmpV > 0 && allV > 0) return [`${Math.min(100, Math.round((cmpV / allV) * 100))}% of All Time`];
+              if (cmpV > 0 && allV > 0) return [t('radar.pctOfAllTime', { pct: Math.min(100, Math.round((cmpV / allV) * 100)) })];
             }
             return [];
           },
         },
       },
     },
-  }), [sport, bikeMetrics, bikeAllTimeBest, runMetrics, comparePeriod]);
+  }), [sport, bikeMetrics, bikeAllTimeBest, runMetrics, comparePeriod, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Table data ────────────────────────────────────────────────────────────
   const tableRows = useMemo(() => {
@@ -903,10 +910,10 @@ export default function SpiderChart({
 
   // ── Render ─────────────────────────────────────────────────────────────────
   const periodOptions = [
-    { value: '30days',  label: '30d' },
-    { value: '90days',  label: '90d' },
-    { value: 'monthly', label: 'Monthly' },
-    { value: 'alltime', label: 'All time' },
+    { value: '30days',  label: t('radar.period30d') },
+    { value: '90days',  label: t('radar.period90d') },
+    { value: 'monthly', label: t('radar.monthly') },
+    { value: 'alltime', label: t('radar.allTime') },
   ];
 
   const runHasData = runMetrics?.hasData;
@@ -982,16 +989,16 @@ export default function SpiderChart({
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
             <h2 className="text-base font-bold text-gray-900 leading-tight">
-              {sport === 'bike' ? 'Power Radar' : 'Pace Radar'}
+              {sport === 'bike' ? t('radar.titlePower') : t('radar.titlePace')}
             </h2>
             <p className="text-[11px] text-gray-400 mt-0.5">
-              {sport === 'bike' ? 'Peak power across durations' : 'Best pace across distances'}
+              {sport === 'bike' ? t('radar.subtitlePower') : t('radar.subtitlePace')}
             </p>
           </div>
 
           {/* Sport toggle */}
           <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 shrink-0">
-            {[{ id: 'bike', label: 'Bike', icon: '/icon/bike.svg' }, { id: 'run', label: 'Run', icon: '/icon/run.svg' }].map(s => (
+            {[{ id: 'bike', label: t('sportShort.bike'), icon: '/icon/bike.svg' }, { id: 'run', label: t('sportShort.run'), icon: '/icon/run.svg' }].map(s => (
               <button
                 key={s.id}
                 onClick={() => { userPickedSportRef.current = true; setSport(s.id); }}
@@ -1013,7 +1020,7 @@ export default function SpiderChart({
 
         {/* Period pills */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mr-0.5">Compare</span>
+          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mr-0.5">{t('common:actions.compare')}</span>
           {periodOptions.map(opt => (
             <button
               key={opt.value}
@@ -1034,7 +1041,7 @@ export default function SpiderChart({
           {/* Force-refresh: clears all local caches and re-fetches */}
           {!refreshing && (
             <button
-              title="Force refresh — clears cache and re-fetches all bests"
+              title={t('radar.forceRefresh')}
               onClick={() => {
                 try {
                   Object.keys(localStorage)
@@ -1083,28 +1090,28 @@ export default function SpiderChart({
           return (
             <div className="mt-3 mb-1 bg-gray-50 rounded-xl border border-gray-100 p-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-gray-600">Months compared</span>
+                <span className="text-xs font-semibold text-gray-600">{t('radar.monthsCompared')}</span>
                 <span className="text-[11px] text-gray-400">
-                  {selectedMonths.length === 1 ? '1 month' : `${selectedMonths.length} months`}
+                  {t('common:time.months', { count: selectedMonths.length })}
                 </span>
               </div>
 
               {availableMonths.length === 0 ? (
-                <span className="text-xs text-gray-400">No monthly data available</span>
+                <span className="text-xs text-gray-400">{t('radar.noMonthlyData')}</span>
               ) : (
                 <>
                   <div className="flex items-center gap-2">
                     <select
-                      aria-label="From month"
+                      aria-label={t('radar.fromMonth')}
                       value={from || ''}
                       onChange={e => setRange(e.target.value, to)}
                       className={selectClass}
                     >
                       {monthOptions}
                     </select>
-                    <span className="text-xs text-gray-400 shrink-0">to</span>
+                    <span className="text-xs text-gray-400 shrink-0">{t('radar.to')}</span>
                     <select
-                      aria-label="To month"
+                      aria-label={t('radar.toMonth')}
                       value={to || ''}
                       onChange={e => setRange(from, e.target.value)}
                       className={selectClass}
@@ -1114,7 +1121,7 @@ export default function SpiderChart({
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {[{ n: 3, label: 'Last 3' }, { n: 6, label: 'Last 6' }, { n: 12, label: 'Last 12' }].map(p => (
+                    {[3, 6, 12].map(n => ({ n, label: t('radar.lastN', { n }) })).map(p => (
                       <button
                         key={p.n}
                         type="button"
@@ -1146,7 +1153,7 @@ export default function SpiderChart({
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/>
             </svg>
-            Loading…
+            {t('common:status.loading')}
           </div>
         )}
 
@@ -1158,11 +1165,11 @@ export default function SpiderChart({
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.5l4-4 4 3 4-7 4 4.5"/>
               </svg>
             </div>
-            <p className="text-sm font-medium text-gray-500">No {sport === 'bike' ? 'power' : 'pace'} data yet</p>
+            <p className="text-sm font-medium text-gray-500">{sport === 'bike' ? t('intensity.emptyPowerTitle') : t('intensity.emptyPaceTitle')}</p>
             <p className="text-xs text-gray-400 max-w-[240px]">
               {sport === 'bike'
-                ? (sourceNote || 'Upload cycling activities with power data to see your radar.')
-                : 'Log run training sessions with interval data to see your pace radar.'}
+                ? (sourceNote || t('radar.emptyPower'))
+                : t('radar.emptyPace')}
             </p>
           </div>
         )}
@@ -1172,8 +1179,7 @@ export default function SpiderChart({
           <>
             {chartData?.__compareEmpty && (
               <p className="text-[11px] text-gray-400 text-center mt-2 -mb-1">
-                Nothing with {sport === 'bike' ? 'power' : 'pace'} in the past{' '}
-                {comparePeriod === '30days' ? '30' : '90'} days — showing your all-time bests.
+                {t(sport === 'bike' ? 'radar.compareEmptyPower' : 'radar.compareEmptyPace', { days: comparePeriod === '30days' ? '30' : '90' })}
               </p>
             )}
             <div className="w-full relative mt-2" style={{ height: '280px' }}>
@@ -1182,7 +1188,7 @@ export default function SpiderChart({
               )}
               {(!chartData && comparePeriod === 'monthly' && selectedMonths.length === 0) && (
                 <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
-                  Select months to display
+                  {t('radar.selectMonths')}
                 </div>
               )}
             </div>
@@ -1209,7 +1215,7 @@ export default function SpiderChart({
                 className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors"
               >
                 <span className="text-sm font-semibold text-gray-800">
-                  {sport === 'bike' ? 'Power Bests' : 'Pace Bests'}
+                  {sport === 'bike' ? t('radar.powerBests') : t('radar.paceBests')}
                 </span>
                 <svg
                   className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isTableExpanded ? 'rotate-180' : ''}`}
@@ -1239,7 +1245,7 @@ export default function SpiderChart({
                     const deltaDisplay = row.delta !== null && row.delta !== 0
                       ? (sport === 'bike'
                           ? `${row.delta > 0 ? '+' : ''}${Math.round(row.delta)} W`
-                          : `${row.delta > 0 ? '+' : ''}${fmtPace(Math.abs(row.delta))} faster`)
+                          : t('radar.faster', { value: `${row.delta > 0 ? '+' : ''}${fmtPace(Math.abs(row.delta))}` }))
                       : null;
 
                     return (
@@ -1247,8 +1253,8 @@ export default function SpiderChart({
                         {/* Row header */}
                         <div className="flex items-center justify-between mb-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-gray-900 w-10 shrink-0">{row.label}</span>
-                            <span className="text-xs text-gray-500">{row.name}</span>
+                            <span className="text-xs font-bold text-gray-900 w-10 shrink-0">{axisLabel(row)}</span>
+                            <span className="text-xs text-gray-500">{axisName(row)}</span>
                           </div>
                           {showPeriod && hasCmp && hasAllTime && (
                             <div className="flex items-center gap-1.5">
@@ -1268,7 +1274,7 @@ export default function SpiderChart({
                           {showPeriod && (
                             <div className="flex-1">
                               <div className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-wide">
-                                {comparePeriod === '90days' ? '90 days' : '30 days'}
+                                {t('common:time.days', { count: comparePeriod === '90days' ? 90 : 30 })}
                               </div>
                               {sport === 'bike' && (row.cmpTrainingId || row.cmpStravaId) ? (
                                 <button
@@ -1283,7 +1289,7 @@ export default function SpiderChart({
                             </div>
                           )}
                           <div className="flex-1">
-                            <div className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-wide">All time</div>
+                            <div className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-wide">{t('radar.allTime')}</div>
                             {sport === 'bike' && (row.allTimeTrainingId || row.allTimeStravaId) ? (
                               <button
                                 onClick={() => handleTrainingClick(row.allTimeTrainingId, row.allTimeTrainingType, row.allTimeStravaId, row.id, row.allTimeVal, row.allTimeGarminId)}

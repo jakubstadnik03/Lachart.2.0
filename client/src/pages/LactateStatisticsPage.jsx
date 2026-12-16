@@ -3,8 +3,12 @@ import { useAuth } from '../context/AuthProvider';
 import { useParams } from 'react-router-dom';
 import LactateStatistics from '../components/LactateStatistics/LactateStatistics';
 import LactateTrendPanel from '../components/LactateStatistics/LactateTrendPanel';
+import { getFixedT, useTranslation } from '../i18n';
+
+const tr = getFixedT('training');
 
 const LactateStatisticsPage = () => {
+  useTranslation('training'); // re-render on a language change
   const { user } = useAuth();
   const { athleteId: urlAthleteId } = useParams();
 
@@ -31,7 +35,7 @@ const LactateStatisticsPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-pink-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 md:mb-8">Lactate Statistics</h1>
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6 md:mb-8">{tr('ls.title')}</h1>
         <LactateStatistics selectedAthleteId={selectedAthleteId} />
         {selectedAthleteId && (
           <div className="mt-6 md:mt-8">

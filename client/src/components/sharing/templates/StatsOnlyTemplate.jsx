@@ -12,9 +12,11 @@ import {
   ActivityShareHeader,
   ActivityStatTile,
 } from './activityShareChrome';
+import tc from '../../../i18n/content';
+import { getLocale } from '../../../i18n/format';
 
 function fmtDist(m) { return m ? `${(m / 1000).toFixed(2)} km` : '—'; }
-function fmtElev(m) { return (m || m === 0) ? `${Math.round(m).toLocaleString('en')} m` : '—'; }
+function fmtElev(m) { return (m || m === 0) ? `${Math.round(m).toLocaleString(getLocale('en'))} m` : '—'; }
 function fmtDur(s) {
   if (!s) return '—';
   const h = Math.floor(s / 3600);
@@ -27,7 +29,7 @@ function fmtSpeed(mps) {
 }
 function fmtPace(secPerKm) { return secPerKm ? fmtViewerPace(secPerKm, 'run') : '—'; }
 function fmtSwimPace(mps) { return mps ? fmtViewerPace(100 / mps, 'swim') : '—'; }
-function fmtKcal(k) { return k ? `${Math.round(k).toLocaleString('en')} kcal` : '—'; }
+function fmtKcal(k) { return k ? `${Math.round(k).toLocaleString(getLocale('en'))} kcal` : '—'; }
 function fmtCad(c, isRun) { return c ? `${Math.round(c)} ${isRun ? 'spm' : 'rpm'}` : '—'; }
 
 export default function StatsOnlyTemplate({
@@ -72,7 +74,7 @@ export default function StatsOnlyTemplate({
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${ACT_W} ${ACT_H}`} width={ACT_W} height={ACT_H} style={{ display: 'block' }}>
       <ActivityShareBackground transparent={transparent} theme={theme} />
-      <ActivityShareHeader accent={accent} title={title} theme={theme} />
+      <ActivityShareHeader accent={accent} title={title} theme={theme} transparent={transparent} />
 
       <g transform="translate(80, 600)">
         {tiles.map((t, i) => {
@@ -83,9 +85,10 @@ export default function StatsOnlyTemplate({
               key={t.label}
               x={col * 470}
               y={row * 350}
-              label={t.label}
+              label={tc(t.label)}
               value={t.value}
               theme={theme}
+              transparent={transparent}
             />
           );
         })}

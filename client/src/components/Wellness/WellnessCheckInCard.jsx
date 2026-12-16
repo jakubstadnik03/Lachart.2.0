@@ -26,12 +26,11 @@ import HealthCheckInModal from '../Health/HealthCheckInModal';
 import NewEpisodeModal from '../Health/NewEpisodeModal';
 import NativeCheckInSheet from '../Health/NativeCheckInSheet';
 import NativeNewEpisodeSheet from '../Health/NativeNewEpisodeSheet';
+import { getFixedT, useTranslation } from '../../i18n';
 
-const FREQUENCY_OPTIONS = [
-  { value: 'off', label: 'Off' },
-  { value: 'daily', label: 'Daily' },
-  ...[2, 3, 4, 7, 14].map((n) => ({ value: `interval:${n}`, label: `Every ${n} days` })),
-];
+const tr = getFixedT('health');
+
+const FREQUENCY_OPTIONS = ['off', 'daily', ...[2, 3, 4, 7, 14].map((n) => `interval:${n}`)];
 
 function frequencyValue(f) {
   if (!f || f.mode === 'off') return 'off';
@@ -39,18 +38,24 @@ function frequencyValue(f) {
   return `interval:${f.everyDays}`;
 }
 
-function frequencyLabel(f) {
-  if (!f || f.mode === 'off') return 'off';
-  if (f.mode === 'daily') return 'daily';
-  return `every ${f.everyDays} days`;
+/** `kind` is where it reads: opt (the picker), asked, or coach. */
+function frequencyText(kind, f) {
+  if (!f || f.mode === 'off') return tr(`w.${kind}Off`);
+  if (f.mode === 'daily') return tr(`w.${kind}Daily`);
+  return tr(`w.${kind}Every`, { count: f.everyDays });
+}
+
+function optionText(value) {
+  const [mode, n] = value.split(':');
+  return frequencyText('opt', { mode, everyDays: Number(n) });
 }
 
 function FrequencySelect({ frequency, onChange, saving, native }) {
   const value = frequencyValue(frequency);
   // A stored interval the list does not offer (e.g. 5) still shows as itself.
-  const options = FREQUENCY_OPTIONS.some((o) => o.value === value)
+  const options = FREQUENCY_OPTIONS.includes(value)
     ? FREQUENCY_OPTIONS
-    : [...FREQUENCY_OPTIONS, { value, label: `Every ${frequency.everyDays} days` }];
+    : [...FREQUENCY_OPTIONS, value];
   const handle = (e) => {
     const [mode, n] = e.target.value.split(':');
     onChange({ mode, everyDays: n ? Number(n) : frequency?.everyDays || 2 });
@@ -59,7 +64,7 @@ function FrequencySelect({ frequency, onChange, saving, native }) {
     return (
       <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
         <span style={{ fontSize: 9.5, fontWeight: 800, color: '#9CA3AF', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-          Ask
+          {tr('w.ask')}
         </span>
         {/* 14px or iOS zooms the page on focus. */}
         <select
@@ -72,21 +77,21 @@ function FrequencySelect({ frequency, onChange, saving, native }) {
             padding: '4px 8px', WebkitAppearance: 'none', appearance: 'none',
           }}
         >
-          {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {options.map((o) => <option key={o} value={o}>{optionText(o)}</option>)}
         </select>
       </label>
     );
   }
   return (
     <label className="flex items-center gap-1.5 text-xs text-gray-500">
-      <span>Ask</span>
+      <span>{tr('w.ask')}</span>
       <select
         value={value}
         disabled={saving}
         onChange={handle}
         className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-800"
       >
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {options.map((o) => <option key={o} value={o}>{optionText(o)}</option>)}
       </select>
     </label>
   );
@@ -106,9 +111,9 @@ function DuePrompt({ native, onClick }) {
         }}
       >
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 14, fontWeight: 800 }}>How are you today?</span>
+          <span style={{ display: 'block', fontSize: 14, fontWeight: 800 }}>{tr('w.how')}</span>
           <span style={{ display: 'block', fontSize: 11.5, fontWeight: 600, color: 'rgba(255,255,255,.75)', marginTop: 1 }}>
-            Check-in due · about 45 seconds
+            {tr('w.due')}
           </span>
         </span>
         <ChevronRight size={18} color="#fff" />
@@ -122,10 +127,10 @@ function DuePrompt({ native, onClick }) {
       className="w-full flex items-center justify-between rounded-xl bg-blue-600 text-white px-4 py-3 text-left"
     >
       <span>
-        <span className="block text-sm font-semibold">How are you today?</span>
-        <span className="block text-xs text-blue-100">Check-in due · about 45 seconds</span>
+        <span className="block text-sm font-semibold">{tr('w.how')}</span>
+        <span className="block text-xs text-blue-100">{tr('w.due')}</span>
       </span>
-      <span className="text-sm font-semibold">Check in</span>
+      <span className="text-sm font-semibold">{tr('w.checkIn')}</span>
     </button>
   );
 }
@@ -140,6 +145,7 @@ export default function WellnessCheckInCard({
   variant = 'web',
   style,
 }) {
+  useTranslation('health'); // re-render on a language change
   const [summary, setSummary] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -215,31 +221,31 @@ export default function WellnessCheckInCard({
   const header = native ? (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
       <ClipboardCheck size={16} color="#767EB5" />
-      <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>Wellness</span>
+      <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>{tr('w.wellness')}</span>
       <span style={{ marginLeft: 'auto' }}>
         {canSetFrequency ? (
           <FrequencySelect native frequency={frequency} onChange={changeFrequency} saving={savingFreq} />
         ) : (
           <span style={{ fontSize: 10.5, fontWeight: 800, color: '#5E6590', background: 'rgba(118,126,181,.12)', borderRadius: 8, padding: '3px 8px' }}>
-            {frequencyLabel(frequency) === 'off' ? 'Paused' : `Asked ${frequencyLabel(frequency)}`}
+            {frequencyText('asked', frequency)}
           </span>
         )}
       </span>
     </div>
   ) : (
     <div className="flex items-center justify-between gap-2 mb-3">
-      <h2 className="text-sm font-semibold text-gray-800">Wellness check-in</h2>
+      <h2 className="text-sm font-semibold text-gray-800">{tr('w.title')}</h2>
       {canSetFrequency ? (
         <FrequencySelect frequency={frequency} onChange={changeFrequency} saving={savingFreq} />
       ) : (
-        <span className="text-xs text-gray-400">Your coach asks {frequencyLabel(frequency)}</span>
+        <span className="text-xs text-gray-400">{frequencyText('coach', frequency)}</span>
       )}
     </div>
   );
 
   const emptyCoachText = off
-    ? 'Ask this athlete a six-question check-in (wellbeing, sleep, energy, stress, soreness) and follow the trend here.'
-    : 'No check-ins yet. The athlete is asked on their dashboard.';
+    ? tr('w.emptyAsk')
+    : tr('w.emptyNone');
 
   const Sheet = native ? NativeWellnessCheckInSheet : WellnessCheckInSheet;
 
@@ -272,7 +278,7 @@ export default function WellnessCheckInCard({
             fontSize: 12.5, fontWeight: 700, color: '#5E6590', cursor: 'pointer',
           } : undefined}
         >
-          {checkedInToday ? 'Edit today’s answers' : 'Check in today anyway'}
+          {checkedInToday ? tr('w.edit') : tr('w.anyway')}
         </button>
       )}
 

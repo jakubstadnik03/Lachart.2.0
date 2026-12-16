@@ -1,5 +1,7 @@
 import React from 'react';
 import { CANCEL_REASONS, CANCEL_NOTE_MAX } from '../../constants/cancelReasons';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 /**
  * The "why are you leaving" question inside the cancel dialog.
@@ -11,11 +13,14 @@ import { CANCEL_REASONS, CANCEL_NOTE_MAX } from '../../constants/cancelReasons';
  * dialog stays short for anyone who just wants out.
  */
 export default function CancelReasonPicker({ reason, onReason, note, onNote, disabled = false }) {
+  const { t } = useTranslation('settings');
   return (
     <div className="mb-5">
       <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
-        If you have a second — what went wrong?{' '}
-        <span className="font-normal normal-case tracking-normal text-gray-400">(optional)</span>
+        <Trans
+          i18nKey="settings:cancelReason.question"
+          components={{ o: <span className="font-normal normal-case tracking-normal text-gray-400" /> }}
+        />
       </p>
       <div className="flex flex-wrap gap-1.5">
         {CANCEL_REASONS.map((r) => {
@@ -33,7 +38,7 @@ export default function CancelReasonPicker({ reason, onReason, note, onNote, dis
                   : 'bg-white border-gray-300 text-gray-700 hover:border-gray-400'
               }`}
             >
-              {r.label}
+              {t(`cancelReasons.${r.id}`, { defaultValue: r.label })}
             </button>
           );
         })}
@@ -45,7 +50,7 @@ export default function CancelReasonPicker({ reason, onReason, note, onNote, dis
           onChange={(e) => onNote(e.target.value.slice(0, CANCEL_NOTE_MAX))}
           disabled={disabled}
           rows={2}
-          placeholder="Anything more you want to tell me? I read these."
+          placeholder={t('cancelReason.notePlaceholder')}
           className="mt-2 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:border-gray-500 focus:outline-none disabled:opacity-50"
         />
       )}

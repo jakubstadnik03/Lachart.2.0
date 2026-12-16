@@ -14,6 +14,11 @@
 import React, { useState, useMemo } from 'react';
 import { XMarkIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { saveCheckIn, todayKey } from '../../services/healthApi';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+import ht from './healthText';
+
+const tr = getFixedT('health');
 
 const PAIN_BANDS = [
   { max: 2, label: 'Aware of it', color: '#16A34A', bg: '#F0FDF4' },
@@ -54,7 +59,7 @@ function PainScale({ value, onChange, label }) {
       </div>
       {value != null && (
         <div className="text-xs mt-1.5" style={{ color: bandFor(value).color }}>
-          {bandFor(value).label}
+          {tc(bandFor(value).label)}
         </div>
       )}
     </div>
@@ -78,7 +83,7 @@ function OptionPicker({ options, value, onChange }) {
                 : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
             }`}
           >
-            {opt.label}
+            {ht(opt.label)}
           </button>
         );
       })}
@@ -140,12 +145,12 @@ function TestRow({ test, value, onChange }) {
 
   return (
     <div className="border border-gray-200 rounded-lg p-3">
-      <div className="text-sm font-medium text-gray-800">{test.label}</div>
-      <div className="text-xs text-gray-500 mt-0.5 mb-2.5">{test.instructions}</div>
+      <div className="text-sm font-medium text-gray-800">{ht(test.label)}</div>
+      <div className="text-xs text-gray-500 mt-0.5 mb-2.5">{ht(test.instructions)}</div>
       {test.bilateral ? (
         <div className="flex items-end gap-2">
           <label className="flex-1">
-            <span className="block text-xs text-gray-500 mb-1">Left ({test.unit})</span>
+            <span className="block text-xs text-gray-500 mb-1">{tr('leftUnit', { unit: tr(`unit.${test.unit}`) })}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -155,7 +160,7 @@ function TestRow({ test, value, onChange }) {
             />
           </label>
           <label className="flex-1">
-            <span className="block text-xs text-gray-500 mb-1">Right ({test.unit})</span>
+            <span className="block text-xs text-gray-500 mb-1">{tr('rightUnit', { unit: tr(`unit.${test.unit}`) })}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -165,7 +170,7 @@ function TestRow({ test, value, onChange }) {
             />
           </label>
           <div className="w-20 text-center pb-1.5">
-            <div className="text-xs text-gray-500">Symmetry</div>
+            <div className="text-xs text-gray-500">{tr('symmetry')}</div>
             <div
               className="text-sm font-bold"
               style={{ color: symmetry == null ? '#9CA3AF' : symmetry >= 90 ? '#16A34A' : '#EA580C' }}
@@ -178,7 +183,7 @@ function TestRow({ test, value, onChange }) {
         <PainScale
           value={value?.painDuring ?? null}
           onChange={(v) => onChange({ ...value, test: test.id, painDuring: v })}
-          label="Pain during the test"
+          label={tr('testPain')}
         />
       ) : (
         /* One-sided numeric test (minutes walked, reps on the affected side).
@@ -186,8 +191,8 @@ function TestRow({ test, value, onChange }) {
            left/right to compare and a pain score is not what it asks for. */
         <label className="block">
           <span className="block text-xs text-gray-500 mb-1">
-            {test.unit === 'minutes' ? 'Minutes' : test.unit === 'cm' ? 'Centimetres' : 'Reps'}
-            {test.defaultTarget?.minValue != null ? ` (target ${test.defaultTarget.minValue})` : ''}
+            {test.unit === 'minutes' ? tr('minutes') : test.unit === 'cm' ? tr('cm') : tr('reps')}
+            {test.defaultTarget?.minValue != null ? ` ${tr('target', { n: test.defaultTarget.minValue })}` : ''}
           </span>
           <input
             type="number"
@@ -210,6 +215,7 @@ export default function HealthCheckInModal({
   onClose,
   onSaved,
 }) {
+  useTranslation('health'); // re-render on a language change
   const hallmark = catalogEntry?.hallmark;
   const isIllness = catalogEntry?.kind === 'illness';
 
@@ -296,7 +302,7 @@ export default function HealthCheckInModal({
       onSaved?.(result);
       onClose?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Could not save');
+      setError(e?.response?.data?.error || e.message || tr('saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -310,9 +316,9 @@ export default function HealthCheckInModal({
       <div className="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl max-h-[92vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-start justify-between">
           <div>
-            <div className="text-base font-semibold text-gray-900">Check-in</div>
+            <div className="text-base font-semibold text-gray-900">{tr('checkInTitle')}</div>
             <div className="text-xs text-gray-500 mt-0.5">
-              {catalogEntry?.shortLabel || catalogEntry?.label}
+              {ht(catalogEntry?.shortLabel || catalogEntry?.label)}
               {episode?.side && episode.side !== 'n/a' ? ` · ${episode.side}` : ''}
             </div>
           </div>
@@ -324,7 +330,7 @@ export default function HealthCheckInModal({
         <div className="px-5 py-4 space-y-5">
           <div className="flex items-center justify-between gap-3">
             <label className="flex items-center gap-2">
-              <span className="text-sm font-medium text-gray-700">Day</span>
+              <span className="text-sm font-medium text-gray-700">{tr('dayLabel')}</span>
               <input
                 type="date"
                 value={date}
@@ -336,7 +342,7 @@ export default function HealthCheckInModal({
             </label>
             {date !== todayKey() && (
               <span className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">
-                Filling in a past day
+                {tr('fillingPast')}
               </span>
             )}
           </div>
@@ -344,7 +350,7 @@ export default function HealthCheckInModal({
           {/* The one question that matters for this tissue. */}
           {hallmark && (
             <div>
-              <div className="text-sm font-medium text-gray-900 mb-2.5">{hallmark.prompt}</div>
+              <div className="text-sm font-medium text-gray-900 mb-2.5">{ht(hallmark.prompt)}</div>
               {hallmark.kind === 'scale' ? (
                 <PainScale value={hallmarkValue} onChange={setHallmarkValue} />
               ) : (
@@ -360,26 +366,26 @@ export default function HealthCheckInModal({
           {isIllness && (
             <>
               <div>
-                <div className="text-sm font-medium text-gray-900 mb-2">What have you got?</div>
-                <div className="text-xs text-gray-500 mb-2">Above the neck</div>
+                <div className="text-sm font-medium text-gray-900 mb-2">{tr('whatGot')}</div>
+                <div className="text-xs text-gray-500 mb-2">{tr('aboveNeck')}</div>
                 <div className="space-y-1.5">
                   {SYMPTOMS_ABOVE_NECK.map((s) => (
                     <Toggle
                       key={s.id}
                       checked={symptoms.includes(s.id)}
                       onChange={() => toggleSymptom(s.id)}
-                      label={s.label}
+                      label={tc(s.label)}
                     />
                   ))}
                 </div>
-                <div className="text-xs text-gray-500 mt-3 mb-2">Below the neck - these mean no training</div>
+                <div className="text-xs text-gray-500 mt-3 mb-2">{tr('belowNeck')}</div>
                 <div className="space-y-1.5">
                   {SYMPTOMS_BELOW_NECK.map((s) => (
                     <Toggle
                       key={s.id}
                       checked={symptoms.includes(s.id)}
                       onChange={() => toggleSymptom(s.id)}
-                      label={s.label}
+                      label={tc(s.label)}
                       danger
                     />
                   ))}
@@ -388,7 +394,7 @@ export default function HealthCheckInModal({
 
               <label className="block">
                 <span className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Temperature (°C, optional)
+                  {tr('tempOpt')}
                 </span>
                 <input
                   type="number"
@@ -404,15 +410,13 @@ export default function HealthCheckInModal({
               {(belowNeck || feverish) && (
                 <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 leading-relaxed">
                   {feverish
-                    ? 'Fever means no training at all - not even easy. Wait until you have been fever-free '
-                      + 'for 24-48 h without medication, then add one to two easy days for every day you had it.'
-                    : 'Symptoms below the neck mean no training until they clear.'}
+                    ? tr('feverWeb')
+                    : tr('belowWarn')}
                 </div>
               )}
               {symptoms.length > 0 && !belowNeck && !feverish && (
                 <div className="text-xs text-green-800 bg-green-50 border border-green-200 rounded-lg px-3 py-2.5 leading-relaxed">
-                  Above the neck with no fever - easy training is usually fine at about half your normal
-                  volume, zone 1-2 only. Stop if it moves into your chest.
+                  {tr('aboveOk')}
                 </div>
               )}
             </>
@@ -421,18 +425,18 @@ export default function HealthCheckInModal({
           {/* Always visible: these decide whether the answer is "train less" or
               "stop using this app and see someone". */}
           <div>
-            <div className="text-sm font-medium text-gray-900 mb-2">Any of these today?</div>
+            <div className="text-sm font-medium text-gray-900 mb-2">{tr('anyToday')}</div>
             <div className="space-y-1.5">
-              <Toggle checked={limping} onChange={setLimping} label="I'm limping or moving differently" danger />
-              <Toggle checked={nightPain} onChange={setNightPain} label="It woke me at night" danger />
-              <Toggle checked={painAtRest} onChange={setPainAtRest} label="It hurts even at rest" danger />
-              <Toggle checked={swelling} onChange={setSwelling} label="It's swollen" />
+              <Toggle checked={limping} onChange={setLimping} label={tr('limping')} danger />
+              <Toggle checked={nightPain} onChange={setNightPain} label={tr('nightPain')} danger />
+              <Toggle checked={painAtRest} onChange={setPainAtRest} label={tr('restPain')} danger />
+              <Toggle checked={swelling} onChange={setSwelling} label={tr('swollen')} />
               {(catalogEntry?.redFlags || []).map((flag) => (
                 <Toggle
                   key={flag.id}
                   checked={redFlags.includes(flag.id)}
                   onChange={() => toggleRedFlag(flag.id)}
-                  label={flag.label}
+                  label={ht(flag.label)}
                   danger
                 />
               ))}
@@ -442,7 +446,7 @@ export default function HealthCheckInModal({
           {gateTests.length > 0 && (
             <div>
               <div className="text-sm font-medium text-gray-900 mb-2">
-                Field test <span className="font-normal text-gray-500">- unlocks the next stage</span>
+                {tr('fieldTest')} <span className="font-normal text-gray-500">{tr('unlocks')}</span>
               </div>
               <div className="space-y-2">
                 {gateTests.map((t) => (
@@ -463,25 +467,25 @@ export default function HealthCheckInModal({
             className="flex items-center gap-1.5 text-sm text-blue-600 font-medium"
           >
             {expanded ? <ChevronUpIcon className="w-4 h-4" /> : <ChevronDownIcon className="w-4 h-4" />}
-            {expanded ? 'Less detail' : 'More detail'}
+            {expanded ? tr('less') : tr('more')}
           </button>
 
           {expanded && (
             <div className="space-y-4 pt-1">
-              <PainScale value={painNow} onChange={setPainNow} label="Pain right now" />
+              <PainScale value={painNow} onChange={setPainNow} label={tr('painNow')} />
               <PainScale
                 value={painDuringSession}
                 onChange={setPainDuringSession}
-                label="Worst pain during today's session"
+                label={tr('painWorst')}
               />
               <PainScale
                 value={painNextMorning}
                 onChange={setPainNextMorning}
-                label="Pain this morning (the 24 h response to yesterday)"
+                label={tr('painMorning')}
               />
               <div>
                 <div className="text-sm font-medium text-gray-700 mb-2">
-                  How confident do you feel using it?
+                  {tr('confident')}
                 </div>
                 <div className="flex gap-2">
                   {[1, 2, 3, 4, 5].map((n) => (
@@ -501,13 +505,13 @@ export default function HealthCheckInModal({
                 </div>
               </div>
               <label className="block">
-                <span className="block text-sm font-medium text-gray-700 mb-1.5">Note</span>
+                <span className="block text-sm font-medium text-gray-700 mb-1.5">{tr('note')}</span>
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={2}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                  placeholder="Anything worth remembering"
+                  placeholder={tr('notePh')}
                 />
               </label>
             </div>
@@ -522,7 +526,7 @@ export default function HealthCheckInModal({
             onClick={onClose}
             className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50"
           >
-            Cancel
+            {tr('common:actions.cancel')}
           </button>
           <button
             type="button"
@@ -530,7 +534,7 @@ export default function HealthCheckInModal({
             disabled={!canSave || saving}
             className="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300"
           >
-            {saving ? 'Saving…' : 'Save check-in'}
+            {saving ? tr('common:actions.saving') : tr('saveCheckIn')}
           </button>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { SparklesIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthProvider';
 import WhatsNewModal, { whatsNewSeenKey } from '../WhatsNewModal';
 import { isCapacitorNative } from '../../utils/isNativeApp';
+import { useTranslation } from '../../i18n';
 
 /**
  * WhatsNewButton
@@ -24,6 +25,7 @@ import { isCapacitorNative } from '../../utils/isNativeApp';
  */
 export default function WhatsNewButton() {
   const { user } = useAuth();
+  const { t } = useTranslation('nav');
   const [open, setOpen] = useState(false);
   const [unseen, setUnseen] = useState(false);
 
@@ -45,14 +47,14 @@ export default function WhatsNewButton() {
         type="button"
         onClick={() => setOpen(true)}
         className="relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors touch-manipulation"
-        aria-label="What's new"
-        title="What's new in LaChart"
+        aria-label={t('header.whatsNew')}
+        title={t('header.whatsNewTitle')}
       >
         <SparklesIcon className="h-6 w-6 text-gray-500" />
         {unseen && (
           <span
             className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-zinc-50"
-            aria-label="Unread updates"
+            aria-label={t('header.unreadUpdates')}
           />
         )}
       </button>

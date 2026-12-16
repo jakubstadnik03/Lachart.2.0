@@ -21,11 +21,23 @@ import {
   isStravaBackedTraining, isGarminBackedTraining,
   resolveStravaNumericId, resolveGarminNumericId,
 } from '../../utils/trainingChartIntervals';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+// Label for a stored sport value; unknown sports keep their capitalised name.
+const SPORT_LABEL_KEYS = {
+  cycling: 'common:sports.bike', running: 'common:sports.run', swimming: 'common:sports.swim',
+  bike: 'sportShort.bike', run: 'sportShort.run', swim: 'sportShort.swim',
+};
+const sportLabel = (s, t) => (
+  SPORT_LABEL_KEYS[s] ? t(SPORT_LABEL_KEYS[s]) : String(s).charAt(0).toUpperCase() + String(s).slice(1)
+);
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
 // ── Custom tooltip overlay ──────────────────────────────────────────────────
 const CustomTooltip = ({ tooltip, datasets, sport, unitSystem = 'metric' }) => {
+  const { t } = useTranslation('dashboardCharts');
   if (!tooltip?.dataPoints) return null;
   const index = tooltip.dataPoints[0]?.dataIndex;
   if (index === undefined) return null;
@@ -76,22 +88,22 @@ const CustomTooltip = ({ tooltip, datasets, sport, unitSystem = 'metric' }) => {
     const isSwim = sport === 'swim' || sport === 'swimming';
     const isPace = isRun || isSwim;
     metrics.push({
-      label: isPace ? 'Pace' : 'Power',
+      label: isPace ? t('common:metrics.pace') : t('common:metrics.power'),
       formattedValue: isSwim ? formatSwimPace(dataPoint.power) : isPace ? formatPace(dataPoint.power) : `${dataPoint.power}W`,
       color: '#3B82F6',
     });
   }
   if (dataPoint.heartRate && dataPoint.heartRate !== 0)
-    metrics.push({ label: 'Heart Rate', formattedValue: `${dataPoint.heartRate} bpm`, color: '#EF4444' });
+    metrics.push({ label: t('graph.heartRate'), formattedValue: `${dataPoint.heartRate} bpm`, color: '#EF4444' });
   if (dataPoint.duration && dataPoint.duration !== 0) {
     const durationType = dataPoint.durationType || 'time';
     const fmt = durationType === 'distance' ? formatDistance(dataPoint.duration) : formatLength(dataPoint.duration);
-    if (fmt) metrics.push({ label: durationType === 'distance' ? 'Distance' : 'Duration', formattedValue: fmt, color: '#10B981' });
+    if (fmt) metrics.push({ label: durationType === 'distance' ? t('common:metrics.distance') : t('common:metrics.duration'), formattedValue: fmt, color: '#10B981' });
   }
   if (dataPoint.lactate && dataPoint.lactate !== 0)
-    metrics.push({ label: 'Lactate', formattedValue: `${dataPoint.lactate} mmol/L`, color: '#8B5CF6' });
+    metrics.push({ label: t('common:metrics.lactate'), formattedValue: `${dataPoint.lactate} mmol/L`, color: '#8B5CF6' });
   if (dataPoint.rpe && dataPoint.rpe !== 0)
-    metrics.push({ label: 'RPE', formattedValue: `${dataPoint.rpe}`, color: '#F97316' });
+    metrics.push({ label: t('common:metrics.rpe'), formattedValue: `${dataPoint.rpe}`, color: '#F97316' });
 
   // Edge-aware horizontal anchoring so the tooltip never overflows the chart
   // card (which has overflow-hidden and would otherwise clip it). caretX is
@@ -109,7 +121,7 @@ const CustomTooltip = ({ tooltip, datasets, sport, unitSystem = 'metric' }) => {
       className="absolute bg-white/95 backdrop-blur-sm shadow-lg p-3 rounded-xl text-xs border border-slate-100"
       style={{ left: tooltip.caretX, top: tooltip.caretY, transform: `translate(${translateX}, -120%)`, position: 'absolute', pointerEvents: 'none', whiteSpace: 'nowrap', zIndex: 50 }}
     >
-      <div className="font-semibold text-slate-800 mb-1.5">Interval {label}</div>
+      <div className="font-semibold text-slate-800 mb-1.5">{t('graph.intervalN', { n: label })}</div>
       {metrics.map((m, i) => (
         <div key={i} className="flex items-center gap-1.5 text-slate-600 mb-0.5">
           <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: m.color }} />
@@ -125,17 +137,18 @@ const CustomTooltip = ({ tooltip, datasets, sport, unitSystem = 'metric' }) => {
 // ── Compact pill select ─────────────────────────────────────────────────────
 // ── Settings dropdown ───────────────────────────────────────────────────────
 const SettingsDropdown = ({ isOpen, availableSports, currentSelectedSport, onSportChange, titleOptions, selectedTitle, onTitleChange, trainingOptions, selectedTraining, onTrainingChange }) => {
+  const { t } = useTranslation('dashboardCharts');
   if (!isOpen) return null;
   return (
     <div className="absolute right-0 top-full mt-1.5 w-56 bg-white rounded-xl shadow-lg border border-slate-200 z-50 p-3 flex flex-col gap-3">
       {/* Sport */}
       {availableSports.length > 1 && (
         <div>
-          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Sport</p>
+          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">{t('common:people.sport')}</p>
           <div className="flex flex-wrap gap-1">
             {['all', ...availableSports].map(s => {
               const active = currentSelectedSport === s;
-              const label = s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1);
+              const label = s === 'all' ? t('filters.all') : sportLabel(s, t);
               return (
                 <button
                   key={s}
@@ -153,12 +166,12 @@ const SettingsDropdown = ({ isOpen, availableSports, currentSelectedSport, onSpo
       {/* Training title */}
       {titleOptions.length > 0 && (
         <div>
-          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Training</p>
+          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">{t('common:metrics.training')}</p>
           <SearchableSelect
             value={selectedTitle}
             onChange={onTitleChange}
             options={titleOptions}
-            placeholder="Select training"
+            placeholder={t('graph.selectTraining')}
           />
         </div>
       )}
@@ -166,12 +179,12 @@ const SettingsDropdown = ({ isOpen, availableSports, currentSelectedSport, onSpo
       {/* Date */}
       {trainingOptions.length > 0 && (
         <div>
-          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Date</p>
+          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">{t('common:time.date')}</p>
           <SearchableSelect
             value={selectedTraining}
             onChange={onTrainingChange}
             options={trainingOptions}
-            placeholder="Select date"
+            placeholder={t('graph.selectDate')}
           />
         </div>
       )}
@@ -212,6 +225,8 @@ const TrainingGraph = ({
   integrationAthleteId = null,
 }) => {
   const { user } = useAuth();
+  // `tr`: the training objects below are called `t`.
+  const { t: tr, language } = useTranslation('dashboardCharts');
   const unitSystem = resolveDistanceUnitSystem(user, 'metric');
   const settingsRef = useRef(null);
 
@@ -546,7 +561,7 @@ const TrainingGraph = ({
       <button
         onClick={() => setIsSettingsOpen(o => !o)}
         className={`p-1.5 rounded-lg transition-colors ${isSettingsOpen ? 'bg-slate-200 text-slate-700' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-600'}`}
-        title="Filter"
+        title={tr('common:actions.filter')}
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z" />
@@ -571,7 +586,7 @@ const TrainingGraph = ({
   if (!trainingList) return (
     <div className="flex flex-col h-full min-h-[260px] sm:min-h-[280px] rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 shrink-0">
-        <h3 className="text-sm font-bold text-slate-900">Training Graph</h3>
+        <h3 className="text-sm font-bold text-slate-900">{tr('graph.title')}</h3>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center"><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" /></div>
     </div>
@@ -580,7 +595,7 @@ const TrainingGraph = ({
   if (loading) return (
     <div className="flex flex-col h-full min-h-[260px] sm:min-h-[280px] rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 shrink-0">
-        <h3 className="text-sm font-bold text-slate-900">Training Graph</h3>
+        <h3 className="text-sm font-bold text-slate-900">{tr('graph.title')}</h3>
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center"><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" /></div>
     </div>
@@ -599,13 +614,15 @@ const TrainingGraph = ({
     <div className="flex flex-col h-full min-h-[260px] sm:min-h-[280px] rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 shrink-0">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-slate-900 leading-tight">Training Graph</h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">Power · Heart Rate per interval</p>
+          <h3 className="text-sm font-bold text-slate-900 leading-tight">{tr('graph.title')}</h3>
+          <p className="text-[11px] text-slate-400 mt-0.5">{tr('graph.subtitle')}</p>
         </div>
         <SettingsButton />
       </div>
       <div className="flex-1 min-h-0 flex items-center justify-center text-sm text-slate-400">
-        No training data{currentSelectedSport !== 'all' ? ` for ${currentSelectedSport}` : ''}
+        {currentSelectedSport !== 'all'
+          ? tr('graph.noDataFor', { sport: language === 'en' ? currentSelectedSport : sportLabel(currentSelectedSport, tr) })
+          : tr('graph.noData')}
       </div>
     </div>
   );
@@ -652,11 +669,11 @@ const TrainingGraph = ({
     .sort((a, b) => new Date(b.date || b.startDate || 0) - new Date(a.date || a.startDate || 0))
     .map(training => ({
       value: training._id || training.id,
-      label: new Date(training.date || training.startDate).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      label: new Date(training.date || training.startDate).toLocaleDateString(getLocale('en-US'), { day: '2-digit', month: '2-digit', year: 'numeric' })
     }));
   const titleOptions = [
     ...(lactateTrainings.length > 0
-      ? [{ value: LACTATE_OPTION, label: `Lactate trainings (${lactateTrainings.length})` }]
+      ? [{ value: LACTATE_OPTION, label: tr('graph.lactateTrainings', { n: lactateTrainings.length }) }]
       : []),
     ...uniqueTitles.filter(Boolean).map(t => ({ value: t, label: t })),
   ];
@@ -665,8 +682,8 @@ const TrainingGraph = ({
     <div className="flex flex-col h-full min-h-[260px] sm:min-h-[280px] rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 shrink-0">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-slate-900 leading-tight">Training Graph</h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">Power · Heart Rate per interval</p>
+          <h3 className="text-sm font-bold text-slate-900 leading-tight">{tr('graph.title')}</h3>
+          <p className="text-[11px] text-slate-400 mt-0.5">{tr('graph.subtitle')}</p>
         </div>
         <div className="relative shrink-0" ref={settingsRef}>
           <button
@@ -694,7 +711,7 @@ const TrainingGraph = ({
       <div className="flex-1 min-h-0 flex items-center justify-center text-sm text-slate-400">
         {lapsLoading
           ? <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />
-          : selectedTrainingData ? 'No interval data for this training' : 'Select a training to view data'}
+          : selectedTrainingData ? tr('graph.noIntervalData') : tr('graph.selectToView')}
       </div>
     </div>
   );
@@ -790,7 +807,7 @@ const TrainingGraph = ({
           value={selectedTitle || ''}
           onChange={handleTitleChange}
           options={titleOptions}
-          placeholder="Select training…"
+          placeholder={tr('graph.selectTrainingEllipsis')}
         />
 
         {/* Date select */}
@@ -799,7 +816,7 @@ const TrainingGraph = ({
             value={selectedTraining || ''}
             onChange={handleTrainingChange}
             options={trainingOptions}
-            placeholder="Select date…"
+            placeholder={tr('graph.selectDateEllipsis')}
           />
         )}
 
@@ -811,7 +828,7 @@ const TrainingGraph = ({
           <button
             onClick={() => setIsSettingsOpen(o => !o)}
             className={`p-1.5 rounded-lg transition-colors ${isSettingsOpen ? 'bg-slate-200 text-slate-700' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-600'}`}
-            title="Filter"
+            title={tr('common:actions.filter')}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z" />
@@ -839,7 +856,7 @@ const TrainingGraph = ({
             labels: effectiveResults.map((_r, i) => String(i + 1)),
             datasets: [
               {
-                label: isPaceScale ? "Pace" : "Power",
+                label: isPaceScale ? tr('common:metrics.pace') : tr('common:metrics.power'),
                 data: effectiveResults.map(r =>
                   parsePowerToNumber(r.power, isPaceScale)
                 ),
@@ -853,7 +870,7 @@ const TrainingGraph = ({
                 spanGaps: false,
               },
               {
-                label: "Heart Rate",
+                label: tr('graph.heartRate'),
                 data: effectiveResults.map(r => {
                   const n = Number(r.heartRate);
                   return isFinite(n) && n > 0 ? n : null;
@@ -891,13 +908,13 @@ const TrainingGraph = ({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {selectedTrainingData.specifics?.specific && (
               <span className="inline-flex items-center gap-1 text-[11px] text-slate-600">
-                <span className="font-medium text-slate-400">Condition</span>
+                <span className="font-medium text-slate-400">{tr('graph.condition')}</span>
                 <span className="bg-slate-100 rounded px-1.5 py-0.5">{selectedTrainingData.specifics.specific}</span>
               </span>
             )}
             {selectedTrainingData.specifics?.weather && (
               <span className="inline-flex items-center gap-1 text-[11px] text-slate-600">
-                <span className="font-medium text-slate-400">Weather</span>
+                <span className="font-medium text-slate-400">{tr('graph.weather')}</span>
                 <span className="bg-slate-100 rounded px-1.5 py-0.5">{selectedTrainingData.specifics.weather}</span>
               </span>
             )}

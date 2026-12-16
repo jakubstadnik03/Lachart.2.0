@@ -27,6 +27,8 @@ import {
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthProvider';
 import { fmtViewerPace, viewerPaceSuffix } from '../../utils/viewerUnits';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 // ─── App palette ──────────────────────────────────────────────────────────────
 const C = {
@@ -72,12 +74,12 @@ function empiricalPercentile(value, stat) {
   return 50;
 }
 
-function pctLabel(p) {
+function pctLabel(p, t) {
   if (p == null) return null;
-  if (p >= 90) return { label: `Top ${100 - p}%`, color: C.greenos };
-  if (p >= 70) return { label: `Top ${100 - p}%`, color: C.secondary };
-  if (p >= 50) return { label: `${p}th percentile`, color: C.primary };
-  return { label: `${p}th percentile`, color: C.lighter };
+  if (p >= 90) return { label: t('population.badge.top', { pct: 100 - p }), color: C.greenos };
+  if (p >= 70) return { label: t('population.badge.top', { pct: 100 - p }), color: C.secondary };
+  if (p >= 50) return { label: t('population.badge.percentile', { pct: p }), color: C.primary };
+  return { label: t('population.badge.percentile', { pct: p }), color: C.lighter };
 }
 
 function histPoints(metric, scale = 1) {
@@ -96,11 +98,12 @@ function histPoints(metric, scale = 1) {
 // ─── Histogram card ───────────────────────────────────────────────────────────
 
 function HistoCard({ title, subtitle, data, xLabel, xFmt, refX, refLabel, stat, scale = 1, lowerIsBetter = false }) {
+  const { t } = useTranslation('testAnalysis');
   const pct = stat && refX != null ? empiricalPercentile(refX / scale, stat) : null;
   // Pace metrics: a LOWER value beats the field, so the rank is the inverse
   // of the position in the distribution.
   const rank = pct == null ? null : (lowerIsBetter ? 100 - pct : pct);
-  const badge = pctLabel(rank);
+  const badge = pctLabel(rank, t);
   const hasRef = refX != null && Number.isFinite(refX);
 
   const tickFmt = (v) => {
@@ -124,12 +127,12 @@ function HistoCard({ title, subtitle, data, xLabel, xFmt, refX, refLabel, stat, 
               {badge.label}
             </span>
             <span className="text-[10px]" style={{ color: C.lighter }}>
-              You: <span className="font-semibold" style={{ color: C.red }}>{refLabel}</span>
+              <Trans i18nKey="testAnalysis:population.card.you" values={{ value: refLabel }} components={{ v: <span className="font-semibold" style={{ color: C.red }} /> }} />
             </span>
           </div>
         )}
         {!hasRef && (
-          <span className="text-[10px] italic" style={{ color: '#9CA3AF' }}>No data</span>
+          <span className="text-[10px] italic" style={{ color: '#9CA3AF' }}>{t('common:status.noData')}</span>
         )}
       </div>
 
@@ -157,7 +160,7 @@ function HistoCard({ title, subtitle, data, xLabel, xFmt, refX, refLabel, stat, 
             />
             <Tooltip
               cursor={{ fill: `${C.primary}10` }}
-              formatter={v => [`${Number(v).toFixed(1)}%`, 'Athletes']}
+              formatter={v => [`${Number(v).toFixed(1)}%`, t('population.card.athletes')]}
               labelFormatter={l => `${xLabel}: ${tickFmt(l)}`}
               contentStyle={{ fontSize: 11, borderRadius: 12, border: `1px solid #E5E7EB`, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
             />
@@ -168,7 +171,7 @@ function HistoCard({ title, subtitle, data, xLabel, xFmt, refX, refLabel, stat, 
                 stroke={C.red}
                 strokeWidth={2}
                 strokeDasharray="5 3"
-                label={{ value: 'You', position: 'top', fill: C.red, fontSize: 9, fontWeight: 700 }}
+                label={{ value: t('population.card.youMarker'), position: 'top', fill: C.red, fontSize: 9, fontWeight: 700 }}
               />
             )}
           </BarChart>
@@ -213,7 +216,7 @@ function HistoCard({ title, subtitle, data, xLabel, xFmt, refX, refLabel, stat, 
           {/* Labels */}
           <div className="flex justify-between mt-1 text-[9px]" style={{ color: '#94A3B8' }}>
             <span>{xFmt(stat.min * scale)}</span>
-            <span style={{ color: C.primary }}>med {xFmt(stat.median * scale)}</span>
+            <span style={{ color: C.primary }}>{t('population.card.median', { value: xFmt(stat.median * scale) })}</span>
             <span>{xFmt(stat.max * scale)}</span>
           </div>
         </div>
@@ -225,6 +228,7 @@ function HistoCard({ title, subtitle, data, xLabel, xFmt, refX, refLabel, stat, 
 // ─── Main component ────────────────────────────────────────────────────────────
 
 const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
+  const { t } = useTranslation('testAnalysis');
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -304,8 +308,8 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
 
   const paceSport = sport === 'swim' ? 'swim' : 'run';
   const paceSuffix = viewerPaceSuffix(paceSport);
-  const sportLabel = sport === 'bike' ? 'Cycling' : sport === 'run' ? 'Running' : 'Swimming';
-  const genderLabel = gender === 'all' ? '' : gender === 'male' ? 'male ' : 'female ';
+  const sportLabel = sport === 'bike' ? t('common:sports.bike') : sport === 'run' ? t('common:sports.run') : t('common:sports.swim');
+  const sportLower = t(`population.sportLower.${sport === 'bike' || sport === 'run' ? sport : 'swim'}`);
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -320,11 +324,14 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
           </div>
           <div>
             <h2 className="text-sm font-bold" style={{ color: C.text }}>
-              Community Benchmark
+              {t('population.title')}
             </h2>
             <p className="text-[10px] mt-0.5" style={{ color: C.lighter }}>
-              {sportLabel} ·{' '}
-              {loading ? 'loading…' : totalN > 0 ? `${totalN} athletes · real lactate tests` : 'from real lactate tests'}
+              {loading
+                ? t('population.header.loading', { sport: sportLabel })
+                : totalN > 0
+                  ? t('population.header.count', { sport: sportLabel, count: totalN })
+                  : t('population.header.none', { sport: sportLabel })}
             </p>
           </div>
         </div>
@@ -332,7 +339,7 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
         <div className="flex items-center gap-2">
           {/* Gender toggle */}
           <div className="flex rounded-xl overflow-hidden border" style={{ borderColor: '#E5E7EB' }}>
-            {[['all', 'All'], ['male', '♂ Men'], ['female', '♀ Women']].map(([g, label]) => (
+            {[['all', t('population.gender.all')], ['male', t('population.gender.male')], ['female', t('population.gender.female')]].map(([g, label]) => (
               <button
                 key={g}
                 onClick={() => setGender(g)}
@@ -350,7 +357,7 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
           {/* Info tip */}
           <button
             onClick={() => setShowTip(v => !v)}
-            title="How to read"
+            title={t('population.tip.title')}
             className="w-7 h-7 flex items-center justify-center rounded-full transition-colors hover:bg-gray-100"
             style={{ color: showTip ? C.primary : '#9CA3AF' }}
           >
@@ -365,11 +372,14 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
       {/* ── How to read tip ───────────────────────────────────────────────── */}
       {showTip && (
         <div className="px-4 py-3 text-xs leading-relaxed" style={{ background: `${C.primary}08`, borderBottom: '1px solid #E5E7EB', color: C.lighter }}>
-          <span className="font-semibold" style={{ color: C.text }}>How to read: </span>
-          Every athlete counts once — their most recent valid lactate test.
-          Each bar is a range of values; height = % of athletes in that bucket.
-          The <span className="font-semibold" style={{ color: C.red }}>red dashed line</span> is your latest test.
-          The <span className="font-semibold" style={{ color: C.primary }}>box strip</span> below each chart shows min – IQR – max.
+          <Trans
+            i18nKey="testAnalysis:population.tip.body"
+            components={{
+              h: <span className="font-semibold" style={{ color: C.text }} />,
+              r: <span className="font-semibold" style={{ color: C.red }} />,
+              p: <span className="font-semibold" style={{ color: C.primary }} />,
+            }}
+          />
         </div>
       )}
 
@@ -378,7 +388,7 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
         <div className="px-4 py-10 flex items-center justify-center gap-2 text-sm" style={{ color: C.lighter }}>
           <div className="w-4 h-4 rounded-full border-2 animate-spin"
                style={{ borderColor: `${C.primary}30`, borderTopColor: C.primary }} />
-          Loading community data…
+          {t('population.loading')}
         </div>
       )}
 
@@ -386,10 +396,9 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
       {!loading && insufficient && (
         <div className="px-4 py-10 text-center">
           <ChartBarIcon style={{ width: 32, height: 32, color: '#D1D5DB', margin: '0 auto 8px' }} />
-          <p className="text-sm font-medium" style={{ color: C.text }}>Not enough athletes yet</p>
+          <p className="text-sm font-medium" style={{ color: C.text }}>{t('population.insufficient.title')}</p>
           <p className="text-xs mt-1 max-w-xs mx-auto" style={{ color: C.lighter }}>
-            {totalN} {genderLabel}{sportLabel.toLowerCase()} athlete{totalN === 1 ? '' : 's'} with a valid
-            lactate test so far — we show benchmarks from {minN}. Try the “All” filter, or check back as the community grows.
+            {t(`population.insufficient.${gender === 'male' || gender === 'female' ? gender : 'all'}`, { count: totalN, sport: sportLower, min: minN })}
           </p>
         </div>
       )}
@@ -398,10 +407,9 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
       {!loading && !insufficient && (!sportStats || totalN === 0) && (
         <div className="px-4 py-10 text-center">
           <ChartBarIcon style={{ width: 32, height: 32, color: '#D1D5DB', margin: '0 auto 8px' }} />
-          <p className="text-sm font-medium" style={{ color: C.text }}>Not enough data yet</p>
+          <p className="text-sm font-medium" style={{ color: C.text }}>{t('population.noData.title')}</p>
           <p className="text-xs mt-1 max-w-xs mx-auto" style={{ color: C.lighter }}>
-            Benchmarks are built from real lactate tests in the LaChart community.
-            More data appears as the community grows.
+            {t('population.noData.body')}
           </p>
         </div>
       )}
@@ -415,7 +423,7 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
             <div className="flex items-start gap-2 rounded-xl px-3 py-2.5 text-xs"
                  style={{ background: '#FFFBEB', border: '1px solid #FDE68A', color: '#B45309' }}>
               <InformationCircleIcon style={{ width: 14, height: 14, flexShrink: 0, marginTop: 1 }} />
-              Add your weight in the profile (or on the test) to see W/kg comparisons and your position on the charts.
+              {t('population.addWeight')}
             </div>
           )}
 
@@ -423,13 +431,13 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
           {sport === 'bike' && (sportStats.lt1Wkg?.count > 0 || sportStats.lt2Wkg?.count > 0) && (
             <div>
               <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.lighter }}>
-                Relative Power (W/kg)
+                {t('population.section.relativePower')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {sportStats.lt1Wkg?.count > 0 && (
                   <HistoCard
-                    title="LT1 — Aerobic threshold"
-                    subtitle="First lactate threshold · relative to bodyweight"
+                    title={t('population.chart.lt1Title')}
+                    subtitle={t('population.chart.lt1WkgSub')}
                     data={histPoints(sportStats.lt1Wkg)}
                     xLabel="W/kg"
                     xFmt={v => v.toFixed(2)}
@@ -440,8 +448,8 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
                 )}
                 {sportStats.lt2Wkg?.count > 0 && (
                   <HistoCard
-                    title="LT2 — Anaerobic threshold"
-                    subtitle="MLSS / second lactate threshold · relative to bodyweight"
+                    title={t('population.chart.lt2Title')}
+                    subtitle={t('population.chart.lt2WkgSub')}
                     data={histPoints(sportStats.lt2Wkg)}
                     xLabel="W/kg"
                     xFmt={v => v.toFixed(2)}
@@ -458,13 +466,13 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
           {sport === 'bike' && (sportStats.lt1?.count > 0 || sportStats.lt2?.count > 0) && (
             <div>
               <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.lighter }}>
-                Absolute Power (W)
+                {t('population.section.absolutePower')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {sportStats.lt1?.count > 0 && (
                   <HistoCard
-                    title="LT1 — Watts"
-                    subtitle="Aerobic threshold · absolute power"
+                    title={t('population.chart.lt1Watts')}
+                    subtitle={t('population.chart.lt1WattsSub')}
                     data={histPoints(sportStats.lt1)}
                     xLabel="W"
                     xFmt={v => `${Math.round(v)}`}
@@ -475,8 +483,8 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
                 )}
                 {sportStats.lt2?.count > 0 && (
                   <HistoCard
-                    title="LT2 — Watts"
-                    subtitle="Anaerobic threshold · absolute power"
+                    title={t('population.chart.lt2Watts')}
+                    subtitle={t('population.chart.lt2WattsSub')}
                     data={histPoints(sportStats.lt2)}
                     xLabel="W"
                     xFmt={v => `${Math.round(v)}`}
@@ -493,15 +501,15 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
           {(sport === 'run' || sport === 'swim') && (sportStats.lt1?.count > 0 || sportStats.lt2?.count > 0) && (
             <div>
               <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.lighter }}>
-                Pace (min{paceSuffix})
+                {t('population.section.pace', { suffix: paceSuffix })}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {sportStats.lt1?.count > 0 && (
                   <HistoCard
-                    title="LT1 — Aerobic threshold"
-                    subtitle="First lactate threshold pace"
+                    title={t('population.chart.lt1Title')}
+                    subtitle={t('population.chart.lt1PaceSub')}
                     data={histPoints(sportStats.lt1)}
-                    xLabel={`sec${paceSuffix}`}
+                    xLabel={t('population.chart.secPer', { suffix: paceSuffix })}
                     xFmt={v => fmtPace(v, paceSport)}
                     refX={cv?.lt1 ?? null}
                     refLabel={cv?.lt1 ? fmtPace(cv.lt1, paceSport) : null}
@@ -511,10 +519,10 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
                 )}
                 {sportStats.lt2?.count > 0 && (
                   <HistoCard
-                    title="LT2 — Anaerobic threshold"
-                    subtitle="Second lactate threshold pace"
+                    title={t('population.chart.lt2Title')}
+                    subtitle={t('population.chart.lt2PaceSub')}
                     data={histPoints(sportStats.lt2)}
-                    xLabel={`sec${paceSuffix}`}
+                    xLabel={t('population.chart.secPer', { suffix: paceSuffix })}
                     xFmt={v => fmtPace(v, paceSport)}
                     refX={cv?.lt2 ?? null}
                     refLabel={cv?.lt2 ? fmtPace(cv.lt2, paceSport) : null}
@@ -530,13 +538,13 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
           {sportStats.lt1Lt2Ratio?.count > 0 && (
             <div>
               <p className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.lighter }}>
-                LT1 / LT2 intensity ratio
+                {t('population.section.ratio')}
               </p>
               <HistoCard
-                title="Aerobic / Anaerobic gap"
-                subtitle="LT1 intensity as % of LT2 · lower % = wider gap between thresholds"
+                title={t('population.chart.gapTitle')}
+                subtitle={t('population.chart.gapSub')}
                 data={histPoints(sportStats.lt1Lt2Ratio, 100)}
-                xLabel="Ratio (%)"
+                xLabel={t('population.chart.ratioAxis')}
                 xFmt={v => `${v.toFixed(1)}%`}
                 refX={cv?.ratio != null ? cv.ratio * 100 : null}
                 refLabel={cv?.ratio != null ? `${(cv.ratio * 100).toFixed(1)}%` : null}
@@ -548,7 +556,7 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
 
           {/* Footer */}
           <p className="text-[10px] text-center pt-1" style={{ color: '#9CA3AF' }}>
-            Based on the most recent lactate test of {totalN} {genderLabel}{sportLabel.toLowerCase()} athletes in LaChart.
+            {t(`population.footer.${gender === 'male' || gender === 'female' ? gender : 'all'}`, { count: totalN, sport: sportLower })}
           </p>
         </div>
       )}
@@ -558,7 +566,7 @@ const PopulationInsights = ({ athleteProfile, selectedSport = 'bike' }) => {
         <div className="px-4 py-2.5 flex items-center justify-between gap-3"
              style={{ borderTop: '1px solid #F1F5F9', background: '#FAFBFC' }}>
           <p className="text-[10px]" style={{ color: C.lighter }}>
-            Include my results in anonymous community benchmarks
+            {t('population.optIn')}
           </p>
           <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
             <input

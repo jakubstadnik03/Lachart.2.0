@@ -338,6 +338,9 @@ const userSchema = new mongoose.Schema({
     coachUseCase: { type: String, enum: ['testing', 'coaching', null], default: null },
     iosLaunchDone: { type: Boolean, default: false }
   },
+  // App language picked in the client (Settings → Language). null = follow
+  // the device (pushes then use mobileApp.language); emails are still English.
+  language: { type: String, enum: ['en', 'pt-BR', 'de', 'es', 'cs', null], default: null },
   // User preferences for units
   units: {
     distance: {
@@ -658,6 +661,8 @@ const userSchema = new mongoose.Schema({
     appVersion: { type: String, default: null },
     firstSeenAt: { type: Date, default: null },
     lastSeenAt: { type: Date, default: null },
+    // What the app is showing right now, for someone on "Automatic".
+    language: { type: String, enum: ['en', 'pt-BR', 'de', 'es', 'cs', null], default: null },
   },
   // Subscription reference (populated when needed)
   subscriptionId: {

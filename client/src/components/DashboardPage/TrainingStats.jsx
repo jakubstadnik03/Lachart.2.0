@@ -12,6 +12,17 @@ import {
   needsGarminLapFetch, resolveGarminNumericId, canChartTraining,
 } from "../../utils/trainingChartIntervals";
 import { sameSession } from "../../utils/dedupeTrainingRows";
+import { useTranslation } from "../../i18n";
+import { getLocale } from "../../i18n/format";
+
+// Label for a stored sport value; unknown sports keep their capitalised name.
+const SPORT_LABEL_KEYS = {
+  cycling: "common:sports.bike", running: "common:sports.run", swimming: "common:sports.swim",
+  bike: "sportShort.bike", run: "sportShort.run", swim: "sportShort.swim",
+};
+const sportLabel = (s, t) => (
+  SPORT_LABEL_KEYS[s] ? t(SPORT_LABEL_KEYS[s]) : String(s).charAt(0).toUpperCase() + String(s).slice(1)
+);
 
 const CATEGORY_OPTION_PREFIX = '__category__:';
 const PICKER_ALL = "__all__";
@@ -39,7 +50,7 @@ function keysWithSameTitle(trainings, key) {
 function formatTrainingPickerDate(t) {
   const d = t?.date || t?.startDate || t?.timestamp;
   if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "2-digit" });
+  return new Date(d).toLocaleDateString(getLocale("en-US"), { day: "numeric", month: "short", year: "2-digit" });
 }
 
 /** Matches LapsBarChart / TrainingItem palette exactly. */
@@ -210,6 +221,8 @@ function parseDurationSecs(r) {
 
 /* ── Bar tooltip ───────────────────────────────────────────────────────────── */
 function BarTooltip({ barRef, visible, index, power, heartRate, lactate, duration, durationType, durationSeconds, distance, sport, user, intervalType = null }) {
+  // `tr` throughout this file: sessions and interval types are called `t`.
+  const { t: tr } = useTranslation("dashboardCharts");
   const [pos, setPos] = useState({ top: 0, left: 0, barCenterX: 0 });
   const tooltipRef = useRef(null);
   const unitSystem = resolveDistanceUnitSystem(user, "metric");
@@ -278,13 +291,13 @@ function BarTooltip({ barRef, visible, index, power, heartRate, lactate, duratio
     || (durationType === "distance" ? parseDistMeters(duration, sport) : 0);
 
   const rows = [
-    durSec > 0 ? { label: "Time",     value: fmtDur(durSec) } : null,
-    distM > 0  ? { label: "Distance", value: fmtDist(distM) } : null,
-    sport === "run"                     && power ? { label: "Pace",  value: fmtPace(power)     } : null,
-    sport === "swim"                    && power ? { label: "Pace",  value: fmtSwimPace(power) } : null,
-    sport !== "run" && sport !== "swim" && power ? { label: "Power", value: `${power} W`       } : null,
-    heartRate                 ? { label: "HR",      value: `${heartRate} bpm`  } : null,
-    lactate                   ? { label: "Lactate", value: `${lactate} mmol/L`, isLactate: true } : null,
+    durSec > 0 ? { label: tr("common:metrics.time"),     value: fmtDur(durSec) } : null,
+    distM > 0  ? { label: tr("common:metrics.distance"), value: fmtDist(distM) } : null,
+    sport === "run"                     && power ? { label: tr("common:metrics.pace"),  value: fmtPace(power)     } : null,
+    sport === "swim"                    && power ? { label: tr("common:metrics.pace"),  value: fmtSwimPace(power) } : null,
+    sport !== "run" && sport !== "swim" && power ? { label: tr("common:metrics.power"), value: `${power} W`       } : null,
+    heartRate                 ? { label: tr("common:metrics.hr"),      value: `${heartRate} bpm`  } : null,
+    lactate                   ? { label: tr("common:metrics.lactate"), value: `${lactate} mmol/L`, isLactate: true } : null,
   ].filter(Boolean);
 
   // Arrow offset: use actual measured tooltip width so the arrow points exactly at the bar center
@@ -318,14 +331,14 @@ function BarTooltip({ barRef, visible, index, power, heartRate, lactate, duratio
         {/* Header — interval number + (when set) the work/warmup/cooldown/recovery tag */}
         <div className="px-3 pt-2.5 pb-1.5 border-b border-gray-100 flex items-center justify-between gap-2">
           <span className="text-[13px] font-bold text-gray-700 tracking-wide">
-            Interval #{index + 1}
+            {tr("stats.intervalNumber", { n: index + 1 })}
           </span>
           {intervalType && (() => {
             const META = {
-              warmup:   { label: 'Warm-up',  bg: '#fef3c7', fg: '#92400e' },
-              work:     { label: 'Work',     bg: '#ede9fe', fg: '#6d28d9' },
-              recovery: { label: 'Recovery', bg: '#f3f4f6', fg: '#4b5563' },
-              cooldown: { label: 'Cool-down',bg: '#e0f2fe', fg: '#0369a1' },
+              warmup:   { label: tr('common:metrics.warmup'),  bg: '#fef3c7', fg: '#92400e' },
+              work:     { label: tr('stats.work'),     bg: '#ede9fe', fg: '#6d28d9' },
+              recovery: { label: tr('common:metrics.recovery'), bg: '#f3f4f6', fg: '#4b5563' },
+              cooldown: { label: tr('common:metrics.cooldown'),bg: '#e0f2fe', fg: '#0369a1' },
             };
             const m = META[String(intervalType).toLowerCase()];
             if (!m) return null;
@@ -353,7 +366,7 @@ function BarTooltip({ barRef, visible, index, power, heartRate, lactate, duratio
             </div>
           ))}
           {rows.length === 0 && (
-            <span className="text-xs text-gray-400">No data</span>
+            <span className="text-xs text-gray-400">{tr("common:status.noData")}</span>
           )}
         </div>
       </div>
@@ -517,7 +530,7 @@ function TrainingComparison({ training, trainingResults, previousTraining, previ
       className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left hover:bg-gray-50 transition-colors"
     >
       <span className="shrink-0 text-[13px] text-gray-400 w-14 tabular-nums">
-        {new Date(training.date).toLocaleDateString("en-US", { day: "numeric", month: "numeric", year: "2-digit" })}
+        {new Date(training.date).toLocaleDateString(getLocale("en-US"), { day: "numeric", month: "numeric", year: "2-digit" })}
       </span>
       <span className="flex-1 min-w-0 text-[13px] text-gray-600 truncate">{training.title}</span>
       <span className="shrink-0 text-[13px] font-semibold text-gray-800 flex items-center gap-0.5">
@@ -538,6 +551,7 @@ function TrainingHistoryPicker({
   selectedKeys = [],
   onSelectionChange,
 }) {
+  const { t: tr } = useTranslation("dashboardCharts");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [dropPos, setDropPos] = useState({ top: 0, left: 0, width: 320 });
@@ -584,18 +598,18 @@ function TrainingHistoryPicker({
   }, [open]);
 
   const categoryOptions = useMemo(() => {
-    const opts = [{ id: PICKER_ALL, label: "All sessions", color: "#6b7280", count: categoryCounts[PICKER_ALL] }];
+    const opts = [{ id: PICKER_ALL, label: tr("stats.allSessions"), color: "#6b7280", count: categoryCounts[PICKER_ALL] }];
     categories.forEach((c) => {
       opts.push({ id: c.id, label: c.label, color: c.color, count: categoryCounts[c.id] || 0 });
     });
     if (categoryCounts[PICKER_LACTATE] > 0) {
-      opts.push({ id: PICKER_LACTATE, label: "Lactate tested", color: "#f97316", count: categoryCounts[PICKER_LACTATE] });
+      opts.push({ id: PICKER_LACTATE, label: tr("stats.lactateTested"), color: "#f97316", count: categoryCounts[PICKER_LACTATE] });
     }
     if (categoryCounts[PICKER_UNCATEGORIZED] > 0) {
-      opts.push({ id: PICKER_UNCATEGORIZED, label: "Uncategorized", color: "#9ca3af", count: categoryCounts[PICKER_UNCATEGORIZED] });
+      opts.push({ id: PICKER_UNCATEGORIZED, label: tr("stats.uncategorized"), color: "#9ca3af", count: categoryCounts[PICKER_UNCATEGORIZED] });
     }
     return opts;
-  }, [categories, categoryCounts]);
+  }, [categories, categoryCounts, tr]);
 
   const activeCategory = categoryOptions.find(c => c.id === selectedCategoryId) || categoryOptions[0];
 
@@ -631,8 +645,8 @@ function TrainingHistoryPicker({
   };
 
   const buttonLabel = someSelected
-    ? `${activeCategory?.label || "Sessions"} · ${selectedKeys.length}`
-    : (activeCategory?.label || "Select sessions");
+    ? `${activeCategory?.label || tr("stats.sessions")} · ${selectedKeys.length}`
+    : (activeCategory?.label || tr("stats.selectSessions"));
 
   const dropdown = open ? ReactDOM.createPortal(
     <div
@@ -641,7 +655,7 @@ function TrainingHistoryPicker({
       style={{ position: "absolute", top: dropPos.top, left: dropPos.left, width: dropPos.width, zIndex: 99999 }}
     >
       <div className="p-2.5 border-b border-gray-100 bg-gray-50/80">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-2">Category</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-2">{tr("filters.category")}</p>
         <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
           {categoryOptions.map((c) => {
             const active = c.id === selectedCategoryId;
@@ -673,23 +687,23 @@ function TrainingHistoryPicker({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search sessions…"
+          placeholder={tr("stats.searchSessions")}
           className="flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-gray-50 border border-gray-200 outline-none focus:ring-2 focus:ring-violet-400/30 placeholder-gray-400"
         />
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={selectAllVisible}
-          className="text-[11px] font-medium text-violet-600 hover:text-violet-800 whitespace-nowrap">All</button>
+          className="text-[11px] font-medium text-violet-600 hover:text-violet-800 whitespace-nowrap">{tr("filters.all")}</button>
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onSelectionChange([])}
-          className="text-[11px] font-medium text-gray-400 hover:text-gray-600 whitespace-nowrap">Clear</button>
+          className="text-[11px] font-medium text-gray-400 hover:text-gray-600 whitespace-nowrap">{tr("common:actions.clear")}</button>
       </div>
 
       <div className="px-2.5 py-1.5 text-[10px] text-gray-400 border-b border-gray-50 flex justify-between">
-        <span>{pickerTrainings.length} in category</span>
-        <span className="tabular-nums">{selectedKeys.length} selected</span>
+        <span>{tr("stats.inCategory", { n: pickerTrainings.length })}</span>
+        <span className="tabular-nums">{tr("stats.selected", { n: selectedKeys.length })}</span>
       </div>
 
       <div className="overflow-y-auto max-h-56 py-1">
         {pickerTrainings.length === 0 ? (
-          <div className="px-3 py-6 text-xs text-gray-400 text-center">No sessions in this category</div>
+          <div className="px-3 py-6 text-xs text-gray-400 text-center">{tr("stats.noSessionsInCategory")}</div>
         ) : pickerTrainings.map((t) => {
           const key = trainingKey(t);
           const checked = selectedSet.has(key);
@@ -707,7 +721,7 @@ function TrainingHistoryPicker({
                 className="mt-0.5 w-3.5 h-3.5 rounded border-gray-300 text-violet-600 focus:ring-violet-400"
               />
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-medium text-gray-800 truncate">{t.title || "Untitled"}</span>
+                <span className="block text-xs font-medium text-gray-800 truncate">{t.title || tr("table.untitled")}</span>
                 <span className="block text-[10px] text-gray-400 mt-0.5 tabular-nums">
                   {formatTrainingPickerDate(t)}
                   {t.sport ? ` · ${t.sport}` : ""}
@@ -729,7 +743,7 @@ function TrainingHistoryPicker({
             }}
             className="px-3 py-1.5 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-lg transition-colors"
           >
-            {someSelected ? "Done" : "Select all & close"}
+            {someSelected ? tr("common:actions.done") : tr("stats.selectAllClose")}
           </button>
         </div>
       )}
@@ -782,6 +796,7 @@ export function TrainingStats({
   focusSession = null,
 }) {
   const navigate   = useNavigate();
+  const { t: tr } = useTranslation("dashboardCharts");
   const unitSystem = resolveDistanceUnitSystem(user, "metric");
   const { categories } = useCategories();
 
@@ -1219,7 +1234,7 @@ export function TrainingStats({
       <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
           <h2 className="text-base sm:text-lg font-semibold text-gray-900 leading-none">
-            Training History
+            {tr("stats.title")}
           </h2>
           {filteredTrainings.length > 0 && (
             <span className="text-[13px] text-gray-400 font-normal">({filteredTrainings.length})</span>
@@ -1255,26 +1270,26 @@ export function TrainingStats({
             {isSettingsOpen && (
               <div className="absolute right-0 mt-2 w-44 bg-white rounded-xl shadow-lg border border-gray-100 z-50 p-3 flex flex-col gap-3">
                 <div>
-                  <label className="block text-[13px] font-medium text-gray-500 mb-1 uppercase tracking-wide">Sport</label>
+                  <label className="block text-[13px] font-medium text-gray-500 mb-1 uppercase tracking-wide">{tr("common:people.sport")}</label>
                   <select
                     className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-violet-400"
                     value={currentSelectedSport || "all"}
                     onChange={e => handleSportChange(e.target.value)}
                   >
-                    <option value="all">All Sports</option>
+                    <option value="all">{tr("filters.allSports")}</option>
                     {availableSports.map(s => (
-                      <option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>
+                      <option key={s} value={s}>{sportLabel(s, tr)}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-gray-500 mb-1 uppercase tracking-wide">Visible</label>
+                  <label className="block text-[13px] font-medium text-gray-500 mb-1 uppercase tracking-wide">{tr("stats.visible")}</label>
                   <select
                     className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-violet-400"
                     value={displayCount}
                     onChange={e => { setDisplayCount(Number(e.target.value)); setVisibleTrainingIndex(0); }}
                   >
-                    {[1,3,6,9,12].map(n => <option key={n} value={n}>{n} training{n!==1?"s":""}</option>)}
+                    {[1,3,6,9,12].map(n => <option key={n} value={n}>{tr("stats.nTrainings", { count: n })}</option>)}
                   </select>
                 </div>
                 <label className="flex items-start gap-2 cursor-pointer select-none">
@@ -1285,7 +1300,7 @@ export function TrainingStats({
                     className="mt-0.5 w-3.5 h-3.5 rounded border-gray-300 text-violet-500 focus:ring-violet-400"
                   />
                   <span className="text-[13px] text-gray-700 leading-tight">
-                    Hide warm-up &amp; cool-down
+                    {tr("stats.hideWarmCool")}
                   </span>
                 </label>
               </div>
@@ -1299,8 +1314,8 @@ export function TrainingStats({
         <div className="flex flex-1 min-h-[120px] items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/50 px-4 text-center">
           <p className="text-sm text-gray-400">
             {categoryPool.length === 0
-              ? "No sessions in this category"
-              : "Select one or more sessions in the picker above"}
+              ? tr("stats.noSessionsInCategory")
+              : tr("stats.selectInPicker")}
           </p>
         </div>
       ) : (
@@ -1451,7 +1466,7 @@ export function TrainingStats({
               key={`date-${training._id || tIdx}`}
               className="flex-1 basis-0 min-w-0 text-center text-xs text-gray-400 tabular-nums leading-tight"
             >
-              {new Date(training.date).toLocaleDateString("en-US", { day: "numeric", month: "numeric", year: "2-digit" })}
+              {new Date(training.date).toLocaleDateString(getLocale("en-US"), { day: "numeric", month: "numeric", year: "2-digit" })}
             </div>
           ))}
         </div>
@@ -1464,8 +1479,8 @@ export function TrainingStats({
             <div className="flex items-center justify-between pl-9 sm:pl-11 pr-1 mt-0.5 text-[11px] text-gray-400 tabular-nums shrink-0">
               <span>
                 {shown.length === all.length
-                  ? `${all.length} intervals`
-                  : `${shown.length}/${all.length} intervals`}
+                  ? tr("stats.intervalsCount", { count: all.length })
+                  : tr("stats.intervalsShown", { shown: shown.length, total: all.length })}
               </span>
               {shown.length > CHART_SCROLL_LAP_THRESHOLD && !shown.some((r) => {
                 const sk = resolveTrainingSport(t) || normalizeSport(currentSelectedSport) || "bike";
@@ -1473,7 +1488,7 @@ export function TrainingStats({
                   ? parseDistMeters(r.distance || (r.durationType === "distance" ? r.duration : null), sk) > 0
                   : parseDurationSecs(r) > 0;
               }) && (
-                <span className="text-gray-300">scroll chart →</span>
+                <span className="text-gray-300">{tr("stats.scrollChart")}</span>
               )}
             </div>
           );
@@ -1486,10 +1501,10 @@ export function TrainingStats({
         <div className="mt-auto shrink-0">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-semibold text-gray-700">
-              Progress
+              {tr("stats.progress")}
               {filteredTrainings.length > 2 && (
                 <span className="ml-1.5 text-[13px] font-normal text-gray-400">
-                  {progressIndex + 1}–{Math.min(progressIndex + 2, filteredTrainings.length)} of {filteredTrainings.length}
+                  {tr("stats.rangeOf", { from: progressIndex + 1, to: Math.min(progressIndex + 2, filteredTrainings.length), total: filteredTrainings.length })}
                 </span>
               )}
             </span>

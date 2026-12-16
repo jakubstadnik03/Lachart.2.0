@@ -1,19 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getMonthlyPowerAnalysis } from '../../services/api';
+import { useTranslation } from '../../i18n';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const ZONE_COLORS = ['#60A5FA', '#34D399', '#FBBF24', '#F97316', '#F43F5E'];
 
 const ZONE_META = [
-  { name: 'Recovery',  short: 'Z1', desc: 'Very easy — active recovery, fat oxidation' },
-  { name: 'Aerobic',   short: 'Z2', desc: 'Base endurance — builds aerobic engine' },
-  { name: 'Tempo',     short: 'Z3', desc: 'Moderate — improves aerobic threshold' },
-  { name: 'Threshold', short: 'Z4', desc: 'Hard — raises lactate threshold directly' },
-  { name: 'VO₂max',   short: 'Z5', desc: 'Max effort — increases VO₂max capacity' },
+  { nameKey: 'preTestSummary.zoneNames.z1', short: 'Z1', descKey: 'preTestSummary.zoneDescs.z1' },
+  { nameKey: 'preTestSummary.zoneNames.z2', short: 'Z2', descKey: 'preTestSummary.zoneDescs.z2' },
+  { nameKey: 'preTestSummary.zoneNames.z3', short: 'Z3', descKey: 'preTestSummary.zoneDescs.z3' },
+  { nameKey: 'preTestSummary.zoneNames.z4', short: 'Z4', descKey: 'preTestSummary.zoneDescs.z4' },
+  { nameKey: 'preTestSummary.zoneNames.z5', short: 'Z5', descKey: 'preTestSummary.zoneDescs.z5' },
 ];
 
-const SPORT_LABELS = { bike: 'Cycling', run: 'Running', swim: 'Swimming' };
+const SPORT_LABEL_KEYS = { bike: 'common:sports.bike', run: 'common:sports.run', swim: 'common:sports.swim' };
 const SPORT_COLORS = { bike: 'text-blue-600', run: 'text-orange-500', swim: 'text-cyan-600' };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -108,39 +109,40 @@ function aggregateSport(months, sport) {
 function getTrainingLabel(pcts) {
   const z12 = (pcts.z1 || 0) + (pcts.z2 || 0);
   const z45 = (pcts.z4 || 0) + (pcts.z5 || 0);
-  if (z12 >= 75 && z45 >= 10) return { label: 'Polarized',       cls: 'text-indigo-700 bg-indigo-50 border-indigo-100' };
-  if ((pcts.z2 || 0) >= 55)   return { label: 'Zone 2 Focus',    cls: 'text-green-700 bg-green-50 border-green-100' };
-  if (z12 >= 80)               return { label: 'Aerobic Base',    cls: 'text-blue-700 bg-blue-50 border-blue-100' };
+  if (z12 >= 75 && z45 >= 10) return { labelKey: 'preTestSummary.labels.polarized',       cls: 'text-indigo-700 bg-indigo-50 border-indigo-100' };
+  if ((pcts.z2 || 0) >= 55)   return { labelKey: 'preTestSummary.labels.zone2Focus',    cls: 'text-green-700 bg-green-50 border-green-100' };
+  if (z12 >= 80)               return { labelKey: 'preTestSummary.labels.aerobicBase',    cls: 'text-blue-700 bg-blue-50 border-blue-100' };
   if ((pcts.z3 || 0) + (pcts.z4 || 0) >= 45)
-                               return { label: 'Threshold Block', cls: 'text-orange-700 bg-orange-50 border-orange-100' };
+                               return { labelKey: 'preTestSummary.labels.thresholdBlock', cls: 'text-orange-700 bg-orange-50 border-orange-100' };
   const { z1: p1, z2: p2, z3: p3 } = pcts;
   if (p1 > p2 && p2 > p3 && p3 > 0)
-                               return { label: 'Pyramidal',       cls: 'text-amber-700 bg-amber-50 border-amber-100' };
+                               return { labelKey: 'preTestSummary.labels.pyramidal',       cls: 'text-amber-700 bg-amber-50 border-amber-100' };
   return null;
 }
 
 /** One-sentence interpretation of the zone distribution before a test. */
-function getContextSentence(pcts, sport) {
+function getContextSentence(pcts, sport, t) {
   const z12 = (pcts.z1 || 0) + (pcts.z2 || 0);
   const z45 = (pcts.z4 || 0) + (pcts.z5 || 0);
-  const sportName = SPORT_LABELS[sport] || 'training';
+  const excellentKey = { bike: 'preTestSummary.context.excellentBike', run: 'preTestSummary.context.excellentRun', swim: 'preTestSummary.context.excellentSwim' }[sport] || 'preTestSummary.context.excellentOther';
 
   if (z12 >= 85)
-    return `Excellent aerobic base — ${Math.round(z12)}% of ${sportName} in Z1–Z2 means fresh legs and reliable lactate readings.`;
+    return t(excellentKey, { pct: Math.round(z12) });
   if (z12 >= 70 && z45 < 15)
-    return `Good aerobic preparation — ${Math.round(z12)}% Z1–Z2 with minimal intensity before the test.`;
+    return t('preTestSummary.context.good', { pct: Math.round(z12) });
   if (z12 >= 60 && z45 >= 15)
-    return `Mixed load — significant high-intensity work (${Math.round(z45)}% Z4–Z5) may slightly raise baseline lactate.`;
+    return t('preTestSummary.context.mixed', { pct: Math.round(z45) });
   if (z45 >= 25)
-    return `High-intensity block — ${Math.round(z45)}% Z4–Z5 work may increase resting lactate; allow 48h recovery before testing.`;
+    return t('preTestSummary.context.highIntensity', { pct: Math.round(z45) });
   if (z12 < 50)
-    return `Low aerobic volume — increasing Z1–Z2 training improves test repeatability and LT1 accuracy.`;
-  return `${Math.round(z12)}% aerobic base (Z1–Z2) in the 8 weeks before this test.`;
+    return t('preTestSummary.context.lowAerobic');
+  return t('preTestSummary.context.default', { pct: Math.round(z12) });
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function ZoneBars({ zoneTotals, totalZoneSecs, pcts, showDescriptions }) {
+  const { t } = useTranslation('testAnalysis');
   // eslint-disable-next-line no-unused-vars
   const [tooltip, setTooltip] = useState(null);
 
@@ -157,10 +159,10 @@ function ZoneBars({ zoneTotals, totalZoneSecs, pcts, showDescriptions }) {
               {/* Label */}
               <div className="w-[90px] shrink-0">
                 <div className="text-[11px] font-semibold text-gray-700 leading-tight">
-                  {zm.short} · {zm.name}
+                  {zm.short} · {t(zm.nameKey)}
                 </div>
                 {showDescriptions && (
-                  <div className="text-[9px] text-gray-400 leading-tight mt-0.5">{zm.desc}</div>
+                  <div className="text-[9px] text-gray-400 leading-tight mt-0.5">{t(zm.descKey)}</div>
                 )}
               </div>
 
@@ -188,7 +190,8 @@ function ZoneBars({ zoneTotals, totalZoneSecs, pcts, showDescriptions }) {
 }
 
 function SportSection({ sport, data, isMain, showDescriptions }) {
-  const label = SPORT_LABELS[sport] || sport;
+  const { t } = useTranslation('testAnalysis');
+  const label = SPORT_LABEL_KEYS[sport] ? t(SPORT_LABEL_KEYS[sport]) : sport;
   const colorCls = SPORT_COLORS[sport] || 'text-gray-600';
   const { totalTime, totalSessions, zoneTotals, totalZoneSecs, pcts, hasZones } = data;
   const trainingLabel = hasZones ? getTrainingLabel(pcts) : null;
@@ -202,15 +205,15 @@ function SportSection({ sport, data, isMain, showDescriptions }) {
         <span className={`text-xs font-bold ${colorCls}`}>{label}</span>
         {trainingLabel && (
           <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${trainingLabel.cls}`}>
-            {trainingLabel.label}
+            {t(trainingLabel.labelKey)}
           </span>
         )}
       </div>
 
       {/* Summary chips */}
       <div className="flex flex-wrap gap-1.5 mb-3">
-        <Chip label={fmtDur(totalTime)} sub="Total time" color="blue" />
-        <Chip label={String(totalSessions)} sub="Sessions" color="green" />
+        <Chip label={fmtDur(totalTime)} sub={t('preTestSummary.chips.totalTime')} color="blue" />
+        <Chip label={String(totalSessions)} sub={t('preTestSummary.chips.sessions')} color="green" />
         {hasZones && <Chip label={`${Math.round(z12)}%`} sub="Z1+Z2" color="emerald" />}
         {hasZones && z45 > 3 && <Chip label={`${Math.round(z45)}%`} sub="Z4+Z5" color="red" />}
       </div>
@@ -224,13 +227,13 @@ function SportSection({ sport, data, isMain, showDescriptions }) {
           showDescriptions={showDescriptions}
         />
       ) : (
-        <div className="text-xs text-gray-400 italic py-1">No zone data available for this period.</div>
+        <div className="text-xs text-gray-400 italic py-1">{t('preTestSummary.noZoneData')}</div>
       )}
 
       {/* Context sentence — only for the main sport */}
       {isMain && hasZones && (
         <div className="mt-3 text-[11px] text-gray-500 leading-relaxed bg-gray-50 rounded-lg px-3 py-2">
-          {getContextSentence(pcts, sport)}
+          {getContextSentence(pcts, sport, t)}
         </div>
       )}
     </div>
@@ -265,6 +268,7 @@ function Chip({ label, sub, color }) {
  *   onData     — optional callback with summary data (used by PDF export)
  */
 export default function PreTestTrainingSummary({ athleteId = null, testDate = null, sport = 'bike', onData }) {
+  const { t } = useTranslation('testAnalysis');
   const [monthsData, setMonthsData]   = useState({});
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState(null);
@@ -305,7 +309,7 @@ export default function PreTestTrainingSummary({ athleteId = null, testDate = nu
         return next;
       });
     }).catch(() => {
-      if (!cancelled) setError('Could not load training data.');
+      if (!cancelled) setError('preTestSummary.error');
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
@@ -372,16 +376,16 @@ export default function PreTestTrainingSummary({ athleteId = null, testDate = nu
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-500">{error}</div>
+      <div className="rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-500">{t(error)}</div>
     );
   }
 
   if (!hasAny) {
     return (
       <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 p-4 text-xs text-gray-400 text-center">
-        No training data found for the 8 weeks before this test.
+        {t('preTestSummary.empty.title')}
         <div className="mt-1 text-[10px] text-gray-300">
-          Upload FIT files or connect Strava to see pre-test training context.
+          {t('preTestSummary.empty.hint')}
         </div>
       </div>
     );
@@ -392,13 +396,13 @@ export default function PreTestTrainingSummary({ athleteId = null, testDate = nu
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-          Pre-test training · 8 weeks
+          {t('preTestSummary.title')}
         </p>
         <button
           onClick={() => setShowDescriptions(v => !v)}
           className="text-[10px] text-gray-400 hover:text-gray-600 transition-colors"
         >
-          {showDescriptions ? 'Hide descriptions' : 'What are zones?'}
+          {showDescriptions ? t('preTestSummary.hideDescriptions') : t('preTestSummary.whatAreZones')}
         </button>
       </div>
 
@@ -408,7 +412,7 @@ export default function PreTestTrainingSummary({ athleteId = null, testDate = nu
           {ZONE_META.map((zm, i) => (
             <div key={i} className="flex gap-2">
               <span className="font-bold shrink-0" style={{ color: ZONE_COLORS[i] }}>{zm.short}</span>
-              <span><span className="font-semibold">{zm.name}</span> — {zm.desc}</span>
+              <span><span className="font-semibold">{t(zm.nameKey)}</span> — {t(zm.descKey)}</span>
             </div>
           ))}
         </div>
@@ -430,7 +434,7 @@ export default function PreTestTrainingSummary({ athleteId = null, testDate = nu
         {otherSports.length > 0 && (
           <div>
             <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">
-              Cross-training
+              {t('preTestSummary.crossTraining')}
             </div>
             <div className="space-y-3">
               {otherSports.map(({ sport: s, data }) => (

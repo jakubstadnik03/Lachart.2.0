@@ -1,0 +1,162 @@
+{
+  "age": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "weeks_one": "{{count}} weeks",
+    "weeks_other": "{{count}} weeks",
+    "months_one": "{{count}} months",
+    "months_other": "{{count}} months"
+  },
+  "near": "{{blocks}} readings across {{minutes}} min near {{lt}}",
+  "now": {
+    "holdTitle": "{{lt}} is holding at {{from}}",
+    "holdBodyAge": "Your training reads within {{pct}} of the {{from}} your test measured in the {{age}} since — no real movement either way.",
+    "holdBody": "Your training reads within {{pct}} of the {{from}} your test measured since — no real movement either way.",
+    "holdMeaning": "That is what maintenance looks like, and it is the right answer for a race taper or a recovery block. In a build block it means the stimulus has not been enough yet.",
+    "upTitle": "{{lt}} reads {{to}} — {{delta}} above your test",
+    "downTitle": "{{lt}} reads {{to}} — {{delta}} below your test",
+    "upBody1": "At the intensities your test covered, your heart rate is now lower than the curve it drew.",
+    "upLt1Age": "Read back onto that curve, LT1 — the top of your easy pace — where lactate first starts to rise — has moved from {{from}} to about {{to}} in the {{age}} since.",
+    "upLt1": "Read back onto that curve, LT1 — the top of your easy pace — where lactate first starts to rise — has moved from {{from}} to about {{to}} since.",
+    "upLt2Age": "Read back onto that curve, LT2 — the hardest effort you can hold steady — has moved from {{from}} to about {{to}} in the {{age}} since.",
+    "upLt2": "Read back onto that curve, LT2 — the hardest effort you can hold steady — has moved from {{from}} to about {{to}} since.",
+    "upStrong": "That is a big move for one block; a retest would confirm it and reset your zones properly.",
+    "upSmall": "Small, but it is going the right way.",
+    "downBody1": "Your heart rate is running higher than your test curve at the same intensities, which puts {{lt}} nearer {{to}} than the {{from}} on file.",
+    "downBody2": "Heat, fatigue, illness and a hard block all read this way — it is not automatically lost fitness.",
+    "downStrong": "A drop this size is worth checking against how you actually feel before you change anything.",
+    "downSmall": "Keep an eye on it rather than acting on it."
+  },
+  "dir": {
+    "flatTitle": "Flat across the last {{weeks}} weeks",
+    "flatNone": "Week to week the estimate has not moved at all — the line is level rather than noisy, which means the training has been consistent and the response to it has plateaued.",
+    "flatIn": "Week to week the estimate has stayed inside {{pct}} — the line is level rather than noisy, which means the training has been consistent and the response to it has plateaued.",
+    "plateau": "A plateau is the usual signal to change something: more volume, or harder days, but not both.",
+    "weekly": "{{n}} weekly estimates",
+    "upTitle": "Climbing over the last {{weeks}} weeks",
+    "downTitle": "Drifting down over the last {{weeks}} weeks",
+    "body": "Re-estimated every week from the training that had happened by then, {{lt}} has gone from {{from}} to {{to}} — {{delta}}, {{pct}}.",
+    "up": "A trend that holds across several weeks is worth more than any single session in it.",
+    "down": "Before reading that as lost fitness, check whether the block was deliberately heavy, or the weather turned — both push heart rate up at the same intensity."
+  },
+  "split": {
+    "fwdTitle": "The whole curve has moved together",
+    "backTitle": "The whole curve has moved back together",
+    "fwd": "LT1 and LT2 have shifted by almost the same amount ({{a}} and {{b}}), both forward. The curve has translated rather than changed shape.",
+    "back": "LT1 and LT2 have shifted by almost the same amount ({{a}} and {{b}}), both backward. The curve has translated rather than changed shape.",
+    "fwdMeaning": "Aerobic base and threshold moving in step is the cleanest kind of progress, and it usually comes from consistent volume with the hard days kept genuinely hard.",
+    "backMeaning": "A uniform shift down is rarely one threshold failing — it is the whole system running at a higher heart rate, which is what accumulated fatigue, a hot month, illness or a heavy block looks like. Check the easy days actually felt easy before reading it as lost fitness.",
+    "lt1Title": "Your aerobic threshold has moved more than your LT2",
+    "lt2Title": "Your LT2 has moved more than your aerobic threshold",
+    "lt1": "LT1 is {{a}} against LT2's {{b}}. The bottom of the curve has slid right while the top has barely moved — the signature of a base block. You can hold more intensity aerobically than you could on test day, but your ceiling is where it was. If you have a race coming, this is the point at which threshold work starts paying.",
+    "lt2": "LT2 is {{b}} against LT1's {{a}}. The top of the curve has moved and the bottom has not — sharpening, not building. It works, and it runs out: without the aerobic base underneath, a raised LT2 is harder to hold and quicker to lose. Worth protecting the easy volume through the next block.",
+    "conf": "LT1 {{a}} confidence, LT2 {{b}} confidence"
+  },
+  "conf": {
+    "low": "low",
+    "medium": "medium",
+    "high": "high"
+  },
+  "drove": {
+    "title": "Built from {{n}} sessions and {{minutes}} minutes near your thresholds",
+    "body": "Every session with a heart rate is a partial re-test: known intensity, known heart rate, hours of it.",
+    "perWeek": "You have averaged {{n}} readable sessions a week.",
+    "longest": "The longest single contribution was {{title}} on {{date}} ({{minutes}} min).",
+    "session": "a session",
+    "thin": "That is thin enough that the estimate is a hint rather than a number — a few more steady sessions will firm it up.",
+    "median": "No single session decides the answer; the estimate is a weighted median, so one bad day moves it rather than setting it."
+  },
+  "mix": {
+    "title": "{{easy}}% easy, {{tempo}}% tempo, {{hard}}% hard since the test",
+    "noHard": "Almost none of your time has been at threshold or above. That builds the aerobic base and will move LT1, but LT2 responds to work done near LT2 — if the ceiling is the goal, this block has not been asking for it.",
+    "lowTitle": "Only {{easy}}% of your training has been genuinely easy",
+    "lowEasy": "The middle of the range is the expensive place to spend time: hard enough to cost recovery, not hard enough to drive adaptation. Most of the evidence points at 75–80% easy with the remainder genuinely hard. Pushing the easy days easier is usually what unlocks the hard ones.",
+    "good": "A distribution close to what most threshold research supports — the bulk aerobic, a real minority hard, little marooned in between.",
+    "across": "{{time}} across {{n}} sessions",
+    "vs": "Against the block that led into the test: {{volume}}, {{hard}}.",
+    "volMore": "{{n}}% more volume",
+    "volLess": "{{n}}% less volume",
+    "volSame": "about the same volume",
+    "hardSame": "and a similar amount of hard work",
+    "hardMore": "and {{n}} points more time at threshold or above",
+    "hardLess": "and {{n}} points less time at threshold or above",
+    "before": "before the test: {{time}}, {{easy}}% easy",
+    "easyUp": "The easy share has risen by {{n}} points.",
+    "easyDown": "The easy share has fallen by {{n}} points."
+  },
+  "hist": {
+    "upTitle": "Across {{tests}} tests, {{lt}} has been rising {{pct}} a month",
+    "downTitle": "Across {{tests}} tests, {{lt}} has been falling {{pct}} a month",
+    "body": "Fitting a straight line through the tests you have on file over {{months}} months and carrying it forward {{reach}} past the last one puts {{lt}} at about {{to}} today.",
+    "agree": "Your training since the last test points the same way, which is the strongest read this app can give you without a needle: two independent estimates, {{hr}} from heart rate and {{to}} from the test line.",
+    "disagree": "Your training since the last test points the other way — it reads {{hr}}. The history describes a season, the heart rate describes the last few weeks, so a recent block heavy enough to suppress heart rate will separate them. When they disagree, test.",
+    "evidence": "{{tests}} tests · r² {{r2}} · projected {{reach}} forward"
+  },
+  "re": {
+    "title": "Worth retesting",
+    "upAge": "Across {{n}} recent sessions your threshold reads {{pct}} above the test on file, and that test is {{age}} old.",
+    "up": "Across {{n}} recent sessions your threshold reads {{pct}} above the test on file.",
+    "downAge": "Across {{n}} recent sessions your threshold reads {{pct}} below the test on file, and that test is {{age}} old.",
+    "down": "Across {{n}} recent sessions your threshold reads {{pct}} below the test on file.",
+    "zonesEasy": "Your zones are probably too easy — every session you prescribe off them is aimed at an athlete you no longer are. This is the point where a retest earns its cost.",
+    "zonesHard": "Your zones are probably too hard — every session you prescribe off them is aimed at an athlete you no longer are. This is the point where a retest earns its cost.",
+    "evidence": "{{n}} sessions in the last 3 weeks",
+    "old_bike": "Your cycling test is {{age}} old",
+    "old_run": "Your running test is {{age}} old",
+    "old_swim": "Your swimming test is {{age}} old",
+    "old_any": "Your test is {{age}} old",
+    "oldBody": "Nothing in your training says the thresholds have moved, which is genuinely useful to know — but a test this old is being asked to describe a season it did not see. Everything on this page is measured against it, so retesting sharpens all of it at once."
+  },
+  "cov": {
+    "noneTitle": "None of your training since the test could be placed against it",
+    "noneBody": "The sessions are here, but reading one against your curve needs a second-by-second trace with heart rate alongside power or pace — and none of them carry it. Sessions synced as summaries only, or recorded without a heart-rate strap, cannot be compared with the curve.",
+    "syncTitle": "No training synced since this test",
+    "syncBody": "Connect Strava or Garmin and every steady session becomes a partial re-test — known intensity, known heart rate, hours of it. That is what this page reads to tell you where your thresholds have moved to since test day, without you doing another test.",
+    "unreadTitle": "None of your {{n}} sessions since the test could be read",
+    "unreadBody": "Placing a session against your test needs heart rate recorded alongside power or pace. Sessions without a heart-rate trace — or without any second-by-second data at all — cannot be compared with the curve. A chest strap on your steady rides is the single change that turns this page on.",
+    "someTitle": "{{a}} of {{b}} sessions could be placed against your test",
+    "lowBody": "The rest had no heart rate, no second-by-second data, or never held an intensity your test covered. Interval days and recovery spins are most of a training week and most of them cannot be read — that is normal, it just means the estimate leans on your steady sessions.",
+    "okBody": "That is enough to point a direction but not enough to be firm about a number. A few more steady endurance sessions with heart rate will tighten it."
+  },
+  "why": {
+    "fit-failed": "fit failed",
+    "no-usable-stream": "no usable stream",
+    "no-lt2": "no lt2",
+    "no-lt2-hr": "no lt2 hr",
+    "no-test": "no test",
+    "sport-unsupported": "sport unsupported",
+    "swim-unsupported": "swim unsupported"
+  },
+  "zones": {
+    "title": "Your zones are out of date",
+    "up": "Your zones are set below where you are training.",
+    "down": "Your zones are set above where you are training.",
+    "both": "On {{n}} sessions and {{hours}} hours of evidence, moving LT1 to {{lt1}} and LT2 to {{lt2}} would put them back where you are actually training.",
+    "one": "On {{n}} sessions and {{hours}} hours of evidence, moving {{lt}} to {{to}} would put them back where you are actually training.",
+    "age": "The test they came from is {{age}} old.",
+    "offer": "This changes what every future session asks of you, so it is offered rather than applied.",
+    "above": "{{pct}} above the tested value",
+    "below": "{{pct}} below the tested value"
+  },
+  "pre": {
+    "title": "The test came after {{time}} in the {{window}} before it",
+    "weeks": "weeks",
+    "body": "{{n}} sessions, {{easy}}% of the time easy and {{hard}}% at threshold or above. That block is what the curve on {{date}} measured — a test does not describe your potential, it describes what the training before it built."
+  },
+  "sum": {
+    "failTitle": "Could not read your training just now",
+    "failBody": "The reading against your test failed to load. Nothing is wrong with the test itself.",
+    "fewTitle": "Not enough readable training yet",
+    "fewBody": "{{n}} sessions since your test, none of them steady enough with heart rate to place against the curve.",
+    "syncBody": "Connect Strava or Garmin to see where your thresholds have moved since test day.",
+    "up": "{{lt}} reads {{to}}, {{delta}} above your test",
+    "down": "{{lt}} reads {{to}}, {{delta}} below your test",
+    "hold": "{{lt}} holding at {{from}}",
+    "fromAge": "From {{blocks}} readings across {{minutes}} min of training in the {{age}} since the test.",
+    "from": "From {{blocks}} readings across {{minutes}} min of training."
+  },
+  "axis": {
+    "watts": "Watts",
+    "pace": "Pace ({{unit}})"
+  }
+}

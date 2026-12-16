@@ -9,11 +9,28 @@
     "contentInset": "never"
   },
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "includePlugins": [
+      "@capacitor-community/apple-sign-in",
+      "@capacitor-community/bluetooth-le",
+      "@capacitor/app",
+      "@capacitor/device",
+      "@capacitor/filesystem",
+      "@capacitor/local-notifications",
+      "@capacitor/push-notifications",
+      "@capacitor/share",
+      "@capacitor/splash-screen",
+      "@capacitor/status-bar",
+      "@capgo/capacitor-health",
+      "@codetrix-studio/capacitor-google-auth"
+    ]
   },
   "plugins": {
     "GoogleAuth": {
-      "scopes": ["profile", "email"],
+      "scopes": [
+        "profile",
+        "email"
+      ],
       "iosClientId": "962857277252-7g2sbol9ucvl0unvr4m573ud2njuqt7a.apps.googleusercontent.com",
       "serverClientId": "962857277252-hjuh1309cikav924lsp4r3et8k3sj6lk.apps.googleusercontent.com",
       "forceCodeForRefreshToken": true
@@ -24,7 +41,11 @@
       "androidScaleType": "CENTER_CROP"
     },
     "PushNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_icon_config_sample",

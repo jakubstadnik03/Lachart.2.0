@@ -1,0 +1,64 @@
+{
+  "language": "Idioma",
+  "languageAuto": "Automático (idioma do dispositivo)",
+  "languageHint": "Vale para todo o app. Os e-mails continuam em inglês por enquanto.",
+  "actions": {
+    "save": "Salvar", "saving": "Salvando…", "cancel": "Cancelar", "delete": "Excluir", "deleting": "Excluindo…",
+    "edit": "Editar", "close": "Fechar", "back": "Voltar", "next": "Avançar", "done": "Concluído", "ok": "OK",
+    "confirm": "Confirmar", "continue": "Continuar", "add": "Adicionar", "remove": "Remover", "create": "Criar",
+    "update": "Atualizar", "apply": "Aplicar", "reset": "Redefinir", "retry": "Tentar de novo", "refresh": "Atualizar",
+    "search": "Buscar", "filter": "Filtrar", "clear": "Limpar", "select": "Selecionar", "upload": "Enviar arquivo",
+    "download": "Baixar", "export": "Exportar", "import": "Importar", "share": "Compartilhar", "copy": "Copiar",
+    "copied": "Copiado", "duplicate": "Duplicar", "view": "Ver", "viewAll": "Ver tudo", "showMore": "Mostrar mais",
+    "showLess": "Mostrar menos", "learnMore": "Saiba mais", "skip": "Pular", "send": "Enviar", "connect": "Conectar",
+    "disconnect": "Desconectar", "sync": "Sincronizar", "upgrade": "Fazer upgrade", "open": "Abrir", "start": "Iniciar",
+    "stop": "Parar", "pause": "Pausar", "resume": "Retomar", "finish": "Finalizar", "yes": "Sim", "no": "Não",
+    "undo": "Desfazer", "print": "Imprimir", "compare": "Comparar", "seeDetails": "Ver detalhes", "getStarted": "Começar"
+  },
+  "status": {
+    "loading": "Carregando…", "saved": "Salvo", "error": "Algo deu errado", "tryAgain": "Tente novamente.",
+    "noData": "Sem dados", "noResults": "Nenhum resultado", "none": "Nenhum", "optional": "opcional", "required": "obrigatório",
+    "new": "Novo", "connected": "Conectado", "notConnected": "Não conectado", "completed": "Concluído",
+    "planned": "Planejado", "missed": "Não realizado", "active": "Ativo", "inactive": "Inativo", "on": "Ligado", "off": "Desligado",
+    "premium": "Premium", "free": "Grátis", "comingSoon": "Em breve", "beta": "Beta"
+  },
+  "sports": {
+    "all": "Todos os esportes", "bike": "Ciclismo", "run": "Corrida", "swim": "Natação", "strength": "Força",
+    "other": "Outro", "triathlon": "Triathlon", "walk": "Caminhada", "hike": "Trilha", "ski": "Esqui",
+    "xcSki": "Esqui cross-country", "row": "Remo", "ride": "Pedal", "runActivity": "Corrida", "swimActivity": "Natação"
+  },
+  "metrics": {
+    "power": "Potência", "heartRate": "Frequência cardíaca", "hr": "FC", "pace": "Pace", "speed": "Velocidade", "cadence": "Cadência",
+    "lactate": "Lactato", "distance": "Distância", "duration": "Duração", "time": "Tempo", "elevation": "Altimetria",
+    "calories": "Calorias", "weight": "Peso", "height": "Altura", "load": "Carga", "trainingLoad": "Carga de treino",
+    "intensity": "Intensidade", "fitness": "Condicionamento", "fatigue": "Fadiga", "form": "Forma", "zone": "Zona",
+    "zones": "Zonas", "threshold": "Limiar", "lactateThreshold": "Limiar de lactato",
+    "aerobicThreshold": "Limiar aeróbio", "anaerobicThreshold": "Limiar anaeróbio", "avg": "Méd.", "max": "Máx.",
+    "min": "Mín.", "average": "Média", "total": "Total", "normalizedPower": "Potência normalizada", "rpe": "PSE",
+    "temperature": "Temperatura", "sleep": "Sono", "restingHr": "FC de repouso", "hrv": "VFC", "maxHr": "FC máx.",
+    "vo2max": "VO2máx", "recovery": "Recuperação", "warmup": "Aquecimento", "cooldown": "Desaquecimento", "interval": "Intervalo",
+    "intervals": "Intervalos", "rest": "Descanso", "lap": "Volta", "laps": "Voltas", "step": "Etapa", "stage": "Estágio",
+    "repeat": "Repetição", "effort": "Esforço", "endurance": "Endurance", "tempo": "Tempo", "sweetSpot": "Sweet spot",
+    "easy": "Leve", "hard": "Forte", "race": "Prova", "test": "Teste", "workout": "Treino", "training": "Treino"
+  },
+  "time": {
+    "today": "Hoje", "yesterday": "Ontem", "tomorrow": "Amanhã", "week": "Semana", "month": "Mês",
+    "year": "Ano", "day": "Dia", "thisWeek": "Esta semana", "lastWeek": "Semana passada", "nextWeek": "Próxima semana",
+    "thisMonth": "Este mês", "lastMonth": "Mês passado", "thisYear": "Este ano", "allTime": "Todo o período",
+    "date": "Data", "from": "De", "to": "Até", "now": "Agora", "justNow": "Agora mesmo",
+    "days_one": "{{count}} dia", "days_other": "{{count}} dias",
+    "weeks_one": "{{count}} semana", "weeks_other": "{{count}} semanas",
+    "months_one": "{{count}} mês", "months_other": "{{count}} meses",
+    "daysAgo_one": "há {{count}} dia", "daysAgo_other": "há {{count}} dias",
+    "weeksAgo_one": "há {{count}} semana", "weeksAgo_other": "há {{count}} semanas",
+    "hoursAgo_one": "há {{count}} hora", "hoursAgo_other": "há {{count}} horas",
+    "minutesAgo_one": "há {{count}} minuto", "minutesAgo_other": "há {{count}} minutos",
+    "lastNDays_one": "Último dia", "lastNDays_other": "Últimos {{count}} dias"
+  },
+  "people": {
+    "athlete": "Atleta", "athletes": "Atletas", "coach": "Treinador", "tester": "Avaliador", "you": "Você",
+    "name": "Nome", "firstName": "Nome", "lastName": "Sobrenome", "email": "E-mail", "password": "Senha",
+    "notes": "Observações", "description": "Descrição", "title": "Título", "type": "Tipo", "sport": "Esporte",
+    "comment": "Comentário", "comments": "Comentários", "male": "Masculino", "female": "Feminino"
+  }
+}

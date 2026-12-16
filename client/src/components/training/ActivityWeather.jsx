@@ -15,6 +15,10 @@ import {
   SunIcon,
 } from '@heroicons/react/24/outline';
 import { getActivityWeather } from '../../services/api';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('training');
 
 /** WMO code → the icon that fits. Kept coarse; four buckets read better than twenty. */
 function iconFor(code) {
@@ -30,6 +34,7 @@ function windLabel(deg) {
 }
 
 export default function ActivityWeather({ activityKey, className = '' }) {
+  useTranslation('training'); // re-render on a language change
   const [weather, setWeather] = useState(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -54,12 +59,12 @@ export default function ActivityWeather({ activityKey, className = '' }) {
     return (
       <div className={className}>
         <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">
-          Conditions
+          {tr('weather.title')}
         </div>
         <div className="text-[11px] text-gray-400">
           {weather.reason === 'provider_unavailable'
-            ? 'The weather service did not answer — this retries on your next visit.'
-            : 'Waiting on Strava for this session’s location — it retries on your next visit.'}
+            ? tr('weather.unavailable')
+            : tr('weather.waiting')}
         </div>
       </div>
     );
@@ -71,16 +76,16 @@ export default function ActivityWeather({ activityKey, className = '' }) {
   const dir = windLabel(weather.windDirDeg);
 
   const stats = [
-    { label: 'Feels like', value: weather.apparentC != null ? `${Math.round(weather.apparentC)}°` : null },
-    { label: 'Wind', value: weather.windKph != null ? `${Math.round(weather.windKph)} km/h${dir ? ` ${dir}` : ''}` : null },
-    { label: 'Humidity', value: weather.humidityPct != null ? `${Math.round(weather.humidityPct)}%` : null },
-    { label: 'Rain', value: weather.precipitationMm > 0 ? `${weather.precipitationMm.toFixed(1)} mm` : null },
+    { label: tr('weather.feelsLike'), value: weather.apparentC != null ? `${Math.round(weather.apparentC)}°` : null },
+    { label: tr('weather.wind'), value: weather.windKph != null ? `${Math.round(weather.windKph)} km/h${dir ? ` ${dir}` : ''}` : null },
+    { label: tr('weather.humidity'), value: weather.humidityPct != null ? `${Math.round(weather.humidityPct)}%` : null },
+    { label: tr('weather.rain'), value: weather.precipitationMm > 0 ? `${weather.precipitationMm.toFixed(1)} mm` : null },
   ].filter((s) => s.value);
 
   return (
     <div className={className}>
       <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">
-        Conditions
+        {tr('weather.title')}
       </div>
 
       <div className="rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
@@ -92,7 +97,7 @@ export default function ActivityWeather({ activityKey, className = '' }) {
               <span className="text-sm font-semibold text-gray-400">°C</span>
             </div>
             <div className="text-[11px] text-gray-500 truncate mt-0.5">
-              {weather.description}
+              {tc(weather.description)}
               {weather.place ? <span className="text-gray-400"> · {weather.place}</span> : null}
             </div>
           </div>

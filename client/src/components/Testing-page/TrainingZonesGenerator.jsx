@@ -12,6 +12,30 @@ import { getEffectiveLactateInputMode, getLactateDisplayMode } from '../../utils
 import { ltZoneBounds, TOP_FACTOR } from '../../utils/trainingZoneBounds';
 import { heartRateZonesForTest } from './zoneCalculator';
 import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
+import i18n, { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale } from '../../i18n/format';
+
+/**
+ * The default zone descriptions are stored with the zones (test overrides,
+ * profile), so they stay English in state; only the label shown is translated.
+ * A description the athlete typed themselves is shown as it is.
+ */
+const ZONE_DESCRIPTION_KEYS = {
+  'Polarized Base (< LT1)': 'zonesGenerator.desc.seilerBase',
+  'Tempo / Threshold (LT1–LT2)': 'zonesGenerator.desc.seilerTempo',
+  'High Intensity (> LT2)': 'zonesGenerator.desc.seilerHigh',
+  '< 80% LT1 (recovery / easy)': 'zonesGenerator.desc.z1',
+  '80%–100% LT1': 'zonesGenerator.desc.z2',
+  'LT1 – LT2 (tempo)': 'zonesGenerator.desc.z3',
+  'LT2 ± 3% (threshold)': 'zonesGenerator.desc.z4',
+  '> LT2 + 3% (VO₂max+ / sprint)': 'zonesGenerator.desc.z5',
+};
+const ZONE_HELP_TAGS = {
+  b: <span className="font-medium text-gray-900" />,
+  r: <span className="hidden sm:inline text-gray-500" />,
+  m: <b />,
+};
 
 /**
  * Top of zone 1 lactate. When LT1 sits barely above the resting value
@@ -37,6 +61,7 @@ export function fmtLactateRange(min, max) {
 
 const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
   const { user } = useAuth();
+  const { t } = useTranslation('testAnalysis');
   const [zones, setZones] = useState(null);
   const [selectedSport, setSelectedSport] = useState('bike');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -973,12 +998,12 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
   if (!zones) {
     return (
       <div className="text-center py-8">
-        <div className="text-gray-500">No valid test data available for zone calculation</div>
+        <div className="text-gray-500">{t('zonesGenerator.noData')}</div>
         {!hasBaseLactate && (
           <div className="mt-4 px-4 py-2 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm max-w-full">
             <div className="space-y-1">
-              <p>⚠️ <strong>Base lactate is missing or zero.</strong></p>
-              <p>Please edit the test and add base lactate value for accurate zone calculations.</p>
+              <p>⚠️ <strong>{t('zonesGenerator.baseMissing')}</strong></p>
+              <p>{t('zonesGenerator.baseMissingZones')}</p>
             </div>
           </div>
         )}
@@ -991,8 +1016,8 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
       <button
         onClick={() => setShowGlossary(true)}
         className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-        aria-label="Show glossary"
-        title="Training glossary"
+        aria-label={t('zonesGenerator.showGlossary')}
+        title={t('zonesGenerator.glossary')}
       >
         <InformationCircleIcon className="w-4 h-4" />
       </button>
@@ -1000,16 +1025,16 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
         <button
           onClick={() => setZoneModel('5zone')}
           className={`px-2.5 py-1.5 transition-colors ${zoneModel === '5zone' ? 'bg-primary text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
-          title="Classic 5-zone LT-based model"
+          title={t('zonesGenerator.model.fiveZoneTitle')}
         >
-          5-Zone
+          {t('zonesGenerator.model.fiveZone')}
         </button>
         <button
           onClick={() => setZoneModel('seiler')}
           className={`px-2.5 py-1.5 border-l border-slate-200 transition-colors ${zoneModel === 'seiler' ? 'bg-primary text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
-          title="Seiler polarized 3-zone model"
+          title={t('zonesGenerator.model.seilerTitle')}
         >
-          Seiler 3
+          {t('zonesGenerator.model.seiler')}
         </button>
       </div>
       {!demoMode && (
@@ -1017,7 +1042,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
           onClick={() => setIsEditModalOpen(true)}
           className="px-3 py-1.5 rounded-lg bg-primary text-white text-[11px] font-semibold hover:opacity-90"
         >
-          Set zones
+          {t('zonesGenerator.setZones')}
         </button>
       )}
     </>
@@ -1028,9 +1053,9 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
       id="training-zones"
       icon={Squares2X2Icon}
       tint="emerald"
-      title="Training zones"
-      subtitle={zoneModel === 'seiler' ? 'Three polarized zones from this test' : 'Five zones from this test — power, pace, heart rate and lactate'}
-      meta={selectedTestDate ? new Date(selectedTestDate).toLocaleDateString() : null}
+      title={t('zonesGenerator.title')}
+      subtitle={zoneModel === 'seiler' ? t('zonesGenerator.subtitleSeiler') : t('zonesGenerator.subtitleFive')}
+      meta={selectedTestDate ? new Date(selectedTestDate).toLocaleDateString(i18n.language === 'en' ? undefined : getLocale()) : null}
       actions={zoneActions}
       collapsible
       flush
@@ -1041,8 +1066,8 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             <div className="flex items-start gap-2">
               <span className="text-red-600 font-bold flex-shrink-0 mt-0.5">⚠️</span>
               <div className="text-sm text-red-700 break-words space-y-1">
-                <p><strong>Base lactate is missing or zero.</strong></p>
-                <p>Please edit the test and add base lactate value for accurate threshold and zone calculations.</p>
+                <p><strong>{t('zonesGenerator.baseMissing')}</strong></p>
+                <p>{t('zonesGenerator.baseMissingThresholds')}</p>
               </div>
             </div>
           </div>
@@ -1057,24 +1082,24 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             <table className="w-full min-w-[300px] sm:min-w-full md:min-w-full select-text">
             <thead className="bg-slate-50">
               <tr>
-                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">Zone</th>
-                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100 hidden sm:table-cell">Description</th>
+                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">{t('common:metrics.zone')}</th>
+                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100 hidden sm:table-cell">{t('common:people.description')}</th>
                 {selectedSport === 'bike' && (
-                    <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">Power (W)</th>
+                    <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">{t('zonesGenerator.col.power')}</th>
                 )}
                 {(selectedSport === 'run' || selectedSport === 'swim') && (
                     <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">
                     {displayMode === 'pace' ? 
                       (selectedSport === 'swim' ? 
-                        (unitSystem === 'imperial' ? 'Pace /100yd' : 'Pace /100m') :
-                        (unitSystem === 'imperial' ? 'Pace /mile' : 'Pace /km')
+                        (unitSystem === 'imperial' ? t('zonesGenerator.col.pace100yd') : t('zonesGenerator.col.pace100m')) :
+                        (unitSystem === 'imperial' ? t('zonesGenerator.col.paceMile') : t('zonesGenerator.col.paceKm'))
                       ) :
-                      (unitSystem === 'imperial' ? 'Speed (mph)' : 'Speed (km/h)')
+                      (unitSystem === 'imperial' ? t('zonesGenerator.col.speedMph') : t('zonesGenerator.col.speedKmh'))
                     }
                   </th>
                 )}
-                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">HR</th>
-                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">Lactate</th>
+                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">{t('common:metrics.hr')}</th>
+                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">{t('common:metrics.lactate')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -1123,7 +1148,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
                     </td>
                     {/* DESCRIPTION */}
                     <td className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 border-r border-slate-100 hidden sm:table-cell">
-                      <span className="text-xs sm:text-sm font-normal text-gray-700">{zone.description}</span>
+                      <span className="text-xs sm:text-sm font-normal text-gray-700">{ZONE_DESCRIPTION_KEYS[zone.description] ? t(ZONE_DESCRIPTION_KEYS[zone.description]) : zone.description}</span>
                     </td>
                     {/* POWER/PASTE/SPEED column */}
                     {selectedSport === 'bike' && powerZone && (
@@ -1181,26 +1206,26 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
         </div>
         {/* Mobile description tooltip */}
         <div className="sm:hidden px-3 py-2 text-xs text-slate-600 bg-slate-50 rounded-lg mx-3 mb-3">
-          <p className="font-medium mb-1">Tip:</p>
-          <p>Scroll horizontally to see all columns. Tap zone numbers to see descriptions.</p>
+          <p className="font-medium mb-1">{t('zonesGenerator.tip')}</p>
+          <p>{t('zonesGenerator.tipText')}</p>
         </div>
       </div>
       {/* What each zone is for */}
       <div className="border-t border-slate-100 px-4 sm:px-5 py-3 text-slate-700">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">What each zone is for</h4>
+        <h4 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">{t('zonesGenerator.help.title')}</h4>
         {zoneModel === 'seiler' ? (
           <ul className="text-xs sm:text-sm space-y-1.5 sm:space-y-1">
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-blue-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 1 (Polarized Base):</span> <span className="hidden sm:inline text-gray-500">&lt; LT1 · </span>Easy aerobic — bulk of training volume (≥80%)</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-amber-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 2 (Tempo):</span> <span className="hidden sm:inline text-gray-500">LT1–LT2 · </span>Threshold work — use sparingly (~5%)</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 3 (High Intensity):</span> <span className="hidden sm:inline text-gray-500">&gt; LT2 · </span>VO₂max intervals — targeted quality (~15%)</span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-blue-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.seiler1" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-amber-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.seiler2" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.seiler3" components={ZONE_HELP_TAGS} /></span></li>
           </ul>
         ) : (
           <ul className="text-xs sm:text-sm space-y-1.5 sm:space-y-1">
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-blue-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 1 (Recovery/Easy):</span> <span className="hidden sm:inline text-gray-500">&lt;80% LT1 · </span>Long easy runs &amp; recovery</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-green-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 2 (Base):</span> <span className="hidden sm:inline text-gray-500">80–100% LT1 · </span>Aerobic base building</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-yellow-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 3 (Tempo):</span> <span className="hidden sm:inline text-gray-500">LT1–LT2 · </span>Marathon / sweet spot</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-orange-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 4 (Threshold):</span> <span className="hidden sm:inline text-gray-500">~LT2 · </span>Threshold / interval, high aerobic</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 5 (VO2max+):</span> <span className="hidden sm:inline text-gray-500">&gt;LT2 + 3% · </span>Fast repeats, <b>max</b> zone</span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-blue-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone1" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-green-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone2" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-yellow-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone3" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-orange-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone4" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone5" components={ZONE_HELP_TAGS} /></span></li>
           </ul>
         )}
       </div>
@@ -1241,7 +1266,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             setUserProfile(profileResponse.data);
           } catch (error) {
             console.error('Error updating profile:', error);
-            alert('Error updating profile');
+            alert(t('zonesGenerator.profileError'));
           }
         }}
         userData={getProfileDataWithZones()}

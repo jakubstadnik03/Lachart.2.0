@@ -5,6 +5,8 @@ import { fetchWellness } from '../../services/wellnessData';
 import { isAppleHealthSupported } from '../../services/appleHealthCapacitor';
 import { metricDayStatus } from '../../utils/recovery';
 import WellnessDetailSheet from '../shared/WellnessDetailSheet';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const STATUS_COLOR = { bad: '#e11d48', good: '#059669', normal: '#111827' };
 
@@ -15,15 +17,15 @@ function fmtSleep(mins) {
   return h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
 }
 
-function fmtDayLabel(dateStr) {
+function fmtDayLabel(dateStr, t) {
   const d = new Date(`${dateStr}T00:00:00`);
   if (Number.isNaN(d.getTime())) return dateStr;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diffDays = Math.round((today - d) / 86400000);
-  if (diffDays === 0) return 'Today';
-  if (diffDays === 1) return 'Yesterday';
-  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  if (diffDays === 0) return t('common:time.today');
+  if (diffDays === 1) return t('common:time.yesterday');
+  return d.toLocaleDateString(getLocale('en-GB'), { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 /**
@@ -31,6 +33,7 @@ function fmtDayLabel(dateStr) {
  * between days; tap the metrics to open the WellnessDetailSheet trends.
  */
 export default function AppleHealthWellnessCard({ loading: parentLoading = false }) {
+  const { t } = useTranslation('nativeDashboard');
   const [loading, setLoading] = useState(true);
   const [days, setDays] = useState([]);
   const [connected, setConnected] = useState(false);
@@ -130,7 +133,7 @@ export default function AppleHealthWellnessCard({ loading: parentLoading = false
                 <ChevronLeft size={14} />
               </button>
               <span style={{ fontSize: 11, fontWeight: 600, color: '#6B7280', minWidth: 64, textAlign: 'center' }}>
-                {fmtDayLabel(row.date)}
+                {fmtDayLabel(row.date, t)}
               </span>
               <button
                 type="button"
@@ -147,14 +150,14 @@ export default function AppleHealthWellnessCard({ loading: parentLoading = false
           <NativeSkeletonRows rows={1} height={48} />
         ) : !row ? (
           <p style={{ fontSize: 12, color: '#6B7280', margin: 0 }}>
-            Connect Apple Health in Settings to see resting HR, sleep and HRV.
+            {t('appleHealth.connectHint')}
           </p>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 6 }}>
-            {metricCell('Resting HR', row.restingHeartRate, 'bpm', 'rhr', row.restingHeartRate, 'restingHeartRate', false)}
-            {metricCell('Low HR', row.sleepingHeartRate, 'bpm', 'lowhr', row.sleepingHeartRate, 'sleepingHeartRate', false)}
-            {metricCell('Sleep', row.sleepMinutes > 0 ? fmtSleep(row.sleepMinutes) : null, null, 'sleep', row.sleepMinutes, 'sleepMinutes', true)}
-            {metricCell('HRV', row.hrvMs, 'ms', 'hrv', row.hrvMs, 'hrvMs', true)}
+            {metricCell(t('common:metrics.restingHr'), row.restingHeartRate, 'bpm', 'rhr', row.restingHeartRate, 'restingHeartRate', false)}
+            {metricCell(t('appleHealth.lowHr'), row.sleepingHeartRate, 'bpm', 'lowhr', row.sleepingHeartRate, 'sleepingHeartRate', false)}
+            {metricCell(t('common:metrics.sleep'), row.sleepMinutes > 0 ? fmtSleep(row.sleepMinutes) : null, null, 'sleep', row.sleepMinutes, 'sleepMinutes', true)}
+            {metricCell(t('common:metrics.hrv'), row.hrvMs, 'ms', 'hrv', row.hrvMs, 'hrvMs', true)}
           </div>
         )}
       </GlassCard>

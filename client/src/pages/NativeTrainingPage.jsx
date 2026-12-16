@@ -49,6 +49,10 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import NativeComparisonVerdict from '../components/native/NativeComparisonVerdict';
 import InteractiveChart from '../components/charts/InteractiveChart';
 import { mirrorLactateToSource } from '../utils/mirrorLactateToSource';
+import { getFixedT, useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
+import { getLocale } from '../i18n/format';
+import tc from '../i18n/content';
 
 // Heavy: chart.js radial scale plus its own metric fetches. Only mounted when
 // the athlete is looking at a sport the radar can actually draw.
@@ -93,12 +97,12 @@ function fmtRelativeDate(date) {
     return c.getTime();
   };
   const days = Math.round((startOfDay(Date.now()) - startOfDay(d)) / 86400000);
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < 7)  return `${days}d ago`;
-  if (days < 30) return `${Math.floor(days / 7)}w ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return d.toLocaleDateString('en', { day: 'numeric', month: 'short', year: '2-digit' });
+  if (days === 0) return tr('today');
+  if (days === 1) return tr('yesterday');
+  if (days < 7)  return tr('short.days', { n: days });
+  if (days < 30) return tr('short.weeks', { n: Math.floor(days / 7) });
+  if (days < 365) return tr('short.months', { n: Math.floor(days / 30) });
+  return d.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: '2-digit' });
 }
 
 function getSecs(a) {
@@ -225,6 +229,8 @@ function mergeLapsPreserveLactate(freshLaps, stubLaps) {
 
 function activityKey(a) { if (!a) return ''; return String(a.stravaId || a._id || a.id || ''); }
 
+const tr = getFixedT('training');
+
 const INTERVAL_CAT_ALL = '__all__';
 const INTERVAL_CAT_UNCATEGORIZED = '__uncategorized__';
 
@@ -262,12 +268,12 @@ function foldForSearch(text) {
 
 function CategoryFilterChips({ categories, categoryCounts, categoryId, onChange, style }) {
   const chips = [
-    { id: INTERVAL_CAT_ALL, label: 'All', color: '#6b7280', count: categoryCounts[INTERVAL_CAT_ALL] },
+    { id: INTERVAL_CAT_ALL, label: tr('all'), color: '#6b7280', count: categoryCounts[INTERVAL_CAT_ALL] },
     ...categories
       .filter(c => (categoryCounts[c.id] || 0) > 0)
-      .map(c => ({ id: c.id, label: c.label, color: c.color, count: categoryCounts[c.id] })),
+      .map(c => ({ id: c.id, label: tc(c.label), color: c.color, count: categoryCounts[c.id] })),
     ...(categoryCounts[INTERVAL_CAT_UNCATEGORIZED] > 0
-      ? [{ id: INTERVAL_CAT_UNCATEGORIZED, label: 'Uncategorized', color: '#9ca3af', count: categoryCounts[INTERVAL_CAT_UNCATEGORIZED] }]
+      ? [{ id: INTERVAL_CAT_UNCATEGORIZED, label: tr('uncategorized'), color: '#9ca3af', count: categoryCounts[INTERVAL_CAT_UNCATEGORIZED] }]
       : []),
   ];
   return (
@@ -801,7 +807,7 @@ function SessionBarChart({ sessions, metric, sport, user = null, unitSystem = 'm
   if (data.length === 0) {
     return (
       <div style={{ height: H, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 11 }}>
-        No {metric === 'RPE' ? 'RPE' : isPace ? 'pace' : metric} data
+        {tr('list.noMetric', { metric: tr(`metric.${isPace && metric !== 'RPE' ? 'pace' : metric}`) })}
       </div>
     );
   }
@@ -1073,7 +1079,7 @@ function SessionBarChart({ sessions, metric, sport, user = null, unitSystem = 'm
                     transition: 'fill .2s ease',
                   }}
                 >
-                  {s.date.toLocaleDateString('en', { day: 'numeric', month: 'numeric', year: '2-digit' })}
+                  {s.date.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'numeric', year: '2-digit' })}
                 </text>
               )}
             </g>
@@ -1130,7 +1136,7 @@ function SelectedLapInfo({ selected, onOpen, onEditLactate, onClear, formatValue
     >
       {empty ? (
         <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600 }}>
-          Tap a bar to inspect a lap
+          {tr('list.tapBar')}
         </span>
       ) : (
         <>
@@ -1141,26 +1147,26 @@ function SelectedLapInfo({ selected, onOpen, onEditLactate, onClear, formatValue
             {/* Primary value = the selected metric; chips never repeat it. */}
             <span style={{ fontSize: 12, fontWeight: 800, color: selected.sessionColor }}>{formatValue(selected.value)}</span>
             {selected.dist > 0 && (
-              <Metric label="DIST" value={formatActivityDistance(selected.dist, user) || '—'} />
+              <Metric label={tr('caps.dist')} value={formatActivityDistance(selected.dist, user) || '—'} />
             )}
             {selected.durationSec > 0 && (
-              <Metric label="TIME" value={
+              <Metric label={tr('caps.time')} value={
                 selected.durationSec >= 60
                   ? `${Math.floor(selected.durationSec / 60)}:${String(Math.round(selected.durationSec % 60)).padStart(2, '0')}`
                   : `${Math.round(selected.durationSec)}s`
               } />
             )}
             {selected.pace > 0 && selected.sport !== 'bike' && !selected.isPace && (
-              <Metric label="PACE" value={fmtPace(selected.pace, unitSystem, selected.sport || 'run')} />
+              <Metric label={tr('caps.pace')} value={fmtPace(selected.pace, unitSystem, selected.sport || 'run')} />
             )}
             {selected.power > 0 && selected.metric !== 'power' && (
-              <Metric label="PWR" value={`${Math.round(selected.power)} W`} />
+              <Metric label={tr('caps.power')} value={`${Math.round(selected.power)} W`} />
             )}
             {selected.hr > 0 && selected.metric !== 'heartRate' && (
-              <Metric label="HR" value={`${Math.round(selected.hr)} bpm`} color="#B84238" />
+              <Metric label={tr('caps.hr')} value={`${Math.round(selected.hr)} bpm`} color="#B84238" />
             )}
             {selected.lactate != null && selected.metric !== 'lactate' && (
-              <Metric label="LAC" value={`${Number(selected.lactate).toFixed(1)} mmol`} color="#B45309" />
+              <Metric label={tr('caps.lactate')} value={`${Number(selected.lactate).toFixed(1)} mmol`} color="#B45309" />
             )}
             {selected.rpe > 0 && selected.metric !== 'RPE' && (
               <Metric label="RPE" value={String(Math.round(selected.rpe))} />
@@ -1189,8 +1195,8 @@ function SelectedLapInfo({ selected, onOpen, onEditLactate, onClear, formatValue
           {onEditLactate && (
             <button
               onClick={onEditLactate}
-              aria-label="Edit lactate"
-              title="Edit lactate"
+              aria-label={tr('editLactate')}
+              title={tr('editLactate')}
               style={{
                 flexShrink: 0,
                 padding: '5px 8px', borderRadius: 8,
@@ -1204,7 +1210,7 @@ function SelectedLapInfo({ selected, onOpen, onEditLactate, onClear, formatValue
                 <path d="M9 3h6v4l4 8a3 3 0 0 1-2.7 4H7.7A3 3 0 0 1 5 15l4-8V3z" />
                 <line x1="9" y1="3" x2="15" y2="3" />
               </svg>
-              {selected.lactate != null ? 'Edit' : '+ Lac'}
+              {selected.lactate != null ? tr('edit') : tr('addLacShort')}
             </button>
           )}
           {/* Open + close */}
@@ -1220,11 +1226,11 @@ function SelectedLapInfo({ selected, onOpen, onEditLactate, onClear, formatValue
               WebkitTapHighlightColor: 'transparent',
             }}
           >
-            Open
+            {tr('open')}
           </button>
           <button
             onClick={onClear}
-            aria-label="Clear selection"
+            aria-label={tr('clearSelection')}
             style={{
               flexShrink: 0,
               width: 22, height: 22, borderRadius: '50%',
@@ -1261,7 +1267,7 @@ function BarGroupChart({ sessions, metric, highlightId, onBarTap }) {
   if (maxLaps === 0) {
     return (
       <div style={{ height: H, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 11 }}>
-        No interval data
+        {tr('list.noIntervals')}
       </div>
     );
   }
@@ -1280,7 +1286,7 @@ function BarGroupChart({ sessions, metric, highlightId, onBarTap }) {
   if (allVals.length === 0) {
     return (
       <div style={{ height: H, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 11 }}>
-        No {metric === 'RPE' ? 'RPE' : metric} data in these sessions
+        {tr('list.noMetricSessions', { metric: tr(`metric.${metric}`) })}
       </div>
     );
   }
@@ -1480,7 +1486,7 @@ function MultiLineChart({ sessions, metric, sport = 'bike', user = null, unitSys
   if (allXs.length === 0 || allYs.length === 0) {
     return (
       <div style={{ height: H, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 11 }}>
-        No {metric === 'RPE' ? 'RPE' : isPace ? 'pace' : metric} data in these sessions
+        {tr('list.noMetricSessions', { metric: tr(`metric.${isPace && metric !== 'RPE' ? 'pace' : metric}`) })}
       </div>
     );
   }
@@ -1756,6 +1762,8 @@ export default function NativeTrainingPage({
   onPlannedWorkoutChanged,
   onTrainingsChanged,
 }) {
+  // Re-renders the tab when the language changes; `tr` reads the language per call.
+  useTranslation('training');
   useNativeTabScrollToTop('training');
   const unitSystem = resolveDistanceUnitSystem(user);
   const { categories } = useCategories();
@@ -2301,7 +2309,7 @@ export default function NativeTrainingPage({
       } catch (e) {
         console.error('[openTrainingForm] Failed to fetch Strava detail:', e?.message || e);
         setTrainingFormError(
-          e?.response?.data?.error || e?.response?.data?.message || e?.message || 'Could not load Strava intervals.'
+          e?.response?.data?.error || e?.response?.data?.message || e?.message || tr('list.stravaFailed')
         );
       }
     }
@@ -2678,12 +2686,12 @@ export default function NativeTrainingPage({
         const x = inGroup.get(t) || hubSession(t);
         (bySport[x.sport] = bySport[x.sport] || []).push(x);
       });
-      const noun = { run: 'runs', bike: 'rides', swim: 'swims' };
+      const allKey = { run: 'list.allRuns', bike: 'list.allRides', swim: 'list.allSwims' };
       Object.entries(bySport).forEach(([sport, list]) => {
         list.sort((a, b) => a.date - b.date);
         categoryGroups.push({
           key: `cat:${categoryFilterId}:${sport}`,
-          label: `All ${cat?.label || 'category'} ${noun[sport] || 'sessions'}`,
+          label: tr(allKey[sport] || 'list.allSessions', { category: tc(cat?.label) || tr('list.category') }),
           shape: null,
           sport,
           sessions: list,
@@ -2694,10 +2702,10 @@ export default function NativeTrainingPage({
   }, [grouped, filtered, annotateQueueAll, hubSession, categoryFilterId, categoryFilteredTrainings, categories]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hubCategories = useMemo(() => [
-    { id: INTERVAL_CAT_ALL, label: 'All', color: '#6b7280', count: categoryCounts[INTERVAL_CAT_ALL] || 0 },
+    { id: INTERVAL_CAT_ALL, label: tr('all'), color: '#6b7280', count: categoryCounts[INTERVAL_CAT_ALL] || 0 },
     ...categories
       .filter((c) => (categoryCounts[c.id] || 0) > 0)
-      .map((c) => ({ id: c.id, label: c.label, color: c.color, count: categoryCounts[c.id] })),
+      .map((c) => ({ id: c.id, label: tc(c.label), color: c.color, count: categoryCounts[c.id] })),
   ], [categories, categoryCounts]);
 
   const hubFmt = useCallback((num, sport, bare = false) => {
@@ -2743,9 +2751,9 @@ export default function NativeTrainingPage({
   // Fixed set — only the three triathlon sports plus All
   const sportToggles = ['all', 'swim', 'bike', 'run'];
   const METRICS = [
-    { id: 'power',     label: 'Power' },
-    { id: 'heartRate', label: 'HR' },
-    { id: 'lactate',   label: 'Lactate' },
+    { id: 'power',     label: tr('power') },
+    { id: 'heartRate', label: tr('hr') },
+    { id: 'lactate',   label: tr('lactate') },
     { id: 'RPE',       label: 'RPE' },
   ];
 
@@ -2844,9 +2852,9 @@ export default function NativeTrainingPage({
             if (!fresh.length) return null;
             const m = fresh[0];
             const minsAgo = Math.max(0, Math.round((Date.now() - m._ts) / 60000));
-            const ago = minsAgo < 1 ? 'just now'
-                      : minsAgo < 60 ? `${minsAgo} min ago`
-                      : `${Math.round(minsAgo / 60)} h ago`;
+            const ago = minsAgo < 1 ? tr('list.justNow')
+                      : minsAgo < 60 ? tr('list.minAgo', { n: minsAgo })
+                      : tr('list.hAgo', { n: Math.round(minsAgo / 60) });
             const val = Number(m.value || 0);
             const valStr = Number.isFinite(val) ? val.toFixed(1) : '—';
             const isAssigned = m.status === 'assigned' && m.assignment?.trainingTitle;
@@ -2876,7 +2884,7 @@ export default function NativeTrainingPage({
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 9.5, fontWeight: 800, color: '#7c3aed', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                          Just measured
+                          {tr('list.justMeasured')}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                           <span style={{ fontSize: 22, fontWeight: 800, color: '#0A0E1A', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
@@ -2887,8 +2895,8 @@ export default function NativeTrainingPage({
                         </div>
                         <div style={{ fontSize: 10.5, color: isAssigned ? '#5b21b6' : '#6B7280', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: isAssigned ? 600 : 400 }}>
                           {isAssigned
-                            ? `→ ${m.assignment.trainingTitle}${m.assignment.lapNumber ? ` · Lap ${m.assignment.lapNumber}` : ''}  ·  tap to reassign`
-                            : (m.notes ? `${m.notes}  ·  tap to assign to a training lap` : 'Tap to assign to a training lap')}
+                            ? `→ ${m.assignment.trainingTitle}${m.assignment.lapNumber ? ` · ${tr('list.lapN', { n: m.assignment.lapNumber })}` : ''}  ·  ${tr('list.tapReassign')}`
+                            : (m.notes ? `${m.notes}  ·  ${tr('list.tapAssignLapLower')}` : tr('list.tapAssignLap'))}
                         </div>
                       </div>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
@@ -2906,7 +2914,7 @@ export default function NativeTrainingPage({
             <div style={{ ...cardEntry(1), ...snap }}>
               <GlassCard style={{ padding: '10px 12px' }}>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <SectionTitle style={{ marginRight: 4 }}>Filter</SectionTitle>
+                  <SectionTitle style={{ marginRight: 4 }}>{tr('filter')}</SectionTitle>
                   {sportToggles.map((sp, idx) => {
                     const on = selectedSport === sp;
                     const tint = sp === 'all' ? '#5E6590' : (SPORT_TINT[sp] || SPORT_TINT.other);
@@ -2944,7 +2952,7 @@ export default function NativeTrainingPage({
                             WebkitMaskSize: 'contain', maskSize: 'contain',
                           }} />
                         )}
-                        {sp === 'all' ? 'All' : sp.charAt(0).toUpperCase() + sp.slice(1)}
+                        {sp === 'all' ? tr('all') : tr(`planner:sports.${sp}`)}
                       </button>
                     );
                   })}
@@ -2970,8 +2978,8 @@ export default function NativeTrainingPage({
                     type="search"
                     value={titleQuery}
                     onChange={(e) => { setTitleQuery(e.target.value); setSelectedTitle(null); }}
-                    placeholder="Search by title…"
-                    aria-label="Search trainings by title"
+                    placeholder={tr('list.searchTitle')}
+                    aria-label={tr('list.searchTitleAria')}
                     style={{
                       width: '100%', boxSizing: 'border-box',
                       padding: titleQuery ? '7px 30px 7px 29px' : '7px 12px 7px 29px',
@@ -2986,7 +2994,7 @@ export default function NativeTrainingPage({
                     <button
                       type="button"
                       onClick={() => { setTitleQuery(''); setSelectedTitle(null); }}
-                      aria-label="Clear search"
+                      aria-label={tr('clearSearch')}
                       style={{
                         position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)',
                         width: 20, height: 20, borderRadius: 9999, border: 'none',
@@ -3039,13 +3047,13 @@ export default function NativeTrainingPage({
                     fontSize: 9.5, fontWeight: 800, color: '#9CA3AF',
                     letterSpacing: '0.08em', textTransform: 'uppercase',
                   }}>
-                    Training history
+                    {tr('list.history')}
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <button
                       type="button"
                       onClick={() => setShowFilters(v => !v)}
-                      aria-label="Filters"
+                      aria-label={tr('filters')}
                       style={{
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         width: 22, height: 22, borderRadius: 6,
@@ -3084,7 +3092,7 @@ export default function NativeTrainingPage({
 
                 {grouped.length === 0 ? (
                   <p style={{ fontSize: 11, color: '#9CA3AF', margin: 0, padding: '4px 2px 8px' }}>
-                    No interval trainings in this category.
+                    {tr('list.noneInCategory')}
                   </p>
                 ) : (
                 <>
@@ -3111,7 +3119,7 @@ export default function NativeTrainingPage({
                         label: `${title} · ×${list.length}${when ? ` · ${when}` : ''}`,
                       };
                     })}
-                    placeholder="Pick a workout title"
+                    placeholder={tr('list.pickTitle')}
                   />
                 </div>
 
@@ -3125,7 +3133,7 @@ export default function NativeTrainingPage({
                     borderRadius: 10,
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <label style={{ fontSize: 10, fontWeight: 700, color: '#6B7280', minWidth: 32 }}>From</label>
+                      <label style={{ fontSize: 10, fontWeight: 700, color: '#6B7280', minWidth: 32 }}>{tr('from')}</label>
                       <input
                         type="date"
                         value={dateFrom}
@@ -3139,7 +3147,7 @@ export default function NativeTrainingPage({
                           background: '#fff', color: '#0A0E1A',
                         }}
                       />
-                      <label style={{ fontSize: 10, fontWeight: 700, color: '#6B7280', minWidth: 22 }}>To</label>
+                      <label style={{ fontSize: 10, fontWeight: 700, color: '#6B7280', minWidth: 22 }}>{tr('to')}</label>
                       <input
                         type="date"
                         value={dateTo}
@@ -3162,7 +3170,7 @@ export default function NativeTrainingPage({
                             color: '#5E6590', fontSize: 10, fontWeight: 700,
                             cursor: 'pointer', padding: '4px 6px',
                           }}
-                        >Clear</button>
+                        >{tr('clear')}</button>
                       )}
                     </div>
                     <button
@@ -3189,7 +3197,7 @@ export default function NativeTrainingPage({
                           </svg>
                         )}
                       </span>
-                      Hide warm-up &amp; cool-down
+                      {tr('list.hideWarm')}
                     </button>
                   </div>
                 )}
@@ -3210,7 +3218,7 @@ export default function NativeTrainingPage({
                       // or sec/100m). Show that as the label so the runners
                       // don't see "Power" with no values.
                       const label = m.id === 'power' && (currentSport === 'run' || currentSport === 'swim')
-                        ? 'Pace'
+                        ? tr('pace')
                         : m.label;
                       return (
                         <button
@@ -3243,9 +3251,9 @@ export default function NativeTrainingPage({
                     background: 'rgba(118,126,181,.12)',
                   }}>
                     {[
-                      { id: 'bars', label: 'Bars', icon: 'M3 20h2V10H3v10zm4 0h2V4H7v16zm4 0h2v-7h-2v7zm4 0h2V7h-2v13zm4 0h2v-4h-2v4z' },
-                      { id: 'line', label: 'Line', icon: 'M3 17l6-6 4 4 8-8' },
-                      { id: 'trace', label: 'Trace', icon: 'M3 12h3l2-6 3 12 3-9 2 3h5' },
+                      { id: 'bars', label: tr('list.bars'), icon: 'M3 20h2V10H3v10zm4 0h2V4H7v16zm4 0h2v-7h-2v7zm4 0h2V7h-2v13zm4 0h2v-4h-2v4z' },
+                      { id: 'line', label: tr('list.line'), icon: 'M3 17l6-6 4 4 8-8' },
+                      { id: 'trace', label: tr('list.trace'), icon: 'M3 12h3l2-6 3 12 3-9 2 3h5' },
                     ].map(({ id, label, icon }) => {
                       const on = chartType === id;
                       return (
@@ -3306,7 +3314,7 @@ export default function NativeTrainingPage({
                     if (visibleSessions.length === 0) {
                       return (
                         <div style={{ height: 230, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 11, fontWeight: 600 }}>
-                          All sessions hidden — tap a row below to show
+                          {tr('list.allHidden')}
                         </div>
                       );
                     }
@@ -3347,7 +3355,7 @@ export default function NativeTrainingPage({
                       if (points.length < 2) {
                         return (
                           <div style={{ height: 230, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 11, fontWeight: 600, textAlign: 'center', padding: '0 20px' }}>
-                            No {selectedMetric === 'power' && isPace ? 'Pace' : (METRICS.find((m) => m.id === selectedMetric)?.label || selectedMetric)} data on this session
+                            {tr('list.noMetricSession', { metric: selectedMetric === 'power' && isPace ? tr('pace') : (METRICS.find((m) => m.id === selectedMetric)?.label || selectedMetric) })}
                           </div>
                         );
                       }
@@ -3356,7 +3364,7 @@ export default function NativeTrainingPage({
                         <InteractiveChart
                           series={[{
                             key: selectedMetric === 'power' && isPace ? 'pace' : selectedMetric,
-                            label: selectedMetric === 'power' && isPace ? 'Pace' : (METRICS.find((m) => m.id === selectedMetric)?.label || selectedMetric),
+                            label: selectedMetric === 'power' && isPace ? tr('pace') : (METRICS.find((m) => m.id === selectedMetric)?.label || selectedMetric),
                             unit: isPace && selectedMetric === 'power' ? '' : metricUnit(selectedMetric),
                             points,
                             decimals: selectedMetric === 'lactate' ? 1 : 0,
@@ -3425,9 +3433,9 @@ export default function NativeTrainingPage({
                         marginTop: 12, marginBottom: 6,
                       }}>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                          <span style={{ fontSize: 12, fontWeight: 800, color: '#0A0E1A' }}>Progress</span>
+                          <span style={{ fontSize: 12, fontWeight: 800, color: '#0A0E1A' }}>{tr('list.progress')}</span>
                           <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-                            {start + 1}–{end} of {total}
+                            {tr('list.rangeOf', { start: start + 1, end, total })}
                           </span>
                         </div>
                         <div style={{ display: 'flex', gap: 4 }}>
@@ -3488,7 +3496,7 @@ export default function NativeTrainingPage({
                               {/* Visibility checkbox — tap to hide/show in chart */}
                               <button
                                 onClick={() => toggleSessionVisibility(id)}
-                                aria-label={isHidden ? 'Show in chart' : 'Hide from chart'}
+                                aria-label={isHidden ? tr('list.showInChart') : tr('list.hideFromChart')}
                                 style={{
                                   width: 20, height: 20, borderRadius: '50%',
                                   background: isHidden ? 'rgba(118,126,181,.12)' : '#5E6590',
@@ -3520,7 +3528,7 @@ export default function NativeTrainingPage({
                                   textDecoration: isHidden ? 'line-through' : 'none',
                                 }}
                               >
-                                {getDate(s).toLocaleDateString('en', { day: 'numeric', month: 'numeric', year: '2-digit' })}
+                                {getDate(s).toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'numeric', year: '2-digit' })}
                               </button>
 
                               <button
@@ -3562,7 +3570,7 @@ export default function NativeTrainingPage({
                               {/* Open chevron */}
                               <button
                                 onClick={() => openActivity(s)}
-                                aria-label="Open"
+                                aria-label={tr('open')}
                                 style={{
                                   background: 'transparent', border: 'none', padding: 4,
                                   color: '#9CA3AF', cursor: 'pointer',
@@ -3593,13 +3601,13 @@ export default function NativeTrainingPage({
             <GlassCard>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10, gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {/* Beaker icon — 'Add lactate' */}
+                  {/* Beaker icon — "Add lactate" */}
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M9 2v6L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L15 8V2" />
                     <line x1="6.5" y1="13" x2="17.5" y2="13" />
                     <line x1="9" y1="2" x2="15" y2="2" />
                   </svg>
-                  <SectionTitle>Add lactate</SectionTitle>
+                  <SectionTitle>{tr('addLactate')}</SectionTitle>
                 </div>
                 {annotateQueueAll.length > 0 && (
                   <span style={{
@@ -3608,7 +3616,7 @@ export default function NativeTrainingPage({
                     background: '#F3E8FF', color: '#7C3AED',
                     letterSpacing: '0.04em', textTransform: 'uppercase',
                   }}>
-                    {annotateQueueAll.length} ready
+                    {tr('list.ready', { n: annotateQueueAll.length })}
                   </span>
                 )}
               </div>
@@ -3620,7 +3628,7 @@ export default function NativeTrainingPage({
                     <circle cx="12" cy="12" r="9" />
                     <polyline points="8 12 11 15 16 9" />
                   </svg>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>All caught up</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>{tr('list.caughtUp')}</div>
                 </div>
               ) : (
                 <>
@@ -3642,7 +3650,7 @@ export default function NativeTrainingPage({
                   </div>
                   {/* Render the button whenever the list could be paginated
                       (more than one page worth of items). When the user has
-                      grown it past the first page a "Show less" appears
+                      grown it past the first page a tr('showLess') appears
                       beside it, so there is always a way back to a tight
                       list. */}
                   {annotateQueueAll.length > PAGE_SIZE && (
@@ -3670,7 +3678,7 @@ export default function NativeTrainingPage({
                       <rect x="9" y="8" width="3" height="12" rx="1" />
                       <rect x="15" y="4" width="3" height="16" rx="1" />
                     </svg>
-                    <SectionTitle>Interval trainings</SectionTitle>
+                    <SectionTitle>{tr('list.intervalTrainings')}</SectionTitle>
                     <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                       ({intervalTrainingsAll.length}{categoryFilterId !== INTERVAL_CAT_ALL ? ` / ${intervalTrainingsBase.length}` : ''})
                     </span>
@@ -3700,7 +3708,7 @@ export default function NativeTrainingPage({
 
                 {intervalTrainingsAll.length === 0 ? (
                   <p style={{ fontSize: 11, color: '#9CA3AF', margin: 0, padding: '4px 2px 8px' }}>
-                    No interval trainings in this category.
+                    {tr('list.noneInCategory')}
                   </p>
                 ) : (
                   <div
@@ -3743,8 +3751,8 @@ export default function NativeTrainingPage({
               const today = new Date();
               const sameDay = d.toDateString() === today.toDateString();
               const dayPart = sameDay
-                ? 'Today'
-                : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                ? tr('today')
+                : d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
               const timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
               return `${dayPart} · ${timePart}`;
             };
@@ -3755,7 +3763,7 @@ export default function NativeTrainingPage({
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                       <path d="M9 3h6M10 3v6.5L4.5 19a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 9.5V3" />
                     </svg>
-                    <SectionTitle>Lactate log</SectionTitle>
+                    <SectionTitle>{tr('list.lactateLog')}</SectionTitle>
                     <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                       ({log.length})
                     </span>
@@ -3789,21 +3797,21 @@ export default function NativeTrainingPage({
                               border: 'none', background: 'transparent', padding: 0, cursor: 'pointer',
                               WebkitTapHighlightColor: 'transparent',
                             }}
-                            aria-label={assigned ? 'Reassign measurement' : 'Assign to training lap'}
+                            aria-label={assigned ? tr('list.reassign') : tr('list.assignLap')}
                           >
                             <div style={{ fontSize: 11, fontWeight: 700, color: '#0A0E1A' }}>
                               {fmtDate(m._ts)}
                             </div>
                             <div style={{ fontSize: 10, color: assigned ? '#5b21b6' : '#6B7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: assigned ? 600 : 400 }}>
                               {assigned
-                                ? `→ ${m.assignment.trainingTitle}${m.assignment.lapNumber ? ` · Lap ${m.assignment.lapNumber}` : ''}`
-                                : (m.notes ? `${m.notes} · tap to assign` : 'Tap to assign')}
+                                ? `→ ${m.assignment.trainingTitle}${m.assignment.lapNumber ? ` · ${tr('list.lapN', { n: m.assignment.lapNumber })}` : ''}`
+                                : (m.notes ? `${m.notes} · ${tr('list.tapAssignLower')}` : tr('list.tapAssign'))}
                             </div>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteFieldLactate(m._id)}
-                            aria-label="Delete measurement"
+                            aria-label={tr('list.deleteMeasurement')}
                             style={{
                               border: 'none', background: 'transparent',
                               padding: 6, color: '#9CA3AF', cursor: 'pointer',
@@ -3833,7 +3841,7 @@ export default function NativeTrainingPage({
               feature="Performance Profile"
               coachCovered
               plan="pro"
-              title="Performance profile"
+              title={tr('list.profile')}
               teaser={(() => {
                 // The sport the radar would draw, and one real number from it.
                 const sp = hasRadar(selectedSport) ? selectedSport : dominantRadarSport(filtered, 'bike');
@@ -3851,9 +3859,9 @@ export default function NativeTrainingPage({
                 );
               })()}
               unlocks={[
-                'Your best efforts from sprint to an hour, on one chart',
-                'Month against month, to see which end is growing',
-                'Each point links to the session it came from',
+                tr('list.unlock1'),
+                tr('list.unlock2'),
+                tr('list.unlock3'),
               ]}
             >
               <Suspense fallback={<div style={{ height: 280 }} />}>
@@ -3917,7 +3925,7 @@ export default function NativeTrainingPage({
             <svg width="18" height="18" viewBox="0 0 24 24" style={{ animation: 'spin 1s linear infinite' }}>
               <circle cx="12" cy="12" r="10" stroke="#7C3AED" strokeWidth="3" fill="none" strokeDasharray="31.4 31.4" strokeLinecap="round" />
             </svg>
-            Loading intervals…
+            {tr('list.loadingIntervals')}
           </div>
         </div>,
         document.body,
@@ -3977,7 +3985,7 @@ export default function NativeTrainingPage({
                   <path d="M9 3h6M10 3v6.5L4.5 19a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 9.5V3" />
                 </svg>
                 <span style={{ flex: 1 }}>
-                  Adding <b>{Number(pendingFieldLactate.value).toFixed(1)} mmol/L</b> — type it into the Lactate cell of the right lap below.
+                  <Trans i18nKey="training:list.adding" values={{ value: Number(pendingFieldLactate.value).toFixed(1) }} components={{ 0: <b /> }} />
                 </span>
               </div>
             )}
@@ -4009,7 +4017,7 @@ function ActivityRow({ activity, user = null, onTap, onAddLactate, delay = 0, sh
   const { getCategory } = useCategories();
   const catInfo = t.category ? getCategory(t.category) : null;
   const catBadge = catInfo ? {
-    label: catInfo.label,
+    label: tc(catInfo.label),
     style: {
       fontSize: 9, fontWeight: 700, textTransform: 'uppercase',
       letterSpacing: '0.04em', padding: '2px 6px', borderRadius: 6,
@@ -4111,7 +4119,7 @@ function ActivityRow({ activity, user = null, onTap, onAddLactate, delay = 0, sh
             <path d="M9 2v6L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L15 8V2" />
             <line x1="6.5" y1="13" x2="17.5" y2="13" />
           </svg>
-          Add
+          {tr('add')}
         </span>
       )}
 
@@ -4352,10 +4360,10 @@ function ExpandableLactateRow({ activity, user = null, delay = 0, expanded, onTo
                 marginTop: 2,
               }}>
                 <span>#</span>
-                <span>Dur</span>
-                <span style={{ textAlign: 'right' }}>Dist</span>
-                <span style={{ textAlign: 'right' }}>{isPaceSport ? 'Pace' : 'W'}</span>
-                <span style={{ textAlign: 'right' }}>HR</span>
+                <span>{tr('dur')}</span>
+                <span style={{ textAlign: 'right' }}>{tr('dist')}</span>
+                <span style={{ textAlign: 'right' }}>{isPaceSport ? tr('pace') : 'W'}</span>
+                <span style={{ textAlign: 'right' }}>{tr('hr')}</span>
                 <span style={{ textAlign: 'right', color: '#B45309' }}>mmol</span>
               </div>
 
@@ -4386,8 +4394,8 @@ function ExpandableLactateRow({ activity, user = null, delay = 0, expanded, onTo
                               ? `${Math.floor(l.dur / 60)}:${String(Math.round(l.dur % 60)).padStart(2, '0')}`
                               : `${Math.round(l.dur)}s`)
                           : '—'}
-                        {isWork && <span style={{ marginLeft: 4, fontSize: 9, color: tint, fontWeight: 800 }}>WORK</span>}
-                        {isRecovery && <span style={{ marginLeft: 4, fontSize: 9, color: '#9CA3AF', fontWeight: 700 }}>rec</span>}
+                        {isWork && <span style={{ marginLeft: 4, fontSize: 9, color: tint, fontWeight: 800 }}>{tr('list.work')}</span>}
+                        {isRecovery && <span style={{ marginLeft: 4, fontSize: 9, color: '#9CA3AF', fontWeight: 700 }}>{tr('list.rec')}</span>}
                       </span>
                       <span style={{ textAlign: 'right', color: '#6B7280' }}>
                         {l.dist > 0 ? (formatActivityDistance(l.dist, user) || '—') : '—'}
@@ -4408,7 +4416,7 @@ function ExpandableLactateRow({ activity, user = null, delay = 0, expanded, onTo
             </>
           ) : needsStravaLapFetch(t, stravaLapsCache) ? (
             <p style={{ fontSize: 11, color: '#9CA3AF', margin: '8px 0 0', padding: '6px 4px 0' }}>
-              Loading lap data…
+              {tr('list.loadingLapData')}
             </p>
           ) : null}
 
@@ -4434,7 +4442,7 @@ function ExpandableLactateRow({ activity, user = null, delay = 0, expanded, onTo
               WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
             }}
           >
-            Open full training
+            {tr('list.openTraining')}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="9 18 15 12 9 6" />
             </svg>
@@ -4598,7 +4606,7 @@ function ChevronBtn({ dir, onClick, disabled, small }) {
         transition: 'transform .12s ease, background .15s ease, color .2s ease',
         WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
       }}
-      aria-label={dir === 'prev' ? 'Previous' : 'Next'}
+      aria-label={dir === 'prev' ? tr('previous') : tr('next')}
     >
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
         {dir === 'prev'
@@ -4651,15 +4659,15 @@ function ShowMoreButton({ shown, total, pageSize, onClick, onCollapse }) {
     <button key="less" onClick={onCollapse} {...pressProps}
       style={{ ...showMoreBtnStyle, flex: canExpand ? '0 0 auto' : 1, width: canExpand ? 'auto' : '100%' }}>
       <Chevron up />
-      Show less
+      {tr('showLess')}
     </button>
   );
 
   const more = (
     <button key="more" onClick={onClick} {...pressProps} style={{ ...showMoreBtnStyle, flex: 1 }}>
       <Chevron />
-      Show more · <span style={{ color: '#9CA3AF', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
-        {shown} of {total}
+      {tr('showMoreDot')} <span style={{ color: '#9CA3AF', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
+        {tr('list.shownOf', { shown, total })}
       </span>
     </button>
   );
@@ -4685,7 +4693,7 @@ const styles = {
 };
 
 /* ─── Lactate Assignment Sheet ──────────────────────────────────────────────
-   Bottom-sheet picker shown when the user taps the "Just measured" hero or
+   Bottom-sheet picker shown when the user taps the tr('list.justMeasured') hero or
    any row in the Lactate log. Step 1 — pick a training (recent sessions with
    laps). Step 2 — pick a lap inside that training. The chosen lap is the
    target the server writes the measurement's value into. */
@@ -4797,7 +4805,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 color: '#5E6590', cursor: 'pointer', flexShrink: 0,
               }}
-              aria-label="Back to training picker"
+              aria-label={tr('list.backToPicker')}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="15 18 9 12 15 6" />
@@ -4806,7 +4814,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
           ) : null}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 9.5, fontWeight: 800, color: '#7c3aed', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-              {pickedTraining ? 'Pick a lap' : 'Assign lactate'}
+              {pickedTraining ? tr('list.pickLap') : tr('list.assignLactate')}
             </div>
             <div style={{ fontSize: 14, fontWeight: 800, color: '#0A0E1A', display: 'flex', alignItems: 'baseline', gap: 6 }}>
               <span>{Number(measurement?.value || 0).toFixed(1)}</span>
@@ -4827,7 +4835,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               color: '#5E6590', cursor: 'pointer', flexShrink: 0,
             }}
-            aria-label="Close"
+            aria-label={tr('close')}
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 6l12 12M6 18L18 6" />
@@ -4843,7 +4851,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
                 type="search"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search trainings…"
+                placeholder={tr('list.searchTrainings')}
                 style={{
                   width: '100%', padding: '8px 10px',
                   fontFamily: 'inherit', fontSize: 13,
@@ -4856,13 +4864,13 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
             <div style={{ overflowY: 'auto', flex: 1, padding: '0 12px 12px', WebkitOverflowScrolling: 'touch' }}>
               {candidates.length === 0 ? (
                 <div style={{ padding: 24, textAlign: 'center', color: '#9CA3AF', fontSize: 12 }}>
-                  No trainings with laps were found.
+                  {tr('list.noTrainingsWithLaps')}
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {candidates.map((t) => {
                     const d = new Date(t.date || t.timestamp || t.startDate || 0);
-                    const dStr = isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' });
+                    const dStr = isNaN(d.getTime()) ? '' : d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: '2-digit' });
                     const sport = normSport(t.sport);
                     const tint = SPORT_TINT[sport] || SPORT_TINT.other;
                     const title = t.title || t.name || t.titleManual || 'Untitled';
@@ -4888,7 +4896,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
                             cursor: 'pointer', textAlign: 'left',
                             WebkitTapHighlightColor: 'transparent',
                           }}
-                          title="Browse this training's laps and pick one"
+                          title={tr('list.browseLaps')}
                         >
                           <span style={{
                             width: 6, height: 36, borderRadius: 3, background: tint, flexShrink: 0,
@@ -4909,7 +4917,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
                           <button
                             type="button"
                             onClick={() => onOpenInForm(t)}
-                            title="Open with the lap chart so you can tag the right lap directly"
+                            title={tr('list.openWithChart')}
                             style={{
                               padding: '0 12px',
                               border: 'none',
@@ -4925,7 +4933,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M3 20h18" /><path d="M5 16l4-6 4 4 6-9" />
                             </svg>
-                            Chart
+                            {tr('chart')}
                           </button>
                         )}
                       </div>
@@ -4941,10 +4949,10 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
         {pickedTraining && (
           <div style={{ overflowY: 'auto', flex: 1, padding: '4px 12px 12px', WebkitOverflowScrolling: 'touch' }}>
             {lapsLoading ? (
-              <div style={{ padding: 24, textAlign: 'center', color: '#9CA3AF', fontSize: 12 }}>Loading laps…</div>
+              <div style={{ padding: 24, textAlign: 'center', color: '#9CA3AF', fontSize: 12 }}>{tr('loadingLaps')}</div>
             ) : pickedLaps.length === 0 ? (
               <div style={{ padding: 24, textAlign: 'center', color: '#9CA3AF', fontSize: 12 }}>
-                No laps available on this training.
+                {tr('list.noLaps')}
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -4975,7 +4983,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A' }}>
-                        Lap {idx + 1}
+                        {tr('list.lapN', { n: idx + 1 })}
                       </div>
                       <div style={{ fontSize: 10.5, color: '#6B7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {fmtLapMeta(lap, idx)}
@@ -4983,7 +4991,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
                     </div>
                     {Number(lap?.lactate) > 0 && (
                       <span style={{ fontSize: 10, color: '#7c3aed', fontWeight: 700 }}>
-                        was {Number(lap.lactate).toFixed(1)}
+                        {tr('list.was', { value: Number(lap.lactate).toFixed(1) })}
                       </span>
                     )}
                   </button>

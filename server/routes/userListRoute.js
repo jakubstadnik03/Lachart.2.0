@@ -308,7 +308,7 @@ function resolveMobileAppFields(user) {
     };
 }
 
-async function touchMobileAppUsage(userId, { platform, appVersion } = {}) {
+async function touchMobileAppUsage(userId, { platform, appVersion, language } = {}) {
     const now = new Date();
     const validPlatform = platform === 'ios' || platform === 'android' ? platform : null;
     const $set = { 'mobileApp.lastSeenAt': now };
@@ -316,6 +316,7 @@ async function touchMobileAppUsage(userId, { platform, appVersion } = {}) {
     if (appVersion && typeof appVersion === 'string') {
         $set['mobileApp.appVersion'] = appVersion.trim().slice(0, 32);
     }
+    if (['en', 'pt-BR', 'de', 'es', 'cs'].includes(language)) $set['mobileApp.language'] = language;
 
     const existing = await User.findById(userId).select('mobileApp.firstSeenAt').lean();
     if (!existing?.mobileApp?.firstSeenAt) {
@@ -328,7 +329,7 @@ async function touchMobileAppUsage(userId, { platform, appVersion } = {}) {
 // Register Expo push token for the logged-in user (mobile app)
 router.post("/push-token", verifyToken, async (req, res) => {
     try {
-        const { expoPushToken, platform, appVersion } = req.body || {};
+        const { expoPushToken, platform, appVersion, language } = req.body || {};
         if (!expoPushToken || typeof expoPushToken !== "string") {
             return res.status(400).json({ error: "expoPushToken is required" });
         }
@@ -350,7 +351,7 @@ router.post("/push-token", verifyToken, async (req, res) => {
         if (releasedFrom > 0) {
             console.log(`[Push] device token moved to ${req.user.userId}, released from ${releasedFrom} other account(s)`);
         }
-        await touchMobileAppUsage(req.user.userId, { platform, appVersion });
+        await touchMobileAppUsage(req.user.userId, { platform, appVersion, language });
 
         res.status(200).json({ ok: true });
     } catch (error) {
@@ -379,8 +380,8 @@ router.delete("/push-token", verifyToken, async (req, res) => {
 // Native app heartbeat — called on launch / foreground so admin can see who uses the mobile app.
 router.post("/mobile-app-ping", verifyToken, async (req, res) => {
     try {
-        const { platform, appVersion } = req.body || {};
-        await touchMobileAppUsage(req.user.userId, { platform, appVersion });
+        const { platform, appVersion, language } = req.body || {};
+        await touchMobileAppUsage(req.user.userId, { platform, appVersion, language });
         res.status(200).json({ ok: true });
     } catch (error) {
         console.error("Error saving mobile app ping:", error);
@@ -1011,6 +1012,8 @@ router.put("/edit-profile", verifyToken, async (req, res) => {
             if (req.body.heartRateZones) updateData.heartRateZones = req.body.heartRateZones;
         }
         if (req.body.units) updateData.units = req.body.units;
+        // null = "Automatic": every device follows its own language again.
+        if (['en', 'pt-BR', 'de', 'es', 'cs', null].includes(req.body.language)) updateData.language = req.body.language;
         // Merge rather than replace: callers now send partial notification
         // objects (the daily card writes only its own five keys), and a
         // wholesale overwrite would silently reset every other push preference.
@@ -1111,6 +1114,7 @@ router.put("/edit-profile", verifyToken, async (req, res) => {
             powerZones: updatedUser.powerZones, // Include power zones
             heartRateZones: updatedUser.heartRateZones, // Include heart rate zones
             units: updatedUser.units || { distance: 'metric', weight: 'kg', temperature: 'celsius' }, // Include units
+            language: updatedUser.language || null,
             trainingPreferences: updatedUser.trainingPreferences || {
                 rpeScale: 'rpe',
                 paceDisplay: 'minpkm',
@@ -1581,6 +1585,7 @@ router.get("/profile", verifyToken, async (req, res) => {
             powerZones: user.powerZones, // Include power zones
             heartRateZones: user.heartRateZones, // Include heart rate zones
             units: user.units || { distance: 'metric', weight: 'kg', temperature: 'celsius' }, // Include units
+            language: user.language || null,
             trainingPreferences: user.trainingPreferences || {
               rpeScale: 'rpe',
               paceDisplay: 'minpkm',
@@ -3179,6 +3184,7 @@ router.get("/admin/users", verifyToken, async (req, res) => {
                     expiresAt: user.garmin.expiresAt
                 } : null,
                 units: user.units || { distance: 'metric', weight: 'kg', temperature: 'celsius' },
+                language: user.language || null,
                 isActive: user.isActive !== false, // Default to true if not set
                 notifications: user.notifications || {
                     emailNotifications: true,

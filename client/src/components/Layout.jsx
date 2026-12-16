@@ -27,6 +27,7 @@ import { nudgeStravaHistoryImport } from "../utils/stravaHistoryCatchUp";
 import { setupGarminOAuthReturnListener } from "../utils/garminOAuthReturn";
 import { setupWatchOAuthReturnListener } from "../utils/watchOAuthReturn";
 import { hasSyncSource } from "../utils/syncSources";
+import { useTranslation } from '../i18n';
 
 // Admin sees coach UI only when their role is not 'athlete'.
 const isCoachRole = (user) =>
@@ -72,6 +73,7 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
   const [hasCheckedProfile, setHasCheckedProfile] = useState(false);
   const [profileForModal, setProfileForModal] = useState(null); // fresh profile when showing BasicProfileModal
   const { addNotification } = useNotification();
+  const { t: tr } = useTranslation('nav');
 
 
   // A standing "connect a tracker" ask for someone who has a lactate test and
@@ -440,11 +442,11 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
   const submitAthleteZones = async (formData) => {
     try {
       await saveAthleteZones(zonesForAthlete.athleteId, formData);
-      addNotification('Training zones saved for your athlete', 'success');
+      addNotification(tr('toasts.zonesSavedAthlete'), 'success');
       setZonesForAthlete(null);
       setShowTrainingZonesModal(false);
     } catch {
-      addNotification('Error saving the athlete\u2019s training zones', 'error');
+      addNotification(tr('toasts.zonesSaveAthleteError'), 'error');
     }
   };
 
@@ -729,7 +731,7 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
         <div className="flex items-center justify-center min-h-screen bg-gray-100">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-600">Loading...</p>
+            <p className="mt-4 text-gray-600">{tr('layout.loading')}</p>
           </div>
         </div>
       }>
@@ -776,10 +778,10 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                     setProfileForModal(null);
                     window.dispatchEvent(new CustomEvent('userUpdated', { detail: response.data }));
                     setShowBasicProfileModal(false);
-                    addNotification('Profile updated successfully', 'success');
+                    addNotification(tr('toasts.profileUpdated'), 'success');
                   }
                 } catch {
-                  addNotification('Error updating profile', 'error');
+                  addNotification(tr('toasts.profileUpdateError'), 'error');
                 }
               }}
               userData={profileForModal || user}
@@ -804,10 +806,10 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                     localStorage.setItem(`unitsPreferencesModalDone_${response.data._id}`, 'true');
                     window.dispatchEvent(new CustomEvent('userUpdated', { detail: response.data }));
                     setShowUnitsPreferencesModal(false);
-                    addNotification('Units saved', 'success');
+                    addNotification(tr('toasts.unitsSaved'), 'success');
                   }
                 } catch {
-                  addNotification('Error updating units', 'error');
+                  addNotification(tr('toasts.unitsError'), 'error');
                 }
               }}
               userData={user}
@@ -833,14 +835,14 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                   if (response.data) {
                     window.dispatchEvent(new CustomEvent('userUpdated', { detail: response.data }));
                     setShowTrainingZonesModal(false);
-                    addNotification('Training zones updated successfully', 'success');
+                    addNotification(tr('toasts.zonesUpdatedOk'), 'success');
                   }
                 } catch {
-                  addNotification('Error updating training zones', 'error');
+                  addNotification(tr('toasts.zonesUpdateError'), 'error');
                 }
               }}
               userData={zonesUserData}
-          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, 'your athlete') : null}
+          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, tr('toasts.yourAthlete')) : null}
             />
           )}
           {user && !isCoachRole(user) && (
@@ -853,7 +855,7 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
               onSuccess={() => {
                 setShowStravaModal(false);
                 if (user?._id) localStorage.setItem(`stravaConnectModalDone_${user._id}`, 'true');
-                addNotification('Strava connected successfully', 'success');
+                addNotification(tr('toasts.stravaConnected'), 'success');
               }}
             />
           )}
@@ -978,11 +980,11 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                 } else {
                   setShowUnitsPreferencesModal(true);
                 }
-                addNotification('Profile updated successfully', 'success');
+                addNotification(tr('toasts.profileUpdated'), 'success');
               }
             } catch (error) {
               console.error('Error updating profile:', error);
-              addNotification('Error updating profile', 'error');
+              addNotification(tr('toasts.profileUpdateError'), 'error');
             }
           }}
           userData={profileForModal || user}
@@ -1022,11 +1024,11 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                 } else if (!hasSyncSource(response.data) && localStorage.getItem(`stravaConnectModalDone_${response.data._id}`) !== 'true') {
                   setShowStravaModal(true);
                 }
-                addNotification('Units saved', 'success');
+                addNotification(tr('toasts.unitsSaved'), 'success');
               }
             } catch (error) {
               console.error('Error updating units:', error);
-              addNotification('Error updating units', 'error');
+              addNotification(tr('toasts.unitsError'), 'error');
             }
           }}
           userData={user}
@@ -1061,15 +1063,15 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                 if (!hasSyncSource(response.data) && localStorage.getItem(`stravaConnectModalDone_${response.data._id}`) !== 'true') {
                   setShowStravaModal(true);
                 }
-                addNotification('Training zones updated successfully', 'success');
+                addNotification(tr('toasts.zonesUpdatedOk'), 'success');
               }
             } catch (error) {
               console.error('Error updating training zones:', error);
-              addNotification('Error updating training zones', 'error');
+              addNotification(tr('toasts.zonesUpdateError'), 'error');
             }
           }}
           userData={zonesUserData}
-          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, 'your athlete') : null}
+          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, tr('toasts.yourAthlete')) : null}
         />
       )}
 
@@ -1084,7 +1086,7 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
           onSuccess={() => {
             setShowStravaModal(false);
             if (user?._id) localStorage.setItem(`stravaConnectModalDone_${user._id}`, 'true');
-            addNotification('Strava connected successfully', 'success');
+            addNotification(tr('toasts.stravaConnected'), 'success');
           }}
         />
       )}

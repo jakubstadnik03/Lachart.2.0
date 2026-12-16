@@ -1,6 +1,8 @@
 import { GlassCard, SectionTitle } from '../native/shared/Tiles';
 import { useRetest } from '../../hooks/useRetest';
 import { retestIntervalChoices, retestDueAt } from '../../utils/retestPlan';
+import { useTranslation, getLanguage } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 /**
  * The retest card, phone rendering.
@@ -36,13 +38,14 @@ export default function NativeRetestCard({ test, newerTestAt = null, onChanged, 
     status, days, retest, busy, error, picking, setPicking,
     schedule, dismiss, clear, hidden,
   } = useRetest(test, newerTestAt, onChanged);
+  const { t } = useTranslation('testing');
 
   if (hidden) return null;
 
   const fmt = (d) => {
     if (!d) return '';
     try {
-      return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      return new Date(d).toLocaleDateString(getLanguage() === 'en' ? undefined : getLocale(), { day: 'numeric', month: 'short' });
     } catch { return ''; }
   };
 
@@ -53,18 +56,18 @@ export default function NativeRetestCard({ test, newerTestAt = null, onChanged, 
   if (status === 'scheduled' && !picking) {
     return (
       <GlassCard>
-        <SectionTitle>Next test</SectionTitle>
+        <SectionTitle>{t('retest.nextTest')}</SectionTitle>
         <div style={{ marginTop: 6, fontSize: 13, fontWeight: 700, color: '#0A0E1A' }}>
           {fmt(retest.dueAt)}
         </div>
         <div style={{ marginTop: 2, fontSize: 11.5, color: '#6B7280' }}>
-          {days === 0 ? 'Today' : days === 1 ? 'In 1 day' : `In ${days} days`} · we will remind you here
+          {t('retest.remindHere', { when: days === 0 ? t('common:time.today') : t('retest.inDays', { count: days }) })}
         </div>
         <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
           <button type="button" style={{ ...LINK, color: '#5E6590' }} onClick={() => setPicking(true)} disabled={busy}>
-            Change
+            {t('retest.change')}
           </button>
-          <button type="button" style={LINK} onClick={clear} disabled={busy}>Remove</button>
+          <button type="button" style={LINK} onClick={clear} disabled={busy}>{t('common:actions.remove')}</button>
         </div>
         {Err}
       </GlassCard>
@@ -75,16 +78,16 @@ export default function NativeRetestCard({ test, newerTestAt = null, onChanged, 
     const overdue = typeof days === 'number' && days < 0;
     return (
       <GlassCard>
-        <SectionTitle>{overdue ? 'Retest due' : 'Retest today'}</SectionTitle>
+        <SectionTitle>{overdue ? t('retest.nativeDue') : t('retest.nativeToday')}</SectionTitle>
         <div style={{ marginTop: 6, fontSize: 11.5, color: '#4B5563', lineHeight: 1.45 }}>
-          Save it and you will see both curves side by side — what moved, and where.
+          {t('retest.nativeDueBody')}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           {onAddTest && (
-            <button type="button" style={BTN_PRIMARY} onClick={onAddTest} disabled={busy}>Add test</button>
+            <button type="button" style={BTN_PRIMARY} onClick={onAddTest} disabled={busy}>{t('retest.addTest')}</button>
           )}
-          <button type="button" style={BTN} onClick={() => setPicking(true)} disabled={busy}>Push back</button>
-          <button type="button" style={LINK} onClick={dismiss} disabled={busy}>Not now</button>
+          <button type="button" style={BTN} onClick={() => setPicking(true)} disabled={busy}>{t('retest.nativePushBack')}</button>
+          <button type="button" style={LINK} onClick={dismiss} disabled={busy}>{t('retest.notNow')}</button>
         </div>
         {Err}
       </GlassCard>
@@ -94,23 +97,22 @@ export default function NativeRetestCard({ test, newerTestAt = null, onChanged, 
   // none / overdue / picking — offer the intervals.
   return (
     <GlassCard>
-      <SectionTitle>When will you test again?</SectionTitle>
+      <SectionTitle>{t('retest.askTitle')}</SectionTitle>
       <div style={{ marginTop: 6, fontSize: 11.5, color: '#4B5563', lineHeight: 1.45 }}>
-        A threshold only tells you something once it moves. Pick a date — we will remind
-        you here, not by email.
+        {t('retest.nativeAskBody')}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         {retestIntervalChoices().map((d) => {
           const due = retestDueAt(test.date, d);
           return (
             <button key={d} type="button" style={BTN} onClick={() => schedule(d)} disabled={busy}
-              title={due ? `Due ${fmt(due)}` : undefined}>
-              {d / 7} weeks
+              title={due ? t('retest.dueOn', { date: fmt(due) }) : undefined}>
+              {t('retest.weeks', { count: d / 7 })}
             </button>
           );
         })}
         {status !== 'overdue' && (
-          <button type="button" style={LINK} onClick={dismiss} disabled={busy}>Not now</button>
+          <button type="button" style={LINK} onClick={dismiss} disabled={busy}>{t('retest.notNow')}</button>
         )}
       </div>
       {Err}

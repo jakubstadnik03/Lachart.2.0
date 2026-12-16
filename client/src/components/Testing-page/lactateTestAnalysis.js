@@ -3,6 +3,7 @@
  * Doplňuje existující calculateThresholds (polynom / D-max); nezávislý výstup pro UI a reporty.
  */
 
+import i18n from '../../i18n';
 import { getEffectiveLactateInputMode, normalizeLactateSport } from '../../utils/lactateTestInputMode';
 
 const MIN_STEPS = 4;
@@ -246,34 +247,34 @@ function computeHrZones(lt1Hr, lt2Hr) {
 function buildInsights(flags, lt1, lt2, baselineLevel, loadOk, hrOk, validationErrors) {
   const insights = [];
   if (validationErrors.length) {
-    insights.push(`Test validation: ${validationErrors.join('; ')}.`);
+    insights.push(i18n.t('testAnalysis:analysis.validation', { errors: validationErrors.join('; ') }));
     return insights;
   }
   if (flags.highBaselineLactate) {
-    insights.push('Baseline lactate is elevated, which may reduce LT1 accuracy.');
-    insights.push('The athlete may not have been fully rested or recovered before testing.');
+    insights.push(i18n.t('testAnalysis:analysis.baselineElevated'));
+    insights.push(i18n.t('testAnalysis:analysis.notRested'));
   }
   if (baselineLevel === 'elevated' && !flags.highBaselineLactate) {
-    insights.push('Baseline lactate is slightly elevated compared to typical resting values.');
+    insights.push(i18n.t('testAnalysis:analysis.baselineSlightlyElevated'));
   }
-  if (!loadOk) insights.push('Load does not increase strictly between all steps — check step order or data entry.');
-  if (!hrOk) insights.push('Heart rate does not rise steadily; HR-based zones are less reliable.');
+  if (!loadOk) insights.push(i18n.t('testAnalysis:analysis.loadNotIncreasing'));
+  if (!hrOk) insights.push(i18n.t('testAnalysis:analysis.hrNotSteady'));
   if (flags.poorLt1Detectability) {
-    insights.push('Lactate is nearly flat at the start while baseline is high — LT1 detectability is low.');
+    insights.push(i18n.t('testAnalysis:analysis.poorLt1'));
   }
   if (flags.sharpRise) {
-    insights.push('A sharp lactate rise indicates a clear anaerobic breakpoint (LT2 region).');
+    insights.push(i18n.t('testAnalysis:analysis.sharpRise'));
   }
   if (lt1?.confidence === 'low') {
-    insights.push('LT1 is estimated with reduced confidence — use easy training clearly below this estimate.');
+    insights.push(i18n.t('testAnalysis:analysis.lt1LowConfidence'));
   }
   if (lt2?.confidence === 'high') {
-    insights.push('LT2 is well defined and suitable for threshold zone calculation.');
+    insights.push(i18n.t('testAnalysis:analysis.lt2High'));
   } else if (lt2?.confidence === 'medium') {
-    insights.push('LT2 is moderately supported by the curve — compare with RPE and other methods.');
+    insights.push(i18n.t('testAnalysis:analysis.lt2Medium'));
   }
   if (!flags.highBaselineLactate && lt1?.confidence === 'high') {
-    insights.push('Lactate rises progressively from a normal baseline — LT1 estimate is more reliable.');
+    insights.push(i18n.t('testAnalysis:analysis.progressiveRise'));
   }
   return insights;
 }

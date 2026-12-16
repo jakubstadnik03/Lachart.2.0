@@ -7,6 +7,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { saveWellnessCheckIn } from '../../services/wellnessCheckInApi';
 import { fetchHealthToday } from '../../services/healthApi';
 import { WELLNESS_AREAS } from './wellnessCopy';
+import { getFixedT } from '../../i18n';
+
+const tr = getFixedT('health');
 
 /** Open episodes of the matching kind, for "update what is already logged". */
 function matchingEpisodes(items, { pain, illness }) {
@@ -75,7 +78,7 @@ export default function useWellnessCheckInForm({ open, existing, onSaved }) {
       setSaved(result);
       onSaved?.(result);
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Could not save');
+      setError(e?.response?.data?.error || e.message || tr('saveFailed'));
     } finally {
       setSaving(false);
     }

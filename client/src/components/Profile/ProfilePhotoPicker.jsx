@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { updateUserProfile } from '../../services/api';
 import { defaultAvatarFor, onAvatarError } from '../../utils/avatarUtils';
+import { useTranslation } from '../../i18n';
 
 /**
  * The athlete's own photo, from a file.
@@ -14,6 +15,7 @@ import { defaultAvatarFor, onAvatarError } from '../../utils/avatarUtils';
 const SIZE = 256;
 
 export default function ProfilePhotoPicker({ user, isMobile = false, onSaved, onError }) {
+  const { t } = useTranslation('profile');
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const hasPhoto = !!user?.avatar;
@@ -25,7 +27,7 @@ export default function ProfilePhotoPicker({ user, isMobile = false, onSaved, on
       const updated = res?.data?.user || res?.data;
       onSaved?.(avatar, updated);
     } catch (e) {
-      onError?.(e?.response?.data?.error || e?.message || 'Could not save the photo.');
+      onError?.(e?.response?.data?.error || e?.message || t('photo.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -35,17 +37,17 @@ export default function ProfilePhotoPicker({ user, isMobile = false, onSaved, on
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!/^image\//.test(file.type)) { onError?.('That file is not an image.'); return; }
-    if (file.size > 10 * 1024 * 1024) { onError?.('The photo is over 10 MB — pick a smaller one.'); return; }
+    if (!/^image\//.test(file.type)) { onError?.(t('photo.notImage')); return; }
+    if (file.size > 10 * 1024 * 1024) { onError?.(t('photo.tooLarge')); return; }
     const reader = new FileReader();
-    reader.onerror = () => onError?.('Could not read that file.');
+    reader.onerror = () => onError?.(t('photo.readFailed'));
     reader.onload = (ev) => {
       const img = new Image();
-      img.onerror = () => onError?.('That is not a valid image.');
+      img.onerror = () => onError?.(t('photo.invalid'));
       img.onload = () => {
         const iw = img.naturalWidth || img.width;
         const ih = img.naturalHeight || img.height;
-        if (!iw || !ih) { onError?.('The image has no dimensions.'); return; }
+        if (!iw || !ih) { onError?.(t('photo.noDimensions')); return; }
         // Centre-square crop, then shrink.
         const side = Math.min(iw, ih);
         const sx = (iw - side) / 2;
@@ -79,7 +81,7 @@ export default function ProfilePhotoPicker({ user, isMobile = false, onSaved, on
           onClick={() => inputRef.current?.click()}
           className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-3 py-1.5 text-xs'} rounded-lg bg-primary text-white font-semibold hover:opacity-90 disabled:opacity-50`}
         >
-          {busy ? 'Saving…' : hasPhoto ? 'Change photo' : 'Upload photo'}
+          {busy ? t('common:actions.saving') : hasPhoto ? t('photo.change') : t('photo.upload')}
         </button>
         {hasPhoto && (
           <button
@@ -88,7 +90,7 @@ export default function ProfilePhotoPicker({ user, isMobile = false, onSaved, on
             onClick={() => save('')}
             className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-3 py-1.5 text-xs'} rounded-lg bg-gray-100 text-gray-700 font-semibold hover:bg-gray-200 disabled:opacity-50`}
           >
-            Remove
+            {t('common:actions.remove')}
           </button>
         )}
       </div>

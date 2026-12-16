@@ -9,6 +9,11 @@ import {
   deleteVLamaxTest,
 } from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
+import { useTranslation, getLanguage } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+// No-arg toLocaleDateString used the browser locale; keep that for English.
+const dateLocale = () => (getLanguage() === 'en' ? undefined : getLocale());
 
 const DEFAULT_SAMPLES = (sport) => {
   // Recommended sampling schedule. Peak typically 3–7 min after the sprint
@@ -23,21 +28,22 @@ const DEFAULT_SAMPLES = (sport) => {
 };
 
 function VLamaxCard({ test, onEdit, onDelete }) {
+  const { t } = useTranslation('testAnalysis');
   const interp = interpretVLamax(test.vlamax);
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="min-w-0">
-          <div className="font-bold text-gray-900 truncate">{test.title || 'VLamax Sprint'}</div>
+          <div className="font-bold text-gray-900 truncate">{test.title === 'VLamax Sprint Test' ? t('vlamax.card.defaultTitle') : (test.title || t('vlamax.card.fallbackTitle'))}</div>
           <div className="text-xs text-gray-500 mt-0.5">
-            {new Date(test.date).toLocaleDateString()} · {test.sport} · {test.sprintDurationSec}s sprint
+            {t('vlamax.card.meta', { date: new Date(test.date).toLocaleDateString(dateLocale()), sport: t(`vlamax.sport.${test.sport}`, { defaultValue: test.sport }), seconds: test.sprintDurationSec })}
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button onClick={onEdit} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100" title="Edit">
+          <button onClick={onEdit} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100" title={t('common:actions.edit')}>
             <Edit2 size={14} />
           </button>
-          <button onClick={onDelete} className="p-1.5 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50" title="Delete">
+          <button onClick={onDelete} className="p-1.5 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50" title={t('common:actions.delete')}>
             <Trash size={14} />
           </button>
         </div>
@@ -52,14 +58,14 @@ function VLamaxCard({ test, onEdit, onDelete }) {
           </div>
         </div>
         <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-          <div className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Peak La</div>
+          <div className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">{t('vlamax.card.peakLa')}</div>
           <div className="text-xl font-bold text-gray-900 mt-0.5">
             {test.peakLactate != null ? test.peakLactate.toFixed(1) : '—'}
             <span className="text-[10px] text-gray-500 ml-1">mmol/L</span>
           </div>
         </div>
         <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-          <div className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Δ Pre→Peak</div>
+          <div className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">{t('vlamax.card.delta')}</div>
           <div className="text-xl font-bold text-gray-900 mt-0.5">
             {(test.peakLactate != null && test.preLactate != null)
               ? `+${(test.peakLactate - test.preLactate).toFixed(1)}`
@@ -70,7 +76,7 @@ function VLamaxCard({ test, onEdit, onDelete }) {
 
       {interp && (
         <div className={`rounded-xl border p-3 text-xs ${interp.color}`}>
-          <div className="font-bold uppercase tracking-wider text-[10px] mb-0.5">Profile</div>
+          <div className="font-bold uppercase tracking-wider text-[10px] mb-0.5">{t('vlamax.card.profile')}</div>
           <div className="font-semibold">{interp.label}</div>
           <div className="opacity-80 mt-0.5">{interp.hint}</div>
         </div>
@@ -78,16 +84,16 @@ function VLamaxCard({ test, onEdit, onDelete }) {
 
       <details className="mt-3 text-xs text-gray-500">
         <summary className="cursor-pointer hover:text-gray-700">
-          Show samples (pre {test.preLactate?.toFixed(1)} mmol + {test.samples?.length || 0})
+          {t('vlamax.card.showSamples', { pre: test.preLactate?.toFixed(1), n: test.samples?.length || 0 })}
         </summary>
         <div className="mt-2 space-y-1">
           <div className="flex justify-between border-b border-gray-50 py-1">
-            <span>pre-sprint</span>
+            <span>{t('vlamax.card.preSprint')}</span>
             <span className="font-mono">{test.preLactate?.toFixed(1)} mmol/L</span>
           </div>
           {(test.samples || []).map((s, i) => (
             <div key={i} className="flex justify-between border-b border-gray-50 py-1">
-              <span>+{s.tMin} min</span>
+              <span>{t('vlamax.card.plusMin', { min: s.tMin })}</span>
               <span className="font-mono">{s.lactate?.toFixed(1)} mmol/L</span>
             </div>
           ))}
@@ -98,6 +104,7 @@ function VLamaxCard({ test, onEdit, onDelete }) {
 }
 
 function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
+  const { t } = useTranslation('testAnalysis');
   const { addNotification } = useNotification();
   const [draft, setDraft] = useState(() => ({
     title: initial?.title || 'VLamax Sprint Test',
@@ -146,7 +153,7 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 
   const handleSave = async () => {
     if (!canSave) {
-      addNotification('Need pre-sprint lactate + at least one post-sprint sample.', 'warning');
+      addNotification(t('vlamax.editor.needSamples'), 'warning');
       return;
     }
     setSaving(true);
@@ -170,10 +177,10 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
       const saved = initial?._id
         ? await updateVLamaxTest(initial._id, payload)
         : await addVLamaxTest(payload);
-      addNotification(initial?._id ? 'VLamax test updated.' : 'VLamax test saved.', 'success');
+      addNotification(initial?._id ? t('vlamax.editor.updated') : t('vlamax.editor.saved'), 'success');
       onSaved(saved);
     } catch (err) {
-      addNotification(err?.response?.data?.error || 'Save failed', 'error');
+      addNotification(err?.response?.data?.error || t('vlamax.editor.saveFailed'), 'error');
     } finally {
       setSaving(false);
     }
@@ -186,7 +193,7 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-bold text-gray-900 flex items-center gap-2">
           <Activity size={16} className="text-rose-500" />
-          {initial?._id ? 'Edit VLamax test' : 'New VLamax test'}
+          {initial?._id ? t('vlamax.editor.editTitle') : t('vlamax.newTest')}
         </h3>
         <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">
           <X size={18} />
@@ -195,31 +202,31 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1">Date</label>
+          <label className="block text-[11px] font-medium text-gray-600 mb-1">{t('common:time.date')}</label>
           <input type="date" value={draft.date}
             onChange={(e) => setDraft(d => ({ ...d, date: e.target.value }))}
             className="w-full p-1.5 text-sm border border-gray-200 rounded-lg" />
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1">Sport</label>
+          <label className="block text-[11px] font-medium text-gray-600 mb-1">{t('common:people.sport')}</label>
           <select value={draft.sport}
             onChange={(e) => setDraft(d => ({ ...d, sport: e.target.value }))}
             className="w-full p-1.5 text-sm border border-gray-200 rounded-lg bg-white">
-            <option value="bike">Bike</option>
-            <option value="run">Run</option>
-            <option value="swim">Swim</option>
+            <option value="bike">{t('vlamax.sportName.bike')}</option>
+            <option value="run">{t('vlamax.sportName.run')}</option>
+            <option value="swim">{t('vlamax.sportName.swim')}</option>
           </select>
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1">Sprint (sec)</label>
+          <label className="block text-[11px] font-medium text-gray-600 mb-1">{t('vlamax.editor.sprintSec')}</label>
           <input type="number" min={5} max={60} step={1}
             value={draft.sprintDurationSec}
             onChange={(e) => setDraft(d => ({ ...d, sprintDurationSec: e.target.value }))}
             className="w-full p-1.5 text-sm border border-gray-200 rounded-lg" />
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1" title="Alactic phosphagen window — period before lactate accumulates. Typically 3.0–3.5 s.">
-            Alactic offset
+          <label className="block text-[11px] font-medium text-gray-600 mb-1" title={t('vlamax.editor.alacticHint')}>
+            {t('vlamax.editor.alacticOffset')}
           </label>
           <input type="number" min={1} max={6} step={0.1}
             value={draft.alacticOffsetSec}
@@ -230,7 +237,7 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 
       <div className="grid grid-cols-2 gap-2 mb-3">
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1">Pre-sprint lactate</label>
+          <label className="block text-[11px] font-medium text-gray-600 mb-1">{t('vlamax.editor.preLactate')}</label>
           <input type="number" step={0.1} placeholder="mmol/L"
             value={draft.preLactate}
             onChange={(e) => setDraft(d => ({ ...d, preLactate: e.target.value }))}
@@ -238,7 +245,7 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
         </div>
         <div>
           <label className="block text-[11px] font-medium text-gray-600 mb-1">
-            {draft.sport === 'bike' ? 'Sprint avg power (W)' : draft.sport === 'swim' ? 'Pace (sec/100m)' : 'Pace (sec/km)'} <span className="opacity-50">(opt.)</span>
+            {draft.sport === 'bike' ? t('vlamax.editor.sprintAvgPower') : draft.sport === 'swim' ? t('vlamax.editor.paceSwim') : t('vlamax.editor.paceRun')} <span className="opacity-50">{t('vlamax.editor.opt')}</span>
           </label>
           <input type="number"
             value={draft.sport === 'bike' ? draft.sprintAvgPower : draft.sprintAvgPace}
@@ -251,11 +258,11 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 
       <div className="rounded-xl border border-gray-100 bg-gray-50/40 p-3 mb-3">
         <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">
-          Post-sprint lactate samples
+          {t('vlamax.editor.postSamples')}
         </div>
         <div className="grid grid-cols-[28px_1fr_1fr_28px] gap-2 items-center text-[10px] font-bold text-gray-500 mb-1 px-0.5">
           <div className="text-center">#</div>
-          <div className="text-center">+min</div>
+          <div className="text-center">{t('vlamax.editor.plusMinHeader')}</div>
           <div className="text-center">mmol/L</div>
           <div />
         </div>
@@ -276,18 +283,18 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
         ))}
         <button type="button" onClick={addSample}
           className="mt-1 w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors">
-          <Plus size={12} /> Add sample
+          <Plus size={12} /> {t('vlamax.editor.addSample')}
         </button>
       </div>
 
       {computed && computed.vlamax != null && (
         <div className={`rounded-xl border p-3 mb-3 ${interp?.color || 'bg-rose-50 border-rose-100 text-rose-800'}`}>
-          <div className="text-[10px] font-bold uppercase tracking-wider mb-1">Live result</div>
+          <div className="text-[10px] font-bold uppercase tracking-wider mb-1">{t('vlamax.editor.liveResult')}</div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold">{computed.vlamax.toFixed(2)}</span>
             <span className="text-xs opacity-70">mmol/L/s</span>
             <span className="text-xs opacity-60 ml-auto">
-              peak {computed.peakLactate.toFixed(1)} at +{computed.peakAtMin}min
+              {t('vlamax.editor.peakAt', { lactate: computed.peakLactate.toFixed(1), min: computed.peakAtMin })}
             </span>
           </div>
           {interp && (
@@ -301,11 +308,11 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
       <div className="flex gap-2">
         <button type="button" onClick={onCancel}
           className="flex-1 px-3 py-2 text-sm text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200">
-          Cancel
+          {t('common:actions.cancel')}
         </button>
         <button type="button" onClick={handleSave} disabled={!canSave || saving}
           className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700 disabled:opacity-50">
-          <Save size={14} /> {saving ? 'Saving…' : initial?._id ? 'Update' : 'Save'}
+          <Save size={14} /> {saving ? t('common:actions.saving') : initial?._id ? t('common:actions.update') : t('common:actions.save')}
         </button>
       </div>
     </div>
@@ -313,6 +320,7 @@ function VLamaxEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 }
 
 export default function VLamaxPanel({ athleteId, sport = 'bike' }) {
+  const { t: tr } = useTranslation('testAnalysis');
   const { addNotification } = useNotification();
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -339,13 +347,13 @@ export default function VLamaxPanel({ athleteId, sport = 'bike' }) {
     setTests(prev => [saved, ...prev.filter(t => t._id !== saved._id)]);
   };
   const handleDelete = async (test) => {
-    if (!window.confirm(`Delete VLamax test from ${new Date(test.date).toLocaleDateString()}?`)) return;
+    if (!window.confirm(tr('vlamax.panel.confirmDelete', { date: new Date(test.date).toLocaleDateString(dateLocale()) }))) return;
     try {
       await deleteVLamaxTest(test._id);
       setTests(prev => prev.filter(t => t._id !== test._id));
-      addNotification('VLamax test deleted.', 'success');
+      addNotification(tr('vlamax.panel.deleted'), 'success');
     } catch (err) {
-      addNotification(err?.response?.data?.error || 'Delete failed', 'error');
+      addNotification(err?.response?.data?.error || tr('vlamax.panel.deleteFailed'), 'error');
     }
   };
 
@@ -354,13 +362,13 @@ export default function VLamaxPanel({ athleteId, sport = 'bike' }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Activity size={16} className="text-rose-500" />
-          <h3 className="font-bold text-gray-900">VLamax Sprint Tests</h3>
+          <h3 className="font-bold text-gray-900">{tr('vlamax.panel.title')}</h3>
           <span className="text-xs text-gray-400">({filtered.length})</span>
         </div>
         {!editing && (
           <button onClick={() => setEditing('new')}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700">
-            <Plus size={12} /> New VLamax test
+            <Plus size={12} /> {tr('vlamax.newTest')}
           </button>
         )}
       </div>
@@ -384,10 +392,10 @@ export default function VLamaxPanel({ athleteId, sport = 'bike' }) {
       </AnimatePresence>
 
       {loading ? (
-        <div className="text-center text-sm text-gray-400 py-8">Loading…</div>
+        <div className="text-center text-sm text-gray-400 py-8">{tr('common:status.loading')}</div>
       ) : filtered.length === 0 && !editing ? (
         <div className="text-center text-sm text-gray-400 py-8 bg-gray-50 rounded-2xl border border-gray-100">
-          No VLamax tests yet for {sport}. The 15-second sprint test reveals glycolytic capacity — useful alongside LT for profiling.
+          {tr('vlamax.panel.empty', { sport: tr(`vlamax.sport.${sport}`, { defaultValue: sport }) })}
         </div>
       ) : (
         <div className="space-y-2">

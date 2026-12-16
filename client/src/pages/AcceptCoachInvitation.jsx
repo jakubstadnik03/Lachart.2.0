@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthProvider';
 import { useNotification } from '../context/NotificationContext';
 import { API_ENDPOINTS } from '../config/api.config';
+import i18n, { useTranslation } from '../i18n';
 
 const AcceptCoachInvitation = () => {
     let { token } = useParams();
@@ -12,12 +13,13 @@ const AcceptCoachInvitation = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [coachInfo, setCoachInfo] = useState(null);
+    const { t } = useTranslation('auth');
 
     // Fallback: if token is not in URL params, try to get it from localStorage
     if (!token) {
         token = localStorage.getItem('pendingInvitationToken');
         if (!token) {
-            setError('Missing invitation token');
+            setError(t('coachInvite.missingToken'));
             setLoading(false);
         }
     }
@@ -36,7 +38,7 @@ const AcceptCoachInvitation = () => {
         // If authenticated, try to get token from URL params or localStorage
         const invitationToken = token || localStorage.getItem('pendingInvitationToken');
         if (!invitationToken) {
-            setError('Missing invitation token');
+            setError(i18n.t('auth:coachInvite.missingToken'));
             setLoading(false);
             return;
         }
@@ -45,7 +47,7 @@ const AcceptCoachInvitation = () => {
             try {
                 const authToken = localStorage.getItem('token');
                 if (!authToken) {
-                    throw new Error('Missing authorization token');
+                    throw new Error(i18n.t('auth:coachInvite.missingAuth'));
                 }
 
                 console.log('Verifying invitation with token:', invitationToken);
@@ -70,11 +72,11 @@ const AcceptCoachInvitation = () => {
                     const contentType = response.headers.get('content-type');
                     if (contentType && contentType.includes('application/json')) {
                         const errorData = await response.json();
-                        throw new Error(errorData.error || 'Error verifying invitation');
+                        throw new Error(errorData.error || i18n.t('auth:coachInvite.verifyError'));
                     } else {
                         const text = await response.text();
                         console.error('Server response:', text);
-                        throw new Error('Error verifying invitation - server returned an invalid response');
+                        throw new Error(i18n.t('auth:coachInvite.verifyInvalid'));
                     }
                 }
 
@@ -82,7 +84,7 @@ const AcceptCoachInvitation = () => {
                 if (!contentType || !contentType.includes('application/json')) {
                     const text = await response.text();
                     console.error('Server response:', text);
-                    throw new Error('Error verifying invitation - server returned an invalid response');
+                    throw new Error(i18n.t('auth:coachInvite.verifyInvalid'));
                 }
 
                 const data = await response.json();
@@ -101,7 +103,7 @@ const AcceptCoachInvitation = () => {
         if (invitationToken) {
             verifyInvitation();
         } else {
-            setError('Missing invitation token');
+            setError(i18n.t('auth:coachInvite.missingToken'));
             setLoading(false);
         }
     }, [token, isAuthenticated, navigate]);
@@ -111,12 +113,12 @@ const AcceptCoachInvitation = () => {
             setLoading(true);
             const authToken = localStorage.getItem('token');
             if (!authToken) {
-                throw new Error('Missing authorization token');
+                throw new Error(t('coachInvite.missingAuth'));
             }
 
             const invitationToken = token || localStorage.getItem('pendingInvitationToken');
             if (!invitationToken) {
-                throw new Error('Missing invitation token');
+                throw new Error(t('coachInvite.missingToken'));
             }
 
             const acceptUrl = API_ENDPOINTS.ACCEPT_COACH_INVITATION(invitationToken);
@@ -135,15 +137,15 @@ const AcceptCoachInvitation = () => {
                 const contentType = response.headers.get('content-type');
                 if (contentType && contentType.includes('application/json')) {
                     const errorData = await response.json();
-                    throw new Error(errorData.error || 'Error accepting invitation');
+                    throw new Error(errorData.error || t('coachInvite.acceptError'));
                 } else {
                     const text = await response.text();
                     console.error('Server response:', text);
-                    throw new Error('Error accepting invitation - server returned an invalid response');
+                    throw new Error(t('coachInvite.acceptInvalid'));
                 }
             }
 
-            addNotification('Invitation accepted successfully', 'success');
+            addNotification(t('coachInvite.accepted'), 'success');
             navigate('/dashboard');
         } catch (error) {
             console.error('Error accepting invitation:', error);
@@ -162,7 +164,7 @@ const AcceptCoachInvitation = () => {
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-                    <p className="mt-4 text-gray-600">Loading...</p>
+                    <p className="mt-4 text-gray-600">{t('shared.loading')}</p>
                 </div>
             </div>
         );
@@ -173,12 +175,11 @@ const AcceptCoachInvitation = () => {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="text-center max-w-md mx-auto p-6 bg-white rounded-lg shadow">
-                    <h2 className="text-2xl font-bold text-red-600 mb-3">Error</h2>
+                    <h2 className="text-2xl font-bold text-red-600 mb-3">{t('coachInvite.error')}</h2>
                     <p className="text-gray-700 mb-4">{error}</p>
                     {isUnauthorizedError && (
                         <p className="text-sm text-gray-500 mb-6">
-                            This invitation can only be accepted by the coach account it was sent to.
-                            If you are logged in as a different user, please switch account and try again.
+                            {t('coachInvite.wrongAccount')}
                         </p>
                     )}
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -187,14 +188,14 @@ const AcceptCoachInvitation = () => {
                                 onClick={() => logout()}
                                 className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50"
                             >
-                                Switch Account
+                                {t('coachInvite.switchAccount')}
                             </button>
                         )}
                         <button
                             onClick={() => navigate('/dashboard')}
                             className="px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark"
                         >
-                            Back to Dashboard
+                            {t('coachInvite.backToDashboard')}
                         </button>
                     </div>
                 </div>
@@ -206,13 +207,13 @@ const AcceptCoachInvitation = () => {
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
             <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow">
                 <div className="text-center">
-                    <h2 className="text-2xl font-bold text-gray-900">Athlete Invitation</h2>
+                    <h2 className="text-2xl font-bold text-gray-900">{t('coachInvite.title')}</h2>
                     <p className="mt-2 text-gray-600">
-                        An athlete has invited you to be their coach in LaChart.
+                        {t('coachInvite.intro')}
                     </p>
                     {coachInfo && (
                         <div className="mt-4 p-4 bg-gray-50 rounded">
-                            <p className="text-sm text-gray-500">Invitation expires in 7 days</p>
+                            <p className="text-sm text-gray-500">{t('coachInvite.expires')}</p>
                         </div>
                     )}
                 </div>
@@ -223,13 +224,13 @@ const AcceptCoachInvitation = () => {
                         disabled={loading}
                         className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
                     >
-                        {loading ? 'Accepting...' : 'Accept Invitation'}
+                        {loading ? t('coachInvite.accepting') : t('coachInvite.accept')}
                     </button>
                     <button
                         onClick={handleCancel}
                         className="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
                     >
-                        Cancel
+                        {t('common:actions.cancel')}
                     </button>
                 </div>
             </div>

@@ -14,12 +14,16 @@
 import React, { useMemo, useState } from 'react';
 import { PERIODS, PERIOD_META, periodLabel, PRIORITY_COLOR, suggestedWeekTss } from './atpPeriods';
 import { groupRowsByMonth, formatWeekRange } from '../../utils/atpProjection';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('atp');
 
 const SPORTS = [
-  { key: 'bike', label: 'Bike', color: '#767EB5' },
-  { key: 'run', label: 'Run', color: '#f97316' },
-  { key: 'swim', label: 'Swim', color: '#599FD0' },
-  { key: 'strength', label: 'Strength', color: '#8b5cf6' },
+  { key: 'bike', labelKey: 'planner:sports.bike', color: '#767EB5' },
+  { key: 'run', labelKey: 'planner:sports.run', color: '#f97316' },
+  { key: 'swim', labelKey: 'planner:sports.swim', color: '#599FD0' },
+  { key: 'strength', labelKey: 'strength', color: '#8b5cf6' },
 ];
 
 const fmtHours = (sec) => {
@@ -103,7 +107,7 @@ function WeekCard({ row, peakWeeklyTss, unit, editable, onChange, onOpenTest, on
           {formatWeekRange(row.weekStart, row.weekEnd)}
         </span>
         {row.isCurrent && (
-          <span className="text-[9px] font-bold uppercase tracking-wide text-primary">this week</span>
+          <span className="text-[9px] font-bold uppercase tracking-wide text-primary">{tr('thisWeek')}</span>
         )}
         {editable ? (
           <select
@@ -113,7 +117,7 @@ function WeekCard({ row, peakWeeklyTss, unit, editable, onChange, onOpenTest, on
             style={{ backgroundColor: meta?.color || '#f1f5f9', color: meta?.text || '#64748b' }}
           >
             <option value="">—</option>
-            {PERIODS.map((p) => <option key={p} value={p}>{p}</option>)}
+            {PERIODS.map((p) => <option key={p} value={p}>{tc(p)}</option>)}
           </select>
         ) : (
           <span
@@ -165,7 +169,7 @@ function WeekCard({ row, peakWeeklyTss, unit, editable, onChange, onOpenTest, on
       {sportRows.map((s) => (
         <div key={s.key} className="flex items-center gap-2 text-[13px]">
           <span className="text-[11px] w-[54px] flex-shrink-0 font-semibold" style={{ color: s.color }}>
-            {s.label}
+            {tr(s.labelKey)}
           </span>
           <span className="tabular-nums font-semibold text-slate-700">{done(s) || '—'}</span>
           <span className="text-slate-300">/</span>
@@ -197,8 +201,8 @@ function WeekCard({ row, peakWeeklyTss, unit, editable, onChange, onOpenTest, on
             >
               <span className="block truncate">{t.title}</span>
               {t.result && <span className="block text-[10px] font-bold tabular-nums opacity-80">{t.result}</span>}
-              {t.zones === 'in-use' && <span className="block text-[9px] font-bold uppercase text-emerald-600">zones in use</span>}
-              {t.zones === 'not-applied' && <span className="block text-[9px] font-bold uppercase text-amber-600">zones not applied</span>}
+              {t.zones === 'in-use' && <span className="block text-[9px] font-bold uppercase text-emerald-600">{tr('inUse')}</span>}
+              {t.zones === 'not-applied' && <span className="block text-[9px] font-bold uppercase text-amber-600">{tr('notApplied')}</span>}
             </button>
           ))}
           {editable && onPlanTest && !row.isPast && !row.tests?.length && (
@@ -207,7 +211,7 @@ function WeekCard({ row, peakWeeklyTss, unit, editable, onChange, onOpenTest, on
               onClick={() => onPlanTest(row)}
               className="text-[11px] font-semibold text-slate-400 px-2 py-1 rounded-md border border-dashed border-slate-300"
             >
-              + test
+              {tr('plusTest')}
             </button>
           )}
         </div>
@@ -217,7 +221,7 @@ function WeekCard({ row, peakWeeklyTss, unit, editable, onChange, onOpenTest, on
         <input
           type="text"
           value={noteDraft ?? row.notes}
-          placeholder="Focus for the week…"
+          placeholder={tr('focusPh')}
           onChange={(e) => setNoteDraft(e.target.value)}
           onBlur={() => {
             if (noteDraft === null) return;
@@ -243,9 +247,12 @@ export default function AtpWeekList({
   onPlanTest = null,
   unit = 'hours',
 }) {
-  const months = useMemo(() => groupRowsByMonth(rows), [rows]);
+  const { language } = useTranslation('atp');
+  // Month names follow the language.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const months = useMemo(() => groupRowsByMonth(rows), [rows, language]);
   if (!rows.length) {
-    return <div className="py-10 text-center text-sm text-slate-400">This plan has no weeks yet.</div>;
+    return <div className="py-10 text-center text-sm text-slate-400">{tr('noWeeks')}</div>;
   }
   return (
     <div className="flex flex-col gap-3 p-3">

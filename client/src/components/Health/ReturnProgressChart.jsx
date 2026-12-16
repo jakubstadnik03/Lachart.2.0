@@ -19,6 +19,11 @@ import {
 } from 'recharts';
 import { fetchProgress } from '../../services/healthApi';
 import { paceToViewer, viewerPaceSuffix } from '../../utils/viewerUnits';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import ht from './healthText';
+
+const tr = getFixedT('health');
 
 const COLORS = {
   ok: '#2563EB',
@@ -34,7 +39,7 @@ const COLORS = {
 function fmtWeek(dateKey) {
   const d = new Date(`${dateKey}T00:00:00`);
   if (Number.isNaN(d.getTime())) return dateKey;
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
 }
 
 /** m/s to seconds per km. Null-safe: a week with no usable speed has no pace. */
@@ -59,41 +64,41 @@ function ChartTooltip({ active, payload, mode }) {
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-sm px-3 py-2 text-xs">
-      <div className="font-semibold text-gray-900">Week of {fmtWeek(row.weekStart)}</div>
+      <div className="font-semibold text-gray-900">{tr('p.weekOf', { date: fmtWeek(row.weekStart) })}</div>
       {row.isPreInjury ? (
-        <div className="text-gray-500 mt-0.5">Before the injury</div>
+        <div className="text-gray-500 mt-0.5">{tr('p.before')}</div>
       ) : row.stageName ? (
-        <div className="text-gray-500 mt-0.5">{row.stageName}</div>
+        <div className="text-gray-500 mt-0.5">{ht(row.stageName)}</div>
       ) : null}
 
       {mode === 'volume' ? (
         <div className="mt-1.5 space-y-0.5">
           <div className="text-gray-700">
-            {row.km != null ? `${row.km.toFixed(1)} km` : 'no running'}
-            {row.sessions ? ` in ${row.sessions} session${row.sessions > 1 ? 's' : ''}` : ''}
+            {row.km != null ? `${row.km.toFixed(1)} km` : tr('p.noRunning')}
+            {row.sessions ? ` ${tr('p.inSessions', { count: row.sessions })}` : ''}
           </div>
           {row.ceilingKm != null && (
             <div style={{ color: row.breachedVolume ? COLORS.breach : '#6B7280' }}>
-              Ceiling {row.ceilingKm.toFixed(1)} km
-              {row.breachedVolume ? ' - over it' : ''}
+              {tr('p.ceiling', { km: row.ceilingKm.toFixed(1) })}
+              {row.breachedVolume ? ` ${tr('p.over')}` : ''}
             </div>
           )}
           {row.pctOfBaseline != null && (
-            <div className="text-gray-500">{row.pctOfBaseline}% of pre-injury volume</div>
+            <div className="text-gray-500">{tr('preInjuryVol', { pct: row.pctOfBaseline })}</div>
           )}
         </div>
       ) : (
         <div className="mt-1.5 space-y-0.5">
           <div className="text-gray-700">
-            {row.avgPaceSec != null ? `${fmtPaceSec(row.avgPaceSec)} ${PACE_UNIT()} average` : 'no pace recorded'}
+            {row.avgPaceSec != null ? tr('p.average', { pace: `${fmtPaceSec(row.avgPaceSec)} ${PACE_UNIT()}` }) : tr('p.noPace')}
           </div>
           {row.fastestPaceSec != null && (
-            <div className="text-gray-500">{fmtPaceSec(row.fastestPaceSec)} {PACE_UNIT()} fastest session</div>
+            <div className="text-gray-500">{tr('p.fastest', { pace: `${fmtPaceSec(row.fastestPaceSec)} ${PACE_UNIT()}` })}</div>
           )}
           {row.capPaceSec != null && (
             <div style={{ color: row.breachedSpeed ? COLORS.breach : '#6B7280' }}>
-              Speed ceiling {fmtPaceSec(row.capPaceSec)} {PACE_UNIT()}
-              {row.breachedSpeed ? ' - went faster' : ''}
+              {tr('p.speedCeiling', { pace: `${fmtPaceSec(row.capPaceSec)} ${PACE_UNIT()}` })}
+              {row.breachedSpeed ? ` ${tr('p.faster')}` : ''}
             </div>
           )}
         </div>
@@ -101,7 +106,7 @@ function ChartTooltip({ active, payload, mode }) {
 
       {row.painMax != null && (
         <div className="mt-1 pt-1 border-t border-gray-100 text-gray-500">
-          Worst pain that week: {row.painMax}/10
+          {tr('p.worstPain', { n: row.painMax })}
         </div>
       )}
     </div>
@@ -109,6 +114,7 @@ function ChartTooltip({ active, payload, mode }) {
 }
 
 export default function ReturnProgressChart({ progress, loading, error }) {
+  useTranslation('health'); // re-render on a language change
   const [mode, setMode] = useState('volume');
 
   const rows = useMemo(() => (progress?.weeks || []).map((w) => {
@@ -140,7 +146,7 @@ export default function ReturnProgressChart({ progress, loading, error }) {
   if (error) {
     return (
       <div className="text-xs text-gray-500 py-3">
-        Progress data is unavailable right now.
+        {tr('p.unavailable')}
       </div>
     );
   }
@@ -149,7 +155,7 @@ export default function ReturnProgressChart({ progress, loading, error }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2 gap-2">
-        <div className="text-xs font-semibold text-gray-700">Return progress</div>
+        <div className="text-xs font-semibold text-gray-700">{tr('p.title')}</div>
         <div className="flex rounded-lg bg-gray-100 p-0.5">
           {[['volume', 'Volume'], ['pace', 'Pace']].map(([key, label]) => (
             <button
@@ -214,7 +220,7 @@ export default function ReturnProgressChart({ progress, loading, error }) {
                     }}
                   />
                 )}
-                <Bar dataKey="km" name="Weekly volume" radius={[3, 3, 0, 0]} maxBarSize={26}>
+                <Bar dataKey="km" name={tr('p.weekly')} radius={[3, 3, 0, 0]} maxBarSize={26}>
                   {rows.map((r) => (
                     <Cell
                       key={r.weekStart}
@@ -225,7 +231,7 @@ export default function ReturnProgressChart({ progress, loading, error }) {
                 <Line
                   type="stepAfter"
                   dataKey="ceilingKm"
-                  name="Allowed ceiling"
+                  name={tr('p.allowed')}
                   stroke={COLORS.ceiling}
                   strokeWidth={2}
                   strokeDasharray="5 3"
@@ -251,7 +257,7 @@ export default function ReturnProgressChart({ progress, loading, error }) {
                 <Line
                   type="monotone"
                   dataKey="avgPaceSec"
-                  name="Average pace"
+                  name={tr('p.avgPace')}
                   stroke={COLORS.pace}
                   strokeWidth={2}
                   dot={{ r: 2.5 }}
@@ -260,7 +266,7 @@ export default function ReturnProgressChart({ progress, loading, error }) {
                 <Line
                   type="monotone"
                   dataKey="fastestPaceSec"
-                  name="Fastest session"
+                  name={tr('p.fastestL')}
                   stroke={COLORS.fastest}
                   strokeWidth={1.5}
                   strokeDasharray="3 3"
@@ -270,7 +276,7 @@ export default function ReturnProgressChart({ progress, loading, error }) {
                 <Line
                   type="stepAfter"
                   dataKey="capPaceSec"
-                  name="Speed ceiling"
+                  name={tr('p.speedCeilL')}
                   stroke={COLORS.cap}
                   strokeWidth={2}
                   strokeDasharray="5 3"
@@ -286,25 +292,25 @@ export default function ReturnProgressChart({ progress, loading, error }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[10px] text-gray-500">
         {mode === 'volume' ? (
           <>
-            <Legend swatch={COLORS.ok} label="Weekly volume" />
-            <Legend swatch={COLORS.breach} label="Over the ceiling" />
-            <Legend swatch={COLORS.ceiling} label="Allowed ceiling" dashed />
+            <Legend swatch={COLORS.ok} label={tr('p.weekly')} />
+            <Legend swatch={COLORS.breach} label={tr('p.overCeil')} />
+            <Legend swatch={COLORS.ceiling} label={tr('p.allowed')} dashed />
             {baselineKm != null && (
               <Legend swatch={COLORS.baseline} label={`Pre-injury ${baselineKm.toFixed(0)} km/wk`} dashed />
             )}
           </>
         ) : (
           <>
-            <Legend swatch={COLORS.pace} label="Average pace" />
-            <Legend swatch={COLORS.fastest} label="Fastest session" dashed />
-            <Legend swatch={COLORS.cap} label="Speed ceiling" dashed />
+            <Legend swatch={COLORS.pace} label={tr('p.avgPace')} />
+            <Legend swatch={COLORS.fastest} label={tr('p.fastestL')} dashed />
+            <Legend swatch={COLORS.cap} label={tr('p.speedCeilL')} dashed />
           </>
         )}
       </div>
 
       {!hasPace && mode === 'volume' && (
         <div className="text-[10px] text-gray-400 mt-1">
-          Pace needs sessions with distance and time. Nothing usable recorded yet.
+          {tr('p.needsPace')}
         </div>
       )}
     </div>

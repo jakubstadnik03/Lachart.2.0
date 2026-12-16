@@ -15,8 +15,14 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useNotification } from '../context/NotificationContext';
 import { getAthleteAvatar, onAvatarError } from '../utils/avatarUtils';
 import { formatHeight, formatWeight, resolveDistanceUnitSystem, getUserUnits } from '../utils/unitsConverter';
+import { useTranslation } from '../i18n';
+
+const KNOWN_SPORT_VALUES = ['triathlon', 'cycling', 'running', 'swimming'];
 
 export default function AthleteProfile() {
+  const { t } = useTranslation('profile');
+  // The stored sport value stays as it is; only its label is translated.
+  const sportLabel = (value) => (KNOWN_SPORT_VALUES.includes(value) ? t(`sportLower.${value}`) : value);
   const { athleteId } = useParams();
   const { user } = useAuth();
   const unitSystem = resolveDistanceUnitSystem(user);
@@ -86,7 +92,7 @@ export default function AthleteProfile() {
         if (error?.response?.status === 403 && data?.code === 'INVITATION_PENDING') {
           setError({ pending: true });
         } else {
-          setError(data?.error || data?.message || error.message || 'Failed to load athlete data');
+          setError(data?.error || data?.message || error.message || t('athlete.loadFailed'));
         }
       } finally {
         setLoading(false);
@@ -96,7 +102,7 @@ export default function AthleteProfile() {
     if (user?.role === 'coach' && athleteId) {
       fetchAthleteData();
     }
-  }, [athleteId, user]);
+  }, [athleteId, user, t]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -154,11 +160,11 @@ export default function AthleteProfile() {
       });
 
       setAthlete(response.data.athlete);
-      addNotification('Athlete updated successfully', 'success');
+      addNotification(t('athlete.updated'), 'success');
       setIsModalOpen(false);
     } catch (error) {
       console.error('Error updating athlete:', error);
-      const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to update athlete';
+      const errorMessage = error.response?.data?.error || error.response?.data?.message || t('athlete.updateFailed');
       addNotification(errorMessage, 'error');
     }
   };
@@ -177,9 +183,9 @@ export default function AthleteProfile() {
         heartRateZones: saved.heartRateZones,
       }));
       setIsZonesModalOpen(false);
-      addNotification('Training zones updated', 'success');
+      addNotification(t('athlete.zonesUpdated'), 'success');
     } catch (error) {
-      const message = error.response?.data?.error || error.response?.data?.message || 'Failed to update training zones';
+      const message = error.response?.data?.error || error.response?.data?.message || t('athlete.zonesUpdateFailed');
       addNotification(message, 'error');
     }
   };
@@ -203,9 +209,9 @@ export default function AthleteProfile() {
 
   // Formátování data
   const formatDate = (dateString) => {
-    if (!dateString) return 'Not set';
+    if (!dateString) return t('notSet');
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return 'Not set';
+    if (isNaN(date.getTime())) return t('notSet');
     
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -226,17 +232,16 @@ export default function AthleteProfile() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center px-4">
         <div className="max-w-md w-full bg-white rounded-2xl border border-amber-100 shadow-sm p-6 text-center">
-          <div className="text-xs font-semibold uppercase tracking-wide text-amber-600">Invitation pending</div>
-          <h2 className="mt-2 text-lg font-bold text-gray-900">This athlete has not accepted yet</h2>
+          <div className="text-xs font-semibold uppercase tracking-wide text-amber-600">{t('athlete.pending.badge')}</div>
+          <h2 className="mt-2 text-lg font-bold text-gray-900">{t('athlete.pending.title')}</h2>
           <p className="mt-2 text-sm text-gray-500">
-            They already have a LaChart account, so their profile, tests and training stay theirs until they
-            confirm the invitation we emailed them. Everything appears here the moment they do.
+            {t('athlete.pending.body')}
           </p>
           <Link
             to="/athletes"
             className="inline-flex mt-5 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors"
           >
-            Manage invitations
+            {t('athlete.pending.manage')}
           </Link>
         </div>
       </div>
@@ -254,7 +259,7 @@ export default function AthleteProfile() {
   if (!athlete) {
     return (
       <div className="flex justify-center items-center h-screen">
-        No athlete data available
+        {t('athlete.noData')}
       </div>
     );
   }
@@ -297,14 +302,14 @@ export default function AthleteProfile() {
                   transition={{ duration: 0.5, delay: 1 }}
                   className="text-xl sm:text-2xl font-bold text-gray-900"
                 >
-                  Athlete Profile
+                  {t('athlete.title')}
                 </motion.h1>
                 {user?.role === 'coach' && (
                   <button
                     onClick={handleEditAthlete}
                     className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
                   >
-                    Edit Profile
+                    {t('editModal.title')}
                   </button>
                 )}
               </div>
@@ -341,7 +346,7 @@ export default function AthleteProfile() {
                       <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gray-200 border-4 border-white overflow-hidden relative z-10">
                         <img
                           src={getAthleteAvatar(athlete)} onError={onAvatarError(athlete)}
-                          alt="Profile"
+                          alt={t('profileAlt')}
                           className="w-full h-full object-cover"
                         />
                       </div>
@@ -350,12 +355,12 @@ export default function AthleteProfile() {
                       <h3 className="text-lg sm:text-2xl font-bold text-gray-900">
                         {athlete.name} {athlete.surname}
                       </h3>
-                      <p className="text-sm sm:text-base text-gray-500 mt-1">{athlete.specialization || 'Athlete'}</p>
+                      <p className="text-sm sm:text-base text-gray-500 mt-1">{athlete.specialization || t('common:people.athlete')}</p>
                     </div>
                     <div className="mt-4 sm:mt-6 grid grid-cols-2 gap-3 sm:gap-4">
                       <div className="bg-purple-50 rounded-xl sm:rounded-2xl p-3 sm:p-4">
-                        <div className="text-base sm:text-xl font-semibold text-secondary">{athlete.sport || 'Not set'}</div>
-                        <div className="text-xs sm:text-sm text-gray-500 mt-1">{athlete.specialization || 'Not set'}</div>
+                        <div className="text-base sm:text-xl font-semibold text-secondary">{athlete.sport ? sportLabel(athlete.sport) : t('notSet')}</div>
+                        <div className="text-xs sm:text-sm text-gray-500 mt-1">{athlete.specialization || t('notSet')}</div>
                       </div>
                       <div className="bg-purple-50 rounded-xl sm:rounded-2xl p-3 sm:p-4">
                         <div className="text-base sm:text-xl font-semibold text-primary">{formatDate(athlete.dateOfBirth)}</div>
@@ -375,26 +380,26 @@ export default function AthleteProfile() {
                 >
                   <div className="h-24 sm:h-32 bg-gradient-to-r from-blue-100 to-blue-50" />
                   <div className="px-4 sm:px-6 pb-4 sm:pb-6">
-                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4">Contact Information</h3>
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4">{t('athlete.contact')}</h3>
                     <div className="space-y-3">
                       <div className="flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
                           <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
                           <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
                         </svg>
-                        <span className="text-gray-700">{athlete.email || 'Not set'}</span>
+                        <span className="text-gray-700">{athlete.email || t('notSet')}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
                           <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                         </svg>
-                        <span className="text-gray-700">{athlete.phone || 'Not set'}</span>
+                        <span className="text-gray-700">{athlete.phone || t('notSet')}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                         </svg>
-                        <span className="text-gray-700">{athlete.address || 'Not set'}</span>
+                        <span className="text-gray-700">{athlete.address || t('notSet')}</span>
                       </div>
                     </div>
                   </div>
@@ -410,8 +415,8 @@ export default function AthleteProfile() {
                 >
                   <div className="h-24 sm:h-32 bg-gradient-to-r from-green-100 to-green-50" />
                   <div className="px-4 sm:px-6 pb-4 sm:pb-6">
-                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4">Bio</h3>
-                    <p className="text-gray-700">{athlete.bio || 'No bio available'}</p>
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4">{t('fields.bio')}</h3>
+                    <p className="text-gray-700">{athlete.bio || t('athlete.noBio')}</p>
                   </div>
                 </motion.div>
               </motion.div>
@@ -427,7 +432,7 @@ export default function AthleteProfile() {
                   powerZones={athleteProfile?.powerZones}
                   heartRateZones={athleteProfile?.heartRateZones}
                   onEdit={() => setIsZonesModalOpen(true)}
-                  emptyHint={`No training zones set for ${athlete.name || 'this athlete'} yet. Add them here, or let a lactate test fill them in.`}
+                  emptyHint={t('athlete.zonesEmpty', { name: athlete.name || t('thisAthlete') })}
                 />
               </motion.div>
             </motion.div>
@@ -516,7 +521,7 @@ export default function AthleteProfile() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2 sm:p-4">
           <div className="bg-white rounded-xl sm:rounded-3xl p-4 w-full max-w-2xl overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-2xl font-bold">Edit Athlete</h2>
+              <h2 className="text-2xl font-bold">{t('athlete.editTitle')}</h2>
               <button 
                 onClick={() => {
                   setIsModalOpen(false);
@@ -533,18 +538,18 @@ export default function AthleteProfile() {
                 {/* Left side - Profile Image */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Profile Image
+                    {t('fields.profileImage')}
                   </label>
                   <div className="w-full aspect-square bg-gray-200 rounded-full overflow-hidden flex items-center justify-center">
                     {formData.sport || formData.gender ? (
                       <img
                         src={getAthleteAvatar({ sport: formData.sport, gender: formData.gender || 'male' })} onError={onAvatarError({ sport: formData.sport, gender: formData.gender || 'male' })}
-                        alt="Profile"
+                        alt={t('profileAlt')}
                         className="w-full h-full object-cover"
                       />
                     ) : (
                       <p className="text-sm text-gray-500 text-center px-4">
-                        Avatar will be selected after choosing sport
+                        {t('athlete.avatarHint')}
                       </p>
                     )}
                   </div>
@@ -554,7 +559,7 @@ export default function AthleteProfile() {
                 <div className="space-y-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Name<span className="text-orange-500">*</span>
+                      {t('fields.name')}<span className="text-orange-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -563,13 +568,13 @@ export default function AthleteProfile() {
                       value={formData.name}
                       onChange={handleInputChange}
                       className="w-full p-2 border border-gray-300 rounded-lg"
-                      placeholder="Enter name"
+                      placeholder={t('placeholders.name')}
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Surname<span className="text-orange-500">*</span>
+                      {t('fields.surname')}<span className="text-orange-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -578,13 +583,13 @@ export default function AthleteProfile() {
                       value={formData.surname}
                       onChange={handleInputChange}
                       className="w-full p-2 border border-gray-300 rounded-lg"
-                      placeholder="Enter Surname"
+                      placeholder={t('placeholders.surname')}
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Date of Birth
+                      {t('fields.dateOfBirth')}
                     </label>
                     <input
                       type="date"
@@ -603,7 +608,7 @@ export default function AthleteProfile() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Email
+                      {t('common:people.email')}
                     </label>
                     <input
                       type="email"
@@ -611,13 +616,13 @@ export default function AthleteProfile() {
                       value={formData.email}
                       onChange={handleInputChange}
                       className="w-full p-2 border border-gray-300 rounded-lg"
-                      placeholder="Enter email address"
+                      placeholder={t('placeholders.email')}
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Phone
+                      {t('fields.phone')}
                     </label>
                     <input
                       type="tel"
@@ -625,14 +630,14 @@ export default function AthleteProfile() {
                       value={formData.phone}
                       onChange={handleInputChange}
                       className="w-full p-2 border border-gray-300 rounded-lg"
-                      placeholder="Enter phone number"
+                      placeholder={t('placeholders.phone')}
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Address
+                    {t('fields.address')}
                   </label>
                   <input
                     type="text"
@@ -640,14 +645,14 @@ export default function AthleteProfile() {
                     value={formData.address}
                     onChange={handleInputChange}
                     className="w-full p-2 border border-gray-300 rounded-lg"
-                    placeholder="Enter your address"
+                    placeholder={t('placeholders.address')}
                   />
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Weight
+                      {t('common:metrics.weight')}
                     </label>
                     <input
                       type="text"
@@ -655,13 +660,13 @@ export default function AthleteProfile() {
                       value={formData.weight}
                       onChange={handleInputChange}
                       className="w-full p-2 border border-gray-300 rounded-lg"
-                      placeholder="Enter weight"
+                      placeholder={t('placeholders.weight')}
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Height
+                      {t('common:metrics.height')}
                     </label>
                     <input
                       type="text"
@@ -669,13 +674,13 @@ export default function AthleteProfile() {
                       value={formData.height}
                       onChange={handleInputChange}
                       className="w-full p-2 border border-gray-300 rounded-lg"
-                      placeholder="Enter height"
+                      placeholder={t('placeholders.height')}
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Sports
+                      {t('fields.sports')}
                     </label>
                     <select
                       name="sport"
@@ -683,18 +688,18 @@ export default function AthleteProfile() {
                       onChange={handleInputChange}
                       className="w-full p-2 border border-gray-300 rounded-lg"
                     >
-                      <option value="">Select sports</option>
-                      <option value="triathlon">Triathlon</option>
-                      <option value="running">Running</option>
-                      <option value="swimming">Swimming</option>
-                      <option value="cycling">Cycling</option>
+                      <option value="">{t('placeholders.selectSports')}</option>
+                      <option value="triathlon">{t('common:sports.triathlon')}</option>
+                      <option value="running">{t('common:sports.run')}</option>
+                      <option value="swimming">{t('common:sports.swim')}</option>
+                      <option value="cycling">{t('common:sports.bike')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Gender
+                    {t('fields.gender')}
                   </label>
                   <select
                     name="gender"
@@ -702,14 +707,14 @@ export default function AthleteProfile() {
                     onChange={handleInputChange}
                     className="w-full p-2 border border-gray-300 rounded-lg"
                   >
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
+                    <option value="male">{t('common:people.male')}</option>
+                    <option value="female">{t('common:people.female')}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Specialization
+                    {t('fields.specialization')}
                   </label>
                   <input
                     type="text"
@@ -717,13 +722,13 @@ export default function AthleteProfile() {
                     value={formData.specialization}
                     onChange={handleInputChange}
                     className="w-full p-2 border border-gray-300 rounded-lg"
-                    placeholder="Enter specialization (e.g., Sprint, Long Distance)"
+                    placeholder={t('placeholders.specializationLong')}
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Notes
+                    {t('common:people.notes')}
                   </label>
                   <textarea
                     name="notes"
@@ -731,7 +736,7 @@ export default function AthleteProfile() {
                     onChange={handleInputChange}
                     rows="3"
                     className="w-full p-2 border border-gray-300 rounded-lg"
-                    placeholder="Write notes..."
+                    placeholder={t('placeholders.notes')}
                   />
                 </div>
               </div>
@@ -745,13 +750,13 @@ export default function AthleteProfile() {
                   }}
                   className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
                 >
-                  Cancel
+                  {t('common:actions.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 text-white bg-primary rounded-lg hover:bg-primary-dark"
                 >
-                  Save Changes
+                  {t('actions.saveChanges')}
                 </button>
               </div>
             </form>

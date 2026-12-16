@@ -12,6 +12,8 @@ import { CheckIcon } from '@heroicons/react/24/solid';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { Globe, Flag, Scale, Dumbbell, Timer, Zap, Microscope, Droplets, Heart, Users, FlaskConical, BarChart2, TrendingUp, Link2, CheckCircle, SlidersHorizontal, User as UserIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from '../../i18n';
+import { formatDate } from '../../i18n/format';
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -66,24 +68,25 @@ export function shouldShowOnboarding(user) {
 // ─── step definitions ─────────────────────────────────────────────────────────
 
 const STEPS_ATHLETE = [
-  { id: 'profile',  label: 'Profile',       subtitle: null       },
-  { id: 'units',    label: 'Units',          subtitle: null       },
-  { id: 'strava',   label: 'Connect Data',   subtitle: 'Optional' },
-  { id: 'zones',    label: 'Training Zones', subtitle: null       },
-  { id: 'test',     label: 'First Test',     subtitle: null       },
+  { id: 'profile',  labelKey: 'steps.profile', subtitleKey: null             },
+  { id: 'units',    labelKey: 'steps.units',   subtitleKey: null             },
+  { id: 'strava',   labelKey: 'steps.connect', subtitleKey: 'steps.optional' },
+  { id: 'zones',    labelKey: 'steps.zones',   subtitleKey: null             },
+  { id: 'test',     labelKey: 'steps.test',    subtitleKey: null             },
 ];
 
 const STEPS_COACH = [
-  { id: 'profile',  label: 'Profile',       subtitle: null       },
-  { id: 'units',    label: 'Units',          subtitle: null       },
-  { id: 'strava',   label: 'Connect Data',   subtitle: 'Optional' },
-  { id: 'athletes', label: 'Add Athletes',   subtitle: null       },
-  { id: 'test',     label: 'First Test',     subtitle: null       },
+  { id: 'profile',  labelKey: 'steps.profile',  subtitleKey: null             },
+  { id: 'units',    labelKey: 'steps.units',    subtitleKey: null             },
+  { id: 'strava',   labelKey: 'steps.connect',  subtitleKey: 'steps.optional' },
+  { id: 'athletes', labelKey: 'steps.athletes', subtitleKey: null             },
+  { id: 'test',     labelKey: 'steps.test',     subtitleKey: null             },
 ];
 
 // ─── StepIndicator ────────────────────────────────────────────────────────────
 
 function StepIndicator({ steps, current }) {
+  const { t } = useTranslation('onboarding');
   return (
     <div className="flex items-start justify-center w-full px-2 sm:px-4 overflow-x-auto">
       <div className="flex items-start min-w-max">
@@ -132,10 +135,10 @@ function StepIndicator({ steps, current }) {
                       ${done ? 'text-gray-500' : active ? 'text-primary' : 'text-gray-400'}
                     `}
                   >
-                    {step.label}
+                    {t(step.labelKey)}
                   </p>
-                  {step.subtitle && (
-                    <p className="text-[9px] text-gray-400 leading-none mt-0.5">{step.subtitle}</p>
+                  {step.subtitleKey && (
+                    <p className="text-[9px] text-gray-400 leading-none mt-0.5">{t(step.subtitleKey)}</p>
                   )}
                 </div>
               </div>
@@ -162,6 +165,7 @@ function StepIndicator({ steps, current }) {
 
 /** Step 1 — Profile */
 function ProfileStep({ user, onSave, saving }) {
+  const { t } = useTranslation('onboarding');
   const [form, setForm] = useState({
     name:           user?.name       || '',
     surname:        user?.surname    || '',
@@ -179,7 +183,7 @@ function ProfileStep({ user, onSave, saving }) {
   const handleSave = (e) => {
     e.preventDefault();
     setErr('');
-    if (!form.name.trim()) { setErr('Name is required'); return; }
+    if (!form.name.trim()) { setErr(t('setup.nameRequired')); return; }
     onSave({
       name: form.name.trim(),
       surname: form.surname.trim(),
@@ -199,19 +203,19 @@ function ProfileStep({ user, onSave, saving }) {
       <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-4 pb-4">
         <div className="text-center mb-2">
           <div className="flex justify-center mb-2"><UserIcon className="w-10 h-10 text-primary" /></div>
-          <h3 className="text-lg font-bold text-gray-900">Tell us about yourself</h3>
-          <p className="text-sm text-gray-500 mt-1">Basic information helps us personalise your experience</p>
+          <h3 className="text-lg font-bold text-gray-900">{t('profile.title')}</h3>
+          <p className="text-sm text-gray-500 mt-1">{t('profile.lead')}</p>
         </div>
 
         {err && <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs px-3 py-2">{err}</div>}
 
         {/* Role selector — switch between athlete and coach */}
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">I am a</label>
+          <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.iAm')}</label>
           <div className="grid grid-cols-2 gap-2">
             {[
-              { role: 'athlete', label: 'Athlete', icon: <UserIcon className="w-5 h-5 flex-shrink-0" /> },
-              { role: 'coach',   label: 'Coach',   icon: <Users    className="w-5 h-5 flex-shrink-0" /> },
+              { role: 'athlete', label: t('profile.athlete'), icon: <UserIcon className="w-5 h-5 flex-shrink-0" /> },
+              { role: 'coach',   label: t('profile.coach'),   icon: <Users    className="w-5 h-5 flex-shrink-0" /> },
             ].map(({ role: r, label, icon }) => (
               <button
                 type="button"
@@ -232,29 +236,29 @@ function ProfileStep({ user, onSave, saving }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="min-w-0">
-            <label className="block text-xs font-semibold text-gray-600 mb-1">First Name *</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.firstName')}</label>
             <input
               className={INPUT}
               value={form.name}
               onChange={e => set('name', e.target.value)}
-              placeholder="Jan"
+              placeholder={t('profile.firstNamePlaceholder')}
               required
             />
           </div>
           <div className="min-w-0">
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Last Name</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.lastName')}</label>
             <input
               className={INPUT}
               value={form.surname}
               onChange={e => set('surname', e.target.value)}
-              placeholder="Novák"
+              placeholder={t('profile.lastNamePlaceholder')}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="min-w-0">
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Date of Birth</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.dateOfBirth')}</label>
             <input
               type="date"
               className={INPUT_DATE}
@@ -264,18 +268,18 @@ function ProfileStep({ user, onSave, saving }) {
             />
           </div>
           <div className="min-w-0">
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Gender</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.gender')}</label>
             <select className={INPUT_CONTROL} value={form.gender} onChange={e => set('gender', e.target.value)}>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
+              <option value="male">{t('common:people.male')}</option>
+              <option value="female">{t('common:people.female')}</option>
+              <option value="other">{t('profile.genderOther')}</option>
             </select>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="min-w-0">
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Height (cm)</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.height')}</label>
             <input
               type="number"
               className={INPUT}
@@ -286,7 +290,7 @@ function ProfileStep({ user, onSave, saving }) {
             />
           </div>
           <div className="min-w-0">
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Weight (kg)</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.weight')}</label>
             <input
               type="number"
               className={INPUT}
@@ -299,15 +303,15 @@ function ProfileStep({ user, onSave, saving }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">Primary Sport</label>
+          <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.sport')}</label>
           <select className={INPUT} value={form.sport} onChange={e => set('sport', e.target.value)}>
-            <option value="">Select sport…</option>
-            <option value="cycling">Cycling</option>
-            <option value="running">Running</option>
-            <option value="swimming">Swimming</option>
-            <option value="triathlon">Triathlon</option>
-            <option value="rowing">Rowing</option>
-            <option value="other">Other</option>
+            <option value="">{t('profile.selectSport')}</option>
+            <option value="cycling">{t('sports.cycling')}</option>
+            <option value="running">{t('sports.running')}</option>
+            <option value="swimming">{t('sports.swimming')}</option>
+            <option value="triathlon">{t('sports.triathlon')}</option>
+            <option value="rowing">{t('sports.rowing')}</option>
+            <option value="other">{t('sports.other')}</option>
           </select>
         </div>
       </div>
@@ -315,7 +319,7 @@ function ProfileStep({ user, onSave, saving }) {
       {/* Sticky bottom action */}
       <div className="flex-shrink-0 pt-3 border-t border-gray-100 bg-white"
            style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom, 8px))' }}>
-        <SaveButton saving={saving} label="Save Profile" />
+        <SaveButton saving={saving} label={t('profile.save')} />
       </div>
     </form>
   );
@@ -337,6 +341,7 @@ function ProfileStep({ user, onSave, saving }) {
  * navigation; nothing inside the step does.
  */
 function UnitsStep({ user, onSave, saving }) {
+  const { t } = useTranslation('onboarding');
   const [units, setUnits] = useState({
     distance:    user?.units?.distance    || 'metric',
     weight:      user?.units?.weight      || 'kg',
@@ -385,33 +390,33 @@ function UnitsStep({ user, onSave, saving }) {
       <div className="flex-1 min-h-0 overflow-y-auto space-y-4 pb-2">
         <div className="text-center">
           <div className="flex justify-center mb-2"><SlidersHorizontal className="w-10 h-10 text-primary" /></div>
-          <h3 className="text-lg font-bold text-gray-900">Preferences</h3>
-          <p className="text-sm text-gray-500 mt-1">Units and how you like to measure your training</p>
+          <h3 className="text-lg font-bold text-gray-900">{t('units.title')}</h3>
+          <p className="text-sm text-gray-500 mt-1">{t('units.lead')}</p>
         </div>
 
         {/* Units */}
-        <RadioGroup stateKey="distance" label="Distance" options={[
-          { value: 'metric',   icon: <Globe className="w-5 h-5" />,  label: 'Metric',   sub: 'km, meters' },
-          { value: 'imperial', icon: <Flag className="w-5 h-5" />,   label: 'Imperial', sub: 'miles, feet' },
+        <RadioGroup stateKey="distance" label={t('units.distance')} options={[
+          { value: 'metric',   icon: <Globe className="w-5 h-5" />,  label: t('units.metric'),   sub: t('units.metricSub') },
+          { value: 'imperial', icon: <Flag className="w-5 h-5" />,   label: t('units.imperial'), sub: t('units.imperialSub') },
         ]} />
-        <RadioGroup stateKey="weight" label="Weight" options={[
-          { value: 'kg',  icon: <Scale className="w-5 h-5" />,    label: 'Kilograms', sub: 'kg' },
-          { value: 'lbs', icon: <Dumbbell className="w-5 h-5" />, label: 'Pounds',    sub: 'lbs' },
+        <RadioGroup stateKey="weight" label={t('units.weight')} options={[
+          { value: 'kg',  icon: <Scale className="w-5 h-5" />,    label: t('units.kilograms'), sub: 'kg' },
+          { value: 'lbs', icon: <Dumbbell className="w-5 h-5" />, label: t('units.pounds'),    sub: 'lbs' },
         ]} />
 
         {/* Training preferences */}
-        <RadioGroup stateKey="paceDisplay" label="Running Pace" isTraining options={[
-          { value: 'minpkm', icon: <Timer className="w-5 h-5" />, label: 'min/km', sub: 'e.g. 4:30 /km' },
-          { value: 'kmh',    icon: <Zap className="w-5 h-5" />,   label: 'km/h',   sub: 'e.g. 13.3 km/h' },
+        <RadioGroup stateKey="paceDisplay" label={t('units.pace')} isTraining options={[
+          { value: 'minpkm', icon: <Timer className="w-5 h-5" />, label: 'min/km', sub: t('units.paceMinKmSub') },
+          { value: 'kmh',    icon: <Zap className="w-5 h-5" />,   label: 'km/h',   sub: t('units.paceKmhSub') },
         ]} />
-        <RadioGroup stateKey="rpeScale" label="Perceived Exertion" isTraining options={[
-          { value: 'rpe',  icon: <Dumbbell className="w-5 h-5" />,   label: 'RPE 1–10',  sub: 'Simple scale' },
-          { value: 'borg', icon: <Microscope className="w-5 h-5" />, label: 'Borg 6–20', sub: 'Scientific' },
+        <RadioGroup stateKey="rpeScale" label={t('units.exertion')} isTraining options={[
+          { value: 'rpe',  icon: <Dumbbell className="w-5 h-5" />,   label: t('units.rpe'),  sub: t('units.rpeSub') },
+          { value: 'borg', icon: <Microscope className="w-5 h-5" />, label: t('units.borg'), sub: t('units.borgSub') },
         ]} />
-        <RadioGroup stateKey="zonesMethod" label="Zones Based On" isTraining options={[
-          { value: 'lactate', icon: <Droplets className="w-5 h-5" />, label: 'Lactate LT1/LT2', sub: 'Recommended' },
-          { value: 'hrmax',   icon: <Heart className="w-5 h-5" />,    label: 'Max HR %',         sub: 'Classic' },
-          { value: 'ftp',     icon: <Zap className="w-5 h-5" />,      label: 'FTP / Power',      sub: 'Cycling' },
+        <RadioGroup stateKey="zonesMethod" label={t('units.zonesBasedOn')} isTraining options={[
+          { value: 'lactate', icon: <Droplets className="w-5 h-5" />, label: t('units.lactate'), sub: t('units.lactateSub') },
+          { value: 'hrmax',   icon: <Heart className="w-5 h-5" />,    label: t('units.hrmax'),   sub: t('units.hrmaxSub') },
+          { value: 'ftp',     icon: <Zap className="w-5 h-5" />,      label: t('units.ftp'),     sub: t('sports.cycling') },
         ]} />
       </div>
 
@@ -428,7 +433,7 @@ function UnitsStep({ user, onSave, saving }) {
           disabled={saving}
           className={BTN_PRIMARY}
         >
-          {saving ? 'Saving…' : 'Save & Continue →'}
+          {saving ? t('common:actions.saving') : t('units.saveContinue')}
         </button>
       </div>
     </div>
@@ -437,6 +442,7 @@ function UnitsStep({ user, onSave, saving }) {
 
 /** Step 3 — Strava */
 function StravaStep({ user, onSkip, onConnect }) {
+  const { t } = useTranslation('onboarding');
   const [loading, setLoading] = useState(false);
   const [garminLoading, setGarminLoading] = useState(false);
   const alreadyConnected = !!user?.strava?.athleteId;
@@ -468,16 +474,16 @@ function StravaStep({ user, onSkip, onConnect }) {
     <div className="space-y-5">
       <div className="text-center mb-2">
         <div className="flex justify-center mb-2"><Link2 className="w-10 h-10 text-primary" /></div>
-        <h3 className="text-lg font-bold text-gray-900">Connect Your Training Data</h3>
-        <p className="text-sm text-gray-500 mt-1">Sync your activities automatically</p>
+        <h3 className="text-lg font-bold text-gray-900">{t('connect.title')}</h3>
+        <p className="text-sm text-gray-500 mt-1">{t('connect.lead')}</p>
       </div>
 
       {alreadyConnected ? (
         <div className="flex items-center gap-3 p-4 rounded-2xl bg-green-50 border border-green-200">
           <CheckIcon className="w-6 h-6 text-green-600 flex-shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-green-800">Strava already connected ✓</p>
-            <p className="text-xs text-green-600">Your activities are syncing automatically</p>
+            <p className="text-sm font-semibold text-green-800">{t('connect.connectedTitle')}</p>
+            <p className="text-xs text-green-600">{t('connect.connectedBody')}</p>
           </div>
         </div>
       ) : (
@@ -486,8 +492,8 @@ function StravaStep({ user, onSkip, onConnect }) {
             <div className="flex items-start gap-3 p-4 rounded-2xl bg-orange-50 border border-orange-100">
               <img src="/images/strava.svg" alt="Strava" className="w-8 h-8 flex-shrink-0 mt-0.5" onError={e => { e.target.style.display='none'; }} />
               <div>
-                <p className="text-sm font-bold text-gray-900">Strava or Garmin</p>
-                <p className="text-xs text-gray-600 mt-0.5">Automatically import workouts, laps and heart rate data from your account</p>
+                <p className="text-sm font-bold text-gray-900">{t('connect.cardTitle')}</p>
+                <p className="text-xs text-gray-600 mt-0.5">{t('connect.cardBody')}</p>
               </div>
             </div>
           </div>
@@ -498,7 +504,7 @@ function StravaStep({ user, onSkip, onConnect }) {
             disabled={loading || garminLoading}
             className="w-full py-3 px-4 rounded-2xl bg-[#FC4C02] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#e04402] active:scale-[0.98] transition-all disabled:opacity-60"
           >
-            {loading ? 'Redirecting…' : 'Connect with Strava'}
+            {loading ? t('connect.redirecting') : t('connect.strava')}
           </button>
           <button
             type="button"
@@ -506,7 +512,7 @@ function StravaStep({ user, onSkip, onConnect }) {
             disabled={loading || garminLoading}
             className="w-full py-3 px-4 rounded-2xl bg-[#007CC3] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#006aa8] active:scale-[0.98] transition-all disabled:opacity-60"
           >
-            {garminLoading ? 'Redirecting…' : 'Connect with Garmin'}
+            {garminLoading ? t('connect.redirecting') : t('connect.garmin')}
           </button>
         </>
       )}
@@ -516,13 +522,23 @@ function StravaStep({ user, onSkip, onConnect }) {
         onClick={onSkip}
         className="w-full py-2.5 px-4 rounded-2xl border border-gray-200 text-gray-500 text-sm font-medium hover:bg-gray-50 transition-all"
       >
-        {alreadyConnected ? 'Continue →' : 'Skip for now'}
+        {alreadyConnected ? t('setup.continueArrow') : t('connect.skip')}
       </button>
     </div>
   );
 }
 
 const zoneKeys = ['zone1', 'zone2', 'zone3', 'zone4', 'zone5'];
+
+// The default zone names are saved with the zones (in English). For display
+// only, the known defaults are shown in the user's language.
+const ZONE_DESCRIPTION_KEYS = {
+  'Active Recovery': 'visual.zoneNames.recovery',
+  'Aerobic Base': 'visual.zoneNames.aerobicBase',
+  Tempo: 'visual.zoneNames.tempo',
+  Threshold: 'visual.zoneNames.threshold',
+  'VO2 Max': 'visual.zoneNames.vo2max',
+};
 
 function hasZoneRanges(zones = {}) {
   return zoneKeys.some((key) => {
@@ -586,6 +602,7 @@ function getExistingZonesForSport(user, sport) {
 
 /** Step 4a — Training Zones (athlete) — enter LT1/LT2, generate zones, edit & confirm */
 function ZonesStep({ user, onSkip, onSave, saving }) {
+  const { t } = useTranslation('onboarding');
   const initialSport = getInitialZoneSport(user);
   const initialZones = getExistingZonesForSport(user, initialSport);
   const [sport, setSport] = useState(initialSport);
@@ -613,7 +630,7 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
 
   const handleGenerate = () => {
     const l1 = Number(lt1); const l2 = Number(lt2);
-    if (!l1 || !l2 || l1 >= l2) { setErr('Enter valid LT1 and LT2 (LT1 must be less than LT2)'); return; }
+    if (!l1 || !l2 || l1 >= l2) { setErr(t('zones.invalid')); return; }
     setErr('');
     const pz = {
       lt1: l1, lt2: l2,
@@ -670,7 +687,7 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
         return (
           <div key={key} className={`flex items-center gap-1 px-1.5 py-0.5 ${c.row}`}>
             <span className={`w-5 flex-shrink-0 text-[9px] font-bold leading-none ${c.text}`}>Z{zoneNum}</span>
-            <span className="hidden sm:inline flex-1 min-w-0 text-[8px] text-gray-400 truncate leading-tight pr-0.5">{z.description}</span>
+            <span className="hidden sm:inline flex-1 min-w-0 text-[8px] text-gray-400 truncate leading-tight pr-0.5">{ZONE_DESCRIPTION_KEYS[z.description] ? t(ZONE_DESCRIPTION_KEYS[z.description]) : z.description}</span>
             <input
               type="number"
               value={z.min}
@@ -697,8 +714,8 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
         {!editableZones && (
           <div className="text-center">
             <div className="flex justify-center mb-1"><Zap className="w-8 h-8 text-primary" /></div>
-            <h3 className="text-base font-bold text-gray-900">Generate Training Zones</h3>
-            <p className="text-xs text-gray-500 mt-0.5">Enter LT1 & LT2 to auto-calculate zones</p>
+            <h3 className="text-base font-bold text-gray-900">{t('zones.title')}</h3>
+            <p className="text-xs text-gray-500 mt-0.5">{t('zones.lead')}</p>
           </div>
         )}
 
@@ -715,14 +732,14 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
               setEditableZones(zonesForSport?.editableZones || null);
             }}
               className={`flex-1 capitalize transition-all py-1.5 ${sport === s ? 'bg-primary text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}>
-              {s}
+              {t(`sports.${s}`)}
             </button>
           ))}
         </div>
 
         {!editableZones && (
           <div className="bg-gray-50 rounded-xl p-3 space-y-2 border border-gray-100">
-            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">Thresholds ({sportLabel})</p>
+            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">{t('zones.thresholds', { unit: sportLabel })}</p>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-[10px] font-semibold text-gray-600 mb-0.5">LT1</label>
@@ -733,7 +750,7 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
                 <input type="number" value={lt2} onChange={e => setLt2(e.target.value)} placeholder={sport === 'cycling' ? '250' : '290'} className={INPUT_COMPACT} />
               </div>
             </div>
-            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">HR (bpm) — optional</p>
+            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">{t('zones.hrOptional')}</p>
             <div className="grid grid-cols-3 gap-1.5">
               <div>
                 <label className="block text-[10px] font-semibold text-gray-600 mb-0.5">LT1</label>
@@ -744,7 +761,7 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
                 <input type="number" value={lt2hr} onChange={e => setLt2hr(e.target.value)} placeholder="168" className={INPUT_COMPACT} />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-gray-600 mb-0.5">Max</label>
+                <label className="block text-[10px] font-semibold text-gray-600 mb-0.5">{t('zones.max')}</label>
                 <input type="number" value={maxhr} onChange={e => setMaxhr(e.target.value)} placeholder="185" className={INPUT_COMPACT} />
               </div>
             </div>
@@ -756,17 +773,17 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
         {editableZones && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wide">Power zones ({sportLabel})</p>
+              <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wide">{t('zones.powerZones', { unit: sportLabel })}</p>
               <button type="button" onClick={() => setEditableZones(null)}
                 className="text-[9px] text-primary font-semibold hover:underline flex-shrink-0">
-                Recalculate
+                {t('zones.recalculate')}
               </button>
             </div>
             <ZoneEditor zonesObj={editableZones.power} type="power" unit={sportLabel} />
 
             {editableZones.hr && (
               <>
-                <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wide pt-0.5">HR zones (bpm)</p>
+                <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wide pt-0.5">{t('zones.hrZones')}</p>
                 <ZoneEditor zonesObj={editableZones.hr} type="hr" unit="bpm" />
               </>
             )}
@@ -779,16 +796,16 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
         {editableZones ? (
           <div className="flex items-center gap-2">
             <button type="button" onClick={handleSave} disabled={saving} className={`flex-1 ${BTN_PRIMARY_COMPACT}`}>
-              {saving ? <span className="flex items-center justify-center gap-2"><Spinner /> Saving…</span> : 'Confirm & Save'}
+              {saving ? <span className="flex items-center justify-center gap-2"><Spinner /> {t('common:actions.saving')}</span> : t('zones.confirmSave')}
             </button>
             <button type="button" onClick={onSkip} className="text-[11px] text-gray-400 font-medium px-2 py-2 whitespace-nowrap hover:text-gray-600">
-              Skip
+              {t('setup.skip')}
             </button>
           </div>
         ) : (
           <>
-            <button type="button" onClick={handleGenerate} className={BTN_PRIMARY_COMPACT}>Generate Zones</button>
-            <button type="button" onClick={onSkip} className={BTN_GHOST_COMPACT}>Skip — I'll set zones later</button>
+            <button type="button" onClick={handleGenerate} className={BTN_PRIMARY_COMPACT}>{t('zones.generate')}</button>
+            <button type="button" onClick={onSkip} className={BTN_GHOST_COMPACT}>{t('zones.skipLater')}</button>
           </>
         )}
       </div>
@@ -798,6 +815,7 @@ function ZonesStep({ user, onSkip, onSave, saving }) {
 
 /** Step 4b — Add Athletes (coach) */
 function AthletesStep({ onSkip, navigate, onClose, onDone }) {
+  const { t } = useTranslation('onboarding');
   const [form, setForm] = useState({ name: '', surname: '', email: '' });
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
@@ -805,7 +823,7 @@ function AthletesStep({ onSkip, navigate, onClose, onDone }) {
 
   const handleAdd = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) { setErr('Name is required'); return; }
+    if (!form.name.trim()) { setErr(t('setup.nameRequired')); return; }
     setLoading(true); setErr('');
     try {
       await api.post('/user/coach/add-athlete', form);
@@ -813,7 +831,7 @@ function AthletesStep({ onSkip, navigate, onClose, onDone }) {
       window.dispatchEvent(new Event('athleteListUpdated'));
       setAdded(true);
     } catch (e) {
-      setErr(e.response?.data?.error || 'Could not add athlete');
+      setErr(e.response?.data?.error || t('athletes.addFailed'));
     } finally {
       setLoading(false);
     }
@@ -823,15 +841,15 @@ function AthletesStep({ onSkip, navigate, onClose, onDone }) {
     return (
       <div className="space-y-5 text-center">
         <div className="flex justify-center"><CheckCircle className="w-14 h-14 text-green-500" /></div>
-        <h3 className="text-lg font-bold text-gray-900">Athlete added!</h3>
-        <p className="text-sm text-gray-500">You can add more athletes from the Athletes page.</p>
-        <button type="button" onClick={onDone} className={BTN_PRIMARY}>Continue →</button>
+        <h3 className="text-lg font-bold text-gray-900">{t('athletes.addedTitle')}</h3>
+        <p className="text-sm text-gray-500">{t('athletes.addedBody')}</p>
+        <button type="button" onClick={onDone} className={BTN_PRIMARY}>{t('setup.continueArrow')}</button>
         <button
           type="button"
           onClick={() => { onClose(); navigate('/athletes'); }}
           className={BTN_GHOST}
         >
-          Add more athletes
+          {t('athletes.addMore')}
         </button>
       </div>
     );
@@ -841,54 +859,55 @@ function AthletesStep({ onSkip, navigate, onClose, onDone }) {
     <form onSubmit={handleAdd} className="space-y-4">
       <div className="text-center mb-2">
         <div className="flex justify-center mb-2"><Users className="w-10 h-10 text-primary" /></div>
-        <h3 className="text-lg font-bold text-gray-900">Add Your First Athlete</h3>
-        <p className="text-sm text-gray-500 mt-1">Invite athletes to your coaching team</p>
+        <h3 className="text-lg font-bold text-gray-900">{t('athletes.title')}</h3>
+        <p className="text-sm text-gray-500 mt-1">{t('athletes.lead')}</p>
       </div>
 
       {err && <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs px-3 py-2">{err}</div>}
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">First Name *</label>
-          <input className={INPUT} value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="Jan" required />
+          <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.firstName')}</label>
+          <input className={INPUT} value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder={t('profile.firstNamePlaceholder')} required />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">Last Name</label>
-          <input className={INPUT} value={form.surname} onChange={e => setForm(p => ({ ...p, surname: e.target.value }))} placeholder="Novák" />
+          <label className="block text-xs font-semibold text-gray-600 mb-1">{t('profile.lastName')}</label>
+          <input className={INPUT} value={form.surname} onChange={e => setForm(p => ({ ...p, surname: e.target.value }))} placeholder={t('profile.lastNamePlaceholder')} />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-gray-600 mb-1">Email (for invitation)</label>
+        <label className="block text-xs font-semibold text-gray-600 mb-1">{t('athletes.email')}</label>
         <input
           type="email"
           className={INPUT}
           value={form.email}
           onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
-          placeholder="athlete@email.com"
+          placeholder={t('athletes.emailPlaceholder')}
         />
-        <p className="text-[10px] text-gray-400 mt-1">They'll receive an email invite to join your team</p>
+        <p className="text-[10px] text-gray-400 mt-1">{t('athletes.inviteHint')}</p>
       </div>
 
-      <SaveButton saving={loading} label="Add Athlete" />
+      <SaveButton saving={loading} label={t('athletes.add')} />
 
-      <button type="button" onClick={onSkip} className={BTN_GHOST}>Skip — I'll add athletes later</button>
+      <button type="button" onClick={onSkip} className={BTN_GHOST}>{t('athletes.skipLater')}</button>
     </form>
   );
 }
 
 /** Step 5 — First Test */
 function FirstTestStep({ user, navigate, onClose, onSkip }) {
+  const { t } = useTranslation('onboarding');
   const isCoachUser = isCoach(user);
   return (
     <div className="space-y-5">
       <div className="text-center mb-2">
         <div className="flex justify-center mb-2"><FlaskConical className="w-10 h-10 text-primary" /></div>
-        <h3 className="text-lg font-bold text-gray-900">Create Your First Test</h3>
+        <h3 className="text-lg font-bold text-gray-900">{t('firstTest.title')}</h3>
         <p className="text-sm text-gray-500 mt-1">
           {isCoachUser
-            ? 'Run a lactate test for your athlete to get accurate training zones'
-            : 'A lactate test gives you precise, personalised training zones'}
+            ? t('firstTest.leadCoach')
+            : t('firstTest.leadAthlete')}
         </p>
       </div>
 
@@ -897,13 +916,13 @@ function FirstTestStep({ user, navigate, onClose, onSkip }) {
         <div className="flex items-center gap-3 mb-3">
           <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center"><BarChart2 className="w-5 h-5 text-primary" /></div>
           <div>
-            <p className="text-sm font-bold text-gray-900">Lactate Threshold Test</p>
-            <p className="text-xs text-gray-500">Step-by-step guided protocol</p>
+            <p className="text-sm font-bold text-gray-900">{t('firstTest.cardTitle')}</p>
+            <p className="text-xs text-gray-500">{t('firstTest.cardSub')}</p>
           </div>
         </div>
         <div className="flex gap-4 text-xs text-gray-600">
-          <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5" /> Power zones</span>
-          <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> HR zones</span>
+          <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5" /> {t('firstTest.powerZones')}</span>
+          <span className="flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> {t('firstTest.hrZones')}</span>
           <span className="flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5" /> LT1 / LT2</span>
         </div>
       </div>
@@ -913,11 +932,11 @@ function FirstTestStep({ user, navigate, onClose, onSkip }) {
         onClick={() => { onClose(); navigate('/testing'); }}
         className={BTN_PRIMARY}
       >
-        Start First Test
+        {t('firstTest.start')}
       </button>
 
       <button type="button" onClick={onSkip} className={BTN_GHOST}>
-        I'll do this later
+        {t('firstTest.later')}
       </button>
     </div>
   );
@@ -936,9 +955,10 @@ const BTN_GHOST = 'w-full py-2.5 px-4 rounded-2xl border border-gray-200 text-gr
 const BTN_GHOST_COMPACT = 'w-full py-2 px-4 rounded-xl border border-gray-200 text-gray-500 text-sm font-medium hover:bg-gray-50 transition-all';
 
 function SaveButton({ saving, label }) {
+  const { t } = useTranslation('onboarding');
   return (
     <button type="submit" disabled={saving} className={BTN_PRIMARY}>
-      {saving ? <span className="flex items-center justify-center gap-2"><Spinner />{' '}Saving…</span> : `${label} →`}
+      {saving ? <span className="flex items-center justify-center gap-2"><Spinner />{' '}{t('common:actions.saving')}</span> : label}
     </button>
   );
 }
@@ -975,6 +995,7 @@ function fmtDateForSubmit(s) {
 
 // Visual components — light theme
 function LactateCurveVisual() {
+  const { t } = useTranslation('onboarding');
   const points = [
     { x: 5, y: 85, w: 120 }, { x: 20, y: 78, w: 150 },
     { x: 35, y: 68, w: 180 }, { x: 50, y: 52, w: 210 },
@@ -985,7 +1006,7 @@ function LactateCurveVisual() {
     <div className="w-full rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
       <div className="px-4 pt-4 pb-2">
         <div className="flex justify-between items-center mb-3">
-          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Lactate Curve</span>
+          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('visual.lactateCurve')}</span>
           <div className="flex gap-3">
             <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-blue-500" /><span className="text-[10px] text-gray-500">LT1</span></div>
             <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-red-500" /><span className="text-[10px] text-gray-500">LT2</span></div>
@@ -1011,12 +1032,12 @@ function LactateCurveVisual() {
       </div>
       <div className="grid grid-cols-2 border-t border-gray-100">
         <div className="px-4 py-3 border-r border-gray-100">
-          <p className="text-[10px] text-gray-400 uppercase tracking-wider">LT1 Power</p>
+          <p className="text-[10px] text-gray-400 uppercase tracking-wider">{t('visual.lt1Power')}</p>
           <p className="text-lg font-bold text-blue-500 mt-0.5">193 W</p>
           <p className="text-[10px] text-gray-400">2.1 mmol/L</p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-[10px] text-gray-400 uppercase tracking-wider">LT2 Power</p>
+          <p className="text-[10px] text-gray-400 uppercase tracking-wider">{t('visual.lt2Power')}</p>
           <p className="text-lg font-bold text-red-500 mt-0.5">267 W</p>
           <p className="text-[10px] text-gray-400">4.0 mmol/L</p>
         </div>
@@ -1026,12 +1047,13 @@ function LactateCurveVisual() {
 }
 
 function ZonesVisual() {
+  const { t } = useTranslation('onboarding');
   const zones = [
-    { z: 'Z1', label: 'Active Recovery', sub: '< 55%', pct: 28, color: '#3b82f6', bg: '#eff6ff' },
-    { z: 'Z2', label: 'Endurance',       sub: '55–75%', pct: 52, color: '#10b981', bg: '#f0fdf4' },
-    { z: 'Z3', label: 'Tempo',           sub: '75–90%', pct: 68, color: '#f59e0b', bg: '#fffbeb' },
-    { z: 'Z4', label: 'Threshold',       sub: '90–105%', pct: 82, color: '#f97316', bg: '#fff7ed' },
-    { z: 'Z5', label: 'VO2 Max',         sub: '> 105%', pct: 95, color: '#ef4444', bg: '#fef2f2' },
+    { z: 'Z1', label: t('visual.zoneNames.recovery'), sub: '< 55%', pct: 28, color: '#3b82f6', bg: '#eff6ff' },
+    { z: 'Z2', label: t('visual.zoneNames.endurance'), sub: '55–75%', pct: 52, color: '#10b981', bg: '#f0fdf4' },
+    { z: 'Z3', label: t('visual.zoneNames.tempo'), sub: '75–90%', pct: 68, color: '#f59e0b', bg: '#fffbeb' },
+    { z: 'Z4', label: t('visual.zoneNames.threshold'), sub: '90–105%', pct: 82, color: '#f97316', bg: '#fff7ed' },
+    { z: 'Z5', label: t('visual.zoneNames.vo2max'), sub: '> 105%', pct: 95, color: '#ef4444', bg: '#fef2f2' },
   ];
   return (
     <div className="w-full space-y-2">
@@ -1054,6 +1076,7 @@ function ZonesVisual() {
 }
 
 function StepTestVisual() {
+  const { t } = useTranslation('onboarding');
   const steps = [
     { w: 120, la: 1.2, hr: 118 }, { w: 150, la: 1.5, hr: 132 },
     { w: 180, la: 1.8, hr: 145 }, { w: 210, la: 2.4, hr: 158 },
@@ -1062,12 +1085,12 @@ function StepTestVisual() {
   return (
     <div className="w-full rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
       <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Step Test</span>
-        <span className="text-[10px] text-gray-400">6 steps</span>
+        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('visual.stepTest')}</span>
+        <span className="text-[10px] text-gray-400">{t('visual.stepCount', { count: steps.length })}</span>
       </div>
       <div className="divide-y divide-gray-50">
         <div className="grid grid-cols-4 px-4 py-2 bg-gray-50/50">
-          {['Step','Watts','Lactate','HR'].map(h => (
+          {[t('common:metrics.step'), t('visual.watts'), t('common:metrics.lactate'), t('common:metrics.hr')].map(h => (
             <span key={h} className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">{h}</span>
           ))}
         </div>
@@ -1085,6 +1108,7 @@ function StepTestVisual() {
 }
 
 function ImportAnalyzeVisual() {
+  const { t } = useTranslation('onboarding');
   // Mini workout chart: power (violet) + HR (red) with a highlighted segment band.
   const power = '0,70 30,60 60,64 90,42 120,46 150,30 180,34 210,52 240,40 270,44 300,28 330,32';
   const hr    = '0,86 30,80 60,78 90,66 120,64 150,54 180,52 210,62 240,58 270,56 300,48 330,46';
@@ -1093,7 +1117,7 @@ function ImportAnalyzeVisual() {
       <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
         <div className="flex items-center gap-2">
           <span className="w-5 h-5 rounded-md bg-[#FC4C02] flex items-center justify-center text-white text-[9px] font-black">S</span>
-          <span className="text-xs font-bold text-gray-700">Threshold Ride</span>
+          <span className="text-xs font-bold text-gray-700">{t('visual.rideName')}</span>
         </div>
         <span className="text-[10px] text-gray-400">1:12:40 · 38.4 km</span>
       </div>
@@ -1109,15 +1133,15 @@ function ImportAnalyzeVisual() {
       </div>
       <div className="grid grid-cols-3 border-t border-gray-100">
         <div className="px-3 py-2.5 border-r border-gray-100">
-          <p className="text-[9px] text-gray-400 uppercase tracking-wider">Avg Power</p>
+          <p className="text-[9px] text-gray-400 uppercase tracking-wider">{t('visual.avgPower')}</p>
           <p className="text-sm font-bold text-[#7c3aed] mt-0.5">268 W</p>
         </div>
         <div className="px-3 py-2.5 border-r border-gray-100">
-          <p className="text-[9px] text-gray-400 uppercase tracking-wider">Avg HR</p>
+          <p className="text-[9px] text-gray-400 uppercase tracking-wider">{t('visual.avgHr')}</p>
           <p className="text-sm font-bold text-red-500 mt-0.5">163 bpm</p>
         </div>
         <div className="px-3 py-2.5">
-          <p className="text-[9px] text-gray-400 uppercase tracking-wider">Segment</p>
+          <p className="text-[9px] text-gray-400 uppercase tracking-wider">{t('visual.segment')}</p>
           <p className="text-sm font-bold text-gray-800 mt-0.5">5:00</p>
         </div>
       </div>
@@ -1126,15 +1150,16 @@ function ImportAnalyzeVisual() {
 }
 
 function PlanTrackVisual() {
+  const { t } = useTranslation('onboarding');
   // Fitness (CTL) rising area + form markers, with summary stats.
   const ctl = '0,78 40,72 80,66 120,58 160,52 200,46 240,40 280,34 320,30 340,28';
   return (
     <div className="w-full rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
       <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
-        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Form & Fitness</span>
+        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('visual.formFitness')}</span>
         <div className="flex gap-3">
-          <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-[#10b981]" /><span className="text-[10px] text-gray-500">Fitness</span></div>
-          <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-[#f59e0b]" /><span className="text-[10px] text-gray-500">Form</span></div>
+          <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-[#10b981]" /><span className="text-[10px] text-gray-500">{t('common:metrics.fitness')}</span></div>
+          <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-[#f59e0b]" /><span className="text-[10px] text-gray-500">{t('common:metrics.form')}</span></div>
         </div>
       </div>
       <div className="px-3 pt-3">
@@ -1152,15 +1177,15 @@ function PlanTrackVisual() {
       </div>
       <div className="grid grid-cols-3 border-t border-gray-100">
         <div className="px-3 py-2.5 border-r border-gray-100">
-          <p className="text-[9px] text-gray-400 uppercase tracking-wider">Fitness</p>
+          <p className="text-[9px] text-gray-400 uppercase tracking-wider">{t('common:metrics.fitness')}</p>
           <p className="text-sm font-bold text-[#10b981] mt-0.5">72</p>
         </div>
         <div className="px-3 py-2.5 border-r border-gray-100">
-          <p className="text-[9px] text-gray-400 uppercase tracking-wider">Fatigue</p>
+          <p className="text-[9px] text-gray-400 uppercase tracking-wider">{t('common:metrics.fatigue')}</p>
           <p className="text-sm font-bold text-gray-800 mt-0.5">58</p>
         </div>
         <div className="px-3 py-2.5">
-          <p className="text-[9px] text-gray-400 uppercase tracking-wider">Form</p>
+          <p className="text-[9px] text-gray-400 uppercase tracking-wider">{t('common:metrics.form')}</p>
           <p className="text-sm font-bold text-[#f59e0b] mt-0.5">+14</p>
         </div>
       </div>
@@ -1169,12 +1194,13 @@ function PlanTrackVisual() {
 }
 
 function ReportsVisual() {
+  const { t } = useTranslation('onboarding');
   return (
     <div className="w-full rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
         <div>
-          <p className="text-xs font-bold text-gray-800">Lactate Test Report</p>
-          <p className="text-[10px] text-gray-400 mt-0.5">April 30, 2026 · Cycling</p>
+          <p className="text-xs font-bold text-gray-800">{t('visual.reportTitle')}</p>
+          <p className="text-[10px] text-gray-400 mt-0.5">{formatDate(new Date(2026, 3, 30), { month: 'long', day: 'numeric', year: 'numeric' }, 'en-US')} · {t('sports.cycling')}</p>
         </div>
         <div className="w-8 h-10 rounded-md bg-gray-100 flex items-center justify-center">
           <svg viewBox="0 0 24 24" className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1187,7 +1213,7 @@ function ReportsVisual() {
           {[
             { label: 'LT1', value: '193 W', sub: '2.1 mmol/L', color: 'text-blue-500' },
             { label: 'LT2', value: '267 W', sub: '4.0 mmol/L', color: 'text-red-500' },
-            { label: 'Max HR', value: '182', sub: 'bpm', color: 'text-gray-800' },
+            { label: t('common:metrics.maxHr'), value: '182', sub: 'bpm', color: 'text-gray-800' },
           ].map(({ label, value, sub, color }) => (
             <div key={label} className="bg-gray-50 rounded-xl px-2 py-2.5 text-center border border-gray-100">
               <p className="text-[9px] text-gray-400 uppercase tracking-wider">{label}</p>
@@ -1200,8 +1226,8 @@ function ReportsVisual() {
           <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#767EB5] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
           </svg>
-          <p className="text-xs text-gray-600">Send PDF report to athlete</p>
-          <div className="ml-auto text-[10px] font-bold text-[#767EB5]">Send</div>
+          <p className="text-xs text-gray-600">{t('visual.sendReport')}</p>
+          <div className="ml-auto text-[10px] font-bold text-[#767EB5]">{t('common:actions.send')}</div>
         </div>
       </div>
     </div>
@@ -1209,16 +1235,17 @@ function ReportsVisual() {
 }
 
 function CoachVisual() {
+  const { t } = useTranslation('onboarding');
   const athletes = [
-    { name: 'Martin K.', sport: 'Cycling', lt2: '287 W', trend: '+12W', up: true },
-    { name: 'Jana P.', sport: 'Running', lt2: '4:02/km', trend: '-8s', up: true },
-    { name: 'Tomáš B.', sport: 'Triathlon', lt2: '241 W', trend: '-5W', up: false },
+    { name: 'Martin K.', sport: t('sports.cycling'), lt2: '287 W', trend: '+12W', up: true },
+    { name: 'Jana P.', sport: t('sports.running'), lt2: '4:02/km', trend: '-8s', up: true },
+    { name: 'Tomáš B.', sport: t('sports.triathlon'), lt2: '241 W', trend: '-5W', up: false },
   ];
   return (
     <div className="w-full space-y-2">
       <div className="flex items-center justify-between px-1 mb-2">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Your Athletes</p>
-        <p className="text-[10px] text-gray-400">3 active</p>
+        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('visual.yourAthletes')}</p>
+        <p className="text-[10px] text-gray-400">{t('visual.activeCount', { count: athletes.length })}</p>
       </div>
       {athletes.map(({ name, sport, lt2, trend, up }) => (
         <div key={name} className="flex items-center gap-3 rounded-2xl bg-white border border-gray-100 shadow-sm px-4 py-3">
@@ -1241,14 +1268,15 @@ function CoachVisual() {
 
 // ─── Slide definitions (light theme) ─────────────────────────────────────────
 
+// Texts: onboarding.json → slides.<id>.label / title / subtitle (resolved at render).
 const INTRO_SLIDES = [
-  { label: 'Welcome',        accentColor: '#767EB5', title: 'The Science of\nEndurance Performance', subtitle: 'Professional lactate threshold testing for coaches and athletes — with the precision of a sports lab, in your pocket.', visual: <LactateCurveVisual /> },
-  { label: 'Step Testing',   accentColor: '#3b82f6', title: 'Run a Step Test\nin Minutes',            subtitle: 'Enter power, lactate and heart rate at each step. LaChart fits the curve and detects LT1 & LT2 automatically.',        visual: <StepTestVisual />    },
-  { label: 'Training Zones', accentColor: '#10b981', title: 'Zones From\nReal Lactate Data',          subtitle: 'Forget generic HR formulas. Your power, pace and HR zones are derived directly from LT1 and LT2 — specific to you.',     visual: <ZonesVisual />       },
-  { label: 'Import & Analyze', accentColor: '#7c3aed', title: 'Import & Analyze\nEvery Workout',       subtitle: 'Sync Strava or drop in a FIT file. Review power, HR and pace, your power profile, and drag across the chart to read any segment.', visual: <ImportAnalyzeVisual /> },
-  { label: 'Plan & Track',   accentColor: '#0ea5e9', title: 'Plan Workouts,\nTrack Your Form',         subtitle: 'Build sessions in the planner, run them live, and watch fitness, fatigue and form (CTL/ATL/TSB) build from every session.', visual: <PlanTrackVisual />   },
-  { label: 'PDF Reports',    accentColor: '#8b5cf6', title: 'Professional\nPDF Reports',              subtitle: 'Generate a complete report with lactate curve, thresholds and zones — send it directly to your athlete.',             visual: <ReportsVisual />     },
-  { label: 'Coach',          accentColor: '#ec4899', title: 'Manage Your\nEntire Squad',              subtitle: 'Track every athlete\'s progress, compare tests over time, and monitor fitness from a single coach dashboard.',          visual: <CoachVisual />       },
+  { id: 'welcome',       accentColor: '#767EB5', visual: <LactateCurveVisual /> },
+  { id: 'stepTesting',   accentColor: '#3b82f6', visual: <StepTestVisual />    },
+  { id: 'zones',         accentColor: '#10b981', visual: <ZonesVisual />       },
+  { id: 'importAnalyze', accentColor: '#7c3aed', visual: <ImportAnalyzeVisual /> },
+  { id: 'planTrack',     accentColor: '#0ea5e9', visual: <PlanTrackVisual />   },
+  { id: 'reports',       accentColor: '#8b5cf6', visual: <ReportsVisual />     },
+  { id: 'coach',         accentColor: '#ec4899', visual: <CoachVisual />       },
 ];
 
 export const INTRO_SEEN_KEY = (uid) => `lachart:introSlidesSeen:${uid}`;
@@ -1262,14 +1290,15 @@ const SLIDE_VARIANTS = {
 };
 
 const SETUP_STEPS = [
-  { id: 'profile',     label: 'Your Profile'    },
-  { id: 'preferences', label: 'Preferences'     },
-  { id: 'zones',       label: 'Training Zones'  },
-  { id: 'strava',      label: 'Connect Data'    },
+  { id: 'profile',     labelKey: 'setupSteps.profile'     },
+  { id: 'preferences', labelKey: 'setupSteps.preferences' },
+  { id: 'zones',       labelKey: 'setupSteps.zones'       },
+  { id: 'strava',      labelKey: 'setupSteps.connect'     },
 ];
 
 // Unified full-screen tutorial: intro slides → setup steps
 export function IntroSlides({ user, onDone, startAtSetup = false }) {
+  const { t } = useTranslation('onboarding');
   const [phase, setPhase]       = useState(startAtSetup ? 'setup' : 'slides');
   const [slide, setSlide]       = useState(0);
   const [direction, setDir]     = useState(1);   // 1 = forward, -1 = backward
@@ -1386,7 +1415,7 @@ export function IntroSlides({ user, onDone, startAtSetup = false }) {
             <button
               onClick={handleFinish}
               className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-gray-200 hover:text-gray-600 transition-all flex-shrink-0 ml-1.5"
-              title="Skip"
+              title={t('setup.skip')}
             >
               <XMarkIcon className="w-4 h-4" />
             </button>
@@ -1420,18 +1449,18 @@ export function IntroSlides({ user, onDone, startAtSetup = false }) {
                         backgroundColor: `${current.accentColor}0f`,
                       }}
                     >
-                      {current.label}
+                      {t(`slides.${current.id}.label`)}
                     </span>
                   </div>
 
                   {/* Title */}
                   <h2 className="text-[22px] sm:text-[26px] leading-[1.15] font-black text-gray-900 mb-2 flex-shrink-0 whitespace-pre-line">
-                    {current.title}
+                    {t(`slides.${current.id}.title`)}
                   </h2>
 
                   {/* Subtitle */}
                   <p className="text-[13px] text-gray-400 leading-relaxed mb-4 flex-shrink-0 line-clamp-3">
-                    {current.subtitle}
+                    {t(`slides.${current.id}.subtitle`)}
                   </p>
 
                   {/* Visual — fills remaining height */}
@@ -1505,7 +1534,7 @@ export function IntroSlides({ user, onDone, startAtSetup = false }) {
                         </svg>
                       </button>
                       <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">
-                        Step {setupStep + 1} of {SETUP_STEPS.length} · {SETUP_STEPS[setupStep]?.label}
+                        {t('setup.stepOfLabel', { current: setupStep + 1, total: SETUP_STEPS.length, label: t(SETUP_STEPS[setupStep]?.labelKey) })}
                       </p>
                     </div>
                   ) : (
@@ -1520,10 +1549,10 @@ export function IntroSlides({ user, onDone, startAtSetup = false }) {
                     </button>
                     <div className="flex-1">
                       <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">
-                        Step {setupStep + 1} of {SETUP_STEPS.length}
+                        {t('setup.stepOf', { current: setupStep + 1, total: SETUP_STEPS.length })}
                       </p>
                       <p className="text-base font-bold text-gray-900 leading-tight">
-                        {SETUP_STEPS[setupStep]?.label}
+                        {t(SETUP_STEPS[setupStep]?.labelKey)}
                       </p>
                     </div>
                   </div>
@@ -1568,6 +1597,7 @@ export function IntroSlides({ user, onDone, startAtSetup = false }) {
 export default function OnboardingFlow({ onDismiss }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t: tr } = useTranslation('onboarding');
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -1707,13 +1737,13 @@ export default function OnboardingFlow({ onDismiss }) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-3 flex-shrink-0">
           <div>
-            <p className="text-xs font-bold text-primary uppercase tracking-widest">Setup</p>
-            <h2 className="text-base font-bold text-gray-900 leading-tight">Welcome to LaChart 👋</h2>
+            <p className="text-xs font-bold text-primary uppercase tracking-widest">{tr('setup.kicker')}</p>
+            <h2 className="text-base font-bold text-gray-900 leading-tight">{tr('setup.welcome')}</h2>
           </div>
           <button
             onClick={() => dismiss(false)}
             className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-gray-200 hover:text-gray-600 transition-all flex-shrink-0"
-            title="Skip setup"
+            title={tr('setup.skipSetup')}
           >
             <XMarkIcon className="w-4 h-4" />
           </button>
@@ -1734,12 +1764,12 @@ export default function OnboardingFlow({ onDismiss }) {
         {/* Footer progress */}
         <div className="flex-shrink-0 px-5 pb-safe-bottom pb-5 pt-3 border-t border-gray-100">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs text-gray-400">Step {step + 1} of {totalSteps}</span>
+            <span className="text-xs text-gray-400">{tr('setup.stepOf', { current: step + 1, total: totalSteps })}</span>
             <button
               onClick={() => dismiss(false)}
               className="text-xs text-gray-400 hover:text-gray-600 transition-colors"
             >
-              Skip setup
+              {tr('setup.skipSetup')}
             </button>
           </div>
           {/* Progress bar */}

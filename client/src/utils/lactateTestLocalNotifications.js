@@ -1,4 +1,5 @@
 import { withLocalNotificationsPermission } from './localNotificationsHelper';
+import { notificationText } from './notificationCopy';
 
 /** Stable IDs so we can replace / cancel scheduled lactate reminders. */
 const ID_SAVED = 920001;
@@ -38,13 +39,13 @@ export async function scheduleLactateTestLocalNotifications(userNotifications) {
         {
           id: ID_SAVED,
           title: 'LaChart',
-          body: 'Lactate test saved. Open the app to review zones and curves.',
+          body: notificationText('Lactate test saved. Open the app to review zones and curves.'),
           schedule: { at: new Date(now + 2000) },
         },
         {
           id: ID_FOLLOWUP,
           title: 'LaChart',
-          body: 'Revisit your lactate test — check zones or plan your next session.',
+          body: notificationText('Revisit your lactate test — check zones or plan your next session.'),
           schedule: { at: new Date(now + FOLLOWUP_DELAY_MS) },
         },
       ],

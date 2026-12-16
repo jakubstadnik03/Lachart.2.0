@@ -8,6 +8,7 @@ const User = require('../models/UserModel');
 // thin facade that delegates to the new module. No caller code changes.
 const { sendApnsToTokens } = require('./apnsPushNotifications');
 const { normalizeSportForNotif, sportNotifLabel } = require('./sportNotif');
+const { translateNotification, notificationLanguage } = require('./notificationTranslate');
 
 /**
  * Send push messages to a list of device tokens. Now routes through the
@@ -41,7 +42,7 @@ async function notifyUserStravaActivitiesImported(userId, importedCount, opts = 
     const n = Number(importedCount);
     if (!userId || !Number.isFinite(n) || n < 1) return;
 
-    const user = await User.findById(userId).select('expoPushTokens notifications').lean();
+    const user = await User.findById(userId).select('expoPushTokens notifications language mobileApp.language').lean();
     if (!user) return;
 
     if (user.notifications && user.notifications.pushStravaImport === false) return;
@@ -69,11 +70,11 @@ async function notifyUserStravaActivitiesImported(userId, importedCount, opts = 
       data.activityType = 'strava';
     }
 
-    await sendExpoPushToTokens(tokens, {
+    await sendExpoPushToTokens(tokens, translateNotification({
       title: 'New training synced 🎉',
       body,
       data,
-    });
+    }, notificationLanguage(user)));
   } catch (e) {
     console.error('[ExpoPush] notifyUserStravaActivitiesImported:', e.message || e);
   }
@@ -82,17 +83,17 @@ async function notifyUserStravaActivitiesImported(userId, importedCount, opts = 
 async function notifyUserLactateTestCompleted(userId) {
   try {
     if (!userId) return;
-    const user = await User.findById(userId).select('expoPushTokens notifications').lean();
+    const user = await User.findById(userId).select('expoPushTokens notifications language mobileApp.language').lean();
     if (!user) return;
     if (user.notifications && user.notifications.pushLactateTest === false) return;
     const tokens = Array.isArray(user.expoPushTokens) ? user.expoPushTokens : [];
     if (tokens.length === 0) return;
 
-    await sendExpoPushToTokens(tokens, {
+    await sendExpoPushToTokens(tokens, translateNotification({
       title: 'LaChart',
       body: 'Your lactate test was saved. Open the app to review zones and thresholds.',
       data: { type: 'lactate_test_complete' },
-    });
+    }, notificationLanguage(user)));
   } catch (e) {
     console.error('[ExpoPush] notifyUserLactateTestCompleted:', e.message || e);
   }
@@ -101,17 +102,17 @@ async function notifyUserLactateTestCompleted(userId) {
 async function notifyUserLactateTestFollowUp(userId) {
   try {
     if (!userId) return;
-    const user = await User.findById(userId).select('expoPushTokens notifications').lean();
+    const user = await User.findById(userId).select('expoPushTokens notifications language mobileApp.language').lean();
     if (!user) return;
     if (user.notifications && user.notifications.pushLactateTest === false) return;
     const tokens = Array.isArray(user.expoPushTokens) ? user.expoPushTokens : [];
     if (tokens.length === 0) return;
 
-    await sendExpoPushToTokens(tokens, {
+    await sendExpoPushToTokens(tokens, translateNotification({
       title: 'LaChart',
       body: 'Revisit your lactate test — update zones or plan your next training block.',
       data: { type: 'lactate_test_followup' },
-    });
+    }, notificationLanguage(user)));
   } catch (e) {
     console.error('[ExpoPush] notifyUserLactateTestFollowUp:', e.message || e);
   }

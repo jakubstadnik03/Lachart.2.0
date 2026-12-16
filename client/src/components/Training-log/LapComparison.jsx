@@ -17,16 +17,22 @@ import {
   paceSecondsToDisplaySeconds,
   paceUnitShort,
 } from '../../utils/unitsConverter';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import Trans from '../../i18n/Trans';
+import tc from '../../i18n/content';
 
 // ─── constants ────────────────────────────────────────────────────────────────
 
 const SERIES_COLORS = ['#6366F1', '#22C55E', '#F97316', '#06B6D4', '#EF4444', '#A855F7', '#0EA5E9'];
 
+const tr = getFixedT('training');
+
 const METRICS = [
-  { id: 'pace',    label: 'Pace' },
-  { id: 'hr',      label: 'Heart Rate' },
-  { id: 'power',   label: 'Power' },
-  { id: 'lactate', label: 'Lactate' },
+  { id: 'pace',    labelKey: 'pace' },
+  { id: 'hr',      labelKey: 'log.heartRateCol' },
+  { id: 'power',   labelKey: 'power' },
+  { id: 'lactate', labelKey: 'lactate' },
 ];
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -42,7 +48,7 @@ function getSessionDate(t) {
 function fmtDate(t) {
   const d = getSessionDate(t);
   if (isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  return d.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
 
 /** Lap metric value (null if not available for this lap). */
@@ -128,7 +134,7 @@ function LapTooltip({ active, payload, label, series, metric, sport, unitSystem 
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-lg px-3 py-2 text-xs min-w-[120px]">
-      <p className="font-bold text-gray-700 mb-1">Lap {label}</p>
+      <p className="font-bold text-gray-700 mb-1">{tr('lc.lapN', { n: label })}</p>
       {payload.map((p, i) => {
         const s = series.find(x => x.key === p.dataKey);
         return (
@@ -302,11 +308,11 @@ function LapBars({ laps, sport, metric, color, scaleMin, scaleMax, onBarClick, u
         return (
           <div className="absolute pointer-events-none z-20 px-2 py-1.5 rounded-lg shadow-lg bg-white border border-gray-200 text-xs leading-tight"
             style={{ left: hover.x, top: Math.max(hover.y - 10, 0), transform: 'translate(-50%, -100%)', minWidth: 110 }}>
-            <div className="font-bold text-gray-800 mb-0.5">Lap #{x.i + 1}</div>
-            {x.dist > 0 && <div className="flex justify-between gap-2"><span className="text-gray-400">Distance</span><span className="font-semibold text-gray-700">{fmtLapDistance(x.dist, unitSystem)}</span></div>}
-            {x.dur > 0 && <div className="flex justify-between gap-2"><span className="text-gray-400">Time</span><span className="font-semibold text-gray-700">{fmtLapDuration(x.dur)}</span></div>}
-            {x.val != null && <div className="flex justify-between gap-2"><span className="text-gray-400">{metric === 'pace' ? 'Pace' : metric === 'hr' ? 'HR' : 'Power'}</span><span className="font-semibold text-gray-700">{fmtMetricLabel(x.val, metric, sport, unitSystem)}</span></div>}
-            {x.lactate != null && <div className="flex justify-between gap-2"><span className="text-gray-400">Lactate</span><span className="font-bold" style={{ color: '#d97706' }}>{x.lactate.toFixed(1)} mmol/L</span></div>}
+            <div className="font-bold text-gray-800 mb-0.5">{tr('lc.lapHash', { n: x.i + 1 })}</div>
+            {x.dist > 0 && <div className="flex justify-between gap-2"><span className="text-gray-400">{tr('distance')}</span><span className="font-semibold text-gray-700">{fmtLapDistance(x.dist, unitSystem)}</span></div>}
+            {x.dur > 0 && <div className="flex justify-between gap-2"><span className="text-gray-400">{tr('time')}</span><span className="font-semibold text-gray-700">{fmtLapDuration(x.dur)}</span></div>}
+            {x.val != null && <div className="flex justify-between gap-2"><span className="text-gray-400">{metric === 'pace' ? tr('pace') : metric === 'hr' ? tr('hr') : tr('power')}</span><span className="font-semibold text-gray-700">{fmtMetricLabel(x.val, metric, sport, unitSystem)}</span></div>}
+            {x.lactate != null && <div className="flex justify-between gap-2"><span className="text-gray-400">{tr('lactate')}</span><span className="font-bold" style={{ color: '#d97706' }}>{x.lactate.toFixed(1)} mmol/L</span></div>}
           </div>
         );
       })()}
@@ -329,6 +335,7 @@ function isAnnotatedExport(t) {
 }
 
 export default function LapComparison({ trainings: rawTrainings, selectedTitle: externalTitle, setSelectedTitle: setExternalTitle, onEditTraining }) {
+  const { language } = useTranslation('training');
   const trainings = useMemo(
     () => (Array.isArray(rawTrainings) ? rawTrainings.filter(isAnnotatedExport) : []),
     [rawTrainings]
@@ -421,15 +428,16 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
     // category palette (LT1 / LT2 / Tempo / VO2max / Hills / Zone 2 / Endurance),
     // even when the user hasn't tagged anything in some of them yet.
     return [
-      { value: 'all', label: 'All categories', count: trainings.length },
+      { value: 'all', label: tr('log.allCategories'), count: trainings.length },
       ...categories.map(c => ({
         value: c.id,
-        label: c.label,
+        label: tc(c.label),
         color: c.color,
         count: counts.get(c.id) || 0,
       })),
     ];
-  }, [trainings, categories]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- "All categories" is already translated
+  }, [trainings, categories, language]);
 
   // Title options derived from the category-filtered set
   const titleOptions = useMemo(() => {
@@ -657,7 +665,7 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-100">
         <div className="flex items-center gap-2 min-w-0">
           <ChartBarIcon className="w-4 h-4 text-primary flex-shrink-0" />
-          <h3 className="text-sm font-bold text-gray-900">Lap Comparison</h3>
+          <h3 className="text-sm font-bold text-gray-900">{tr('lc.title')}</h3>
           {selectedTitle && selectedTitle !== 'all' && (
             <span className="text-xs text-gray-400 truncate hidden sm:inline">— {selectedTitle}</span>
           )}
@@ -668,7 +676,7 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
             {METRICS.map(m => (
               <button key={m.id} onClick={() => setMetric(m.id)}
                 className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${metric === m.id ? 'bg-primary text-white border-primary' : 'bg-white text-gray-500 border-gray-200 hover:border-primary/40'}`}>
-                {m.label}
+                {tr(m.labelKey)}
               </button>
             ))}
           </div>
@@ -689,26 +697,26 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
 
             {/* Filters — same SearchableSelect design as TrainingStats */}
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold text-gray-500 shrink-0">Category:</span>
+              <span className="text-xs font-semibold text-gray-500 shrink-0">{tr('lc.category')}</span>
               <SearchableSelect
                 value={selectedCategory}
                 options={categoryOptions}
                 onChange={(v) => { setSelectedCategory(v || 'all'); }}
-                placeholder="All categories"
+                placeholder={tr('log.allCategories')}
               />
-              <span className="text-xs font-semibold text-gray-500 shrink-0 ml-1">Title:</span>
+              <span className="text-xs font-semibold text-gray-500 shrink-0 ml-1">{tr('lc.titleLabel')}</span>
               <SearchableSelect
                 value={selectedTitle || ''}
                 options={titleOptions}
                 onChange={(v) => setSelectedTitle(v)}
-                placeholder={titleOptions.length ? '— choose title —' : 'No annotated titles'}
+                placeholder={titleOptions.length ? tr('lc.chooseTitle') : tr('lc.noTitles')}
               />
               {/* Mobile metric selector */}
               <div className="flex sm:hidden gap-1 ml-auto">
                 {METRICS.map(m => (
                   <button key={m.id} onClick={() => setMetric(m.id)}
                     className={`px-2 py-1 rounded-full text-xs font-semibold border transition-all ${metric === m.id ? 'bg-primary text-white border-primary' : 'bg-white text-gray-500 border-gray-200'}`}>
-                    {m.label}
+                    {tr(m.labelKey)}
                   </button>
                 ))}
               </div>
@@ -718,14 +726,14 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
             {sessions.length > 0 && (
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-gray-500">{sessions.length} sessions — tap to compare</span>
+                  <span className="text-xs font-semibold text-gray-500">{tr('lc.tapCompare', { n: sessions.length })}</span>
                   <div className="flex gap-1">
                     <button onClick={() => setSelectedIds(sessions.map(getSessionId))}
-                      className="text-xs px-2 py-0.5 rounded-full border border-green-200 bg-green-50 text-green-700 hover:bg-green-100">All</button>
+                      className="text-xs px-2 py-0.5 rounded-full border border-green-200 bg-green-50 text-green-700 hover:bg-green-100">{tr('all')}</button>
                     <button onClick={() => setSelectedIds(sessions.slice(-2).map(getSessionId))}
-                      className="text-xs px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100">Last 2</button>
+                      className="text-xs px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100">{tr('lc.last2')}</button>
                     <button onClick={() => setSelectedIds([])}
-                      className="text-xs px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100">Clear</button>
+                      className="text-xs px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100">{tr('clear')}</button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -742,7 +750,7 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
                         <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: checked ? color : '#d1d5db' }} />
                         {fmtDate(s)}
                         {lapStatus === 'loading' && <span className="opacity-50 animate-pulse">…</span>}
-                        {lapCount !== null && <span className="opacity-60">{lapCount} laps</span>}
+                        {lapCount !== null && <span className="opacity-60">{tr('log.nLaps', { n: lapCount })}</span>}
                         {lapStatus === 'error' && <span className="text-red-400">!</span>}
                       </button>
                     );
@@ -754,26 +762,26 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
             {/* Empty states */}
             {!selectedTitle && (
               <div className="text-center py-8 text-sm text-gray-400">
-                Choose a title above to compare laps across sessions
+                {tr('lc.choose')}
               </div>
             )}
 
             {selectedTitle && sessions.length === 0 && (
               <div className="text-center py-8 text-sm text-gray-400">
-                No sessions found for <strong>"{selectedTitle}"</strong>
+                <Trans i18nKey="training:lc.notFound" values={{ title: selectedTitle }} components={{ 0: <strong /> }} />
               </div>
             )}
 
             {selectedTitle && selectedIds.length === 0 && sessions.length > 0 && (
               <div className="text-center py-6 text-sm text-gray-400">
-                Select at least one session above
+                {tr('lc.selectOne')}
               </div>
             )}
 
             {isAnyLoading && !hasData && (
               <div className="flex items-center justify-center py-8 gap-2 text-sm text-gray-400">
                 <div className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                Loading laps…
+                {tr('loadingLaps')}
               </div>
             )}
 
@@ -789,7 +797,7 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
                       {s.label}
                     </span>
                   ))}
-                  {isAnyLoading && <span className="text-[13px] text-gray-400 animate-pulse">Loading…</span>}
+                  {isAnyLoading && <span className="text-[13px] text-gray-400 animate-pulse">{tr('lc.loading')}</span>}
                 </div>
 
                 {/* Per-session lap bars — full session info + clickable to
@@ -864,7 +872,7 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
                               <button
                                 onClick={(e) => { e.stopPropagation(); onEditTraining(s.session); }}
                                 className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 hover:text-primary hover:bg-primary/10 transition-colors"
-                                title="Edit training"
+                                title={tr('log.editTraining')}
                               >
                                 <PencilSquareIcon className="w-4 h-4" />
                               </button>
@@ -875,11 +883,11 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
 
                         {/* Totals row */}
                         <div className="flex flex-wrap gap-x-4 gap-y-1 mb-2 text-[13px]">
-                          {distLabel && <div><span className="text-gray-400">Distance </span><span className="font-bold text-gray-700">{distLabel}</span></div>}
-                          {durLabel  && <div><span className="text-gray-400">Time </span><span className="font-bold text-gray-700">{durLabel}</span></div>}
-                          {avgVal != null && <div><span className="text-gray-400">{metric === 'pace' ? 'Avg pace ' : metric === 'hr' ? 'Avg HR ' : 'Avg power '}</span><span className="font-bold text-gray-700">{fmtMetricLabel(avgVal, metric, s.session.sport || sport, unitSystem)}</span></div>}
-                          {avgHr != null && metric !== 'hr' && <div><span className="text-gray-400">Avg HR </span><span className="font-bold text-gray-700">{avgHr} bpm</span></div>}
-                          {avgLa != null && <div><span className="text-gray-400">Avg lactate </span><span className="font-bold" style={{ color: '#d97706' }}>{avgLa} mmol/L</span></div>}
+                          {distLabel && <div><span className="text-gray-400">{tr('distance')} </span><span className="font-bold text-gray-700">{distLabel}</span></div>}
+                          {durLabel  && <div><span className="text-gray-400">{tr('time')} </span><span className="font-bold text-gray-700">{durLabel}</span></div>}
+                          {avgVal != null && <div><span className="text-gray-400">{tr(metric === 'pace' ? 'log.avgPaceLc' : metric === 'hr' ? 'avgHr' : 'log.avgPowerLc')}{' '}</span><span className="font-bold text-gray-700">{fmtMetricLabel(avgVal, metric, s.session.sport || sport, unitSystem)}</span></div>}
+                          {avgHr != null && metric !== 'hr' && <div><span className="text-gray-400">{tr('avgHr')} </span><span className="font-bold text-gray-700">{avgHr} bpm</span></div>}
+                          {avgLa != null && <div><span className="text-gray-400">{tr('lc.avgLactate')} </span><span className="font-bold" style={{ color: '#d97706' }}>{avgLa} mmol/L</span></div>}
                         </div>
 
                         {/* Bars */}
@@ -1001,12 +1009,12 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
                       <table className="w-full text-[13px]">
                         <thead className="sticky top-0 bg-white z-20 shadow-[0_1px_0_0_#f3f4f6]">
                           <tr className="text-gray-400 text-left border-b border-gray-100">
-                            <th className="py-1.5 pr-3 pl-2 font-semibold sticky left-0 bg-white z-10">Lap</th>
+                            <th className="py-1.5 pr-3 pl-2 font-semibold sticky left-0 bg-white z-10">{tr('lap')}</th>
                             {orderedSeries.map(s => (
                               <th key={s.key} className="py-1.5 px-2 font-semibold text-right whitespace-nowrap" style={{ color: s.color }}>
                                 {s.label}
                                 <div className="text-[11px] font-medium text-gray-400">
-                                  {(lapsBySeries.get(s.key) || []).length} laps
+                                  {tr('log.nLaps', { n: (lapsBySeries.get(s.key) || []).length })}
                                 </div>
                               </th>
                             ))}
@@ -1056,7 +1064,7 @@ export default function LapComparison({ trainings: rawTrainings, selectedTitle: 
                                           {val != null ? fmtMetricLabel(val, metric, s.session.sport || sport, unitSystem) : <span className="text-gray-300">—</span>}
                                         </span>
                                         {delta && delta.sign !== '=' && (
-                                          <span className={`text-[11px] font-bold tabular-nums ${delta.cls}`} title="vs. previous session">
+                                          <span className={`text-[11px] font-bold tabular-nums ${delta.cls}`} title={tr('lc.vsPrev')}>
                                             {delta.sign}{delta.text}
                                           </span>
                                         )}

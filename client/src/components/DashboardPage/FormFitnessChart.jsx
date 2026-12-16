@@ -10,6 +10,8 @@ import { TSS_DISPLAY_MODE_EVENT, clearFormFitnessCache } from '../../utils/uiPre
 import { computePmcFromActivities } from '../../utils/formFitnessFromActivities';
 import { enrichProfileForTss, hasInferredThresholds, mergeProfileZones } from '../../utils/inferThresholdsFromActivities';
 import { requestTrainingZonesModal, profileNeedsTrainingZones } from '../../utils/trainingZonesSetup';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 import { pmcAxisDomainsFromPoints, PMC_COLORS, FORM_FITNESS_TIME_RANGES, FORM_FITNESS_TIME_RANGE_VALUES, daysFromFormFitnessTimeRange } from '../../utils/pmcChartAxes';
 
 // Total planned duration in seconds (respects interval-group repeats).
@@ -44,6 +46,7 @@ const estimatePlannedTss = (pw) => {
 
 const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, activitiesLoading = false, headlineMetrics = null }) => {
   const { user } = useAuth();
+  const { t, language } = useTranslation('dashboardCharts');
   const profile = useMemo(
     () => mergeProfileZones(userProfile, user) || userProfile || user,
     [userProfile, user],
@@ -420,10 +423,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const timeframeLabel = useMemo(() => {
-    const days = daysFromFormFitnessTimeRange(timeRange);
-    return `${days} days`;
-  }, [timeRange]);
+  const timeframeDays = useMemo(() => daysFromFormFitnessTimeRange(timeRange), [timeRange]);
 
   // Headline CTL/ATL/TSB — always all sports, one number with the rest of the app.
   const headlinePmc = useMemo(() => {
@@ -471,46 +471,46 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
       fitnessDelta = Number(headlinePmc?.fitnessChange ?? 0);
       fatigueDelta = Number(headlinePmc?.fatigueChange ?? 0);
       formDelta = Number(headlinePmc?.formChange ?? 0);
-      deltaLabel = 'from yesterday';
+      deltaLabel = t('formFitness.deltaYesterday');
     } else if (deltaMode === '7d' && chartData?.length) {
       const base = chartData[getIdxFromEnd(7)] || first;
       fitnessDelta = fitness - Number(base?.Fitness || 0);
       fatigueDelta = fatigue - Number(base?.Fatigue || 0);
       formDelta = form - Number(base?.Form || 0);
-      deltaLabel = 'over 7 days';
+      deltaLabel = t('formFitness.delta7d');
     } else if (deltaMode === '28d' && chartData?.length) {
       const base = chartData[getIdxFromEnd(28)] || first;
       fitnessDelta = fitness - Number(base?.Fitness || 0);
       fatigueDelta = fatigue - Number(base?.Fatigue || 0);
       formDelta = form - Number(base?.Form || 0);
-      deltaLabel = 'over 28 days';
+      deltaLabel = t('formFitness.delta28d');
     } else if (chartData?.length) {
       fitnessDelta = fitness - Number(first?.Fitness || 0);
       fatigueDelta = fatigue - Number(first?.Fatigue || 0);
       formDelta = form - Number(first?.Form || 0);
-      deltaLabel = `over ${timeframeLabel}`;
+      deltaLabel = t('formFitness.deltaTimeframe', { days: timeframeDays });
     } else {
       fitnessDelta = Number(headlinePmc?.fitnessChange ?? 0);
       fatigueDelta = Number(headlinePmc?.fatigueChange ?? 0);
       formDelta = Number(headlinePmc?.formChange ?? 0);
-      deltaLabel = 'from yesterday';
+      deltaLabel = t('formFitness.deltaYesterday');
     }
 
     const fitnessStatus =
-      fitnessDelta > 5 ? 'Productive Training' :
-      fitnessDelta < -5 ? 'Detraining' :
-      'Maintaining';
+      fitnessDelta > 5 ? t('formFitness.status.productive') :
+      fitnessDelta < -5 ? t('formFitness.status.detraining') :
+      t('formFitness.status.maintaining');
 
     const formStatus =
-      form <= -30 ? 'Overloading' :
-      form <= -10 ? 'Fatigued' :
-      form < 10 ? 'Normal' :
-      'Fresh';
+      form <= -30 ? t('formFitness.status.overloading') :
+      form <= -10 ? t('formFitness.status.fatigued') :
+      form < 10 ? t('formFitness.status.normal') :
+      t('formFitness.status.fresh');
 
     const fatigueStatus =
-      fatigueDelta > 5 ? 'Building Fatigue' :
-      fatigueDelta < -5 ? 'Shedding Fatigue' :
-      'Maintaining Fatigue';
+      fatigueDelta > 5 ? t('formFitness.status.buildingFatigue') :
+      fatigueDelta < -5 ? t('formFitness.status.sheddingFatigue') :
+      t('formFitness.status.maintainingFatigue');
 
     return {
       fitness, fatigue, form,
@@ -518,7 +518,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
       fitnessStatus, fatigueStatus, formStatus,
       deltaLabel
     };
-  }, [chartData, deltaMode, timeframeLabel, headlinePmc]);
+  }, [chartData, deltaMode, timeframeDays, headlinePmc, t]);
 
   // ── Future projection from planned workouts (TrainingPeaks-style PMC) ──
   // Continues the CTL/ATL/TSB recurrence forward using planned TSS so coaches
@@ -592,6 +592,17 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
   const handleInfoClick = (term) => {
     setSelectedTerm(term);
     setShowGlossary(true);
+  };
+
+  // Day labels are the chart's x keys and arrive in English; only what is drawn
+  // on the axis is reformatted, so lookups by label keep working.
+  const axisDateLabel = (label) => {
+    if (language === 'en') return label;
+    const point = (chartDataExtended || []).find((d) => d.dateLabel === label);
+    const date = point ? new Date(point.date) : null;
+    return date && !Number.isNaN(date.getTime())
+      ? date.toLocaleDateString(getLocale('en-US'), { month: 'short', day: 'numeric' })
+      : label;
   };
 
   const deltaDisplayText = (delta, label) => {
@@ -714,21 +725,21 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
   return (
     <div className="bg-white rounded-2xl p-3 sm:p-4 shadow-lg w-full h-full flex flex-col">
       <div className="flex items-center justify-between gap-3 mb-2">
-        <h3 className="text-lg font-semibold text-gray-900 min-w-0 truncate">Form & Fitness</h3>
+        <h3 className="text-lg font-semibold text-gray-900 min-w-0 truncate">{t('glossaryTerms.formFitness.title')}</h3>
         <div className="flex items-center gap-2 self-end sm:self-auto">
           <button
             onClick={() => setShowSettings(true)}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            aria-label="Open settings"
-            title="Settings"
+            aria-label={t('weeklyLoad.openSettings')}
+            title={t('weeklyLoad.settings')}
           >
             <EllipsisHorizontalIcon className="w-6 h-6 text-gray-500" />
           </button>
           <button
             onClick={() => handleInfoClick('Form & Fitness')}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            aria-label="Show explanation"
-            title="Glossary"
+            aria-label={t('weeklyLoad.showExplanation')}
+            title={t('weeklyLoad.glossary')}
           >
             <InformationCircleIcon className="w-6 h-6 text-gray-500" />
           </button>
@@ -739,15 +750,15 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
         <div className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-1.5 mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>
             {usingInferredZones
-              ? 'Zones estimated from your workouts — set FTP/LT2 for accurate TSS.'
-              : 'Set training zones to unlock Form & Fitness from your workouts.'}
+              ? t('formFitness.zonesEstimated')
+              : t('formFitness.setZones')}
           </span>
           <button
             type="button"
             onClick={() => requestTrainingZonesModal({ force: true, source: 'form-fitness' })}
             className="font-semibold text-primary hover:underline shrink-0"
           >
-            Set up zones
+            {t('formFitness.setUpZones')}
           </button>
         </div>
       )}
@@ -769,11 +780,11 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
           >
             <div className={`bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl border border-gray-200 ${isMobile ? 'max-h-[85vh]' : 'max-h-[90vh]'} overflow-y-auto`}>
               <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-                <div className="font-semibold text-gray-900">Settings</div>
+                <div className="font-semibold text-gray-900">{t('weeklyLoad.settings')}</div>
                 <button
                   onClick={() => setShowSettings(false)}
                   className="p-1 hover:bg-gray-100 rounded-full transition-colors"
-                  aria-label="Close settings"
+                  aria-label={t('weeklyLoad.closeSettings')}
                 >
                   <XMarkIcon className="w-6 h-6 text-gray-500" />
                 </button>
@@ -781,24 +792,24 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
 
               <div className="p-4 space-y-4">
                 <div>
-                  <div className="text-xs font-semibold text-gray-600 mb-1">Sport</div>
+                  <div className="text-xs font-semibold text-gray-600 mb-1">{t('common:people.sport')}</div>
                   <div className="relative">
                     <select
                       value={sportFilter}
                       onChange={(e) => handleSportFilterChange(e.target.value)}
                       className="appearance-none w-full text-sm border border-gray-300 rounded-lg pl-3 pr-9 py-2 text-gray-700 bg-white h-10 leading-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
-                      <option value="all">All Sports</option>
-                      <option value="bike">Bike</option>
-                      <option value="run">Run</option>
-                      <option value="swim">Swim</option>
+                      <option value="all">{t('filters.allSports')}</option>
+                      <option value="bike">{t('sportShort.bike')}</option>
+                      <option value="run">{t('sportShort.run')}</option>
+                      <option value="swim">{t('sportShort.swim')}</option>
                     </select>
                     <ChevronDownIcon className="w-4 h-4 text-gray-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-xs font-semibold text-gray-600 mb-1">Time frame</div>
+                  <div className="text-xs font-semibold text-gray-600 mb-1">{t('filters.timeFrame')}</div>
                   <div className="relative">
                     <select
                       value={timeRange}
@@ -806,7 +817,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
                       className="appearance-none w-full text-sm border border-gray-300 rounded-lg pl-3 pr-9 py-2 text-gray-700 bg-white h-10 leading-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
                       {FORM_FITNESS_TIME_RANGES.map((r) => (
-                        <option key={r.value} value={r.value}>{r.label}</option>
+                        <option key={r.value} value={r.value}>{t(`formFitness.ranges.d${r.days}`, { defaultValue: r.label })}</option>
                       ))}
                     </select>
                     <ChevronDownIcon className="w-4 h-4 text-gray-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
@@ -814,51 +825,51 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
                 </div>
 
                 <div>
-                  <div className="text-xs font-semibold text-gray-600 mb-1">Delta</div>
+                  <div className="text-xs font-semibold text-gray-600 mb-1">{t('formFitness.delta')}</div>
                   <div className="relative">
                     <select
                       value={deltaMode}
                       onChange={(e) => setDeltaMode(e.target.value)}
                       className="appearance-none w-full text-sm border border-gray-300 rounded-lg pl-3 pr-9 py-2 text-gray-700 bg-white h-10 leading-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
-                      <option value="timeframe">Over time frame</option>
-                      <option value="yesterday">From yesterday</option>
-                      <option value="7d">Over 7 days</option>
-                      <option value="28d">Over 28 days</option>
+                      <option value="timeframe">{t('formFitness.deltaOptTimeframe')}</option>
+                      <option value="yesterday">{t('formFitness.deltaOptYesterday')}</option>
+                      <option value="7d">{t('formFitness.deltaOpt7d')}</option>
+                      <option value="28d">{t('formFitness.deltaOpt28d')}</option>
                     </select>
                     <ChevronDownIcon className="w-4 h-4 text-gray-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-xs font-semibold text-gray-600 mb-1">Projection</div>
+                  <div className="text-xs font-semibold text-gray-600 mb-1">{t('weeklyLoad.projection')}</div>
                   <button
                     type="button"
                     onClick={() => setShowProjection((v) => !v)}
                     className="flex items-center justify-between w-full text-sm border border-gray-300 rounded-lg px-3 py-2 text-gray-700 bg-white h-10 hover:bg-gray-50 transition-colors"
                   >
-                    <span>Project planned workouts forward</span>
+                    <span>{t('weeklyLoad.projectForward')}</span>
                     <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${showProjection ? 'bg-primary' : 'bg-gray-300'}`}>
                       <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${showProjection ? 'translate-x-4' : 'translate-x-0.5'}`} />
                     </span>
                   </button>
-                  <p className="mt-1 text-[11px] text-gray-400">Uses planned TSS to forecast Fitness, Form &amp; Fatigue up to 8 weeks ahead.</p>
+                  <p className="mt-1 text-[11px] text-gray-400">{t('formFitness.projectionHint')}</p>
                 </div>
 
                 {hasWellness && (
                   <div>
-                    <div className="text-xs font-semibold text-gray-600 mb-1">Recovery overlay</div>
+                    <div className="text-xs font-semibold text-gray-600 mb-1">{t('formFitness.recoveryOverlay')}</div>
                     <button
                       type="button"
                       onClick={() => setShowRecovery((v) => !v)}
                       className="flex items-center justify-between w-full text-sm border border-gray-300 rounded-lg px-3 py-2 text-gray-700 bg-white h-10 hover:bg-gray-50 transition-colors"
                     >
-                      <span>Show resting HR &amp; HRV</span>
+                      <span>{t('formFitness.showRecovery')}</span>
                       <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${showRecovery ? 'bg-primary' : 'bg-gray-300'}`}>
                         <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${showRecovery ? 'translate-x-4' : 'translate-x-0.5'}`} />
                       </span>
                     </button>
-                    <p className="mt-1 text-[11px] text-gray-400">Overlays Apple Health resting heart rate &amp; HRV so you can spot rising fatigue / overtraining.</p>
+                    <p className="mt-1 text-[11px] text-gray-400">{t('formFitness.recoveryHint')}</p>
                   </div>
                 )}
 
@@ -870,7 +881,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
                     }}
                     className="h-10 px-4 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-200 transition-colors w-full"
                   >
-                    Open glossary
+                    {t('filters.openGlossary')}
                   </button>
                   <button
                     onClick={() => {
@@ -879,9 +890,9 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
                     }}
                     className="h-10 px-4 text-sm bg-white hover:bg-gray-50 rounded-lg border border-gray-200 transition-colors w-full"
                     disabled={!zoomRange}
-                    title={!zoomRange ? 'No zoom active' : 'Reset zoom'}
+                    title={!zoomRange ? t('formFitness.noZoom') : t('formFitness.resetZoom')}
                   >
-                    Reset zoom
+                    {t('formFitness.resetZoom')}
                   </button>
                 </div>
               </div>
@@ -893,13 +904,13 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
         {insights && (
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mb-2">
             <div className="rounded-lg border border-blue-100 bg-blue-50/60 px-2 py-1.5">
-              <div className="text-[10px] uppercase tracking-wide text-gray-500 font-semibold">Fitness</div>
+              <div className="text-[10px] uppercase tracking-wide text-gray-500 font-semibold">{t('common:metrics.fitness')}</div>
               <div className="text-lg sm:text-xl font-bold text-blue-600 tabular-nums leading-tight">{insights.fitness}</div>
               <div className="text-[10px] text-gray-500 truncate">{deltaDisplayText(insights.fitnessDelta, insights.deltaLabel)}</div>
               <div className="text-[10px] font-semibold text-blue-600 truncate">{insights.fitnessStatus}</div>
             </div>
             <div className="rounded-lg border border-orange-100 bg-orange-50/60 px-2 py-1.5">
-              <div className="text-[10px] uppercase tracking-wide text-gray-500 font-semibold">Form</div>
+              <div className="text-[10px] uppercase tracking-wide text-gray-500 font-semibold">{t('common:metrics.form')}</div>
               <div className={`text-lg sm:text-xl font-bold tabular-nums leading-tight ${insights.form < 0 ? 'text-orange-600' : 'text-orange-500'}`}>
                 {insights.form > 0 ? `+${insights.form}` : insights.form}
               </div>
@@ -907,7 +918,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
               <div className="text-[10px] font-semibold text-orange-600 truncate">{insights.formStatus}</div>
             </div>
             <div className="rounded-lg border border-pink-100 bg-pink-50/60 px-2 py-1.5">
-              <div className="text-[10px] uppercase tracking-wide text-gray-500 font-semibold">Fatigue</div>
+              <div className="text-[10px] uppercase tracking-wide text-gray-500 font-semibold">{t('common:metrics.fatigue')}</div>
               <div className="text-lg sm:text-xl font-bold text-pink-600 tabular-nums leading-tight">{insights.fatigue}</div>
               <div className="text-[10px] text-gray-500 truncate">{deltaDisplayText(insights.fatigueDelta, insights.deltaLabel)}</div>
               <div className="text-[10px] font-semibold text-pink-600 truncate">{insights.fatigueStatus}</div>
@@ -920,8 +931,8 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
             <button
               onClick={handleZoomReset}
               className="absolute top-2 right-2 z-10 p-1.5 bg-white hover:bg-gray-50 rounded-full shadow-md border border-gray-200 transition-colors"
-              aria-label="Reset zoom"
-              title="Reset zoom"
+              aria-label={t('formFitness.resetZoom')}
+              title={t('formFitness.resetZoom')}
             >
               <ArrowPathIcon className="w-4 h-4 text-gray-600" />
             </button>
@@ -947,6 +958,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
             <CartesianGrid yAxisId="tss" strokeDasharray="3 3" stroke="#e5e7eb" />
             <XAxis 
               dataKey="dateLabel" 
+              tickFormatter={axisDateLabel}
               tick={{ fontSize: isMobile ? 10 : 12, fill: '#6b7280' }}
               interval="preserveStartEnd"
             />
@@ -964,7 +976,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
               width={isMobile ? 32 : 40}
               domain={[axisDomains.min, axisDomains.max]}
               tick={{ fontSize: isMobile ? 10 : 12, fill: PMC_COLORS.form }}
-              label={{ value: 'Form (TSB)', angle: 90, position: 'insideRight', offset: 10, style: { fontSize: 10, fill: PMC_COLORS.form } }}
+              label={{ value: t('formFitness.axisForm'), angle: 90, position: 'insideRight', offset: 10, style: { fontSize: 10, fill: PMC_COLORS.form } }}
             />
             {showRecovery && hasWellness && (
               <YAxis yAxisId="recovery" orientation="right" hide domain={['auto', 'auto']} />
@@ -980,8 +992,8 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
                 const dataPoint = chartDataExtended.find(d => d.dateLabel === label);
                 if (dataPoint) {
                   const date = new Date(dataPoint.date);
-                  const base = date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
-                  return dataPoint.projected ? `${base} · Planned` : base;
+                  const base = date.toLocaleDateString(getLocale('en-US'), { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+                  return dataPoint.projected ? t('formFitness.plannedDate', { date: base }) : base;
                 }
                 return label;
               }}
@@ -993,7 +1005,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
               yAxisId="tss"
               type="monotone"
               dataKey="Fitness"
-              name="Fitness"
+              name={t('common:metrics.fitness')}
               stroke={PMC_COLORS.fitness}
               fillOpacity={1}
               fill="url(#colorFitness)"
@@ -1003,7 +1015,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
               yAxisId="tss"
               type="monotone"
               dataKey="Fatigue"
-              name="Fatigue"
+              name={t('common:metrics.fatigue')}
               stroke={PMC_COLORS.fatigue}
               strokeWidth={2.5}
               dot={false}
@@ -1013,7 +1025,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
               yAxisId="tsb"
               type="monotone"
               dataKey="Form"
-              name="Form"
+              name={t('common:metrics.form')}
               stroke={PMC_COLORS.form}
               strokeWidth={2.5}
               dot={false}
@@ -1022,8 +1034,8 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
             {/* ── Recovery overlay (Apple Health) — thin lines on a hidden right axis ── */}
             {showRecovery && hasWellness && (
               <>
-                <Line yAxisId="recovery" type="monotone" dataKey="rhr" name="Resting HR" stroke="#f43f5e" strokeWidth={1.5} dot={false} connectNulls isAnimationActive={false} />
-                <Line yAxisId="recovery" type="monotone" dataKey="hrv" name="HRV" stroke="#10b981" strokeWidth={1.5} strokeDasharray="2 2" dot={false} connectNulls isAnimationActive={false} />
+                <Line yAxisId="recovery" type="monotone" dataKey="rhr" name={t('common:metrics.restingHr')} stroke="#f43f5e" strokeWidth={1.5} dot={false} connectNulls isAnimationActive={false} />
+                <Line yAxisId="recovery" type="monotone" dataKey="hrv" name={t('common:metrics.hrv')} stroke="#10b981" strokeWidth={1.5} strokeDasharray="2 2" dot={false} connectNulls isAnimationActive={false} />
               </>
             )}
             {/* ── Future projection from planned workouts (dashed) ── */}
@@ -1035,11 +1047,11 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
                   x={todayLabel}
                   stroke="#94a3b8"
                   strokeDasharray="4 3"
-                  label={{ value: 'Today', position: 'insideTopLeft', fontSize: 10, fontWeight: 700, fill: '#64748b' }}
+                  label={{ value: t('common:time.today'), position: 'insideTopLeft', fontSize: 10, fontWeight: 700, fill: '#64748b' }}
                 />
-                <Line yAxisId="tss" type="monotone" dataKey="FitnessProj" name="Fitness" stroke={PMC_COLORS.fitness} strokeDasharray="5 4" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
-                <Line yAxisId="tss" type="monotone" dataKey="FatigueProj" name="Fatigue" stroke={PMC_COLORS.fatigue} strokeDasharray="5 4" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
-                <Line yAxisId="tsb" type="monotone" dataKey="FormProj" name="Form" stroke={PMC_COLORS.form} strokeDasharray="5 4" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
+                <Line yAxisId="tss" type="monotone" dataKey="FitnessProj" name={t('common:metrics.fitness')} stroke={PMC_COLORS.fitness} strokeDasharray="5 4" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
+                <Line yAxisId="tss" type="monotone" dataKey="FatigueProj" name={t('common:metrics.fatigue')} stroke={PMC_COLORS.fatigue} strokeDasharray="5 4" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
+                <Line yAxisId="tsb" type="monotone" dataKey="FormProj" name={t('common:metrics.form')} stroke={PMC_COLORS.form} strokeDasharray="5 4" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls />
               </>
             )}
             <ReferenceLine
@@ -1056,7 +1068,7 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
                 strokeDasharray="6 4"
                 strokeWidth={1.5}
                 label={{
-                  value: `Target ${Math.round(raceTarget.ctl)} CTL · ${raceTarget.name}`,
+                  value: t('formFitness.raceTarget', { ctl: Math.round(raceTarget.ctl), name: raceTarget.name }),
                   position: 'insideTopRight',
                   fontSize: 10,
                   fontWeight: 700,
@@ -1073,31 +1085,31 @@ const FormFitnessChart = ({ athleteId, activities = null, userProfile = null, ac
       <div className="flex flex-wrap justify-center gap-3 sm:gap-4 mt-2">
         <div className="flex items-center gap-1.5">
           <div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div>
-          <span className="text-xs text-gray-600">Fitness</span>
+          <span className="text-xs text-gray-600">{t('common:metrics.fitness')}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-2.5 h-2.5 rounded-full bg-orange-500"></div>
-          <span className="text-xs text-gray-600">Form</span>
+          <span className="text-xs text-gray-600">{t('common:metrics.form')}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: PMC_COLORS.fatigue }}></div>
-          <span className="text-xs text-gray-600">Fatigue</span>
+          <span className="text-xs text-gray-600">{t('common:metrics.fatigue')}</span>
         </div>
         {hasProjection && (
           <div className="flex items-center gap-1.5">
             <svg width="16" height="5" aria-hidden><line x1="0" y1="2.5" x2="16" y2="2.5" stroke="#64748b" strokeWidth="2" strokeDasharray="4 3" /></svg>
-            <span className="text-xs text-gray-600">Planned (projected)</span>
+            <span className="text-xs text-gray-600">{t('weeklyLoad.planned')}</span>
           </div>
         )}
         {showRecovery && hasWellness && (
           <>
             <div className="flex items-center gap-2">
               <svg width="20" height="6" aria-hidden><line x1="0" y1="3" x2="20" y2="3" stroke="#f43f5e" strokeWidth="2" /></svg>
-              <span className="text-sm text-gray-600">Resting HR</span>
+              <span className="text-sm text-gray-600">{t('common:metrics.restingHr')}</span>
             </div>
             <div className="flex items-center gap-2">
               <svg width="20" height="6" aria-hidden><line x1="0" y1="3" x2="20" y2="3" stroke="#10b981" strokeWidth="2" strokeDasharray="2 2" /></svg>
-              <span className="text-sm text-gray-600">HRV</span>
+              <span className="text-sm text-gray-600">{t('common:metrics.hrv')}</span>
             </div>
           </>
         )}

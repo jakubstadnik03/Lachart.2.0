@@ -12,6 +12,12 @@ import {
   getCPStravaBestEfforts,
 } from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
+import { useTranslation, getLanguage } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale } from '../../i18n/format';
+
+// No-arg toLocaleDateString used the browser locale; keep that for English.
+const dateLocale = () => (getLanguage() === 'en' ? undefined : getLocale());
 
 /** Parse "MM:SS" or numeric string into seconds. Returns NaN on failure. */
 function parseDuration(str) {
@@ -47,6 +53,7 @@ function latestLt2(lactateTests, sport) {
 /* ─────────────────────────── Effort row ─────────────────────────────────── */
 
 function EffortRow({ effort, sport, onChange, onDelete, idx }) {
+  const { t } = useTranslation('testAnalysis');
   const isPace = sport === 'run' || sport === 'swim';
   const valuePlaceholder = sport === 'bike' ? 'W' : 'MM:SS';
   const valueDisplay = isPace && Number.isFinite(Number(effort.value)) && Number(effort.value) > 0
@@ -85,7 +92,7 @@ function EffortRow({ effort, sport, onChange, onDelete, idx }) {
         type="button"
         onClick={onDelete}
         className="text-red-500 hover:text-red-700 transition-colors"
-        title="Remove effort"
+        title={t('cpTest.editor.removeEffort')}
       >
         <Trash size={14} />
       </button>
@@ -96,6 +103,7 @@ function EffortRow({ effort, sport, onChange, onDelete, idx }) {
 /* ─────────────────────────── Test card (read mode) ──────────────────────── */
 
 function CPTestCard({ test, lt2, onEdit, onDelete }) {
+  const { t } = useTranslation('testAnalysis');
   const sport = test.sport;
   const fmt = (v) => formatCpValue(v, sport);
   const compare = lt2?.value != null && test.cp != null
@@ -113,16 +121,16 @@ function CPTestCard({ test, lt2, onEdit, onDelete }) {
     <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="min-w-0">
-          <div className="font-bold text-gray-900 truncate">{test.title || 'CP Test'}</div>
+          <div className="font-bold text-gray-900 truncate">{test.title || t('cpTest.defaultTitle')}</div>
           <div className="text-xs text-gray-500 mt-0.5">
-            {new Date(test.date).toLocaleDateString()} · {sport} · {test.efforts?.length || 0} efforts
+            {t('cpTest.card.meta', { date: new Date(test.date).toLocaleDateString(dateLocale()), sport: t(`cpTest.sport.${sport}`, { defaultValue: sport }), count: test.efforts?.length || 0 })}
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button onClick={onEdit} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors" title="Edit">
+          <button onClick={onEdit} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors" title={t('common:actions.edit')}>
             <Edit2 size={14} />
           </button>
-          <button onClick={onDelete} className="p-1.5 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors" title="Delete">
+          <button onClick={onDelete} className="p-1.5 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors" title={t('common:actions.delete')}>
             <Trash size={14} />
           </button>
         </div>
@@ -130,11 +138,11 @@ function CPTestCard({ test, lt2, onEdit, onDelete }) {
 
       <div className="grid grid-cols-2 gap-3 mb-3">
         <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-3 border border-indigo-100">
-          <div className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Critical Power</div>
+          <div className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">{t('cpTest.card.criticalPower')}</div>
           <div className="text-2xl font-bold text-gray-900 mt-0.5">{fmt(test.cp)}</div>
         </div>
         <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 border border-amber-100">
-          <div className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">W' (work capacity)</div>
+          <div className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">{t('cpTest.card.wPrime')}</div>
           <div className="text-2xl font-bold text-gray-900 mt-0.5">
             {test.wPrime != null
               ? sport === 'bike'
@@ -147,7 +155,7 @@ function CPTestCard({ test, lt2, onEdit, onDelete }) {
 
       {compare && compare.agreement && (
         <div className={`rounded-xl border p-3 text-xs ${agreementColor[compare.agreement]}`}>
-          <div className="font-bold uppercase tracking-wider text-[10px] mb-0.5">vs LT2</div>
+          <div className="font-bold uppercase tracking-wider text-[10px] mb-0.5">{t('cpTest.card.vsLt2')}</div>
           <div className="flex items-baseline justify-between gap-2">
             <div>
               CP <strong>{fmt(test.cp)}</strong> · LT2 <strong>{fmt(lt2.value)}</strong>
@@ -158,16 +166,16 @@ function CPTestCard({ test, lt2, onEdit, onDelete }) {
             </div>
           </div>
           <div className="mt-1 text-[11px] opacity-80">
-            {compare.agreement === 'excellent' && 'Excellent agreement — high confidence in zones.'}
-            {compare.agreement === 'good' && 'Good agreement — within typical 5–10 % range.'}
-            {compare.agreement === 'fair' && 'Fair agreement — check protocol or measurement quality.'}
-            {compare.agreement === 'poor' && 'Large disagreement — re-test or check one of the measurements.'}
+            {compare.agreement === 'excellent' && t('cpTest.agreement.excellent')}
+            {compare.agreement === 'good' && t('cpTest.agreement.good')}
+            {compare.agreement === 'fair' && t('cpTest.agreement.fair')}
+            {compare.agreement === 'poor' && t('cpTest.agreement.poor')}
           </div>
         </div>
       )}
 
       <details className="mt-3 text-xs text-gray-500">
-        <summary className="cursor-pointer hover:text-gray-700">Show efforts ({test.efforts?.length || 0})</summary>
+        <summary className="cursor-pointer hover:text-gray-700">{t('cpTest.card.showEfforts', { n: test.efforts?.length || 0 })}</summary>
         <div className="mt-2 space-y-1">
           {(test.efforts || []).map((e, i) => (
             <div key={i} className="flex justify-between border-b border-gray-50 py-1">
@@ -184,9 +192,10 @@ function CPTestCard({ test, lt2, onEdit, onDelete }) {
 /* ─────────────────────────── Test editor / new ─────────────────────────── */
 
 function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
+  const { t } = useTranslation('testAnalysis');
   const { addNotification } = useNotification();
   const [draft, setDraft] = useState(() => ({
-    title: initial?.title || 'CP Test',
+    title: initial?.title || t('cpTest.defaultTitle'),
     sport: initial?.sport || sport || 'bike',
     date: initial?.date
       ? new Date(initial.date).toISOString().slice(0, 10)
@@ -236,10 +245,10 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
       setStravaSuggestions(data);
       const any = (data?.results || []).some(r => (r.candidates || []).length > 0);
       if (!any) {
-        addNotification('No matching Strava efforts found in the last 180 days.', 'info');
+        addNotification(t('cpTest.editor.noStravaEfforts'), 'info');
       }
     } catch (err) {
-      addNotification(err?.response?.data?.error || 'Strava scan failed', 'error');
+      addNotification(err?.response?.data?.error || t('cpTest.editor.stravaScanFailed'), 'error');
     } finally {
       setStravaScanning(false);
     }
@@ -262,7 +271,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 
   const handleSave = async () => {
     if (!canSave) {
-      addNotification('Need at least 2 efforts with duration and value.', 'warning');
+      addNotification(t('cpTest.editor.needTwoEfforts'), 'warning');
       return;
     }
     setSaving(true);
@@ -279,10 +288,10 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
       const saved = initial?._id
         ? await updateCPTest(initial._id, payload)
         : await addCPTest(payload);
-      addNotification(initial?._id ? 'CP test updated.' : 'CP test created.', 'success');
+      addNotification(initial?._id ? t('cpTest.editor.updated') : t('cpTest.editor.created'), 'success');
       onSaved(saved);
     } catch (err) {
-      addNotification(err?.response?.data?.error || err?.message || 'Save failed', 'error');
+      addNotification(err?.response?.data?.error || err?.message || t('cpTest.editor.saveFailed'), 'error');
     } finally {
       setSaving(false);
     }
@@ -293,7 +302,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-bold text-gray-900 flex items-center gap-2">
           <Zap size={16} className="text-indigo-500" />
-          {initial?._id ? 'Edit CP test' : 'New CP test'}
+          {initial?._id ? t('cpTest.editor.editTitle') : t('cpTest.newTest')}
         </h3>
         <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">
           <X size={18} />
@@ -302,7 +311,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 
       <div className="grid grid-cols-2 gap-2 mb-3">
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1">Title</label>
+          <label className="block text-[11px] font-medium text-gray-600 mb-1">{t('common:people.title')}</label>
           <input
             type="text"
             value={draft.title}
@@ -311,7 +320,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
           />
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1">Date</label>
+          <label className="block text-[11px] font-medium text-gray-600 mb-1">{t('common:time.date')}</label>
           <input
             type="date"
             value={draft.date}
@@ -320,24 +329,24 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
           />
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1">Sport</label>
+          <label className="block text-[11px] font-medium text-gray-600 mb-1">{t('common:people.sport')}</label>
           <select
             value={draft.sport}
             onChange={(e) => setDraft(d => ({ ...d, sport: e.target.value }))}
             className="w-full p-1.5 text-sm border border-gray-200 rounded-lg bg-white"
           >
-            <option value="bike">Bike</option>
-            <option value="run">Run</option>
-            <option value="swim">Swim</option>
+            <option value="bike">{t('cpTest.sportName.bike')}</option>
+            <option value="run">{t('cpTest.sportName.run')}</option>
+            <option value="swim">{t('cpTest.sportName.swim')}</option>
           </select>
         </div>
         <div>
-          <label className="block text-[11px] font-medium text-gray-600 mb-1">Notes</label>
+          <label className="block text-[11px] font-medium text-gray-600 mb-1">{t('common:people.notes')}</label>
           <input
             type="text"
             value={draft.notes}
             onChange={(e) => setDraft(d => ({ ...d, notes: e.target.value }))}
-            placeholder="optional"
+            placeholder={t('common:status.optional')}
             className="w-full p-1.5 text-sm border border-gray-200 rounded-lg"
           />
         </div>
@@ -345,23 +354,23 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 
       <div className="rounded-xl border border-gray-100 bg-gray-50/40 p-3 mb-3">
         <div className="flex items-center justify-between mb-2">
-          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Efforts</div>
+          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{t('cpTest.editor.efforts')}</div>
           <button
             type="button"
             onClick={handleScanStrava}
             disabled={stravaScanning}
             className="flex items-center gap-1 px-2 py-1 text-[10px] font-semibold text-orange-700 bg-orange-50 border border-orange-200 rounded-lg hover:bg-orange-100 disabled:opacity-50 transition-colors"
-            title="Scan recent Strava activities and propose efforts matching the durations below"
+            title={t('cpTest.editor.stravaHint')}
           >
             <Download size={11} />
-            {stravaScanning ? 'Scanning Strava…' : 'Import from Strava'}
+            {stravaScanning ? t('cpTest.editor.scanning') : t('cpTest.editor.importStrava')}
           </button>
         </div>
 
         <div className="grid grid-cols-[28px_1fr_1fr_28px] gap-2 items-center text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 px-0.5">
           <div className="text-center">#</div>
-          <div className="text-center">Duration</div>
-          <div className="text-center">{draft.sport === 'bike' ? 'Power (W)' : draft.sport === 'swim' ? 'Pace /100m' : 'Pace /km'}</div>
+          <div className="text-center">{t('common:metrics.duration')}</div>
+          <div className="text-center">{draft.sport === 'bike' ? t('cpCharts.powerW') : draft.sport === 'swim' ? t('cpCharts.paceSwim') : t('cpCharts.paceRun')}</div>
           <div />
         </div>
         {(draft.efforts || []).map((effort, idx) => (
@@ -379,7 +388,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
           onClick={addEffort}
           className="mt-1 w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors"
         >
-          <Plus size={12} /> Add effort
+          <Plus size={12} /> {t('cpTest.editor.addEffort')}
         </button>
 
         {/* Strava suggestions — shown after Scan returns results. Each target
@@ -389,10 +398,10 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
             {(stravaSuggestions.results || []).map(group => (
               <div key={group.targetSec} className="bg-orange-50/50 border border-orange-100 rounded-lg p-2">
                 <div className="text-[10px] font-bold text-orange-700 mb-1">
-                  Best near {fmtMMSS(group.targetSec)} ({group.candidates.length})
+                  {t('cpTest.editor.bestNear', { time: fmtMMSS(group.targetSec), n: group.candidates.length })}
                 </div>
                 {group.candidates.length === 0 ? (
-                  <div className="text-[11px] text-gray-400 italic">No matching activities.</div>
+                  <div className="text-[11px] text-gray-400 italic">{t('cpTest.editor.noMatching')}</div>
                 ) : (
                   group.candidates.map((c) => (
                     <button
@@ -404,7 +413,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
                       <div className="min-w-0 flex-1">
                         <div className="text-gray-700 truncate">{c.name}</div>
                         <div className="text-gray-400 text-[10px]">
-                          {new Date(c.date).toLocaleDateString()} · {fmtMMSS(c.durationSec)}
+                          {new Date(c.date).toLocaleDateString(dateLocale())} · {fmtMMSS(c.durationSec)}
                         </div>
                       </div>
                       <div className="font-mono font-bold text-gray-900 shrink-0">
@@ -421,7 +430,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 
       {fit.valid && (
         <div className="rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 p-3 mb-3">
-          <div className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider mb-1">Live fit</div>
+          <div className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider mb-1">{t('cpTest.editor.liveFit')}</div>
           <div className="flex items-center justify-around text-sm mb-2">
             <div>
               <div className="text-[10px] text-indigo-700 font-semibold">CP</div>
@@ -457,7 +466,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
           onClick={onCancel}
           className="flex-1 px-3 py-2 text-sm text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors"
         >
-          Cancel
+          {t('common:actions.cancel')}
         </button>
         <button
           type="button"
@@ -465,7 +474,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
           disabled={!canSave || saving}
           className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          <Save size={14} /> {saving ? 'Saving…' : initial?._id ? 'Update' : 'Save'}
+          <Save size={14} /> {saving ? t('common:actions.saving') : initial?._id ? t('common:actions.update') : t('common:actions.save')}
         </button>
       </div>
     </div>
@@ -475,6 +484,7 @@ function CPTestEditor({ initial, athleteId, sport, onSaved, onCancel }) {
 /* ─────────────────────────── Main panel ─────────────────────────────────── */
 
 export default function CPTestPanel({ athleteId, sport = 'bike' }) {
+  const { t: tr } = useTranslation('testAnalysis');
   const { addNotification } = useNotification();
   const [tests, setTests] = useState([]);
   const [lactateTests, setLactateTests] = useState([]);
@@ -514,13 +524,13 @@ export default function CPTestPanel({ athleteId, sport = 'bike' }) {
   };
 
   const handleDelete = async (test) => {
-    if (!window.confirm(`Delete CP test from ${new Date(test.date).toLocaleDateString()}?`)) return;
+    if (!window.confirm(tr('cpTest.panel.confirmDelete', { date: new Date(test.date).toLocaleDateString(dateLocale()) }))) return;
     try {
       await deleteCPTest(test._id);
       setTests(prev => prev.filter(t => t._id !== test._id));
-      addNotification('CP test deleted.', 'success');
+      addNotification(tr('cpTest.panel.deleted'), 'success');
     } catch (err) {
-      addNotification(err?.response?.data?.error || 'Delete failed', 'error');
+      addNotification(err?.response?.data?.error || tr('cpTest.panel.deleteFailed'), 'error');
     }
   };
 
@@ -530,7 +540,7 @@ export default function CPTestPanel({ athleteId, sport = 'bike' }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Zap size={16} className="text-indigo-500" />
-          <h3 className="font-bold text-gray-900">Critical Power Tests</h3>
+          <h3 className="font-bold text-gray-900">{tr('cpTest.panel.title')}</h3>
           <span className="text-xs text-gray-400">({filtered.length})</span>
         </div>
         {!editing && (
@@ -538,7 +548,7 @@ export default function CPTestPanel({ athleteId, sport = 'bike' }) {
             onClick={() => setEditing('new')}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition-colors"
           >
-            <Plus size={12} /> New CP test
+            <Plus size={12} /> {tr('cpTest.newTest')}
           </button>
         )}
       </div>
@@ -546,8 +556,11 @@ export default function CPTestPanel({ athleteId, sport = 'bike' }) {
       {/* LT2 reference banner */}
       {lt2 && !editing && (
         <div className="rounded-xl bg-blue-50 border border-blue-100 p-3 text-xs text-blue-800">
-          <strong>Latest LT2 ({sport}):</strong> {formatCpValue(lt2.value, sport)} from{' '}
-          {new Date(lt2.testDate).toLocaleDateString()} — used for comparison below.
+          <Trans
+            i18nKey="testAnalysis:cpTest.panel.latestLt2"
+            values={{ sport: tr(`cpTest.sport.${sport}`, { defaultValue: sport }), value: formatCpValue(lt2.value, sport), date: new Date(lt2.testDate).toLocaleDateString(dateLocale()) }}
+            components={{ b: <strong /> }}
+          />
         </div>
       )}
 
@@ -556,8 +569,8 @@ export default function CPTestPanel({ athleteId, sport = 'bike' }) {
       {!editing && filtered.length >= 2 && (
         <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <h4 className="text-sm font-bold text-gray-900">CP progression</h4>
-            <span className="text-[10px] text-gray-400">{filtered.length} tests</span>
+            <h4 className="text-sm font-bold text-gray-900">{tr('cpTest.panel.progression')}</h4>
+            <span className="text-[10px] text-gray-400">{tr('cpTest.panel.testsCount', { count: filtered.length })}</span>
           </div>
           <CPTrendChart tests={filtered} sport={sport} height={180} />
         </div>
@@ -586,10 +599,10 @@ export default function CPTestPanel({ athleteId, sport = 'bike' }) {
 
       {/* List */}
       {loading ? (
-        <div className="text-center text-sm text-gray-400 py-8">Loading…</div>
+        <div className="text-center text-sm text-gray-400 py-8">{tr('common:status.loading')}</div>
       ) : filtered.length === 0 && !editing ? (
         <div className="text-center text-sm text-gray-400 py-8 bg-gray-50 rounded-2xl border border-gray-100">
-          No CP tests yet for {sport}. Click <strong>New CP test</strong> to add the first one.
+          <Trans i18nKey="testAnalysis:cpTest.panel.empty" values={{ sport: tr(`cpTest.sport.${sport}`, { defaultValue: sport }) }} components={{ b: <strong /> }} />
         </div>
       ) : (
         <div className="space-y-2">

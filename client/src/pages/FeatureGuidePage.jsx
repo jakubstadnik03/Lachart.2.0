@@ -21,6 +21,10 @@ import { GUIDE_SCROLL_TOP_EVENT } from '../utils/guideEvents';
 import { requestTrainingZonesModal } from '../utils/trainingZonesSetup';
 import { openGuideEntry } from '../utils/guideOpen';
 import WaysToUse from '../components/guide/WaysToUse';
+import { getFixedT, useTranslation } from '../i18n';
+import tc from '../i18n/content';
+
+const tr = getFixedT('guide');
 
 function FeatureCard({ entry, onOpen }) {
   const Icon = entry.icon;
@@ -52,20 +56,20 @@ function FeatureCard({ entry, onOpen }) {
         </div>
         <div className="min-w-0">
           {entry.label && (
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{entry.label}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{tc(entry.label)}</p>
           )}
-          <h3 className="font-semibold text-gray-900 leading-snug">{entry.title}</h3>
+          <h3 className="font-semibold text-gray-900 leading-snug">{tc(entry.title)}</h3>
         </div>
       </div>
 
-      <p className="text-sm text-gray-600 leading-relaxed mt-3">{entry.body}</p>
+      <p className="text-sm text-gray-600 leading-relaxed mt-3">{tc(entry.body)}</p>
 
       {entry.bullets.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {entry.bullets.map((b) => (
             <li key={b} className="flex gap-2 text-[13px] text-gray-500 leading-snug">
               <span className="mt-[7px] w-1 h-1 rounded-full flex-shrink-0" style={{ backgroundColor: accent }} />
-              <span>{b}</span>
+              <span>{tc(b)}</span>
             </li>
           ))}
         </ul>
@@ -77,7 +81,7 @@ function FeatureCard({ entry, onOpen }) {
         style={{ color: accent, touchAction: 'manipulation' }}
         className="mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold min-h-[44px] active:opacity-70"
       >
-        {entry.cta}
+        {tc(entry.cta)}
         {external
           ? <ArrowTopRightOnSquareIcon className="w-4 h-4" />
           : <span aria-hidden="true">→</span>}
@@ -94,6 +98,7 @@ function FeatureCard({ entry, onOpen }) {
  * the athlete to Mail, and most people do not come back.
  */
 const QuestionForm = React.forwardRef(function QuestionForm({ user, textareaRef }, ref) {
+  useTranslation('guide'); // re-render on a language change
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState(user?.email || '');
   const [state, setState] = useState('idle'); // idle | sending | sent | error
@@ -118,7 +123,7 @@ const QuestionForm = React.forwardRef(function QuestionForm({ user, textareaRef 
       setMessage('');
     } catch (err) {
       setState('error');
-      setError(err?.text || err?.message || 'Could not send it. Please try again in a moment.');
+      setError(err?.text || err?.message || tr('failed'));
     }
   };
 
@@ -126,16 +131,16 @@ const QuestionForm = React.forwardRef(function QuestionForm({ user, textareaRef 
     return (
       <div ref={ref} className="bg-white rounded-2xl border border-green-200 p-6 text-center">
         <CheckCircleIcon className="w-8 h-8 text-green-500 mx-auto" />
-        <p className="font-semibold text-gray-900 mt-2">Sent — thank you.</p>
+        <p className="font-semibold text-gray-900 mt-2">{tr('sent')}</p>
         <p className="text-sm text-gray-500 mt-1">
-          We read every one of these{email.trim() ? ` and will reply to ${email.trim()}` : ''}.
+          {email.trim() ? tr('readReply', { email: email.trim() }) : tr('readAll')}
         </p>
         <button
           type="button"
           onClick={() => setState('idle')}
           className="mt-3 text-sm font-semibold text-primary min-h-[44px]"
         >
-          Ask something else
+          {tr('another')}
         </button>
       </div>
     );
@@ -143,12 +148,12 @@ const QuestionForm = React.forwardRef(function QuestionForm({ user, textareaRef 
 
   return (
     <form ref={ref} onSubmit={send} className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6">
-      <h2 className="text-lg font-bold text-gray-900">Still have a question?</h2>
+      <h2 className="text-lg font-bold text-gray-900">{tr('still')}</h2>
       <p className="text-sm text-gray-500 mt-1">
-        Ask about anything above — or tell us what the app is missing. It lands in our inbox.
+        {tr('stillHint')}
       </p>
 
-      <label htmlFor="guide-question" className="sr-only">Your question</label>
+      <label htmlFor="guide-question" className="sr-only">{tr('yourQ')}</label>
       <textarea
         ref={textareaRef}
         onFocus={() => pinShellDuringKeyboard()}
@@ -157,12 +162,12 @@ const QuestionForm = React.forwardRef(function QuestionForm({ user, textareaRef 
         onChange={(e) => setMessage(e.target.value)}
         rows={4}
         maxLength={5000}
-        placeholder="What would you like to know?"
+        placeholder={tr('qPh')}
         className="mt-4 w-full rounded-xl border border-gray-200 p-3 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-primary/50 resize-y"
       />
 
       <label htmlFor="guide-email" className="block text-xs font-medium text-gray-500 mt-3">
-        Where should we reply?
+        {tr('where')}
       </label>
       <input
         id="guide-email"
@@ -187,13 +192,14 @@ const QuestionForm = React.forwardRef(function QuestionForm({ user, textareaRef 
         style={{ touchAction: 'manipulation' }}
         className="mt-4 w-full min-h-[48px] rounded-xl bg-primary text-white font-semibold disabled:opacity-40 active:opacity-80"
       >
-        {state === 'sending' ? 'Sending…' : 'Send question'}
+        {state === 'sending' ? tr('sending') : tr('send')}
       </button>
     </form>
   );
 });
 
 export default function FeatureGuidePage() {
+  const { language } = useTranslation('guide');
   const navigate = useNavigate();
   const { user } = useAuth();
   const [query, setQuery] = useState('');
@@ -229,7 +235,9 @@ export default function FeatureGuidePage() {
 
   const sections = useMemo(
     () => buildFeatureGuide({ isCoach, isAdmin, stravaConnected, query }),
-    [isCoach, isAdmin, stravaConnected, query],
+    // `language`: the search also looks through the translated copy.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isCoach, isAdmin, stravaConnected, query, language],
   );
   const total = useMemo(
     () => countFeatures({ isCoach, isAdmin, stravaConnected }),
@@ -251,9 +259,9 @@ export default function FeatureGuidePage() {
       <div className="max-w-5xl mx-auto px-4 py-6 sm:py-10">
         <header className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">What you can do in LaChart</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">{tr('title')}</h1>
             <p className="text-sm text-gray-500 mt-1.5 leading-relaxed">
-              {total} things this app does, each one a tap away. Tap any card to go straight there.
+              {tr('intro', { n: total })}
             </p>
           </div>
           {/* Up here as well as at the bottom: someone who cannot find what they
@@ -265,7 +273,7 @@ export default function FeatureGuidePage() {
             className="flex-shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-4 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-primary active:opacity-70 hover:border-primary/40"
           >
             <EnvelopeIcon className="w-4 h-4" />
-            <span>Contact</span>
+            <span>{tr('contact')}</span>
           </button>
         </header>
 
@@ -279,8 +287,8 @@ export default function FeatureGuidePage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search — lactate, Garmin, races, zones…"
-            aria-label="Search features"
+            placeholder={tr('searchPh')}
+            aria-label={tr('searchAria')}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -290,7 +298,7 @@ export default function FeatureGuidePage() {
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label="Clear search"
+              aria-label={tr('clear')}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 active:text-gray-600"
             >
               <XMarkIcon className="w-5 h-5" />
@@ -300,21 +308,21 @@ export default function FeatureGuidePage() {
 
         {query && (
           <p className="text-xs text-gray-400 mt-2">
-            {shown === 0 ? 'Nothing matches that.' : `${shown} of ${total}`}
+            {shown === 0 ? tr('nothing') : tr('xOfY', { n: shown, total })}
           </p>
         )}
 
         {sections.length === 0 && (
           <div className="mt-8 bg-white rounded-2xl border border-gray-200 p-6 text-center">
             <p className="text-sm text-gray-600">
-              No feature matches “{query}”. Try a shorter word — or ask us on the support page.
+              {tr('noMatch', { query })}
             </p>
             <button
               type="button"
               onClick={() => navigate('/support')}
               className="mt-3 text-sm font-semibold text-primary min-h-[44px]"
             >
-              Open support →
+              {tr('openSupport')}
             </button>
           </div>
         )}
@@ -322,8 +330,8 @@ export default function FeatureGuidePage() {
         <div className="mt-6 space-y-8">
           {sections.map((section) => (
             <section key={section.id}>
-              <h2 className="text-lg font-bold text-gray-900">{section.title}</h2>
-              <p className="text-sm text-gray-500 mt-0.5">{section.blurb}</p>
+              <h2 className="text-lg font-bold text-gray-900">{tc(section.title)}</h2>
+              <p className="text-sm text-gray-500 mt-0.5">{tc(section.blurb)}</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {section.items.map((entry) => (
                   <FeatureCard key={entry.id} entry={entry} onOpen={open} />

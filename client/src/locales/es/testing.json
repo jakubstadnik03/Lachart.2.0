@@ -1,0 +1,536 @@
+{
+  "page": {
+    "allSports": "Todos los deportes",
+    "notify": {
+      "duplicates": "Aviso: se encontraron tests duplicados ({{count}}). Solo se muestran los únicos.",
+      "loadFailed": "No se pudieron cargar los tests",
+      "loadFailedRefresh": "No se pudieron cargar los tests. Actualiza la página.",
+      "athleteReset": "No se pudieron cargar los datos del deportista. Se volvió a tu perfil.",
+      "testNotFound": "Test no encontrado",
+      "noPermission": "No tienes permiso para ver este test",
+      "loadTimeout": "La carga del test tardó demasiado. La lista aún puede cargarse desde la caché — prueba a actualizar en un momento.",
+      "testLoadFailed": "No se pudo cargar el test",
+      "athleteDataFailed": "No se pudieron cargar los datos del deportista. Inténtalo de nuevo.",
+      "selectAthleteFirst": "Selecciona un deportista en la cabecera antes de guardar el test (las cuentas de evaluador no pueden guardar tests en su propio usuario).",
+      "unknownAthlete": "No se pudo determinar a qué deportista pertenece este test.",
+      "zonesUpdated": "Zonas de entrenamiento actualizadas con este test",
+      "confirmSendEmail": "¡Test creado correctamente! ¿Quieres enviar los resultados a {{email}}?",
+      "emailSent": "¡Test enviado al correo del deportista!",
+      "emailFailed": "Test creado, pero no se pudo enviar el correo"
+    },
+    "pendingBanner": "Deportista pendiente de confirmación — se pueden añadir tests, pero los datos del perfil están ocultos.",
+    "tabs": {
+      "tests": "Tests",
+      "history": "Historial"
+    },
+    "glossary": "Glosario",
+    "addAthleteTitle": "Añadir deportista y test",
+    "addAthlete": "Añadir deportista",
+    "newTest": "Nuevo test",
+    "renderError": "No se pudo mostrar este test — prueba a seleccionar otro de la lista.",
+    "empty": {
+      "title": "Aún no hay tests",
+      "body": "Añade tu primer test de lactato para empezar a seguir tu historial.",
+      "cta": "Añadir primer test"
+    },
+    "locked": {
+      "title": "Historial de umbrales y análisis",
+      "body": "Pásate a Pro para ver la evolución de tu LT1/LT2, recomendaciones de test y comparativas con la población.",
+      "cta": "Pasar a Pro"
+    },
+    "benchmarkLabel": "Premium · mira cómo se compara tu LT1/LT2 con la comunidad",
+    "pickSportInsights": "Selecciona un deporte concreto arriba para ver recomendaciones de protocolo y comparativas con la población.",
+    "pickSportCp": "Elige un deporte concreto arriba (ciclismo / carrera / natación) para gestionar los tests de Critical Power.",
+    "pickSportVlamax": "Elige un deporte concreto arriba para gestionar los tests de VLamax (sprint)."
+  },
+  "sportLower": {
+    "run": "carrera",
+    "bike": "ciclismo",
+    "swim": "natación"
+  },
+  "badge": {
+    "hide": "Ocultar test",
+    "show": "Nuevo test"
+  },
+  "newTest": {
+    "previewPoints": "Vista previa de la curva · {{count}} pts",
+    "previewEmpty": "Vista previa de la curva — vacía"
+  },
+  "section": {
+    "collapse": "Contraer {{title}}",
+    "expand": "Expandir {{title}}"
+  },
+  "retest": {
+    "plannedFor": "Retest previsto para el {{date}}",
+    "inDays_one": "En {{count}} día",
+    "inDays_other": "En {{count}} días",
+    "remindApp": "{{when}} · te lo recordaremos en la app",
+    "remindHere": "{{when}} · te lo recordaremos aquí",
+    "change": "Cambiar",
+    "dueTitle": "Te toca repetir el test",
+    "todayTitle": "Hoy toca repetir el test",
+    "dueBody": "Guárdalo y LaChart mostrará las dos curvas lado a lado — qué se movió y dónde.",
+    "addTest": "Añadir test",
+    "pushBack": "Posponer",
+    "notNow": "Ahora no",
+    "askTitle": "¿Cuándo vas a repetir el test?",
+    "askBody": "Un umbral solo dice algo cuando se mueve. Elige una fecha y te lo recordaremos en la app — sin correos.",
+    "dueOn": "Para el {{date}}",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "nextTest": "Próximo test",
+    "nativeDue": "Toca repetir el test",
+    "nativeToday": "Retest hoy",
+    "nativeDueBody": "Guárdalo y verás las dos curvas lado a lado — qué se movió y dónde.",
+    "nativePushBack": "Posponer",
+    "nativeAskBody": "Un umbral solo dice algo cuando se mueve. Elige una fecha — te lo recordaremos aquí, no por correo."
+  },
+  "tracker": {
+    "postSave": {
+      "title": "Tus zonas están listas",
+      "lead": "Este test te da las intensidades a las que entrenar. Conecta tu reloj y cada sesión se medirá automáticamente frente a ellas — tiempo en cada zona, carga de entrenamiento y si tu umbral se está moviendo de verdad.",
+      "caption": "Del test que acabas de guardar"
+    },
+    "standing": {
+      "title": "Tus zonas te esperan",
+      "lead": "Tienes umbrales de un test de lactato, pero nada se está midiendo frente a ellos. Conecta tu reloj y cada sesión lo hará — tiempo en cada zona, carga de entrenamiento y si tu umbral se está moviendo de verdad.",
+      "caption": "De tu último test"
+    },
+    "untested": {
+      "title": "Mira tus umbrales antes de hacer el test",
+      "lead": "Conecta tu reloj y LaChart lee tus entrenamientos para estimar dónde están tus umbrales — tu curva, tus zonas, sin laboratorio. Un test de lactato lo afinará después; con esto ya puedes empezar."
+    },
+    "openFailStrava": "No se pudo abrir Strava. Puedes conectarlo en Ajustes → Integraciones.",
+    "openFailGarmin": "No se pudo abrir Garmin. Puedes conectarlo en Ajustes → Integraciones.",
+    "lt1Label": "LT1 · aeróbico",
+    "lt2Label": "LT2 · anaeróbico",
+    "notCompared": "Ahora mismo no se compara nada con estos valores.",
+    "openingStrava": "Abriendo Strava…",
+    "connectStrava": "Conectar Strava",
+    "openingGarmin": "Abriendo Garmin…",
+    "connectGarmin": "Conectar Garmin",
+    "notNow": "Ahora no",
+    "laterHint": "También puedes hacerlo más tarde en Ajustes → Integraciones."
+  },
+  "strava": {
+    "startFailStrava": "No se pudo iniciar la conexión con Strava",
+    "startFailGarmin": "No se pudo iniciar la conexión con Garmin",
+    "appleConnected": "Apple Health conectado",
+    "appleFail": "No se pudo leer Apple Health. En Salud → Perfil → Apps → LaChart, activa Sueño, FC en reposo y VFC y vuelve a intentarlo.",
+    "titleAfter": "Tus zonas están listas",
+    "titleLoad": "Conecta Strava para recibir recomendaciones de test inteligentes",
+    "afterLead": "Conecta Strava, Garmin o Apple Health y cada sesión se medirá frente a las zonas LT1/LT2 de este test.",
+    "unlocks": "Lo que se desbloquea",
+    "unlockImport": "<b>Importación automática:</b> las sesiones llegan a tu calendario — sin subir nada",
+    "unlockZone": "<b>Tiempo en zona:</b> mira cuánto de cada entrenamiento estuvo en LT1 / LT2",
+    "unlockForm": "<b>Forma / forma física:</b> TSS a partir de tus umbrales, no de estimaciones genéricas",
+    "readingApple": "Leyendo Apple Health…",
+    "connectApple": "Conectar Apple Health",
+    "preferOther": "¿Prefieres otra fuente? <link>Abrir Integraciones</link>",
+    "loadLead": "Al conectar tu cuenta de Strava, LaChart puede analizar tus datos de carrera y ciclismo y darte recomendaciones personalizadas de test de lactato para ambos deportes.",
+    "whatYouGet": "Lo que obtienes:",
+    "getHr": "<b>Plan de test basado en FC:</b> protocolo de test de lactato recomendado a partir de tus actividades recientes de Strava (carrera y ciclismo) con datos de frecuencia cardíaca",
+    "getRun": "<b>Carrera:</b> ritmo inicial/final (min/km), duración del escalón y duración estimada — o sincroniza tus carreras de Strava para estimar el ritmo umbral automáticamente",
+    "getBike": "<b>Ciclismo:</b> potencia inicial/final (W), incremento y objetivos escalón a escalón a partir de tu perfil o de los datos de potencia de Strava",
+    "getLt": "<b>Estimaciones de LT1/LT2:</b> zonas de frecuencia cardíaca y de ritmo/potencia a partir de tu historial de entrenamiento; compáralas con los resultados de tus tests a lo largo del tiempo",
+    "howTitle": "Cómo funciona:",
+    "how1": "Conecta tu cuenta de Strava (se hace una sola vez)",
+    "how2": "LaChart analiza tus carreras y salidas en bici recientes (con FC y, en bici, potencia)",
+    "how3": "Recibe recomendaciones de protocolo: en carrera — rango de ritmo y duración; en bici — rango de potencia y escalones",
+    "how4": "Usa el protocolo sugerido cuando hagas tu test de lactato",
+    "maybeLater": "Quizá más tarde",
+    "connecting": "Conectando..."
+  },
+  "selector": {
+    "sameSportOnly": "Solo puedes comparar tests del mismo deporte",
+    "filterAll": "Todos",
+    "filterRun": "Carrera",
+    "filterBike": "Bici",
+    "filterSwim": "Natación",
+    "title": "Comparar tests",
+    "subtitle": "Elige dos o más tests para superponer sus curvas.",
+    "selected": "{{count}} seleccionados",
+    "selectedSport": "{{count}} seleccionados · {{sport}}",
+    "noTestsAny": "No se encontraron tests de ningún deporte",
+    "noTestsSport": "No se encontraron tests de {{sport}}",
+    "baseShort": "Basal: {{value}}",
+    "baseLong": "Lactato basal: {{value}}",
+    "showAll": "Mostrar todos ({{count}} tests)",
+    "previous": "Anterior",
+    "pageOf": "Página {{page}} de {{total}}",
+    "showLess": "Mostrar menos"
+  },
+  "comments": {
+    "roleTesting": "Evaluador",
+    "loadFailed": "No se pudieron cargar las notas.",
+    "postFailed": "No se pudo publicar la nota.",
+    "deleteFailed": "No se pudo eliminar la nota.",
+    "title": "Notas del entrenador",
+    "count_one": "{{count}} nota",
+    "count_other": "{{count}} notas",
+    "emptyCoach": "Aún no hay notas. Añade la primera abajo.",
+    "emptyAthlete": "Tu entrenador aún no ha añadido notas.",
+    "unknown": "Desconocido",
+    "deleteTitle": "Eliminar nota",
+    "placeholder": "Escribe una nota para tu deportista… (Ctrl+Enter para enviar)",
+    "adding": "Añadiendo…",
+    "add": "Añadir nota"
+  },
+  "addAthlete": {
+    "nameRequired": "El nombre y los apellidos son obligatorios",
+    "created": "¡Deportista creado correctamente!",
+    "createFailed": "No se pudo crear el deportista",
+    "title": "Añadir nuevo deportista",
+    "info": "Después de crear al deportista puedes crearle un test de inmediato con el formulario habitual.",
+    "name": "Nombre *",
+    "surname": "Apellidos *",
+    "dob": "Fecha de nacimiento",
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "height": "Altura (cm)",
+    "weight": "Peso (kg)",
+    "selectSport": "Selecciona el deporte",
+    "gender": "Sexo",
+    "specialization": "Especialidad",
+    "specPlaceholder": "p. ej., larga distancia, sprint...",
+    "creating": "Creando…",
+    "create": "Crear deportista"
+  },
+  "previous": {
+    "upgradeToPro": "Pasar a Pro",
+    "wall": {
+      "athleteTitle_one": "Este deportista tiene {{count}} test",
+      "athleteTitle_other": "Este deportista tiene {{count}} tests",
+      "ownTitle_one": "Has guardado {{count}} test",
+      "ownTitle_other": "Has guardado {{count}} tests",
+      "athleteBody": "El plan gratuito cubre los primeros {{limit}}. Desbloquea el historial completo para cambiar entre los {{total}} tests del deportista y seguir sus umbrales a lo largo del tiempo.",
+      "ownBody": "El plan gratuito cubre tus primeros {{limit}}. Desbloquea tu historial completo para cambiar entre los {{total}} tests y ver cómo se mueven tus umbrales con el tiempo.",
+      "cta": "Desbloquear historial completo"
+    },
+    "noTestsAny": "No hay tests de ningún deporte",
+    "noTestsSport": "No hay tests de {{sport}}",
+    "details": "Detalles del test",
+    "zones": {
+      "title": "Zonas de entrenamiento",
+      "body": "Desbloquea zonas de entrenamiento personalizadas a partir de tus umbrales de lactato."
+    },
+    "loadingPredictor": "Cargando predicción de carrera…",
+    "predictor": {
+      "title": "Predicción de ritmo de carrera",
+      "body": "Predice tus ritmos de competición a partir de los umbrales de tu test de lactato."
+    },
+    "compare": {
+      "title": "Compara tests a lo largo del tiempo",
+      "body": "Superpón tus curvas de lactato de distintas fechas para ver exactamente cómo ha cambiado tu forma física."
+    }
+  },
+  "form": {
+    "tutorial": {
+      "title": "Empieza por el título del test",
+      "titleExample": "Ejemplo: Test de lactato - Bici (15.3.2024)",
+      "sport": "Elige el deporte del test",
+      "sportExample": "Carrera, ciclismo o natación",
+      "weight": "Introduce tu peso",
+      "weightExample": "Valor en kg (p. ej., 75)",
+      "baseLa": "Introduce tu lactato basal",
+      "baseLaExample": "Muestra en reposo antes del calentamiento (p. ej., 1,2 mmol/L). No es el lactato del escalón 1: consulta los consejos de protocolo más abajo.",
+      "power": "Introduce la potencia o el ritmo del primer escalón",
+      "powerExample": "Ciclismo: vatios (p. ej., 200 W)\nCarrera/natación: ritmo (p. ej., 4:30)",
+      "heartRate": "Introduce la frecuencia cardíaca",
+      "heartRateExample": "Valor en pulsaciones por minuto (p. ej., 150)",
+      "lactate": "Introduce el lactato medido",
+      "lactateExample": "Valor en el momento de la muestra de este escalón (mmol/L, p. ej., 2,5). Potencia/FC = intensidad de todo el escalón.",
+      "skip": "Saltar tutorial",
+      "start": "Iniciar tutorial",
+      "label": "Tutorial"
+    },
+    "tips": {
+      "heading": "Consejos de protocolo: cómo introducir tu test",
+      "baseLaLabel": "La basal",
+      "baseLaText": "en reposo, antes del test",
+      "row1Label": "Fila 1",
+      "row1Text": "primer escalón de carga",
+      "lactateLabel": "Columna de lactato",
+      "lactateText": "valor medido en el momento de la muestra",
+      "powerHrLabel": "Potencia / FC",
+      "powerHrText": "intensidad de ese escalón",
+      "stoppedLabel": "Parada antes de tiempo",
+      "stoppedText": "¿el último escalón quedó incompleto? Activa la columna Dur. (ajustes del formulario, Mostrar columnas) e introduce el tiempo alcanzado, p. ej., 1:40. Cuenta con una velocidad o potencia proporcional."
+    },
+    "notify": {
+      "needInterval": "Añade al menos un escalón con potencia (o ritmo) y lactato antes de guardar.",
+      "saveUnavailable": "No se puede guardar en esta vista.",
+      "saved": "Datos del test guardados",
+      "saveFailed": "No se pudieron guardar los datos del test",
+      "titleRequired": "El título del test es obligatorio",
+      "sportRequired": "El deporte es obligatorio",
+      "baseLaInvalid": "El lactato basal debe ser un número positivo (o déjalo vacío).",
+      "wizardNeedStartStep": "Rellena Inicio e Incremento antes de generar.",
+      "wizardNeedAll": "Rellena primero el inicio, el incremento y el número de escalones.",
+      "wizardZeroStep": "El incremento no puede ser 0: todos los escalones tendrían el mismo valor.",
+      "generated_one": "Se ha generado {{count}} escalón.",
+      "generated_other": "Se han generado {{count}} escalones.",
+      "confirmDelete": "¿Seguro que quieres eliminar este test? Esta acción no se puede deshacer.",
+      "deleted": "Test eliminado",
+      "secondsRange": "Los segundos deben estar entre 0 y 59 (has puesto «{{value}}»)",
+      "paceFormat": "Usa el formato MM:SS (p. ej., 5:30): «{{value}}» no es un ritmo válido",
+      "anomalousRow": "Este valor es inferior al de un escalón anterior; probablemente es una errata (p. ej., 196 en vez de 296). No se incluirá en la curva de lactato."
+    },
+    "settings": {
+      "aria": "Ajustes de visualización del formulario",
+      "dialogAria": "Ajustes de visualización del formulario del test",
+      "title": "Ajustes de visualización",
+      "inputMode": "Modo de entrada",
+      "unitSystem": "Sistema de unidades",
+      "paceKm": "ritmo/km",
+      "paceMile": "ritmo/milla",
+      "showColumns": "Mostrar columnas",
+      "stageColTitle": "Mostrar u ocultar la columna Dur. / Dist. en la tabla de escalones",
+      "glucose": "Glucosa",
+      "runPowerTitle": "Mostrar u ocultar la columna de potencia de carrera (vatios), p. ej., Stryd",
+      "rpeScale": "Escala RPE",
+      "rpe": "RPE (1–10)",
+      "borg": "Borg (6–20)",
+      "showGlossary": "Mostrar glosario",
+      "glossaryTitle": "Glosario de entrenamiento"
+    },
+    "fields": {
+      "moreInfo": "Más información",
+      "titlePlaceholder": "Título del test *",
+      "descriptionPlaceholder": "Descripción de este test...",
+      "baseLa": "La basal",
+      "baseLaHint": "Antes del calentamiento, no el lactato del escalón 1",
+      "mustBePositive": "Debe ser un número positivo",
+      "leaveBlank": "Déjalo vacío si no mediste el lactato en reposo.",
+      "sportPlaceholder": "Deporte *",
+      "selectSport": "Elige un deporte para este test",
+      "conditions": "Condiciones",
+      "conditionsPlaceholder": "p. ej., indoor",
+      "weather": "Tiempo",
+      "weatherPlaceholder": "p. ej., 20 °C",
+      "fillField": "Rellena el campo {{field}}",
+      "fieldTitle": "título",
+      "fieldSport": "deporte",
+      "fieldBaseLa": "lactato basal"
+    },
+    "sports": {
+      "run": "Carrera",
+      "bike": "Ciclismo",
+      "swim": "Natación"
+    },
+    "protocol": {
+      "heading": "Protocolo y valores pre/post <opt>(opcional)</opt>",
+      "restingHr": "FC en reposo",
+      "preLoadHr": "FC previa a la carga",
+      "maxHr": "FC máx.",
+      "maxLactate": "Lactato máx.",
+      "recoveryHr": "FC recuperación +3 min",
+      "recoveryLa": "La recuperación +3 min",
+      "stageDuration": "Duración del escalón",
+      "stageDurationHint": "Tiempo desde el inicio del escalón hasta la muestra de sangre. Con escalones de 6 min y muestra en el minuto 5, introduce 5:00 (300 s). Los escalones de ≥ 4 min no cambian el cálculo de umbrales.",
+      "stageDurationPlaceholder": "p. ej., 300 (5 min)",
+      "stageDistance": "Distancia del escalón",
+      "meters": "metros",
+      "restBetween": "Descanso entre escalones",
+      "seconds": "segundos"
+    },
+    "columns": {
+      "int": "N.º",
+      "dur": "Dur.",
+      "dist": "Dist.",
+      "durTooltip": "Duración desde el inicio del escalón hasta la muestra de sangre (MM:SS). P. ej., 5:00 si la muestra es en el minuto 5 de un escalón de 6 min. Déjalo vacío para usar la duración de escalón del test. Si el último escalón se paró antes de tiempo, introduce el tiempo alcanzado (p. ej., 1:40): cuenta con una velocidad o potencia proporcional.",
+      "distTooltip": "Distancia de este escalón en metros. Déjalo vacío para usar el valor por defecto del test. Los escalones más cortos se excluyen de la curva para que no distorsionen la regresión, salvo un último escalón parado antes de tiempo, que cuenta con una velocidad proporcional.",
+      "switchToDuration": "Haz clic para cambiar a duración (MM:SS).",
+      "switchToDistance": "Haz clic para cambiar a distancia (metros).",
+      "power": "Potencia",
+      "pace": "Ritmo",
+      "speed": "Veloc.",
+      "showingPace": "Ahora se muestra el ritmo (MM:SS). Haz clic para cambiar a velocidad ({{unit}}).",
+      "showingSpeed": "Ahora se muestra la velocidad ({{unit}}). Haz clic para cambiar a ritmo (MM:SS).",
+      "runPower": "Pot.",
+      "runPowerTitle": "Potencia de carrera (vatios), p. ej., Stryd",
+      "hr": "FC",
+      "la": "La",
+      "laHint": "Medido en el momento de la muestra de este escalón (mmol/L).",
+      "glu": "Glu",
+      "rpe": "RPE",
+      "usingRpe": "Ahora se usa la escala RPE (1–10). Haz clic para cambiar.",
+      "usingBorg": "Ahora se usa la escala de Borg (6–20). Haz clic para cambiar.",
+      "del": "Elim.",
+      "recoveryRowTitle": "Muestra de recuperación: excluida de la curva de lactato",
+      "markWork": "Fila de recuperación: haz clic para marcarla como carga",
+      "markRecovery": "Haz clic para marcar como recuperación (excluida de la curva)",
+      "scrollDown": "Desplazarse hacia abajo",
+      "scrollMore": "Desplázate para ver más filas",
+      "lastLevelNeedsLength": "Para que el último escalón cuente de forma proporcional, indica la duración del escalón en Protocolo o rellena Dur. en los demás escalones."
+    },
+    "actions": {
+      "addInterval": "Añadir escalón",
+      "stepWizard": "Asistente de escalones",
+      "stepWizardTitle": "Generar los escalones de un test incremental",
+      "deleteTest": "Eliminar test",
+      "saveTest": "Guardar test",
+      "saveChanges": "Guardar cambios"
+    },
+    "wizard": {
+      "title": "Asistente de test incremental",
+      "pickSport": "<b>Elige primero un deporte.</b> El asistente adapta las unidades (vatios o ritmo) al deporte.",
+      "intro": "Genera los escalones automáticamente. Las filas existentes se sustituirán.",
+      "hintWatts": "Inicio en vatios + incremento en vatios.",
+      "hintSpeed": "Velocidad en {{unit}}; incremento positivo = más rápido.",
+      "hintPace": "Ritmo en MM:SS; incremento en segundos (negativo = más rápido).",
+      "paceMode": "Ritmo (MM:SS)",
+      "speedMode": "Velocidad ({{unit}})",
+      "start": "Inicio {{unit}}",
+      "powerStep": "Incremento de potencia (W)",
+      "speedStep": "Incremento de velocidad ({{unit}})",
+      "paceStep": "Incremento de ritmo (Δs)",
+      "direction": "<b>−</b> más rápido · <b>+</b> más lento",
+      "stages": "Número de escalones",
+      "stageDuration": "Duración del escalón (s)",
+      "previewStart": "Introduce un valor inicial para ver la vista previa.",
+      "previewStep": "Introduce un incremento para ver la vista previa.",
+      "previewAll": "Rellena todos los campos para ver la vista previa.",
+      "previewZero": "El incremento no puede ser 0: todos los escalones serían iguales.",
+      "preview_one": "Vista previa: {{count}} escalón, {{first}} → {{last}}, {{seconds}} s cada uno.",
+      "preview_other": "Vista previa: {{count}} escalones, {{first}} → {{last}}, {{seconds}} s cada uno.",
+      "needSport": "Elige primero un deporte en el formulario",
+      "replaceRows": "Sustituir las filas existentes por los escalones generados",
+      "generate": "Generar"
+    }
+  },
+  "table": {
+    "columns": {
+      "method": "Método",
+      "power": "Pot. (W)",
+      "paceSwimImperial": "Ritmo (/100yd)",
+      "paceSwimMetric": "Ritmo (/100m)",
+      "paceRunImperial": "Ritmo (/mi)",
+      "paceRunMetric": "Ritmo (/km)",
+      "speedImperial": "Vel. (mph)",
+      "speedMetric": "Vel. (km/h)",
+      "paceFallback": "Ritmo (km)",
+      "hr": "FC (bpm)",
+      "lactate": "La (mmol)"
+    },
+    "methods": {
+      "logLog": "Método matemático que identifica el umbral anaeróbico representando el lactato frente a la potencia/ritmo en escalas logarítmicas. El punto de inflexión de esa curva transformada marca la transición entre el metabolismo aeróbico y el anaeróbico.",
+      "iat": "El umbral anaeróbico individual (IAT) es el punto de mayor aumento del lactato respecto al aumento de potencia/ritmo. El método tiene en cuenta la respuesta metabólica individual y es especialmente útil en deportistas entrenados.",
+      "obla20": "Inicio de la acumulación de lactato en sangre (OBLA) a 2,0 mmol/L. Este umbral fijo suele representar el umbral aeróbico y se usa a menudo para fijar el límite superior de las zonas de baja intensidad. Especialmente adecuado para el entrenamiento de resistencia.",
+      "obla25": "Umbral fijo de lactato a 2,5 mmol/L, un marcador de intensidad moderada. Suele corresponder a la intensidad que se puede mantener en pruebas largas de resistencia y sirve de referencia para el entrenamiento de tempo.",
+      "obla30": "Umbral fijo a 3,0 mmol/L, muy usado para aproximar el umbral anaeróbico en deportistas de resistencia. Esta intensidad suele representar el límite superior del ejercicio en estado estable y ayuda a definir las zonas de umbral.",
+      "obla35": "Umbral fijo a 3,5 mmol/L, usado normalmente en deportistas bien entrenados cuyo punto de inflexión del lactato aparece a concentraciones más altas. Suele corresponder a las zonas de entrenamiento interválico de alta intensidad.",
+      "baseline05": "Método individualizado que identifica la potencia/ritmo a la que el lactato sube 0,5 mmol/L por encima del valor basal del deportista. Tiene en cuenta las diferencias individuales de lactato en reposo y de eficiencia metabólica.",
+      "baseline10": "Potencia/ritmo a la que el lactato está 1,0 mmol/L por encima del basal individual. Este umbral suele corresponder a las zonas de intensidad moderada y da una referencia personalizada para la intensidad del entrenamiento.",
+      "baseline15": "Identifica el punto en el que el lactato está 1,5 mmol/L por encima del basal. Este umbral más alto suele indicar el paso a zonas de entrenamiento más intensas y ayuda a definir el límite superior del ejercicio en estado estable.",
+      "ltp1": "El primer punto de giro del lactato (LTP1) se identifica con el método D-max en la primera parte de la curva de lactato. Representa el umbral aeróbico y la transición de la intensidad baja a la moderada. (Hofmann & Tschakert, 2017)\n\n**Cómo se calcula:** el método D-max busca el punto con la mayor distancia perpendicular a la recta que une el primer y el último punto del tramo de la curva.\n\n**Notas importantes:**\n- Los resultados son estimaciones y pueden variar según el protocolo del test y la fisiología individual\n- Si el LTP1 parece demasiado bajo o alto, plantéate usar umbrales fijos (p. ej., OBLA 2.0, Bsln + 0.5) o consulta a un fisiólogo del deporte\n- Para las zonas de entrenamiento, los valores fijos de lactato (p. ej., OBLA 3.5) pueden dar una guía más consistente y práctica",
+      "ltp2": "El segundo punto de giro del lactato (LTP2) se determina con el método D-max sobre toda la curva de lactato o sobre su segunda mitad. Marca el umbral anaeróbico y representa la mayor intensidad sostenible en estado estable. (Hofmann & Tschakert, 2017)\n\n**Cómo se calcula:** el método D-max busca el punto con la mayor distancia perpendicular a la recta que une el primer y el último punto de la curva. Para el LTP2 nos fijamos en la segunda mitad de la curva, donde el lactato suele estar entre 3,5 y 5,0 mmol/L.\n\n**Notas importantes:**\n- Los resultados son estimaciones y no siempre coinciden con el umbral que tú percibes\n- Si el LTP2 parece demasiado bajo (p. ej., 2,9 mmol/L) pero OBLA 3.5 da un ritmo más rápido que encaja mejor, plantéate usar OBLA 3.5 para tus zonas de entrenamiento\n- Los umbrales fijos (OBLA 3.0, OBLA 3.5) suelen dar una guía más práctica y consistente para el entrenamiento interválico, sobre todo en deportistas bien entrenados\n- El método D-max es sensible al protocolo del test y a la calidad de los datos: compáralo siempre con otros métodos y con tus sensaciones",
+      "ltRatio": "Relación entre la potencia/ritmo en LTP2 y en LTP1 (normalmente 1,15–1,25). Ayuda a seguir las adaptaciones al entrenamiento y la relación entre los umbrales aeróbico y anaeróbico a lo largo del tiempo."
+    },
+    "tooltip": {
+      "reference": "Referencia: Hofmann & Tschakert, 2017"
+    },
+    "info": {
+      "showAria": "Mostrar información sobre los valores de umbral",
+      "showTitle": "Mostrar información",
+      "title": "Cómo interpretar los valores de umbral",
+      "closeAria": "Cerrar información",
+      "estimates": "<b>LTP1 y LTP2 son estimaciones calculadas</b> con el método D-max. Los resultados pueden variar según el protocolo del test, la calidad de los datos y la fisiología individual.",
+      "guidance": "<b>En la práctica:</b> si el LTP2 parece demasiado bajo pero OBLA 3.5 da un ritmo más rápido que encaja mejor con tu entrenamiento, plantéate usar OBLA 3.5 para las zonas de series. Los umbrales fijos (OBLA 2.0, 2.5, 3.0, 3.5) suelen dar una guía más consistente y práctica.",
+      "compare": "<b>Compara siempre</b> varios métodos y usa el valor que mejor encaje con tu esfuerzo percibido y tus objetivos de entrenamiento."
+    }
+  },
+  "native": {
+    "header": {
+      "title": "Tests de laboratorio",
+      "new": "Nuevo",
+      "testCount_one": "{{count}} test",
+      "testCount_other": "{{count}} tests",
+      "latestToday": "último hoy",
+      "latestYesterday": "último ayer",
+      "latestDaysAgo_one": "último hace {{count}} día",
+      "latestDaysAgo_other": "último hace {{count}} días",
+      "latestWeeksAgo_one": "último hace {{count}} semana",
+      "latestWeeksAgo_other": "último hace {{count}} semanas",
+      "latestMonthsAgo_one": "último hace {{count}} mes",
+      "latestMonthsAgo_other": "último hace {{count}} meses",
+      "latestOn": "último el {{date}}"
+    },
+    "sport": {
+      "bike": "Bici",
+      "run": "Carrera",
+      "swim": "Natación"
+    },
+    "defaultTitle": {
+      "bike": "Test de ciclismo",
+      "run": "Test de carrera",
+      "swim": "Test de natación",
+      "generic": "Test: {{sport}}"
+    },
+    "curve": {
+      "noData": "Sin datos de curva"
+    },
+    "selected": {
+      "stages_one": "{{count}} escalón",
+      "stages_other": "{{count}} escalones",
+      "reviewed": "Revisado",
+      "baseLactate": "LA basal",
+      "peakLactate": "LA pico",
+      "exportPdf": "Exportar PDF",
+      "openFull": "Abrir datos completos"
+    },
+    "zones": {
+      "title": "Zonas de entrenamiento",
+      "adjust": "Ajustar zonas",
+      "prefillNote": "De tu test del {{date}} — revisa y guarda."
+    },
+    "sinceTest": {
+      "title": "Desde tu test",
+      "unlockMoved": "Hacia dónde se han movido probablemente LT1 y LT2 desde el día del test",
+      "unlockSessions": "Leído de cada sesión sincronizada desde entonces, frente a la curva de este test",
+      "unlockZones": "Si tus zonas de entrenamiento siguen encajando"
+    },
+    "filter": {
+      "title": "Filtro",
+      "all": "Todos"
+    },
+    "compare": {
+      "title": "Comparación",
+      "button": "Comparar",
+      "selectedCancel": "{{selected}}/2 seleccionados · Cancelar",
+      "older": "Anterior",
+      "newer": "Más reciente",
+      "lt1Change": "Cambio LT1",
+      "lt2Change": "Cambio LT2",
+      "zonesPace": "Zonas de entrenamiento · ritmo",
+      "zonesPower": "Zonas de entrenamiento · potencia",
+      "hintNone": "Toca dos tests para compararlos.",
+      "hintOne": "Toca un test más para ver la comparación.",
+      "hintReady": "Comparación lista — mira la tarjeta de arriba."
+    },
+    "history": {
+      "title": "Historial",
+      "emptyTitle": "Aún no hay tests",
+      "emptyText": "Añade tu primer test de lactato para empezar a seguir tu historial"
+    },
+    "benchmark": {
+      "title": "Comparativa con la comunidad",
+      "unlockPercentile": "Tu percentil de LT1 y LT2 entre los deportistas de LaChart",
+      "unlockRealTests": "Comparado con tests de lactato reales, uno por deportista",
+      "unlockPerKg": "Por kilogramo, para tener en cuenta el peso corporal",
+      "unlockGender": "Separado por sexo o entre todos"
+    },
+    "limit": {
+      "notNow": "Ahora no",
+      "title_one": "Has usado tu {{count}} test gratuito",
+      "title_other": "Has usado tus {{count}} tests gratuitos",
+      "unlockUnlimited": "Tests de lactato ilimitados, para que tu tendencia continúe",
+      "unlockMoved": "Hacia dónde se han movido tus umbrales desde cada test",
+      "unlockCompare": "Cómo se comparan tu LT1 y LT2 con otros deportistas"
+    },
+    "trackerPrompt": {
+      "title": "Tus zonas están listas",
+      "subtitle": "Este test te da las intensidades a las que entrenar. Conecta tu reloj y cada sesión se medirá con ellas automáticamente."
+    }
+  }
+}

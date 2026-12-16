@@ -22,6 +22,8 @@ import { useAuth } from '../../context/AuthProvider';
 import { formatDistance, resolveDistanceUnitSystem } from '../../utils/unitsConverter';
 import { TSS_DISPLAY_MODE_EVENT } from '../../utils/uiPrefs';
 import { completedSecs } from '../../utils/completedSessionStats';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 const ActivityShareSheet = lazy(() => import('../sharing/ActivityShareSheet'));
 
 // ─── glass card look (matches the rest of the dashboard) ─────────────────────
@@ -96,11 +98,11 @@ const fmtTime = (s) => {
   if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
   return `${m}m`;
 };
-function weekLabel(offset, monday, sunday) {
-  if (offset === 0) return 'This week';
-  if (offset === -1) return 'Last week';
-  if (offset === 1) return 'Next week';
-  const f = (d) => d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+function weekLabel(offset, monday, sunday, tr) {
+  if (offset === 0) return tr('common:time.thisWeek');
+  if (offset === -1) return tr('common:time.lastWeek');
+  if (offset === 1) return tr('common:time.nextWeek');
+  const f = (d) => d.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' });
   return `${f(monday)} – ${f(sunday)}`;
 }
 
@@ -108,8 +110,9 @@ function weekLabel(offset, monday, sunday) {
 // When `fmt` is given, `value` is fed to it (e.g. seconds → "14h 6m") instead
 // of being shown as a raw number + unit.
 function Delta({ value, unit = '', fmt = null }) {
+  const { t } = useTranslation('nativeDashboard');
   const minMeaningful = fmt ? 60 : 1; // time delta: ignore < 1 min
-  if (value == null || Math.abs(value) < minMeaningful) return <span className="text-[10px] text-gray-300 font-semibold">— vs last wk</span>;
+  if (value == null || Math.abs(value) < minMeaningful) return <span className="text-[10px] text-gray-300 font-semibold">{t('carousel.vsLastWeek')}</span>;
   const up = value > 0;
   const text = fmt ? fmt(Math.abs(value)) : `${Math.abs(value)}${unit ? ` ${unit}` : ''}`;
   return (
@@ -120,13 +123,14 @@ function Delta({ value, unit = '', fmt = null }) {
 }
 
 function Stat({ label, value, planned, sub, delta }) {
+  const { t } = useTranslation('nativeDashboard');
   return (
     <div className="min-w-0 overflow-hidden">
       <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide truncate">{label}</div>
       <div className="text-lg font-black text-gray-900 tabular-nums leading-tight mt-0.5 truncate">{value}</div>
       {(planned != null || delta || sub) && (
         <div className="flex items-center gap-1 mt-0.5 min-w-0">
-          {planned != null && <span className="text-[10px] text-gray-400 truncate">of {planned}</span>}
+          {planned != null && <span className="text-[10px] text-gray-400 truncate">{t('carousel.ofPlanned', { planned })}</span>}
           {delta}
           {sub && <span className="text-[10px] text-gray-400">{sub}</span>}
         </div>
@@ -136,30 +140,31 @@ function Stat({ label, value, planned, sub, delta }) {
 }
 
 function WeekNav({ label, offset = 0, onPrev, onNext, onReset, trailing = null }) {
+  const { t } = useTranslation('nativeDashboard');
   const btn = 'w-6 h-6 rounded-full flex items-center justify-center text-gray-500 text-sm font-bold active:bg-black/5 shrink-0';
   return (
     <div className="flex items-center justify-between mb-2 gap-1 min-h-[28px]">
-      <button onClick={onPrev} className={btn} style={{ background: 'rgba(10,14,26,.05)' }} aria-label="Previous week">‹</button>
+      <button onClick={onPrev} className={btn} style={{ background: 'rgba(10,14,26,.05)' }} aria-label={t('weekStrip.prevWeek')}>‹</button>
       {offset === 0 ? (
         <span className="text-[13px] font-bold text-gray-900 truncate text-center flex-1 min-w-0 px-1">{label}</span>
       ) : (
-        <button onClick={onReset} className="flex items-center justify-center gap-1 text-[13px] font-bold text-primary active:opacity-70 flex-1 min-w-0 px-1 truncate" aria-label="Back to this week">
+        <button onClick={onReset} className="flex items-center justify-center gap-1 text-[13px] font-bold text-primary active:opacity-70 flex-1 min-w-0 px-1 truncate" aria-label={t('carousel.backToThisWeek')}>
           <RotateCcw className="w-3 h-3 shrink-0" strokeWidth={2.5} />
           <span className="truncate">{label}</span>
         </button>
       )}
       <div className="flex items-center gap-1 shrink-0">
         {trailing}
-        <button onClick={onNext} className={btn} style={{ background: 'rgba(10,14,26,.05)' }} aria-label="Next week">›</button>
+        <button onClick={onNext} className={btn} style={{ background: 'rgba(10,14,26,.05)' }} aria-label={t('weekStrip.nextWeek')}>›</button>
       </div>
     </div>
   );
 }
 
 const SPORTS = [
-  { key: 'bike', label: 'Bike', color: '#7c6cf0' },
-  { key: 'run',  label: 'Run',  color: '#f97316' },
-  { key: 'swim', label: 'Swim', color: '#06b6d4' },
+  { key: 'bike', labelKey: 'sport.bike', color: '#7c6cf0' },
+  { key: 'run',  labelKey: 'sport.run',  color: '#f97316' },
+  { key: 'swim', labelKey: 'sport.swim', color: '#06b6d4' },
 ];
 
 export default function WeeklySummaryCarousel({
@@ -174,6 +179,7 @@ export default function WeeklySummaryCarousel({
   /** Optional first card (Home puts today's coaching card here), swiped past like the rest. */
   leadingSlide = null,
 }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   const [shareOpen, setShareOpen] = useState(false);
   const scrollRef = useRef(null);
   const [page, setPage] = useState(0);
@@ -231,7 +237,7 @@ export default function WeeklySummaryCarousel({
     });
 
     return {
-      label: weekLabel(weekOffset, wb.monday, wb.sunday),
+      label: weekLabel(weekOffset, wb.monday, wb.sunday, tr),
       act: {
         count: curActs.length,
         secs: sum(curActs, actSecs),
@@ -252,9 +258,9 @@ export default function WeeklySummaryCarousel({
       },
       bySport,
       curActs,
-      range: `${wb.monday.toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${wb.sunday.toLocaleDateString('en', { month: 'short', day: 'numeric' })}`,
+      range: `${wb.monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} – ${wb.sunday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })}`,
     };
-  }, [activities, plannedWorkouts, weekOffset, profile, user, metricsTick]);
+  }, [activities, plannedWorkouts, weekOffset, profile, user, metricsTick, tr]);
 
   const onScroll = () => {
     const el = scrollRef.current;
@@ -281,10 +287,10 @@ export default function WeeklySummaryCarousel({
     const ref = new Date(now);
     ref.setDate(now.getDate() + weekOffset * 7);
     const wb = getWeekBounds(ref);
-    const rangeShort = `${wb.monday.toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${wb.sunday.getDate()}`;
+    const rangeShort = `${wb.monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} – ${wb.sunday.getDate()}`;
 
     return {
-      label: 'Weekly summary',
+      label: tr('weekly.shareLabel'),
       title: data.label,
       subtitle: data.range,
       rangeShort,
@@ -298,12 +304,12 @@ export default function WeeklySummaryCarousel({
       tests,
       allTests: tests,
     };
-  }, [data, kpis, weekOffset, activities, sparklineData, tests]);
+  }, [data, kpis, weekOffset, activities, sparklineData, tests, tr]);
 
   const shareBtn = (
     <button
       onClick={() => setShareOpen(true)}
-      aria-label="Share weekly summary"
+      aria-label={tr('carousel.shareAria')}
       className="flex items-center justify-center w-6 h-6 rounded-full active:scale-95 transition-transform shrink-0"
       style={{ background: 'rgba(10,14,26,.05)' }}
     >
@@ -361,11 +367,11 @@ export default function WeeklySummaryCarousel({
           <div style={CARD}>
             <WeekNav label={data.label} offset={weekOffset} onPrev={prevWeek} onNext={nextWeek} onReset={goCurrent} trailing={shareBtn} />
             <div key={weekOffset} style={contentAnim} className="grid grid-cols-3 gap-2">
-              <Stat label="Activities" value={data.act.count}
+              <Stat label={tr('carousel.activities')} value={data.act.count}
                 delta={<Delta value={data.act.count - data.prev.count} />} />
-              <Stat label="Time" value={fmtTime(data.act.secs)}
+              <Stat label={tr('weekly.time')} value={fmtTime(data.act.secs)}
                 delta={<Delta value={data.act.secs - data.prev.secs} fmt={fmtTime} />} />
-              <Stat label="Distance" value={fmtDistValue(data.act.dist, user)}
+              <Stat label={tr('common:metrics.distance')} value={fmtDistValue(data.act.dist, user)}
                 delta={<Delta value={data.act.dist - data.prev.dist} fmt={(v) => fmtDistDelta(v, user)} />} />
             </div>
           </div>
@@ -374,13 +380,13 @@ export default function WeeklySummaryCarousel({
         {/* ── Card 2: By sport ──────────────────────────────────────────── */}
         <div style={SLIDE}>
           <div style={CARD}>
-            <WeekNav label={`${data.label} · by sport`} offset={weekOffset} onPrev={prevWeek} onNext={nextWeek} onReset={goCurrent} trailing={shareBtn} />
+            <WeekNav label={tr('carousel.bySport', { week: data.label })} offset={weekOffset} onPrev={prevWeek} onNext={nextWeek} onReset={goCurrent} trailing={shareBtn} />
             <div key={weekOffset} style={contentAnim} className="grid grid-cols-3 gap-2">
               {data.bySport.map((s) => (
                 <div key={s.key} className="rounded-xl px-2 py-2" style={{ background: `${s.color}12` }}>
                   <div className="flex items-center gap-1 mb-1">
                     <SportIcon sport={s.key} className="w-3.5 h-3.5" />
-                    <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: s.color }}>{s.label}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: s.color }}>{tr(s.labelKey)}</span>
                   </div>
                   <div className="text-lg font-black text-gray-900 tabular-nums leading-tight">{fmtDistValue(s.dist, user)}</div>
                   <div className="text-[10px] text-gray-400 tabular-nums">{s.count} · {fmtTime(s.secs)}</div>
@@ -393,13 +399,13 @@ export default function WeeklySummaryCarousel({
         {/* ── Card 3: Training load (actual vs planned) ─────────────────── */}
         <div style={SLIDE}>
           <div style={CARD}>
-            <WeekNav label={`${data.label} · load`} offset={weekOffset} onPrev={prevWeek} onNext={nextWeek} onReset={goCurrent} trailing={shareBtn} />
+            <WeekNav label={tr('carousel.load', { week: data.label })} offset={weekOffset} onPrev={prevWeek} onNext={nextWeek} onReset={goCurrent} trailing={shareBtn} />
             <div key={weekOffset} style={contentAnim} className="grid grid-cols-3 gap-2">
               <Stat label="TSS" value={Math.round(data.act.tss)}
                 delta={<Delta value={Math.round(data.act.tss - data.prev.tss)} />} />
-              <Stat label="Sessions" value={data.act.count}
+              <Stat label={tr('weekly.sessions')} value={data.act.count}
                 delta={<Delta value={data.act.count - data.prev.count} />} />
-              <Stat label="Avg/day" value={Math.round(data.act.tss / 7)} sub="TSS" />
+              <Stat label={tr('carousel.avgPerDay')} value={Math.round(data.act.tss / 7)} sub="TSS" />
             </div>
           </div>
         </div>
@@ -411,7 +417,7 @@ export default function WeeklySummaryCarousel({
           <button
             key={i}
             onClick={() => goTo(i)}
-            aria-label={`Card ${i + 1}`}
+            aria-label={tr('carousel.cardAria', { n: i + 1 })}
             className="rounded-full transition-all"
             style={{
               width: page === i ? 18 : 6,

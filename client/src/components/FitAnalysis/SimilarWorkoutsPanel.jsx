@@ -4,6 +4,10 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceDot,
 } from 'recharts';
 import { ArrowTopRightOnSquareIcon, ArrowDownTrayIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 const SportIcon = ({ sport = '', className = "w-5 h-5" }) => {
   const s = sport.toLowerCase();
@@ -31,7 +35,7 @@ const SportIcon = ({ sport = '', className = "w-5 h-5" }) => {
 const fmtDate = (iso) => {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' });
+    return new Date(iso).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: '2-digit' });
   } catch { return '—'; }
 };
 
@@ -87,6 +91,7 @@ const CustomTooltip = ({ active, payload, label }) => {
  *   isMobile       — boolean
  */
 export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobile = false }) {
+  useTranslation('training'); // re-render on a language change
   const [state, setState] = useState({ loading: false, data: null, error: null });
   const [showAll, setShowAll] = useState(false);
   const [activeMetrics, setActiveMetrics] = useState({ power: true, hr: true, lactate: true });
@@ -99,8 +104,8 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
       setState({ loading: false, data: res, error: null });
     } catch (err) {
       const msg = err?.response?.data?.reason === 'no_pattern'
-        ? 'No interval pattern detected in this workout.'
-        : err?.response?.data?.error || 'Could not load similar workouts.';
+        ? tr('sim.noPattern')
+        : err?.response?.data?.error || tr('sim.loadFailed');
       setState({ loading: false, data: null, error: msg });
     }
   }, [training?._id]);
@@ -111,7 +116,7 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
   // Include current workout in trend
   const currentEntry = training ? {
     _id: training._id,
-    title: training.titleManual || training.titleAuto || training.originalFileName || 'This workout',
+    title: training.titleManual || training.titleAuto || training.originalFileName || tr('sim.this'),
     timestamp: training.timestamp || training.date || training.uploadDate,
     avgPower: training.laps?.length
       ? Math.round(training.laps.reduce((s, l) => s + (l.avgPower || l.avg_power || l.average_watts || 0), 0) / training.laps.length)
@@ -169,7 +174,7 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
       <div className="bg-white border border-gray-200 rounded-2xl p-5 mt-4">
         <div className="flex items-center gap-3">
           <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm text-gray-500">Finding similar workouts…</span>
+          <span className="text-sm text-gray-500">{tr('sim.finding')}</span>
         </div>
       </div>
     );
@@ -190,8 +195,8 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
   if (similar.length === 0) {
     return (
       <div className="bg-white border border-gray-200 rounded-2xl p-5 mt-4">
-        <h3 className="text-sm font-semibold text-gray-900 mb-1">Similar workouts</h3>
-        <p className="text-xs text-gray-400">No similar workouts found yet. As you log more interval sessions, matches will appear here.</p>
+        <h3 className="text-sm font-semibold text-gray-900 mb-1">{tr('sim.title')}</h3>
+        <p className="text-xs text-gray-400">{tr('sim.none')}</p>
       </div>
     );
   }
@@ -202,7 +207,7 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
       <div className={`flex items-center justify-between ${isMobile ? 'px-4 py-3' : 'px-5 py-4'} border-b border-gray-100`}>
         <div>
           <h3 className={`${isMobile ? 'text-sm' : 'text-base'} font-bold text-gray-900`}>
-            Similar workouts
+            {tr('sim.title')}
             <span className="ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-primary/10 text-primary rounded-full">
               {similar.length}
             </span>
@@ -226,13 +231,13 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
       {allEntries.length >= 2 && (hasPower || hasHR || hasLactate) && (
         <div className={`${isMobile ? 'px-3 py-3' : 'px-5 py-4'} border-b border-gray-100`}>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <span className="text-xs font-medium text-gray-500">Show:</span>
+            <span className="text-xs font-medium text-gray-500">{tr('sim.showLabel')}</span>
             {hasPower && (
               <button
                 onClick={() => toggleMetric('power')}
                 className={`px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${activeMetrics.power ? 'bg-blue-500 text-white border-blue-500' : 'bg-white text-gray-500 border-gray-200'}`}
               >
-                Power (W)
+                {tr('log.powerW')}
               </button>
             )}
             {hasHR && (
@@ -240,7 +245,7 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
                 onClick={() => toggleMetric('hr')}
                 className={`px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${activeMetrics.hr ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-gray-500 border-gray-200'}`}
               >
-                HR (bpm)
+                {tr('sim.hrBpm')}
               </button>
             )}
             {hasLactate && (
@@ -248,7 +253,7 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
                 onClick={() => toggleMetric('lactate')}
                 className={`px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${activeMetrics.lactate ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-500 border-gray-200'}`}
               >
-                Lactate (mmol/L)
+                {tr('sim.laMmol')}
               </button>
             )}
           </div>
@@ -260,21 +265,21 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
               <Tooltip content={<CustomTooltip />} />
               {hasPower && activeMetrics.power && (
                 <Line
-                  type="monotone" dataKey="Power" name="Power (W)"
+                  type="monotone" dataKey="Power" name={tr('log.powerW')}
                   stroke="#3b82f6" strokeWidth={2} dot={{ r: 3, fill: '#3b82f6' }}
                   connectNulls activeDot={{ r: 5 }}
                 />
               )}
               {hasHR && activeMetrics.hr && (
                 <Line
-                  type="monotone" dataKey="HR" name="HR (bpm)"
+                  type="monotone" dataKey="HR" name={tr('sim.hrBpm')}
                   stroke="#ef4444" strokeWidth={2} dot={{ r: 3, fill: '#ef4444' }}
                   connectNulls activeDot={{ r: 5 }}
                 />
               )}
               {hasLactate && activeMetrics.lactate && (
                 <Line
-                  type="monotone" dataKey="Lactate" name="Lactate (mmol/L)"
+                  type="monotone" dataKey="Lactate" name={tr('sim.laMmol')}
                   stroke="#f59e0b" strokeWidth={2} dot={{ r: 3, fill: '#f59e0b' }}
                   connectNulls activeDot={{ r: 5 }}
                 />
@@ -287,7 +292,7 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
               )}
             </LineChart>
           </ResponsiveContainer>
-          <p className="text-[10px] text-gray-400 text-center mt-1">Trend across {allEntries.length} sessions · highlighted = this workout</p>
+          <p className="text-[10px] text-gray-400 text-center mt-1">{tr('sim.trend', { n: allEntries.length })}</p>
         </div>
       )}
 
@@ -349,9 +354,9 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
           className="w-full flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-gray-500 hover:text-primary border-t border-gray-100 hover:bg-gray-50 transition-colors"
         >
           {showAll ? (
-            <><ChevronUpIcon className="w-3.5 h-3.5" />Show less</>
+            <><ChevronUpIcon className="w-3.5 h-3.5" />{tr('showLess')}</>
           ) : (
-            <><ChevronDownIcon className="w-3.5 h-3.5" />Show {similar.length - 5} more</>
+            <><ChevronDownIcon className="w-3.5 h-3.5" />{tr('sim.moreN', { n: similar.length - 5 })}</>
           )}
         </button>
       )}

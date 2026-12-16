@@ -29,6 +29,12 @@ import {
   SettingsSection,
   ToggleRow,
 } from './HealthSettingsRows';
+import i18n, { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale } from '../../i18n/format';
+
+/** English keeps the device's own date format, as before translations. */
+const uiLocale = () => (i18n.language === 'en' ? undefined : getLocale());
 
 function fmtSleep(mins) {
   if (mins == null || mins <= 0) return '—';
@@ -39,6 +45,7 @@ function fmtSleep(mins) {
 }
 
 export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
+  const { t } = useTranslation('settings');
   const supported = isAppleHealthSupported();
   const [available, setAvailable] = useState(false);
   const [unavailableReason, setUnavailableReason] = useState(null);
@@ -75,11 +82,12 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
       syncAbortRef.current = true;
       setBusyKind(null);
       setSyncStep(null);
-      const at = syncStepRef.current ? ` (stuck at: ${syncStepRef.current})` : '';
-      setError(`Sync took too long${at}. Open Health → Profile → Apps → LaChart, enable Resting Heart Rate, Sleep and HRV, then tap Connect & sync again.`);
+      setError(syncStepRef.current
+        ? t('appleHealth.syncTooLongAt', { step: syncStepRef.current })
+        : t('appleHealth.syncTooLong'));
     }, 150000);
     return () => clearTimeout(watchdog);
-  }, [busyKind]);
+  }, [busyKind, t]);
 
   const refresh = useCallback(async () => {
     if (!supported) return;
@@ -91,7 +99,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
       ]);
       setDiagInfo(diag);
       setAvailable(diag.available);
-      setUnavailableReason(diag.available ? null : (diag.hint || diag.reason || 'Apple Health is not available.'));
+      setUnavailableReason(diag.available ? null : (diag.hint || diag.reason || t('appleHealth.notAvailable')));
       setConnected(Boolean(st?.connected));
       setStatus(st);
       const days = wellness?.days || [];
@@ -99,9 +107,9 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
       onStatusChange?.(Boolean(st?.connected));
     } catch (e) {
       setAvailable(false);
-      setUnavailableReason(e?.message || 'Could not check Apple Health. Rebuild the iOS app from Xcode.');
+      setUnavailableReason(e?.message || t('appleHealth.checkFailed'));
     }
-  }, [supported, onStatusChange]);
+  }, [supported, onStatusChange, t]);
 
   useEffect(() => {
     refresh();
@@ -130,25 +138,25 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
     setSyncStep(null);
     setError(null);
     try {
-      step('Checking HealthKit…');
+      step(t('appleHealth.steps.checking'));
       if (!available) {
         const diag = await getAppleHealthDiagnostics();
         if (syncAbortRef.current) return;
         setDiagInfo(diag);
         setAvailable(diag.available);
-        setUnavailableReason(diag.available ? null : (diag.hint || diag.reason || 'Apple Health is not available.'));
+        setUnavailableReason(diag.available ? null : (diag.hint || diag.reason || t('appleHealth.notAvailable')));
         if (!diag.available) {
-          setError(diag.hint || 'Health plugin is not ready. Rebuild the iOS app from Xcode (Product → Run on your iPhone).');
+          setError(diag.hint || t('appleHealth.pluginNotReady'));
           return;
         }
         if (diag.isSimulator) {
-          setError('Simulator: add sample data in Health app first, then tap Connect. For reliable sync use a physical iPhone.');
+          setError(t('appleHealth.simulatorHint'));
         }
       } else if (diagInfo?.isSimulator) {
         setError(null);
       }
 
-      step('Requesting access…');
+      step(t('appleHealth.steps.requesting'));
       // Warm up the backend (Render cold start) while the permission dialog is up,
       // so the wellness upload below doesn't eat the whole 60s axios timeout.
       getAppleHealthStatus().catch(() => {});
@@ -157,7 +165,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
         new Promise((resolve) => {
           setTimeout(() => resolve({
             granted: true,
-            warning: 'Permission step took too long. If no dialog appeared, open Health → Profile → Apps → LaChart and enable Resting Heart Rate, Sleep and HRV, then tap Sync again.',
+            warning: t('appleHealth.permissionSlow'),
           }), 9000);
         }),
       ]);
@@ -166,13 +174,13 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
 
       // Wellness first, uploaded immediately — connecting must not depend on the
       // (slower, optional) workout import succeeding.
-      step('Reading wellness…');
+      step(t('appleHealth.steps.readingWellness'));
       // 90 days = the server-side history cap; gives the trend charts a
       // meaningful window on first connect.
       const wellness = await collectAppleHealthWellness(90);
       if (syncAbortRef.current) return;
 
-      step('Uploading wellness…');
+      step(t('appleHealth.steps.uploadingWellness'));
       await syncAppleHealthWellness({
         wellness,
         markConnected: true,
@@ -191,7 +199,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
       let workoutWarning = null;
       if (prefs.importWorkouts) {
         try {
-          step('Reading workouts…');
+          step(t('appleHealth.steps.readingWorkouts'));
           const since = new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString();
           const workouts = await Promise.race([
             collectAppleHealthWorkouts(since, { enrichHeartRate: false }),
@@ -200,12 +208,12 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
           if (syncAbortRef.current) return;
           workoutsFound = workouts.length;
           if (workouts.length > 0) {
-            step('Uploading workouts…');
+            step(t('appleHealth.steps.uploadingWorkouts'));
             const res = await syncAppleHealth({ workouts });
             workoutImported = res?.imported ?? 0;
           }
         } catch {
-          workoutWarning = 'Recovery data synced. Workout import was slow and was skipped — it will finish during the next automatic sync.';
+          workoutWarning = t('appleHealth.workoutImportSkipped');
         }
       }
 
@@ -217,8 +225,8 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
 
       const wCount = wellness.length;
       const msg = [
-        wCount ? `${wCount} day(s) of wellness data` : null,
-        prefs.importWorkouts && workoutsFound ? `${workoutImported} workout(s)` : null,
+        wCount ? t('appleHealth.wellnessDays', { count: wCount }) : null,
+        prefs.importWorkouts && workoutsFound ? t('appleHealth.workoutsCount', { count: workoutImported }) : null,
       ].filter(Boolean).join(', ');
 
       if (authWarning) {
@@ -228,15 +236,15 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
       } else if (!msg) {
         setError(
           permHint
-            || 'Connected, but no resting HR, sleep or HRV found. Add data in Health (from your watch, ring, etc.) and enable those types for LaChart in Health → Apps.',
+            || t('appleHealth.noWellnessFound'),
         );
       } else if (workoutWarning) {
-        setError(`Synced ${msg}. ${workoutWarning}`);
+        setError(t('appleHealth.syncedWithNote', { summary: msg, note: workoutWarning }));
       } else if (permHint) {
-        setError(`Synced ${msg}. ${permHint}`);
+        setError(t('appleHealth.syncedWithNote', { summary: msg, note: permHint }));
       }
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || 'Sync failed');
+      setError(e?.response?.data?.error || e?.message || t('shared.syncFailed'));
     } finally {
       setSyncStep(null);
       setBusyKind(null);
@@ -248,12 +256,12 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
     syncAbortRef.current = true;
     setBusyKind(null);
     setSyncStep(null);
-    setError('Cancelled. Tap Enable recovery data or Connect & sync again.');
+    setError(t('appleHealth.cancelled'));
   };
 
   const runWellnessAuth = async () => {
     setBusyKind('wellness');
-    step('Requesting Sleep, RHR & HRV…');
+    step(t('appleHealth.steps.requestingWellness'));
     setError(null);
     try {
       const result = await Promise.race([
@@ -263,17 +271,17 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
       const types = result?.requestedTypes || result?.readAuthorized || [];
       if (result?.timedOut) {
         setError(
-          'Permission dialog timed out. Open Health → Profile → Apps → LaChart and scroll down past Workouts — turn ON Resting Heart Rate, Sleep and Heart Rate Variability.',
+          t('appleHealth.permissionTimedOut'),
         );
       } else if (types.length > 0) {
         setError(
-          'Done — open Health → Profile → Apps → LaChart, scroll down and enable Resting Heart Rate, Sleep and HRV (they appear below the workout data types). Then tap Connect & sync.',
+          t('appleHealth.wellnessRegistered'),
         );
       } else {
-        setError('Could not register wellness types. Rebuild from Xcode (⌘R on iPhone) and try again.');
+        setError(t('appleHealth.wellnessRegisterFailed'));
       }
     } catch (e) {
-      setError(e?.message || 'Wellness permission failed');
+      setError(e?.message || t('appleHealth.wellnessPermissionFailed'));
     } finally {
       setSyncStep(null);
       setBusyKind(null);
@@ -281,12 +289,12 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
   };
 
   const handleRemoveWorkouts = async () => {
-    if (!window.confirm('Remove all workouts imported from Apple Health? Recovery data (sleep, resting HR, HRV) stays. Duplicates of Strava/Garmin activities will no longer be re-imported.')) return;
+    if (!window.confirm(t('appleHealth.confirmRemoveWorkouts'))) return;
     setBusyKind('sync');
     setError(null);
     try {
       const result = await deleteAppleHealthWorkouts();
-      setError(`Removed ${result?.deleted ?? 0} imported workout(s). Refreshing…`);
+      setError(t('appleHealth.removedWorkouts', { count: result?.deleted ?? 0 }));
       // The calendar / Form & Fitness caches still hold the deleted workouts —
       // purge them and reload so every chart recomputes from the server.
       try {
@@ -300,13 +308,13 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
       } catch { /* ignore */ }
       setTimeout(() => { try { window.location.reload(); } catch { /* ignore */ } }, 800);
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || 'Remove failed');
+      setError(e?.response?.data?.error || e?.message || t('appleHealth.removeFailed'));
       setBusyKind(null);
     }
   };
 
   const handleDisconnect = async () => {
-    if (!window.confirm('Disconnect Apple Health? Workouts and wellness data stored in LaChart will be removed.')) return;
+    if (!window.confirm(t('appleHealth.confirmDisconnect'))) return;
     setBusyKind('sync');
     try {
       await disconnectAppleHealth();
@@ -316,7 +324,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
       setListRefreshKey((k) => k + 1);
       onStatusChange?.(false);
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || 'Disconnect failed');
+      setError(e?.response?.data?.error || e?.message || t('appleHealth.disconnectFailed'));
     } finally {
       setBusyKind(null);
     }
@@ -332,10 +340,10 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
             </div>
             <h4 className={`${isMobile ? 'text-xs' : 'text-lg'} font-semibold`}>Apple Health</h4>
           </div>
-          <span className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-400`}>iOS app only</span>
+          <span className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-400`}>{t('appleHealth.iosOnly')}</span>
         </div>
         <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-600`}>
-          Resting heart rate, sleep and HRV sync are available in the LaChart iOS app.
+          {t('appleHealth.iosOnlyBody')}
         </p>
       </div>
     );
@@ -353,14 +361,13 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
           <h4 className={`${isMobile ? 'text-xs' : 'text-lg'} font-semibold`}>Apple Health</h4>
         </div>
         <span className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium ${connected ? 'text-green-600' : available ? 'text-gray-500' : 'text-amber-600'}`}>
-          {connected ? 'Connected' : available ? 'Not connected' : 'Checking…'}
+          {connected ? t('common:status.connected') : available ? t('common:status.notConnected') : t('shared.checking')}
         </span>
       </div>
 
       {!connected && (
         <p className={`${isMobile ? 'text-[9px] mb-2' : 'text-xs mb-3'} text-blue-900 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1.5`}>
-          <strong>What you see in Health now</strong> (Workouts, Running Power, Heart Rate…) comes from your watch or other connected devices.
-          Sleep, Resting HR and HRV are requested from the <strong>iPhone</strong> — tap <strong>Enable recovery data</strong> first, then scroll down in Health → Apps → LaChart for the new toggles.
+          <Trans i18nKey="settings:appleHealth.intro" components={{ b: <strong /> }} />
         </p>
       )}
 
@@ -372,59 +379,59 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
 
       {diagInfo?.isSimulator && available && (
         <p className={`${isMobile ? 'text-[9px] mb-2' : 'text-xs mb-3'} text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5`}>
-          iOS Simulator: Health data is limited. Add samples in the Health app, or test on a real iPhone for full sync.
+          {t('appleHealth.simulatorLimited')}
         </p>
       )}
 
       <div className={isMobile ? 'space-y-2.5' : 'space-y-4'}>
-        <SettingsSection title="Permission status" isMobile={isMobile}>
+        <SettingsSection title={t('appleHealth.permissionStatus')} isMobile={isMobile}>
           <SettingsRow
             isMobile={isMobile}
             icon={<Heart className={`${isMobile ? 'w-4 h-4' : 'w-5 h-5'} text-rose-500`} />}
-            title="Health"
-            subtitle={connected ? 'Connected with Health.' : 'Not connected yet.'}
-            trailing={connected ? <DoneCheck isMobile={isMobile} label="Connected" /> : (
+            title={t('appleHealth.health')}
+            subtitle={connected ? t('appleHealth.healthConnected') : t('appleHealth.healthNotConnected')}
+            trailing={connected ? <DoneCheck isMobile={isMobile} label={t('common:status.connected')} /> : (
               <RowButton isMobile={isMobile} onClick={runSync} disabled={syncing}>
-                {busyKind === 'sync' ? 'Connecting…' : 'Connect'}
+                {busyKind === 'sync' ? t('appleHealth.connecting') : t('common:actions.connect')}
               </RowButton>
             )}
           />
           <SettingsRow
             isMobile={isMobile}
             icon={<Activity className={`${isMobile ? 'w-4 h-4' : 'w-5 h-5'} text-gray-700`} />}
-            title="Recovery data"
+            title={t('appleHealth.recoveryData')}
             subtitle={hasWellness
-              ? 'Sleep, resting HR and HRV are being read.'
-              : 'Allow sleep, resting HR and HRV in Health → Apps → LaChart.'}
-            trailing={hasWellness ? <DoneCheck isMobile={isMobile} label="Allowed" /> : (
+              ? t('appleHealth.recoveryReading')
+              : t('appleHealth.recoveryAllow')}
+            trailing={hasWellness ? <DoneCheck isMobile={isMobile} label={t('appleHealth.allowed')} /> : (
               <RowButton isMobile={isMobile} variant="ghost" onClick={runWellnessAuth} disabled={syncing}>
-                {busyKind === 'wellness' ? 'Working…' : 'Enable'}
+                {busyKind === 'wellness' ? t('appleHealth.working') : t('appleHealth.enable')}
               </RowButton>
             )}
           />
         </SettingsSection>
 
-        <SettingsSection title="Automation settings" isMobile={isMobile}>
+        <SettingsSection title={t('appleHealth.automation')} isMobile={isMobile}>
           <ToggleRow
             isMobile={isMobile}
-            title="Automatic import"
-            subtitle="Import new Health workouts in the background. Leave off if your workouts already come from Strava or Garmin."
+            title={t('appleHealth.autoImport.title')}
+            subtitle={t('appleHealth.autoImport.subtitle')}
             checked={prefs.importWorkouts}
             disabled={syncing}
             onChange={(v) => setPref('importWorkouts', v)}
           />
           <ToggleRow
             isMobile={isMobile}
-            title="Sync recovery data"
-            subtitle="Keep sleep, resting heart rate and HRV up to date."
+            title={t('appleHealth.syncRecovery.title')}
+            subtitle={t('appleHealth.syncRecovery.subtitle')}
             checked={prefs.syncWellness}
             disabled={syncing}
             onChange={(v) => setPref('syncWellness', v)}
           />
           <ToggleRow
             isMobile={isMobile}
-            title="Notifications for new workouts"
-            subtitle="Notify when workouts are imported from Health."
+            title={t('appleHealth.notifyNew.title')}
+            subtitle={t('appleHealth.notifyNew.subtitle')}
             checked={prefs.notifyImports}
             disabled={syncing}
             onChange={(v) => setPref('notifyImports', v)}
@@ -432,21 +439,21 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
         </SettingsSection>
 
         {latest && (
-          <SettingsSection title="Latest recovery" isMobile={isMobile}>
+          <SettingsSection title={t('appleHealth.latestRecovery')} isMobile={isMobile}>
             <div className={`grid grid-cols-3 ${isMobile ? 'py-2' : 'py-3'} text-center divide-x divide-gray-100`}>
               <div>
-                <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-gray-500`}>Resting HR</div>
+                <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-gray-500`}>{t('common:metrics.restingHr')}</div>
                 <div className={`${isMobile ? 'text-sm' : 'text-base'} font-bold text-gray-900`}>
                   {latest.restingHeartRate != null ? `${latest.restingHeartRate}` : '—'}
                   {latest.restingHeartRate != null && <span className="text-[10px] font-normal text-gray-500"> bpm</span>}
                 </div>
               </div>
               <div>
-                <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-gray-500`}>Sleep</div>
+                <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-gray-500`}>{t('common:metrics.sleep')}</div>
                 <div className={`${isMobile ? 'text-sm' : 'text-base'} font-bold text-gray-900`}>{fmtSleep(latest.sleepMinutes)}</div>
               </div>
               <div>
-                <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-gray-500`}>HRV</div>
+                <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-gray-500`}>{t('common:metrics.hrv')}</div>
                 <div className={`${isMobile ? 'text-sm' : 'text-base'} font-bold text-gray-900`}>
                   {latest.hrvMs != null ? `${latest.hrvMs}` : '—'}
                   {latest.hrvMs != null && <span className="text-[10px] font-normal text-gray-500"> ms</span>}
@@ -465,8 +472,9 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
 
       {status?.lastWellnessSync && (
         <p className={`${isMobile ? 'text-[9px] mt-2' : 'text-xs mt-3'} text-gray-400`}>
-          Last sync: {new Date(status.lastWellnessSync).toLocaleString()}
-          {status.workoutCount > 0 ? ` · ${status.workoutCount} workouts imported` : ''}
+          {status.workoutCount > 0
+            ? t('appleHealth.lastSyncWithWorkouts', { date: new Date(status.lastWellnessSync).toLocaleString(uiLocale()), count: status.workoutCount })
+            : t('appleHealth.lastSync', { date: new Date(status.lastWellnessSync).toLocaleString(uiLocale()) })}
         </p>
       )}
 
@@ -491,7 +499,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
           onClick={runSync}
           className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] flex-1' : 'px-3 py-2 text-sm'} rounded-lg font-semibold bg-primary text-white hover:bg-primary-dark disabled:opacity-50`}
         >
-          {busyKind === 'sync' ? (syncStep || 'Syncing…') : connected ? 'Sync now' : 'Connect & sync'}
+          {busyKind === 'sync' ? (syncStep || t('appleHealth.syncing')) : connected ? t('appleHealth.syncNow') : t('appleHealth.connectAndSync')}
         </button>
         {syncing && (
           <button
@@ -499,7 +507,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
             onClick={cancelSync}
             className={`${isMobile ? 'px-2.5 py-1.5 text-[10px]' : 'px-3 py-2 text-sm'} rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50`}
           >
-            Cancel
+            {t('common:actions.cancel')}
           </button>
         )}
         {!available && !syncing && (
@@ -508,7 +516,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
             onClick={() => refresh()}
             className={`${isMobile ? 'px-2.5 py-1.5 text-[10px]' : 'px-3 py-2 text-sm'} rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50`}
           >
-            Retry
+            {t('appleHealth.retry')}
           </button>
         )}
         <button
@@ -517,7 +525,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
           onClick={() => openAppleHealthSettings()}
           className={`${isMobile ? 'px-2.5 py-1.5 text-[10px]' : 'px-3 py-2 text-sm'} rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50`}
         >
-          Open Health app
+          {t('appleHealth.openHealth')}
         </button>
         {connected && (
           <>
@@ -526,9 +534,9 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
               disabled={syncing}
               onClick={handleRemoveWorkouts}
               className={`${isMobile ? 'px-2.5 py-1.5 text-[10px]' : 'px-3 py-2 text-sm'} rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50`}
-              title="Delete workouts imported from Apple Health; keeps sleep/RHR/HRV"
+              title={t('appleHealth.removeImportedTitle')}
             >
-              Remove imported workouts
+              {t('appleHealth.removeImported')}
             </button>
             <button
               type="button"
@@ -536,7 +544,7 @@ export default function AppleHealthCard({ isMobile = false, onStatusChange }) {
               onClick={handleDisconnect}
               className={`${isMobile ? 'px-2.5 py-1.5 text-[10px]' : 'px-3 py-2 text-sm'} rounded-lg border border-red-200 bg-white text-red-600 hover:bg-red-50`}
             >
-              Disconnect
+              {t('common:actions.disconnect')}
             </button>
           </>
         )}

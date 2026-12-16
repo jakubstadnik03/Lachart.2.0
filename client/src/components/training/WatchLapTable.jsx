@@ -12,6 +12,9 @@
  * is empty — Strava/FIT trainings keep their own LapsTable.
  */
 import React, { useMemo } from 'react';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 const C = {
   ink:    '#0A0E1A',
@@ -43,6 +46,7 @@ function fmtKm(metres) {
 }
 
 export default function WatchLapTable({ training }) {
+  useTranslation('training'); // re-render on a language change
   // Hooks must run unconditionally and in a stable order, so `laps` is memoised
   // and the empty-state early-return happens AFTER all hooks below.
   const laps = useMemo(
@@ -103,10 +107,10 @@ export default function WatchLapTable({ training }) {
         <span style={{ width: 4, height: 18, borderRadius: 2, background: C.zone[3] }} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 800, color: C.ink, letterSpacing: '-0.005em' }}>
-            Laps
+            {tr('laps.title')}
           </div>
           <div style={{ fontSize: 11.5, color: C.muted, marginTop: 2 }}>
-            {laps.length} laps · {fmtTime(totals.time)} · {fmtKm(totals.distance)}
+            {tr('watch.summary', { n: laps.length, time: fmtTime(totals.time), distance: fmtKm(totals.distance) })}
           </div>
         </div>
       </div>
@@ -115,13 +119,13 @@ export default function WatchLapTable({ training }) {
         <thead>
           <tr style={{ color: C.muted, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             <Th first>#</Th>
-            <Th>Zone</Th>
-            <Th>Pace</Th>
-            <Th>Time</Th>
-            {cols.distance && <Th>Dist.</Th>}
-            {cols.hr       && <Th>HR</Th>}
-            {cols.power    && <Th>Power</Th>}
-            {cols.cadence  && <Th>Cad.</Th>}
+            <Th>{tr('watch.zone')}</Th>
+            <Th>{tr('pace')}</Th>
+            <Th>{tr('time')}</Th>
+            {cols.distance && <Th>{tr('watch.dist')}</Th>}
+            {cols.hr       && <Th>{tr('hr')}</Th>}
+            {cols.power    && <Th>{tr('power')}</Th>}
+            {cols.cadence  && <Th>{tr('watch.cad')}</Th>}
             {cols.coreTemp && <Th>Core</Th>}
             {cols.hsi      && <Th>HSI</Th>}
           </tr>
@@ -164,7 +168,7 @@ export default function WatchLapTable({ training }) {
       </table>
 
       <div style={{ fontSize: 10.5, color: C.muted, marginTop: 8, paddingTop: 8, borderTop: `1px solid ${C.border}` }}>
-        Footer shows averages across all laps · HSI shown as peak (marked *).
+        {tr('watch.footer')}
       </div>
     </div>
   );

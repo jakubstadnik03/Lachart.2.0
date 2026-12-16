@@ -1,6 +1,8 @@
 import { CalendarDaysIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { useRetest } from '../../hooks/useRetest';
 import { retestIntervalChoices, retestDueAt } from '../../utils/retestPlan';
+import { useTranslation, getLanguage } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 /**
  * "When will you test again?" — the opt-in half of the retest loop (web).
@@ -44,13 +46,14 @@ export default function RetestCard({
     status, days, retest, busy, error, picking, setPicking,
     schedule, dismiss, clear, hidden,
   } = useRetest(test, newerTestAt, onChanged);
+  const { t } = useTranslation('testing');
 
   if (hidden || !canEdit) return null;
 
   const fmt = (d) => {
     if (!d) return '';
     try {
-      return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+      return new Date(d).toLocaleDateString(getLanguage() === 'en' ? undefined : getLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
     } catch { return ''; }
   };
 
@@ -61,16 +64,15 @@ export default function RetestCard({
         <div className="flex items-start gap-3">
           <CalendarDaysIcon className="h-5 w-5 flex-none text-gray-400 mt-0.5" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-gray-900">Retest planned for {fmt(retest.dueAt)}</p>
+            <p className="text-sm font-medium text-gray-900">{t('retest.plannedFor', { date: fmt(retest.dueAt) })}</p>
             <p className="mt-0.5 text-xs text-gray-500">
-              {days === 0 ? 'Today' : days === 1 ? 'In 1 day' : `In ${days} days`}
-              {' · '}we will remind you in the app
+              {t('retest.remindApp', { when: days === 0 ? t('common:time.today') : t('retest.inDays', { count: days }) })}
             </p>
             <div className="mt-2 flex gap-3 text-xs">
               <button type="button" className="font-medium text-blue-600 hover:underline disabled:opacity-50"
-                onClick={() => setPicking(true)} disabled={busy}>Change</button>
+                onClick={() => setPicking(true)} disabled={busy}>{t('retest.change')}</button>
               <button type="button" className="text-gray-500 hover:underline disabled:opacity-50"
-                onClick={clear} disabled={busy}>Remove</button>
+                onClick={clear} disabled={busy}>{t('common:actions.remove')}</button>
             </div>
             {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
           </div>
@@ -88,21 +90,21 @@ export default function RetestCard({
           <ArrowPathIcon className="h-5 w-5 flex-none text-blue-500 mt-0.5" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-gray-900">
-              {overdue ? 'Your retest is due' : 'Today is your retest'}
+              {overdue ? t('retest.dueTitle') : t('retest.todayTitle')}
             </p>
             <p className="mt-0.5 text-xs text-gray-600">
-              Save it and LaChart will show both curves side by side — what moved, and where.
+              {t('retest.dueBody')}
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-3">
               {onAddTest && (
                 <button type="button"
                   className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-                  onClick={onAddTest} disabled={busy}>Add test</button>
+                  onClick={onAddTest} disabled={busy}>{t('retest.addTest')}</button>
               )}
               <button type="button" className="text-xs font-medium text-blue-700 hover:underline disabled:opacity-50"
-                onClick={() => setPicking(true)} disabled={busy}>Push it back</button>
+                onClick={() => setPicking(true)} disabled={busy}>{t('retest.pushBack')}</button>
               <button type="button" className="text-xs text-gray-500 hover:underline disabled:opacity-50"
-                onClick={dismiss} disabled={busy}>Not now</button>
+                onClick={dismiss} disabled={busy}>{t('retest.notNow')}</button>
             </div>
             {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
           </div>
@@ -120,10 +122,9 @@ export default function RetestCard({
       <div className="flex items-start gap-3">
         <CalendarDaysIcon className="h-5 w-5 flex-none text-gray-400 mt-0.5" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-gray-900">When will you test again?</p>
+          <p className="text-sm font-medium text-gray-900">{t('retest.askTitle')}</p>
           <p className="mt-0.5 text-xs text-gray-500">
-            A threshold only tells you something once it moves. Pick a date and we will
-            remind you in the app — no emails.
+            {t('retest.askBody')}
           </p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {retestIntervalChoices().map((d) => {
@@ -131,15 +132,15 @@ export default function RetestCard({
               return (
                 <button key={d} type="button"
                   className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:border-blue-300 hover:bg-blue-50 disabled:opacity-50"
-                  title={due ? `Due ${fmt(due)}` : undefined}
+                  title={due ? t('retest.dueOn', { date: fmt(due) }) : undefined}
                   onClick={() => schedule(d)} disabled={busy}>
-                  {d / 7} weeks
+                  {t('retest.weeks', { count: d / 7 })}
                 </button>
               );
             })}
             {status !== 'overdue' && (
               <button type="button" className="px-1.5 py-1.5 text-xs text-gray-500 hover:underline disabled:opacity-50"
-                onClick={dismiss} disabled={busy}>Not now</button>
+                onClick={dismiss} disabled={busy}>{t('retest.notNow')}</button>
             )}
           </div>
           {error && <p className="mt-2 text-xs text-red-600">{error}</p>}

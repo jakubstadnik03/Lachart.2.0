@@ -7,6 +7,9 @@ import { activityOnLocalDay } from '../../utils/formFitnessFromActivities';
 import { completedSecs } from '../WorkoutPlanner/plannerWeekUtils';
 import { useAuth } from '../../context/AuthProvider';
 import { TSS_DISPLAY_MODE_EVENT } from '../../utils/uiPrefs';
+import { useTranslation, getLanguage } from '../../i18n';
+import { getLocale, weekdayNames } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -121,6 +124,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
     return set;
   }, [races]);
   const { user } = useAuth() || {};
+  const { t: tr } = useTranslation('nativeDashboard');
   const profile = mergeProfileZones(userProfile, user) || userProfile || user;
   const [tssModeTick, setTssModeTick] = React.useState(0);
   React.useEffect(() => {
@@ -163,9 +167,14 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
   const monday = weekDays[0];
   const sunday = weekDays[6];
   const sameMonth = monday.getMonth() === sunday.getMonth();
-  const headerLabel = sameMonth
+  // English keeps its hand-built label; other languages let Intl order day and month.
+  const rangeFmt = new Intl.DateTimeFormat(getLocale('en'), { month: 'short', day: 'numeric' });
+  const headerLabel = getLanguage() !== 'en' && typeof rangeFmt.formatRange === 'function'
+    ? rangeFmt.formatRange(monday, sunday)
+    : sameMonth
     ? `${monday.toLocaleDateString('en', { month: 'short' })} ${monday.getDate()} – ${sunday.getDate()}`
     : `${monday.toLocaleDateString('en', { month: 'short', day: 'numeric' })} – ${sunday.toLocaleDateString('en', { month: 'short', day: 'numeric' })}`;
+  const dayLetters = weekdayNames('narrow', 'en');
 
   // Detect "this week" so the toolbar can hide the "Today" pill when not needed
   const isCurrentWeek = weekDays.some(d => isSameDay(d, today));
@@ -194,7 +203,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
           onClick={() => shiftWeek(-1)}
           onMouseDown={press} onMouseUp={release} onMouseLeave={release}
           onTouchStart={press} onTouchEnd={release}
-          aria-label="Previous week"
+          aria-label={tr('weekStrip.prevWeek')}
           style={styles.navBtn}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -211,7 +220,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
               onTouchStart={press} onTouchEnd={release}
               style={styles.todayPill}
             >
-              Today
+              {tr('common:time.today')}
             </button>
           )}
         </div>
@@ -220,7 +229,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
           onClick={() => shiftWeek(1)}
           onMouseDown={press} onMouseUp={release} onMouseLeave={release}
           onTouchStart={press} onTouchEnd={release}
-          aria-label="Next week"
+          aria-label={tr('weekStrip.nextWeek')}
           style={styles.navBtn}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -345,7 +354,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
             {/* Race day — small flag in the top-right corner */}
             {raceDates.has(toLocalDateStr(d)) && (
               <span
-                aria-label="Race day"
+                aria-label={tr('weekStrip.raceDay')}
                 style={{ position: 'absolute', top: 2, right: 3, fontSize: 9, lineHeight: 1, zIndex: 1 }}
               >
                 🚩
@@ -369,7 +378,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
               textTransform: 'uppercase', color: labelColor,
               transition: 'color .18s',
             }}>
-              {DOW[i][0]}
+              {dayLetters[i] || DOW[i][0]}
             </span>
 
             {/* Date number */}
@@ -401,11 +410,11 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
             {(() => {
               const theme = themeByDate.get(toLocalDateStr(d));
               if (!theme) return null;
-              const text = theme.title || theme.category;
+              const text = tc(theme.title) || theme.category;
               if (!text) return null;
-              const tc = dayThemePresetColor(theme.title);
-              const bg = isSelected ? 'rgba(255,255,255,.22)' : (tc ? `${tc}22` : 'rgba(94,101,144,.12)');
-              const fg = isSelected ? '#fff' : (tc || '#5E6590');
+              const themeColor = dayThemePresetColor(theme.title);
+              const bg = isSelected ? 'rgba(255,255,255,.22)' : (themeColor ? `${themeColor}22` : 'rgba(94,101,144,.12)');
+              const fg = isSelected ? '#fff' : (themeColor || '#5E6590');
               return (
                 <span style={{
                   marginTop: 2, maxWidth: '100%', padding: '1px 4px', borderRadius: 4,

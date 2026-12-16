@@ -19,6 +19,10 @@ import {
 } from '../../utils/activityPeaks';
 import { formatPaceMMSS } from '../../utils/unitsConverter';
 import { paceToViewer, viewerPaceSuffix } from '../../utils/viewerUnits';
+import { getFixedT, useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+
+const tr = getFixedT('training');
 
 const POWER_COLOR = '#7c3aed';
 const HR_COLOR = '#ef4444';
@@ -78,9 +82,9 @@ function ZonesSection({
         </div>
         <div className="flex justify-between mt-2 px-1">
           <span className="text-[9px] font-semibold text-gray-400 uppercase" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
-            Minutes
+            {tr('peaks.minutes')}
           </span>
-          <span className="text-[9px] font-semibold text-gray-400 uppercase mx-auto">Zones</span>
+          <span className="text-[9px] font-semibold text-gray-400 uppercase mx-auto">{tr('peaks.zones')}</span>
         </div>
       </div>
 
@@ -169,9 +173,9 @@ function PeakSelectionSummary({ peak, metric, unit, color, records, onOpenGraph,
     <div className="mb-3 rounded-xl border px-3 py-2.5" style={{ borderColor: `${color}40`, background: `${color}0d` }}>
       <div className="flex items-start justify-between gap-2 mb-2">
         <div>
-          <div className="text-[13px] font-bold text-gray-900">{peak.label} peak</div>
+          <div className="text-[13px] font-bold text-gray-900">{tr('peaks.nPeak', { label: peak.label })}</div>
           <div className="text-[11px] text-gray-500 mt-0.5">
-            at {formatPeakDuration(stats.startTimeSec)} · {formatPeakDuration(stats.durationSec)} long
+            {tr('peaks.at', { start: formatPeakDuration(stats.startTimeSec), duration: formatPeakDuration(stats.durationSec) })}
           </div>
         </div>
         {onOpenGraph && (
@@ -181,37 +185,37 @@ function PeakSelectionSummary({ peak, metric, unit, color, records, onOpenGraph,
             className="text-[11px] font-semibold px-2 py-1 rounded-lg shrink-0"
             style={{ color, background: `${color}18` }}
           >
-            Map/Graph
+            {tr('peaks.mapGraph')}
           </button>
         )}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-gray-700">
         {metric === 'pace' && paceSec != null && (
           <span>
-            Peak pace: <strong className="tabular-nums">{formatPaceMMSS(Math.round(paceSec))}</strong> {unit}
+            {tr('peaks.peakPace')} <strong className="tabular-nums">{formatPaceMMSS(Math.round(paceSec))}</strong> {unit}
           </span>
         )}
         {metric === 'power' && (
           <span>
-            Peak avg: <strong className="tabular-nums">{Math.round(d.value)}</strong> {unit}
+            {tr('peaks.peakAvg')} <strong className="tabular-nums">{Math.round(d.value)}</strong> {unit}
           </span>
         )}
         {metric === 'hr' && (
           <span>
-            Peak avg: <strong className="tabular-nums">{Math.round(d.value)}</strong> {unit}
+            {tr('peaks.peakAvg')} <strong className="tabular-nums">{Math.round(d.value)}</strong> {unit}
           </span>
         )}
         {stats.avgPower > 0 && metric === 'power' && (
-          <span>Avg power: <strong className="tabular-nums">{Math.round(stats.avgPower)} W</strong></span>
+          <span>{tr('peaks.avgPower')} <strong className="tabular-nums">{Math.round(stats.avgPower)} W</strong></span>
         )}
         {stats.avgHr > 0 && (
-          <span>Avg HR: <strong className="tabular-nums text-red-600">{Math.round(stats.avgHr)} bpm</strong></span>
+          <span>{tr('peaks.avgHr')} <strong className="tabular-nums text-red-600">{Math.round(stats.avgHr)} bpm</strong></span>
         )}
         {stats.avgCadence > 0 && (
-          <span>Cadence: <strong className="tabular-nums">{Math.round(stats.avgCadence)} rpm</strong></span>
+          <span>{tr('peaks.cadence')} <strong className="tabular-nums">{Math.round(stats.avgCadence)} rpm</strong></span>
         )}
         {avgSpeedKmh > 0 && metric !== 'pace' && (
-          <span>Speed: <strong className="tabular-nums">{avgSpeedKmh.toFixed(1)} km/h</strong></span>
+          <span>{tr('peaks.speed')} <strong className="tabular-nums">{avgSpeedKmh.toFixed(1)} km/h</strong></span>
         )}
       </div>
       <div className="mt-2">
@@ -405,6 +409,7 @@ export default function ActivityPeaksTab({
   onPeakFocus = null,
   onNavigateToGraph = null,
 }) {
+  useTranslation('training'); // re-render on a language change
   const [selected, setSelected] = useState(null);
   const isBike = sportIsBike(sport);
   const isSwim = sportIsSwim(sport);
@@ -469,7 +474,7 @@ export default function ActivityPeaksTab({
   if (!hasPower && !hasPace && !hasHr && !powerZones && !hrZones) {
     return (
       <div className="py-12 text-center text-sm text-gray-400 px-4">
-        No pace, power or heart-rate data for peaks analysis.
+        {tr('peaks.none')}
       </div>
     );
   }
@@ -477,28 +482,28 @@ export default function ActivityPeaksTab({
   return (
     <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4" style={{ WebkitOverflowScrolling: 'touch' }}>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-[17px] font-bold text-gray-900">Peaks</h2>
+        <h2 className="text-[17px] font-bold text-gray-900">{tr('peaks.title')}</h2>
         {selected && (
           <button
             type="button"
             onClick={() => { setSelected(null); onPeakFocus?.(null); }}
             className="text-[11px] font-semibold text-gray-400 px-2 py-1 rounded-lg hover:bg-gray-100"
           >
-            Clear
+            {tr('clear')}
           </button>
         )}
       </div>
 
       {selected?.type === 'peak' && (
         <div className="mb-4 px-3 py-2 rounded-xl bg-violet-50 border border-violet-100 text-[12px] text-violet-800">
-          Best <strong>{selected.label}</strong> effort highlighted below
+          <Trans i18nKey="training:peaks.bestBelow" values={{ label: selected.label }} components={{ 0: <strong /> }} />
           {onNavigateToGraph && (
             <button
               type="button"
               onClick={() => onNavigateToGraph(selected)}
               className="ml-2 text-[11px] font-semibold text-violet-600 underline"
             >
-              Open Map/Graph
+              {tr('peaks.openMap')}
             </button>
           )}
         </div>
@@ -506,7 +511,7 @@ export default function ActivityPeaksTab({
 
       {powerZones && (
         <ZonesSection
-          title="Power By Zones"
+          title={tr('peaks.powerZones')}
           color={POWER_COLOR}
           breakdown={powerZones}
           selectedKey={selected?.type === 'zone' && selected.metric === 'power' ? selected.zoneKey : null}
@@ -516,8 +521,8 @@ export default function ActivityPeaksTab({
 
       {hasPower && (
         <PeakCurveSection
-          title="Peak Power"
-          yLabel="WATTS"
+          title={tr('peaks.power')}
+          yLabel={tr('peaks.watts')}
           color={POWER_COLOR}
           peaks={peaks}
           metric="power"
@@ -531,7 +536,7 @@ export default function ActivityPeaksTab({
 
       {hasPace && (
         <PeakCurveSection
-          title="Peak Pace"
+          title={tr('peaks.pace')}
           yLabel={`${isSwim ? 'SEC' : 'MIN'}${paceSuffix.toUpperCase()}`}
           color={PACE_COLOR}
           peaks={peaks}
@@ -549,7 +554,7 @@ export default function ActivityPeaksTab({
 
       {hrZones && (
         <ZonesSection
-          title="Heart Rate By Zones"
+          title={tr('peaks.hrZones')}
           color={HR_COLOR}
           breakdown={hrZones}
           selectedKey={selected?.type === 'zone' && selected.metric === 'hr' ? selected.zoneKey : null}
@@ -559,7 +564,7 @@ export default function ActivityPeaksTab({
 
       {hasHr && (
         <PeakCurveSection
-          title="Peak Heart Rate"
+          title={tr('peaks.hr')}
           yLabel="BPM"
           color={HR_COLOR}
           peaks={peaks}
