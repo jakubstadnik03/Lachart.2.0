@@ -1,6 +1,8 @@
 import React, { useMemo, useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bike, Activity, Waves, Zap } from "lucide-react";
+import { useTranslation } from "../../i18n";
+import { getLocale, weekdayNames } from "../../i18n/format";
 
 // ── Sport helpers ─────────────────────────────────────────────────────────────
 const normalizeSport = (raw) => {
@@ -12,10 +14,10 @@ const normalizeSport = (raw) => {
 };
 
 const SPORT_META = {
-  bike:  { label: "Bike",  color: "#f97316", Icon: Bike },
-  run:   { label: "Run",   color: "#6366f1", Icon: Activity },
-  swim:  { label: "Swim",  color: "#06b6d4", Icon: Waves },
-  other: { label: "Other", color: "#94a3b8", Icon: Zap },
+  bike:  { labelKey: "sportShort.bike",  color: "#f97316", Icon: Bike },
+  run:   { labelKey: "sportShort.run",   color: "#6366f1", Icon: Activity },
+  swim:  { labelKey: "sportShort.swim",  color: "#06b6d4", Icon: Waves },
+  other: { labelKey: "sportShort.other", color: "#94a3b8", Icon: Zap },
 };
 
 // ── Activity nav helper (same pattern as TrainingTable / TrainingStats) ────────
@@ -51,7 +53,7 @@ const fmtDuration = (secs) => {
 
 const fmtDate = (dateKey) => {
   const d = new Date(dateKey + "T12:00:00");
-  return d.toLocaleDateString('en-GB', { weekday: "long", day: "numeric", month: "long" });
+  return d.toLocaleDateString(getLocale('en-GB'), { weekday: "long", day: "numeric", month: "long" });
 };
 
 // ── Load intensity bucket (0–4) ───────────────────────────────────────────────
@@ -74,11 +76,14 @@ const loadBucket = (activities) => {
 const OPACITY = ["", "33", "66", "aa", "ff"];
 
 const WEEKS = 18;
-const DAY_LABELS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+// Mo, Tu, We… in the current language (Monday first).
+const dayLabels = () => weekdayNames("short").map((d) => d.slice(0, 2));
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function TrainingLoadHeatmap({ calendarData = [], trainings = [] }) {
   const navigate = useNavigate();
+  const { t } = useTranslation("dashboardCharts");
+  const monthLocale = getLocale("en-US");
   const [popup,   setPopup]   = useState(null); // { key, acts, rect }
   const [tooltip, setTooltip] = useState(null); // { key, acts, x, y }
   const popupRef              = useRef(null);
@@ -141,7 +146,7 @@ export default function TrainingLoadHeatmap({ calendarData = [], trainings = [] 
         const isFuture = cursor > today;
         days.push({ key, isFuture });
         if (cursor.getMonth() !== lastMonth) {
-          labels.push({ month: cursor.toLocaleString("default", { month: "short" }), col: w });
+          labels.push({ month: cursor.toLocaleString(monthLocale, { month: "short" }), col: w });
           lastMonth = cursor.getMonth();
         }
         cursor.setDate(cursor.getDate() + 1);
@@ -149,7 +154,7 @@ export default function TrainingLoadHeatmap({ calendarData = [], trainings = [] 
       weeks.push(days);
     }
     return { weeks, monthLabels: labels };
-  }, []);
+  }, [monthLocale]);
 
   // Summary stats
   const stats = useMemo(() => {
@@ -215,12 +220,12 @@ export default function TrainingLoadHeatmap({ calendarData = [], trainings = [] 
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-gray-800">Training Load</h3>
-          <p className="text-xs text-gray-400 mt-0.5">Last {WEEKS} weeks</p>
+          <h3 className="text-sm font-semibold text-gray-800">{t("heatmap.title")}</h3>
+          <p className="text-xs text-gray-400 mt-0.5">{t("heatmap.lastWeeks", { weeks: WEEKS })}</p>
         </div>
         {/* Legend */}
         <div className="flex items-center gap-1.5 text-[10px] text-gray-400">
-          <span>Less</span>
+          <span>{t("heatmap.less")}</span>
           {[0,1,2,3,4].map((b) => (
             <span
               key={b}
@@ -228,17 +233,17 @@ export default function TrainingLoadHeatmap({ calendarData = [], trainings = [] 
               style={{ backgroundColor: b === 0 ? "#f3f4f6" : `#6366f1${OPACITY[b]}` }}
             />
           ))}
-          <span>More</span>
+          <span>{t("heatmap.more")}</span>
         </div>
       </div>
 
       {/* Stats row */}
       <div className="grid grid-cols-4 gap-2">
         {[
-          { label: "Trainings", value: stats.totalTrainings, sub: `last ${WEEKS}w` },
-          { label: "Hours",     value: stats.totalHours.toFixed(1), sub: `last ${WEEKS}w` },
-          { label: "This week", value: stats.thisWeek,      sub: "trainings" },
-          { label: "Streak",    value: stats.streak,        sub: stats.streak === 1 ? "day" : "days" },
+          { label: t("heatmap.trainings"), value: stats.totalTrainings, sub: t("heatmap.lastWeeksShort", { weeks: WEEKS }) },
+          { label: t("heatmap.hours"),     value: stats.totalHours.toFixed(1), sub: t("heatmap.lastWeeksShort", { weeks: WEEKS }) },
+          { label: t("common:time.thisWeek"), value: stats.thisWeek,      sub: t("heatmap.trainingsSub") },
+          { label: t("heatmap.streak"),    value: stats.streak,        sub: t("heatmap.streakDays", { count: stats.streak }) },
         ].map(({ label, value, sub }) => (
           <div key={label} className="bg-gray-50 rounded-xl px-3 py-2 text-center">
             <div className="text-base font-bold text-gray-800">{value}</div>
@@ -266,8 +271,8 @@ export default function TrainingLoadHeatmap({ calendarData = [], trainings = [] 
         <div className="flex gap-0">
           {/* Day labels */}
           <div className="flex flex-col gap-1 mr-1">
-            {DAY_LABELS.map((d, i) => (
-              <div key={d} className="h-6 flex items-center text-[9px] text-gray-400 font-medium w-6 leading-none">
+            {dayLabels().map((d, i) => (
+              <div key={i} className="h-6 flex items-center text-[9px] text-gray-400 font-medium w-6 leading-none">
                 {i % 2 === 0 ? d : ""}
               </div>
             ))}
@@ -310,7 +315,7 @@ export default function TrainingLoadHeatmap({ calendarData = [], trainings = [] 
         {Object.entries(SPORT_META).map(([key, meta]) => (
           <div key={key} className="flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: meta.color }} />
-            <span className="text-[10px] text-gray-500">{meta.label}</span>
+            <span className="text-[10px] text-gray-500">{t(meta.labelKey)}</span>
           </div>
         ))}
       </div>
@@ -333,6 +338,7 @@ export default function TrainingLoadHeatmap({ calendarData = [], trainings = [] 
 
 // ── Hover tooltip ─────────────────────────────────────────────────────────────
 function HoverTooltip({ tooltip }) {
+  const { t } = useTranslation("dashboardCharts");
   const { key, acts, x, y } = tooltip;
 
   return (
@@ -345,7 +351,7 @@ function HoverTooltip({ tooltip }) {
         {acts.map((a, i) => {
           const sport = normalizeSport(a.sport);
           const meta  = SPORT_META[sport];
-          const title = a.title || a.name || a.titleManual || a.titleAuto || "Training";
+          const title = a.title || a.name || a.titleManual || a.titleAuto || t("common:metrics.training");
           const secs  = a.totalElapsedTime ?? a.totalTimerTime ?? a.movingTime ?? a.elapsedTime ?? 0;
           const tss   = a.tss ?? a.totalTSS ?? null;
           return (
@@ -357,7 +363,7 @@ function HoverTooltip({ tooltip }) {
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-gray-800 leading-tight truncate">{title}</p>
                 <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                  <span className="text-[10px]" style={{ color: meta.color }}>{meta.label}</span>
+                  <span className="text-[10px]" style={{ color: meta.color }}>{t(meta.labelKey)}</span>
                   {secs > 0 && (
                     <>
                       <span className="text-[10px] text-gray-300">·</span>
@@ -376,10 +382,10 @@ function HoverTooltip({ tooltip }) {
           );
         })}
         {acts.length === 1 && (
-          <p className="text-[9px] text-gray-400 mt-1.5">Click to open</p>
+          <p className="text-[9px] text-gray-400 mt-1.5">{t("heatmap.clickToOpen")}</p>
         )}
         {acts.length > 1 && (
-          <p className="text-[9px] text-gray-400 mt-1.5">Click to choose activity</p>
+          <p className="text-[9px] text-gray-400 mt-1.5">{t("heatmap.clickToChoose")}</p>
         )}
       </div>
       {/* Arrow */}
@@ -392,6 +398,7 @@ function HoverTooltip({ tooltip }) {
 
 // ── Day popup (shown when multiple activities on same day) ────────────────────
 const DayPopup = React.forwardRef(function DayPopup({ popup, onNavigate, onClose }, ref) {
+  const { t } = useTranslation("dashboardCharts");
   const { key, acts, rect } = popup;
 
   // Position: try above the cell first, flip below if too close to top
@@ -433,7 +440,7 @@ const DayPopup = React.forwardRef(function DayPopup({ popup, onNavigate, onClose
           {acts.map((a, i) => {
             const sport  = normalizeSport(a.sport);
             const meta   = SPORT_META[sport];
-            const title  = a.title || a.name || a.titleManual || a.titleAuto || "Training";
+            const title  = a.title || a.name || a.titleManual || a.titleAuto || t("common:metrics.training");
             const secs   = a.totalElapsedTime ?? a.totalTimerTime ?? a.movingTime ?? a.elapsedTime ?? 0;
             const tss    = a.tss ?? a.totalTSS ?? null;
             const navId  = getActivityNavId(a);
@@ -458,7 +465,7 @@ const DayPopup = React.forwardRef(function DayPopup({ popup, onNavigate, onClose
                     {title}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-[10px] text-gray-400">{meta.label}</span>
+                    <span className="text-[10px] text-gray-400">{t(meta.labelKey)}</span>
                     {secs > 0 && (
                       <>
                         <span className="text-[10px] text-gray-300">·</span>

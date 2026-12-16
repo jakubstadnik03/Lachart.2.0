@@ -20,6 +20,9 @@ import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
   CartesianGrid, ReferenceLine, Legend,
 } from 'recharts';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 const LC_COLORS = {
   ink:        '#0A0E1A',
@@ -45,6 +48,7 @@ function fmtMMSS(secs) {
 }
 
 export default function WatchSensorCharts({ training }) {
+  useTranslation('training'); // re-render on a language change
   const core = Array.isArray(training?.coreTempSeries) ? training.coreTempSeries : [];
   const stryd = Array.isArray(training?.strydSeries) ? training.strydSeries : [];
   const hsiPeak = Number(training?.hsiPeak) || 0;
@@ -79,8 +83,8 @@ function CoreTempChart({ data, hsiPeak }) {
 
   return (
     <ChartCard
-      title="CORE body temperature"
-      subtitle={`HSI peak: ${hsiPeak ? hsiPeak.toFixed(1) : '—'} / 10`}
+      title={tr('sensor.core')}
+      subtitle={tr('sensor.hsiPeak', { value: hsiPeak ? hsiPeak.toFixed(1) : '—' })}
       accent={LC_COLORS.core}
     >
       <ResponsiveContainer width="100%" height={200}>
@@ -193,8 +197,8 @@ function StrydChart({ data }) {
 
   return (
     <ChartCard
-      title="Stryd running form"
-      subtitle={stats ? `Avg ${stats.power} W · ${stats.cadence} spm · GCT ${stats.gct} ms` : ''}
+      title={tr('sensor.stryd')}
+      subtitle={stats ? tr('sensor.strydSub', { power: stats.power, cadence: stats.cadence, gct: stats.gct }) : ''}
       accent={LC_COLORS.power}
     >
       <ResponsiveContainer width="100%" height={200}>
@@ -247,10 +251,10 @@ function StrydChart({ data }) {
 
       {stats && (
         <div style={{ display: 'flex', gap: 16, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${LC_COLORS.border}`, flexWrap: 'wrap' }}>
-          <Stat label="Avg power"   value={`${stats.power} W`}        color={LC_COLORS.power} />
-          <Stat label="Avg cadence" value={`${stats.cadence} spm`}    color={LC_COLORS.cadence} />
+          <Stat label={tr('log.avgPowerLc')}   value={`${stats.power} W`}        color={LC_COLORS.power} />
+          <Stat label={tr('sensor.avgCadence')} value={`${stats.cadence} spm`}    color={LC_COLORS.cadence} />
           <Stat label="GCT"         value={`${stats.gct} ms`}         color={LC_COLORS.gct} />
-          <Stat label="Vert. osc."  value={`${stats.vosc} cm`}        color={LC_COLORS.vosc} />
+          <Stat label={tr('sensor.vosc')}  value={`${stats.vosc} cm`}        color={LC_COLORS.vosc} />
           <Stat label="LSS"         value={`${stats.lss} kN/m`}       color={LC_COLORS.lss} />
         </div>
       )}

@@ -22,10 +22,11 @@ import {
   PlannerSportIcon,
   plannerSportColor,
 } from './WorkoutPlanModal';
-
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+import { useTranslation } from '../../i18n';
+import { getLocale, weekdayNames } from '../../i18n/format';
 
 function PlannedCard({ pw, onEdit, onDelete, onComplete, onStart, isMissed = false, context, user }) {
+  const { t } = useTranslation('planner');
   const col = isMissed ? '#ef4444' : plannerSportColor(pw.sport);
   const dur = plannedWorkoutSecs(pw);
   const tss = plannedWorkoutTss(pw, context);
@@ -50,7 +51,7 @@ function PlannedCard({ pw, onEdit, onDelete, onComplete, onStart, isMissed = fal
           <span className="text-xs font-semibold truncate flex-1 leading-tight" style={{ color: isMissed ? '#991b1b' : '#334155' }}>
             {pw.title}
           </span>
-          {isMissed && <span className="text-[9px] font-bold uppercase text-red-500 shrink-0">Missed</span>}
+          {isMissed && <span className="text-[9px] font-bold uppercase text-red-500 shrink-0">{t('common:status.missed')}</span>}
         </div>
         {pw.steps?.length > 0 && <MiniWorkoutChart steps={pw.steps} />}
         {(dur > 0 || tss > 0 || dist > 0) && (
@@ -66,11 +67,11 @@ function PlannedCard({ pw, onEdit, onDelete, onComplete, onStart, isMissed = fal
           {onStart && (
             <button type="button" onClick={(e) => { e.stopPropagation(); onStart(pw); }}
               className="flex items-center gap-0.5 text-[10px] text-white rounded-md px-2 py-1 font-semibold" style={{ backgroundColor: col }}>
-              Start
+              {t('common:actions.start')}
             </button>
           )}
           <button type="button" onClick={(e) => { e.stopPropagation(); onComplete(pw); }}
-            className="flex-1 text-[10px] font-semibold text-emerald-600 bg-emerald-50 rounded-md px-1.5 py-1">Done</button>
+            className="flex-1 text-[10px] font-semibold text-emerald-600 bg-emerald-50 rounded-md px-1.5 py-1">{t('week.done')}</button>
           <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(pw); }}
             className="text-red-400 hover:text-red-500 rounded-md p-1">×</button>
         </div>
@@ -81,16 +82,17 @@ function PlannedCard({ pw, onEdit, onDelete, onComplete, onStart, isMissed = fal
 }
 
 function CompletedCard({ training, onOpen, paired = false, plan = null, user, userProfile }) {
+  const { t } = useTranslation('planner');
   const sport = training.sport || training.type;
   const col = paired ? plannerSportColor(sport) : '#94a3b8';
-  const title = training.title || training.name || training.titleManual || 'Activity';
+  const title = training.title || training.name || training.titleManual || t('week.activity');
   const secs = completedSecs(training);
   const tss = completedTss(training, userProfile, user);
   const dist = completedDistM(training);
 
   // A paired card shows the session; the plan it answered is a hover away.
   const hover = plan?.steps?.length
-    ? <WorkoutStepsSummary title={`Planned: ${plan.title || 'session'}`} sport={plan.sport} steps={plan.steps} note={plan.comment || plan.description || null} />
+    ? <WorkoutStepsSummary title={t('week.plannedTitle', { title: plan.title || t('week.sessionFallback') })} sport={plan.sport} steps={plan.steps} note={plan.comment || plan.description || null} />
     : null;
   return (
     <HoverCard content={hover}>
@@ -140,11 +142,12 @@ export default function PlannerWeekRow({
   onDropTemplate,
   scrollMarginTop = 88,
 }) {
+  const { t } = useTranslation('planner');
   const [summaryTab, setSummaryTab] = useState('plan');
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const weekEnd = addDays(weekStart, 6);
-  const weekLabel = `${weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${
-    weekEnd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const weekLabel = `${weekStart.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })} – ${
+    weekEnd.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' })
   }`;
   const todayStr = toLocalDateStr(today);
 
@@ -219,7 +222,7 @@ export default function PlannerWeekRow({
             } ${dragOverDay === dateStr ? 'ring-2 ring-primary/60 bg-primary/5' : ''}`}
           >
             <div className="flex items-center justify-between px-0.5">
-              <span className={`text-[10px] font-bold uppercase tracking-wider ${isToday ? 'text-primary' : 'text-slate-400'}`}>{DAYS[di]}</span>
+              <span className={`text-[10px] font-bold uppercase tracking-wider ${isToday ? 'text-primary' : 'text-slate-400'}`}>{weekdayNames('short', 'en-GB')[di]}</span>
               <span className={`flex items-center justify-center text-sm font-bold tabular-nums ${isToday ? 'text-white bg-primary w-6 h-6 rounded-full' : 'text-slate-600'}`}>
                 {day.getDate()}
               </span>
@@ -262,16 +265,16 @@ export default function PlannerWeekRow({
             {isEmpty && !isMobile ? (
               <button type="button" onClick={() => onAddDay(day)}
                 className="flex-1 flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-200 text-slate-300 hover:border-primary/40 hover:text-primary/70 hover:bg-primary/5 transition-all py-3">
-                <span className="text-[11px] font-medium text-slate-400">Rest day</span>
+                <span className="text-[11px] font-medium text-slate-400">{t('week.restDay')}</span>
                 <span className="flex items-center gap-1 text-[10px] opacity-0 group-hover/day:opacity-100 transition-opacity">
-                  <PlusIcon className="w-3 h-3" /> Add workout
+                  <PlusIcon className="w-3 h-3" /> {t('week.addWorkout')}
                 </span>
               </button>
             ) : (
               <button type="button" onClick={() => onAddDay(day)}
                 className={`flex items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 text-slate-400 hover:border-primary/40 hover:text-primary/70 hover:bg-primary/5 transition-all ${isMobile ? 'py-2 text-xs' : 'py-1.5 text-[11px] mt-auto'}`}>
                 <PlusIcon className={isMobile ? 'w-3.5 h-3.5' : 'w-3 h-3'} />
-                <span className={isMobile ? '' : 'hidden sm:inline'}>Add</span>
+                <span className={isMobile ? '' : 'hidden sm:inline'}>{t('common:actions.add')}</span>
               </button>
             )}
           </div>

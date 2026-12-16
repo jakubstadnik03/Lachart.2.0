@@ -11,6 +11,10 @@ import {
 import { getIntegrationStatus } from '../services/api';
 import { useAuth } from '../context/AuthProvider';
 import { WHATS_NEW_SLIDES, RELEASE_TAG } from '../content/whatsNewSlides';
+import { getFixedT, useTranslation } from '../i18n';
+import tc from '../i18n/content';
+
+const tr = getFixedT('guide');
 
 /**
  * What's New — step-through tour. Screenshots as fallback until you upload
@@ -20,6 +24,7 @@ import { WHATS_NEW_SLIDES, RELEASE_TAG } from '../content/whatsNewSlides';
 
 /** Screenshot or muted loop video inside a 16:10 frame. */
 function SlideMedia({ item }) {
+  useTranslation('guide'); // re-render on a language change
   const videoRef = useRef(null);
   const [videoFailed, setVideoFailed] = useState(false);
 
@@ -85,19 +90,19 @@ function SlideMedia({ item }) {
       {item.video && !videoFailed && (
         <div className="pointer-events-none absolute bottom-2.5 right-2.5 z-[2] flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
           <PlayCircleIcon className="h-3.5 w-3.5" />
-          Demo
+          {tr('wn.demo')}
         </div>
       )}
 
       {!item.video && item.videoId && (
         <div className="pointer-events-none absolute top-2.5 right-2.5 z-[2] rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-medium text-white/80 backdrop-blur-sm">
-          Screenshot
+          {tr('wn.shot')}
         </div>
       )}
 
       {item.mediaCaption && (
         <div className="absolute bottom-0 left-0 right-0 z-[2] bg-gradient-to-t from-black/70 to-transparent px-3 pb-2.5 pt-8">
-          <p className="text-[11px] font-medium text-white/90">{item.mediaCaption}</p>
+          <p className="text-[11px] font-medium text-white/90">{tc(item.mediaCaption)}</p>
         </div>
       )}
     </div>
@@ -111,6 +116,7 @@ function SlideMedia({ item }) {
  *                ("here is everything LaChart can do"), shown once per user.
  */
 export default function WhatsNewModal({ open, onClose, userName, mode = 'whatsnew' }) {
+  useTranslation('guide'); // re-render on a language change
   const navigate = useNavigate();
   const { user } = useAuth();
   const isCoach = ['coach', 'tester', 'testing'].includes(user?.role);
@@ -216,16 +222,16 @@ export default function WhatsNewModal({ open, onClose, userName, mode = 'whatsne
                 <SparklesIcon className="h-4 w-4 flex-shrink-0" style={{ color: current.accent }} />
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                   {mode === 'tour'
-                    ? `Welcome${userName ? `, ${userName}` : ''} — what LaChart can do`
-                    : `What's new${userName ? ` · ${userName}` : ''}`}
+                    ? (userName ? tr('wn.welcomeN', { name: userName }) : tr('wn.welcome'))
+                    : `${tr('wn.new')}${userName ? ` · ${userName}` : ''}`}
                 </p>
               </div>
-              <p className="text-xs text-gray-400">{step + 1} of {total}</p>
+              <p className="text-xs text-gray-400">{tr('xOfY', { n: step + 1, total })}</p>
             </div>
             <button
               onClick={onClose}
               className="flex-shrink-0 rounded-full bg-white/80 p-1.5 shadow-sm transition-colors hover:bg-white"
-              aria-label="Close"
+              aria-label={tr('common:actions.close')}
             >
               <XMarkIcon className="h-4 w-4 text-gray-600" />
             </button>
@@ -247,16 +253,16 @@ export default function WhatsNewModal({ open, onClose, userName, mode = 'whatsne
                 backgroundColor: `${current.accent}10`,
               }}
             >
-              {current.label}
+              {tc(current.label)}
             </span>
           </div>
 
           <h2 className="mt-3 text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
-            {current.title}
+            {tc(current.title)}
           </h2>
 
           <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-            {current.body}
+            {tc(current.body)}
           </p>
 
           {Array.isArray(current.bullets) && current.bullets.length > 0 && (
@@ -267,7 +273,7 @@ export default function WhatsNewModal({ open, onClose, userName, mode = 'whatsne
                     className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full"
                     style={{ backgroundColor: current.accent }}
                   />
-                  <span>{point}</span>
+                  <span>{tc(point)}</span>
                 </li>
               ))}
             </ul>
@@ -278,7 +284,7 @@ export default function WhatsNewModal({ open, onClose, userName, mode = 'whatsne
             className="mt-5 inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
             style={{ backgroundColor: current.accent }}
           >
-            {current.cta}
+            {tc(current.cta)}
             <ArrowRightIcon className="h-4 w-4" />
           </button>
         </div>
@@ -288,7 +294,7 @@ export default function WhatsNewModal({ open, onClose, userName, mode = 'whatsne
             onClick={goPrev}
             disabled={isFirst}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 transition-colors hover:bg-gray-200 disabled:pointer-events-none disabled:opacity-0"
-            aria-label="Previous"
+            aria-label={tr('wn.prev')}
           >
             <ArrowLeftIcon className="h-4 w-4 text-gray-500" />
           </button>
@@ -300,7 +306,7 @@ export default function WhatsNewModal({ open, onClose, userName, mode = 'whatsne
                 <button
                   key={it.id}
                   onClick={() => setStep(i)}
-                  aria-label={`Go to step ${i + 1}`}
+                  aria-label={tr('wn.goto', { n: i + 1 })}
                   className="rounded-full transition-all duration-300"
                   style={{
                     width: active ? 22 : 6,
@@ -317,9 +323,9 @@ export default function WhatsNewModal({ open, onClose, userName, mode = 'whatsne
             className="flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
             style={{ backgroundColor: current.accent }}
           >
-            {isLast ? 'Got it' : (
+            {isLast ? tr('wn.got') : (
               <>
-                Next
+                {tr('wn.next')}
                 <ArrowRightIcon className="h-4 w-4" />
               </>
             )}

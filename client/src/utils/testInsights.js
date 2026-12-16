@@ -33,6 +33,10 @@ import { sportKind, thresholdToDemand } from './hrPowerProfile';
 import {
   fmtAge, fmtDemand, fmtDemandDelta, fmtDemandMagnitude, fmtHours, fmtShortDate,
 } from './thresholdFormat';
+import { getFixedT, getLanguage } from '../i18n';
+import { getLocale } from '../i18n/format';
+
+const tr = getFixedT('insights');
 
 /** Below this a threshold has not moved; it has wobbled. */
 const MEANINGFUL_PCT = 1.5;
@@ -43,12 +47,7 @@ const STALE_TEST_DAYS = 120;
 /** Time near threshold below which "what drove it" has no honest answer. */
 const MIN_THRESHOLD_MINUTES = 45;
 
-const SPORT_NOUN = { bike: 'cycling', run: 'running', swim: 'swimming' };
 const THRESHOLD_NAME = { lt1: 'LT1', lt2: 'LT2' };
-const THRESHOLD_GLOSS = {
-  lt1: 'the top of your easy pace — where lactate first starts to rise',
-  lt2: 'the hardest effort you can hold steady',
-};
 
 function daysBetween(a, b) {
   const x = new Date(a).getTime();
@@ -59,7 +58,23 @@ function daysBetween(a, b) {
 
 function pct(n, digits = 1) {
   const v = Math.abs(Number(n) || 0);
-  return `${v.toFixed(digits)}%`;
+  if (getLanguage() === 'en') return `${v.toFixed(digits)}%`;
+  return (v / 100).toLocaleString(getLocale('en-GB'), {
+    style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits,
+  });
+}
+
+/**
+ * Sentences are translated whole and joined here. Building one out of clauses
+ * would fix English word order for every other language.
+ */
+const say = (...sentences) => sentences.filter(Boolean).join(' ');
+
+/** "3 × no usable stream" — the server's reason codes, in words. */
+function unreadableLine(unreadable) {
+  return Object.entries(unreadable || {})
+    .map(([reason, n]) => `${n} × ${tr(`why.${reason}`, { defaultValue: reason.replace(/-/g, ' ') })}`)
+    .join('   ') || null;
 }
 
 /**
@@ -99,39 +114,42 @@ function whereYouAreNow({ projection, kind, storageMode, testAgeDays }) {
   const delta = fmtDemandMagnitude(est.shift, est.toDemand, kind, storageMode);
   const to = fmtDemand(est.toDemand, kind, storageMode);
   const from = fmtDemand(est.fromDemand, kind, storageMode);
-  const age = testAgeDays != null ? ` in the ${fmtAge(testAgeDays)} since` : ' since';
+  const age = testAgeDays != null ? fmtAge(testAgeDays) : null;
+  const lt = THRESHOLD_NAME[which];
+  const strong = Math.abs(est.shiftPct) >= STRONG_PCT;
+  const evidence = tr('near', { blocks: est.blocks, minutes: est.minutes, lt });
 
   if (!moved) {
     return {
       id: 'now',
       tone: 'neutral',
-      title: `${THRESHOLD_NAME[which]} is holding at ${from}`,
-      body: `Your training reads within ${pct(est.shiftPct)} of the ${from} your test measured${age} — `
-        + 'no real movement either way. That is what maintenance looks like, and it is the right '
-        + 'answer for a race taper or a recovery block. In a build block it means the stimulus '
-        + 'has not been enough yet.',
-      evidence: `${est.blocks} readings across ${est.minutes} min near ${THRESHOLD_NAME[which]}`,
+      title: tr('now.holdTitle', { lt, from }),
+      body: say(
+        tr(age ? 'now.holdBodyAge' : 'now.holdBody', { pct: pct(est.shiftPct), from, age }),
+        tr('now.holdMeaning'),
+      ),
+      evidence,
       confidence: est.confidence,
     };
   }
 
+  const upKey = which === 'lt1' ? 'now.upLt1' : 'now.upLt2';
   return {
     id: 'now',
     tone: up ? 'good' : 'warn',
-    title: `${THRESHOLD_NAME[which]} reads ${to} — ${delta} ${up ? 'above' : 'below'} your test`,
+    title: tr(up ? 'now.upTitle' : 'now.downTitle', { lt, to, delta }),
     body: up
-      ? `At the intensities your test covered, your heart rate is now lower than the curve it drew. `
-        + `Read back onto that curve, ${THRESHOLD_NAME[which]} — ${THRESHOLD_GLOSS[which]} — has moved from `
-        + `${from} to about ${to}${age}. ${Math.abs(est.shiftPct) >= STRONG_PCT
-          ? 'That is a big move for one block; a retest would confirm it and reset your zones properly.'
-          : 'Small, but it is going the right way.'}`
-      : `Your heart rate is running higher than your test curve at the same intensities, which puts `
-        + `${THRESHOLD_NAME[which]} nearer ${to} than the ${from} on file. Heat, fatigue, illness and a hard `
-        + `block all read this way — it is not automatically lost fitness. `
-        + `${Math.abs(est.shiftPct) >= STRONG_PCT
-          ? 'A drop this size is worth checking against how you actually feel before you change anything.'
-          : 'Keep an eye on it rather than acting on it.'}`,
-    evidence: `${est.blocks} readings across ${est.minutes} min near ${THRESHOLD_NAME[which]}`,
+      ? say(
+        tr('now.upBody1'),
+        tr(age ? `${upKey}Age` : upKey, { from, to, age }),
+        tr(strong ? 'now.upStrong' : 'now.upSmall'),
+      )
+      : say(
+        tr('now.downBody1', { lt, from, to }),
+        tr('now.downBody2'),
+        tr(strong ? 'now.downStrong' : 'now.downSmall'),
+      ),
+    evidence,
     confidence: est.confidence,
   };
 }
@@ -161,12 +179,12 @@ function directionOfTravel({ timeline, kind, storageMode }) {
     return {
       id: 'direction',
       tone: 'neutral',
-      title: `Flat across the last ${weeks} weeks`,
-      body: `Week to week the estimate has ${Math.abs(changePct) < 0.1 ? 'not moved at all'
-        : `stayed inside ${pct(changePct)}`} — the line is level rather than `
-        + 'noisy, which means the training has been consistent and the response to it has plateaued. '
-        + 'A plateau is the usual signal to change something: more volume, or harder days, but not both.',
-      evidence: `${usable.length} weekly estimates`,
+      title: tr('dir.flatTitle', { weeks }),
+      body: say(
+        Math.abs(changePct) < 0.1 ? tr('dir.flatNone') : tr('dir.flatIn', { pct: pct(changePct) }),
+        tr('dir.plateau'),
+      ),
+      evidence: tr('dir.weekly', { n: usable.length }),
     };
   }
 
@@ -174,15 +192,18 @@ function directionOfTravel({ timeline, kind, storageMode }) {
   return {
     id: 'direction',
     tone: up ? 'good' : 'info',
-    title: `${up ? 'Climbing' : 'Drifting down'} over the last ${weeks} weeks`,
-    body: `Re-estimated every week from the training that had happened by then, ${THRESHOLD_NAME[key]} has gone `
-      + `from ${fmtDemand(first[key], kind, storageMode)} to ${fmtDemand(last[key], kind, storageMode)} `
-      + `— ${fmtDemandDelta(change, last[key], kind, storageMode)}, ${pct(changePct)}. `
-      + (up
-        ? 'A trend that holds across several weeks is worth more than any single session in it.'
-        : 'Before reading that as lost fitness, check whether the block was deliberately heavy, or the '
-          + 'weather turned — both push heart rate up at the same intensity.'),
-    evidence: `${usable.length} weekly estimates`,
+    title: tr(up ? 'dir.upTitle' : 'dir.downTitle', { weeks }),
+    body: say(
+      tr('dir.body', {
+        lt: THRESHOLD_NAME[key],
+        from: fmtDemand(first[key], kind, storageMode),
+        to: fmtDemand(last[key], kind, storageMode),
+        delta: fmtDemandDelta(change, last[key], kind, storageMode),
+        pct: pct(changePct),
+      }),
+      tr(up ? 'dir.up' : 'dir.down'),
+    ),
+    evidence: tr('dir.weekly', { n: usable.length }),
   };
 }
 
@@ -202,8 +223,9 @@ function whatMoved({ projection, kind, storageMode }) {
   if (lt1.confidence === 'low' && lt2.confidence === 'low') return null;
 
   const gap = lt1.shiftPct - lt2.shiftPct;
-  const evidence = `LT1 ${fmtDemandDelta(lt1.shift, lt1.toDemand, kind, storageMode)} · `
-    + `LT2 ${fmtDemandDelta(lt2.shift, lt2.toDemand, kind, storageMode)}`;
+  const a = fmtDemandDelta(lt1.shift, lt1.toDemand, kind, storageMode);
+  const b = fmtDemandDelta(lt2.shift, lt2.toDemand, kind, storageMode);
+  const evidence = `LT1 ${a} · LT2 ${b}`;
 
   if (Math.abs(gap) < MEANINGFUL_PCT) {
     if (Math.abs(lt2.shiftPct) < MEANINGFUL_PCT) return null;
@@ -215,15 +237,11 @@ function whatMoved({ projection, kind, storageMode }) {
     return {
       id: 'split',
       tone: forward ? 'good' : 'info',
-      title: `The whole curve has moved ${forward ? 'together' : 'back together'}`,
-      body: `LT1 and LT2 have shifted by almost the same amount (${pct(lt1.shiftPct)} and ${pct(lt2.shiftPct)}), `
-        + `both ${forward ? 'forward' : 'backward'}. The curve has translated rather than changed shape.`
-        + (forward
-          ? ' Aerobic base and threshold moving in step is the cleanest kind of progress, and it usually '
-            + 'comes from consistent volume with the hard days kept genuinely hard.'
-          : ' A uniform shift down is rarely one threshold failing — it is the whole system running at a '
-            + 'higher heart rate, which is what accumulated fatigue, a hot month, illness or a heavy block '
-            + 'looks like. Check the easy days actually felt easy before reading it as lost fitness.'),
+      title: tr(forward ? 'split.fwdTitle' : 'split.backTitle'),
+      body: say(
+        tr(forward ? 'split.fwd' : 'split.back', { a: pct(lt1.shiftPct), b: pct(lt2.shiftPct) }),
+        tr(forward ? 'split.fwdMeaning' : 'split.backMeaning'),
+      ),
       evidence,
     };
   }
@@ -232,21 +250,11 @@ function whatMoved({ projection, kind, storageMode }) {
   return {
     id: 'split',
     tone: 'info',
-    title: aerobicLed
-      ? 'Your aerobic threshold has moved more than your LT2'
-      : 'Your LT2 has moved more than your aerobic threshold',
-    body: aerobicLed
-      ? `LT1 is ${fmtDemandDelta(lt1.shift, lt1.toDemand, kind, storageMode)} against `
-        + `LT2's ${fmtDemandDelta(lt2.shift, lt2.toDemand, kind, storageMode)}. The bottom of the curve has slid `
-        + 'right while the top has barely moved — the signature of a base block. You can hold more '
-        + 'intensity aerobically than you could on test day, but your ceiling is where it was. If you '
-        + 'have a race coming, this is the point at which threshold work starts paying.'
-      : `LT2 is ${fmtDemandDelta(lt2.shift, lt2.toDemand, kind, storageMode)} against `
-        + `LT1's ${fmtDemandDelta(lt1.shift, lt1.toDemand, kind, storageMode)}. The top of the curve has moved and `
-        + 'the bottom has not — sharpening, not building. It works, and it runs out: without the aerobic '
-        + 'base underneath, a raised LT2 is harder to hold and quicker to lose. Worth protecting the '
-        + 'easy volume through the next block.',
-    evidence: `${evidence}   ·   LT1 ${lt1.confidence} confidence, LT2 ${lt2.confidence} confidence`,
+    title: tr(aerobicLed ? 'split.lt1Title' : 'split.lt2Title'),
+    body: tr(aerobicLed ? 'split.lt1' : 'split.lt2', { a, b }),
+    evidence: `${evidence}   ·   ${tr('split.conf', {
+      a: tr(`conf.${lt1.confidence}`), b: tr(`conf.${lt2.confidence}`),
+    })}`,
   };
 }
 
@@ -270,16 +278,17 @@ function whatDroveIt({ contributors, projection }) {
   return {
     id: 'evidence',
     tone: 'neutral',
-    title: `Built from ${rows.length} sessions and ${Math.round(minutes)} minutes near your thresholds`,
-    body: `Every session with a heart rate is a partial re-test: known intensity, known heart rate, hours of it. `
-      + `${perWeek ? `You have averaged ${perWeek.toFixed(1)} readable sessions a week. ` : ''}`
-      + `The longest single contribution was ${biggest.title || 'a session'} on ${fmtShortDate(biggest.date)} `
-      + `(${biggest.minutes} min). `
-      + (projection?.confidence === 'low'
-        ? 'That is thin enough that the estimate is a hint rather than a number — a few more steady '
-          + 'sessions will firm it up.'
-        : 'No single session decides the answer; the estimate is a weighted median, so one bad day '
-          + 'moves it rather than setting it.'),
+    title: tr('drove.title', { n: rows.length, minutes: Math.round(minutes) }),
+    body: say(
+      tr('drove.body'),
+      perWeek ? tr('drove.perWeek', { n: perWeek.toFixed(1) }) : '',
+      tr('drove.longest', {
+        title: biggest.title || tr('drove.session'),
+        date: fmtShortDate(biggest.date),
+        minutes: biggest.minutes,
+      }),
+      tr(projection?.confidence === 'low' ? 'drove.thin' : 'drove.median'),
+    ),
     evidence: recent.map((c) => `${fmtShortDate(c.date)} · ${c.minutes} min`).join('   '),
   };
 }
@@ -300,44 +309,39 @@ function trainingMix({ zoneSplit }) {
   const hard = after.highIntensityPct;
   const tempo = Math.max(0, 100 - easy - hard);
 
-  let title = `${easy}% easy, ${tempo}% tempo, ${hard}% hard since the test`;
+  let title = tr('mix.title', { easy, tempo, hard });
   let tone = 'neutral';
   let body = '';
 
   if (hard < 5 && after.totalTime > 3600 * 5) {
     tone = 'info';
-    body = 'Almost none of your time has been at threshold or above. That builds the aerobic base and '
-      + 'will move LT1, but LT2 responds to work done near LT2 — if the ceiling is the goal, this block '
-      + 'has not been asking for it.';
+    body = tr('mix.noHard');
   } else if (easy < 60 && after.totalTime > 3600 * 5) {
     tone = 'warn';
-    title = `Only ${easy}% of your training has been genuinely easy`;
-    body = 'The middle of the range is the expensive place to spend time: hard enough to cost recovery, '
-      + 'not hard enough to drive adaptation. Most of the evidence points at 75–80% easy with the '
-      + 'remainder genuinely hard. Pushing the easy days easier is usually what unlocks the hard ones.';
+    title = tr('mix.lowTitle', { easy });
+    body = tr('mix.lowEasy');
   } else {
-    body = 'A distribution close to what most threshold research supports — the bulk aerobic, a real '
-      + 'minority hard, little marooned in between.';
+    body = tr('mix.good');
   }
 
-  let evidence = `${fmtHours(after.totalTime)} across ${after.totalSessions} sessions`;
+  let evidence = tr('mix.across', { time: fmtHours(after.totalTime), n: after.totalSessions });
   if (before && before.totalTime > 0) {
     const ratio = after.totalTime / before.totalTime;
     const dEasy = easy - before.aerobicPct;
     const dHard = hard - before.highIntensityPct;
-    body += ` Against the block that led into the test: ${
-      ratio >= 1.15 ? `${Math.round((ratio - 1) * 100)}% more volume`
-        : ratio <= 0.85 ? `${Math.round((1 - ratio) * 100)}% less volume`
-          : 'about the same volume'
-    }, ${
-      Math.abs(dHard) < 3 ? 'and a similar amount of hard work'
-        : dHard > 0 ? `and ${Math.round(dHard)} points more time at threshold or above`
-          : `and ${Math.round(-dHard)} points less time at threshold or above`
-    }.`;
-    evidence += `   ·   before the test: ${fmtHours(before.totalTime)}, ${before.aerobicPct}% easy`;
-    if (Math.abs(dEasy) >= 8) {
-      body += ` The easy share has ${dEasy > 0 ? 'risen' : 'fallen'} by ${Math.abs(Math.round(dEasy))} points.`;
-    }
+    const volume = ratio >= 1.15 ? tr('mix.volMore', { n: Math.round((ratio - 1) * 100) })
+      : ratio <= 0.85 ? tr('mix.volLess', { n: Math.round((1 - ratio) * 100) })
+        : tr('mix.volSame');
+    const hardWork = Math.abs(dHard) < 3 ? tr('mix.hardSame')
+      : tr(dHard > 0 ? 'mix.hardMore' : 'mix.hardLess', { n: Math.abs(Math.round(dHard)) });
+    body = say(
+      body,
+      tr('mix.vs', { volume, hard: hardWork }),
+      Math.abs(dEasy) >= 8
+        ? tr(dEasy > 0 ? 'mix.easyUp' : 'mix.easyDown', { n: Math.abs(Math.round(dEasy)) })
+        : '',
+    );
+    evidence += `   ·   ${tr('mix.before', { time: fmtHours(before.totalTime), easy: before.aerobicPct })}`;
   }
 
   return { id: 'mix', tone, title, body, evidence };
@@ -368,27 +372,23 @@ function testHistoryRead({ history, projection, kind, storageMode }) {
     const bothMoved = Math.abs(trainingEst.shiftPct) >= MEANINGFUL_PCT
       && Math.abs(est.shiftPct) >= MEANINGFUL_PCT;
     contradicted = !sameWay && bothMoved;
-    agreement = sameWay && bothMoved
-      ? ` Your training since the last test points the same way, which is the strongest read this app can give `
-        + `you without a needle: two independent estimates, ${
-          fmtDemand(trainingEst.toDemand, kind, storageMode)} from heart rate and ${to} from the test line.`
-      : !sameWay && bothMoved
-        ? ` Your training since the last test points the other way — it reads ${
-          fmtDemand(trainingEst.toDemand, kind, storageMode)}. The history describes a season, the heart rate `
-          + 'describes the last few weeks, so a recent block heavy enough to suppress heart rate will '
-          + 'separate them. When they disagree, test.'
-        : '';
+    const hr = fmtDemand(trainingEst.toDemand, kind, storageMode);
+    if (bothMoved) agreement = sameWay ? tr('hist.agree', { hr, to }) : tr('hist.disagree', { hr });
   }
 
+  const lt = THRESHOLD_NAME[which];
+  const reach = fmtAge(history.reachDays);
   return {
     id: 'history',
     tone: contradicted ? 'info' : rising ? 'good' : 'info',
-    title: `Across ${history.tests} tests, ${THRESHOLD_NAME[which]} has been ${rising ? 'rising' : 'falling'} `
-      + `${pct(Math.abs(perMonth))} a month`,
-    body: `Fitting a straight line through the tests you have on file over ${
-      Math.round(history.spanDays / 30)} months and carrying it forward ${fmtAge(history.reachDays)} `
-      + `past the last one puts ${THRESHOLD_NAME[which]} at about ${to} today.${agreement}`,
-    evidence: `${est.tests} tests · r² ${est.r2.toFixed(2)} · projected ${fmtAge(history.reachDays)} forward`,
+    title: tr(rising ? 'hist.upTitle' : 'hist.downTitle', {
+      tests: history.tests, lt, pct: pct(Math.abs(perMonth)),
+    }),
+    body: say(
+      tr('hist.body', { months: Math.round(history.spanDays / 30), reach, lt, to }),
+      agreement,
+    ),
+    evidence: tr('hist.evidence', { tests: est.tests, r2: est.r2.toFixed(2), reach }),
     confidence: est.confidence,
   };
 }
@@ -399,27 +399,27 @@ function testAge({ testAgeDays, retest, advice, kind }) {
   // The zone card makes this same argument off the same evidence, and says
   // what to do about it. Two cards repeating one finding reads as padding.
   if (retest && !advice) {
+    const up = retest.direction === 'up';
+    const key = up ? 're.up' : 're.down';
     return {
       id: 'retest',
       tone: 'warn',
-      title: 'Worth retesting',
-      body: `Across ${retest.sessions} recent sessions your threshold reads ${pct(retest.trendPct)} `
-        + `${retest.direction === 'up' ? 'above' : 'below'} the test on file`
-        + `${retest.testAgeDays ? `, and that test is ${fmtAge(retest.testAgeDays)} old` : ''}. `
-        + `Your zones are probably ${retest.direction === 'up' ? 'too easy' : 'too hard'} — every session `
-        + 'you prescribe off them is aimed at an athlete you no longer are. This is the point where a '
-        + 'retest earns its cost.',
-      evidence: `${retest.sessions} sessions in the last 3 weeks`,
+      title: tr('re.title'),
+      body: say(
+        tr(retest.testAgeDays ? `${key}Age` : key, {
+          n: retest.sessions, pct: pct(retest.trendPct), age: fmtAge(retest.testAgeDays),
+        }),
+        tr(up ? 're.zonesEasy' : 're.zonesHard'),
+      ),
+      evidence: tr('re.evidence', { n: retest.sessions }),
     };
   }
   if (testAgeDays < STALE_TEST_DAYS) return null;
   return {
     id: 'retest',
     tone: 'info',
-    title: `Your ${SPORT_NOUN[kind] || ''} test is ${fmtAge(testAgeDays)} old`.replace('  ', ' '),
-    body: 'Nothing in your training says the thresholds have moved, which is genuinely useful to know — '
-      + 'but a test this old is being asked to describe a season it did not see. Everything on this page '
-      + 'is measured against it, so retesting sharpens all of it at once.',
+    title: tr(`re.old_${['bike', 'run', 'swim'].includes(kind) ? kind : 'any'}`, { age: fmtAge(testAgeDays) }),
+    body: tr('re.oldBody'),
     evidence: null,
   };
 }
@@ -436,18 +436,14 @@ function coverageGaps({ coverage, projection, sessionsSinceTest, zoneSplit }) {
     return anyTraining ? {
       id: 'coverage',
       tone: 'info',
-      title: 'None of your training since the test could be placed against it',
-      body: 'The sessions are here, but reading one against your curve needs a second-by-second trace '
-        + 'with heart rate alongside power or pace — and none of them carry it. Sessions synced as '
-        + 'summaries only, or recorded without a heart-rate strap, cannot be compared with the curve.',
+      title: tr('cov.noneTitle'),
+      body: tr('cov.noneBody'),
       evidence: null,
     } : {
       id: 'coverage',
       tone: 'info',
-      title: 'No training synced since this test',
-      body: 'Connect Strava or Garmin and every steady session becomes a partial re-test — known '
-        + 'intensity, known heart rate, hours of it. That is what this page reads to tell you where '
-        + 'your thresholds have moved to since test day, without you doing another test.',
+      title: tr('cov.syncTitle'),
+      body: tr('cov.syncBody'),
       evidence: null,
     };
   }
@@ -456,13 +452,9 @@ function coverageGaps({ coverage, projection, sessionsSinceTest, zoneSplit }) {
     return {
       id: 'coverage',
       tone: 'info',
-      title: `None of your ${considered} sessions since the test could be read`,
-      body: 'Placing a session against your test needs heart rate recorded alongside power or pace. '
-        + 'Sessions without a heart-rate trace — or without any second-by-second data at all — cannot '
-        + 'be compared with the curve. A chest strap on your steady rides is the single change that '
-        + 'turns this page on.',
-      evidence: Object.entries(coverage.unreadable || {})
-        .map(([reason, n]) => `${n} × ${reason.replace(/-/g, ' ')}`).join('   ') || null,
+      title: tr('cov.unreadTitle', { n: considered }),
+      body: tr('cov.unreadBody'),
+      evidence: unreadableLine(coverage.unreadable),
     };
   }
 
@@ -475,33 +467,32 @@ function coverageGaps({ coverage, projection, sessionsSinceTest, zoneSplit }) {
   return {
     id: 'coverage',
     tone: 'info',
-    title: `${compared} of ${considered} sessions could be placed against your test`,
-    body: readablePct < 60
-      ? 'The rest had no heart rate, no second-by-second data, or never held an intensity your test '
-        + 'covered. Interval days and recovery spins are most of a training week and most of them '
-        + 'cannot be read — that is normal, it just means the estimate leans on your steady sessions.'
-      : 'That is enough to point a direction but not enough to be firm about a number. A few more '
-        + 'steady endurance sessions with heart rate will tighten it.',
-    evidence: Object.entries(coverage.unreadable || {})
-      .map(([reason, n]) => `${n} × ${reason.replace(/-/g, ' ')}`).join('   ') || null,
+    title: tr('cov.someTitle', { a: compared, b: considered }),
+    body: tr(readablePct < 60 ? 'cov.lowBody' : 'cov.okBody'),
+    evidence: unreadableLine(coverage.unreadable),
   };
 }
 
 /** The zones every session is prescribed against no longer match the athlete. */
 function zoneDrift({ advice, kind, storageMode }) {
   if (!advice) return null;
-  const parts = [];
-  if (advice.thresholds.lt1) parts.push(`LT1 to ${fmtDemand(advice.thresholds.lt1, kind, storageMode)}`);
-  if (advice.thresholds.lt2) parts.push(`LT2 to ${fmtDemand(advice.thresholds.lt2, kind, storageMode)}`);
+  const lt1 = advice.thresholds.lt1 ? fmtDemand(advice.thresholds.lt1, kind, storageMode) : null;
+  const lt2 = advice.thresholds.lt2 ? fmtDemand(advice.thresholds.lt2, kind, storageMode) : null;
+  const base = { n: advice.sessions, hours: Math.round(advice.minutes / 60) };
+  const up = advice.direction === 'up';
   return {
     id: 'zones',
     tone: 'warn',
-    title: 'Your zones are out of date',
-    body: `${advice.reason} On ${advice.sessions} sessions and ${Math.round(advice.minutes / 60)} hours of `
-      + `evidence, moving ${parts.join(' and ')} would put them back where you are actually training. `
-      + `${advice.testAgeDays ? `The test they came from is ${fmtAge(advice.testAgeDays)} old. ` : ''}`
-      + 'This changes what every future session asks of you, so it is offered rather than applied.',
-    evidence: `${pct(advice.biggestPct)} ${advice.direction === 'up' ? 'above' : 'below'} the tested value`,
+    title: tr('zones.title'),
+    body: say(
+      tr(up ? 'zones.up' : 'zones.down'),
+      lt1 && lt2
+        ? tr('zones.both', { ...base, lt1, lt2 })
+        : tr('zones.one', { ...base, lt: lt1 ? 'LT1' : 'LT2', to: lt1 || lt2 }),
+      advice.testAgeDays ? tr('zones.age', { age: fmtAge(advice.testAgeDays) }) : '',
+      tr('zones.offer'),
+    ),
+    evidence: tr(up ? 'zones.above' : 'zones.below', { pct: pct(advice.biggestPct) }),
   };
 }
 
@@ -517,15 +508,17 @@ function preTestContext({ zoneSplit, testDate }) {
   if (!before || !(before.totalTime > 3600)) return null;
   // The window the caller actually asked for, not the number of calendar
   // months it happened to straddle — an 84-day block can touch four of them.
-  const window = before.windowDays > 0 ? fmtAge(before.windowDays) : 'weeks';
+  const window = before.windowDays > 0 ? fmtAge(before.windowDays) : tr('pre.weeks');
   return {
     id: 'pre-test',
     tone: 'neutral',
-    title: `The test came after ${fmtHours(before.totalTime)} in the ${window} before it`,
-    body: `${before.totalSessions} sessions, ${before.aerobicPct}% of the time easy and `
-      + `${before.highIntensityPct}% at threshold or above. That block is what the curve on `
-      + `${fmtShortDate(testDate)} measured — a test does not describe your potential, it describes `
-      + 'what the training before it built.',
+    title: tr('pre.title', { time: fmtHours(before.totalTime), window }),
+    body: tr('pre.body', {
+      n: before.totalSessions,
+      easy: before.aerobicPct,
+      hard: before.highIntensityPct,
+      date: fmtShortDate(testDate),
+    }),
     evidence: [1, 2, 3, 4, 5]
       .map((z) => `Z${z} ${before.zonePcts?.[`z${z}`] ?? 0}%`).join('   '),
   };
@@ -608,20 +601,15 @@ export function summariseTestInsight({ anchor, test, drift, now = null }) {
     if (!drift?.coverage) {
       return {
         tone: 'info',
-        headline: 'Could not read your training just now',
-        detail: 'The reading against your test failed to load. Nothing is wrong with the test itself.',
+        headline: tr('sum.failTitle'),
+        detail: tr('sum.failBody'),
       };
     }
     const considered = drift.coverage.considered || 0;
     return {
       tone: 'info',
-      headline: considered
-        ? 'Not enough readable training yet'
-        : 'No training synced since this test',
-      detail: considered
-        ? `${considered} sessions since your test, none of them steady enough with heart rate to place `
-          + 'against the curve.'
-        : 'Connect Strava or Garmin to see where your thresholds have moved since test day.',
+      headline: tr(considered ? 'sum.fewTitle' : 'cov.syncTitle'),
+      detail: considered ? tr('sum.fewBody', { n: considered }) : tr('sum.syncBody'),
     };
   }
 
@@ -633,11 +621,13 @@ export function summariseTestInsight({ anchor, test, drift, now = null }) {
   return {
     tone: !moved ? 'neutral' : est.shift > 0 ? 'good' : 'warn',
     headline: moved
-      ? `${which} reads ${to}, ${fmtDemandMagnitude(est.shift, est.toDemand, kind, storageMode)} `
-        + `${est.shift > 0 ? 'above' : 'below'} your test`
-      : `${which} holding at ${from}`,
-    detail: `From ${est.blocks} readings across ${est.minutes} min of training`
-      + `${testAgeDays != null ? ` in the ${fmtAge(testAgeDays)} since the test` : ''}.`,
+      ? tr(est.shift > 0 ? 'sum.up' : 'sum.down', {
+        lt: which, to, delta: fmtDemandMagnitude(est.shift, est.toDemand, kind, storageMode),
+      })
+      : tr('sum.hold', { lt: which, from }),
+    detail: tr(testAgeDays != null ? 'sum.fromAge' : 'sum.from', {
+      blocks: est.blocks, minutes: est.minutes, age: testAgeDays != null ? fmtAge(testAgeDays) : '',
+    }),
     confidence: est.confidence,
     thresholdDemand: est.toDemand,
     testDemand: est.fromDemand,

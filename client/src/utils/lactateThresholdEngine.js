@@ -63,6 +63,7 @@
  * tests in the database it produced 20 such collapsed pairs, 27 LT2s under
  * 2.5 mmol/L and 14 over 5.5; this engine produces none.
  */
+import { interpolate } from '../i18n';
 
 const PACE_SPORTS = new Set(['run', 'running', 'swim', 'swimming']);
 
@@ -497,12 +498,20 @@ export function withShortenedLastLevel(test) {
 }
 
 /** One sentence for the reader; formatLoad turns a stored load into their units. */
-export function shortenedLevelNote(shortened, formatLoad) {
+/** Screens pass `tc` as translate; the PDF report keeps the English default. */
+export function shortenedLevelNote(shortened, formatLoad, translate = interpolate) {
   const length = (v) => (shortened.measure === 'distance'
     ? `${Math.round(v)} m`
     : `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`);
-  return `Last level stopped at ${length(shortened.completed)} of ${length(shortened.planned)}: `
-    + `counted at ${formatLoad(shortened.power)} instead of ${formatLoad(shortened.targetPower)} in the curve and thresholds.`;
+  return translate(
+    'Last level stopped at {{done}} of {{planned}}: counted at {{load}} instead of {{target}} in the curve and thresholds.',
+    {
+      done: length(shortened.completed),
+      planned: length(shortened.planned),
+      load: formatLoad(shortened.power),
+      target: formatLoad(shortened.targetPower),
+    },
+  );
 }
 
 /**

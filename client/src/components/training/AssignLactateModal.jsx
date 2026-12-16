@@ -1,6 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { XMarkIcon, BeakerIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { getStravaActivityDetail, assignFieldLactateMeasurement } from '../../services/api';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 function fmtDur(sec) {
   const s = Math.round(Number(sec) || 0);
@@ -12,7 +16,7 @@ function fmtDur(sec) {
 function fmtDate(iso) {
   if (!iso) return '';
   const d = new Date(iso);
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function SportIcon({ sport }) {
@@ -24,6 +28,7 @@ function SportIcon({ sport }) {
 }
 
 export default function AssignLactateModal({ measurement, onClose, onAssigned, onOpenInForm = null, athleteId = null }) {
+  useTranslation('training'); // re-render on a language change
   // Step 1: pick activity. Step 2: pick lap.
   const [step, setStep] = useState('pick-activity'); // 'pick-activity' | 'pick-lap'
   const [activities, setActivities] = useState([]);
@@ -47,7 +52,7 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
       const data = await getPendingLactateActivities(athleteId, { days: 30 });
       setActivities(Array.isArray(data?.activities) ? data.activities : []);
     } catch (e) {
-      setError(e?.response?.data?.error || e?.message || 'Could not load activities');
+      setError(e?.response?.data?.error || e?.message || tr('assign.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -85,7 +90,7 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
       onAssigned();
       onClose();
     } catch (e) {
-      setSaveError(e?.response?.data?.error || e?.message || 'Assign failed');
+      setSaveError(e?.response?.data?.error || e?.message || tr('assign.failed'));
       setSaving(false);
     }
   };
@@ -107,7 +112,7 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
               <BeakerIcon className="w-4 h-4" style={{ color: '#7c3aed' }} />
             </div>
             <div>
-              <div className="text-sm font-bold text-gray-900">Assign Lactate</div>
+              <div className="text-sm font-bold text-gray-900">{tr('assign.title')}</div>
               <div className="text-[11px] text-gray-400">
                 {measurement.value} mmol/L · {fmtDate(measurement.recordedAt)}
               </div>
@@ -117,7 +122,7 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
             {step === 'pick-lap' && (
               <button onClick={() => setStep('pick-activity')}
                 className="text-xs text-violet-600 font-semibold px-2 py-1 rounded-lg hover:bg-violet-50 mr-1">
-                ← Back
+                {tr('assign.back')}
               </button>
             )}
             <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100">
@@ -130,12 +135,12 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
         {step === 'pick-activity' && (
           <div className="flex flex-col flex-1 min-h-0">
             <div className="px-4 py-2 border-b border-gray-50 flex-shrink-0">
-              <p className="text-xs text-gray-500 mb-2">Select an activity from the last 30 days</p>
+              <p className="text-xs text-gray-500 mb-2">{tr('assign.pickActivity')}</p>
               <div className="flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2">
                 <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 flex-shrink-0" />
                 <input
                   type="text"
-                  placeholder="Search activities…"
+                  placeholder={tr('assign.search')}
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="flex-1 text-sm outline-none bg-transparent"
@@ -150,14 +155,14 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
               )}
               {error && <p className="m-4 text-xs text-red-500">{error}</p>}
               {!loading && filtered.length === 0 && (
-                <p className="text-xs text-gray-400 text-center py-8">No activities found</p>
+                <p className="text-xs text-gray-400 text-center py-8">{tr('assign.noActivities')}</p>
               )}
               {!loading && filtered.map(a => (
                 <div key={String(a._id)} className="flex items-stretch border-b border-gray-50 hover:bg-violet-50/40 transition-colors">
                   <button
                     onClick={() => handleSelectActivity(a)}
                     className="flex-1 min-w-0 text-left px-4 py-3"
-                    title="Browse this activity's laps and pick one"
+                    title={tr('assign.browseTip')}
                   >
                     <div className="flex items-start gap-2">
                       <span className="text-base flex-shrink-0 mt-0.5"><SportIcon sport={a.sport} /></span>
@@ -175,13 +180,13 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
                   {onOpenInForm && (
                     <button
                       onClick={() => onOpenInForm(a)}
-                      title="Open with the lap chart so you can tag the right lap directly"
+                      title={tr('assign.chartTip')}
                       className="px-3 border-l border-gray-100 inline-flex items-center gap-1 text-[11px] font-bold text-violet-600 hover:bg-violet-100 transition-colors"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M3 20h18" /><path d="M5 16l4-6 4 4 6-9" />
                       </svg>
-                      Chart
+                      {tr('chart')}
                     </button>
                   )}
                 </div>
@@ -195,7 +200,7 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
           <div className="flex flex-col flex-1 min-h-0">
             <div className="px-4 py-2 border-b border-gray-50 flex-shrink-0">
               <p className="text-xs font-semibold text-gray-700 truncate">{selectedActivity?.name}</p>
-              <p className="text-[11px] text-gray-400">Pick the lap to assign {measurement.value} mmol/L to</p>
+              <p className="text-[11px] text-gray-400">{tr('assign.pickLap', { value: measurement.value })}</p>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto">
               {lapsLoading && (
@@ -204,7 +209,7 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
                 </div>
               )}
               {!lapsLoading && laps.length === 0 && (
-                <p className="text-xs text-gray-400 text-center py-8">No laps found for this activity</p>
+                <p className="text-xs text-gray-400 text-center py-8">{tr('assign.noLaps')}</p>
               )}
               {!lapsLoading && laps.map((lap, i) => {
                 const dur = lap.elapsed_time || lap.duration || 0;
@@ -229,14 +234,14 @@ export default function AssignLactateModal({ measurement, onClose, onAssigned, o
                           {dist > 0 && <span className="text-[11px] text-gray-400">{dist >= 1000 ? `${(dist/1000).toFixed(1)}km` : `${Math.round(dist)}m`}</span>}
                           {hr > 0 && <span className="text-[11px] text-gray-400">{hr} bpm</span>}
                         </div>
-                        {isRecovery && <span className="text-[10px] text-gray-400">recovery</span>}
+                        {isRecovery && <span className="text-[10px] text-gray-400">{tr('assign.recovery')}</span>}
                       </div>
                       {lapLa != null ? (
                         <span className="text-xs font-bold flex-shrink-0" style={{ color: '#7c3aed' }}>{Number(lapLa).toFixed(1)} mmol/L</span>
                       ) : (
                         <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0"
                           style={{ backgroundColor: '#ede9fe', color: '#7c3aed' }}>
-                          Assign here
+                          {tr('assign.here')}
                         </span>
                       )}
                     </div>

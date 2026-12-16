@@ -21,6 +21,8 @@ import { sportKind, testLactateCurve, thresholdToDemand } from '../../utils/hrPo
 import { estimateAnchorFromTraining } from '../../utils/estimateAnchorFromTraining';
 import { ltZoneBounds } from '../../utils/trainingZoneBounds';
 import { fmtDemand } from '../../utils/thresholdFormat';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 const CURVE_W = 320;
 const CURVE_H = 150;
@@ -32,20 +34,21 @@ const LT1_COLOR = '#4BA87D';
 const LT2_COLOR = '#E05347';
 
 const CONFIDENCE = {
-  high: { label: 'strong evidence', bg: '#ECFDF5', fg: '#065F46', border: '#A7F3D0' },
-  medium: { label: 'fair evidence', bg: '#EFF6FF', fg: '#1E40AF', border: '#BFDBFE' },
-  low: { label: 'a rough estimate', bg: '#FFFBEB', fg: '#92400E', border: '#FDE68A' },
+  high: { labelKey: 'predicted.confidence.high', bg: '#ECFDF5', fg: '#065F46', border: '#A7F3D0' },
+  medium: { labelKey: 'predicted.confidence.medium', bg: '#EFF6FF', fg: '#1E40AF', border: '#BFDBFE' },
+  low: { labelKey: 'predicted.confidence.low', bg: '#FFFBEB', fg: '#92400E', border: '#FDE68A' },
 };
 
 const ZONES = [
-  { label: 'Z1', name: 'Recovery', color: '#60A5FA' },
-  { label: 'Z2', name: 'Aerobic', color: '#34D399' },
-  { label: 'Z3', name: 'Tempo', color: '#FBBF24' },
-  { label: 'Z4', name: 'Threshold', color: '#F97316' },
-  { label: 'Z5', name: 'VO₂max', color: '#F43F5E' },
+  { label: 'Z1', nameKey: 'predicted.zones.z1', color: '#60A5FA' },
+  { label: 'Z2', nameKey: 'predicted.zones.z2', color: '#34D399' },
+  { label: 'Z3', nameKey: 'predicted.zones.z3', color: '#FBBF24' },
+  { label: 'Z4', nameKey: 'predicted.zones.z4', color: '#F97316' },
+  { label: 'Z5', nameKey: 'predicted.zones.z5', color: '#F43F5E' },
 ];
 
 function ThresholdTile({ label, value, hr, lactate, color, kind, storageMode, derived, hrPopulation }) {
+  const { t } = useTranslation('nativeDashboard');
   if (!(value > 0)) return null;
   return (
     <div style={{
@@ -61,7 +64,7 @@ function ThresholdTile({ label, value, hr, lactate, color, kind, storageMode, de
           <span style={{
             fontSize: 8, fontWeight: 700, color: '#9CA3AF',
             background: 'rgba(255,255,255,.7)', borderRadius: 999, padding: '1px 5px',
-          }}>derived</span>
+          }}>{t('predicted.derived')}</span>
         )}
       </div>
       <span style={{
@@ -77,7 +80,7 @@ function ThresholdTile({ label, value, hr, lactate, color, kind, storageMode, de
         {hr > 0 && (
           <span>
             <span style={{ color: '#0A0E1A', fontWeight: 700 }}>{Math.round(hr)}</span> bpm
-            {hrPopulation ? <span style={{ color: '#9CA3AF' }}> (typical)</span> : null}
+            {hrPopulation ? <span style={{ color: '#9CA3AF' }}> {t('predicted.typical')}</span> : null}
           </span>
         )}
         {lactate > 0 && <span style={{ color }}>≈{Number(lactate).toFixed(1)} mmol</span>}
@@ -154,6 +157,7 @@ function ModelledCurve({ anchor, kind, storageMode }) {
 }
 
 function ZoneRows({ anchor, kind, storageMode }) {
+  const { t } = useTranslation('nativeDashboard');
   const rows = useMemo(() => {
     const bounds = ltZoneBounds({ lt1: anchor.lt1, lt2: anchor.lt2, ascending: kind === 'bike' });
     if (!bounds) return null;
@@ -171,7 +175,7 @@ function ZoneRows({ anchor, kind, storageMode }) {
         }}>
           <span style={{ width: 8, height: 8, borderRadius: 2, background: z.color, flexShrink: 0 }} />
           <span style={{ fontSize: 10.5, fontWeight: 800, color: '#0A0E1A', width: 18 }}>{z.label}</span>
-          <span style={{ fontSize: 10, color: '#9CA3AF', flex: 1 }}>{z.name}</span>
+          <span style={{ fontSize: 10, color: '#9CA3AF', flex: 1 }}>{t(z.nameKey)}</span>
           <span style={{
             fontSize: 10.5, fontWeight: 700, color: '#374151', fontVariantNumeric: 'tabular-nums',
           }}>
@@ -194,6 +198,7 @@ export default function NativePredictedCurveCard({
   sport, profile = null, athleteId = null, onAddTest = null, onOpenFull = null,
 }) {
   const kind = sportKind(sport);
+  const { t } = useTranslation('nativeDashboard');
   const [powerMetrics, setPowerMetrics] = useState(null);
 
   // The only network this card does. Cached for two minutes app-wide, so on a
@@ -218,18 +223,16 @@ export default function NativePredictedCurveCard({
   if (!anchor) {
     return (
       <GlassCard>
-        <SectionTitle>No {kind === 'bike' ? 'bike' : 'run'} test yet</SectionTitle>
+        <SectionTitle>{kind === 'bike' ? t('predicted.noTestBike') : t('predicted.noTestRun')}</SectionTitle>
         <p style={{ marginTop: 6, fontSize: 11.5, lineHeight: 1.5, color: '#6B7280' }}>
-          Not enough on file to estimate your thresholds either. Set your
-          {kind === 'bike' ? ' FTP' : ' threshold pace'} in your profile, or add a lactate test, and
-          this becomes your curve.
+          {kind === 'bike' ? t('predicted.emptyBike') : t('predicted.emptyRun')}
         </p>
         {onAddTest && (
           <button type="button" onClick={onAddTest} style={{
             marginTop: 9, width: '100%', padding: '9px 12px', borderRadius: 12,
             background: '#767EB5', border: 'none', color: '#fff', fontSize: 12, fontWeight: 700,
           }}>
-            Add a lactate test
+            {t('predicted.addLactateTest')}
           </button>
         )}
       </GlassCard>
@@ -243,22 +246,21 @@ export default function NativePredictedCurveCard({
   return (
     <GlassCard>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <SectionTitle>Your estimated curve</SectionTitle>
+        <SectionTitle>{t('predicted.title')}</SectionTitle>
         <span style={{
           fontSize: 9, fontWeight: 700, padding: '2px 7px', borderRadius: 999,
           background: conf.bg, color: conf.fg, border: `1px solid ${conf.border}`,
         }}>
-          {conf.label}
+          {t(conf.labelKey)}
         </span>
       </div>
 
       <p style={{ marginTop: 6, fontSize: 11, lineHeight: 1.5, color: '#6B7280' }}>
-        You have not entered a lactate test yet, so this is the curve your training implies.
-        {lt2Source ? ` The thresholds come from ${lt2Source.label}` : ''}
-        {anchor.hrIsPopulation
-          ? ', and the heart rates from a typical percentage of your maximum.'
-          : lt2Source ? '.' : ''} The lactate values are the population shape anchored at 4 mmol —
-        not your blood, which is why the line is dashed.
+        {lt2Source
+          ? (anchor.hrIsPopulation
+            ? t('predicted.explainSourceHr', { source: lt2Source.label })
+            : t('predicted.explainSource', { source: lt2Source.label }))
+          : (anchor.hrIsPopulation ? t('predicted.explainHr') : t('predicted.explain'))}
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 9 }}>
@@ -282,9 +284,7 @@ export default function NativePredictedCurveCard({
         background: 'rgba(118,126,181,.08)', border: '1px solid rgba(118,126,181,.16)',
       }}>
         <p style={{ fontSize: 11, lineHeight: 1.5, color: '#374151', margin: 0 }}>
-          <strong style={{ color: '#0A0E1A' }}>Do the test and this stops being a guess.</strong> A real
-          curve pins your thresholds to blood, and from then on every session you train is read against
-          it — so you see the curve move without testing again.
+          <Trans i18nKey="nativeDashboard:predicted.doTheTest" components={{ b: <strong style={{ color: '#0A0E1A' }} /> }} />
         </p>
         <div style={{ display: 'flex', gap: 6, marginTop: 9 }}>
           {onAddTest && (
@@ -292,7 +292,7 @@ export default function NativePredictedCurveCard({
               flex: 1, padding: '9px 12px', borderRadius: 12,
               background: '#767EB5', border: 'none', color: '#fff', fontSize: 12, fontWeight: 700,
             }}>
-              Add a test
+              {t('predicted.addTest')}
             </button>
           )}
           {onOpenFull && (
@@ -301,7 +301,7 @@ export default function NativePredictedCurveCard({
               background: 'rgba(255,255,255,.6)', border: '1px solid rgba(118,126,181,.18)',
               color: '#5E6590', fontSize: 12, fontWeight: 700,
             }}>
-              Refine on the web
+              {t('predicted.refine')}
             </button>
           )}
         </div>

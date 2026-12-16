@@ -18,6 +18,10 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import useElementWidth from '../../hooks/useElementWidth';
 import { fmtViewerPace } from '../../utils/viewerUnits';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -29,11 +33,11 @@ function canonicalSport(s) {
   return 'other';
 }
 const SPORT_META = {
-  all:  { label: 'All',   icon: '◎' },
-  bike: { label: 'Bike',  icon: '🚴' },
-  run:  { label: 'Run',   icon: '🏃' },
-  swim: { label: 'Swim',  icon: '🏊' },
-  other:{ label: 'Other', icon: '•' },
+  all:  { labelKey: 'all',   icon: '◎' },
+  bike: { labelKey: 'planner:sports.bike',  icon: '🚴' },
+  run:  { labelKey: 'planner:sports.run',   icon: '🏃' },
+  swim: { labelKey: 'planner:sports.swim',  icon: '🏊' },
+  other:{ labelKey: 'planner:sports.other', icon: '•' },
 };
 const SPORT_ORDER = ['bike', 'run', 'swim', 'other'];
 
@@ -134,7 +138,7 @@ function BinScatter({ binKey, points, unit, onPointClick }) {
   const y1 = yOf(meanLa - (slope * dayRange) / 2);
   const y2 = yOf(meanLa + (slope * dayRange) / 2);
 
-  const fmt = (ms) => new Date(ms).toLocaleDateString('en', { month: 'short', day: 'numeric' });
+  const fmt = (ms) => new Date(ms).toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' });
 
   return (
     <div className="bg-gray-50 rounded-xl p-3">
@@ -143,7 +147,7 @@ function BinScatter({ binKey, points, unit, onPointClick }) {
         <div className="flex items-center gap-1.5">
           <Badge label={label} color={label === 'insufficient_data' ? 'too few days' : undefined} />
           <span className="text-[9px] text-gray-400">
-            {pts.length} pts{r2 != null ? ` · R² ${r2.toFixed(2)}` : ''}
+            {tr('lt.pts', { n: pts.length })}{r2 != null ? ` · R² ${r2.toFixed(2)}` : ''}
           </span>
         </div>
       </div>
@@ -205,19 +209,19 @@ function SessionRow({ session, onOpen }) {
       }`}
     >
       <span className="text-gray-500 shrink-0 w-20">{date}</span>
-      <span className="text-gray-400 shrink-0 capitalize w-14 truncate">{SPORT_META[canonicalSport(sport)].label}</span>
+      <span className="text-gray-400 shrink-0 capitalize w-14 truncate">{tr(SPORT_META[canonicalSport(sport)].labelKey)}</span>
       <span className="font-semibold tabular-nums text-gray-800 w-12">
         {avgLactate != null ? `${avgLactate} mmol` : '—'}
       </span>
       {driftLabel && driftLabel !== 'insufficient_data' && (
         <Badge label={driftLabel} color={
-          driftLabel === 'accumulating' ? '↑ drift'
-          : driftLabel === 'clearing' ? '↓ clear'
-          : '→ stable'
+          driftLabel === 'accumulating' ? tr('lt.up')
+          : driftLabel === 'clearing' ? tr('lt.down')
+          : tr('lt.stable')
         } />
       )}
       {clearLabel && clearLabel !== 'insufficient_data' && (
-        <Badge label={clearLabel} color={`clearance: ${clearLabel}`} />
+        <Badge label={clearLabel} color={tr('lt.clearance', { label: ['excellent', 'good', 'moderate', 'poor'].includes(clearLabel) ? tr(`lt.cl.${clearLabel}`) : clearLabel })} />
       )}
       {anomaly?.isAnomaly && (
         <span className="ml-auto text-[10px] font-semibold text-amber-600 bg-amber-50 rounded px-1.5 py-0.5">
@@ -232,6 +236,7 @@ function SessionRow({ session, onOpen }) {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function LactateTrendPanel({ athleteId, days = 120 }) {
+  useTranslation('training'); // re-render on a language change
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -251,7 +256,7 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
     api.get(`/api/lactate-analytics/${athleteId}`, { params: { days: activeDays } })
       .then((res) => { if (!cancelled) setData(res.data); })
       .catch((e) => {
-        if (!cancelled) setError(e?.response?.data?.error || e.message || 'Failed to load');
+        if (!cancelled) setError(e?.response?.data?.error || e.message || tr('lt.loadFailed'));
       })
       .finally(() => { if (!cancelled) setLoading(false); });
 
@@ -309,9 +314,9 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
-          <h3 className="text-sm font-bold text-gray-900">Lactate progression</h3>
+          <h3 className="text-sm font-bold text-gray-900">{tr('lt.title')}</h3>
           <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">
-            Lactate trend at matching intensity, in-session drift and anomaly detection.
+            {tr('lt.sub')}
           </p>
         </div>
         {/* Days selector */}
@@ -324,7 +329,7 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
                 activeDays === d ? 'bg-primary text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
               }`}
             >
-              {d}d
+              {tr('lt.days', { n: d })}
             </button>
           ))}
         </div>
@@ -343,7 +348,7 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
                   : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
               }`}
             >
-              <span>{SPORT_META[s].icon}</span>{SPORT_META[s].label}
+              <span>{SPORT_META[s].icon}</span>{tr(SPORT_META[s].labelKey)}
             </button>
           ))}
         </div>
@@ -364,15 +369,15 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
           {/* Summary row */}
           <div className="grid grid-cols-3 gap-2 mb-4">
             <div className="rounded-xl bg-gray-50 px-3 py-2.5">
-              <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">Sessions</div>
+              <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">{tr('lt.sessions')}</div>
               <div className="text-base font-bold text-gray-900 mt-1">{sessions.length}</div>
             </div>
             <div className="rounded-xl bg-gray-50 px-3 py-2.5">
-              <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">Intensity bins</div>
+              <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">{tr('lt.bins')}</div>
               <div className="text-base font-bold text-gray-900 mt-1">{sortedBins.length}</div>
             </div>
             <div className="rounded-xl bg-gray-50 px-3 py-2.5">
-              <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">Anomalies</div>
+              <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">{tr('lt.anomalies')}</div>
               <div className={`text-base font-bold mt-1 ${anomalyCount > 0 ? 'text-amber-600' : 'text-gray-900'}`}>
                 {anomalyCount}
               </div>
@@ -382,8 +387,8 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
           {/* Tabs */}
           <div className="flex gap-1 mb-4 border-b border-gray-100 pb-1">
             {[
-              { key: 'trend', label: 'Intensity trend' },
-              { key: 'sessions', label: 'Sessions' },
+              { key: 'trend', label: tr('lt.tabTrend') },
+              { key: 'sessions', label: tr('lt.sessions') },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -401,11 +406,11 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
           {activeTab === 'trend' && (
             sortedBins.length === 0 ? (
               <div className="text-xs text-gray-400 py-6 text-center">
-                Not enough data to compute trends{sport !== 'all' ? ' for this sport' : ''} — record lactate in at least 2 sessions at a similar intensity.
+                {tr(sport !== 'all' ? 'lt.notEnoughSport' : 'lt.notEnough')}
               </div>
             ) : (
               <>
-                <p className="text-[10px] text-gray-400 mb-2">Tap a dot for details and to open the session.</p>
+                <p className="text-[10px] text-gray-400 mb-2">{tr('lt.tapDot')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {sortedBins.map(([bin, binData]) => (
                     <BinScatter key={bin} binKey={bin} points={binData.points} unit={binData.unit} onPointClick={onPointClick} />
@@ -418,21 +423,21 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
           {/* Tab: sessions list */}
           {activeTab === 'sessions' && (
             sessions.length === 0 ? (
-              <div className="text-xs text-gray-400 py-6 text-center">No sessions with lactate.</div>
+              <div className="text-xs text-gray-400 py-6 text-center">{tr('lt.noSessions')}</div>
             ) : (
               <div>
                 {anomalyCount > 0 && (
                   <div className="mb-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-100 text-[11px] text-amber-700 font-medium">
-                    ⚠ {anomalyCount} session{anomalyCount > 1 ? 's' : ''} with unusually high lactate for the intensity.
+                    {tr('lt.unusual', { count: anomalyCount })}
                   </div>
                 )}
                 <div className="divide-y divide-gray-50">
                   {/* Header */}
                   <div className="flex items-center gap-2 pb-1 text-[9px] font-bold text-gray-400 uppercase tracking-wide">
-                    <span className="w-20">Date</span>
-                    <span className="w-14">Sport</span>
-                    <span className="w-12">Avg La</span>
-                    <span>Drift</span>
+                    <span className="w-20">{tr('date')}</span>
+                    <span className="w-14">{tr('sport')}</span>
+                    <span className="w-12">{tr('lt.avgLa')}</span>
+                    <span>{tr('lt.drift')}</span>
                   </div>
                   {[...sessions].reverse().map((s) => (
                     <SessionRow key={s.id || s.date} session={s} onOpen={openTraining} />
@@ -446,7 +451,7 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
 
       {!loading && !error && data?.sessionCount === 0 && (
         <div className="text-xs text-gray-400 py-6 text-center">
-          No lactate data in the last {activeDays} days. Start recording lactate on your intervals.
+          {tr('lt.noData', { n: activeDays })}
         </div>
       )}
 
@@ -468,17 +473,17 @@ export default function LactateTrendPanel({ athleteId, days = 120 }) {
               <span className="text-gray-400">mmol/L</span>
             </div>
             {fmtIntensity(sel.point.intensity, sel.point.unit) && (
-              <div className="text-gray-500 mb-2">at {fmtIntensity(sel.point.intensity, sel.point.unit)}</div>
+              <div className="text-gray-500 mb-2">{tr('lt.at', { value: fmtIntensity(sel.point.intensity, sel.point.unit) })}</div>
             )}
             {trainingHref({ source: sel.point.source, id: sel.point.sessionId }) ? (
               <button
                 onClick={() => openTraining(trainingHref({ source: sel.point.source, id: sel.point.sessionId }))}
                 className="w-full text-center text-[11px] font-semibold text-white bg-primary rounded-lg py-1.5 hover:opacity-90"
               >
-                Open session ›
+                {tr('lt.open')}
               </button>
             ) : (
-              <div className="text-[10px] text-gray-400 text-center">Session can’t be opened</div>
+              <div className="text-[10px] text-gray-400 text-center">{tr('lt.cantOpen')}</div>
             )}
           </div>
         </>

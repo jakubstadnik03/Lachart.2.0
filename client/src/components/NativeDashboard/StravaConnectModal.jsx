@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import { connectStrava } from '../../utils/connectStrava';
 import { startGarminAuth } from '../../services/api';
 import { isAppleHealthSupported } from '../../services/appleHealthCapacitor';
+import { useTranslation } from '../../i18n';
 
 const SWIPE_THRESHOLD = 80;
 const SWIPE_VEL_THRESHOLD = 400;
@@ -18,6 +19,7 @@ const SWIPE_VEL_THRESHOLD = 400;
  * defaults are the generic dashboard copy.
  */
 export default function StravaConnectModal({ open, onClose, title, subtitle, highlight }) {
+  const { t } = useTranslation('nativeDashboard');
   const [busy, setBusy] = useState(false);
   const [dragY, setDragY] = useState(0);
   const [closing, setClosing] = useState(false);
@@ -123,7 +125,7 @@ export default function StravaConnectModal({ open, onClose, title, subtitle, hig
       onClose?.();
     } catch (e) {
       console.error('Apple Health connect error:', e);
-      setAhMsg('Could not read Apple Health. In Health → Profile → Apps → LaChart, enable Sleep, Resting HR and HRV, then try again.');
+      setAhMsg(t('connectModal.appleHealthError'));
     } finally {
       setBusyAH(false);
     }
@@ -199,13 +201,13 @@ export default function StravaConnectModal({ open, onClose, title, subtitle, hig
         </div>
 
         <h2 id="strava-connect-title" className="text-center text-lg font-bold text-gray-900 mb-1">
-          {title || 'Connect your data'}
+          {title || t('connectModal.title')}
         </h2>
         <p className="text-center text-sm text-gray-500 mb-5 leading-relaxed">
           {subtitle || (
             <>
-              Sync activities and training history from Strava or Garmin — laps, pace, heart rate and more.
-              {appleHealthSupported ? ' Add Apple Health for sleep, resting HR and HRV recovery.' : ''}
+              {t('connectModal.subtitle')}
+              {appleHealthSupported ? ` ${t('connectModal.subtitleAppleHealth')}` : ''}
             </>
           )}
         </p>
@@ -219,7 +221,7 @@ export default function StravaConnectModal({ open, onClose, title, subtitle, hig
           className="w-full py-3 rounded-xl text-white text-sm font-bold disabled:opacity-60"
           style={{ background: '#FC5200' }}
         >
-          {busy ? 'Opening Strava…' : 'Connect with Strava'}
+          {busy ? t('connectModal.openingStrava') : t('connectModal.connectStrava')}
         </button>
         <button
           type="button"
@@ -228,7 +230,7 @@ export default function StravaConnectModal({ open, onClose, title, subtitle, hig
           className="w-full py-3 mt-2 rounded-xl text-white text-sm font-bold disabled:opacity-60"
           style={{ background: '#007CC3' }}
         >
-          {busyGarmin ? 'Opening Garmin…' : 'Connect with Garmin'}
+          {busyGarmin ? t('connectModal.openingGarmin') : t('connectModal.connectGarmin')}
         </button>
         {appleHealthSupported && (
           <button
@@ -241,7 +243,7 @@ export default function StravaConnectModal({ open, onClose, title, subtitle, hig
             <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF375F" aria-hidden>
               <path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5 8.5 5 10 6 12 8c2-2 3.5-3 5.5-3C21 5 23.5 8.5 21.5 12.5 19 16.65 12 21 12 21z" />
             </svg>
-            {busyAH ? 'Reading Apple Health…' : 'Connect Apple Health'}
+            {busyAH ? t('connectModal.readingAppleHealth') : t('connectModal.connectAppleHealth')}
           </button>
         )}
         {ahMsg && (
@@ -252,7 +254,7 @@ export default function StravaConnectModal({ open, onClose, title, subtitle, hig
           onClick={triggerClose}
           className="w-full py-3 mt-2 text-sm font-semibold text-gray-500"
         >
-          Maybe later
+          {t('connectModal.later')}
         </button>
       </div>
     </div>,

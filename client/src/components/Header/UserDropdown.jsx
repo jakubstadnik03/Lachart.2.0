@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthProvider';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getAvatarBySportAndGender, onAvatarError } from '../../utils/avatarUtils';
+import { useTranslation } from '../../i18n';
 
 export const UserDropdown = ({ isOpen, setIsOpen, user: propUser, disabled }) => {
   const dropdownRef = useRef(null);
   const { user: authUser, logout } = useAuth();
+  const { t } = useTranslation('nav');
 
   // For avatar/name in header always show logged-in user (coach sees own face, not athlete's)
   const displayUser = authUser || propUser;
@@ -58,7 +60,7 @@ export const UserDropdown = ({ isOpen, setIsOpen, user: propUser, disabled }) =>
       >
         <img
           src={getAvatar(displayUser)} onError={onAvatarError(displayUser)}
-          alt="User Avatar"
+          alt={t('menu.avatarAlt')}
           className="w-8 h-8 rounded-full"
           key={displayUser?._id}
         />
@@ -84,20 +86,20 @@ export const UserDropdown = ({ isOpen, setIsOpen, user: propUser, disabled }) =>
               className="block px-4 py-3 sm:py-2 text-sm text-gray-700 hover:bg-gray-100 active:bg-gray-100"
               onClick={() => setIsOpen(false)}
             >
-              Profile
+              {t('menu.profile')}
             </Link>
             <Link
               to="/settings"
               className="block px-4 py-3 sm:py-2 text-sm text-gray-700 hover:bg-gray-100 active:bg-gray-100"
               onClick={() => setIsOpen(false)}
             >
-              Settings
+              {t('menu.settings')}
             </Link>
             <button
               onClick={handleLogout}
               className="block w-full text-left px-4 py-3 sm:py-2 text-sm text-red-600 hover:bg-gray-100 active:bg-gray-100"
             >
-              Log out
+              {t('menu.logOut')}
             </button>
           </motion.div>
         )}

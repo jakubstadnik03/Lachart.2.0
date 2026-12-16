@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { getTrainingStatus } from '../../services/api';
 import TrainingGlossary from './TrainingGlossary';
+import { useTranslation } from '../../i18n';
 
 const TrainingStatusCard = ({ athleteId }) => {
+  const { t } = useTranslation('dashboard');
   const [showGlossary, setShowGlossary] = useState(false);
   const [trainingStatus, setTrainingStatus] = useState({
     status: 'Maintaining',
@@ -38,11 +40,11 @@ const TrainingStatusCard = ({ athleteId }) => {
     <>
       <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-lg">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Training Status</h3>
+          <h3 className="text-lg font-semibold text-gray-900">{t('trainingStatus.title')}</h3>
           <button
             onClick={() => setShowGlossary(true)}
             className="p-1 hover:bg-gray-100 rounded-full transition-colors"
-            aria-label="Show explanation"
+            aria-label={t('trainingStatus.showExplanation')}
           >
             <InformationCircleIcon className="w-5 h-5 text-gray-500" />
           </button>

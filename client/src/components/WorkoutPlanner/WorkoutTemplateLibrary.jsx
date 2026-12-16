@@ -19,6 +19,9 @@ import { PRESET_CATALOG, PRESET_CATEGORY_LABELS, buildPresetSteps } from './Work
 import { WorkoutStepsSummary } from './WorkoutStepsPreview';
 import HoverCard from '../shared/HoverCard';
 import { useCategories } from '../../context/CategoryContext';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import tc from '../../i18n/content';
 
 const SPORT_ORDER = ['bike', 'run', 'swim', 'strength', 'hike', 'ski', 'walk', 'brick', 'rowing', 'other'];
 const SPORT_LABELS = {
@@ -49,11 +52,12 @@ function fmtDur(secs) {
 
 /** One draggable, clickable row: hover shows the laps, a click opens it in the planner. */
 function TemplateRow({ item, onOpen, onDelete, categoryLabel }) {
+  const { t } = useTranslation('planner');
   const dur = fmtDur(stepSecs(item.steps));
-  const meta = [SPORT_LABELS[item.sportKey] || item.sportKey, dur, item.category ? categoryLabel(item.category) : null]
+  const meta = [SPORT_LABELS[item.sportKey] ? t(`sports.${item.sportKey}`) : item.sportKey, dur, item.category ? categoryLabel(item.category) : null]
     .filter(Boolean).join(' · ');
   return (
-    <HoverCard content={<WorkoutStepsSummary title={item.name} sport={item.sport} steps={item.steps} note={!item.builtIn && item.desc ? item.desc : 'Drag onto a day to plan it'} />}>
+    <HoverCard content={<WorkoutStepsSummary title={item.name} sport={item.sport} steps={item.steps} note={!item.builtIn && item.desc ? item.desc : t('library.dragHint')} />}>
     <div
       draggable
       onDragStart={(e) => {
@@ -64,7 +68,7 @@ function TemplateRow({ item, onOpen, onDelete, categoryLabel }) {
         );
       }}
       onClick={() => onOpen?.(item)}
-      title={item.desc ? `${item.desc} — click to plan it, drag onto a day` : 'Click to plan it · drag onto a day'}
+      title={item.desc ? t('library.rowTitleDesc', { desc: item.desc }) : t('library.rowTitle')}
       className="group flex items-center gap-2 pl-2 pr-2.5 py-2 rounded-xl ring-1 ring-slate-200/70 bg-white hover:ring-primary/40 hover:shadow-sm cursor-pointer transition-all"
       style={{ borderLeft: `3px solid ${item.color || plannerSportColor(item.sport)}` }}
     >
@@ -79,8 +83,8 @@ function TemplateRow({ item, onOpen, onDelete, categoryLabel }) {
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onDelete(item); }}
-          aria-label={`Delete template ${item.name}`}
-          title="Delete this template"
+          aria-label={t('library.deleteAria', { name: item.name })}
+          title={t('library.deleteTitle')}
           className="hidden group-hover:flex w-5 h-5 items-center justify-center rounded text-slate-300 hover:text-red-500 hover:bg-red-50 shrink-0"
         >
           <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" /></svg>
@@ -135,6 +139,7 @@ export default function WorkoutTemplateLibrary({
   onDropOnDay = null,
   setDragOverDay = null,
 }) {
+  const { t: tr } = useTranslation('planner');
   const [sport, setSport] = useState('all');
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
@@ -144,7 +149,7 @@ export default function WorkoutTemplateLibrary({
   // to plan it on in the header (today until changed).
   const openInPlanner = (item) => onOpenTemplate?.(item, 'plan');
   const { categories } = useCategories();
-  const categoryLabel = (id) => (categories || []).find((c) => c.id === id)?.label || PRESET_CATEGORY_LABELS[id] || id;
+  const categoryLabel = (id) => tc((categories || []).find((c) => c.id === id)?.label) || (PRESET_CATEGORY_LABELS[id] ? tr(`presetCategories.${id}`) : id);
 
   // Built once: the steps of every preset, so scrolling the list costs nothing.
   const builtIn = useMemo(() => PRESET_CATALOG.map((p) => ({
@@ -284,7 +289,7 @@ export default function WorkoutTemplateLibrary({
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search saved and built-in"
+              placeholder={tr('library.searchStrip')}
               className="w-full text-sm pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 outline-none focus:border-primary/40"
             />
           </div>
@@ -292,10 +297,10 @@ export default function WorkoutTemplateLibrary({
             value={sport}
             onChange={(e) => setSport(e.target.value)}
             className="text-xs font-semibold px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 max-w-[108px]"
-            aria-label="Sport"
+            aria-label={tr('common:people.sport')}
           >
-            <option value="all">All sports</option>
-            {sports.map((s) => <option key={s} value={s}>{SPORT_LABELS[s] || s}</option>)}
+            <option value="all">{tr('common:sports.all')}</option>
+            {sports.map((s) => <option key={s} value={s}>{SPORT_LABELS[s] ? tr(`sports.${s}`) : s}</option>)}
           </select>
         </div>
         <div
@@ -303,7 +308,7 @@ export default function WorkoutTemplateLibrary({
           style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x' }}
         >
           {stripItems.length === 0 ? (
-            <p className="text-[12px] text-slate-400 py-3">No workouts match.</p>
+            <p className="text-[12px] text-slate-400 py-3">{tr('library.noMatchStrip')}</p>
           ) : stripItems.map((item) => (
             <button
               key={item.id}
@@ -318,13 +323,13 @@ export default function WorkoutTemplateLibrary({
                 <span className="text-[12px] font-semibold text-slate-800 truncate">{item.name}</span>
               </div>
               <div className="mt-0.5 text-[10px] text-slate-400 truncate">
-                {item.builtIn ? 'Built-in' : 'Saved'}
+                {item.builtIn ? tr('library.builtIn') : tr('library.saved')}
                 {fmtDur(stepSecs(item.steps)) ? ` · ${fmtDur(stepSecs(item.steps))}` : ''}
               </div>
             </button>
           ))}
         </div>
-        <p className="mt-1 text-[10px] text-slate-400">Hold a workout, then drop it on a day.</p>
+        <p className="mt-1 text-[10px] text-slate-400">{tr('library.holdHint')}</p>
         {ghost && ReactDOM.createPortal(
           <div
             className="fixed z-[10060] pointer-events-none rounded-xl bg-white shadow-xl ring-1 ring-primary/40 px-2.5 py-2 text-[12px] font-semibold text-slate-800 max-w-[180px] truncate"
@@ -343,15 +348,15 @@ export default function WorkoutTemplateLibrary({
       <div className="p-3 border-b border-slate-100">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Workout library</div>
-            <p className="text-[10.5px] text-slate-400 mb-2.5">Drag onto a day to plan it</p>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">{tr('library.title')}</div>
+            <p className="text-[10.5px] text-slate-400 mb-2.5">{tr('library.dragHint')}</p>
           </div>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              aria-label="Hide the library"
-              title="Hide the library"
+              aria-label={tr('library.hide')}
+              title={tr('library.hide')}
               className="-mr-1 -mt-1 p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
             >
               <ChevronLeftIcon className="w-4 h-4" />
@@ -364,22 +369,22 @@ export default function WorkoutTemplateLibrary({
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by title…"
+            placeholder={tr('library.searchTitle')}
             className="w-full text-sm pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 outline-none focus:border-primary/40 focus:bg-white transition-colors"
           />
         </div>
         <div className="grid grid-cols-2 gap-1.5 mt-2">
           <label className="block">
-            <span className="sr-only">Sport</span>
-            <select value={sport} onChange={(e) => setSport(e.target.value)} className={selectClass} style={SELECT_ARROW} aria-label="Sport">
-              <option value="all">All sports</option>
-              {sports.map((s) => <option key={s} value={s}>{SPORT_LABELS[s] || s}</option>)}
+            <span className="sr-only">{tr('common:people.sport')}</span>
+            <select value={sport} onChange={(e) => setSport(e.target.value)} className={selectClass} style={SELECT_ARROW} aria-label={tr('common:people.sport')}>
+              <option value="all">{tr('common:sports.all')}</option>
+              {sports.map((s) => <option key={s} value={s}>{SPORT_LABELS[s] ? tr(`sports.${s}`) : s}</option>)}
             </select>
           </label>
           <label className="block">
-            <span className="sr-only">Category</span>
-            <select value={effectiveCat} onChange={(e) => setCat(e.target.value)} className={selectClass} style={SELECT_ARROW} aria-label="Category">
-              <option value="all">All categories</option>
+            <span className="sr-only">{tr('saveTemplate.category')}</span>
+            <select value={effectiveCat} onChange={(e) => setCat(e.target.value)} className={selectClass} style={SELECT_ARROW} aria-label={tr('saveTemplate.category')}>
+              <option value="all">{tr('library.allCategories')}</option>
               {cats.map((c) => <option key={c} value={c}>{categoryLabel(c)}</option>)}
             </select>
           </label>
@@ -391,7 +396,7 @@ export default function WorkoutTemplateLibrary({
             onChange={(e) => setSavedOnly(e.target.checked)}
             className="w-3.5 h-3.5 rounded border-slate-300 text-primary focus:ring-primary/30"
           />
-          Show only my saved workouts
+          {tr('library.savedOnly')}
         </label>
       </div>
 
@@ -399,14 +404,14 @@ export default function WorkoutTemplateLibrary({
         {fromTestShown.length === 0 && savedShown.length === 0 && builtInShown.length === 0 ? (
           <div className="text-[12px] text-slate-400 px-2 py-4 text-center">
             {savedOnly
-              ? 'No saved workouts yet — build one and hit “Save template”, or untick to see the built-ins.'
-              : 'Nothing matches — try another word, sport or category.'}
+              ? tr('library.emptySaved')
+              : tr('library.emptyNoMatch')}
           </div>
         ) : (
           <>
             {fromTestShown.length > 0 && (
               <section>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-1.5">From your test</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-1.5">{tr('library.fromTest')}</p>
                 <div className="space-y-1.5">
                   {fromTestShown.map((t) => <TemplateRow key={t.id} item={t} onOpen={openInPlanner} onDelete={onDeleteTemplate} categoryLabel={categoryLabel} />)}
                 </div>
@@ -414,7 +419,7 @@ export default function WorkoutTemplateLibrary({
             )}
             {savedShown.length > 0 && (
               <section>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-1.5">My templates</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-1.5">{tr('library.myTemplates')}</p>
                 <div className="space-y-1.5">
                   {savedShown.map((t) => <TemplateRow key={t.id} item={t} onOpen={openInPlanner} onDelete={onDeleteTemplate} categoryLabel={categoryLabel} />)}
                 </div>
@@ -423,7 +428,7 @@ export default function WorkoutTemplateLibrary({
             {builtInShown.length > 0 && (
               <section>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-1.5">
-                  Built-in workouts <span className="font-medium normal-case tracking-normal text-slate-300">· {builtInShown.length}</span>
+                  <Trans i18nKey="planner:library.builtInWorkouts" values={{ count: builtInShown.length }} components={{ n: <span className="font-medium normal-case tracking-normal text-slate-300" /> }} />
                 </p>
                 <div className="space-y-1.5">
                   {builtInShown.map((t) => <TemplateRow key={t.id} item={t} onOpen={openInPlanner} categoryLabel={categoryLabel} />)}

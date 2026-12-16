@@ -1,0 +1,440 @@
+{
+  "store": {
+    "renews": "{{price}}/mes, se renueva automáticamente hasta que la canceles.",
+    "renewsAfterTrial": "{{price}}/mes, se renueva automáticamente hasta que la canceles. El cobro se realiza al terminar la prueba gratuita de {{days}} días.",
+    "restore": "Restaurar compras",
+    "restoring": "Restaurando…",
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "perMonth": " / mes",
+    "trialFirst": "Primero {{days}} días de prueba gratuita · cancela cuando quieras",
+    "openingStore": "Abriendo el App Store…",
+    "confirming": "Confirmando…",
+    "subscribe": "Suscribirme"
+  },
+  "iosLaunch": {
+    "badge": "Recién lanzada",
+    "title": "LaChart ya está en el App Store",
+    "intro": "Tu app para iPhone ya está disponible. El entrenamiento de hoy, widget de Forma / Forma física / Fatiga, sincronización con Apple Health y notificaciones push — gratis, con la misma cuenta.",
+    "introNamed": "{{name}}, tu app para iPhone ya está disponible. El entrenamiento de hoy, widget de Forma / Forma física / Fatiga, sincronización con Apple Health y notificaciones push — gratis, con la misma cuenta.",
+    "imageAlt": "Panel de LaChart en iOS",
+    "features": {
+      "widget": "Widget de Forma / Forma física / Fatiga en tu pantalla de inicio",
+      "today": "Los entrenamientos planificados y completados de hoy, de un vistazo",
+      "health": "Sincronización con Apple Health — FC, distancia, carga de entrenamiento",
+      "push": "Notificaciones push para recordarte el test de lactato"
+    },
+    "download": "Descargar en el App Store",
+    "later": "Quizá más tarde",
+    "footnote": "Requiere iOS 16+ · Gratis · Inicia sesión con tu cuenta de LaChart."
+  },
+  "paywall": {
+    "title": "¡Te damos la bienvenida a LaChart!",
+    "titleNamed": "¡Te damos la bienvenida a LaChart, {{name}}!",
+    "lead": "Elige un plan para empezar. Prueba Deportista o Entrenador <b>gratis durante 2 semanas</b> — hoy no pagas nada, cancela cuando quieras.",
+    "plans": {
+      "athleteName": "Athlete",
+      "athleteTagline": "Para deportistas que van en serio",
+      "coachName": "Coach",
+      "coachTagline": "Para entrenadores y equipos"
+    },
+    "mostPopular": "El más popular",
+    "free": "Gratis",
+    "forTwoWeeks": "durante 2 semanas",
+    "thenPrice": "después {{price}} / mes",
+    "redirecting": "Redirigiendo…",
+    "tryPlan": "Probar {{plan}} gratis 2 semanas",
+    "checkoutError": "No se pudo iniciar el pago",
+    "continueFree": "Continuar con el plan gratuito",
+    "upgradeHint": "Puedes mejorar tu plan cuando quieras en Ajustes → Suscripción."
+  },
+  "welcome": {
+    "title": "Te damos la bienvenida a LaChart",
+    "by": "por Jakub Stádník",
+    "introLong": "¡Hola! Soy Jakub Stádník. Este es mi pequeño proyecto personal para ayudar a los deportistas a analizar su curva de lactato y ver con claridad los valores del test en una gráfica. La app sigue en pleno desarrollo, así que puede que algunas partes aún no sean perfectas.",
+    "introShort": "¡Hola! Soy Jakub Stádník. Esta app ayuda a los deportistas a analizar su curva de lactato. Sigue en desarrollo, así que puede que algunas partes aún no sean perfectas.",
+    "feedbackLong": "Si algo no funciona como esperabas o tienes una idea para mejorar LaChart, me encantará leerte. Tus comentarios me ayudan mucho a decidir qué mejorar primero.",
+    "feedbackShort": "Si algo no funciona o tienes ideas, me encantará leerte.",
+    "support": "<b>¿Te gusta LaChart?</b> Si la app te ayuda, puedes apoyar su desarrollo:",
+    "supportCta": "Apoyar en Buy Me a Coffee",
+    "thanks": "¡Gracias por probar LaChart y disfruta explorando tus datos!",
+    "nameLabel": "Nombre (opcional)",
+    "namePlaceholder": "Tu nombre",
+    "emailLabel": "Correo (opcional)",
+    "emailPlaceholder": "Correo para responderte (opcional)",
+    "messageLabel": "Mensaje *",
+    "messagePlaceholder": "Tus comentarios...",
+    "sending": "Enviando…",
+    "sent": "¡Comentarios enviados! Gracias",
+    "sendFailed": "No se pudieron enviar los comentarios. Inténtalo más tarde o escribe por correo."
+  },
+  "coachUseCase": {
+    "title": "¿Para qué vas a usar LaChart?",
+    "lead": "Solo decide dónde te dejamos primero — todo sigue estando en el menú en cualquier caso.",
+    "testing": {
+      "title": "Hago tests a personas",
+      "body": "Tests incrementales para clientes — curva, umbrales y un PDF para entregarles.",
+      "aside": "Sin dispositivos que conectar. El trabajo es el test."
+    },
+    "coaching": {
+      "title": "Entreno a deportistas",
+      "body": "Planifica sus semanas y sigue lo que han hecho de verdad.",
+      "aside": "Su Strava o Garmin se sincroniza solo."
+    },
+    "later": "Lo decido más tarde"
+  },
+  "stravaModal": {
+    "title": "Conectar Strava",
+    "heading": "Conecta tu cuenta de Strava",
+    "lead": "Sincroniza tus actividades de Strava para que LaChart registre tus datos de entrenamiento automáticamente.",
+    "unlock": "Todo lo que desbloqueas:",
+    "features": {
+      "import": "<b>Importación automática:</b> Todas tus carreras, salidas en bici y sesiones de natación se sincronizan solas",
+      "recommendations": "<b>Recomendaciones de test inteligentes:</b> Protocolos de test de lactato personalizados según tus datos de Strava",
+      "progress": "<b>Sigue tu progreso:</b> Consulta la evolución de tu rendimiento y tus mejoras con el tiempo",
+      "load": "<b>Análisis de la carga de entrenamiento:</b> Controla TSS, forma y forma física automáticamente",
+      "profile": "<b>Sincronización del perfil:</b> Tu foto de perfil se actualiza automáticamente desde Strava"
+    },
+    "tip": "<b>💡 Consejo:</b> ¡Conectar Strava lleva solo 30 segundos y hace que el análisis de tu entrenamiento sea mucho más completo!",
+    "skip": "Omitir por ahora",
+    "connecting": "Conectando...",
+    "connect": "Conectar Strava",
+    "connectFailed": "No se pudo iniciar la conexión con Strava"
+  },
+  "tourNav": {
+    "skip": "Omitir el recorrido"
+  },
+  "coachTour": {
+    "welcome": {
+      "title": "Te damos la bienvenida, entrenador",
+      "body": "Este es tu flujo de trabajo completo: invita a deportistas para que vinculen su cuenta y Strava, consulta todo su entrenamiento, planifica entrenamientos en el calendario, haz tests de lactato y comparte informes en PDF con tu propia marca. Pulsa Siguiente, u omite el recorrido cuando quieras."
+    },
+    "addAthlete": {
+      "title": "Añade un deportista",
+      "body": "Usa el botón para añadir un nuevo deportista y crear su perfil, o invita por correo a uno que ya tenga cuenta. En cuanto acepte la solicitud y conecte Strava, todos sus entrenamientos y tests se sincronizan contigo."
+    },
+    "selectAthlete": {
+      "title": "Selecciona un deportista",
+      "bodyMobile": "Abre el menú (☰ arriba a la izquierda) y toca un deportista para cargar su Panel, Entrenamiento y Tests. Cuando conecte Strava en sus propios Ajustes → Integraciones, verás aquí cada actividad que haga.",
+      "body": "Haz clic en un deportista para cargar su Panel, Entrenamiento y Tests. Cuando conecte Strava en sus propios Ajustes → Integraciones, verás aquí cada actividad que haga."
+    },
+    "newTesting": {
+      "title": "Nuevo test",
+      "body": "Activa esta opción (o pulsa Siguiente) para abrir el espacio de creación del test. Introducirás la potencia o el ritmo, la FC y el lactato de cada escalón, y después guardarás."
+    },
+    "createTest": {
+      "title": "Crea un test",
+      "body": "Izquierda: curva de lactato en directo. Derecha: formulario y tabla de mediciones. Rellena primero los datos y luego añade una fila por cada escalón del protocolo."
+    },
+    "liveCurve": {
+      "title": "Curva en directo",
+      "body": "La gráfica se actualiza a medida que introduces filas válidas (potencia o ritmo + lactato). Úsala para detectar puntos raros antes de guardar."
+    },
+    "testDetails": {
+      "title": "Datos del test",
+      "body": "Indica título, deporte, lactato basal (obligatorio), fecha y peso. En carrera y natación puedes cambiar aquí entre ritmo y velocidad, y las unidades."
+    },
+    "rows": {
+      "title": "Filas de medición",
+      "body": "Cada fila es un escalón tras el calentamiento: potencia o ritmo, frecuencia cardíaca, lactato (y, si activas las columnas, RPE, glucosa y VO₂)."
+    },
+    "addInterval": {
+      "title": "Añadir intervalo",
+      "body": "Añade una fila por cada nuevo escalón de carga. Elimina los errores con el icono de la papelera de la última columna."
+    },
+    "saveTest": {
+      "title": "Guardar test",
+      "body": "Cuando el protocolo esté completo, guarda. El test aparece en los tests anteriores; ábrelo para ver los umbrales, enviar el informe por correo o descargar el PDF."
+    },
+    "testList": {
+      "title": "Tests anteriores",
+      "body": "Abre un test guardado para ver la curva de lactato y los umbrales."
+    },
+    "share": {
+      "title": "Compártelo con tu deportista",
+      "body": "En la vista de la curva, envía los resultados por correo o descarga el PDF para que tu deportista reciba el informe. Puedes probarlo con cualquier test guardado."
+    },
+    "emailPdf": {
+      "title": "Correo y PDF",
+      "body": "Estas acciones usan la curva que hay en pantalla. Si no las ves, abre primero un test de la lista y luego reinicia este paso desde Ajustes."
+    },
+    "branding": {
+      "title": "Informes en PDF con tu marca",
+      "body": "En Ajustes → Marca sube tu logo y define el nombre de tu centro / título del informe y el color de tu marca. Cada PDF de test que exportes llegará al deportista como un informe con tu propia marca."
+    },
+    "plan": {
+      "title": "Planifica entrenamientos en el calendario",
+      "body": "En el planificador de entrenamientos crea sesiones estructuradas (calentamiento, intervalos con zonas objetivo, vuelta a la calma) y colócalas en cualquier día del calendario de entrenamiento — después compara lo planificado con lo realizado por cada deportista."
+    },
+    "analyze": {
+      "title": "Analiza cada sesión",
+      "body": "Abre Entrenamiento para revisar cualquier sesión: potencia, frecuencia cardíaca, ritmo y desnivel sincronizados, intervalos detectados automáticamente, el perfil de potencia del deportista y las medias del tramo que selecciones arrastrando."
+    },
+    "form": {
+      "title": "Sigue la forma y la forma física",
+      "body": "El Panel representa CTL, ATL y TSB (forma física, fatiga, forma) a partir de cada sesión registrada, para que veas cuándo un deportista está en su pico o necesita aflojar."
+    },
+    "done": {
+      "title": "Todo listo",
+      "body": "Ese es el flujo completo. Repite este recorrido cuando quieras desde Ajustes → Perfil → Recorrido por la app."
+    }
+  },
+  "athleteTour": {
+    "welcome": {
+      "title": "Te damos la bienvenida a LaChart",
+      "body": "Vamos a conectar Strava (opcional, pero recomendado), después usaremos Tests para ver una demo o crear un test nuevo, y te enseñaremos a compartir los resultados. Sigue los elementos resaltados y haz clic en los botones reales donde se indique."
+    },
+    "strava": {
+      "title": "Conecta Strava",
+      "body": "Haz clic en Conectar para autorizar a LaChart. Activa la sincronización automática si quieres que se importen las actividades nuevas. Pulsa Siguiente si prefieres omitirlo por ahora."
+    },
+    "newTesting": {
+      "title": "Nuevo test",
+      "body": "Activa esta opción (o pulsa Siguiente) para crear un test incremental de lactato. También puedes omitirlo y abrir más tarde un test anterior de la lista de abajo."
+    },
+    "createTest": {
+      "title": "Crea un test",
+      "body": "Izquierda: vista previa de la curva en directo. Derecha: formulario y tabla. Ve de arriba abajo: datos → filas → Guardar test."
+    },
+    "liveCurve": {
+      "title": "Curva en directo",
+      "body": "La gráfica se va formando a medida que añades escalones con potencia (o ritmo) y valores de lactato."
+    },
+    "testDetails": {
+      "title": "Datos del test",
+      "body": "El título, el deporte y el lactato basal son obligatorios. Añade la fecha y el peso para tu registro."
+    },
+    "rows": {
+      "title": "Tabla de escalones",
+      "body": "Introduce una fila por escalón: intensidad (W o ritmo), FC, lactato en sangre. Opcional: columnas de RPE, glucosa y VO₂."
+    },
+    "addInterval": {
+      "title": "Añadir intervalo",
+      "body": "Toca aquí por cada nuevo escalón. Elimina una fila con el icono de la papelera si necesitas corregir el protocolo."
+    },
+    "saveTest": {
+      "title": "Guardar test",
+      "body": "Se guarda en tu cuenta y el test aparece en la lista de abajo. Después puedes compartirlo por correo o en PDF desde la vista de la curva."
+    },
+    "testList": {
+      "title": "Tests anteriores",
+      "body": "Selecciona aquí un test para abrir la curva de lactato, las zonas y las opciones de exportación."
+    },
+    "share": {
+      "title": "Comparte los resultados",
+      "body": "Con un test abierto, envía los resultados por correo o descarga el PDF desde la tarjeta de la curva. Así archiváis y compartís el informe tú o tu entrenador."
+    },
+    "emailPdf": {
+      "title": "Correo y PDF",
+      "body": "Pruébalos cuando haya un test en pantalla. Si este paso aparece vacío, abre un test de la lista de arriba o pulsa Siguiente para terminar."
+    },
+    "analyze": {
+      "title": "Conecta Strava y analiza",
+      "body": "Conecta Strava (Ajustes → Integraciones) o sube un archivo FIT para importar actividades automáticamente. Abre Entrenamiento para revisar potencia, FC, ritmo, tu perfil de potencia y las medias del tramo que selecciones arrastrando."
+    },
+    "plan": {
+      "title": "Planifica y haz tus entrenamientos",
+      "body": "Crea sesiones en el planificador de entrenamientos, prográmalas en el calendario de entrenamiento y hazlas en directo con indicaciones paso a paso y zonas objetivo — en el móvil o en el navegador."
+    },
+    "form": {
+      "title": "Sigue la forma y la forma física",
+      "body": "Tu Panel representa la forma física, la fatiga y la forma (CTL / ATL / TSB) a partir de cada sesión, para que llegues en tu mejor momento y evites el sobreentrenamiento."
+    },
+    "done": {
+      "title": "Hecho",
+      "body": "Ese es el recorrido. Repítelo cuando quieras desde Ajustes → Perfil → Recorrido por la app."
+    }
+  },
+  "steps": {
+    "profile": "Perfil",
+    "units": "Unidades",
+    "connect": "Conectar datos",
+    "zones": "Zonas",
+    "athletes": "Deportistas",
+    "test": "Primer test",
+    "optional": "Opcional"
+  },
+  "setupSteps": {
+    "profile": "Tu perfil",
+    "preferences": "Preferencias",
+    "zones": "Zonas de entrenamiento",
+    "connect": "Conectar datos"
+  },
+  "setup": {
+    "stepOf": "Paso {{current}} de {{total}}",
+    "stepOfLabel": "Paso {{current}} de {{total}} · {{label}}",
+    "skip": "Omitir",
+    "kicker": "Configuración",
+    "welcome": "Te damos la bienvenida a LaChart 👋",
+    "skipSetup": "Omitir la configuración",
+    "continueArrow": "Continuar →",
+    "nameRequired": "Introduce el nombre"
+  },
+  "profile": {
+    "title": "Cuéntanos sobre ti",
+    "lead": "Con unos datos básicos adaptamos LaChart a ti",
+    "iAm": "Soy",
+    "athlete": "Deportista",
+    "coach": "Entrenador",
+    "firstName": "Nombre *",
+    "firstNamePlaceholder": "Ana",
+    "lastName": "Apellidos",
+    "lastNamePlaceholder": "García",
+    "dateOfBirth": "Fecha de nacimiento",
+    "gender": "Género",
+    "genderOther": "Otro",
+    "height": "Altura (cm)",
+    "weight": "Peso (kg)",
+    "sport": "Deporte principal",
+    "selectSport": "Elige un deporte…",
+    "save": "Guardar perfil →"
+  },
+  "sports": {
+    "cycling": "Ciclismo",
+    "running": "Carrera",
+    "swimming": "Natación",
+    "triathlon": "Triatlón",
+    "rowing": "Remo",
+    "other": "Otro"
+  },
+  "units": {
+    "title": "Preferencias",
+    "lead": "Las unidades y cómo prefieres medir tu entrenamiento",
+    "distance": "Distancia",
+    "metric": "Métrico",
+    "metricSub": "km, metros",
+    "imperial": "Imperial",
+    "imperialSub": "millas, pies",
+    "weight": "Peso",
+    "kilograms": "Kilogramos",
+    "pounds": "Libras",
+    "pace": "Ritmo de carrera",
+    "paceMinKmSub": "p. ej. 4:30 /km",
+    "paceKmhSub": "p. ej. 13,3 km/h",
+    "exertion": "Esfuerzo percibido",
+    "rpe": "RPE 1–10",
+    "rpeSub": "Escala sencilla",
+    "borg": "Borg 6–20",
+    "borgSub": "Científica",
+    "zonesBasedOn": "Zonas basadas en",
+    "lactate": "Lactato LT1/LT2",
+    "lactateSub": "Recomendado",
+    "hrmax": "% de FC máx.",
+    "hrmaxSub": "Clásico",
+    "ftp": "FTP / potencia",
+    "saveContinue": "Guardar y continuar →"
+  },
+  "connect": {
+    "title": "Conecta tus datos de entrenamiento",
+    "lead": "Sincroniza tus actividades automáticamente",
+    "connectedTitle": "Strava ya está conectado ✓",
+    "connectedBody": "Tus actividades se sincronizan automáticamente",
+    "cardTitle": "Strava o Garmin",
+    "cardBody": "Importa automáticamente entrenamientos, vueltas y datos de frecuencia cardíaca desde tu cuenta",
+    "redirecting": "Redirigiendo…",
+    "strava": "Conectar con Strava",
+    "garmin": "Conectar con Garmin",
+    "skip": "Omitir por ahora"
+  },
+  "zones": {
+    "invalid": "Introduce valores válidos de LT1 y LT2 (LT1 debe ser menor que LT2)",
+    "title": "Genera tus zonas de entrenamiento",
+    "lead": "Introduce LT1 y LT2 para calcular las zonas automáticamente",
+    "thresholds": "Umbrales ({{unit}})",
+    "hrOptional": "FC (bpm) — opcional",
+    "max": "Máx",
+    "powerZones": "Zonas de potencia ({{unit}})",
+    "recalculate": "Recalcular",
+    "hrZones": "Zonas de FC (bpm)",
+    "confirmSave": "Confirmar y guardar",
+    "generate": "Generar zonas",
+    "skipLater": "Omitir — configuraré las zonas más tarde"
+  },
+  "athletes": {
+    "addFailed": "No se pudo añadir al deportista",
+    "addedTitle": "¡Deportista añadido!",
+    "addedBody": "Puedes añadir más deportistas desde la página Deportistas.",
+    "addMore": "Añadir más deportistas",
+    "title": "Añade a tu primer deportista",
+    "lead": "Invita a deportistas a tu equipo",
+    "email": "Correo (para la invitación)",
+    "emailPlaceholder": "deportista@email.com",
+    "inviteHint": "Recibirá por correo una invitación para unirse a tu equipo",
+    "add": "Añadir deportista →",
+    "skipLater": "Omitir — añadiré deportistas más tarde"
+  },
+  "firstTest": {
+    "title": "Crea tu primer test",
+    "leadCoach": "Haz un test de lactato a tu deportista para obtener zonas de entrenamiento precisas",
+    "leadAthlete": "Un test de lactato te da zonas de entrenamiento precisas y personalizadas",
+    "cardTitle": "Test de umbral de lactato",
+    "cardSub": "Protocolo guiado paso a paso",
+    "powerZones": "Zonas de potencia",
+    "hrZones": "Zonas de FC",
+    "start": "Empezar el primer test",
+    "later": "Lo haré más tarde"
+  },
+  "visual": {
+    "lactateCurve": "Curva de lactato",
+    "lt1Power": "Potencia en LT1",
+    "lt2Power": "Potencia en LT2",
+    "zoneNames": {
+      "recovery": "Recuperación activa",
+      "aerobicBase": "Base aeróbica",
+      "endurance": "Resistencia",
+      "tempo": "Tempo",
+      "threshold": "Umbral",
+      "vo2max": "VO2máx"
+    },
+    "stepTest": "Test incremental",
+    "stepCount_one": "{{count}} escalón",
+    "stepCount_other": "{{count}} escalones",
+    "watts": "Vatios",
+    "rideName": "Salida a umbral",
+    "avgPower": "Potencia media",
+    "avgHr": "FC media",
+    "segment": "Tramo",
+    "formFitness": "Forma y forma física",
+    "reportTitle": "Informe del test de lactato",
+    "sendReport": "Enviar el informe en PDF al deportista",
+    "yourAthletes": "Tus deportistas",
+    "activeCount": "{{count}} activos"
+  },
+  "slides": {
+    "welcome": {
+      "label": "Bienvenida",
+      "title": "La ciencia del\nrendimiento de resistencia",
+      "subtitle": "Tests profesionales de umbral de lactato para entrenadores y deportistas — con la precisión de un laboratorio deportivo, en tu bolsillo."
+    },
+    "stepTesting": {
+      "label": "Test incremental",
+      "title": "Un test incremental\nen minutos",
+      "subtitle": "Introduce potencia, lactato y frecuencia cardíaca en cada escalón. LaChart ajusta la curva y detecta LT1 y LT2 automáticamente."
+    },
+    "zones": {
+      "label": "Zonas de entrenamiento",
+      "title": "Zonas a partir de\ndatos reales de lactato",
+      "subtitle": "Olvídate de las fórmulas genéricas de FC. Tus zonas de potencia, ritmo y FC salen directamente de LT1 y LT2 — solo tuyas."
+    },
+    "importAnalyze": {
+      "label": "Importa y analiza",
+      "title": "Importa y analiza\ncada entrenamiento",
+      "subtitle": "Sincroniza Strava o sube un archivo FIT. Revisa potencia, FC y ritmo, tu perfil de potencia, y arrastra sobre la gráfica para leer cualquier tramo."
+    },
+    "planTrack": {
+      "label": "Planifica y sigue",
+      "title": "Planifica entrenamientos,\nsigue tu forma",
+      "subtitle": "Crea sesiones en el planificador, hazlas en directo y mira cómo la forma física, la fatiga y la forma (CTL/ATL/TSB) se construyen con cada sesión."
+    },
+    "reports": {
+      "label": "Informes en PDF",
+      "title": "Informes en PDF\nprofesionales",
+      "subtitle": "Genera un informe completo con curva de lactato, umbrales y zonas — y envíaselo directamente a tu deportista."
+    },
+    "coach": {
+      "label": "Entrenador",
+      "title": "Gestiona a\ntodo tu equipo",
+      "subtitle": "Sigue el progreso de cada deportista, compara tests a lo largo del tiempo y controla la forma física desde un único panel de entrenador."
+    }
+  }
+}

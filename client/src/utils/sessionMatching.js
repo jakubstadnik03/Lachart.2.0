@@ -45,6 +45,32 @@ export function normalizeTitle(title) {
     .trim();
 }
 
+// Where a set is written into a name: "8x8min", "3×(5min", "4 x 2km".
+const SET_START = /\d+\s*[x×✕✖*]\s*\(?\s*\d/i;
+// Words that only describe the set: units, targets, rests. Any other word after
+// the name ("+ VO2max", "hills") means it is a different session.
+const SET_WORDS = new Set([
+  'x', 's', 'sec', 'secs', 'sek', 'm', 'min', 'mins', 'h', 'hod', 'km', 'k', 'mi', 'yd', 'w', 'watt', 'watts',
+  'bpm', 'kmh', 'r', 'rest', 'rec', 'recovery', 'off', 'on', 'pauza', 'pauzy', 'p', 'pause', 'pausa', 'descanso',
+]);
+
+/**
+ * The name without the set written behind it: "Bike LT2 8x8min @340w" is
+ * "Bike LT2". The same session is often named with and without its reps, and
+ * those belong together. A name that STARTS with the set ("10x1km LT2") is left
+ * alone, since there the set is the name; so is one that would leave nothing
+ * but a default name ("Ride 8x8min").
+ */
+export function baseTitle(title) {
+  const full = String(title ?? '').trim();
+  const at = full.search(SET_START);
+  if (at <= 0) return full;
+  const base = full.slice(0, at).replace(/[\s\-–—|/\\.,:;+(@[]+$/, '').trim();
+  if (!/\p{L}{2}/u.test(base) || isGenericTitle(base)) return full;
+  const words = normalizeTitle(full.slice(at)).match(/\p{L}+/gu) || [];
+  return words.every((w) => SET_WORDS.has(w)) ? base : full;
+}
+
 const NON_WORK = new Set(['warmup', 'cooldown', 'rest', 'recovery']);
 
 /** The work intervals, or everything when nothing was tagged. */
@@ -117,7 +143,9 @@ export function sessionGroup(session, { sport, intervals } = {}) {
   const title = String(session?.title || session?.name || '').trim();
 
   if (!isGenericTitle(title)) {
-    return { key: `t:${normalizeTitle(title)}`, label: title };
+    // The sport is part of it: "LT2 8x8min" on the bike is not "LT2 6x1km" on foot.
+    const base = baseTitle(title);
+    return { key: `t:${String(sport || '').toLowerCase()}|${normalizeTitle(base)}`, label: base };
   }
 
   const shape = describeStructure(sport, intervals);

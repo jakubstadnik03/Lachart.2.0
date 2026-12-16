@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { API_BASE_URL } from '../config/api.config';
 import { submitPasswordReset, RESET_LINK_INVALID } from '../utils/passwordReset';
+import { useTranslation } from '../i18n';
+import tc from '../i18n/content';
 
 const ResetPasswordPage = () => {
   const [password, setPassword] = useState('');
@@ -12,6 +14,7 @@ const ResetPasswordPage = () => {
   const { token } = useParams();
   const navigate = useNavigate();
   const redirectTimer = useRef(null);
+  const { t } = useTranslation('auth');
 
   useEffect(() => () => clearTimeout(redirectTimer.current), []);
 
@@ -40,10 +43,10 @@ const ResetPasswordPage = () => {
         <div className="max-w-md w-full space-y-8">
           <div>
             <h2 className="text-center text-3xl font-bold text-gray-900">
-              Reset Password
+              {t('reset.title')}
             </h2>
             <p className="mt-2 text-center text-sm text-gray-600">
-              Enter your new password
+              {t('reset.subtitle')}
             </p>
           </div>
 
@@ -56,10 +59,10 @@ const ResetPasswordPage = () => {
                     : 'bg-red-50 text-red-800'
                 }`}
               >
-                {status.message}
+                {tc(status.message)}
                 {status.message === RESET_LINK_INVALID && (
                   <Link to="/forgot-password" className="block mt-2 font-medium underline">
-                    Send me a new link
+                    {t('reset.newLink')}
                   </Link>
                 )}
               </div>
@@ -68,7 +71,7 @@ const ResetPasswordPage = () => {
             <div className="space-y-4">
               <div>
                 <label htmlFor="password" className="sr-only">
-                  New password
+                  {t('reset.newPassword')}
                 </label>
                 <input
                   id="password"
@@ -77,7 +80,7 @@ const ResetPasswordPage = () => {
                   autoComplete="new-password"
                   required
                   className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="New password"
+                  placeholder={t('reset.newPassword')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -85,7 +88,7 @@ const ResetPasswordPage = () => {
 
               <div>
                 <label htmlFor="confirmPassword" className="sr-only">
-                  Confirm new password
+                  {t('reset.confirmNewPassword')}
                 </label>
                 <input
                   id="confirmPassword"
@@ -94,7 +97,7 @@ const ResetPasswordPage = () => {
                   autoComplete="new-password"
                   required
                   className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Confirm new password"
+                  placeholder={t('reset.confirmNewPassword')}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                 />
@@ -108,7 +111,7 @@ const ResetPasswordPage = () => {
                 isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
               }`}
             >
-              {isSubmitting ? 'Changing password…' : 'Change password'}
+              {isSubmitting ? t('reset.changing') : t('reset.change')}
             </button>
           </form>
         </div>

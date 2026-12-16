@@ -1,0 +1,235 @@
+{
+  "menu": {
+    "heading": "Menu",
+    "dashboard": "Přehled",
+    "testing": "Testování",
+    "trainingCalendar": "Tréninkový kalendář",
+    "workoutPlanner": "Plánovač tréninků",
+    "annualPlan": "Roční plán",
+    "lactateStatistics": "Statistiky laktátu",
+    "training": "Tréninky",
+    "lactateTesting": "Laktátový test",
+    "athletes": "Sportovci",
+    "profile": "Profil",
+    "adminDashboard": "Administrace",
+    "settings": "Nastavení",
+    "support": "Podpora",
+    "logOut": "Odhlásit se",
+    "logoAlt": "Logo LaChart",
+    "avatarAlt": "Profilový obrázek",
+    "loadingAthletes": "Načítání sportovců…",
+    "pending": "čeká",
+    "noAthletes": "Zatím žádní sportovci.",
+    "addOne": "Přidat",
+    "startTrial": "Vyzkoušet 2 týdny zdarma"
+  },
+  "guest": {
+    "freeTools": "Nástroje zdarma",
+    "noAccount": "Bez registrace",
+    "calculators": "Kalkulačky",
+    "learn": "Návody",
+    "signUpFree": "Registrovat se zdarma",
+    "signIn": "Přihlásit se",
+    "createFreeAccount": "Registrace zdarma"
+  },
+  "guestTools": {
+    "lactate": "Kalkulačka laktátové křivky",
+    "ftp": "Kalkulačka FTP",
+    "vo2max": "Kalkulačka VO2max",
+    "race": "Odhad závodního času",
+    "tss": "Kalkulačka TSS",
+    "zones": "Kalkulačka tréninkových zón",
+    "env": "Teplo a nadmořská výška",
+    "weight": "Váha a výkon",
+    "zone2": "Pomocník pro zónu 2",
+    "guide": "Průvodce laktátem",
+    "about": "O LaChart",
+    "app": "Aplikace pro iPhone"
+  },
+  "header": {
+    "toggleMenu": "Otevřít nebo zavřít menu",
+    "downloadAria": "Stáhnout LaChart z App Storu",
+    "downloadTitle": "Stáhnout LaChart pro iPhone",
+    "downloadApp": "Stáhnout aplikaci",
+    "guideAria": "Co všechno LaChart umí",
+    "guideTitle": "Co všechno jde",
+    "whatsNew": "Novinky",
+    "whatsNewTitle": "Novinky v LaChart",
+    "unreadUpdates": "Nepřečtené novinky",
+    "hi": "Zdravíme, {{name}},",
+    "welcomeBack": "Vítejte zpět!"
+  },
+  "notifications": {
+    "title": "Oznámení",
+    "markAllRead": "Označit vše jako přečtené",
+    "clearAll": "Smazat vše",
+    "empty": "Žádná oznámení",
+    "emptyYet": "Zatím žádná oznámení",
+    "from": "od: {{name}}",
+    "justNow": "právě teď",
+    "minutesAgo": "před {{n}} min",
+    "hoursAgo": "před {{n}} h",
+    "daysAgo": "před {{n}} d"
+  },
+  "search": {
+    "placeholder": "Hledat tréninky, testy, sportovce...",
+    "minChars": "Zadejte aspoň 2 znaky...",
+    "noResults": "Nic nenalezeno",
+    "searching": "Hledání...",
+    "untitledTraining": "Trénink bez názvu",
+    "untitledActivity": "Aktivita bez názvu",
+    "testOn": "Test {{date}}",
+    "types": {
+      "fitTraining": "Trénink FIT",
+      "stravaActivity": "Aktivita ze Stravy",
+      "training": "Trénink",
+      "test": "Test",
+      "athlete": "Sportovec"
+    }
+  },
+  "sportsSelector": {
+    "all": "Vše"
+  },
+  "tabs": {
+    "home": "Domů",
+    "athletes": "Sportovci",
+    "testing": "Testy",
+    "calendar": "Kalendář",
+    "training": "Tréninky"
+  },
+  "profileSheet": {
+    "openProfile": "Otevřít profil",
+    "signOut": "Odhlásit se"
+  },
+  "roles": {
+    "athlete": "sportovec",
+    "coach": "trenér",
+    "tester": "tester",
+    "testing": "tester",
+    "admin": "admin"
+  },
+  "coachBar": {
+    "me": "Já",
+    "manage": "Spravovat →",
+    "showMyData": "Zobrazit moje data",
+    "noTestData": "{{name}} · Žádný test",
+    "addAthlete": "Přidat sportovce",
+    "add": "Přidat",
+    "needTesting_one": "{{count}} potřebuje test",
+    "needTesting_few": "{{count}} potřebují test",
+    "needTesting_many": "{{count}} potřebuje test",
+    "needTesting_other": "{{count}} potřebuje test",
+    "pending_one": "{{count}} čeká",
+    "pending_few": "{{count}} čekají",
+    "pending_many": "{{count}} čeká",
+    "pending_other": "{{count}} čeká",
+    "athletes_one": "<b>{{count}}</b> sportovec",
+    "athletes_few": "<b>{{count}}</b> sportovci",
+    "athletes_many": "<b>{{count}}</b> sportovce",
+    "athletes_other": "<b>{{count}}</b> sportovců"
+  },
+  "footer": {
+    "rights": "© 2026 LaChart. Všechna práva vyhrazena.",
+    "supportTitle": "Podpořte vývoj LaChart",
+    "coffee": "Kupte mi kávu"
+  },
+  "trial": {
+    "title": "Vyzkoušejte LaChart Pro na 2 týdny zdarma",
+    "text": "Neomezené testy, pokročilé analýzy, PDF reporty a další — zrušit lze kdykoli.",
+    "cta": "Vyzkoušet zdarma →",
+    "dismiss": "Zavřít"
+  },
+  "athleteSelector": {
+    "loading": "Načítání sportovců...",
+    "select": "Vybrat sportovce",
+    "me": "{{name}} (já)",
+    "waiting": "{{name}} (čeká na potvrzení)"
+  },
+  "impersonation": {
+    "thisAthlete": "tento sportovec",
+    "admin": "admin",
+    "signedInAs": "Přihlášen jako: {{who}}",
+    "note": "— díváte se na data někoho jiného",
+    "switching": "Přepínání…",
+    "backTo": "Zpět na účet {{name}}"
+  },
+  "upgrade": {
+    "thisFeature": "Tato funkce",
+    "premiumFeature": "Funkce Premium",
+    "includedStore": "Tohle je součástí <b>LaChart {{plan}}</b>. Už máte předplatné na <site>lachart.net</site>? Zkontrolujte, že jste tady přihlášeni stejným e-mailem.",
+    "includedWeb": "Tohle je součástí <b>LaChart {{plan}}</b>. Pokud už máte přístup ze svého účtu na <site>lachart.net</site>, zkontrolujte, že jste tady přihlášeni stejným e-mailem.",
+    "managedOnWeb": "Předplatné se spravuje na lachart.net.",
+    "openWebsite": "Otevřít lachart.net",
+    "unlockWith": "Odemkněte s <b>LaChart {{plan}}</b> — první 2 týdny zdarma, dnes nic neplatíte.",
+    "perMonthAfterTrial": "/ měsíc po 2 týdnech zdarma",
+    "redirecting": "Přesměrování k platbě…",
+    "tryFree": "🎁 Vyzkoušet {{plan}} na 2 týdny zdarma",
+    "checkoutFailed": "Platba se nezdařila",
+    "subscriptionSettings": "Přejít do nastavení předplatného",
+    "maybeLater": "Možná později"
+  },
+  "lock": {
+    "unlock": "Odemknout s Premium",
+    "premiumAdds": "Premium přidá",
+    "tryDaysFree": "Vyzkoušet {{days}} dní zdarma",
+    "terms": "Poté {{price}} měsíčně. Zrušíte-li kdykoli před koncem zkušební doby, nic neplatíte.",
+    "opensWebsite": "Otevře lachart.net v prohlížeči."
+  },
+  "paywall": {
+    "headlineCoach": "Trénujte svůj tým<br/><g>z telefonu.</g>",
+    "headlineAthlete": "Mějte jistotu, že trénink<br/><g>funguje.</g>",
+    "subCoach": "Vše o každém sportovci, měřeno jeho vlastními prahy.",
+    "subAthlete": "Každý trénink měřený vašimi vlastními laktátovými prahy.",
+    "notNow": "Teď ne"
+  },
+  "paywallBenefits": {
+    "formFitness": {
+      "title": "Forma a kondice",
+      "text": "Po každém tréninku, s 90denním trendem"
+    },
+    "everyTest": {
+      "title": "Každý laktátový test",
+      "text": "Jak se posunuly vaše LT1 a LT2"
+    },
+    "gettingFaster": {
+      "title": "Zrychlujete?",
+      "text": "Opakované tréninky porovnané za vás"
+    },
+    "zonesKeepUp": {
+      "title": "Zóny, které drží krok",
+      "text": "Prahy odhadované mezi testy"
+    },
+    "wholeTeam": {
+      "title": "Celý váš tým",
+      "text": "Forma, testy a tréninky na jednom místě"
+    },
+    "testsForThem": {
+      "title": "Testy pro ně",
+      "text": "Zóny se jim upraví po každém testu"
+    },
+    "planFromTemplates": {
+      "title": "Plánování ze šablon",
+      "text": "Rovnou do jejich kalendáře a hodinek"
+    },
+    "isItWorking": {
+      "title": "Funguje to?",
+      "text": "Jejich tréninky na LT2 porovnané za měsíce"
+    }
+  },
+  "toasts": {
+    "zonesSavedAthlete": "Tréninkové zóny sportovce byly uloženy",
+    "zonesSaveAthleteError": "Tréninkové zóny sportovce se nepodařilo uložit",
+    "profileUpdated": "Profil byl aktualizován",
+    "profileUpdateError": "Profil se nepodařilo aktualizovat",
+    "unitsSaved": "Jednotky uloženy",
+    "unitsError": "Jednotky se nepodařilo aktualizovat",
+    "zonesUpdatedOk": "Tréninkové zóny byly aktualizovány",
+    "zonesUpdated": "Tréninkové zóny aktualizovány",
+    "zonesUpdateError": "Tréninkové zóny se nepodařilo aktualizovat",
+    "stravaConnected": "Strava je připojena",
+    "yourAthlete": "váš sportovec"
+  },
+  "layout": {
+    "loading": "Načítání..."
+  }
+}

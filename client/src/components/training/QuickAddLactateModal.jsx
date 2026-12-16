@@ -3,6 +3,11 @@ import { motion } from 'framer-motion';
 import { BeakerIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import BottomSheet from '../shared/BottomSheet';
 import { sanitizeLactateInput, parseLactateValue } from '../../utils/lactateInput';
+import tc from '../../i18n/content';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 const SPORT_LABELS = { bike: 'Bike', run: 'Run', swim: 'Swim' };
 
@@ -10,10 +15,11 @@ function formatDate(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], onSave }) {
+  useTranslation('training'); // re-render on a language change
   const [lactateValue, setLactateValue] = useState('');
   const [blockTitle, setBlockTitle] = useState('');
   const [selectedTrainingId, setSelectedTrainingId] = useState('');
@@ -50,7 +56,7 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
   const handleSave = async () => {
     const parsed = parseLactateValue(lactateValue);
     if (parsed == null) {
-      setError('Please enter a valid lactate value.');
+      setError(tr('quick.invalid'));
       return;
     }
     setError('');
@@ -79,7 +85,7 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
     <BottomSheet
       open={isOpen}
       onClose={onClose}
-      title="Quick Add Lactate"
+      title={tr('quick.title')}
       icon={<BeakerIcon className="w-4 h-4 text-primary" />}
       maxWidth="sm:max-w-md"
     >
@@ -87,7 +93,7 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
         {/* Lactate value */}
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-            Lactate value <span className="text-red-400">*</span>
+            {tr('quick.value')} <span className="text-red-400">*</span>
             <span className="ml-1 font-normal text-gray-400">(mmol/L)</span>
           </label>
           <div className="relative">
@@ -107,12 +113,12 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
         {/* Block / interval title */}
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-            Block / interval name
-            <span className="ml-1 font-normal text-gray-400">(optional)</span>
+            {tr('quick.block')}
+            <span className="ml-1 font-normal text-gray-400">{tr('quick.optional')}</span>
           </label>
           <input
             type="text"
-            placeholder="e.g. Z2 steady, Warm-up, Interval 3…"
+            placeholder={tr('quick.blockPlaceholder')}
             value={blockTitle}
             onChange={e => setBlockTitle(e.target.value)}
             className="w-full h-10 px-3.5 text-sm rounded-2xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50 focus:bg-white"
@@ -122,8 +128,8 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
         {/* Training selector */}
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-            Assign to training
-            <span className="ml-1 font-normal text-gray-400">(optional)</span>
+            {tr('quick.assignTraining')}
+            <span className="ml-1 font-normal text-gray-400">{tr('quick.optional')}</span>
           </label>
           <div className="relative">
             <select
@@ -131,10 +137,10 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
               onChange={e => setSelectedTrainingId(e.target.value)}
               className="w-full h-10 pl-3.5 pr-8 text-sm rounded-2xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50 focus:bg-white appearance-none cursor-pointer"
             >
-              <option value="">— No training selected —</option>
+              <option value="">{tr('quick.noTraining')}</option>
               {sortedTrainings.map(t => (
                 <option key={t._id} value={t._id}>
-                  {SPORT_LABELS[t.sport] || t.sport} &nbsp;
+                  {tc(SPORT_LABELS[t.sport]) || t.sport} &nbsp;
                   {t.title || 'Untitled'} &nbsp;·&nbsp; {formatDate(t.date)}
                 </option>
               ))}
@@ -147,8 +153,8 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
         {selectedTraining && intervals.length > 0 && (
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-              Assign to interval
-              <span className="ml-1 font-normal text-gray-400">(optional — leave blank to add new)</span>
+              {tr('quick.assignInterval')}
+              <span className="ml-1 font-normal text-gray-400">{tr('quick.optionalNew')}</span>
             </label>
             <div className="relative">
               <select
@@ -156,11 +162,11 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
                 onChange={e => setSelectedIntervalIdx(e.target.value)}
                 className="w-full h-10 pl-3.5 pr-8 text-sm rounded-2xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all bg-gray-50 focus:bg-white appearance-none cursor-pointer"
               >
-                <option value="">+ Add as new interval</option>
+                <option value="">{tr('quick.newInterval')}</option>
                 {intervals.map((r, idx) => (
                   <option key={idx} value={idx}>
-                    Interval {r.interval || idx + 1}
-                    {r.lactate ? ` (current: ${r.lactate} mmol/L)` : ''}
+                    {tr('quick.intervalN', { n: r.interval || idx + 1 })}
+                    {r.lactate ? ` ${tr('quick.current', { value: r.lactate }).trim()}` : ''}
                     {r.duration ? ` · ${r.duration}` : ''}
                     {r.power ? ` · ${r.power}` : ''}
                   </option>
@@ -183,7 +189,7 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
             onClick={onClose}
             className="flex-1 h-11 rounded-2xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
           >
-            Cancel
+            {tr('cancel')}
           </button>
           <motion.button
             whileTap={{ scale: 0.97 }}
@@ -194,12 +200,12 @@ export default function QuickAddLactateModal({ isOpen, onClose, trainings = [], 
             {isSaving ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                Saving…
+                {tr('savingDots')}
               </>
             ) : (
               <>
                 <BeakerIcon className="w-4 h-4" />
-                Save Lactate
+                {tr('quick.save')}
               </>
             )}
           </motion.button>

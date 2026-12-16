@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePremium } from '../hooks/usePremium';
 import { isCapacitorNative } from '../utils/isNativeApp';
+import { useTranslation } from '../i18n';
 
 /**
  * Slim, dismissible reminder that the 2-week free trial exists.
@@ -18,6 +19,7 @@ const DISMISS_KEY = 'trialBanner_dismissed';
 const TrialBanner = () => {
   const { isPremium, premiumResolved } = usePremium();
   const navigate = useNavigate();
+  const { t } = useTranslation('nav');
   const [dismissed, setDismissed] = useState(() => {
     try { return sessionStorage.getItem(DISMISS_KEY) === '1'; } catch { return false; }
   });
@@ -41,16 +43,16 @@ const TrialBanner = () => {
     >
       <span className="text-lg shrink-0" aria-hidden>🎁</span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-gray-900">Try LaChart Pro free for 2 weeks</p>
-        <p className="text-xs text-gray-500">Unlimited tests, advanced analytics, PDF reports & more — cancel anytime.</p>
+        <p className="text-sm font-semibold text-gray-900">{t('trial.title')}</p>
+        <p className="text-xs text-gray-500">{t('trial.text')}</p>
       </div>
       <span className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold shrink-0">
-        Start free trial →
+        {t('trial.cta')}
       </span>
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss"
+        aria-label={t('trial.dismiss')}
         className="shrink-0 text-gray-400 hover:text-gray-600 text-lg leading-none px-1"
       >
         ×

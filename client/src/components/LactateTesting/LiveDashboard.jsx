@@ -9,12 +9,15 @@ import {
   WifiIcon,
   ChartBarIcon
 } from '@heroicons/react/24/outline';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('liveTest');
 
 const METRIC_CONFIGS = {
-  power: { label: 'Power', unit: 'W', color: '#3b82f6', dataKey: 'power', axis: 'left' },
-  speed: { label: 'Speed', unit: 'km/h', color: '#f97316', dataKey: 'speed', axis: 'left' },
-  heartRate: { label: 'Heart Rate', unit: 'bpm', color: '#ef4444', dataKey: 'heartRate', axis: 'left' },
-  cadence: { label: 'Cadence', unit: 'rpm', color: '#10b981', dataKey: 'cadence', axis: 'left' },
+  power: { labelKey: 'power', unit: 'W', color: '#3b82f6', dataKey: 'power', axis: 'left' },
+  speed: { labelKey: 'speed', unit: 'km/h', color: '#f97316', dataKey: 'speed', axis: 'left' },
+  heartRate: { labelKey: 'heartRate', unit: 'bpm', color: '#ef4444', dataKey: 'heartRate', axis: 'left' },
+  cadence: { labelKey: 'cadence', unit: 'rpm', color: '#10b981', dataKey: 'cadence', axis: 'left' },
   smo2: { label: 'SmO₂', unit: '%', color: '#facc15', dataKey: 'smo2', axis: 'right' },
   thb: { label: 'THb', unit: 'μM', color: '#fb923c', dataKey: 'thb', axis: 'right' },
   vo2: { label: 'VO₂', unit: '', color: '#a855f7', dataKey: 'vo2', axis: 'right' }
@@ -30,7 +33,10 @@ const DEFAULT_VISIBLE_METRICS = {
   vo2: false
 };
 
+const metricLabel = (cfg) => (cfg.labelKey ? tr(cfg.labelKey) : cfg.label);
+
 const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalTimer, protocol, currentStep }) => {
+  useTranslation('liveTest'); // re-render on a language change
   const { user } = useAuth();
   const isActive = testState === 'running';
   const chartKeyRef = useRef(0);
@@ -171,7 +177,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
   
   if (hasBikeTrainer && hasPower) {
     metricCards.push({
-      label: 'Power',
+      label: tr('power'),
       value: `${(liveData.power || 0).toFixed(0)}`,
       unit: 'W',
       icon: BoltIcon,
@@ -180,7 +186,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
     addedLabels.add('Power');
   } else if (hasBikeTrainer && hasSpeed && !addedLabels.has('Speed')) {
     metricCards.push({
-      label: 'Speed',
+      label: tr('speed'),
       value: `${(liveData.speed || 0).toFixed(1)}`,
       unit: 'km/h',
       icon: BoltIcon,
@@ -191,7 +197,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
   
   if (hasHeartRate) {
     metricCards.push({
-      label: 'Heart Rate',
+      label: tr('heartRate'),
       value: `${(liveData.heartRate || 0).toFixed(0)}`,
       unit: 'bpm',
       icon: HeartIcon,
@@ -202,7 +208,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
 
   if (hasBikeTrainer && hasCadence) {
     metricCards.push({
-      label: 'Cadence',
+      label: tr('cadence'),
       value: `${(liveData.cadence || 0).toFixed(0)}`,
       unit: 'rpm',
       icon: ChartBarIcon,
@@ -214,7 +220,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
   // Add Speed as additional metric if it's available and not already added
   if (hasBikeTrainer && hasSpeed && !addedLabels.has('Speed')) {
     metricCards.push({
-      label: 'Speed',
+      label: tr('speed'),
       value: `${(liveData.speed || 0).toFixed(1)}`,
       unit: 'km/h',
       icon: WifiIcon,
@@ -236,7 +242,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
     const isImperialTemp = tempUnits.temperature === 'fahrenheit';
     const tempValue = isImperialTemp ? ((liveData.coreTemp || 0) * 9 / 5 + 32).toFixed(1) : (liveData.coreTemp || 0).toFixed(1);
     const tempUnit = isImperialTemp ? '°F' : '°C';
-    additionalMetrics.push({ label: 'Core Temp', value: tempValue, unit: tempUnit });
+    additionalMetrics.push({ label: tr('coreTempShort'), value: tempValue, unit: tempUnit });
   }
   if (hasVo2Master && hasValidData(liveData.vo2)) {
     additionalMetrics.push({ label: 'VO2', value: (liveData.vo2 || 0).toFixed(1), unit: 'ml/min/kg' });
@@ -253,7 +259,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
         <div className="flex items-center gap-1.5">
           <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isActive ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`} />
           <span className="text-xs font-medium text-gray-600">
-            {isActive ? 'Recording' : 'Stopped'}
+            {isActive ? tr('recording') : tr('stopped')}
           </span>
         </div>
         {metricCards.map((metric) => (
@@ -291,7 +297,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
                   : 'text-gray-600 hover:bg-white'
               }`}
             >
-              {layout === 'single' ? 'Combined' : 'Grid'}
+              {layout === 'single' ? tr('combined') : tr('grid')}
             </button>
           ))}
         </div>
@@ -311,7 +317,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
                   : 'border-gray-200 text-gray-600 hover:bg-white'
               }`}
             >
-              {cfg.label}
+              {metricLabel(cfg)}
             </button>
           );
         })}
@@ -376,7 +382,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
                         stroke={cfg.color} 
                         strokeWidth={2}
                         dot={false}
-                        name={`${cfg.label} ${cfg.unit ? `(${cfg.unit})` : ''}`}
+                        name={`${metricLabel(cfg)} ${cfg.unit ? `(${cfg.unit})` : ''}`}
                         isAnimationActive={false}
                         animationDuration={0}
                         connectNulls={true}
@@ -392,7 +398,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
                   return (
                     <div key={`panel-${metricKey}`} className="bg-white/80 border border-white/50 rounded-2xl p-2">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-semibold text-gray-800">{cfg.label}</span>
+                        <span className="text-xs font-semibold text-gray-800">{metricLabel(cfg)}</span>
                         <span className="text-xs text-gray-500">{cfg.unit}</span>
                       </div>
                       <ResponsiveContainer width="100%" height={180}>
@@ -427,7 +433,7 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
                             isAnimationActive={false}
                             animationDuration={0}
                             connectNulls
-                            name={cfg.label}
+                            name={metricLabel(cfg)}
                           />
                         </LineChart>
                       </ResponsiveContainer>
@@ -440,8 +446,8 @@ const LiveDashboard = ({ liveData, devices, testState, historicalData, intervalT
             <div className="flex items-center justify-center py-10 text-gray-500">
               <div className="text-center">
                 <ChartBarIcon className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                <p className="text-sm">Waiting for data…</p>
-                <p className="text-xs mt-0.5 text-gray-400">Start the test to begin recording</p>
+                <p className="text-sm">{tr('waiting')}</p>
+                <p className="text-xs mt-0.5 text-gray-400">{tr('startHint')}</p>
               </div>
             </div>
           )}

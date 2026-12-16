@@ -13,6 +13,9 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 /** Durations the curve is sampled at, in seconds. */
 const DURATIONS = [
@@ -112,6 +115,7 @@ export default function PeakValuesChart({
   height = 120,
   actions = null,
 }) {
+  useTranslation('training'); // re-render on a language change
   const [hover, setHover] = useState(null);
   const svgRef = useRef(null);
 
@@ -271,9 +275,9 @@ export function PeakValuesPanel({
 
   const options = useMemo(() => {
     const out = [];
-    if (isBike && hasPower) out.push({ id: 'power', label: 'Power' });
-    if (!isBike && hasPace) out.push({ id: 'pace', label: 'Pace' });
-    if (hasHr) out.push({ id: 'hr', label: 'HR' });
+    if (isBike && hasPower) out.push({ id: 'power', label: tr('power') });
+    if (!isBike && hasPace) out.push({ id: 'pace', label: tr('pace') });
+    if (hasHr) out.push({ id: 'hr', label: tr('hr') });
     return out;
   }, [isBike, hasPower, hasPace, hasHr]);
 
@@ -336,7 +340,7 @@ export function PeakValuesPanel({
   return (
     <PeakValuesChart
       records={records}
-      title="Peak values"
+      title={tr('peaks.values')}
       actions={toggle}
       {...chartProps}
     />

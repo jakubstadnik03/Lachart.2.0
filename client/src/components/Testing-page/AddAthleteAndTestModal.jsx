@@ -5,9 +5,11 @@ import { useNotification } from '../../context/NotificationContext';
 import { usePremium } from '../../hooks/usePremium';
 import UpgradeModal from '../UpgradeModal';
 import { FREE_COACH_ATHLETE_LIMIT } from '../../constants/planLimits';
+import { useTranslation } from '../../i18n';
 
 const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCount = 0 }) => {
   const { addNotification } = useNotification();
+  const { t } = useTranslation('testing');
   const { isPremium, gate, UpgradeModalProps } = usePremium();
   const [loading, setLoading] = useState(false);
   const [athleteData, setAthleteData] = useState({
@@ -31,7 +33,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
 
   const handleCreateAthlete = async () => {
     if (!athleteData.name || !athleteData.surname) {
-      addNotification('Name and surname are required', 'error');
+      addNotification(t('addAthlete.nameRequired'), 'error');
       return;
     }
 
@@ -48,7 +50,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
       const athleteId = response.data.athlete?._id || response.data._id;
       const athlete = response.data.athlete || response.data;
 
-      addNotification('Athlete created successfully!', 'success');
+      addNotification(t('addAthlete.created'), 'success');
 
       setTimeout(() => {
         try {
@@ -70,7 +72,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
       setTimeout(() => handleClose(), 150);
     } catch (error) {
       console.error('Error creating athlete:', error);
-      addNotification(error.response?.data?.error || 'Failed to create athlete', 'error');
+      addNotification(error.response?.data?.error || t('addAthlete.createFailed'), 'error');
     } finally {
       setLoading(false);
     }
@@ -90,15 +92,15 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
   return (
     <>
     <UpgradeModal {...UpgradeModalProps} />
-    <Modal isOpen={isOpen} onClose={handleClose} title="Add New Athlete">
+    <Modal isOpen={isOpen} onClose={handleClose} title={t('addAthlete.title')}>
       <div className="space-y-4">
         <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-800 sm:p-4 sm:text-sm">
-          After creating the athlete you can immediately create a test for them using the normal test form.
+          {t('addAthlete.info')}
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Name *</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.name')}</label>
             <input
               type="text"
               name="name"
@@ -109,7 +111,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Surname *</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.surname')}</label>
             <input
               type="text"
               name="surname"
@@ -120,7 +122,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Email</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('common:people.email')}</label>
             <input
               type="email"
               name="email"
@@ -130,7 +132,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Date of Birth</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.dob')}</label>
             <input
               type="date"
               name="dateOfBirth"
@@ -140,7 +142,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Phone</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.phone')}</label>
             <input
               type="tel"
               name="phone"
@@ -151,7 +153,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Address</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.address')}</label>
             <input
               type="text"
               name="address"
@@ -161,7 +163,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Height (cm)</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.height')}</label>
             <input
               type="number"
               name="height"
@@ -173,7 +175,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Weight (kg)</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.weight')}</label>
             <input
               type="number"
               name="weight"
@@ -185,41 +187,41 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Sport</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('common:people.sport')}</label>
             <select
               name="sport"
               value={athleteData.sport}
               onChange={handleAthleteInputChange}
               className={inputClass}
             >
-              <option value="">Select sport</option>
-              <option value="run">Running</option>
-              <option value="bike">Cycling</option>
-              <option value="swim">Swimming</option>
-              <option value="triathlon">Triathlon</option>
+              <option value="">{t('addAthlete.selectSport')}</option>
+              <option value="run">{t('common:sports.run')}</option>
+              <option value="bike">{t('common:sports.bike')}</option>
+              <option value="swim">{t('common:sports.swim')}</option>
+              <option value="triathlon">{t('common:sports.triathlon')}</option>
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-gray-700">Gender</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.gender')}</label>
             <select
               name="gender"
               value={athleteData.gender}
               onChange={handleAthleteInputChange}
               className={inputClass}
             >
-              <option value="male">Male</option>
-              <option value="female">Female</option>
+              <option value="male">{t('common:people.male')}</option>
+              <option value="female">{t('common:people.female')}</option>
             </select>
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <label className="block text-sm font-semibold text-gray-700">Specialization</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('addAthlete.specialization')}</label>
             <input
               type="text"
               name="specialization"
               value={athleteData.specialization}
               onChange={handleAthleteInputChange}
               className={inputClass}
-              placeholder="e.g. Long distance, Sprint..."
+              placeholder={t('addAthlete.specPlaceholder')}
             />
           </div>
         </div>
@@ -231,7 +233,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             className="w-full rounded-xl border-2 border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-50 sm:w-auto sm:px-6 sm:py-3"
             style={{ touchAction: 'manipulation' }}
           >
-            Cancel
+            {t('common:actions.cancel')}
           </button>
           <button
             type="button"
@@ -240,7 +242,7 @@ const AddAthleteAndTestModal = ({ isOpen, onClose, onAthleteCreated, athleteCoun
             className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-primary-dark hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-6 sm:py-3"
             style={{ touchAction: 'manipulation' }}
           >
-            {loading ? 'Creating…' : 'Create Athlete'}
+            {loading ? t('addAthlete.creating') : t('addAthlete.create')}
           </button>
         </div>
       </div>

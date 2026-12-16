@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { GlassCard } from '../native/shared/Tiles';
 import api, { getIntegrationStatus } from '../../services/api';
 import { profileNeedsTrainingZones, requestTrainingZonesModal } from '../../utils/trainingZonesSetup';
+import { useTranslation } from '../../i18n';
 
 const DISMISS_KEY = 'onboardingChecklistDismissed';
 
@@ -29,6 +30,7 @@ export default function OnboardingChecklist({
   onPlanWorkout,
 }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('nativeDashboard');
   const isCoach = String(user?.role || '').toLowerCase() === 'coach';
   const [dismissed, setDismissed] = useState(() => {
     try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch { return false; }
@@ -92,41 +94,41 @@ export default function OnboardingChecklist({
     const base = [
       {
         key: 'connect',
-        label: 'Connect a data source',
-        desc: 'Strava, Garmin or Apple Health',
+        label: t('checklist.connect.label'),
+        desc: t('checklist.connect.desc'),
         done: connected,
-        cta: 'Connect',
+        cta: t('common:actions.connect'),
         action: () => onConnect?.(),
       },
       {
         key: 'zones',
-        label: 'Set your training zones',
-        desc: 'LT1, LT2 and max HR — from a test or by hand',
+        label: t('checklist.zones.label'),
+        desc: t('checklist.zones.desc'),
         done: Boolean(user) && !profileNeedsTrainingZones(user),
-        cta: 'Set zones',
+        cta: t('checklist.zones.cta'),
         action: () => requestTrainingZonesModal({ source: 'checklist', force: true }),
       },
       {
         key: 'plan',
-        label: 'Plan a workout',
-        desc: 'Build your week in the planner',
+        label: t('checklist.plan.label'),
+        desc: t('checklist.plan.desc'),
         done: (plannedWorkouts?.length || 0) > 0,
-        cta: 'Plan',
+        cta: t('checklist.plan.cta'),
         action: () => (onPlanWorkout ? onPlanWorkout(new Date()) : navigate('/workout-planner')),
       },
     ];
     if (isCoach) {
       base.push({
         key: 'athlete',
-        label: 'Invite an athlete',
-        desc: 'Coach and track your athletes',
+        label: t('checklist.athlete.label'),
+        desc: t('checklist.athlete.desc'),
         done: hasAthlete === true,
-        cta: 'Invite',
+        cta: t('checklist.athlete.cta'),
         action: () => navigate('/athletes'),
       });
     }
     return base;
-  }, [connected, user, plannedWorkouts, isCoach, hasAthlete, navigate, onConnect, onPlanWorkout]);
+  }, [connected, user, plannedWorkouts, isCoach, hasAthlete, navigate, onConnect, onPlanWorkout, t]);
 
   const doneCount = steps.filter((s) => s.done).length;
   const allDone = doneCount === steps.length;
@@ -150,12 +152,12 @@ export default function OnboardingChecklist({
     <GlassCard style={{ padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
         <span style={{ fontSize: 16 }}>🚀</span>
-        <span style={{ fontSize: 13, fontWeight: 800, color: '#0A0E1A' }}>Get started</span>
+        <span style={{ fontSize: 13, fontWeight: 800, color: '#0A0E1A' }}>{t('checklist.title')}</span>
         <span style={{ fontSize: 11, fontWeight: 700, color: '#6B7280' }}>{doneCount}/{steps.length}</span>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss"
+          aria-label={t('dismiss')}
           style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#9CA3AF', cursor: 'pointer', padding: 2, WebkitTapHighlightColor: 'transparent' }}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">

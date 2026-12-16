@@ -9,6 +9,7 @@ import { ATHLETE_PLAN_PRICE_LABEL, COACH_PLAN_PRICE_LABEL, TRIAL_DAYS } from '..
 import { useStorePurchase } from '../hooks/useStorePurchase';
 import StorePurchaseFooter, { StorePriceBlock, storeButtonLabel } from './StorePurchaseFooter';
 import { PremiumButton, PremiumBadge, PREMIUM_GRADIENT } from './PremiumButton';
+import { useTranslation } from '../i18n';
 
 /**
  * Gate a feature behind premium with a "locked" preview.
@@ -43,7 +44,7 @@ export default function PremiumLock({
   plan = 'pro',
   minHeight = 160,
   preview = null,
-  label = 'Premium feature',
+  label,
   title = null,
   teaser = null,
   unlocks = null,
@@ -52,6 +53,7 @@ export default function PremiumLock({
   children,
 }) {
   const { isPremium, canViewAnalytics, premiumResolved, gate, UpgradeModalProps } = usePremium();
+  const { t } = useTranslation('nav');
   const isNative = isCapacitorNative();
   const lockHeight = isNative ? Math.min(minHeight, 140) : minHeight;
 
@@ -66,7 +68,7 @@ export default function PremiumLock({
   if (teaser || unlocks) {
     return (
       <PersonalPreviewLock
-        title={title || feature}
+        title={title || (feature === 'This feature' ? t('upgrade.thisFeature') : feature)}
         teaser={teaser}
         unlocks={unlocks}
         feature={feature}
@@ -101,14 +103,14 @@ export default function PremiumLock({
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
               <LockClosedIcon className="h-4 w-4 text-primary" />
             </div>
-            <div className="text-[12px] font-bold text-gray-700">{label}</div>
+            <div className="text-[12px] font-bold text-gray-700">{label === undefined ? t('upgrade.premiumFeature') : label}</div>
             <button
               type="button"
               onClick={() => gate(feature, plan)}
               className="mt-0.5 rounded-full bg-primary px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm active:opacity-80 touch-manipulation"
               style={{ WebkitTapHighlightColor: 'transparent' }}
             >
-              {isNative ? 'Learn more' : 'Unlock with Premium'}
+              {isNative ? t('common:actions.learnMore') : t('lock.unlock')}
             </button>
           </div>
         )}
@@ -134,6 +136,7 @@ function PersonalPreviewLock({
   title, teaser, unlocks, feature, plan, unknown, isNative, gate, UpgradeModalProps, className,
 }) {
   const { user } = useAuth();
+  const { t } = useTranslation('nav');
   const effectivePlan = planForUser(plan, user);
   const store = useStorePurchase(effectivePlan, 'premium_preview', { loadOffer: isNative && !unknown });
   const useStore = isNative && store.available;
@@ -181,7 +184,7 @@ function PersonalPreviewLock({
         {Array.isArray(unlocks) && unlocks.length > 0 && (
           <div>
             <div style={{ fontSize: 11, fontWeight: 800, color: '#6C6FD6', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: 8 }}>
-              Premium adds
+              {t('lock.premiumAdds')}
             </div>
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
               {unlocks.map((u) => (
@@ -201,14 +204,14 @@ function PersonalPreviewLock({
           <>
             {useStore && <StorePriceBlock price={price} trialEligible={store.trialEligible} />}
             <PremiumButton onClick={onUnlock} disabled={Boolean(store.busy)}>
-              {useStore ? storeButtonLabel(store) : `Try it ${TRIAL_DAYS} days free`}
+              {useStore ? storeButtonLabel(store) : t('lock.tryDaysFree', { days: TRIAL_DAYS })}
             </PremiumButton>
             {useStore ? (
               <StorePurchaseFooter store={store} price={price} trialEligible={store.trialEligible} />
             ) : (
               <p style={{ margin: 0, fontSize: 11, color: '#9CA3AF', lineHeight: 1.5, textAlign: 'center' }}>
-                Then {price} a month. Cancel any time before the trial ends and you are not charged.
-                {isNative ? ' Opens lachart.net in your browser.' : ''}
+                {t('lock.terms', { price })}
+                {isNative ? ` ${t('lock.opensWebsite')}` : ''}
               </p>
             )}
           </>

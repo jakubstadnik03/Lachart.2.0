@@ -18,6 +18,9 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useHasActiveSession } from '../../context/WorkoutSessionContext';
 import { XMarkIcon } from '@heroicons/react/24/solid';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('workout');
 
 function fmtTime(s) {
   const sec = Math.max(0, Math.round(s || 0));
@@ -29,6 +32,7 @@ function fmtTime(s) {
 }
 
 export default function ActiveWorkoutBar() {
+  useTranslation('workout'); // re-render on a language change
   const session = useHasActiveSession();
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,7 +64,7 @@ export default function ActiveWorkoutBar() {
   };
 
   const isPaused = autoPausedAt || !isRunning;
-  const statusLabel = autoPausedAt ? 'Auto-paused' : isRunning ? 'Recording' : 'Paused';
+  const statusLabel = autoPausedAt ? tr('autoPaused') : isRunning ? tr('recording') : tr('paused');
 
   return (
     <>
@@ -77,7 +81,7 @@ export default function ActiveWorkoutBar() {
 
       <button
         onClick={handleResume}
-        aria-label="Return to active workout"
+        aria-label={tr('return')}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -181,7 +185,7 @@ export default function ActiveWorkoutBar() {
         {/* Quit button */}
         <button
           onClick={handleQuit}
-          aria-label={confirmQuit ? 'Confirm quit workout' : 'End workout'}
+          aria-label={confirmQuit ? tr('confirmQuit') : tr('endW')}
           style={{
             flexShrink: 0,
             display: 'flex',
@@ -205,7 +209,7 @@ export default function ActiveWorkoutBar() {
           }}
         >
           {confirmQuit
-            ? 'End?'
+            ? tr('endShort')
             : <XMarkIcon style={{ width: 14, height: 14 }} />}
         </button>
       </button>

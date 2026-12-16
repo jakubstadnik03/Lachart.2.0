@@ -9,10 +9,12 @@ import NotificationBell from './NotificationBell';
 import WhatsNewButton from './WhatsNewButton';
 import FeatureGuideButton from './FeatureGuideButton';
 import DownloadAppButton from './DownloadAppButton';
+import { useTranslation } from '../../i18n';
 
 const Header = ({ isMenuOpen, setIsMenuOpen, user: propUser }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { user: authUser } = useAuth();
+  const { t } = useTranslation('nav');
 
   // A signed-in user wins over a page's placeholder (the free calculators
   // pass an empty one); with neither, this is a visitor.
@@ -32,7 +34,7 @@ const Header = ({ isMenuOpen, setIsMenuOpen, user: propUser }) => {
         <button
           onClick={handleMenuToggle}
           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-gray-100 lg:hidden active:bg-gray-200 touch-manipulation"
-          aria-label="Toggle menu"
+          aria-label={t('header.toggleMenu')}
         >
           {isMenuOpen ? (
             <XMarkIcon className="h-6 w-6 text-gray-600" />
@@ -63,13 +65,13 @@ const Header = ({ isMenuOpen, setIsMenuOpen, user: propUser }) => {
                 to="/login"
                 className="hidden sm:inline-flex min-h-[40px] items-center rounded-lg px-3 text-sm font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 touch-manipulation"
               >
-                Sign in
+                {t('guest.signIn')}
               </Link>
               <Link
                 to="/signup"
                 className="inline-flex min-h-[40px] items-center rounded-lg bg-primary px-3 text-sm font-semibold text-white hover:opacity-90 touch-manipulation"
               >
-                Create free account
+                {t('guest.createFreeAccount')}
               </Link>
             </div>
           ) : (

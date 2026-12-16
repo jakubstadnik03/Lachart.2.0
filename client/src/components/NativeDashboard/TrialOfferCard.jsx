@@ -8,6 +8,7 @@ import {
 } from '../../constants/planPricing';
 import { useStorePurchase } from '../../hooks/useStorePurchase';
 import StorePurchaseFooter, { StorePriceBlock, storeButtonLabel } from '../StorePurchaseFooter';
+import { useTranslation } from '../../i18n';
 
 const WEB_URL = 'https://lachart.net/settings?tab=subscription';
 
@@ -29,6 +30,7 @@ const WEB_URL = 'https://lachart.net/settings?tab=subscription';
  * they were not buying, and until now the offer never reached them at all.
  */
 export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
+  const { t } = useTranslation('nativeDashboard');
   const plan = planForUser('pro', user);
   const isCoach = plan === 'coach';
   const planName = isCoach ? 'Coach' : 'Athlete';
@@ -69,14 +71,14 @@ export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
           </div>
           <div style={{ fontSize: 17, fontWeight: 700, color: '#0A0E1A', lineHeight: 1.25 }}>
             {hasTest
-              ? 'Your zones are measuring your training. See the rest of it.'
-              : 'Your training is here. Now plan it.'}
+              ? t('trialOffer.headlineTest')
+              : t('trialOffer.headlineNoTest')}
           </div>
         </div>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss"
+          aria-label={t('dismiss')}
           style={{
             flexShrink: 0, width: 28, height: 28, borderRadius: 14,
             border: 'none', background: '#F3F4F6', color: '#6B7280',
@@ -89,11 +91,11 @@ export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
 
       <ul style={{ margin: 0, paddingLeft: 18, color: '#4B5563', fontSize: 13, lineHeight: 1.65 }}>
         {hasTest
-          ? <li>Your whole test history, not just the latest one</li>
-          : <li>Plan your week in the calendar</li>}
-        <li>Form, fitness and fatigue tracked against every session</li>
-        <li>Structured workouts pushed to your watch</li>
-        {isCoach && <li>Unlimited athletes on one roster</li>}
+          ? <li>{t('trialOffer.bulletHistory')}</li>
+          : <li>{t('trialOffer.bulletCalendar')}</li>}
+        <li>{t('trialOffer.bulletForm')}</li>
+        <li>{t('trialOffer.bulletWatch')}</li>
+        {isCoach && <li>{t('trialOffer.bulletAthletes')}</li>}
       </ul>
 
       {store.available && <StorePriceBlock price={price} trialEligible={store.trialEligible} />}
@@ -108,15 +110,14 @@ export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
           cursor: 'pointer', opacity: store.busy ? 0.7 : 1,
         }}
       >
-        {store.available ? storeButtonLabel(store) : `Start ${TRIAL_DAYS} days free`}
+        {store.available ? storeButtonLabel(store) : t('trialOffer.start', { days: TRIAL_DAYS })}
       </button>
 
       {store.available ? (
         <StorePurchaseFooter store={store} price={price} trialEligible={store.trialEligible} />
       ) : (
         <p style={{ margin: 0, fontSize: 11, color: '#9CA3AF', lineHeight: 1.5, textAlign: 'center' }}>
-          {TRIAL_DAYS} days free, then {price} a month. Cancel any time before it ends
-          and you are not charged. The trial starts on lachart.net in your browser.
+          {t('trialOffer.terms', { days: TRIAL_DAYS, price })}
         </p>
       )}
     </div>

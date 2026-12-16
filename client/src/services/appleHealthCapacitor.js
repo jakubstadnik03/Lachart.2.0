@@ -3,6 +3,10 @@
  * Uses in-app LaChartHealthPlugin (Capacitor 6). Falls back to @capgo/capacitor-health if present.
  */
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { getFixedT } from '../i18n';
+import tc from '../i18n/content';
+
+const tr = getFixedT('settings');
 
 export const LaChartHealth = registerPlugin('LaChartHealth');
 
@@ -24,7 +28,7 @@ function withTimeout(promise, ms, label = 'HealthKit') {
   return Promise.race([
     promise,
     new Promise((_, reject) => {
-      setTimeout(() => reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s. Check for a Health permission dialog, or try a physical iPhone.`)), ms);
+      setTimeout(() => reject(new Error(tr('appleHealth.timedOut', { label, s: Math.round(ms / 1000) }))), ms);
     }),
   ]);
 }
@@ -113,7 +117,7 @@ async function getHealth() {
 
 function unavailableUserHint({ platform, pluginVersion, reason, isSimulator, pluginName }) {
   if (isSimulator) {
-    return 'Apple Health is limited in the iOS Simulator. Use a physical iPhone for full sync (Xcode → Run on device).';
+    return tc('Apple Health is limited in the iOS Simulator. Use a physical iPhone for full sync (Xcode → Run on device).');
   }
   if (!pluginName || pluginName === 'none') {
     return 'Health plugin did not load. In terminal: cd client && npm run cap:sync:ios — then Xcode Product → Clean Build Folder → Run on iPhone.';
@@ -122,7 +126,7 @@ function unavailableUserHint({ platform, pluginVersion, reason, isSimulator, plu
     return 'Health plugin did not load in this build. Rebuild from Xcode on a physical iPhone (not an older TestFlight build).';
   }
   if (reason) return reason;
-  return 'Apple Health není na tomto zařízení dostupné.';
+  return tc('Apple Health is not available on this device.');
 }
 
 export async function detectAppleHealthSimulator() {
@@ -148,7 +152,7 @@ export async function getAppleHealthDiagnostics() {
       pluginVersion: null,
       pluginName: 'none',
       isSimulator: false,
-      hint: 'Open the LaChart iOS app on an iPhone.',
+      hint: tc('Open the LaChart iOS app on an iPhone.'),
     };
   }
 
@@ -259,10 +263,10 @@ export async function requestAppleHealthAccess() {
       'Health permission',
     );
     if (result?.timedOut) {
-      authWarning = 'Permission dialog timed out. Open Health → Profile → Apps → LaChart and enable Resting Heart Rate, Sleep and HRV (below workout types).';
+      authWarning = tc('Permission dialog timed out. Open Health → Profile → Apps → LaChart and enable Resting Heart Rate, Sleep and HRV (below workout types).');
     }
   } catch (e) {
-    authWarning = e?.message || 'Permission request incomplete — trying to read available data anyway.';
+    authWarning = e?.message || tc('Permission request incomplete — trying to read available data anyway.');
   }
 
   return { granted: true, warning: authWarning };
@@ -288,12 +292,12 @@ export function wellnessPermissionHint(types = []) {
   const missing = WELLNESS_PERMISSION_IDS.filter((id) => byId[id] === 'notDetermined' || byId[id] === 'denied');
   if (missing.length === 0) return null;
   const labels = {
-    restingHeartRate: 'Resting Heart Rate',
-    sleep: 'Sleep',
-    heartRateVariability: 'Heart Rate Variability',
+    restingHeartRate: tc('Resting Heart Rate'),
+    sleep: tc('Sleep'),
+    heartRateVariability: tc('Heart Rate Variability'),
   };
   const names = missing.map((id) => labels[id] || id).join(', ');
-  return `In Health → Profile → Apps → LaChart, turn ON: ${names}.`;
+  return tr('appleHealth.turnOn', { names });
 }
 
 function dateKeyFromIso(iso) {

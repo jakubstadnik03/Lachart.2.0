@@ -12,6 +12,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   fetchHealthCatalog, fetchHealthToday, fetchEpisodes, fetchCheckIns,
 } from '../../services/healthApi';
+import { getFixedT } from '../../i18n';
+
+const tr = getFixedT('health');
 
 const EMPTY_CATALOG = { catalog: [], bodySites: [], functionalTests: {} };
 
@@ -22,7 +25,7 @@ const HEALTH_CHANGED_EVENT = 'health:changed';
 const EVENT_SOURCE = 'use-health-episodes';
 
 function messageFor(e) {
-  return e?.response?.data?.error || e?.message || 'Could not load health data';
+  return e?.response?.data?.error || e?.message || tr('loadDataFailed');
 }
 
 export default function useHealthEpisodes(athleteId = null) {

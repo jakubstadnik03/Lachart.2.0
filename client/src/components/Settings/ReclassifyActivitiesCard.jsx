@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import api from '../../services/api';
 import { useCategories } from '../../context/CategoryContext';
+import { useTranslation } from '../../i18n';
 
 /**
  * ReclassifyActivitiesCard
@@ -23,6 +24,7 @@ import { useCategories } from '../../context/CategoryContext';
  * dominant-zone analysis when the title is silent.
  */
 export default function ReclassifyActivitiesCard() {
+  const { t } = useTranslation('settings');
   const [status, setStatus] = useState('idle'); // 'idle' | 'previewing' | 'applying' | 'done' | 'error'
   const [error, setError] = useState(null);
   const [preview, setPreview] = useState(null); // { strava, fit }
@@ -58,7 +60,7 @@ export default function ReclassifyActivitiesCard() {
       });
       setStatus('idle');
     } catch (err) {
-      setError(err?.response?.data?.error || err?.message || 'Preview failed');
+      setError(err?.response?.data?.error || err?.message || t('reclassify.previewFailed'));
       setStatus('error');
     }
   };
@@ -77,7 +79,7 @@ export default function ReclassifyActivitiesCard() {
       setPreview(null);
       setStatus('done');
     } catch (err) {
-      setError(err?.response?.data?.error || err?.message || 'Re-classify failed');
+      setError(err?.response?.data?.error || err?.message || t('reclassify.failed'));
       setStatus('error');
     }
   };
@@ -96,12 +98,9 @@ export default function ReclassifyActivitiesCard() {
           <span className="text-xl" aria-hidden>🏷️</span>
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-gray-900">Re-classify my activities</h4>
+          <h4 className="font-semibold text-gray-900">{t('reclassify.title')}</h4>
           <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
-            Scan your existing Strava activities and FIT uploads and assign a
-            category (VO₂max / LT2 / LT1 / Endurance / Hills) based on the
-            workout name and interval data. Skips anything that already has
-            a category.
+            {t('reclassify.body')}
           </p>
         </div>
       </div>
@@ -110,7 +109,7 @@ export default function ReclassifyActivitiesCard() {
       {preview && (
         <div className="mt-3 mb-3 p-3 rounded-lg bg-purple-50 border border-purple-100 text-xs">
           <div className="font-semibold text-purple-900 mb-2">
-            Preview — {totalProposed} {totalProposed === 1 ? 'activity' : 'activities'} will be re-classified
+            {t('reclassify.previewCount', { count: totalProposed })}
           </div>
           <div className="grid grid-cols-2 gap-2 mb-2 text-purple-800">
             <div>Strava: <strong>{preview.strava?.updated || 0}</strong> / {preview.strava?.processed || 0}</div>
@@ -120,7 +119,7 @@ export default function ReclassifyActivitiesCard() {
           {[...(preview.strava?.sample || []), ...(preview.fit?.sample || [])]
             .slice(0, 5).map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-2 py-0.5 text-purple-700">
-                <span className="truncate" title={s.name}>{s.name || '(no name)'}</span>
+                <span className="truncate" title={s.name}>{s.name || t('reclassify.noName')}</span>
                 <span className="shrink-0 font-mono text-[10px]">→ {s.category}</span>
               </div>
             ))}
@@ -131,7 +130,7 @@ export default function ReclassifyActivitiesCard() {
       {result && (
         <div className="mt-3 mb-3 p-3 rounded-lg bg-green-50 border border-green-100 text-xs text-green-900">
           <div className="font-semibold mb-1">
-            Done — {totalApplied} {totalApplied === 1 ? 'activity' : 'activities'} re-classified
+            {t('reclassify.doneCount', { count: totalApplied })}
           </div>
           <div className="grid grid-cols-2 gap-2 text-green-800">
             <div>Strava: <strong>{result.strava?.updated || 0}</strong></div>
@@ -139,7 +138,7 @@ export default function ReclassifyActivitiesCard() {
           </div>
           {(result.strava?.error || result.fit?.error) && (
             <p className="mt-2 text-red-700">
-              Some calls failed — check the server logs if numbers look off.
+              {t('reclassify.someFailed')}
             </p>
           )}
         </div>
@@ -160,9 +159,9 @@ export default function ReclassifyActivitiesCard() {
           className="mt-0.5 h-3.5 w-3.5 rounded border-gray-300 text-primary focus:ring-1 focus:ring-primary"
         />
         <span>
-          Use zones &amp; laps only (ignore workout names)
+          {t('reclassify.zonesOnly')}
           <span className="ml-1 text-gray-400">
-            — turn on when activity titles are unreliable.
+            {t('reclassify.zonesOnlyHint')}
           </span>
         </span>
       </label>
@@ -174,7 +173,7 @@ export default function ReclassifyActivitiesCard() {
           disabled={status === 'previewing' || status === 'applying'}
           className="px-4 py-2 rounded-xl text-sm font-medium border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
         >
-          {status === 'previewing' ? 'Scanning…' : 'Preview'}
+          {status === 'previewing' ? t('reclassify.scanning') : t('reclassify.preview')}
         </button>
         {preview && totalProposed > 0 && (
           <button
@@ -183,7 +182,7 @@ export default function ReclassifyActivitiesCard() {
             disabled={status === 'applying'}
             className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
-            {status === 'applying' ? 'Applying…' : `Apply to ${totalProposed} ${totalProposed === 1 ? 'activity' : 'activities'}`}
+            {status === 'applying' ? t('reclassify.applying') : t('reclassify.applyTo', { count: totalProposed })}
           </button>
         )}
       </div>

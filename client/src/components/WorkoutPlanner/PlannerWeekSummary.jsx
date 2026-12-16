@@ -7,6 +7,7 @@ import {
   formatWeekDurationSeconds,
   fmtDistShort,
 } from './plannerWeekUtils';
+import { useTranslation } from '../../i18n';
 
 export default function PlannerWeekSummary({
   planned = [],
@@ -22,6 +23,7 @@ export default function PlannerWeekSummary({
   /** 'card' — the stacked box with Plan/Done tabs; 'strip' — one line for the week header. */
   variant = 'card',
 }) {
+  const { t: tr } = useTranslation('planner');
   const summary = buildPlannerWeekSummary({
     planned,
     trainings,
@@ -73,18 +75,18 @@ export default function PlannerWeekSummary({
     return (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {label('Plan')}
+          {label(tr('progress.plan'))}
           <span className="font-extrabold text-slate-900 tabular-nums text-sm">{plannedHoursStr || '—'}</span>
           {planTssRounded > 0 && <span className="font-bold text-primary tabular-nums text-[11px]">{planTssRounded} TSS</span>}
           {plan.count > 0 && (
-            <span className="text-slate-400 tabular-nums text-[11px]">{plan.count} {plan.count === 1 ? 'session' : 'sessions'}</span>
+            <span className="text-slate-400 tabular-nums text-[11px]">{tr('summary.sessions', { count: plan.count })}</span>
           )}
           {plan.totalDist > 0 && <span className="text-slate-400 tabular-nums text-[11px]">{fmtDistShort(plan.totalDist, user)}</span>}
           {sportChips(plan.bySport, 'plan')}
         </div>
         <span className="h-4 w-px bg-slate-200" aria-hidden="true" />
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {label('Done')}
+          {label(tr('progress.done'))}
           <span className="font-extrabold text-slate-900 tabular-nums text-sm">{doneHoursStr || '—'}</span>
           {tssRounded > 0 && (
             <span className="inline-flex items-center gap-0.5 font-bold text-primary tabular-nums text-[11px]">
@@ -100,7 +102,7 @@ export default function PlannerWeekSummary({
             </span>
           )}
           {showTrend && (
-            <span className={`shrink-0 ${tssRounded > prevRounded ? 'text-emerald-500' : 'text-red-400'}`} title="vs previous week">
+            <span className={`shrink-0 ${tssRounded > prevRounded ? 'text-emerald-500' : 'text-red-400'}`} title={tr('summary.vsPrevWeek')}>
               {tssRounded > prevRounded
                 ? <ArrowTrendingUpIcon className="w-3.5 h-3.5" />
                 : <ArrowTrendingDownIcon className="w-3.5 h-3.5" />}
@@ -123,7 +125,7 @@ export default function PlannerWeekSummary({
             tab === t ? 'bg-primary text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'
           }`}
         >
-          {t === 'plan' ? 'Plan' : 'Done'}
+          {t === 'plan' ? tr('progress.plan') : tr('progress.done')}
         </button>
       ))}
     </div>
@@ -145,21 +147,21 @@ export default function PlannerWeekSummary({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1.5 text-[10px] text-slate-500 tabular-nums">
             {plan.totalDist > 0 && <span>{fmtDistShort(plan.totalDist, user)}</span>}
             {plan.count > 0 && (
-              <span>{plan.count} {plan.count === 1 ? 'session' : 'sessions'}</span>
+              <span>{tr('summary.sessions', { count: plan.count })}</span>
             )}
             {planDaysCount > 0 && (
-              <span>{planDaysCount} {planDaysCount === 1 ? 'day' : 'days'}</span>
+              <span>{tr('common:time.days', { count: planDaysCount })}</span>
             )}
           </div>
         )}
         {avgHoursPerDayStr && planDaysCount > 1 && (
           <div className="text-[10px] text-slate-400 mb-1.5 tabular-nums">
-            ~{avgHoursPerDayStr}/day
-            {avgTssPerDay > 0 && <span className="ml-1.5">· ~{avgTssPerDay} TSS/day</span>}
+            {tr('summary.perDay', { value: avgHoursPerDayStr })}
+            {avgTssPerDay > 0 && <span className="ml-1.5">{tr('summary.tssPerDay', { tss: avgTssPerDay })}</span>}
           </div>
         )}
         {plan.bySport.length === 0 ? (
-          <span className="text-slate-400 italic text-xs">No plan</span>
+          <span className="text-slate-400 italic text-xs">{tr('summary.noPlan')}</span>
         ) : (
           <div className="space-y-1">
             {plan.bySport.map((row) => (

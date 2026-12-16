@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspens
 import ReactDOM from 'react-dom';
 import SharedSportIcon, { resolveSportKey, SPORT_ICON_COLORS } from '../components/shared/SportIcon';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from '../i18n';
+import { getLocale } from '../i18n/format';
 
 import StatusHeroCard    from '../components/NativeDashboard/StatusHeroCard';
 import WeekStrip         from '../components/NativeDashboard/WeekStrip';
@@ -50,6 +52,7 @@ import {
   activityPaceOrPowerDisplay,
   formatActivityDistance,
 } from '../utils/unitsConverter';
+import tc from '../i18n/content';
 
 // Lazy-load ActivityFullModal: it lives in CalendarView (4k+ lines) and pulling
 // it eagerly into the dashboard chunk caused a webpack-split circular dep that
@@ -148,10 +151,11 @@ function AnimatedCard({ children, animKey }) {
 // onOpenPlanned receives the planned workout (with optional `linkedActivity`) for editing.
 /** Small speech-bubble badge for an activity that has coach/athlete comments. */
 function NdCommentBadge({ count }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   if (!count || count <= 0) return null;
   return (
     <span
-      title={`${count} comment${count > 1 ? 's' : ''}`}
+      title={tr('day.comments', { count: Number(count) })}
       style={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0, fontSize: 10, fontWeight: 800, color: '#767EB5', lineHeight: 1 }}
     >
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -164,6 +168,7 @@ function NdCommentBadge({ count }) {
 
 function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], periods = [], races = [], onEditTheme = null, onEditPeriod = null, onOpenActivity, onOpenPlanned, onPlanWorkout, onOpenRace = null, userProfile = null, commentCounts = {}, wellness = null, onOpenWellness = null }) {
   const { user } = useAuth() || {};
+  const { t: tr } = useTranslation('nativeDashboard');
   const profile = mergeProfileZones(userProfile, user) || userProfile || user;
   const dateStr = toLocalDateStr(date);
   const today   = new Date();
@@ -183,7 +188,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
   };
   const catLabel = (catId) => {
     const cat = getCategory(catId);
-    return cat ? cat.label : (catId ? catId.charAt(0).toUpperCase() + catId.slice(1) : null);
+    return cat ? tc(cat.label) : (catId ? catId.charAt(0).toUpperCase() + catId.slice(1) : null);
   };
 
   // Activities and planned for this day — sorted chronologically (earliest
@@ -209,17 +214,17 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
     return d && !Number.isNaN(d.getTime()) && toLocalDateStr(d) === dateStr;
   });
   const FEELING_DISPLAY = {
-    great: { emoji: '🔥', label: 'Great' },
-    good: { emoji: '👍', label: 'Good' },
-    ok: { emoji: '😐', label: 'OK' },
-    tough: { emoji: '😓', label: 'Tough' },
-    rough: { emoji: '😞', label: 'Bad' },
+    great: { emoji: '🔥', label: tr('day.feeling.great') },
+    good: { emoji: '👍', label: tr('day.feeling.good') },
+    ok: { emoji: '😐', label: tr('day.feeling.ok') },
+    tough: { emoji: '😓', label: tr('day.feeling.tough') },
+    rough: { emoji: '😞', label: tr('day.feeling.rough') },
   };
 
   const hasContent = dayActs.length > 0 || dayPlanned.length > 0 || dayRaces.length > 0;
   const label = isToday
-    ? 'Today'
-    : date.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'short' });
+    ? tr('common:time.today')
+    : date.toLocaleDateString(getLocale('en'), { weekday: 'long', day: 'numeric', month: 'short' });
 
   return (
     <div style={cardStyle}>
@@ -237,11 +242,11 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               <button
                 type="button"
                 onClick={() => onEditTheme(date)}
-                title={dayTheme.notes || dayTheme.title || catLabel(dayTheme.category)}
+                title={dayTheme.notes || tc(dayTheme.title) || catLabel(dayTheme.category)}
                 style={{
                   ...((() => {
-                    const tc = dayThemePresetColor(dayTheme.title);
-                    if (tc) return { background: hexToRgba(tc, 0.14), color: tc, border: `1px solid ${hexToRgba(tc, 0.32)}` };
+                    const themeColor = dayThemePresetColor(dayTheme.title);
+                    if (themeColor) return { background: hexToRgba(themeColor, 0.14), color: themeColor, border: `1px solid ${hexToRgba(themeColor, 0.32)}` };
                     return catStyle(dayTheme.category) || {
                       background: 'rgba(94,101,144,0.12)', color: '#5E6590',
                       border: '1px solid rgba(94,101,144,0.25)',
@@ -252,7 +257,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                   maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
                 }}
-              >{dayTheme.title || catLabel(dayTheme.category)}</button>
+              >{tc(dayTheme.title) || catLabel(dayTheme.category)}</button>
           )}
           {/* Period chips (tap to edit) + add-period affordance */}
           {onEditPeriod && dayPeriods.map((p) => (
@@ -260,7 +265,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               key={p._id}
               type="button"
               onClick={() => onEditPeriod({ period: p })}
-              title={`${p.type}${p.notes ? ` — ${p.notes}` : ''}`}
+              title={`${tc(p.type)}${p.notes ? ` — ${p.notes}` : ''}`}
               style={{
                 fontSize: 9.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em',
                 padding: '3px 7px', borderRadius: 6, lineHeight: 1,
@@ -269,7 +274,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                 border: `1px solid ${hexToRgba(periodColor(p), 0.32)}`,
                 cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
               }}
-            >{(p.notes && p.notes.trim()) || p.type}</button>
+            >{(p.notes && p.notes.trim()) || tc(p.type)}</button>
           ))}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -308,7 +313,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
             <button
               type="button"
               onClick={() => onPlanWorkout(date)}
-              aria-label="Plan workout for this day"
+              aria-label={tr('day.planAria')}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 4,
                 padding: '4px 9px', borderRadius: 999,
@@ -322,7 +327,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               }}
             >
               <span style={{ fontSize: 13, lineHeight: 1, fontWeight: 800 }}>+</span>
-              <span>Plan</span>
+              <span>{tr('day.plan')}</span>
             </button>
           )}
         </div>
@@ -393,7 +398,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                     )}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#7c2d12', fontWeight: 600 }}>
                       {feel && <span>{feel.emoji} {feel.label}</span>}
-                      {fb.rpe != null && <span>· RPE {fb.rpe}/10</span>}
+                      {fb.rpe != null && <span>{tr('day.rpe', { rpe: fb.rpe })}</span>}
                     </div>
                     {fb.notes && (
                       <div style={{ marginTop: 3, fontSize: 12, color: '#78350f', fontStyle: 'italic', whiteSpace: 'pre-wrap' }}>
@@ -403,7 +408,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                   </>
                 ) : (
                   <div style={{ fontSize: 11, color: '#b45309' }}>
-                    No race reflection yet — add it from the dashboard card.
+                    {tr('day.noReflection')}
                   </div>
                 )}
               </div>
@@ -418,7 +423,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
           const id = act._id || act.id;
           const sport = act.sport || '';
           const color = getSportColor(sport);
-          const title = act.title || act.name || act.titleManual || 'Training';
+          const title = act.title || act.name || act.titleManual || tr('day.training');
           const secs = completedSecs(act);
           const dur = fmtDuration(secs);
           const dist = Number(act.distance || act.totalDistance || 0);
@@ -475,7 +480,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                   )}
                 </div>
                 <div style={{ fontSize: 11, color: '#6B7280', marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>
-                  {[dur, distStr, paceOrPowerStr, tssStr].filter(Boolean).join(' · ') || 'Completed'}
+                  {[dur, distStr, paceOrPowerStr, tssStr].filter(Boolean).join(' · ') || tr('common:status.completed')}
                 </div>
               </div>
               <span style={{ fontSize: 13, color: '#9CA3AF', flexShrink: 0 }}>›</span>
@@ -496,10 +501,10 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
         const planColor = SPORT_PLAN_COLORS[pwSportKey] || planSportColor(pwSportKey);
         const sport     = pw.sport || linkedAct?.sport || '';
         const color     = getSportColor(sport);
-        const pwTitle   = pw.title || pw.name || 'Planned workout';
+        const pwTitle   = pw.title || pw.name || tr('day.plannedWorkout');
 
         const compliance = linkedAct ? findCompliance(pw, [linkedAct]) : null;
-        const cc = compliance || (isPaired ? { color: '#22c55e', bg: '#f0fdf4', label: 'Done' } : null);
+        const cc = compliance || (isPaired ? { color: '#22c55e', bg: '#f0fdf4', label: tr('day.done') } : null);
 
         const pwSecs = pw.plannedDuration || 0;
         const actSecs = linkedAct
@@ -634,7 +639,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                     )}
                     <div style={{ fontSize: 11, color: isPurelyPlanned ? color + 'cc' : '#6B7280', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                       {[
-                        !isPaired && dur ? (isPurelyPlanned ? dur : `Plan: ${dur}`) : null,
+                        !isPaired && dur ? (isPurelyPlanned ? dur : tr('day.planDur', { dur })) : null,
                         !isPaired && pwDistStr ? pwDistStr : null,
                         !isPaired && pw.targetTss > 0 ? `${pw.targetTss} TSS` : null,
                       ].filter(Boolean).join(' · ') || null}
@@ -648,7 +653,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                       padding: '2px 7px', borderRadius: 9999,
                       background: color + '18', color,
                     }}>
-                      Plan
+                      {tr('day.plan')}
                     </span>
                   )}
                   {isMissed && (
@@ -657,7 +662,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                       padding: '2px 7px', borderRadius: 9999,
                       background: '#fee2e2', color: '#dc2626',
                     }}>
-                      Missed
+                      {tr('common:status.missed')}
                     </span>
                   )}
                 </div>
@@ -676,7 +681,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
-          Rest day
+          {tr('day.restDay')}
         </div>
       )}
     </div>
@@ -710,6 +715,7 @@ export default function NativeDashboardPage({
   onTaperApplied = null,          // () => void — refresh plans after taper apply
 }) {
   const navigate      = useNavigate();
+  const { t: tr } = useTranslation('nativeDashboard');
   const fitnessProfile = useMemo(
     () => mergeProfileZones(userProfile, user) || userProfile || user,
     [userProfile, user],
@@ -1249,11 +1255,11 @@ export default function NativeDashboardPage({
       } catch (err) {
         // Non-blocking: form is already open with empty rows.
         setLactateError(
-          'Couldn\'t load Strava laps automatically — you can add rows manually.'
+          tr('page.lapsError')
         );
       }
     }
-  }, [athleteId, user, lapsToResults]);
+  }, [athleteId, user, lapsToResults, tr]);
 
   // ── Pull-to-refresh: swipe down at scrollTop=0 → reload calendar + Form/Fitness ────
   const [refreshing, setRefreshing] = useState(false);
@@ -1349,12 +1355,12 @@ export default function NativeDashboardPage({
         err?.response?.data?.message ||
           err?.response?.data?.error ||
           err?.message ||
-          'Save failed'
+          tr('page.saveFailed')
       );
     } finally {
       setLactateSubmitting(false);
     }
-  }, [athleteId, user, closeLactateModal]);
+  }, [athleteId, user, closeLactateModal, tr]);
 
   return (
     <>
@@ -1403,27 +1409,27 @@ export default function NativeDashboardPage({
                 type="button"
                 onClick={() => setOverview(false)}
                 style={styles.backBtn}
-                aria-label="Back to Home"
+                aria-label={tr('page.backHomeAria')}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
-                Home
+                {tr('page.home')}
               </button>
             </div>
-            <div style={styles.overviewTitle}>Training overview</div>
+            <div style={styles.overviewTitle}>{tr('page.overview')}</div>
 
             {!canViewAnalytics && (
             <div style={{ ...cardEntry(0), ...snapStyle }}>
               <PremiumLock
                 feature="Performance Insights"
                 plan="pro"
-                title="Your week, in numbers"
+                title={tr('locks.week.title')}
                 unlocks={[
-                  'Planned vs. done, for every week',
-                  'Load by sport and training stress',
-                  'A weekly story you can share',
+                  tr('locks.week.u1'),
+                  tr('locks.week.u2'),
+                  tr('locks.week.u3'),
                 ]}
               >
                 <WeeklySummaryCarousel
@@ -1457,10 +1463,10 @@ export default function NativeDashboardPage({
                 feature="Upcoming Races"
                 coachCovered
                 plan="pro"
-                title="Race countdown"
+                title={tr('locks.races.title')}
                 unlocks={[
-                  'Fitness on race day vs. today',
-                  'A taper built into your plan in one tap',
+                  tr('locks.races.u1'),
+                  tr('locks.races.u2'),
                 ]}
               >
                 <RaceCountdownCard
@@ -1496,8 +1502,8 @@ export default function NativeDashboardPage({
                 feature="This Week & Daily TSS"
                 coachCovered
                 plan="pro"
-                title="Daily training stress"
-                unlocks={['Training stress for every day of the week, against your plan']}
+                title={tr('locks.daily.title')}
+                unlocks={[tr('locks.daily.u1')]}
               >
                 <WeeklySummaryCard
                   activities={activities}
@@ -1669,18 +1675,18 @@ export default function NativeDashboardPage({
           </div>
 
           {/* ── 2 · Form: how fresh am I ── */}
-          <div style={styles.sectionLabel}>Your form</div>
+          <div style={styles.sectionLabel}>{tr('page.yourForm')}</div>
           <div ref={statusHeroRef} style={{ ...cardEntry(3), ...snapStyle }}>
             <PremiumLock
               feature="Form & Fitness (Status)"
               coachCovered
               plan="pro"
-              title="Form & fitness"
+              title={tr('locks.form.title')}
               teaser={<FormTeaser todayMetrics={todayMetrics} loading={metricsLoading} />}
               unlocks={[
-                'Fitness and fatigue, updated after every session',
-                'Your 90-day trend, so you can see a peak coming',
-                'Any past day, to compare one block with another',
+                tr('locks.form.u1'),
+                tr('locks.form.u2'),
+                tr('locks.form.u3'),
               ]}
             >
               <StatusHeroCard
@@ -1706,9 +1712,9 @@ export default function NativeDashboardPage({
           {/* Everything else lives one tap away */}
           <button type="button" onClick={() => setOverview(true)} style={styles.overviewLink}>
             <div style={{ minWidth: 0, textAlign: 'left' }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>Training overview</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>{tr('page.overview')}</div>
               <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>
-                Weekly load, time in zones, races, timeline
+                {tr('page.overviewHint')}
               </div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF"
@@ -1719,17 +1725,17 @@ export default function NativeDashboardPage({
 
           {/* ── 3 · Zones from the last test — drop snap-align so a tall
               zones table isn't clipped by scroll-snap on small phones ── */}
-          <div style={styles.sectionLabel}>Your zones</div>
+          <div style={styles.sectionLabel}>{tr('page.yourZones')}</div>
           <div style={{ ...cardEntry(5) }}>
             {Array.isArray(tests) && tests.length > 0 ? (
               <LastTestCard tests={tests} />
             ) : !loading && (
               <button type="button" onClick={() => navigate('/testing')} style={styles.emptyZones}>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>No lactate test yet</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>{tr('page.noTest.title')}</div>
                 <div style={{ fontSize: 13, color: '#6B7280', marginTop: 4, lineHeight: 1.4 }}>
-                  Add your first test and LaChart works out your LT1, LT2 and training zones.
+                  {tr('page.noTest.body')}
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#5E6590', marginTop: 10 }}>Add a test →</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#5E6590', marginTop: 10 }}>{tr('page.noTest.cta')}</div>
               </button>
             )}
           </div>
@@ -1860,9 +1866,9 @@ export default function NativeDashboardPage({
         open={showStravaConnect}
         onClose={dismissStravaConnect}
         {...(trackerPromptTest ? {
-          title: 'Your zones are waiting',
-          subtitle: 'You have thresholds from a lactate test, but nothing is being measured against them. Connect your watch and every session is.',
-          highlight: <TrackerPromptThresholds test={trackerPromptTest} caption="From your latest test" />,
+          title: tr('page.trackerPrompt.title'),
+          subtitle: tr('page.trackerPrompt.subtitle'),
+          highlight: <TrackerPromptThresholds test={trackerPromptTest} caption={tr('page.trackerPrompt.caption')} />,
         } : {})}
       />
 
@@ -1934,7 +1940,7 @@ export default function NativeDashboardPage({
             onClick={() => setLactateError(null)}
             style={{ background: '#fff', border: '1px solid #fecaca', borderRadius: 8, padding: '4px 8px', fontSize: 12, color: '#991b1b' }}
           >
-            Dismiss
+            {tr('dismiss')}
           </button>
         </div>
       )}

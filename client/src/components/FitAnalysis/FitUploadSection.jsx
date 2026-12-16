@@ -1,6 +1,9 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { CloudArrowUpIcon, DocumentArrowUpIcon } from '@heroicons/react/24/outline';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 const FitUploadSection = ({
   files,
@@ -11,6 +14,7 @@ const FitUploadSection = ({
   onUpload,
   onSyncComplete
 }) => {
+  useTranslation('training'); // re-render on a language change
   const fileInputRef = useRef(null);
 
   return (
@@ -19,14 +23,14 @@ const FitUploadSection = ({
       animate={{ opacity: 1, y: 0 }}
       className="bg-white rounded-lg shadow-md p-6 mb-6"
     >
-      <h2 className="text-xl font-semibold mb-4">Upload FIT file</h2>
+      <h2 className="text-xl font-semibold mb-4">{tr('fu.title')}</h2>
       <div className="flex flex-wrap gap-3">
         <button
           onClick={() => fileInputRef.current?.click()}
           className="px-3 py-2 rounded-md bg-primary text-white hover:bg-primary-dark text-sm flex items-center gap-2"
         >
           <CloudArrowUpIcon className="w-4 h-4" />
-          Upload FIT File
+          {tr('fu.titleCap')}
         </button>
         <input
           ref={fileInputRef}
@@ -38,7 +42,7 @@ const FitUploadSection = ({
         />
         {files.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">{files.length} file(s) selected</span>
+            <span className="text-sm text-gray-600">{tr('fu.selected', { n: files.length })}</span>
             <button
               onClick={onUpload}
               disabled={uploading}
@@ -54,12 +58,12 @@ const FitUploadSection = ({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  Uploading...
+                  {tr('fu.uploading')}
                 </>
               ) : (
                 <>
                   <DocumentArrowUpIcon className="w-4 h-4" />
-                  Upload
+                  {tr('fu.upload')}
                 </>
               )}
             </button>

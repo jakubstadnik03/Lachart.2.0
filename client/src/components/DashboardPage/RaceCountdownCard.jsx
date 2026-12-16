@@ -10,8 +10,14 @@ import { useAuth } from '../../context/AuthProvider';
 import { syncRaceLocalNotifications } from '../../utils/raceLocalNotifications';
 import { daysUntilRace, recommendedTaperTss, sumWeekPlannedTss } from '../../utils/trainingInsights';
 import RaceDetailModal from '../Calendar/RaceDetailModal';
+import i18n, { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const SPORTS = ['run', 'bike', 'swim', 'triathlon', 'hyrox', 'other'];
+/** Label for a race's stored sport; values outside the closed set are shown as stored. */
+function sportLabel(sport, t) {
+  return SPORTS.includes(sport) ? t(`race.sports.${sport}`) : sport;
+}
 const PRIORITY_COLOR = { A: '#E05347', B: '#F59E0B', C: '#599FD0' };
 
 function daysUntil(dateStr) {
@@ -19,7 +25,7 @@ function daysUntil(dateStr) {
 }
 
 function fmtDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(dateStr).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function formatForm(tsb) {
@@ -38,6 +44,7 @@ function formPillStyle(form) {
 }
 
 function FormPill({ form }) {
+  const { t } = useTranslation('dashboard');
   const label = formatForm(form);
   if (!label) return null;
   const style = formPillStyle(form);
@@ -53,7 +60,7 @@ function FormPill({ form }) {
         flexShrink: 0,
       }}
     >
-      Form {label}
+      {t('race.form', { value: label })}
     </span>
   );
 }
@@ -84,6 +91,7 @@ export default function RaceCountdownCard({
   compact = false,
 }) {
   const { user } = useAuth();
+  const { t } = useTranslation('dashboard');
   const [races, setRaces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -135,20 +143,20 @@ export default function RaceCountdownCard({
     const out = [];
     if (next.targetCTL != null && currentCTL != null) {
       const gap = Math.round(Number(next.targetCTL) - Number(currentCTL));
-      if (gap > 3) out.push({ kind: 'ctl', text: `+${gap} CTL to target` });
-      else if (gap < -3) out.push({ kind: 'ctl', text: `CTL ${Math.round(currentCTL)} (target ${Math.round(next.targetCTL)})` });
+      if (gap > 3) out.push({ kind: 'ctl', text: t('race.hints.ctlToTarget', { gap }) });
+      else if (gap < -3) out.push({ kind: 'ctl', text: t('race.hints.ctlAboveTarget', { ctl: Math.round(currentCTL), target: Math.round(next.targetCTL) }) });
     }
     if (next.priority === 'A' && days != null && days <= 14 && days >= 0) {
       const weekTss = sumWeekPlannedTss(plannedWorkouts);
       if (weekTss > 0) {
         const rec = recommendedTaperTss(weekTss);
         if (weekTss > rec * 1.1) {
-          out.push({ kind: 'taper', text: `Week ${Math.round(weekTss)} TSS → taper ~${rec}` });
+          out.push({ kind: 'taper', text: t('race.hints.taper', { tss: Math.round(weekTss), rec }) });
         }
       }
     }
     return out;
-  }, [next, currentCTL, days, plannedWorkouts]);
+  }, [next, currentCTL, days, plannedWorkouts, t]);
 
   const showTaperCta = next?.priority === 'A' && days != null && days > 0 && days <= 21;
 
@@ -251,7 +259,7 @@ export default function RaceCountdownCard({
         >
           <input
             required
-            placeholder="Race name"
+            placeholder={t('race.addForm.name')}
             value={form.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             style={inputStyle}
@@ -271,7 +279,7 @@ export default function RaceCountdownCard({
             >
               {SPORTS.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {sportLabel(s, t)}
                 </option>
               ))}
             </select>
@@ -282,13 +290,13 @@ export default function RaceCountdownCard({
               onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))}
               style={inputStyle}
             >
-              <option value="A">A — goal race</option>
-              <option value="B">B race</option>
-              <option value="C">C race</option>
+              <option value="A">{t('race.addForm.priorityA')}</option>
+              <option value="B">{t('race.addForm.priorityB')}</option>
+              <option value="C">{t('race.addForm.priorityC')}</option>
             </select>
             <input
               type="number"
-              placeholder="Target CTL (optional)"
+              placeholder={t('race.addForm.targetCtl')}
               value={form.targetCTL}
               onChange={(e) => setForm((f) => ({ ...f, targetCTL: e.target.value }))}
               style={inputStyle}
@@ -309,7 +317,7 @@ export default function RaceCountdownCard({
               opacity: saving ? 0.6 : 1,
             }}
           >
-            {saving ? 'Saving…' : 'Add race'}
+            {saving ? t('common:actions.saving') : t('race.addRace')}
           </button>
         </form>
   );
@@ -380,7 +388,7 @@ export default function RaceCountdownCard({
             textTransform: 'uppercase',
           }}
         >
-          Upcoming races
+          {t('race.upcoming')}
         </span>
         {editable && (
           <button
@@ -396,7 +404,7 @@ export default function RaceCountdownCard({
               cursor: 'pointer',
             }}
           >
-            {adding ? 'Cancel' : '+ Add race'}
+            {adding ? t('common:actions.cancel') : t('race.addRacePlus')}
           </button>
         )}
       </div>
@@ -404,10 +412,10 @@ export default function RaceCountdownCard({
       {addForm}
 
       {loading ? (
-        <div style={{ fontSize: 12, color: '#9CA3AF', padding: '8px 0' }}>Loading…</div>
+        <div style={{ fontSize: 12, color: '#9CA3AF', padding: '8px 0' }}>{t('common:status.loading')}</div>
       ) : !next ? (
         <div style={{ fontSize: 12.5, color: '#9CA3AF', padding: '6px 0' }}>
-          No races planned. {editable ? 'Add one to see your countdown.' : ''}
+          {editable ? t('race.noRacesEditable') : t('race.noRaces')}
         </div>
       ) : (
         <>
@@ -439,7 +447,7 @@ export default function RaceCountdownCard({
                   {Math.max(0, days)}
                 </span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#6B7280' }}>
-                  {days === 0 ? 'race day' : 'days until'}
+                  {days === 0 ? t('race.raceDayLower') : t('race.daysUntil', { count: Math.max(0, days) })}
                 </span>
               </div>
               <div className="min-w-0 lg:flex-1">
@@ -456,7 +464,7 @@ export default function RaceCountdownCard({
                 >
                   <span style={{ fontSize: 11.5, color: '#6B7280' }}>
                     {fmtDate(next.date)}
-                    {next.sport ? ` · ${next.sport}` : ''}
+                    {next.sport ? ` · ${sportLabel(next.sport, t)}` : ''}
                     {next.location ? ` · ${next.location}` : ''}
                   </span>
                   <FormPill form={currentForm} />
@@ -476,12 +484,12 @@ export default function RaceCountdownCard({
                 >
                   {currentCTL != null && (
                     <span style={{ color: '#6B7280', whiteSpace: 'nowrap' }}>
-                      Fitness <b style={{ color: '#0A0E1A' }}>{Math.round(currentCTL)}</b>
+                      {t('common:metrics.fitness')} <b style={{ color: '#0A0E1A' }}>{Math.round(currentCTL)}</b>
                       <span style={{ margin: '0 3px' }}>→</span>
                     </span>
                   )}
                   <span style={{ fontWeight: 700, color: '#767EB5', whiteSpace: 'nowrap' }}>
-                    Target {Math.round(next.targetCTL)} CTL
+                    {t('race.targetCtl', { ctl: Math.round(next.targetCTL) })}
                   </span>
                 </div>
               )}
@@ -526,16 +534,16 @@ export default function RaceCountdownCard({
                     cursor: 'pointer',
                   }}
                 >
-                  Apply taper to plan
+                  {t('race.taper.apply')}
                 </button>
               ) : (
                 <div style={{ padding: 10, background: '#FFFBEB', borderRadius: 10, border: '1px solid #FDE68A' }}>
                   {taperLoading ? (
-                    <div style={{ fontSize: 12, color: '#92400E' }}>Calculating suggestion…</div>
+                    <div style={{ fontSize: 12, color: '#92400E' }}>{t('race.taper.calculating')}</div>
                   ) : taperPreview?.changes?.length ? (
                     <>
                       <div style={{ fontSize: 12, fontWeight: 700, color: '#92400E', marginBottom: 6 }}>
-                        {taperPreview.summary.workouts} workout(s) · {taperPreview.summary.tssBefore} → {taperPreview.summary.tssAfter} TSS
+                        {t('race.taper.summary', { count: Number(taperPreview.summary.workouts) || 0, before: taperPreview.summary.tssBefore, after: taperPreview.summary.tssAfter })}
                       </div>
                       <ul style={{ margin: '0 0 8px', paddingLeft: 16, fontSize: 11, color: '#78350F' }}>
                         {taperPreview.changes.slice(0, 4).map((c) => (
@@ -546,7 +554,7 @@ export default function RaceCountdownCard({
                       </ul>
                       {taperPreview.suggestedPeriod && (
                         <div style={{ fontSize: 10.5, color: '#A16207', marginBottom: 8 }}>
-                          + Taper period ({taperPreview.suggestedPeriod.startDate} – {taperPreview.suggestedPeriod.endDate})
+                          {t('race.taper.period', { start: taperPreview.suggestedPeriod.startDate, end: taperPreview.suggestedPeriod.endDate })}
                         </div>
                       )}
                       <div style={{ display: 'flex', gap: 8 }}>
@@ -567,7 +575,7 @@ export default function RaceCountdownCard({
                             opacity: taperApplying ? 0.6 : 1,
                           }}
                         >
-                          {taperApplying ? 'Saving…' : 'Reschedule'}
+                          {taperApplying ? t('common:actions.saving') : t('race.taper.reschedule')}
                         </button>
                         <button
                           type="button"
@@ -583,14 +591,14 @@ export default function RaceCountdownCard({
                             cursor: 'pointer',
                           }}
                         >
-                          Cancel
+                          {t('common:actions.cancel')}
                         </button>
                       </div>
                     </>
                   ) : (
                     <div style={{ fontSize: 12, color: '#92400E' }}>
-                      No upcoming planned workouts to adjust — add workouts to the calendar.
-                      <button type="button" onClick={() => setTaperOpen(false)} style={{ marginLeft: 8, fontWeight: 700, background: 'none', border: 'none', color: '#B45309', cursor: 'pointer' }}>OK</button>
+                      {t('race.taper.nothing')}
+                      <button type="button" onClick={() => setTaperOpen(false)} style={{ marginLeft: 8, fontWeight: 700, background: 'none', border: 'none', color: '#B45309', cursor: 'pointer' }}>{t('common:actions.ok')}</button>
                     </div>
                   )}
                 </div>
@@ -648,13 +656,13 @@ export default function RaceCountdownCard({
                       {r.name}
                     </span>
                     <span style={{ fontSize: 11, color: '#9CA3AF', flexShrink: 0, whiteSpace: 'nowrap' }}>
-                      {Math.max(0, daysUntil(r.date))}d
+                      {t('race.daysShort', { n: Math.max(0, daysUntil(r.date)) })}
                     </span>
                   </button>
                   {editable && (
                     <button
                       onClick={() => remove(r._id)}
-                      aria-label="Delete"
+                      aria-label={t('common:actions.delete')}
                       style={{
                         background: 'transparent',
                         border: 'none',
@@ -700,10 +708,10 @@ const inputStyle = {
 /** Where the athlete is on the road to the race, by days left. */
 export function racePhase(days) {
   if (days == null) return null;
-  if (days <= 0) return { key: 'race', label: 'Race day', note: 'Go get it.' };
-  if (days <= 7) return { key: 'raceweek', label: 'Race week', note: 'Short and sharp. Sleep is training now.' };
-  if (days <= 14) return { key: 'taper', label: 'Taper', note: `Volume down, intensity kept. ${days - 7} days to race week.` };
-  return { key: 'build', label: 'Build', note: `Taper starts in ${days - 14} day${days - 14 === 1 ? '' : 's'}.` };
+  if (days <= 0) return { key: 'race', label: i18n.t('dashboard:race.phase.raceDay'), note: i18n.t('dashboard:race.phase.raceDayNote') };
+  if (days <= 7) return { key: 'raceweek', label: i18n.t('dashboard:race.phase.raceWeek'), note: i18n.t('dashboard:race.phase.raceWeekNote') };
+  if (days <= 14) return { key: 'taper', label: i18n.t('dashboard:race.phase.taper'), note: i18n.t('dashboard:race.phase.taperNote', { count: days - 7 }) };
+  return { key: 'build', label: i18n.t('dashboard:race.phase.build'), note: i18n.t('dashboard:race.phase.buildNote', { count: days - 14 }) };
 }
 
 /** "2 weeks 4 days", or just days under a week. */
@@ -711,7 +719,7 @@ export function weeksAndDays(days) {
   if (days == null || days < 7) return null;
   const w = Math.floor(days / 7);
   const d = days % 7;
-  return `${w} week${w === 1 ? '' : 's'}${d ? ` ${d} day${d === 1 ? '' : 's'}` : ''}`;
+  return `${i18n.t('common:time.weeks', { count: w })}${d ? ` ${i18n.t('common:time.days', { count: d })}` : ''}`;
 }
 
 const HERO_ACCENT = { A: ['#F97362', '#E05347'], B: ['#FBBF24', '#F59E0B'], C: ['#7BC2EB', '#599FD0'] };
@@ -724,6 +732,7 @@ const TRACK_DAYS = 42; // the last six weeks — the part of a block a phone nee
  * no start time, so it counts days; hours would be invented.
  */
 function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, editable, rest, onOpenRace }) {
+  const { t } = useTranslation('dashboard');
   const [c1] = HERO_ACCENT[race.priority] || ['#9AA1D6'];
   const phase = racePhase(days);
   const left = Math.max(0, days);
@@ -754,7 +763,7 @@ function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, edita
               {left}
             </div>
             <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: '#9CA3AF', marginTop: 3 }}>
-              {left === 0 ? 'today' : left === 1 ? 'day' : 'days'}
+              {left === 0 ? t('race.todayLower') : t('race.daysUnit', { count: left })}
             </div>
           </div>
           <div style={{ minWidth: 0 }}>
@@ -765,12 +774,12 @@ function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, edita
               </span>
             </div>
             <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {fmtDate(race.date)}{race.sport ? ` · ${race.sport}` : ''}{form ? ` · Form ${form}` : ''}
+              {fmtDate(race.date)}{race.sport ? ` · ${sportLabel(race.sport, t)}` : ''}{form ? ` · ${t('race.form', { value: form })}` : ''}
             </div>
           </div>
         </button>
         {editable && (
-          <button type="button" onClick={onAdd} aria-label={adding ? 'Cancel' : 'Add race'} style={{
+          <button type="button" onClick={onAdd} aria-label={adding ? t('common:actions.cancel') : t('race.addRace')} style={{
             flexShrink: 0, width: 28, height: 28, borderRadius: 14, border: '1px solid #E5E7EB',
             background: '#fff', color: '#5E6590', fontSize: 16, lineHeight: '24px', padding: 0,
             cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
@@ -806,7 +815,7 @@ function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, edita
             }}>
               <span style={{ width: 6, height: 6, borderRadius: 3, flexShrink: 0, background: (HERO_ACCENT[r.priority] || ['#9AA1D6'])[0] }} />
               <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
-              <span style={{ fontSize: 12, color: '#9CA3AF', fontVariantNumeric: 'tabular-nums' }}>{Math.max(0, daysUntil(r.date))} d</span>
+              <span style={{ fontSize: 12, color: '#9CA3AF', fontVariantNumeric: 'tabular-nums' }}>{t('race.daysShortSpaced', { n: Math.max(0, daysUntil(r.date)) })}</span>
             </button>
           ))}
         </div>

@@ -1,0 +1,229 @@
+{
+  "menu": {
+    "heading": "Menú",
+    "dashboard": "Panel",
+    "testing": "Tests",
+    "trainingCalendar": "Calendario de entrenamiento",
+    "workoutPlanner": "Planificador de entrenamientos",
+    "annualPlan": "Plan anual",
+    "lactateStatistics": "Estadísticas de lactato",
+    "training": "Entrenamientos",
+    "lactateTesting": "Test de lactato",
+    "athletes": "Deportistas",
+    "profile": "Perfil",
+    "adminDashboard": "Panel de admin",
+    "settings": "Ajustes",
+    "support": "Soporte",
+    "logOut": "Cerrar sesión",
+    "logoAlt": "Logo de LaChart",
+    "avatarAlt": "Avatar del usuario",
+    "loadingAthletes": "Cargando deportistas…",
+    "pending": "pendiente",
+    "noAthletes": "Aún no hay deportistas.",
+    "addOne": "Añadir",
+    "startTrial": "Prueba gratis de 2 semanas"
+  },
+  "guest": {
+    "freeTools": "Herramientas gratis",
+    "noAccount": "Sin necesidad de cuenta",
+    "calculators": "Calculadoras",
+    "learn": "Aprende",
+    "signUpFree": "Crear cuenta gratis",
+    "signIn": "Iniciar sesión",
+    "createFreeAccount": "Crear cuenta gratis"
+  },
+  "guestTools": {
+    "lactate": "Calculadora de curva de lactato",
+    "ftp": "Calculadora de FTP",
+    "vo2max": "Calculadora de VO2máx",
+    "race": "Predictor de carrera",
+    "tss": "Calculadora de TSS",
+    "zones": "Calculadora de zonas de entrenamiento",
+    "env": "Calor y altitud",
+    "weight": "Peso y potencia",
+    "zone2": "Asistente de zona 2",
+    "guide": "Guía del lactato",
+    "about": "Acerca de LaChart",
+    "app": "App para iPhone"
+  },
+  "header": {
+    "toggleMenu": "Abrir o cerrar el menú",
+    "downloadAria": "Descargar LaChart en el App Store",
+    "downloadTitle": "Descargar LaChart para iPhone",
+    "downloadApp": "Descargar app",
+    "guideAria": "Qué puedes hacer en LaChart",
+    "guideTitle": "Qué puedes hacer",
+    "whatsNew": "Novedades",
+    "whatsNewTitle": "Novedades de LaChart",
+    "unreadUpdates": "Novedades sin leer",
+    "hi": "Hola, {{name}},",
+    "welcomeBack": "¡Qué bueno verte de nuevo!"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "markAllRead": "Marcar todo como leído",
+    "clearAll": "Borrar todo",
+    "empty": "Sin notificaciones",
+    "emptyYet": "Aún no hay notificaciones",
+    "from": "de {{name}}",
+    "justNow": "ahora",
+    "minutesAgo": "hace {{n}} min",
+    "hoursAgo": "hace {{n}} h",
+    "daysAgo": "hace {{n}} d"
+  },
+  "search": {
+    "placeholder": "Buscar entrenamientos, tests, deportistas...",
+    "minChars": "Escribe al menos 2 caracteres...",
+    "noResults": "Sin resultados",
+    "searching": "Buscando...",
+    "untitledTraining": "Entrenamiento sin título",
+    "untitledActivity": "Actividad sin título",
+    "testOn": "Test {{date}}",
+    "types": {
+      "fitTraining": "Entrenamiento FIT",
+      "stravaActivity": "Actividad de Strava",
+      "training": "Entrenamiento",
+      "test": "Test",
+      "athlete": "Deportista"
+    }
+  },
+  "sportsSelector": {
+    "all": "Todos"
+  },
+  "tabs": {
+    "home": "Inicio",
+    "athletes": "Deportistas",
+    "testing": "Tests",
+    "calendar": "Calendario",
+    "training": "Entrenos"
+  },
+  "profileSheet": {
+    "openProfile": "Abrir tu perfil",
+    "signOut": "Cerrar sesión"
+  },
+  "roles": {
+    "athlete": "deportista",
+    "coach": "entrenador",
+    "tester": "evaluador",
+    "testing": "evaluador",
+    "admin": "admin"
+  },
+  "coachBar": {
+    "me": "Yo",
+    "manage": "Gestionar →",
+    "showMyData": "Mostrar mis datos",
+    "noTestData": "{{name}} · Sin datos de test",
+    "addAthlete": "Añadir deportista",
+    "add": "Añadir",
+    "needTesting_one": "{{count}} necesita test",
+    "needTesting_other": "{{count}} necesitan test",
+    "pending_one": "{{count}} pendiente",
+    "pending_other": "{{count}} pendientes",
+    "athletes_one": "<b>{{count}}</b> deportista",
+    "athletes_other": "<b>{{count}}</b> deportistas"
+  },
+  "footer": {
+    "rights": "© 2026 LaChart. Todos los derechos reservados.",
+    "supportTitle": "Apoya el desarrollo de LaChart",
+    "coffee": "Invítame a un café"
+  },
+  "trial": {
+    "title": "Prueba LaChart Pro gratis durante 2 semanas",
+    "text": "Tests ilimitados, análisis avanzados, informes en PDF y más — cancela cuando quieras.",
+    "cta": "Empezar prueba gratuita →",
+    "dismiss": "Descartar"
+  },
+  "athleteSelector": {
+    "loading": "Cargando deportistas...",
+    "select": "Seleccionar deportista",
+    "me": "{{name}} (yo)",
+    "waiting": "{{name}} (pendiente de confirmación)"
+  },
+  "impersonation": {
+    "thisAthlete": "este deportista",
+    "admin": "admin",
+    "signedInAs": "Sesión iniciada como {{who}}",
+    "note": "— estás viendo los datos de otra persona",
+    "switching": "Cambiando…",
+    "backTo": "Volver a {{name}}"
+  },
+  "upgrade": {
+    "thisFeature": "Esta función",
+    "premiumFeature": "Función Premium",
+    "includedStore": "Esto está incluido en <b>LaChart {{plan}}</b>. ¿Ya tienes suscripción en <site>lachart.net</site>? Comprueba que has iniciado sesión aquí con el mismo correo.",
+    "includedWeb": "Esto está incluido en <b>LaChart {{plan}}</b>. Si ya tienes acceso desde tu cuenta en <site>lachart.net</site>, comprueba que has iniciado sesión aquí con el mismo correo.",
+    "managedOnWeb": "Las suscripciones se gestionan en lachart.net.",
+    "openWebsite": "Abrir lachart.net",
+    "unlockWith": "Desbloquéalo con <b>LaChart {{plan}}</b> — empieza con 2 semanas gratis, sin ningún cargo hoy.",
+    "perMonthAfterTrial": "/ mes tras 2 semanas gratis",
+    "redirecting": "Redirigiendo al pago…",
+    "tryFree": "🎁 Probar {{plan}} gratis 2 semanas",
+    "checkoutFailed": "Error en el pago",
+    "subscriptionSettings": "Ir a los ajustes de suscripción",
+    "maybeLater": "Quizá más tarde"
+  },
+  "lock": {
+    "unlock": "Desbloquear con Premium",
+    "premiumAdds": "Con Premium además",
+    "tryDaysFree": "Probar {{days}} días gratis",
+    "terms": "Después, {{price}} al mes. Cancela cuando quieras antes de que acabe la prueba y no se te cobrará nada.",
+    "opensWebsite": "Se abre lachart.net en tu navegador."
+  },
+  "paywall": {
+    "headlineCoach": "Entrena a tu equipo<br/><g>desde el móvil.</g>",
+    "headlineAthlete": "Comprueba que tu entrenamiento<br/><g>funciona.</g>",
+    "subCoach": "Todo sobre cada deportista, medido con sus propios umbrales.",
+    "subAthlete": "Cada sesión medida con tus propios umbrales de lactato.",
+    "notNow": "Ahora no"
+  },
+  "paywallBenefits": {
+    "formFitness": {
+      "title": "Forma y forma física",
+      "text": "Tras cada sesión, con la tendencia de 90 días"
+    },
+    "everyTest": {
+      "title": "Todos tus tests de lactato",
+      "text": "Cómo se han movido tu LT1 y tu LT2"
+    },
+    "gettingFaster": {
+      "title": "¿Estás mejorando?",
+      "text": "Sesiones repetidas, comparadas por ti"
+    },
+    "zonesKeepUp": {
+      "title": "Zonas siempre al día",
+      "text": "Umbrales estimados entre tests"
+    },
+    "wholeTeam": {
+      "title": "Todo tu equipo",
+      "text": "Forma, tests y entrenamientos en un solo lugar"
+    },
+    "testsForThem": {
+      "title": "Tests para ellos",
+      "text": "Sus zonas se actualizan con cada test"
+    },
+    "planFromTemplates": {
+      "title": "Planifica con plantillas",
+      "text": "Directo a su calendario y su reloj"
+    },
+    "isItWorking": {
+      "title": "¿Está funcionando?",
+      "text": "Sus sesiones de LT2 comparadas a lo largo de meses"
+    }
+  },
+  "toasts": {
+    "zonesSavedAthlete": "Zonas de entrenamiento guardadas para tu deportista",
+    "zonesSaveAthleteError": "Error al guardar las zonas de entrenamiento del deportista",
+    "profileUpdated": "Perfil actualizado",
+    "profileUpdateError": "Error al actualizar el perfil",
+    "unitsSaved": "Unidades guardadas",
+    "unitsError": "Error al actualizar las unidades",
+    "zonesUpdatedOk": "Zonas de entrenamiento actualizadas",
+    "zonesUpdated": "Zonas de entrenamiento actualizadas",
+    "zonesUpdateError": "Error al actualizar las zonas de entrenamiento",
+    "stravaConnected": "Strava conectado",
+    "yourAthlete": "tu deportista"
+  },
+  "layout": {
+    "loading": "Cargando..."
+  }
+}

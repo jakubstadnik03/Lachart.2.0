@@ -13,19 +13,24 @@ import {
   ReferenceArea,
   Legend
 } from 'recharts';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('liveTest');
 
 const METRIC_CONFIGS = {
-  power: { label: 'Power', unit: 'W', color: '#2563eb', axis: 'left' },
-  heartRate: { label: 'Heart Rate', unit: 'bpm', color: '#ef4444', axis: 'right' },
-  cadence: { label: 'Cadence', unit: 'rpm', color: '#10b981', axis: 'right' },
-  speed: { label: 'Speed', unit: 'km/h', color: '#f97316', axis: 'right' },
+  power: { labelKey: 'power', unit: 'W', color: '#2563eb', axis: 'left' },
+  heartRate: { labelKey: 'heartRate', unit: 'bpm', color: '#ef4444', axis: 'right' },
+  cadence: { labelKey: 'cadence', unit: 'rpm', color: '#10b981', axis: 'right' },
+  speed: { labelKey: 'speed', unit: 'km/h', color: '#f97316', axis: 'right' },
   smo2: { label: 'SmO₂', unit: '%', color: '#0ea5e9', axis: 'right' },
   vo2: { label: 'VO₂', unit: 'ml/kg/min', color: '#9333ea', axis: 'right' },
   thb: { label: 'tHb', unit: 'g/dL', color: '#a855f7', axis: 'right' },
-  ventilation: { label: 'Ventilation', unit: 'L/min', color: '#14b8a6', axis: 'right' }
+  ventilation: { labelKey: 'ventilation', unit: 'L/min', color: '#14b8a6', axis: 'right' }
 };
 
 // Bar chart data for intervals (only work intervals, not recovery)
+const metricLabel = (cfg) => (cfg.labelKey ? tr(cfg.labelKey) : cfg.label);
+
 const prepareIntervalBarData = (intervalSummaries) => {
   if (!intervalSummaries || intervalSummaries.length === 0) return [];
   
@@ -33,7 +38,7 @@ const prepareIntervalBarData = (intervalSummaries) => {
   return intervalSummaries
     .filter((interval) => interval.type === 'work')
     .map((interval) => ({
-      interval: `Interval ${interval.displayStep}`,
+      interval: tr('intervalN', { n: interval.displayStep }),
       step: interval.displayStep,
       avgPower: interval.avgPower,
       avgHeartRate: interval.avgHeartRate,
@@ -73,6 +78,7 @@ const formatMetricValue = (metricKey, value) => {
 };
 
 const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
+  const { language } = useTranslation('liveTest');
   const [chartLayout, setChartLayout] = useState('combined'); // combined | grid
   const [visibleMetrics, setVisibleMetrics] = useState(DEFAULT_VISIBLE_METRICS);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 640);
@@ -283,11 +289,11 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
         vo2: point.vo2 ?? null,
         thb: point.thb ?? null,
         ventilation: point.ventilation ?? null,
-        intervalLabel: interval ? `Interval ${interval.displayStep}` : null,
+        intervalLabel: interval ? tr('intervalN', { n: interval.displayStep }) : null,
         intervalSummary: interval
       };
     });
-  }, [historical, findIntervalForTime]);
+  }, [historical, findIntervalForTime, language]);
 
   const metricAvailability = useMemo(() => {
     const availability = {};
@@ -343,7 +349,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
       return (
         <div className="bg-white/95 p-3 border border-gray-200 rounded-xl shadow-lg text-sm min-w-[220px]">
           <div className="font-semibold text-gray-800 mb-1">
-            Time {formatTimeLabel(label)}
+            {tr('time')} {formatTimeLabel(label)}
           </div>
           <div className="space-y-1 mb-2">
             {selectedMetricKeys.map((metricKey) => {
@@ -355,7 +361,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
                   key={metricKey}
                   className="flex items-center justify-between text-gray-700"
                 >
-                  <span className="text-xs text-gray-500">{cfg.label}</span>
+                  <span className="text-xs text-gray-500">{metricLabel(cfg)}</span>
                   <span className="font-semibold">{formatMetricValue(metricKey, value)}</span>
                 </div>
               );
@@ -364,39 +370,39 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
           {interval && interval.type === 'work' && (
             <div className="pt-2 border-t border-gray-100 text-xs text-gray-600 space-y-1">
               <div className="font-semibold text-gray-800 mb-1">
-                Interval #{interval.displayStep}
+                {tr('intervalHash', { n: interval.displayStep })}
               </div>
               <div className="flex justify-between">
-                <span>Duration</span>
+                <span>{tr('duration')}</span>
                 <span>{formatTimeLabel(interval.duration)}</span>
               </div>
               {interval.avgPower !== null && (
                 <div className="flex justify-between">
-                  <span>Avg Power</span>
+                  <span>{tr('avgPower')}</span>
                   <span>{formatMetricValue('power', interval.avgPower)}</span>
                 </div>
               )}
               {interval.avgHeartRate !== null && (
                 <div className="flex justify-between">
-                  <span>Avg HR</span>
+                  <span>{tr('avgHr')}</span>
                   <span>{formatMetricValue('heartRate', interval.avgHeartRate)}</span>
                 </div>
               )}
               {interval.avgCadence !== null && (
                 <div className="flex justify-between">
-                  <span>Avg Cadence</span>
+                  <span>{tr('avgCadence')}</span>
                   <span>{formatMetricValue('cadence', interval.avgCadence)}</span>
                 </div>
               )}
               {interval.avgSpeed !== null && (
                 <div className="flex justify-between">
-                  <span>Avg Speed</span>
+                  <span>{tr('avgSpeed')}</span>
                   <span>{formatMetricValue('speed', interval.avgSpeed)}</span>
                 </div>
               )}
               {interval.lactate !== null && (
                 <div className="flex justify-between">
-                  <span>Lactate</span>
+                  <span>{tr('lactate')}</span>
                   <span>{Number(interval.lactate).toFixed(2)} mmol/L</span>
                 </div>
               )}
@@ -414,7 +420,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
     [formatTimeLabel, selectedMetricKeys]
   );
 
-  const intervalBarData = useMemo(() => prepareIntervalBarData(intervalSummaries), [intervalSummaries]);
+  const intervalBarData = useMemo(() => prepareIntervalBarData(intervalSummaries), [intervalSummaries, language]);
 
   const renderIntervalTooltip = ({ active, payload }) => {
     if (!active || !payload || !payload.length) return null;
@@ -426,31 +432,31 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
         <div className="space-y-1">
           {data.avgPower !== null && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Avg Power</span>
+              <span className="text-gray-500">{tr('avgPower')}</span>
               <span className="font-semibold">{formatMetricValue('power', data.avgPower)}</span>
             </div>
           )}
           {data.avgHeartRate !== null && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Avg HR</span>
+              <span className="text-gray-500">{tr('avgHr')}</span>
               <span className="font-semibold">{formatMetricValue('heartRate', data.avgHeartRate)}</span>
             </div>
           )}
           {data.avgCadence !== null && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Avg Cadence</span>
+              <span className="text-gray-500">{tr('avgCadence')}</span>
               <span className="font-semibold">{formatMetricValue('cadence', data.avgCadence)}</span>
             </div>
           )}
           {data.avgSpeed !== null && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Avg Speed</span>
+              <span className="text-gray-500">{tr('avgSpeed')}</span>
               <span className="font-semibold">{formatMetricValue('speed', data.avgSpeed)}</span>
             </div>
           )}
           {data.lactate !== null && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Lactate</span>
+              <span className="text-gray-500">{tr('lactate')}</span>
               <span className="font-semibold">{Number(data.lactate).toFixed(2)} mmol/L</span>
             </div>
           )}
@@ -462,7 +468,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
           )}
           {data.duration !== null && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Duration</span>
+              <span className="text-gray-500">{tr('duration')}</span>
               <span className="font-semibold">{formatTimeLabel(data.duration)}</span>
             </div>
           )}
@@ -477,12 +483,12 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
 
   return (
     <div className="w-full">
-      <h3 className="text-sm font-semibold text-gray-700 mb-2">Session Metrics</h3>
+      <h3 className="text-sm font-semibold text-gray-700 mb-2">{tr('metrics')}</h3>
       
       {/* Interval Bars Chart */}
       {intervalBarData.length > 0 && (
         <div className="mb-6">
-          <h4 className="text-xs font-semibold text-gray-600 mb-2">Interval Summary (Work Intervals Only)</h4>
+          <h4 className="text-xs font-semibold text-gray-600 mb-2">{tr('summaryWork')}</h4>
           <div className="bg-white/60 backdrop-blur rounded-2xl border border-white/40 p-4">
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={intervalBarData} margin={{ top: 10, right: 30, bottom: 60, left: 10 }}>
@@ -498,7 +504,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
                 <YAxis 
                   yAxisId="left"
                   stroke="#666"
-                  label={{ value: 'Power (W)', angle: -90, position: 'insideLeft' }}
+                  label={{ value: tr('powerW'), angle: -90, position: 'insideLeft' }}
                 />
                 <YAxis 
                   yAxisId="right"
@@ -512,28 +518,28 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
                   yAxisId="left"
                   dataKey="avgPower" 
                   fill={METRIC_CONFIGS.power.color}
-                  name="Avg Power (W)"
+                  name={tr('avgPowerW')}
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar 
                   yAxisId="right"
                   dataKey="avgHeartRate" 
                   fill={METRIC_CONFIGS.heartRate.color}
-                  name="Avg HR (bpm)"
+                  name={tr('avgHrBpm')}
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar 
                   yAxisId="right"
                   dataKey="avgCadence" 
                   fill={METRIC_CONFIGS.cadence.color}
-                  name="Avg Cadence (rpm)"
+                  name={tr('avgCadRpm')}
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar 
                   yAxisId="right"
                   dataKey="avgSpeed" 
                   fill={METRIC_CONFIGS.speed.color}
-                  name="Avg Speed (km/h)"
+                  name={tr('avgSpeedKmh')}
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
@@ -553,7 +559,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
                   : 'text-gray-600 hover:bg-white'
               }`}
             >
-              {layout === 'combined' ? 'Combined' : 'Grid'}
+              {layout === 'combined' ? tr('combined') : tr('grid')}
             </button>
           ))}
         </div>
@@ -574,7 +580,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
                     : 'border-gray-200 text-gray-600 hover:bg-white'
                 }`}
               >
-                {cfg.label}
+                {metricLabel(cfg)}
               </button>
             );
           })}
@@ -603,7 +609,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
                 tick={{ fontSize: isMobile ? 10 : 12 }}
                 label={isMobile
                   ? undefined
-                  : { value: 'Power (W)', angle: -90, position: 'insideLeft', offset: 10 }}
+                  : { value: tr('powerW'), angle: -90, position: 'insideLeft', offset: 10 }}
                 width={isMobile ? 32 : 50}
               />
               <YAxis
@@ -646,7 +652,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
                     dot={false}
                     isAnimationActive={false}
                     yAxisId={cfg.axis === 'left' ? 'left' : 'right'}
-                    name={`${cfg.label} ${cfg.unit ? `(${cfg.unit})` : ''}`}
+                    name={`${metricLabel(cfg)} ${cfg.unit ? `(${cfg.unit})` : ''}`}
                   />
                 );
               })}
@@ -662,7 +668,7 @@ const SessionMetricsChart = ({ historical, lactateValues, laps }) => {
                   className="bg-white/80 border border-white/50 rounded-2xl p-3"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-semibold text-gray-800">{cfg.label}</span>
+                    <span className="text-sm font-semibold text-gray-800">{metricLabel(cfg)}</span>
                     <span className="text-xs text-gray-500">{cfg.unit}</span>
                   </div>
                   <ResponsiveContainer width="100%" height={220}>

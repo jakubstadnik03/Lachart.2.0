@@ -66,7 +66,7 @@ describe('buildStructureTitle', () => {
       ...[0, 1, 2].flatMap(() => [lap(480, 3900, { hard: true }), lap(180, 1100)]),
       lap(600, 4600),
     ];
-    expect(buildStructureTitle(laps, { sport: 'bike', categoryLabel: 'LT2' })).toBe('3×8min LT2');
+    expect(buildStructureTitle(laps, { sport: 'bike', categoryLabel: 'LT2' })).toBe('Bike LT2 3×8min');
   });
 
   test('a pool swim with no lap distance still reads in metres', () => {

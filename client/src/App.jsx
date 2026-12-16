@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider, useAuth } from './context/AuthProvider';
+import useLanguageSync from './i18n/useLanguageSync';
 import { NotificationProvider } from './context/NotificationContext';
 import { WorkoutSessionProvider } from './context/WorkoutSessionContext';
 import WorkoutResumeBanner from './components/WorkoutExecution/WorkoutResumeBanner';
@@ -138,6 +139,13 @@ function DeferredVercelTrackers() {
 // even when signed in. This guards it: while the session is still hydrating we
 // show the loader, when signed in we go straight to the dashboard (preserving
 // any ?openActivity deep-link), and only show the login when truly logged out.
+/** Keeps the app language and the account's saved language in step. */
+function LanguageSync() {
+  const { user } = useAuth();
+  useLanguageSync(user);
+  return null;
+}
+
 function NativeSplashGate() {
   const { loading } = useAuth();
 
@@ -504,6 +512,7 @@ function App() {
       <NotificationProvider>
         <AuthProvider>
           <NativeSplashGate />
+          <LanguageSync />
           <AthleteSelectionProvider>
           <TrainingProvider>
             <WorkoutSessionProvider>

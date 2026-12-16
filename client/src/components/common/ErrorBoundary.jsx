@@ -1,4 +1,5 @@
 import React from 'react';
+import tc from '../../i18n/content';
 
 // Keys we must NOT wipe when resetting — losing these would sign the user out.
 const PRESERVED_KEYS = ['token', 'authToken', 'user', 'global_selectedAthleteId'];
@@ -100,36 +101,35 @@ class ErrorBoundary extends React.Component {
           <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-6">
             <div className="text-center">
               <div className="text-6xl mb-4">⚠️</div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">{tc('Something went wrong')}</h2>
               <p className="text-gray-600 mb-6">
-                {this.state.error?.message || 'An unexpected error occurred. Please try refreshing the page.'}
+                {this.state.error?.message || tc('An unexpected error occurred. Please try refreshing the page.')}
               </p>
               <div className="flex gap-3 justify-center">
                 <button
                   className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
                   onClick={this.handleReload}
                 >
-                  Refresh Page
+                  {tc('Refresh Page')}
                 </button>
                 <button
                   className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
                   onClick={this.goToRoot}
                 >
-                  Go Home
+                  {tc('Go Home')}
                 </button>
               </div>
 
               {this.state.isLoop && (
                 <p className="mt-5 text-sm text-gray-500">
-                  Still stuck after reloading? Reset the app to clear cached data
-                  (you stay signed in).
+                  {tc('Still stuck after reloading? Reset the app to clear cached data (you stay signed in).')}
                 </p>
               )}
               <button
                 className="mt-3 text-sm font-medium text-primary hover:underline"
                 onClick={this.handleReset}
               >
-                Reset app data & restart
+                {tc('Reset app data & restart')}
               </button>
 
               {process.env.NODE_ENV === 'development' && (

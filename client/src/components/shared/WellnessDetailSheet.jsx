@@ -4,6 +4,11 @@ import EChartsModule from 'echarts-for-react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { fetchWellness } from '../../services/wellnessData';
 import { metricDayStatus } from '../../utils/recovery';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('health');
 
 const ReactECharts = EChartsModule?.default ?? EChartsModule;
 
@@ -84,35 +89,36 @@ const STATUS_UI = {
 
 function insightText(metric, stats, status) {
   if (!stats || stats.count < 3) {
-    return 'Not enough data yet — keep syncing daily and your personal baseline will appear here.';
+    return tr('d.notEnough');
   }
   const range = metric.id === 'sleep'
     ? `${fmtSleepHm(stats.lo)}–${fmtSleepHm(stats.hi)} h`
     : `${Math.round(stats.lo)}–${Math.round(stats.hi)} ${metric.unit}`;
   const base = metric.id === 'sleep' ? `${fmtSleepHm(stats.mean)} h` : `${Math.round(stats.mean)} ${metric.unit}`;
-  const head = `Your baseline is ${base}; normal range ${range}.`;
+  const head = tr('d.head', { base, range });
 
   switch (metric.id) {
     case 'hrv':
-      if (status === 'low') return `${head} HRV below your baseline suggests accumulated stress or incomplete recovery — favour easy sessions and sleep until it rebounds.`;
-      if (status === 'good-high') return `${head} HRV above baseline — you are well recovered and ready for harder training.`;
-      return `${head} A stable HRV around your baseline means recovery is keeping up with training.`;
+      if (status === 'low') return `${head} ${tr('d.hrvLow')}`;
+      if (status === 'good-high') return `${head} ${tr('d.hrvHigh')}`;
+      return `${head} ${tr('d.hrvOk')}`;
     case 'rhr':
-      if (status === 'high') return `${head} Resting HR above your baseline often signals fatigue, dehydration or oncoming illness — consider an easier day.`;
-      if (status === 'good-low') return `${head} Resting HR below baseline is a good sign of adaptation and recovery.`;
-      return `${head} Resting HR at your baseline means your body is coping well with the current load.`;
+      if (status === 'high') return `${head} ${tr('d.rhrHigh')}`;
+      if (status === 'good-low') return `${head} ${tr('d.rhrLow')}`;
+      return `${head} ${tr('d.rhrOk')}`;
     case 'lowhr':
-      if (status === 'high') return `${head} Your overnight low is elevated — a classic sign of incomplete recovery, late meals, alcohol or an oncoming illness.`;
-      if (status === 'good-low') return `${head} A lower overnight minimum than usual signals deep recovery and good aerobic adaptation.`;
-      return `${head} This is your nightly heart-rate minimum (what Apple shows in Vitals) — it dips well below daytime resting HR during deep sleep.`;
+      if (status === 'high') return `${head} ${tr('d.lowHigh')}`;
+      if (status === 'good-low') return `${head} ${tr('d.lowLow')}`;
+      return `${head} ${tr('d.lowOk')}`;
     case 'sleep':
     default:
-      if (status === 'low') return `${head} You slept less than usual — recovery quality drops fast under 7 h; try to bank extra sleep tonight.`;
-      return `${head} For endurance athletes 7.5–9 h is the optimum; consistency matters more than one long night.`;
+      if (status === 'low') return `${head} ${tr('d.sleepLow')}`;
+      return `${head} ${tr('d.sleepOk')}`;
   }
 }
 
 export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sleep', athleteId = null }) {
+  const { language } = useTranslation('health');
   const [metricId, setMetricId] = useState(initialMetric);
   const [rangeDays, setRangeDays] = useState(30);
   const [rows, setRows] = useState([]);
@@ -171,7 +177,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
     });
     const dates = windowRows.map((r) => {
       const d = new Date(`${r.date}T00:00:00`);
-      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      return d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
     });
     const toUnit = (v) => (isSleep ? v / 60 : v);
     const avg = stats ? toUnit(stats.mean) : null;
@@ -182,7 +188,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
         lineStyle: { color: '#f59e0b', type: 'dashed', width: 1.5 },
         label: {
           position: 'insideStartTop', // left side — the right edge clips the text
-          formatter: () => `Avg ${isSleep ? fmtSleepHm(stats.mean) : `${Math.round(avg)} ${metric.unit}`}`,
+          formatter: () => tr('d.avg', { value: isSleep ? fmtSleepHm(stats.mean) : `${Math.round(avg)} ${metric.unit}` }),
           fontSize: 10,
           color: '#b45309',
           backgroundColor: 'rgba(255,255,255,0.85)',
@@ -209,15 +215,15 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
           if (!p) return '';
           const row = windowRows[p.dataIndex] || {};
           const dateLabel = row.date
-            ? new Date(`${row.date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+            ? new Date(`${row.date}T00:00:00`).toLocaleDateString(getLocale('en-GB'), { weekday: 'short', day: 'numeric', month: 'short' })
             : p.axisValue;
           const line = (label, v, suffix) => (v != null && v > 0
             ? `<div style="display:flex;justify-content:space-between;gap:14px"><span style="color:#6b7280">${label}</span><b>${v}${suffix}</b></div>` : '');
           return `<div style="font-weight:700;margin-bottom:4px">${dateLabel}</div>`
-            + line('Sleep', row.sleepMinutes > 0 ? fmtSleepHm(row.sleepMinutes) : null, '')
-            + line('Sleep score', row.sleepScore, ' / 100')
-            + line('Resting HR', row.restingHeartRate, ' bpm')
-            + line('Low HR', row.sleepingHeartRate, ' bpm')
+            + line(tc('Sleep'), row.sleepMinutes > 0 ? fmtSleepHm(row.sleepMinutes) : null, '')
+            + line(tr('d.sleepScore'), row.sleepScore, ' / 100')
+            + line(tc('Resting HR'), row.restingHeartRate, ' bpm')
+            + line(tc('Low HR'), row.sleepingHeartRate, ' bpm')
             + line('HRV', row.hrvMs, ' ms');
         },
       },
@@ -253,7 +259,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
         ...(marks.length ? { markLine: { silent: true, symbol: 'none', data: marks } } : {}),
       }],
     };
-  }, [windowRows, metric, stats, resolvedIdx]);
+  }, [windowRows, metric, stats, resolvedIdx, language]);
 
   const onChartEvents = useMemo(() => {
     // Precise taps on a line symbol are hard on touch. Drive the selection
@@ -290,7 +296,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
         formatter: (p) => {
           const [s, e, row] = p.value;
           const stage = STAGE_META[STAGE_ROWS[row]];
-          return `<b style="color:${stage.color}">${stage.label}</b><br/>${fmtClock(s)} – ${fmtClock(e)} · ${fmtDur((e - s) / 60000)}`;
+          return `<b style="color:${stage.color}">${tc(stage.label)}</b><br/>${fmtClock(s)} – ${fmtClock(e)} · ${fmtDur((e - s) / 60000)}`;
         },
       },
       xAxis: {
@@ -303,7 +309,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
       },
       yAxis: {
         type: 'category',
-        data: STAGE_ROWS.map((s) => STAGE_META[s].label),
+        data: STAGE_ROWS.map((s) => tc(STAGE_META[s].label)),
         axisLabel: { fontSize: 9, color: '#9ca3af' },
         axisTick: { show: false },
         axisLine: { show: false },
@@ -333,7 +339,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
         data,
       }],
     };
-  }, [selectedRow]);
+  }, [selectedRow, language]);
 
   // Legend totals for the selected night (from per-stage minutes).
   const stageLegend = useMemo(() => {
@@ -369,7 +375,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
   if (!open) return null;
 
   const selDateLabel = selectedRow?.date
-    ? new Date(`${selectedRow.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', weekday: 'short' })
+    ? new Date(`${selectedRow.date}T00:00:00`).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', weekday: 'short' })
     : null;
 
   return ReactDOM.createPortal(
@@ -403,7 +409,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
                     onClick={() => setMetricId(m.id)}
                     className={`flex-1 min-w-0 rounded-lg py-1 px-1 text-center transition-colors ${active ? 'bg-white shadow' : ''}`}
                   >
-                    <div className={`text-[9px] leading-tight truncate font-medium ${active ? 'text-gray-500' : 'text-gray-400'}`}>{m.label}</div>
+                    <div className={`text-[9px] leading-tight truncate font-medium ${active ? 'text-gray-500' : 'text-gray-400'}`}>{tc(m.label)}</div>
                     <div className={`text-[13px] font-bold tabular-nums leading-tight ${valColor}`}>
                       {m.id === 'sleep' ? (v > 0 ? fmtSleepHm(v) : '—') : (v ?? '—')}
                     </div>
@@ -428,19 +434,19 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
             </div>
             {stats && stats.count >= 3 && selVal > 0 && (
               <div className="text-right">
-                <div className={`inline-block text-[11px] font-bold px-2 py-1 rounded-full ring-1 ${statusUi.cls}`}>{statusUi.label}</div>
+                <div className={`inline-block text-[11px] font-bold px-2 py-1 rounded-full ring-1 ${statusUi.cls}`}>{tc(statusUi.label)}</div>
                 <div className="text-xs text-gray-400 mt-1">
-                  Normal: {metric.id === 'sleep' ? `${fmtSleepHm(stats.lo)}–${fmtSleepHm(stats.hi)} h` : `${Math.round(stats.lo)}–${Math.round(stats.hi)} ${metric.unit}`}
+                  {tr('d.normal', { range: metric.id === 'sleep' ? `${fmtSleepHm(stats.lo)}–${fmtSleepHm(stats.hi)} h` : `${Math.round(stats.lo)}–${Math.round(stats.hi)} ${metric.unit}` })}
                 </div>
               </div>
             )}
           </div>
 
           {loading ? (
-            <div className="h-56 flex items-center justify-center text-sm text-gray-400">Loading…</div>
+            <div className="h-56 flex items-center justify-center text-sm text-gray-400">{tr('common:status.loading')}</div>
           ) : windowRows.length === 0 ? (
             <div className="h-56 flex items-center justify-center text-sm text-gray-400 text-center px-6">
-              No data in this range yet. Sync Apple Health in Settings and daily values will appear here.
+              {tr('d.noData')}
             </div>
           ) : (
             <ReactECharts
@@ -453,13 +459,13 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
             />
           )}
           {windowRows.length > 0 && (
-            <div className="text-[10px] text-gray-400 text-center -mt-1 mb-1">Tap a point to see that day</div>
+            <div className="text-[10px] text-gray-400 text-center -mt-1 mb-1">{tr('d.tap')}</div>
           )}
 
           {metric.id === 'sleep' && selectedRow?.sleepScore > 0 && (
             <div className="flex items-center justify-between mt-2 px-0.5">
               <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">
-                Sleep score{selDateLabel ? ` · ${selDateLabel}` : ''}
+                {tr('d.sleepScore')}{selDateLabel ? ` · ${selDateLabel}` : ''}
               </span>
               <span className="text-sm font-extrabold tabular-nums text-gray-800">
                 {selectedRow.sleepScore}<span className="text-[11px] font-medium text-gray-400"> / 100</span>
@@ -470,7 +476,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
           {metric.id === 'sleep' && hypnoOption && (
             <div className="mt-2">
               <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1">
-                Sleep stages{selDateLabel ? ` · ${selDateLabel}` : ''}
+                {tr('d.stages')}{selDateLabel ? ` · ${selDateLabel}` : ''}
               </div>
               <ReactECharts key={`hypno-${selectedRow?.date}`} option={hypnoOption} style={{ height: 150 }} notMerge lazyUpdate />
               {stageLegend && (
@@ -478,7 +484,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
                   {stageLegend.map((s) => (
                     <span key={s.key} className="flex items-center gap-1.5 text-[11px] text-gray-600">
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: STAGE_META[s.key].color }} />
-                      <span className="font-semibold">{STAGE_META[s.key].label}</span>
+                      <span className="font-semibold">{tc(STAGE_META[s.key].label)}</span>
                       <span className="text-gray-400">{fmtSleepHm(s.min)}</span>
                     </span>
                   ))}
@@ -493,7 +499,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
             return (
               <div className="mt-3">
                 <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">
-                  Sleep stages{selDateLabel ? ` · ${selDateLabel}` : ''}
+                  {tr('d.stages')}{selDateLabel ? ` · ${selDateLabel}` : ''}
                 </div>
                 <div className="flex h-3 rounded-full overflow-hidden bg-gray-100">
                   {stageLegend.map((s) => (
@@ -504,7 +510,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
                   {stageLegend.map((s) => (
                     <span key={s.key} className="flex items-center gap-1.5 text-[11px] text-gray-600">
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: STAGE_META[s.key].color }} />
-                      <span className="font-semibold">{STAGE_META[s.key].label}</span>
+                      <span className="font-semibold">{tc(STAGE_META[s.key].label)}</span>
                       <span className="text-gray-400">{fmtSleepHm(s.min)}</span>
                     </span>
                   ))}
@@ -521,7 +527,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
                 onClick={() => setRangeDays(d)}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${rangeDays === d ? 'bg-primary text-white' : 'bg-gray-100 text-gray-500'}`}
               >
-                {d}d
+                {tr('d.days', { n: d })}
               </button>
             ))}
           </div>

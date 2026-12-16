@@ -1,0 +1,342 @@
+{
+  "health": {
+    "title": "Saúde",
+    "allDetails": "Ver detalhes"
+  },
+  "trainingStatus": {
+    "title": "Status do treino",
+    "showExplanation": "Mostrar explicação"
+  },
+  "routes": {
+    "title": "Rotas que você repete",
+    "subtitle": "A única comparação justa ao ar livre",
+    "same": "igual",
+    "meta_one": "{{km}} km · {{count}} vez",
+    "meta_other": "{{km}} km · {{count}} vezes",
+    "metaWithBest_one": "{{km}} km · {{count}} vez · melhor {{time}}",
+    "metaWithBest_other": "{{km}} km · {{count}} vezes · melhor {{time}}",
+    "vsFirst": "{{delta}} vs. 1ª vez"
+  },
+  "postRace": {
+    "feelings": {
+      "great": "Ótimo",
+      "good": "Bom",
+      "ok": "OK",
+      "tough": "Duro",
+      "rough": "Ruim"
+    },
+    "saveError": "Não foi possível salvar o feedback",
+    "eyebrow": "Depois da prova",
+    "howDidItGo": "{{date}} — como foi?",
+    "rpeLabel": "PSE (1–10):",
+    "feelingLabel": "Como você se sentiu na prova",
+    "notesPlaceholder": "Anotação para você ou seu treinador…",
+    "save": "Salvar reflexão"
+  },
+  "welcome": {
+    "title": "Boas-vindas ao LaChart",
+    "titleNamed": "Boas-vindas, {{name}}!",
+    "intro": "Seu painel está pronto. Siga estes passos para carregar treinos, gráficos e estatísticas — costuma levar só alguns minutos.",
+    "settings": "Configurações",
+    "profile": {
+      "title": "Complete seu perfil",
+      "body": "Data de nascimento, altura, peso e esporte ajudam os gráficos e as zonas a refletirem você.",
+      "cta": "Abrir perfil"
+    },
+    "connect": {
+      "title": "Conecte o Garmin ou o Strava",
+      "body": "As atividades sincronizam sozinhas. Com o Garmin, os treinos planejados também vão para o seu relógio.",
+      "garmin": "Conectar Garmin",
+      "strava": "Conectar Strava"
+    },
+    "calendar": {
+      "title": "Adicione sua primeira atividade",
+      "body": "Envie um arquivo FIT ou deixe o Strava preencher seu calendário de treinos.",
+      "cta": "Abrir calendário de treinos"
+    },
+    "testing": {
+      "title": "Registre um teste de lactato (opcional)",
+      "body": "Depois de um teste em Testes, as curvas e comparações aparecem no painel.",
+      "ctaView": "Ver testes",
+      "ctaGo": "Ir para Testes"
+    }
+  },
+  "wellness": {
+    "title": "Recuperação e prontidão",
+    "titleAthlete": "Recuperação e prontidão · atleta",
+    "coachNotConnected": "Este atleta ainda não conectou o Apple Health. É preciso abrir o app LaChart para iOS → Configurações → Integrações → Apple Health → Conectar e sincronizar.",
+    "form": "Forma {{value}}",
+    "previousDay": "Dia anterior",
+    "nextDay": "Próximo dia",
+    "logMetrics": "+ Registrar peso, sono, passos e sensação",
+    "lowHr": "FC mínima",
+    "overreaching": "Sinais de sobrecarga — pense em treinar mais leve ou descansar: {{reasons}}.",
+    "watch": "Vale ficar de olho na recuperação: {{reasons}}.",
+    "allGood": "Os marcadores de recuperação estão no seu normal — pode treinar."
+  },
+  "coach": {
+    "relative": {
+      "today": "hoje",
+      "yesterday": "ontem",
+      "daysAgo": "há {{n}} d",
+      "weeksAgo": "há {{n}} sem",
+      "monthsAgo": "há {{n}} m"
+    },
+    "status": {
+      "active": "Em dia",
+      "dueSoon": "Teste em breve",
+      "overdue": "Atrasado"
+    },
+    "empty": {
+      "title": "Nenhum atleta ainda",
+      "body": "Adicione atletas para começar a treinar",
+      "cta": "Adicionar atleta"
+    },
+    "athletesCount_one": "<b>{{count}}</b> atleta",
+    "athletesCount_other": "<b>{{count}}</b> atletas",
+    "needsTesting_one": "{{count}} precisa de teste",
+    "needsTesting_other": "{{count}} precisam de teste",
+    "pending_one": "{{count}} pendente",
+    "pending_other": "{{count}} pendentes",
+    "manage": "Gerenciar →",
+    "myOverview": "Minha visão geral",
+    "me": "Eu",
+    "meBadge": "eu",
+    "chipTitleTested": "{{name}} · Último teste: {{when}}",
+    "chipTitleNoTest": "{{name}} · Sem testes",
+    "addAthlete": "Adicionar atleta",
+    "lastTest": "Último teste: {{when}}",
+    "noTestYet": "Ainda sem testes",
+    "tests": "Testes",
+    "profile": "Perfil →"
+  },
+  "race": {
+    "sports": {
+      "run": "corrida",
+      "bike": "ciclismo",
+      "swim": "natação",
+      "triathlon": "triatlo",
+      "hyrox": "hyrox",
+      "other": "outro"
+    },
+    "form": "Forma {{value}}",
+    "hints": {
+      "ctlToTarget": "+{{gap}} CTL até a meta",
+      "ctlAboveTarget": "CTL {{ctl}} (meta {{target}})",
+      "taper": "Semana {{tss}} TSS → polimento ~{{rec}}"
+    },
+    "addForm": {
+      "name": "Nome da prova",
+      "priorityA": "A — prova-alvo",
+      "priorityB": "Prova B",
+      "priorityC": "Prova C",
+      "targetCtl": "CTL alvo (opcional)"
+    },
+    "addRace": "Adicionar prova",
+    "addRacePlus": "+ Adicionar prova",
+    "upcoming": "Próximas provas",
+    "noRaces": "Nenhuma prova planejada.",
+    "noRacesEditable": "Nenhuma prova planejada. Adicione uma para ver a contagem regressiva.",
+    "raceDayLower": "dia da prova",
+    "daysUntil_one": "dia para",
+    "daysUntil_other": "dias para",
+    "targetCtl": "Meta {{ctl}} CTL",
+    "taper": {
+      "apply": "Aplicar polimento ao plano",
+      "calculating": "Calculando sugestão…",
+      "summary_one": "{{count}} treino · {{before}} → {{after}} TSS",
+      "summary_other": "{{count}} treinos · {{before}} → {{after}} TSS",
+      "period": "+ Período de polimento ({{start}} – {{end}})",
+      "reschedule": "Reprogramar",
+      "nothing": "Não há treinos planejados para ajustar — adicione treinos ao calendário."
+    },
+    "daysShort": "{{n}}d",
+    "daysShortSpaced": "{{n}} d",
+    "todayLower": "hoje",
+    "daysUnit_one": "dia",
+    "daysUnit_other": "dias",
+    "phase": {
+      "raceDay": "Dia da prova",
+      "raceDayNote": "Vai com tudo.",
+      "raceWeek": "Semana da prova",
+      "raceWeekNote": "Curto e afiado. Agora dormir também é treino.",
+      "taper": "Polimento",
+      "taperNote_one": "Menos volume, mesma intensidade. Falta {{count}} dia para a semana da prova.",
+      "taperNote_other": "Menos volume, mesma intensidade. Faltam {{count}} dias para a semana da prova.",
+      "build": "Construção",
+      "buildNote_one": "O polimento começa em {{count}} dia.",
+      "buildNote_other": "O polimento começa em {{count}} dias."
+    }
+  },
+  "daily": {
+    "doneTodayAria": "Feito hoje: {{titles}}",
+    "restDay": "Dia de descanso",
+    "gauge": {
+      "strained": "Sobrecarregado",
+      "neutral": "Neutro",
+      "fresh": "Descansado"
+    },
+    "body": "Corpo",
+    "vsNormal": "{{delta}}% vs. seu normal",
+    "trustBody": "Hoje os números e o corpo não batem — confie no corpo.",
+    "felt": {
+      "rated": "— você deu nota {{rpe}}",
+      "ratedExpected": "— você deu nota {{rpe}}, os números dizem {{expected}}"
+    },
+    "donePrefix": "Feito · ",
+    "hard": "FORTE",
+    "hardLegend": "<b>FORTE</b> — trabalho no limiar ou acima, ou um plano de {{tss}}+ TSS por hora.",
+    "settings": {
+      "voice": "Tom do treinador",
+      "open": "Configurações do cartão",
+      "morningCard": "Cartão da manhã",
+      "morningCardHint": "Receber este cartão todo dia",
+      "deliveryTime": "Horário de envio",
+      "localTime": "No seu horário local"
+    },
+    "minimise": "Minimizar cartão",
+    "nothingPlanned": "Nada planejado",
+    "last7": {
+      "title": "Últimos 7 dias",
+      "summary_one": "<b>{{tss}} TSS</b><m> em {{count}} sessão</m>",
+      "summary_other": "<b>{{tss}} TSS</b><m> em {{count}} sessões</m>",
+      "change": "({{pct}}% vs. 7 dias anteriores)"
+    },
+    "conditions": "Condições",
+    "less": "Menos",
+    "more": "Ontem, amanhã e carga"
+  },
+  "weekly": {
+    "recovery": {
+      "poor": "Recuperação ruim (FC elevada + VFC baixa)",
+      "watch": "Atenção à recuperação",
+      "good": "Boa recuperação"
+    },
+    "more": "+{{n}} mais",
+    "exportFailed": "Falha na exportação",
+    "exportFailedWith": "Falha na exportação: {{msg}}",
+    "menu": {
+      "repeat": "Repetir ›",
+      "nextWeeks": "Próximas N semanas",
+      "export": "Exportar ›"
+    },
+    "plannedWorkout": "Treino planejado",
+    "activity": "Atividade",
+    "raceDetail": "{{name}} — detalhes da prova",
+    "uncategorized": "Sem categoria",
+    "planWorkout": "Planejar treino",
+    "detail": {
+      "title": "Detalhes do treino",
+      "errorTitle": "Erro ao salvar o título",
+      "saveTitle": "Salvar título",
+      "editTitle": "Editar título",
+      "anaerobic": "Anaeróbio",
+      "errorCategory": "Erro ao salvar a categoria",
+      "saveCategory": "Salvar categoria",
+      "category": "Categoria",
+      "editCategory": "Editar categoria",
+      "noData": "O treino não tem dados para exibir gráficos (sem registros nem voltas)",
+      "loading": "Carregando detalhes do treino..."
+    }
+  },
+  "page": {
+    "defaults": {
+      "activity": "Atividade",
+      "workout": "Treino",
+      "untitledTraining": "Treino sem título"
+    },
+    "notify": {
+      "stravaConnectFailed": "Não foi possível iniciar a conexão com o Strava",
+      "stravaImported_one": "Strava: {{count}} nova atividade importada",
+      "stravaImported_other": "Strava: {{count}} novas atividades importadas",
+      "stravaSyncError": "Sincronização com o Strava: {{error}}",
+      "refreshed": "Painel atualizado.",
+      "upToDate": "Tudo em dia.",
+      "plannedLoadFailed": "Não foi possível carregar seus treinos planejados — verifique a conexão e puxe de novo.",
+      "refreshFailed": "Falha ao atualizar. Tente de novo."
+    },
+    "errors": {
+      "loadTests": "Não foi possível carregar os testes",
+      "serverBusy": "Servidor ocupado — mostrando atividades em cache. Tente de novo em instantes.",
+      "partialActivities": "Algumas atividades não puderam ser carregadas. O calendário pode estar incompleto.",
+      "calendarLoad": "Não foi possível carregar as atividades do calendário. Tente de novo.",
+      "waitingConfirmation": "Aguardando a confirmação do atleta",
+      "stravaLaps": "Não foi possível carregar as voltas do Strava automaticamente — você pode adicionar as linhas à mão.",
+      "saveFailed": "Falha ao salvar"
+    },
+    "confirmDeletePlanned": "Excluir este treino planejado?",
+    "loginRequired": "Entre para ver esta página",
+    "pendingAthlete": "Este atleta ainda não confirmou. O perfil e o histórico serão liberados quando ele aceitar o convite.",
+    "firstAthlete": {
+      "title": "Adicione seu primeiro atleta",
+      "body": "Convide atletas por e-mail — eles aparecem aqui com status, testes e carga de treino. Você também pode planejar treinos para cada um.",
+      "cta": "Abrir Atletas"
+    },
+    "stravaBanner": {
+      "title": "Conecte o Strava e libere mais recursos",
+      "body": "Conecte sua conta do Strava para sincronizar seus treinos automaticamente e receber análises personalizadas!",
+      "autoImport": "Importação automática de todas as atividades",
+      "recommendations": "Recomendações inteligentes de teste",
+      "progress": "Acompanhe sua evolução",
+      "picture": "Sincronizar foto de perfil",
+      "later": "Talvez depois"
+    },
+    "connectStrava": "Conectar Strava",
+    "firstWorkout": {
+      "title": "Planeje seu primeiro treino",
+      "body": "Monte uma sessão estruturada — aquecimento, intervalos com zonas-alvo, desaquecimento — e coloque em hoje ou em qualquer dia à frente.",
+      "cta": "Abrir planejador"
+    },
+    "calendarEmpty": {
+      "errorTitle": "A sincronização do calendário precisa de atenção",
+      "title": "Ainda não há atividades no calendário",
+      "athlete": "Este atleta ainda não tem atividades sincronizadas. Ele pode conectar o Strava ou enviar arquivos FIT pela própria conta.",
+      "coach": "Selecione um atleta acima para ver o calendário de treinos dele, ou conecte o Strava para sincronizar as suas atividades.",
+      "connected": "{{provider}} está conectado. Tente atualizar o calendário ou sincronizar novas atividades.",
+      "connect": "Conecte o Strava ou o Garmin, ou envie um arquivo FIT para preencher o calendário do painel."
+    },
+    "retry": "Tentar de novo",
+    "emptyCharts": "Forma e condicionamento, carga semanal, calendário e gráficos de treino aparecem aqui depois que você adicionar atividades (envie um FIT ou sincronize com o Strava).",
+    "tests": {
+      "emptyTitle": "Nenhum teste de lactato ainda",
+      "emptySelf": "Quando você registrar um teste em Testes, os gráficos e comparações aparecem aqui.",
+      "emptyAthlete": "Este atleta não tem testes.",
+      "open": "Abrir Testes"
+    },
+    "dismiss": "Dispensar"
+  },
+  "locked": {
+    "unlock": "Liberar com o Pro",
+    "upgrade": "Assinar o Pro",
+    "workoutPlanning": "Planejamento de treinos",
+    "formFitness": {
+      "title": "Forma e condicionamento",
+      "body": "Veja a evolução do seu condicionamento, fadiga e forma em todo o histórico — libere com o Pro."
+    },
+    "weeklyLoad": {
+      "title": "Carga de treino semanal",
+      "body": "Veja a tendência semanal de TSS e a sua consistência nos treinos."
+    },
+    "intensity": {
+      "title": "Distribuição de intensidade",
+      "body": "Analise como suas zonas de treino se distribuem em todas as sessões."
+    },
+    "zones": {
+      "title": "Distribuição por zonas",
+      "body": "Veja como seu tempo de treino se divide entre as zonas de FC e de potência."
+    },
+    "heatmap": {
+      "title": "Mapa de calor da carga de treino",
+      "body": "Veja de relance como seu treino se distribui ao longo do ano."
+    },
+    "profile": {
+      "title": "Perfil de desempenho",
+      "gate": "Perfil de desempenho (gráfico radar)",
+      "body": "Libere o gráfico radar para ver seu perfil de potência / pace em sprint, VO₂máx, limiar e endurance."
+    },
+    "graph": {
+      "title": "Gráfico de treinos",
+      "body": "Assine o Pro para ver as tendências de potência, pace e frequência cardíaca nos seus treinos."
+    }
+  }
+}

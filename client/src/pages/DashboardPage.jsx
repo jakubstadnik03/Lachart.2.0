@@ -63,6 +63,7 @@ import IntensityDistributionChart from '../components/DashboardPage/IntensityDis
 import TrainingForm from '../components/TrainingForm';
 import { completedSecs } from '../utils/completedSessionStats';
 import { motion, AnimatePresence } from 'framer-motion';
+import i18n, { useTranslation } from '../i18n';
 
 // Lazy — avoids eagerly pulling the 4k-line CalendarView into the dashboard chunk.
 const DayPlanEditSheet = lazy(() => import("../components/Calendar/CalendarView").then(m => ({ default: m.DayPlanEditSheet })));
@@ -132,7 +133,7 @@ function pickTodaysCompleted(activities, plannedWorkouts) {
       const sub    = [fmtDist, power > 0 ? `${Math.round(power)} W` : null, hr > 0 ? `${Math.round(hr)} bpm` : null]
                        .filter(Boolean).join(' · ');
       return {
-        title:       a.title || a.name || a.titleManual || 'Activity',
+        title:       a.title || a.name || a.titleManual || i18n.t('dashboard:page.defaults.activity'),
         sport:       normaliseSportForWidget(a.sport),
         durationSec: durSec || null,
         category:    a.category || null,
@@ -184,7 +185,7 @@ function pickTodaysPlanned(plannedWorkouts, activities) {
       const tss = Number(p.targetTss || 0);
       const sub = [fmtDist, tss > 0 ? `${tss} TSS` : null].filter(Boolean).join(' · ');
       return {
-        title:       p.title || p.name || 'Workout',
+        title:       p.title || p.name || i18n.t('dashboard:page.defaults.workout'),
         sport:       normaliseSportForWidget(p.sport),
         durationSec: Number(p.plannedDuration || 0) || null,
         category:    p.category || null,
@@ -210,7 +211,7 @@ function pickTomorrowPlanned(plannedWorkouts) {
       const tss = Number(p.targetTss || 0);
       const sub = [fmtDist, tss > 0 ? `${tss} TSS` : null].filter(Boolean).join(' · ');
       return {
-        title:       p.title || p.name || 'Workout',
+        title:       p.title || p.name || i18n.t('dashboard:page.defaults.workout'),
         sport:       normaliseSportForWidget(p.sport),
         durationSec: Number(p.plannedDuration || 0) || null,
         category:    p.category || null,
@@ -245,6 +246,7 @@ function sortAndLimitCalendarActivities(combined) {
 
 // ── Premium locked placeholder (shown in place of gated widgets) ──────────────
 function PremiumLockedCard({ title, description, onUpgrade, preview = null }) {
+  const { t } = useTranslation('dashboard');
   // With `preview` (the real chart) we blur it behind a glass overlay so the
   // user sees exactly what they're missing — a far stronger upsell than an
   // empty lock card. Falls back to the plain lock when no preview is given.
@@ -267,7 +269,7 @@ function PremiumLockedCard({ title, description, onUpgrade, preview = null }) {
             onClick={onUpgrade}
             className="mt-1 px-4 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
           >
-            Unlock with Pro
+            {t('locked.unlock')}
           </button>
         </div>
       </div>
@@ -286,7 +288,7 @@ function PremiumLockedCard({ title, description, onUpgrade, preview = null }) {
         onClick={onUpgrade}
         className="mt-1 px-4 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors"
       >
-        Upgrade to Pro
+        {t('locked.upgrade')}
       </button>
     </div>
   );
@@ -294,6 +296,7 @@ function PremiumLockedCard({ title, description, onUpgrade, preview = null }) {
 
 export default function DashboardPage() {
   const { athleteId } = useParams();
+  const { t: tr } = useTranslation('dashboard');
   const [searchParams, setSearchParams] = useSearchParams();
   const [raceFeedbackFocusId, setRaceFeedbackFocusId] = useState(null);
   const { user, isAuthenticated } = useAuth();
@@ -801,7 +804,7 @@ export default function DashboardPage() {
       window.location.href = url;
     } catch (error) {
       console.error('Strava connect error:', error);
-      addNotification('Failed to start Strava connection', 'error');
+      addNotification(tr('page.notify.stravaConnectFailed'), 'error');
     }
   };
   
@@ -1124,7 +1127,7 @@ export default function DashboardPage() {
       return testsData;
     } catch (error) {
       console.error('Error loading tests:', error);
-      setError('Failed to load tests');
+      setError(i18n.t('dashboard:page.errors.loadTests'));
       return null;
     }
   }, []);
@@ -1175,9 +1178,9 @@ export default function DashboardPage() {
         applyIfCurrent(() => {
           const status = externalActivitiesError.response?.status;
           if (status === 429) {
-            setCalendarError('Server is busy — showing cached activities. Try again in a moment.');
+            setCalendarError(i18n.t('dashboard:page.errors.serverBusy'));
           } else {
-            setCalendarError('Some activities could not be loaded. Calendar may be incomplete.');
+            setCalendarError(i18n.t('dashboard:page.errors.partialActivities'));
           }
         });
       }
@@ -1295,7 +1298,7 @@ export default function DashboardPage() {
           ...t,
           type: 'fit',
           date: t.timestamp,
-          title: t.titleManual || t.titleAuto || t.originalFileName || 'Untitled Training',
+          title: t.titleManual || t.titleAuto || t.originalFileName || i18n.t('dashboard:page.defaults.untitledTraining'),
           sport: t.sport,
           avgPower: t.avgPower,
           maxPower: t.maxPower,
@@ -1313,7 +1316,7 @@ export default function DashboardPage() {
             id: `regular-${t._id}`, 
             type: 'regular',
             date: t.date || t.timestamp, 
-            title: t.title || 'Untitled Training', 
+            title: t.title || i18n.t('dashboard:page.defaults.untitledTraining'), 
             sport: t.sport,
             category: t.category || null,
             distance: t.totalDistance || t.distance,
@@ -1343,7 +1346,7 @@ export default function DashboardPage() {
     } catch (error) {
       console.error('Error loading calendar data:', error);
       applyIfCurrent(() => {
-        setCalendarError('Calendar activities could not be loaded. Please retry.');
+        setCalendarError(i18n.t('dashboard:page.errors.calendarLoad'));
         setCalendarLoading(false);
       });
       
@@ -1633,7 +1636,7 @@ export default function DashboardPage() {
           navigate('/dashboard', { replace: true });
         }
       }
-      setError('Waiting for athlete confirmation');
+      setError(i18n.t('dashboard:page.errors.waitingConfirmation'));
       return;
     }
 
@@ -1782,7 +1785,7 @@ export default function DashboardPage() {
         if (result.imported > 0) {
           console.log(`Auto-sync completed: ${result.imported} imported, ${result.updated} updated`);
           maybeNotifyStravaActivitiesImported(result.imported, user?.notifications, result.latestActivityId);
-          addNotification(`Strava: ${result.imported} new ${result.imported === 1 ? 'activity' : 'activities'} imported`, 'success');
+          addNotification(i18n.t('dashboard:page.notify.stravaImported', { count: Number(result.imported) || 0 }), 'success');
           // Reload all data after sync — loadTrainings sets regularTrainings state internally,
           // so one call replaces the old loadRegularTrainings + loadTrainings pair.
           const trainingsResult = await loadTrainings(user._id);
@@ -2165,11 +2168,11 @@ export default function DashboardPage() {
       try {
         const result = await autoSyncStravaActivities({ force: true });
         if (result?.error) {
-          addNotification(`Strava sync: ${result.error}`, 'error');
+          addNotification(i18n.t('dashboard:page.notify.stravaSyncError', { error: result.error }), 'error');
         } else if (result?.imported > 0 || result?.updated > 0) {
           maybeNotifyStravaActivitiesImported(result.imported, user?.notifications, result.latestActivityId);
           addNotification(
-            `Strava: ${result.imported || 0} new ${result.imported === 1 ? 'activity' : 'activities'} imported`,
+            i18n.t('dashboard:page.notify.stravaImported', { count: Number(result.imported) || 0 }),
             'success',
           );
         }
@@ -2210,14 +2213,14 @@ export default function DashboardPage() {
       // Confirm it every time. Saying nothing when the refresh found no
       // activities is indistinguishable from the gesture not working at all,
       // which is exactly how it read to someone whose data had not loaded.
-      addNotification(acts?.length ? 'Dashboard refreshed.' : 'Up to date.', 'info');
+      addNotification(acts?.length ? i18n.t('dashboard:page.notify.refreshed') : i18n.t('dashboard:page.notify.upToDate'), 'info');
       return acts;
     } catch (e) {
       console.log('Dashboard refresh failed:', e);
       addNotification(
         e?.partial
-          ? 'Could not load your planned workouts — check your connection and pull again.'
-          : 'Refresh failed. Please try again.',
+          ? i18n.t('dashboard:page.notify.plannedLoadFailed')
+          : i18n.t('dashboard:page.notify.refreshFailed'),
         'error',
       );
       return { imported: 0, updated: 0, error: e?.message };
@@ -2369,7 +2372,7 @@ export default function DashboardPage() {
   }, [planModal, selectedAthleteId, user?.role]);
 
   const handleDashboardPlanDelete = useCallback(async (pw) => {
-    if (!window.confirm('Delete this planned workout?')) return;
+    if (!window.confirm(i18n.t('dashboard:page.confirmDeletePlanned'))) return;
     const role = String(user?.role || '').toLowerCase();
     const isCoachLike = ['coach', 'tester', 'testing', 'admin'].includes(role);
     const coachAthleteId = isCoachLike && selectedAthleteId ? selectedAthleteId : null;
@@ -2598,7 +2601,7 @@ export default function DashboardPage() {
       sport,
       type: 'interval',
       category: activity.category || '',
-      title: activity.titleManual || activity.title || activity.name || 'Untitled Training',
+      title: activity.titleManual || activity.title || activity.name || i18n.t('dashboard:page.defaults.untitledTraining'),
       customTitle: '',
       description: activity.description || '',
       date: dateStr,
@@ -2638,7 +2641,7 @@ export default function DashboardPage() {
         });
       } catch (err) {
         setLactateFormError(
-          "Couldn't load Strava laps automatically — you can add rows manually."
+          i18n.t('dashboard:page.errors.stravaLaps')
         );
       }
     }
@@ -2666,7 +2669,7 @@ export default function DashboardPage() {
         err?.response?.data?.message ||
           err?.response?.data?.error ||
           err?.message ||
-          'Save failed'
+          i18n.t('dashboard:page.errors.saveFailed')
       );
     } finally {
       setLactateFormSubmitting(false);
@@ -2713,7 +2716,7 @@ export default function DashboardPage() {
           }
         }}
         onPlanWorkout={(date) => {
-          if (!isPremium) { gate('Workout Planning', 'pro'); return; }
+          if (!isPremium) { gate(tr('locked.workoutPlanning'), 'pro'); return; }
           setPlanModal({ date, workout: null });
         }}
         // Reading a plan's structure is free, like opening the plan on the
@@ -2795,7 +2798,7 @@ export default function DashboardPage() {
       animate={{ opacity: 1 }}
       className="p-6 text-gray-600"
     >
-      Please log in to view this page
+      {tr('page.loginRequired')}
     </motion.div>
   );
 
@@ -2835,7 +2838,7 @@ export default function DashboardPage() {
         String(selectedAthleteId) !== String(user?._id || '') &&
         pendingAthleteIds.includes(String(selectedAthleteId)) && (
           <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            This athlete is waiting for confirmation. Profile and historical data will unlock after the athlete accepts the invitation.
+            {tr('page.pendingAthlete')}
           </div>
         )}
 
@@ -2846,9 +2849,9 @@ export default function DashboardPage() {
         <EmptyStateCTA
           variant="banner"
           emoji="👥"
-          title="Add your first athlete"
-          body="Invite athletes by email — they'll show up here with status, tests, and training load. You can also plan workouts for each of them."
-          ctaLabel="Open Athletes"
+          title={tr('page.firstAthlete.title')}
+          body={tr('page.firstAthlete.body')}
+          ctaLabel={tr('page.firstAthlete.cta')}
           to="/athletes"
           className="mb-4"
         />
@@ -2876,27 +2879,27 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 bg-orange-200 rounded-full flex items-center justify-center flex-shrink-0">
                   <img src="/icon/strava.png" alt="Strava" className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-gray-900">Connect Strava to Unlock More Features</h3>
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900">{tr('page.stravaBanner.title')}</h3>
               </div>
               <p className="text-sm sm:text-base text-gray-700 mb-3">
-                Connect your Strava account to automatically sync your training activities and get personalized insights!
+                {tr('page.stravaBanner.body')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600">
                 <div className="flex items-center gap-2">
                   <span className="text-orange-600 font-bold">✓</span>
-                  <span>Auto-import all your activities</span>
+                  <span>{tr('page.stravaBanner.autoImport')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-orange-600 font-bold">✓</span>
-                  <span>Smart test recommendations</span>
+                  <span>{tr('page.stravaBanner.recommendations')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-orange-600 font-bold">✓</span>
-                  <span>Track progress over time</span>
+                  <span>{tr('page.stravaBanner.progress')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-orange-600 font-bold">✓</span>
-                  <span>Sync profile picture</span>
+                  <span>{tr('page.stravaBanner.picture')}</span>
                 </div>
               </div>
             </div>
@@ -2905,13 +2908,13 @@ export default function DashboardPage() {
                 onClick={handleConnectStrava}
                 className="px-6 py-3 bg-orange-600 text-white font-semibold rounded-lg hover:bg-orange-700 transition-colors shadow-md hover:shadow-lg whitespace-nowrap"
               >
-                Connect Strava
+                {tr('page.connectStrava')}
               </button>
               <button
                 onClick={handleDismissBanner}
                 className="px-4 py-3 bg-white text-gray-700 font-medium rounded-lg hover:bg-gray-50 border border-gray-300 transition-colors whitespace-nowrap"
               >
-                Maybe Later
+                {tr('page.stravaBanner.later')}
               </button>
             </div>
           </div>
@@ -2965,9 +2968,9 @@ export default function DashboardPage() {
             <EmptyStateCTA
               variant="banner"
               emoji="📅"
-              title="Plan your first workout"
-              body="Build a structured session — warm-up, intervals with target zones, cooldown — and drop it onto today or any upcoming day."
-              ctaLabel="Open Planner"
+              title={tr('page.firstWorkout.title')}
+              body={tr('page.firstWorkout.body')}
+              ctaLabel={tr('page.firstWorkout.cta')}
               to="/workout-planner"
               className="mb-4"
             />
@@ -3008,17 +3011,17 @@ export default function DashboardPage() {
                 <div className="flex items-start gap-2">
                   <div>
                     <div className="font-semibold">
-                      {calendarError ? 'Calendar sync needs attention' : 'No calendar activities yet'}
+                      {calendarError ? tr('page.calendarEmpty.errorTitle') : tr('page.calendarEmpty.title')}
                     </div>
                     <div className="text-xs mt-0.5">
                       {calendarError || (
                         isCoachViewingOtherAthlete
-                          ? 'This athlete has no synced activities yet. They can connect Strava or upload FIT files from their account.'
+                          ? tr('page.calendarEmpty.athlete')
                           : isCoachLikeRole
-                            ? 'Select an athlete above to view their training calendar, or connect Strava to sync your own activities.'
+                            ? tr('page.calendarEmpty.coach')
                             : (stravaConnected || garminLinked(user))
-                              ? `${stravaConnected ? 'Strava' : 'Garmin'} is connected. Try refreshing the calendar or syncing new activities.`
-                              : 'Connect Strava or Garmin, or upload a FIT file to fill the dashboard calendar.'
+                              ? tr('page.calendarEmpty.connected', { provider: stravaConnected ? 'Strava' : 'Garmin' })
+                              : tr('page.calendarEmpty.connect')
                       )}
                     </div>
                   </div>
@@ -3033,7 +3036,7 @@ export default function DashboardPage() {
                       }}
                       className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
                     >
-                      Retry
+                      {tr('page.retry')}
                     </button>
                   )}
                   {!stravaConnected && !garminLinked(user) && !isCoachViewingOtherAthlete && (
@@ -3042,7 +3045,7 @@ export default function DashboardPage() {
                       onClick={handleConnectStrava}
                       className="rounded-lg bg-orange-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-700"
                     >
-                      Connect Strava
+                      {tr('page.connectStrava')}
                     </button>
                   )}
                 </div>
@@ -3124,7 +3127,7 @@ export default function DashboardPage() {
             onDayPlanDelete={handleDayPlanDelete}
             periods={periods}
             onPlanWorkout={(date) => {
-              if (!isPremium) { gate('Workout Planning', 'pro'); return; }
+              if (!isPremium) { gate(tr('locked.workoutPlanning'), 'pro'); return; }
               setPlanModal({ date, workout: null });
             }}
             // Opening a plan is free — a coached athlete on the Free plan has
@@ -3233,9 +3236,9 @@ export default function DashboardPage() {
               />
             ) : (
               <PremiumLockedCard
-                title="Form & Fitness"
-                description="See your Fitness, Fatigue and Form trend over your full history — unlock with Pro."
-                onUpgrade={() => gate('Form & Fitness', 'pro')}
+                title={tr('locked.formFitness.title')}
+                description={tr('locked.formFitness.body')}
+                onUpgrade={() => gate(tr('locked.formFitness.title'), 'pro')}
                 preview={(
                   <FormFitnessChart
                     key={`ffc-preview-${dashboardDataAthleteId}`}
@@ -3260,9 +3263,9 @@ export default function DashboardPage() {
               />
             ) : (
               <PremiumLockedCard
-                title="Weekly Training Load"
-                description="See your weekly TSS trend and training consistency."
-                onUpgrade={() => gate('Weekly Training Load', 'pro')}
+                title={tr('locked.weeklyLoad.title')}
+                description={tr('locked.weeklyLoad.body')}
+                onUpgrade={() => gate(tr('locked.weeklyLoad.title'), 'pro')}
               />
             )}
           </div>
@@ -3283,9 +3286,9 @@ export default function DashboardPage() {
             />
           ) : (
             <PremiumLockedCard
-              title="Intensity Distribution"
-              description="Analyse your training zone distribution across all sessions."
-              onUpgrade={() => gate('Intensity Distribution', 'pro')}
+              title={tr('locked.intensity.title')}
+              description={tr('locked.intensity.body')}
+              onUpgrade={() => gate(tr('locked.intensity.title'), 'pro')}
             />
           )}
         </motion.div>
@@ -3309,9 +3312,9 @@ export default function DashboardPage() {
             />
           ) : (
             <PremiumLockedCard
-              title="Zone Distribution"
-              description="See how your training time is split across HR and power zones."
-              onUpgrade={() => gate('Zone Distribution', 'pro')}
+              title={tr('locked.zones.title')}
+              description={tr('locked.zones.body')}
+              onUpgrade={() => gate(tr('locked.zones.title'), 'pro')}
             />
           )}
         </motion.div>
@@ -3329,9 +3332,9 @@ export default function DashboardPage() {
             />
           ) : (
             <PremiumLockedCard
-              title="Training Load Heatmap"
-              description="Visualise your yearly training distribution at a glance."
-              onUpgrade={() => gate('Training Load Heatmap', 'pro')}
+              title={tr('locked.heatmap.title')}
+              description={tr('locked.heatmap.body')}
+              onUpgrade={() => gate(tr('locked.heatmap.title'), 'pro')}
             />
           )}
         </motion.div>
@@ -3353,9 +3356,9 @@ export default function DashboardPage() {
             />
           ) : (
             <PremiumLockedCard
-              title="Performance Profile"
-              description="Unlock the radar chart to see your power / pace profile across sprint, VO₂max, threshold and endurance efforts."
-              onUpgrade={() => gate('Performance Profile (Spider Chart)', 'pro')}
+              title={tr('locked.profile.title')}
+              description={tr('locked.profile.body')}
+              onUpgrade={() => gate(tr('locked.profile.gate'), 'pro')}
             />
           )}
         </motion.div>
@@ -3399,9 +3402,9 @@ export default function DashboardPage() {
             />
           ) : (
             <PremiumLockedCard
-              title="Training Graph"
-              description="Upgrade to Pro to view power, pace and heart rate trends across your training sessions."
-              onUpgrade={() => gate('Training Graph', 'pro')}
+              title={tr('locked.graph.title')}
+              description={tr('locked.graph.body')}
+              onUpgrade={() => gate(tr('locked.graph.title'), 'pro')}
             />
           )}
         </motion.div>
@@ -3415,7 +3418,7 @@ export default function DashboardPage() {
             className="lg:col-span-5 md:col-span-2 rounded-xl border border-dashed border-slate-200 bg-white/60 px-4 py-8 text-center"
           >
             <p className="text-sm text-slate-600 max-w-lg mx-auto">
-              Form &amp; Fitness, weekly load, calendar, and training charts will appear here after you add activities (upload FIT or sync from Strava).
+              {tr('page.emptyCharts')}
             </p>
           </motion.div>
         )}
@@ -3452,11 +3455,11 @@ export default function DashboardPage() {
               </>
             ) : (
               <div className="text-center py-8 px-4 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md text-lighterText">
-                <p className="text-sm font-semibold text-text">No lactate tests yet</p>
+                <p className="text-sm font-semibold text-text">{tr('page.tests.emptyTitle')}</p>
                 <p className="mt-1 text-sm text-lighterText">
                   {showAthleteEmptyWelcome
-                    ? 'When you log a test under Testing, charts and comparisons show up here.'
-                    : 'No tests available for this athlete.'}
+                    ? tr('page.tests.emptySelf')
+                    : tr('page.tests.emptyAthlete')}
                 </p>
                 {showAthleteEmptyWelcome && (
                   <button
@@ -3464,7 +3467,7 @@ export default function DashboardPage() {
                     onClick={() => navigate('/testing')}
                     className="mt-4 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition-colors"
                   >
-                    Open Testing
+                    {tr('page.tests.open')}
                   </button>
                 )}
               </div>
@@ -3552,7 +3555,7 @@ export default function DashboardPage() {
           onClick={() => setLactateFormError(null)}
           className="shrink-0 rounded-lg border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
         >
-          Dismiss
+          {tr('page.dismiss')}
         </button>
       </div>
     )}

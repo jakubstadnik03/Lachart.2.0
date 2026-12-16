@@ -1,0 +1,124 @@
+{
+  "title": "Relatório do teste de lactato",
+  "docTitle": "Relatório de lactato",
+  "tagline": "PLATAFORMA DE ANÁLISE DE LACTATO",
+  "athleteFallback": "Atleta",
+  "page": "Página {{n}} / {{total}}",
+  "sport": {
+    "bike": "Ciclismo",
+    "run": "Corrida",
+    "swim": "Natação",
+    "none": "Esporte"
+  },
+  "axis": {
+    "power": "Potência (W)",
+    "speed": "Velocidade ({{unit}})",
+    "pace": "Ritmo (min{{unit}})",
+    "slower": "mais lento",
+    "faster": "mais rápido"
+  },
+  "cover": {
+    "athlete": "ATLETA",
+    "sport": "ESPORTE",
+    "base": "La BASAL"
+  },
+  "card": {
+    "athlete": "Atleta",
+    "name": "Nome",
+    "email": "E-mail",
+    "sport": "Esporte",
+    "weight": "Peso",
+    "height": "Altura"
+  },
+  "info": {
+    "title": "Dados do teste",
+    "date": "Data",
+    "name": "Título",
+    "base": "Lactato basal",
+    "units": "Unidades",
+    "stages": "Estágios"
+  },
+  "units": {
+    "metric": "Métricas",
+    "imperial": "Imperiais"
+  },
+  "pre": {
+    "title": "Valores pré / pós",
+    "restingHr": "FC de repouso",
+    "preLoadHr": "FC antes da carga",
+    "maxHr": "FC máxima",
+    "maxLa": "Lactato máximo",
+    "recoveryHr": "FC após 3 min",
+    "recoveryLa": "Lactato após 3 min"
+  },
+  "proto": {
+    "title": "Protocolo e condições",
+    "stageDuration": "Duração do estágio",
+    "stageDistance": "Distância do estágio",
+    "rest": "Pausa entre estágios",
+    "conditions": "Condições",
+    "weather": "Clima"
+  },
+  "curve": {
+    "title": "Curva de lactato",
+    "lactate": "Lactato (mmol/L)",
+    "hr": "Frequência cardíaca (bpm)",
+    "notEnough": "Não há pontos suficientes para desenhar a curva."
+  },
+  "analysis": {
+    "title": "Análise",
+    "notes": "Notas do treinador / atleta",
+    "intro": {
+      "bike": "Curva de lactato registrada no teste de ciclismo de {{date}}.",
+      "run": "Curva de lactato registrada no teste de corrida de {{date}}.",
+      "swim": "Curva de lactato registrada no teste de natação de {{date}}.",
+      "other": "Curva de lactato registrada no teste de {{date}}."
+    },
+    "lt1": "Limiar aeróbico (LT1): {{value}}. Abaixo desse ponto o lactato permanece estável e predomina o metabolismo aeróbico.",
+    "lt2": "Limiar anaeróbico (LT2): {{value}}. Acima dessa intensidade o lactato se acumula mais rápido do que é removido: é o limite superior de um esforço de prova sustentável.",
+    "same": "Em relação ao teste anterior ({{date}}), o LT2 se manteve estável.",
+    "improved": "Em relação ao teste anterior ({{date}}), o LT2 melhorou {{delta}}: boa adaptação ao treino.",
+    "shifted": "Em relação ao teste anterior ({{date}}), o LT2 piorou {{delta}}: acompanhe a carga de treino e a recuperação.",
+    "outro": "Treinar nas zonas derivadas desses limiares favorece o desenvolvimento da base aeróbica e o desempenho geral de endurance."
+  },
+  "stages": {
+    "title": "Resultados por estágio",
+    "stage": "Estágio",
+    "hr": "FC (bpm)"
+  },
+  "thresholds": {
+    "key": "Limiares principais",
+    "lt1": "LT1 · Limiar aeróbico",
+    "lt2": "LT2 · Limiar anaeróbico",
+    "all": "Todos os métodos de limiar",
+    "method": "Método",
+    "la": "La (mmol/L)"
+  },
+  "zones": {
+    "title": "Zonas de treino",
+    "zone": "Zona",
+    "hr": "Frequência cardíaca"
+  },
+  "preTest": {
+    "title": "Treino antes do teste · 8 semanas",
+    "time": "Tempo total",
+    "sessions": "Treinos",
+    "aerobic": "Z1+Z2 aeróbico",
+    "high": "Alta intensidade"
+  },
+  "compare": {
+    "trend": "Evolução",
+    "title": "Comparação com o teste anterior · {{date}}",
+    "prevMark": "LT2 antes",
+    "nowMark": "LT2 agora",
+    "current": "Teste atual",
+    "previous": "Teste anterior",
+    "lt2This": "LT2 deste teste",
+    "lt2Prev": "LT2 do teste anterior",
+    "lt1Change": "Mudança do LT1",
+    "lt2Change": "Mudança do LT2",
+    "lt2Hr": "FC no LT2",
+    "testDate": "Data do teste",
+    "now": "AGORA"
+  }
+}

@@ -10,6 +10,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRightIcon, TrophyIcon } from '@heroicons/react/24/outline';
 import { getRouteHistory } from '../../services/api';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 function formatTime(seconds) {
   const s = Math.max(0, Math.round(Number(seconds) || 0));
@@ -20,9 +22,9 @@ function formatTime(seconds) {
   return `${m}:${String(sec).padStart(2, '0')}`;
 }
 
-function formatDelta(seconds) {
+function formatDelta(seconds, t) {
   const s = Math.round(Number(seconds) || 0);
-  if (s === 0) return 'same';
+  if (s === 0) return t('routes.same');
   const sign = s < 0 ? '−' : '+';
   return `${sign}${formatTime(Math.abs(s))}`;
 }
@@ -30,7 +32,7 @@ function formatDelta(seconds) {
 function formatDate(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
 }
 
 /**
@@ -102,6 +104,7 @@ function EffortTrend({ efforts }) {
 
 export default function RouteHistoryCard({ athleteId = null, limit = 4 }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('dashboard');
   const [routes, setRoutes] = useState([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -122,8 +125,8 @@ export default function RouteHistoryCard({ athleteId = null, limit = 4 }) {
   return (
     <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-lg">
       <div className="flex items-baseline justify-between mb-1">
-        <h3 className="text-base font-bold text-gray-900">Routes you repeat</h3>
-        <span className="text-[10px] text-gray-400">The only fair outdoor comparison</span>
+        <h3 className="text-base font-bold text-gray-900">{t('routes.title')}</h3>
+        <span className="text-[10px] text-gray-400">{t('routes.subtitle')}</span>
       </div>
 
       <div className="divide-y divide-gray-50">
@@ -147,8 +150,9 @@ export default function RouteHistoryCard({ athleteId = null, limit = 4 }) {
                   ) : null}
                 </div>
                 <div className="text-[11px] text-gray-500">
-                  {(route.distanceM / 1000).toFixed(1)} km · {route.count} times
-                  {route.best ? <> · best {formatTime(route.best.seconds)}</> : null}
+                  {route.best
+                    ? t('routes.metaWithBest', { km: (route.distanceM / 1000).toFixed(1), count: Number(route.count) || 0, time: formatTime(route.best.seconds) })
+                    : t('routes.meta', { km: (route.distanceM / 1000).toFixed(1), count: Number(route.count) || 0 })}
                 </div>
               </div>
 
@@ -160,7 +164,7 @@ export default function RouteHistoryCard({ athleteId = null, limit = 4 }) {
                 </div>
                 {route.deltaSeconds !== null ? (
                   <div className={`text-[10px] font-semibold ${improving ? 'text-emerald-600' : 'text-gray-400'}`}>
-                    {formatDelta(route.deltaSeconds)} vs first
+                    {t('routes.vsFirst', { delta: formatDelta(route.deltaSeconds, t) })}
                   </div>
                 ) : null}
                 <div className="text-[9px] text-gray-400">{formatDate(latest?.date)}</div>

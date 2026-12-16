@@ -1,5 +1,5 @@
 import {
-  isGenericTitle, normalizeTitle, describeStructure, sessionGroup,
+  isGenericTitle, normalizeTitle, describeStructure, sessionGroup, baseTitle,
 } from './sessionMatching';
 
 /**
@@ -141,5 +141,34 @@ describe('sessionGroup', () => {
     const b = sessionGroup({ title: 'Evening Run', _id: 'b' }, { sport: 'run', intervals: [] });
     expect(b.key).not.toBe(a.key);
     expect(a.label).toBe('Evening Run');
+  });
+});
+
+describe('a name with its set written behind it', () => {
+  const key = (title, sport = 'bike') => sessionGroup({ title }, { sport, intervals: [] }).key;
+
+  test.each([
+    'Bike LT2 8x8min', 'Bike LT2 - 8×8 min', 'bike lt2 (8x8min)', 'Bike LT2 8x5.9km @340w', "Bike LT2 5x10' r2min", 'Bike LT2 3x(3x3min)',
+  ])('%s is Bike LT2', (title) => {
+    expect(key(title)).toBe(key('Bike LT2'));
+  });
+
+  test('the group is called by the name alone', () => {
+    expect(sessionGroup({ title: 'Bike LT2 8x8min' }, { sport: 'bike' }).label).toBe('Bike LT2');
+  });
+
+  test('another word behind the set makes it another session', () => {
+    expect(key('Bike LT2 4x8min + VO2max')).not.toBe(key('Bike LT2'));
+    expect(key('Bike LT1 8x8min')).not.toBe(key('Bike LT2'));
+  });
+
+  test('a set in front of the name, or behind a default one, stays', () => {
+    expect(baseTitle('10x1km LT2')).toBe('10x1km LT2');
+    expect(baseTitle('Ride 8x8min')).toBe('Ride 8x8min');
+    expect(baseTitle('Evening Run 10x1km')).toBe('Evening Run 10x1km');
+  });
+
+  test('two sports never share a group', () => {
+    expect(key('LT2 8x8min', 'bike')).not.toBe(key('LT2 6x1km', 'run'));
   });
 });

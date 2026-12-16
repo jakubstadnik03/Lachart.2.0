@@ -13,6 +13,10 @@
 import React, { useState, useMemo } from 'react';
 import { PERIODS, PERIOD_META, periodLabel, PRIORITY_COLOR, suggestedWeekTss } from './atpPeriods';
 import { groupRowsByMonth, formatWeekRange } from '../../utils/atpProjection';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('atp');
 
 const TH = 'px-2 py-2 text-[11px] font-semibold text-slate-500 whitespace-nowrap';
 const TD = 'px-2 py-1.5 text-[12px] text-slate-700 whitespace-nowrap';
@@ -45,10 +49,10 @@ function fmtHours(sec) {
 }
 
 const SPORT_COLS = [
-  { key: 'bike', label: 'Bike', color: '#767EB5' },
-  { key: 'run', label: 'Run', color: '#f97316' },
-  { key: 'swim', label: 'Swim', color: '#599FD0' },
-  { key: 'strength', label: 'Strength', color: '#8b5cf6' },
+  { key: 'bike', labelKey: 'planner:sports.bike', color: '#767EB5' },
+  { key: 'run', labelKey: 'planner:sports.run', color: '#f97316' },
+  { key: 'swim', labelKey: 'planner:sports.swim', color: '#599FD0' },
+  { key: 'strength', labelKey: 'strength', color: '#8b5cf6' },
 ];
 
 /**
@@ -85,14 +89,14 @@ function SportCell({ totals, target, unit, color, editable, onCommit }) {
   };
 
   const scheduled = unit === 'km'
-    ? (totals?.plannedDist ? `${((totals.plannedDist) / 1000).toFixed(1)} km scheduled` : null)
-    : (totals?.plannedSec ? `${fmtHours(totals.plannedSec)} scheduled` : null);
+    ? (totals?.plannedDist ? tr('kmScheduled', { n: ((totals.plannedDist) / 1000).toFixed(1) }) : null)
+    : (totals?.plannedSec ? tr('hScheduled', { n: fmtHours(totals.plannedSec) }) : null);
   // Sessions live in the title rather than columns of their own: four more
   // columns of counts would double the table's width to say something a coach
   // only asks about the odd week.
   const title = [
-    totals?.count ? `${totals.count} done` : null,
-    totals?.plannedCount ? `${totals.plannedCount} planned` : null,
+    totals?.count ? tr('nDone', { n: totals.count }) : null,
+    totals?.plannedCount ? tr('nPlanned', { n: totals.plannedCount }) : null,
     scheduled,
   ].filter(Boolean).join(' · ');
 
@@ -141,7 +145,7 @@ function SportTotalCell({ sports, targets, unit }) {
   if (!done && !hasTarget) return <span className="text-slate-300">—</span>;
   const pct = hasTarget && target > 0 ? Math.round((doneRaw / target) * 100) : null;
   return (
-    <span className="tabular-nums whitespace-nowrap" title={pct != null ? `${pct}% of the week's target` : undefined}>
+    <span className="tabular-nums whitespace-nowrap" title={pct != null ? tr('weekTarget', { pct }) : undefined}>
       <span className="font-bold text-slate-700">{done || '—'}</span>
       {hasTarget && (
         <span className="text-slate-400"> / {unit === 'km' ? Math.round(target) : fmtHours(target * 3600)}</span>
@@ -164,9 +168,9 @@ function TestsCell({ tests, onOpenTest, onPlanTest, canPlan }) {
           type="button"
           onClick={onPlanTest}
           className="text-[11px] font-semibold text-slate-300 hover:text-primary transition-colors"
-          title="Put a lactate test in this week"
+          title={tr('putTest')}
         >
-          + test
+          {tr('plusTest')}
         </button>
       )
       : <span className="text-slate-300">—</span>;
@@ -184,7 +188,7 @@ function TestsCell({ tests, onOpenTest, onPlanTest, canPlan }) {
           style={t.done
             ? { backgroundColor: '#fee2e2', color: '#b91c1c' }
             : { backgroundColor: '#f1f5f9', color: '#64748b', border: '1px dashed #cbd5e1' }}
-          title={`${t.title}${t.sport ? ` · ${t.sport}` : ''} · ${t.date}${t.done ? '' : ' (planned)'}`}
+          title={`${t.title}${t.sport ? ` · ${t.sport}` : ''} · ${t.date}${t.done ? '' : ` ${tr('plannedTag')}`}`}
         >
           <span className="block truncate">{t.title}</span>
           {t.result && (
@@ -196,12 +200,12 @@ function TestsCell({ tests, onOpenTest, onPlanTest, canPlan }) {
               being measured against the older one. */}
           {t.zones === 'in-use' && (
             <span className="block text-[9px] font-bold uppercase tracking-wide text-emerald-600">
-              zones in use
+              {tr('inUse')}
             </span>
           )}
           {t.zones === 'not-applied' && (
             <span className="block text-[9px] font-bold uppercase tracking-wide text-amber-600">
-              zones not applied
+              {tr('notApplied')}
             </span>
           )}
         </button>
@@ -283,7 +287,7 @@ function WeekRow({ row, peakWeeklyTss, onChange, editable, isEven, onOpenTest, o
             }}
           >
             <option value="">—</option>
-            {PERIODS.map((p) => <option key={p} value={p}>{p}</option>)}
+            {PERIODS.map((p) => <option key={p} value={p}>{tc(p)}</option>)}
           </select>
         ) : (
           <span
@@ -314,7 +318,7 @@ function WeekRow({ row, peakWeeklyTss, onChange, editable, isEven, onOpenTest, o
         {row.completedTss > 0
           ? <span className="tabular-nums font-semibold text-primary">{row.completedTss}</span>
           : row.plannedTss > 0
-            ? <span className="tabular-nums text-slate-400" title="Scheduled, not done yet">{row.plannedTss}*</span>
+            ? <span className="tabular-nums text-slate-400" title={tr('notDone')}>{row.plannedTss}*</span>
             : <span className="text-slate-300">0</span>}
       </td>
       {SPORT_COLS.map((c) => (
@@ -374,10 +378,13 @@ function WeekRow({ row, peakWeeklyTss, onChange, editable, isEven, onOpenTest, o
 }
 
 export default function AtpTable({ rows = [], peakWeeklyTss = 700, onWeekChange, editable = true, onOpenTest = null, onPlanTest = null, unit = 'hours' }) {
-  const months = useMemo(() => groupRowsByMonth(rows), [rows]);
+  const { language } = useTranslation('atp');
+  // Month names follow the language.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const months = useMemo(() => groupRowsByMonth(rows), [rows, language]);
 
   if (!rows.length) {
-    return <div className="py-10 text-center text-sm text-slate-400">This plan has no weeks yet.</div>;
+    return <div className="py-10 text-center text-sm text-slate-400">{tr('noWeeks')}</div>;
   }
 
   return (
@@ -385,28 +392,28 @@ export default function AtpTable({ rows = [], peakWeeklyTss = 700, onWeekChange,
       <table className="min-w-full border-collapse">
         <thead className="sticky top-0 z-20 bg-slate-100">
           <tr>
-            <th className={`${TH} text-left sticky left-0 z-30 bg-slate-100`}>Week</th>
-            <th className={`${TH} text-center`}>Weeks to<br />Event</th>
-            <th className={`${TH} text-left`}>Event</th>
-            <th className={`${TH} text-center`}>Priority</th>
-            <th className={`${TH} text-left`}>Period</th>
+            <th className={`${TH} text-left sticky left-0 z-30 bg-slate-100`}>{tr('h.week')}</th>
+            <th className={`${TH} text-center`}>{tr('h.weeksTo')}<br />{tr('h.toEvent')}</th>
+            <th className={`${TH} text-left`}>{tr('h.event')}</th>
+            <th className={`${TH} text-center`}>{tr('h.priority')}</th>
+            <th className={`${TH} text-left`}>{tr('h.period')}</th>
             <th className={`${TH} text-right`}>TSS</th>
-            <th className={`${TH} text-right`}>Completed</th>
+            <th className={`${TH} text-right`}>{tr('completed')}</th>
             {SPORT_COLS.map((c) => (
               <th key={c.key} className={`${TH} text-right`} style={{ color: c.color }}>
-                {c.label}<br />{unit === 'km' ? 'km done/target' : 'h done/target'}
+                {tr(c.labelKey)}<br />{unit === 'km' ? tr('h.kmDone') : tr('h.hDone')}
               </th>
             ))}
             <th className={`${TH} text-right text-slate-600`}>
-              Total<br />{unit === 'km' ? 'km done/target' : 'h done/target'}
+              {tr('h.total')}<br />{unit === 'km' ? tr('h.kmDone') : tr('h.hDone')}
             </th>
-            <th className={`${TH} text-left`}>Tests</th>
-            <th className={`${TH} text-center`}>Ramp<br />Rate</th>
-            <th className={`${TH} text-left`}>Details</th>
-            <th className={`${TH} text-center text-blue-500`}>Fitness (CTL)<br />ATP</th>
-            <th className={`${TH} text-center text-blue-700`}>Fitness (CTL)<br />Actual</th>
-            <th className={`${TH} text-center text-amber-600`}>Form (TSB)<br />ATP</th>
-            <th className={`${TH} text-center text-orange-600`}>Form (TSB)<br />Actual</th>
+            <th className={`${TH} text-left`}>{tr('h.tests')}</th>
+            <th className={`${TH} text-center`}>{tr('h.ramp')}<br />{tr('h.rate')}</th>
+            <th className={`${TH} text-left`}>{tr('h.details')}</th>
+            <th className={`${TH} text-center text-blue-500`}>{tr('fitness')}<br />ATP</th>
+            <th className={`${TH} text-center text-blue-700`}>{tr('fitness')}<br />{tr('actual')}</th>
+            <th className={`${TH} text-center text-amber-600`}>{tr('form')}<br />ATP</th>
+            <th className={`${TH} text-center text-orange-600`}>{tr('form')}<br />{tr('actual')}</th>
           </tr>
         </thead>
         <tbody>

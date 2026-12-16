@@ -1,0 +1,449 @@
+{
+  "appleHealth": {
+    "connectHint": "Propojte Apple Health v Nastavení a uvidíte klidovou TF, spánek a HRV.",
+    "lowHr": "Nejnižší TF"
+  },
+  "formTeaser": {
+    "empty": "Jakmile se tréninky synchronizují ze Stravy, Garminu nebo Apple Health, LaChart každý den spočítá, jak jste odpočatí."
+  },
+  "healthEpisode": {
+    "noRunning": "Bez běhu",
+    "title": "Zdraví",
+    "more": "+{{count}} další",
+    "medical": "Před dalším tréninkem si to nechte vyšetřit.",
+    "volumePct": "{{pct}} % objemu před zraněním",
+    "weeklyCeiling": "Týdenní strop",
+    "speedCap": "Limit rychlosti {{pct}} %",
+    "sessionsPerWeek": "Tréninky / týden",
+    "checkIn": "Zapsat stav"
+  },
+  "newTest": {
+    "selectAthlete": "Nejdřív vyberte sportovce – účet testera nemůže ukládat testy sám sobě.",
+    "noAthlete": "Nepodařilo se určit sportovce pro tento test.",
+    "saveFailed": "Test se nepodařilo uložit",
+    "eyebrow": "Laboratorní test",
+    "title": "Nový test",
+    "saving": "Ukládám test…"
+  },
+  "dismiss": "Zavřít",
+  "checklist": {
+    "title": "Začínáme",
+    "connect": {
+      "label": "Připojte zdroj dat",
+      "desc": "Strava, Garmin nebo Apple Health"
+    },
+    "zones": {
+      "label": "Nastavte si tréninkové zóny",
+      "desc": "LT1, LT2 a max. TF – z testu nebo ručně",
+      "cta": "Nastavit zóny"
+    },
+    "plan": {
+      "label": "Naplánujte trénink",
+      "desc": "Sestavte si týden v plánovači",
+      "cta": "Plánovat"
+    },
+    "athlete": {
+      "label": "Pozvěte sportovce",
+      "desc": "Trénujte a sledujte své sportovce",
+      "cta": "Pozvat"
+    }
+  },
+  "trialOffer": {
+    "headlineTest": "Vaše zóny už měří váš trénink. Podívejte se na zbytek.",
+    "headlineNoTest": "Trénink už tu máte. Teď si ho naplánujte.",
+    "bulletHistory": "Celá historie testů, nejen ten poslední",
+    "bulletCalendar": "Plánujte si týden v kalendáři",
+    "bulletForm": "Forma, kondice a únava sledované po každém tréninku",
+    "bulletWatch": "Strukturované tréninky rovnou do hodinek",
+    "bulletAthletes": "Neomezený počet sportovců v jednom týmu",
+    "start": "Začít {{days}} dní zdarma",
+    "terms": "{{days}} dní zdarma, poté {{price}} měsíčně. Když zrušíte před koncem, nic neplatíte. Zkušební verze se spouští na lachart.net ve vašem prohlížeči."
+  },
+  "connectModal": {
+    "appleHealthError": "Apple Health se nepodařilo načíst. Ve Zdraví → Profil → Aplikace → LaChart povolte Spánek, Klidovou TF a HRV a zkuste to znovu.",
+    "title": "Připojte svá data",
+    "subtitle": "Synchronizujte aktivity a historii tréninků ze Stravy nebo Garminu – kola, tempo, tepovou frekvenci a další.",
+    "subtitleAppleHealth": "Přidejte Apple Health pro spánek, klidovou TF a regeneraci podle HRV.",
+    "openingStrava": "Otevírám Stravu…",
+    "connectStrava": "Připojit Stravu",
+    "openingGarmin": "Otevírám Garmin…",
+    "connectGarmin": "Připojit Garmin",
+    "readingAppleHealth": "Načítám Apple Health…",
+    "connectAppleHealth": "Připojit Apple Health",
+    "later": "Možná později"
+  },
+  "insights": {
+    "plannedDay": "{{date}} · plán",
+    "title": "Přehled výkonnosti",
+    "prevDay": "Předchozí den",
+    "nextDay": "Další den",
+    "basedOnPlanned": "Podle {{tss}} plánovaných TSS",
+    "needZones": "Nastavte FTP / LT2 a tepové zóny a z tréninků se začne počítat forma a kondice.",
+    "setUpZones": "Nastavit zóny"
+  },
+  "weekStrip": {
+    "prevWeek": "Předchozí týden",
+    "nextWeek": "Další týden",
+    "raceDay": "Den závodu"
+  },
+  "hero": {
+    "formLast": "Forma · posledních {{range}}",
+    "helpAria": "Co znamená kondice, únava a forma?",
+    "viewStatus": "Stav",
+    "viewFormChart": "Graf formy",
+    "noData": "Zatím žádná data",
+    "legendCtl": "CTL (Kondice)",
+    "legendAtl": "ATL (Únava)",
+    "legendTsb": "TSB (Forma)"
+  },
+  "zoneDist": {
+    "polarized": "Polarizovaný",
+    "zone2Focus": "Důraz na Z2",
+    "thresholdHeavy": "Hodně prahu",
+    "pyramidal": "Pyramidový",
+    "all": "Vše",
+    "title": "Čas v zónách",
+    "rangeWeek": "Týden",
+    "rangeLastWeek": "Minulý týd.",
+    "rangeMonth": "Měsíc",
+    "rangeLastMonth": "Minulý měs.",
+    "empty": {
+      "title": "Žádná data o zónách",
+      "power": "Nahrajte soubory FIT s daty o výkonu a uvidíte výkonové zóny",
+      "all": "Nahrajte soubory FIT nebo udělejte laktátový test a zóny se začnou sledovat",
+      "sport": "Za toto období nejsou data o zónách ({{sport}})"
+    },
+    "time": "Čas",
+    "share": "Podíl"
+  },
+  "zones": {
+    "z1": {
+      "name": "Regenerace",
+      "desc": "Velmi lehké úsilí. Podporuje prokrvení a aktivní regeneraci a buduje aerobní základ s minimální únavou."
+    },
+    "z2": {
+      "name": "Vytrvalost",
+      "desc": "Pohodlné aerobní tempo. Základ rozvoje vytrvalosti – spalování tuků, hustota mitochondrií."
+    },
+    "z3": {
+      "name": "Tempo",
+      "desc": "Střední až těžké. Rozvíjí laktátový práh a svalovou vytrvalost. Zařazujte střídmě vedle práce v Z2."
+    },
+    "z4": {
+      "name": "Práh",
+      "desc": "Těžké úsilí kolem LT2. Zvyšuje anaerobní práh a schopnost udržet vysoký výkon/tempo."
+    },
+    "z5": {
+      "name": "VO2max",
+      "desc": "Maximální úsilí. Zvyšuje VO₂max a nervosvalový výkon. Jen krátké úseky – regenerace je velmi náročná."
+    }
+  },
+  "weekly": {
+    "shareLabel": "Týdenní souhrn",
+    "shareAria": "Sdílet tento týden",
+    "time": "Čas",
+    "dist": "Vzdál.",
+    "sessions": "Tréninky",
+    "balance": "Tréninková bilance",
+    "helpAria": "Co znamená forma, kondice a únava?",
+    "whatIsThis": "Co to je?",
+    "status": {
+      "achieved": "Splněno",
+      "onTarget": "Podle plánu",
+      "building": "Rozpracováno",
+      "below": "Pod plánem",
+      "notStarted": "Nezahájeno"
+    },
+    "dailyTss": "Denní TSS",
+    "dailyTime": "Denní čas",
+    "dailyDistance": "Denní vzdálenost"
+  },
+  "sport": {
+    "bike": "Kolo",
+    "run": "Běh",
+    "swim": "Plavání"
+  },
+  "carousel": {
+    "vsLastWeek": "— vs. minulý týd.",
+    "ofPlanned": "z {{planned}}",
+    "backToThisWeek": "Zpět na tento týden",
+    "shareAria": "Sdílet týdenní souhrn",
+    "activities": "Aktivity",
+    "bySport": "{{week}} · podle sportu",
+    "load": "{{week}} · zátěž",
+    "avgPerDay": "Ø/den",
+    "cardAria": "Karta {{n}}"
+  },
+  "lastTest": {
+    "notEnoughData": "Málo dat",
+    "noCurve": "Žádná data křivky",
+    "emptyTitle": "Poslední laboratorní test",
+    "empty": "Zatím žádné testy",
+    "trendTitle": "Vývoj prahů",
+    "trendSubtitle": "LT1 a LT2 v čase",
+    "thresholdCaps": "PRÁH",
+    "aerobicCaps": "AEROBNÍ",
+    "nowTitle": "Kde jste teď",
+    "measuredTitle": "Poslední laktátový test",
+    "estimatedFrom_one": "Odhad z {{count}} tréninku od {{date}}",
+    "estimatedFrom_few": "Odhad ze {{count}} tréninků od {{date}}",
+    "estimatedFrom_many": "Odhad z {{count}} tréninku od {{date}}",
+    "estimatedFrom_other": "Odhad z {{count}} tréninků od {{date}}",
+    "stages_one": "{{count}} stupeň",
+    "stages_few": "{{count}} stupně",
+    "stages_many": "{{count}} stupně",
+    "stages_other": "{{count}} stupňů",
+    "viewNow": "Teď",
+    "viewTested": "Test",
+    "reviewed": "Zkontrolováno",
+    "baseLa": "Klidový LA",
+    "peakLa": "Max. LA",
+    "zonesHeader": "Zóny · {{metric}} · TF",
+    "openFull": "Otevřít celý test",
+    "trendFooter_one": "Poslední {{count}} test · <b>{{pct}}</b> LT2 za 90 dní",
+    "trendFooter_few": "Poslední {{count}} testy · <b>{{pct}}</b> LT2 za 90 dní",
+    "trendFooter_many": "Poslední {{count}} testu · <b>{{pct}}</b> LT2 za 90 dní",
+    "trendFooter_other": "Posledních {{count}} testů · <b>{{pct}}</b> LT2 za 90 dní"
+  },
+  "editor": {
+    "plannedAvgSpeed": "Plánovaná prům. rychlost",
+    "plannedAvgPace": "Plánované prům. tempo",
+    "errDuration": "Zadejte, jak dlouho to trvalo.",
+    "errTss": "Zadejte TSS – bez výkonu nebo TF ho nejde spočítat.",
+    "errSave": "Nepodařilo se uložit.",
+    "errPairing": "Spárování se nepodařilo změnit.",
+    "errSaveFailed": "Uložení se nezdařilo",
+    "errDeleteFailed": "Smazání se nezdařilo",
+    "eyebrowLinked": "Plán · spárováno",
+    "eyebrow": "Plánovaný trénink",
+    "untitled": "Bez názvu",
+    "editInPlanner": "Upravit v plánovači",
+    "enterDone": "+ Zadat, co jste opravdu odtrénovali",
+    "saveCompleted": "Uložit jako splněné",
+    "openCompleted": "Otevřít dokončenou aktivitu",
+    "pairedSession": "Spárovaný trénink",
+    "pairWith": "Spárovat s tréninkem",
+    "activity": "Aktivita",
+    "unpair": "Zrušit spárování",
+    "pairDifferent": "Spárovat s jiným tréninkem",
+    "pair": "Spárovat",
+    "structure": "Struktura tréninku",
+    "titlePlaceholder": "např. Práh 4×8'",
+    "category": "Kategorie",
+    "noCategory": "Bez kategorie",
+    "commentLabel": "Komentář · zobrazí se na kartě v kalendáři",
+    "commentPlaceholder": "např. 3×30 LT1",
+    "descLabel": "Popis / poznámky trenéra",
+    "descPlaceholder": "Zaměření, kontext, pocit…",
+    "editSteps": "Upravit kroky a šablony",
+    "buildSession": "Sestavit trénink – kroky, šablony",
+    "exportZwo": "Export ZWO",
+    "exportTcx": "Export TCX",
+    "exportFailed": "Export se nezdařil",
+    "exportFailedMsg": "Export se nezdařil: {{msg}}",
+    "startWorkout": "Spustit trénink",
+    "confirmDelete": "Potvrdit?",
+    "autosaveHint": "Změny se ukládají průběžně"
+  },
+  "teasers": {
+    "freeTests": "Testy zdarma",
+    "yourLt2Value": "Váš LT2: {{value}}",
+    "allUsed": "Všechny testy zdarma jsou vyčerpané",
+    "limitHintBike": "Z vašeho testu na kole z {{date}}. Až další test ukáže, jestli se posunul.",
+    "limitHintRun": "Z vašeho běžeckého testu z {{date}}. Až další test ukáže, jestli se posunul.",
+    "limitHintSwim": "Z vašeho plaveckého testu z {{date}}. Až další test ukáže, jestli se posunul.",
+    "limitHintNone": "Vaše testy tu zůstanou tak jako tak. Na přidání dalšího je potřeba Premium.",
+    "daysAgoLabel_one": "Den zpět",
+    "daysAgoLabel_few": "Dny zpět",
+    "daysAgoLabel_many": "Dne zpět",
+    "daysAgoLabel_other": "Dní zpět",
+    "lt2OnTestDay": "LT2 v den testu: {{value}}",
+    "yourLastTest": "Váš poslední test",
+    "sinceMoved": "Trénink od té doby ho nejspíš posunul.",
+    "sinceFresh": "Každý další synchronizovaný trénink se vyhodnotí podle tohoto testu.",
+    "benchEmptyBike": "Přidejte test na kole s jasnými prahy a LaChart ho zařadí mezi skutečné laktátové testy ostatních sportovců.",
+    "benchEmptyRun": "Přidejte běžecký test s jasnými prahy a LaChart ho zařadí mezi skutečné laktátové testy ostatních sportovců.",
+    "benchEmptySwim": "Přidejte plavecký test s jasnými prahy a LaChart ho zařadí mezi skutečné laktátové testy ostatních sportovců.",
+    "yourLt2": "Váš LT2",
+    "benchHintBike": "Z vašeho posledního testu na kole. Jak si stojíte mezi ostatními sportovci v LaChartu?",
+    "benchHintRun": "Z vašeho posledního běžeckého testu. Jak si stojíte mezi ostatními sportovci v LaChartu?",
+    "benchHintSwim": "Z vašeho posledního plaveckého testu. Jak si stojíte mezi ostatními sportovci v LaChartu?",
+    "profileEmpty": "Jakmile se synchronizují vaše jízdy a běhy, LaChart z nich vykreslí váš profil výkonu nebo tempa.",
+    "bestAvgPace": "Nejlepší prům. tempo",
+    "bestAvg": "Nejlepší průměr",
+    "runs": "běhy",
+    "rides": "jízdy",
+    "runsInView_one": "{{count}} běh v tomto zobrazení",
+    "runsInView_few": "{{count}} běhy v tomto zobrazení",
+    "runsInView_many": "{{count}} běhu v tomto zobrazení",
+    "runsInView_other": "{{count}} běhů v tomto zobrazení",
+    "ridesInView_one": "{{count}} jízda v tomto zobrazení",
+    "ridesInView_few": "{{count}} jízdy v tomto zobrazení",
+    "ridesInView_many": "{{count}} jízdy v tomto zobrazení",
+    "ridesInView_other": "{{count}} jízd v tomto zobrazení",
+    "bestHintRide": "Váš nejlepší průměr za trénink.",
+    "bestHintRideDate": "Váš nejlepší průměr za trénink, {{date}}.",
+    "bestHintRun": "Váš nejlepší průměr za trénink nad 3 km.",
+    "bestHintRunDate": "Váš nejlepší průměr za trénink nad 3 km, {{date}}.",
+    "profileEnough": "Dost na to, aby se začal kreslit váš profil."
+  },
+  "trackerPrompt": {
+    "caption": "Z testu, který jste právě uložili",
+    "lt1": "LT1 · aerobní",
+    "lt2": "LT2 · anaerobní"
+  },
+  "verdict": {
+    "title": "Verdikt",
+    "latest": "Poslední",
+    "hide": "Skrýt detail",
+    "more": "Maximum, efektivita a prognóza",
+    "vsLast": "vs. minule",
+    "bestEver": "Maximum",
+    "efficiency": "Efektivita",
+    "needsPowerHr": "chce výkon + TF",
+    "nextSession": "Další trénink",
+    "needsSessions": "chce 3+ tréninky"
+  },
+  "benchmark": {
+    "top": "Top {{pct}} %",
+    "betterThan": "Lepší než {{pct}} %",
+    "median": "medián {{value}}",
+    "title": "Srovnání s komunitou",
+    "all": "Všichni",
+    "subtitle": "{{sport}} · skutečné laktátové testy komunity LaChart",
+    "loading": "Načítám data komunity…",
+    "notEnough": "Zatím málo sportovců",
+    "pending": "Data komunity se načítají – zkuste to za chvíli.",
+    "lt2Title": "LT2 · Anaerobní práh",
+    "lt1Title": "LT1 · Aerobní práh",
+    "ratioTitle": "Poměr intenzity LT1 / LT2",
+    "saveTest": "Uložte laktátový test se 4+ stupni a uvidíte svou pozici.",
+    "subtitleCount_one": "{{sport}} · poslední laktátový test {{count}} sportovce",
+    "subtitleCount_few": "{{sport}} · poslední laktátový test {{count}} sportovců",
+    "subtitleCount_many": "{{sport}} · poslední laktátový test {{count}} sportovce",
+    "subtitleCount_other": "{{sport}} · poslední laktátový test {{count}} sportovců",
+    "insufficientBike_one": "Zatím {{count}} cyklista – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientBike_few": "Zatím {{count}} cyklisté – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientBike_many": "Zatím {{count}} cyklisty – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientBike_other": "Zatím {{count}} cyklistů – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientRun_one": "Zatím {{count}} běžec – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientRun_few": "Zatím {{count}} běžci – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientRun_many": "Zatím {{count}} běžce – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientRun_other": "Zatím {{count}} běžců – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientSwim_one": "Zatím {{count}} plavec – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientSwim_few": "Zatím {{count}} plavci – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientSwim_many": "Zatím {{count}} plavce – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později.",
+    "insufficientSwim_other": "Zatím {{count}} plavců – srovnání se odemkne od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte později."
+  },
+  "predicted": {
+    "confidence": {
+      "high": "spolehlivý odhad",
+      "medium": "slušný odhad",
+      "low": "hrubý odhad"
+    },
+    "zones": {
+      "z1": "Regenerace",
+      "z2": "Aerobní",
+      "z3": "Tempo",
+      "z4": "Práh",
+      "z5": "VO₂max"
+    },
+    "derived": "odvozeno",
+    "typical": "(typicky)",
+    "noTestBike": "Zatím žádný test na kole",
+    "noTestRun": "Zatím žádný běžecký test",
+    "emptyBike": "Na odhad prahů zatím také není dost dat. Zadejte v profilu FTP nebo přidejte laktátový test a tady bude vaše křivka.",
+    "emptyRun": "Na odhad prahů zatím také není dost dat. Zadejte v profilu prahové tempo nebo přidejte laktátový test a tady bude vaše křivka.",
+    "addLactateTest": "Přidat laktátový test",
+    "title": "Vaše odhadovaná křivka",
+    "explainSourceHr": "Laktátový test jste zatím nezadali, takže tohle je křivka, kterou naznačuje váš trénink. Prahy vycházejí z: {{source}}, tepové frekvence z typického procenta vašeho maxima. Hodnoty laktátu odpovídají populační křivce ukotvené na 4 mmol – ne vaší krvi, proto je čára přerušovaná.",
+    "explainSource": "Laktátový test jste zatím nezadali, takže tohle je křivka, kterou naznačuje váš trénink. Prahy vycházejí z: {{source}}. Hodnoty laktátu odpovídají populační křivce ukotvené na 4 mmol – ne vaší krvi, proto je čára přerušovaná.",
+    "explainHr": "Laktátový test jste zatím nezadali, takže tohle je křivka, kterou naznačuje váš trénink. Tepové frekvence vycházejí z typického procenta vašeho maxima. Hodnoty laktátu odpovídají populační křivce ukotvené na 4 mmol – ne vaší krvi, proto je čára přerušovaná.",
+    "explain": "Laktátový test jste zatím nezadali, takže tohle je křivka, kterou naznačuje váš trénink. Hodnoty laktátu odpovídají populační křivce ukotvené na 4 mmol – ne vaší krvi, proto je čára přerušovaná.",
+    "doTheTest": "<b>Udělejte test a přestane to být odhad.</b> Skutečná křivka ukotví prahy podle krve a každý další trénink se pak vyhodnotí proti ní – uvidíte, jak se křivka hýbe, i bez dalšího testu.",
+    "addTest": "Přidat test",
+    "refine": "Zpřesnit na webu"
+  },
+  "sinceTest": {
+    "modeTraining": "Trénink",
+    "modeHistory": "Historie testů",
+    "modeBoth": "Obojí",
+    "modeTest": "Jen test",
+    "legendTestDay": "— — den testu",
+    "legendTraining": "— z tréninku",
+    "legendHistory": "— z historie testů",
+    "title": "Od vašeho testu",
+    "sessionsRead": "vyhodnoceno {{read}}/{{total}} tréninků",
+    "readAgainstBike": "Vyhodnoceno podle posledního testu na kole ({{date}}) – kde jste teď, ukáže jen trénink po něm.",
+    "readAgainstRun": "Vyhodnoceno podle posledního běžeckého testu ({{date}}) – kde jste teď, ukáže jen trénink po něm.",
+    "measured": "změřeno",
+    "fromTraining": "z tréninku",
+    "fromHistory": "z historie testů",
+    "openFull": "Otevřít celý rozbor"
+  },
+  "day": {
+    "comments_one": "{{count}} komentář",
+    "comments_few": "{{count}} komentáře",
+    "comments_many": "{{count}} komentáře",
+    "comments_other": "{{count}} komentářů",
+    "feeling": {
+      "great": "Skvěle",
+      "good": "Dobře",
+      "ok": "Ujde to",
+      "tough": "Těžké",
+      "rough": "Špatně"
+    },
+    "planAria": "Naplánovat trénink na tento den",
+    "plan": "Plán",
+    "rpe": "· RPE {{rpe}}/10",
+    "noReflection": "Hodnocení závodu zatím chybí – přidejte ho z karty na přehledu.",
+    "training": "Trénink",
+    "plannedWorkout": "Plánovaný trénink",
+    "done": "Hotovo",
+    "planDur": "Plán: {{dur}}",
+    "restDay": "Volný den"
+  },
+  "page": {
+    "lapsError": "Kola ze Stravy se nepodařilo načíst automaticky – řádky můžete přidat ručně.",
+    "saveFailed": "Uložení se nezdařilo",
+    "backHomeAria": "Zpět na Domů",
+    "home": "Domů",
+    "overview": "Přehled tréninku",
+    "overviewHint": "Týdenní zátěž, čas v zónách, závody, časová osa",
+    "yourForm": "Vaše forma",
+    "yourZones": "Vaše zóny",
+    "noTest": {
+      "title": "Zatím žádný laktátový test",
+      "body": "Přidejte první test a LaChart spočítá LT1, LT2 a tréninkové zóny.",
+      "cta": "Přidat test →"
+    },
+    "trackerPrompt": {
+      "title": "Vaše zóny čekají",
+      "subtitle": "Máte prahy z laktátového testu, ale nic se podle nich neměří. Připojte hodinky a bude se měřit každý trénink.",
+      "caption": "Z vašeho posledního testu"
+    }
+  },
+  "locks": {
+    "week": {
+      "title": "Váš týden v číslech",
+      "u1": "Plán vs. skutečnost za každý týden",
+      "u2": "Zátěž podle sportu a tréninkový stres",
+      "u3": "Týdenní souhrn ke sdílení"
+    },
+    "races": {
+      "title": "Odpočet do závodu",
+      "u1": "Kondice v den závodu vs. dnes",
+      "u2": "Vyladění před závodem vložené do plánu jedním klepnutím"
+    },
+    "daily": {
+      "title": "Denní tréninkový stres",
+      "u1": "Tréninkový stres za každý den v týdnu oproti plánu"
+    },
+    "form": {
+      "title": "Forma a kondice",
+      "u1": "Kondice a únava aktualizované po každém tréninku",
+      "u2": "Trend za 90 dní, abyste viděli blížící se vrchol",
+      "u3": "Jakýkoli minulý den pro srovnání jednotlivých bloků"
+    }
+  }
+}

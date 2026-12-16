@@ -24,12 +24,26 @@ import ShareBrandLogo from './ShareBrandLogo';
 import { useSharePalette } from '../SharePaletteProvider';
 import { buildRoutePath } from '../shareRoutePath';
 import { ActivityShareBackground } from './activityShareChrome';
+import { getFixedT, getLanguage } from '../../../i18n';
+import { getLocale } from '../../../i18n/format';
+import tc from '../../../i18n/content';
+
+const tr = getFixedT('sharing');
 
 const W = 1080, H = 1920, PAD = 90;
 const FONT = '-apple-system, "SF Pro Display", system-ui, sans-serif';
 
 const SPORTCOL = { swim: '#599FD0', bike: '#767EB5', run: '#FF6B4A', strength: '#9AA3C9', other: '#9AA3C9' };
 const sportColor = (s) => SPORTCOL[pickSportKey(s)] || SPORTCOL.other;
+
+const DAY_KEYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+/** "MON" as the reader writes it; the key itself stays English because it is matched on. */
+const dayName = (key) => {
+  const i = DAY_KEYS.indexOf(key);
+  if (i < 0 || getLanguage() === 'en') return key;
+  // 1 January 2024 was a Monday.
+  return new Date(2024, 0, 1 + i).toLocaleDateString(getLocale('en'), { weekday: 'short' }).replace('.', '').toUpperCase();
+};
 
 // ── tiny SVG text helper ─────────────────────────────────────────────────────
 function Txt({ x, y, size, weight = 700, fill, anchor = 'start', ls, children }) {
@@ -121,14 +135,14 @@ export function WeeklyOverviewStory({ week, accent = '#767EB5', transparent = fa
   const C = useSharePalette();
   const k = week.kpis, t = week.totals;
   const kpis = [
-    { label: 'FITNESS', value: k.fitness, color: accent },
-    { label: 'FORM', value: k.form > 0 ? `+${k.form}` : `${k.form}`, color: k.form >= 0 ? C.pos : C.neg },
-    { label: 'FATIGUE', value: k.fatigue, color: C.neg },
+    { label: tr('FITNESS'), value: k.fitness, color: accent },
+    { label: tr('FORM'), value: k.form > 0 ? `+${k.form}` : `${k.form}`, color: k.form >= 0 ? C.pos : C.neg },
+    { label: tr('FATIGUE'), value: k.fatigue, color: C.neg },
   ];
   const tiles = [
-    { label: 'ACTIVITIES', value: `${t.activities}` },
-    { label: 'TIME', value: t.time },
-    { label: 'DISTANCE', value: `${t.distance} ${t.distanceUnit}` },
+    { label: tr('ACTIVITIES'), value: `${t.activities}` },
+    { label: tr('TIME'), value: t.time },
+    { label: tr('DISTANCE'), value: `${t.distance} ${t.distanceUnit}` },
     { label: 'TSS', value: `${t.tss}` },
   ];
   const maxTss = Math.max(1, ...week.days.map(d => d.tss));
@@ -137,10 +151,10 @@ export function WeeklyOverviewStory({ week, accent = '#767EB5', transparent = fa
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
       <StoryBackground transparent={transparent} theme={theme} />
       <Vignette transparent={transparent} />
-      <Header accent={accent} chip={`Week ${week.weekNo}`} />
+      <Header accent={accent} chip={tr('week', { n: week.weekNo })} />
 
-      {eyebrow(PAD, 320, 'Weekly summary', accent)}
-      <Txt x={PAD} y={452} size={128} weight={800} ls="-0.035em">This week</Txt>
+      {eyebrow(PAD, 320, tr('weekly'), accent)}
+      <Txt x={PAD} y={452} size={128} weight={800} ls="-0.035em">{tr('thisWeek')}</Txt>
       <Txt x={PAD} y={520} size={38} weight={600} fill={C.muted}>{week.rangeLabel}</Txt>
 
       {/* KPI trio */}
@@ -169,15 +183,15 @@ export function WeeklyOverviewStory({ week, accent = '#767EB5', transparent = fa
       })}
 
       {/* daily load bars */}
-      <Txt x={PAD} y={1430} size={26} weight={700} fill={C.faint} ls="2px">DAILY LOAD · TSS</Txt>
-      <Txt x={W - PAD} y={1430} size={26} weight={600} fill={C.muted} anchor="end">peak {week.days.reduce((a, b) => b.tss > a.tss ? b : a).key} · {maxTss}</Txt>
+      <Txt x={PAD} y={1430} size={26} weight={700} fill={C.faint} ls="2px">{tr('dailyLoad')}</Txt>
+      <Txt x={W - PAD} y={1430} size={26} weight={600} fill={C.muted} anchor="end">{tr('peak')} {dayName(week.days.reduce((a, b) => b.tss > a.tss ? b : a).key)} · {maxTss}</Txt>
       {week.days.map((d, i) => {
         const x = barAreaX + i * slot, h = Math.max(8, (d.tss / maxTss) * (barBot - barTop));
         const peak = d.tss === maxTss, bw = slot - 18;
         return (
           <g key={i}>
             <rect x={x + 9} y={barBot - h} width={bw} height={h} rx={12} fill={peak ? C.coral : accent} />
-            <Txt x={x + slot / 2} y={barBot + 44} size={24} weight={700} fill={C.muted} anchor="middle">{d.key[0]}</Txt>
+            <Txt x={x + slot / 2} y={barBot + 44} size={24} weight={700} fill={C.muted} anchor="middle">{dayName(d.key)[0]}</Txt>
           </g>
         );
       })}
@@ -199,8 +213,8 @@ export function WeeklyDaysStory({ week, accent = '#767EB5', transparent = false,
       <StoryBackground transparent={transparent} theme={theme} />
       <Vignette transparent={transparent} />
       <Header accent={accent} chip={week.rangeShort} />
-      {eyebrow(PAD, 280, 'Day by day', accent)}
-      <Txt x={PAD} y={344} size={70} weight={800} ls="-0.03em">Your training week</Txt>
+      {eyebrow(PAD, 280, tc('Day by day'), accent)}
+      <Txt x={PAD} y={344} size={70} weight={800} ls="-0.03em">{tr('trainWeek')}</Txt>
 
       {week.days.map((d, i) => {
         const y = top + i * (rowH + gap);
@@ -212,9 +226,9 @@ export function WeeklyDaysStory({ week, accent = '#767EB5', transparent = false,
           return (
             <g key={i}>
               <Box x={PAD} y={y} w={W - PAD * 2} h={rowH} r={26} />
-              <Txt x={PAD + 34} y={y + 64} size={26} weight={700} fill={C.muted} ls="1px">{d.key}</Txt>
+              <Txt x={PAD + 34} y={y + 64} size={26} weight={700} fill={C.muted} ls="1px">{dayName(d.key)}</Txt>
               <Txt x={PAD + 34} y={y + 116} size={44} weight={800}>{d.date}</Txt>
-              <Txt x={PAD + 250} y={y + rowH / 2 + 8} size={34} weight={600} fill={C.faint}>Rest day</Txt>
+              <Txt x={PAD + 250} y={y + rowH / 2 + 8} size={34} weight={600} fill={C.faint}>{tr('rest')}</Txt>
               <Txt x={W - PAD - 34} y={y + 64} size={36} weight={800} anchor="end">
                 {d.tss}<tspan style={{ fontSize: 22, fontWeight: 600, fill: C.faint }}> TSS</tspan>
               </Txt>
@@ -224,11 +238,11 @@ export function WeeklyDaysStory({ week, accent = '#767EB5', transparent = false,
         }
 
         const col = sportColor(s0.sport);
-        const sub = [s0.dur, s0.dist].filter(Boolean).join('  ·  ') + (more > 0 ? `   +${more} more` : '');
+        const sub = [s0.dur, s0.dist].filter(Boolean).join('  ·  ') + (more > 0 ? `   ${tr('more', { n: more })}` : '');
         return (
           <g key={i}>
             <Box x={PAD} y={y} w={W - PAD * 2} h={rowH} r={26} />
-            <Txt x={PAD + 34} y={y + 64} size={26} weight={700} fill={C.muted} ls="1px">{d.key}</Txt>
+            <Txt x={PAD + 34} y={y + 64} size={26} weight={700} fill={C.muted} ls="1px">{dayName(d.key)}</Txt>
             <Txt x={PAD + 34} y={y + 116} size={44} weight={800}>{d.date}</Txt>
             <rect x={PAD + 130} y={y + rowH / 2 - 42} width="84" height="84" rx="22" fill={col + '33'} />
             <g transform={`translate(${PAD + 149}, ${y + rowH / 2 - 23}) scale(1.92)`}>
@@ -269,16 +283,16 @@ export function WeeklyHeroStory({
   const t = week.totals;
   const k = week.kpis;
   const M = {
-    distance:   { value: `${t.distance}`, unit: t.distanceUnit, label: 'Distance', sub: `across ${t.activities} activities`, size: 250 },
-    tss:        { value: `${t.tss}`, unit: 'TSS', label: 'Training load', sub: `${t.time} of training`, size: 300 },
-    time:       { value: t.time, unit: '', label: 'Time trained', sub: `${t.activities} activities`, size: 156 },
-    activities: { value: `${t.activities}`, unit: 'sessions', label: 'Sessions', sub: `${t.time} · ${t.distance} ${t.distanceUnit}`, size: 300 },
+    distance:   { value: `${t.distance}`, unit: t.distanceUnit, label: tc('Distance'), sub: tr('across', { n: t.activities }), size: 250 },
+    tss:        { value: `${t.tss}`, unit: 'TSS', label: tr('load'), sub: tr('ofTraining', { time: t.time }), size: 300 },
+    time:       { value: t.time, unit: '', label: tr('trained'), sub: tr('activitiesN', { n: t.activities }), size: 156 },
+    activities: { value: `${t.activities}`, unit: tr('sessionsU'), label: tr('sessions'), sub: `${t.time} · ${t.distance} ${t.distanceUnit}`, size: 300 },
   }[metric];
   const secondary = [
-    { key: 'time', label: 'TIME', value: t.time },
+    { key: 'time', label: tr('TIME'), value: t.time },
     { key: 'tss', label: 'TSS', value: `${t.tss}` },
-    { key: 'fitness', label: 'FITNESS', value: `${k.fitness}`, color: accent },
-    { key: 'form', label: 'FORM', value: k.form > 0 ? `+${k.form}` : `${k.form}`, color: k.form >= 0 ? C.pos : C.neg },
+    { key: 'fitness', label: tr('FITNESS'), value: `${k.fitness}`, color: accent },
+    { key: 'form', label: tr('FORM'), value: k.form > 0 ? `+${k.form}` : `${k.form}`, color: k.form >= 0 ? C.pos : C.neg },
   ].filter((s) => secondaryMetrics[s.key] !== false);
   const maxTss = Math.max(1, ...week.days.map(d => d.tss));
   const cx = W / 2;
@@ -289,7 +303,7 @@ export function WeeklyHeroStory({
       <Vignette transparent={transparent} />
       <Header accent={accent} chip={week.rangeShort} />
 
-      <Txt x={cx} y={620} size={96} weight={800} anchor="middle" ls="-0.03em">This week</Txt>
+      <Txt x={cx} y={620} size={96} weight={800} anchor="middle" ls="-0.03em">{tr('thisWeek')}</Txt>
       <Txt x={cx} y={700} size={26} weight={700} fill={accent} anchor="middle" ls="5px">{M.label.toUpperCase()}</Txt>
       {/* hero value + unit — single <text> so the unit flows after the digits (no overlap) */}
       <Txt x={cx} y={900} size={M.size} weight={800} anchor="middle" ls="-0.04em">
@@ -330,7 +344,7 @@ export function WeeklyHeroStory({
           return (
             <g key={i}>
               <rect x={x + 9} y={bot - h} width={slot - 18} height={h} rx={12} fill={peak ? C.coral : accent} />
-              <Txt x={x + slot / 2} y={bot + 44} size={24} weight={700} fill={C.muted} anchor="middle">{d.key[0]}</Txt>
+              <Txt x={x + slot / 2} y={bot + 44} size={24} weight={700} fill={C.muted} anchor="middle">{dayName(d.key)[0]}</Txt>
             </g>
           );
         });
@@ -352,8 +366,8 @@ export function WeeklySportSplitStory({ week, accent = '#767EB5', transparent = 
       <StoryBackground transparent={transparent} theme={theme} />
       <Vignette transparent={transparent} />
       <Header accent={accent} chip={week.rangeShort} />
-      {eyebrow(PAD, 280, 'Sport split', accent)}
-      <Txt x={PAD} y={344} size={70} weight={800} ls="-0.03em">Where the hours went</Txt>
+      {eyebrow(PAD, 280, tc('Sport split'), accent)}
+      <Txt x={PAD} y={344} size={70} weight={800} ls="-0.03em">{tr('whereHours')}</Txt>
 
       {/* donut */}
       <g transform={`rotate(-90 ${cx} ${cy})`}>
@@ -367,9 +381,9 @@ export function WeeklySportSplitStory({ week, accent = '#767EB5', transparent = 
           );
         })}
       </g>
-      <Txt x={cx} y={cy - 36} size={26} weight={700} fill={C.faint} anchor="middle" ls="2px">TOTAL</Txt>
+      <Txt x={cx} y={cy - 36} size={26} weight={700} fill={C.faint} anchor="middle" ls="2px">{tr('total')}</Txt>
       <Txt x={cx} y={cy + 28} size={72} weight={800} anchor="middle" ls="-0.02em">{week.totals.time}</Txt>
-      <Txt x={cx} y={cy + 78} size={28} weight={600} fill={C.muted} anchor="middle">{week.totals.activities} activities</Txt>
+      <Txt x={cx} y={cy + 78} size={28} weight={600} fill={C.muted} anchor="middle">{tr('activitiesN', { n: week.totals.activities })}</Txt>
 
       {/* legend */}
       {week.sports.map((s, i) => {
@@ -381,8 +395,8 @@ export function WeeklySportSplitStory({ week, accent = '#767EB5', transparent = 
             <g transform={`translate(${PAD + 48}, ${y + rowH / 2 - 19}) scale(1.6)`}>
               <ShareSportGlyph sport={s.sport} color={col} strokeWidth={2.2} />
             </g>
-            <Txt x={PAD + 128} y={y + rowH / 2 - 6} size={38} weight={800}>{s.label}</Txt>
-            <Txt x={PAD + 128} y={y + rowH / 2 + 38} size={27} weight={500} fill={C.muted}>{s.time}  ·  {s.dist}  ·  {s.acts} act</Txt>
+            <Txt x={PAD + 128} y={y + rowH / 2 - 6} size={38} weight={800}>{tc(s.label)}</Txt>
+            <Txt x={PAD + 128} y={y + rowH / 2 + 38} size={27} weight={500} fill={C.muted}>{s.time}  ·  {s.dist}  ·  {s.acts} {tr('act')}</Txt>
             <Txt x={W - PAD - 36} y={y + rowH / 2 + 18} size={54} weight={800} fill={col} anchor="end">{pct}<tspan style={{ fontSize: 30 }}>%</tspan></Txt>
           </g>
         );
@@ -402,12 +416,12 @@ export function WeeklyStreakStory({ week, accent = '#767EB5', transparent = fals
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
       <StoryBackground transparent={transparent} theme={theme} />
       <Vignette transparent={transparent} />
-      <Header accent={accent} chip={`Week ${week.weekNo}`} />
+      <Header accent={accent} chip={tr('week', { n: week.weekNo })} />
 
-      {eyebrow(PAD, 470, 'Consistency', accent)}
-      <Txt x={PAD} y={580} size={96} weight={800} ls="-0.035em">Perfect</Txt>
-      <Txt x={PAD} y={672} size={96} weight={800} ls="-0.035em">week.</Txt>
-      <Txt x={PAD} y={742} size={38} weight={600} fill={C.muted}>Trained {st.activeDays} of 7 days · {week.totals.activities} sessions</Txt>
+      {eyebrow(PAD, 470, tc('Consistency'), accent)}
+      <Txt x={PAD} y={580} size={96} weight={800} ls="-0.035em">{tr('perfect1')}</Txt>
+      <Txt x={PAD} y={672} size={96} weight={800} ls="-0.035em">{tr('perfect2')}</Txt>
+      <Txt x={PAD} y={742} size={38} weight={600} fill={C.muted}>{tr('trainedDays', { days: st.activeDays, n: week.totals.activities })}</Txt>
 
       {/* 7-day check ring */}
       {week.days.map((d, i) => {
@@ -416,7 +430,7 @@ export function WeeklyStreakStory({ week, accent = '#767EB5', transparent = fals
           <g key={i}>
             <circle cx={x} cy={cy} r="52" fill={accent} />
             <path d="M-22,2 l14,15 l30,-32" transform={`translate(${x}, ${cy})`} fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-            <Txt x={x} y={cy + 110} size={26} weight={700} fill={C.muted} anchor="middle">{d.key[0]}</Txt>
+            <Txt x={x} y={cy + 110} size={26} weight={700} fill={C.muted} anchor="middle">{dayName(d.key)[0]}</Txt>
           </g>
         );
       })}
@@ -428,12 +442,12 @@ export function WeeklyStreakStory({ week, accent = '#767EB5', transparent = fals
           <g>
             <Box x={PAD} y={y} w={leftW} h={hCard} r={32} fill={accent} stroke="none" />
             <Txt x={PAD + 44} y={y + 230} size={150} weight={800} fill="#fff" ls="-0.04em">{st.weekStreak}</Txt>
-            <Txt x={PAD + 44} y={y + 300} size={34} weight={600} fill="rgba(255,255,255,0.92)">weeks in a row</Txt>
-            <Txt x={PAD + 44} y={y + 344} size={34} weight={600} fill="rgba(255,255,255,0.92)">hitting your plan</Txt>
+            <Txt x={PAD + 44} y={y + 300} size={34} weight={600} fill="rgba(255,255,255,0.92)">{tr('row1')}</Txt>
+            <Txt x={PAD + 44} y={y + 344} size={34} weight={600} fill="rgba(255,255,255,0.92)">{tr('row2')}</Txt>
 
             <Box x={PAD + leftW + 26} y={y} w={W - PAD * 2 - leftW - 26} h={hCard} r={32} />
             <Txt x={PAD + leftW + 64} y={y + 84} size={64} weight={800}>{st.last28Active}<tspan style={{ fontSize: 34, fontWeight: 600, fill: C.faint }}> / {st.last28}</tspan></Txt>
-            <Txt x={PAD + leftW + 64} y={y + 126} size={27} weight={600} fill={C.muted}>active days · last 4 weeks</Txt>
+            <Txt x={PAD + leftW + 64} y={y + 126} size={27} weight={600} fill={C.muted}>{tr('active28')}</Txt>
             {(() => {
               const gx = PAD + leftW + 64, gy = y + 170, cell = (W - PAD * 2 - leftW - 26 - 76 - 6 * 12) / 7;
               return grid.map((wk, r) => wk.map((v, c) => (
@@ -482,11 +496,11 @@ export function WeeklyTopSessionStory({
       <Header accent={accent} chip={week.rangeShort} />
 
       {/* badge */}
-      {(() => { const bw = top.badge.length * 16 + 92; return (
+      {(() => { const badge = tc(top.badge); const bw = badge.length * 16 + 92; return (
         <g>
           <rect x={PAD} y={420} width={bw} height={64} rx={32} fill={C.coral} />
           <path d="M0,-12 L3.5,-4 L12,-3 L6,3 L7.5,11 L0,7 L-7.5,11 L-6,3 L-12,-3 L-3.5,-4 Z" transform={`translate(${PAD + 38}, ${452})`} fill="#fff" />
-          <Txt x={PAD + 64} y={462} size={28} weight={700} fill="#fff" ls="0.5px">{top.badge}</Txt>
+          <Txt x={PAD + 64} y={462} size={28} weight={700} fill="#fff" ls="0.5px">{badge}</Txt>
         </g>
       ); })()}
 
@@ -495,7 +509,7 @@ export function WeeklyTopSessionStory({
       <g transform={`translate(${PAD + 28}, ${568}) scale(3.5)`}>
         <ShareSportGlyph sport={top.sport} color={col} strokeWidth={1.8} />
       </g>
-      <Txt x={PAD + 176} y={612} size={70} weight={800} ls="-0.025em">{top.title}</Txt>
+      <Txt x={PAD + 176} y={612} size={70} weight={800} ls="-0.025em">{tc(top.title)}</Txt>
       <Txt x={PAD + 176} y={664} size={36} weight={600} fill={C.muted}>{top.day}</Txt>
 
       {/* route map */}
@@ -524,7 +538,7 @@ export function WeeklyTopSessionStory({
         return (
           <g key={`${s.label}-${i}`}>
             <Box x={x} y={y} w={bw} h={130} r={26} />
-            <Txt x={x + 36} y={y + 78} size={28} weight={700} fill={C.faint} ls="2px">{s.label.toUpperCase()}</Txt>
+            <Txt x={x + 36} y={y + 78} size={28} weight={700} fill={C.faint} ls="2px">{tc(s.label).toUpperCase()}</Txt>
             <Txt x={x + bw - 36} y={y + 84} size={50} weight={800} anchor="end">{s.value}<tspan style={{ fontSize: 28, fontWeight: 600, fill: C.muted }}> {s.unit}</tspan></Txt>
           </g>
         );
@@ -572,15 +586,15 @@ export function WeeklyLactateStory({ week, accent = '#767EB5', transparent = fal
 
       {/* title block */}
       <path d="M0,-15 C4.4,-4.8 6.5,-1.8 6.5,1.8 A6.5,6.5 0 0,1 -6.5,1.8 C-6.5,-1.8 -4.4,-4.8 0,-15 z" transform={`translate(${PAD + 13}, ${300})`} fill={LT2C} />
-      {eyebrow(PAD + 36, 312, 'Lactate test', LT2C)}
-      <Txt x={PAD} y={420} size={92} weight={800} ls="-0.03em">New thresholds.</Txt>
+      {eyebrow(PAD + 36, 312, tc('Lactate test'), LT2C)}
+      <Txt x={PAD} y={420} size={92} weight={800} ls="-0.03em">{tr('newThr')}</Txt>
       <g transform={`translate(${PAD}, ${462}) scale(1.5)`}><ShareSportGlyph sport={L.sport} color={C.muted} strokeWidth={2} /></g>
-      <Txt x={PAD + 52} y={494} size={32} weight={600} fill={C.muted}>{L.day}  ·  {L.protocol}</Txt>
+      <Txt x={PAD + 52} y={494} size={32} weight={600} fill={C.muted}>{L.day}  ·  {tc(L.protocol)}</Txt>
 
       {/* chart card */}
       <Box x={chartX} y={chartY} w={chartW} h={chartH} r={32} />
-      <Txt x={chartX + 34} y={chartY + 46} size={24} weight={700} fill={C.faint} ls="2px">LACTATE · MMOL/L</Txt>
-      <Txt x={chartX + chartW - 34} y={chartY + 46} size={24} weight={700} fill={C.faint} anchor="end" ls="2px">{L.xLabel.toUpperCase()} · {L.xUnit}</Txt>
+      <Txt x={chartX + 34} y={chartY + 46} size={24} weight={700} fill={C.faint} ls="2px">{tr('lactateAxis')}</Txt>
+      <Txt x={chartX + chartW - 34} y={chartY + 46} size={24} weight={700} fill={C.faint} anchor="end" ls="2px">{tc(L.xLabel).toUpperCase()} · {L.xUnit}</Txt>
       {/* gridlines */}
       {[2, 4, 6, 8].map(g => (
         <g key={g}>
@@ -609,13 +623,13 @@ export function WeeklyLactateStory({ week, accent = '#767EB5', transparent = fal
             <Box x={x} y={y} w={bw} h={h} r={28} />
             <rect x={x} y={y} width={bw} height={6} rx={3} fill={tt.color} />
             <Txt x={x + 36} y={y + 70} size={34} weight={800} fill={tt.color}>{tt.label}</Txt>
-            <Txt x={x + 36 + tt.label.length * 22 + 16} y={y + 70} size={25} weight={600} fill={C.muted}>{tt.sub}</Txt>
+            <Txt x={x + 36 + tt.label.length * 22 + 16} y={y + 70} size={25} weight={600} fill={C.muted}>{tc(tt.sub)}</Txt>
             <Txt x={x + 36} y={y + 156} size={84} weight={800} ls="-0.03em">{tt.x}<tspan style={{ fontSize: 36, fontWeight: 600, fill: C.muted }}> W</tspan></Txt>
             <Txt x={x + 36} y={y + 210} size={28} weight={600} fill={C.muted}>{tt.hr} bpm    {Number(tt.lac).toFixed(1)} mmol</Txt>
             {tt.delta && (
               <g>
-                <rect x={x + 36} y={y + 232} width={tt.delta.length * 15 + 150} height={48} rx={24} fill="rgba(52,211,153,0.16)" />
-                <Txt x={x + 60} y={y + 264} size={26} weight={700} fill={C.pos}>↑ {tt.delta} vs last test</Txt>
+                <rect x={x + 36} y={y + 232} width={tt.delta.length * 15 + 150 + Math.max(0, tr('vsLast').length - 12) * 13} height={48} rx={24} fill="rgba(52,211,153,0.16)" />
+                <Txt x={x + 60} y={y + 264} size={26} weight={700} fill={C.pos}>↑ {tt.delta} {tr('vsLast')}</Txt>
               </g>
             )}
           </g>

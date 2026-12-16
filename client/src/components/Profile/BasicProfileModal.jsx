@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import Modal from '../Modal';
 import { useAuth } from '../../context/AuthProvider';
 import { heightLabel, weightLabel, resolveDistanceUnitSystem } from '../../utils/unitsConverter';
+import { useTranslation } from '../../i18n';
 
 const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
+  const { t } = useTranslation('profile');
   const { user } = useAuth();
   const unitSystem = resolveDistanceUnitSystem(user);
   const [formData, setFormData] = useState({});
@@ -68,7 +70,7 @@ const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
     setError('');
 
     if (!formData.name?.trim()) {
-      setError('Name is required');
+      setError(t('errors.nameRequired'));
       return;
     }
 
@@ -81,7 +83,7 @@ const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Complete Your Profile">
+    <Modal isOpen={isOpen} onClose={onClose} title={t('basicModal.title')}>
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 sm:p-4 sm:text-sm">
@@ -90,12 +92,12 @@ const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
         )}
 
         <p className="mb-3 text-xs leading-relaxed text-gray-600 sm:mb-4 sm:text-sm">
-          Let's start by completing your basic profile information.
+          {t('basicModal.intro')}
         </p>
 
         <div className="grid grid-cols-1 gap-3 min-w-0 md:grid-cols-2 md:gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Date of Birth *</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.dateOfBirthRequired')}</label>
             <input
               type="date"
               value={formData.dateOfBirth || ''}
@@ -106,18 +108,18 @@ const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
           </div>
           
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Address</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.address')}</label>
             <input
               type="text"
               value={formData.address || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-              placeholder="Enter your address"
+              placeholder={t('placeholders.address')}
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Phone</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.phone')}</label>
             <input
               type="tel"
               value={formData.phone || ''}
@@ -128,7 +130,7 @@ const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">{`Height (${heightLabel(unitSystem)})`}</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.heightUnit', { unit: heightLabel(unitSystem) })}</label>
             <input
               type="number"
               value={formData.height || ''}
@@ -140,7 +142,7 @@ const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">{`Weight (${weightLabel(unitSystem)})`}</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.weightUnit', { unit: weightLabel(unitSystem) })}</label>
             <input
               type="number"
               value={formData.weight || ''}
@@ -152,52 +154,52 @@ const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Sport *</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.sportRequired')}</label>
             <select
               value={formData.sport || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, sport: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
               required
             >
-              <option value="">Select sport</option>
-              <option value="triathlon">Triathlon</option>
-              <option value="cycling">Cycling</option>
-              <option value="running">Running</option>
-              <option value="swimming">Swimming</option>
+              <option value="">{t('placeholders.selectSport')}</option>
+              <option value="triathlon">{t('common:sports.triathlon')}</option>
+              <option value="cycling">{t('common:sports.bike')}</option>
+              <option value="running">{t('common:sports.run')}</option>
+              <option value="swimming">{t('common:sports.swim')}</option>
             </select>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Gender</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.gender')}</label>
             <select
               value={formData.gender || 'male'}
               onChange={(e) => setFormData(prev => ({ ...prev, gender: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
             >
-              <option value="male">Male</option>
-              <option value="female">Female</option>
+              <option value="male">{t('common:people.male')}</option>
+              <option value="female">{t('common:people.female')}</option>
             </select>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Specialization</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.specialization')}</label>
             <input
               type="text"
               value={formData.specialization || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, specialization: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-              placeholder="e.g. Long distance, Sprint..."
+              placeholder={t('placeholders.specialization')}
             />
           </div>
 
           <div className="space-y-2 md:col-span-2">
-            <label className="block text-sm font-semibold text-gray-700">Bio</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.bio')}</label>
             <textarea
               value={formData.bio || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
               rows={4}
               className="min-w-0 w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-              placeholder="Tell us about yourself..."
+              placeholder={t('placeholders.bio')}
             />
           </div>
         </div>
@@ -208,13 +210,13 @@ const BasicProfileModal = ({ isOpen, onClose, onSubmit, userData }) => {
             onClick={onClose}
             className="w-full rounded-xl border-2 border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-50 sm:w-auto sm:px-6 sm:py-3"
           >
-            Skip for now
+            {t('actions.skipForNow')}
           </button>
           <button
             type="submit"
             className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-primary-dark hover:shadow-lg sm:w-auto sm:px-6 sm:py-3"
           >
-            Continue
+            {t('common:actions.continue')}
           </button>
         </div>
       </form>

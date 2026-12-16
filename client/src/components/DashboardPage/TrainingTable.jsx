@@ -3,6 +3,11 @@ import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from '../../context/AuthProvider';
 import { resolveDistanceUnitSystem, paceUnit } from '../../utils/unitsConverter';
+import { useTranslation, getLanguage } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+// English keeps the browser's own date format, as before translations existed.
+const displayLocale = () => (getLanguage() === 'en' ? undefined : getLocale());
 
 const isCyclingSport = (sportRaw) => {
   const sport = String(sportRaw || '').toLowerCase();
@@ -18,20 +23,21 @@ const isCyclingSport = (sportRaw) => {
   );
 };
 
-const getSportDisplayName = (sportRaw) => {
+const getSportDisplayName = (sportRaw, t) => {
   const sport = String(sportRaw || '').toLowerCase();
-  if (sport === 'cycling') return 'Cycling';
-  if (sport === 'running') return 'Running';
-  if (sport === 'swimming') return 'Swimming';
+  if (sport === 'cycling') return t('common:sports.bike');
+  if (sport === 'running') return t('common:sports.run');
+  if (sport === 'swimming') return t('common:sports.swim');
   if (sport === 'highintensityintervaltraining') return 'HIIT';
-  if (sport === 'mountainbikeride') return 'Mountain Bike Ride';
-  if (sport === 'virtualride') return 'Virtual Ride';
-  if (sport === 'gravelride') return 'Gravel Ride';
-  if (sport === 'ebikeride') return 'E-Bike Ride';
+  if (sport === 'mountainbikeride') return t('table.sports.mountainBikeRide');
+  if (sport === 'virtualride') return t('table.sports.virtualRide');
+  if (sport === 'gravelride') return t('table.sports.gravelRide');
+  if (sport === 'ebikeride') return t('table.sports.eBikeRide');
   return sportRaw ? String(sportRaw).charAt(0).toUpperCase() + String(sportRaw).slice(1) : '-';
 };
 
 function TrainingRow({ training, activity, trainingId, sport, date, averagePace, status, onTrainingClick }) {
+  const { t } = useTranslation('dashboardCharts');
   // Omezíme délku názvu tréninku na 20 znaků
   const truncatedTraining = training.length > 18 ? training.substring(0, 18) + '..' : training;
   
@@ -74,7 +80,7 @@ function TrainingRow({ training, activity, trainingId, sport, date, averagePace,
       </div>
       <div className="flex flex-col flex-1 shrink justify-center self-stretch my-auto whitespace-nowrap basis-0">
         <div className="self-stretch px-1 sm:px-4 py-1.5 sm:py-2.5 w-full border-b text-center border-gray-200 text-xs sm:text-sm">
-          {getSportDisplayName(sport)}
+          {getSportDisplayName(sport, t)}
         </div>
       </div>
       <div className="flex flex-col flex-1 shrink justify-center self-stretch my-auto basis-0">
@@ -106,21 +112,22 @@ function TrainingRow({ training, activity, trainingId, sport, date, averagePace,
 }
 
 function TableHeader({ selectedSport }) {
+  const { t } = useTranslation('dashboardCharts');
   // Dynamic header based on selected sport
   const getHeaderLabel = () => {
-    if (selectedSport === 'all') return "Avg pace";
+    if (selectedSport === 'all') return t('table.avgPace');
     const sport = selectedSport?.toLowerCase() || '';
     if (isCyclingSport(sport)) {
-      return "Watts";
+      return t('table.watts');
     } else if (sport === 'running' || sport === 'run') {
-      return "Avg pace";
+      return t('table.avgPace');
     } else if (sport === 'swimming' || sport === 'swim') {
-      return "Avg pace";
+      return t('table.avgPace');
     }
-    return "Avg pace";
+    return t('table.avgPace');
   };
   
-  const headers = ["Training", "Sport", "Date", getHeaderLabel()];
+  const headers = [t('common:metrics.training'), t('common:people.sport'), t('common:time.date'), getHeaderLabel()];
   
   return headers.map((header) => (
     <div key={header} className="flex flex-col flex-1 shrink justify-center self-stretch my-auto basis-0">
@@ -166,6 +173,8 @@ export default function TrainingTable({
   onActivitySelect
 }) {
   const { user } = useAuth();
+  // `tr`: the activity objects below are called `t`.
+  const { t: tr } = useTranslation('dashboardCharts');
   const unitSystem = resolveDistanceUnitSystem(user);
 
   // Normalize sport names - map different variants to unified names
@@ -202,7 +211,7 @@ export default function TrainingTable({
         type: 'fit',
         _id: t._id,
         date: t.date || t.timestamp,
-        title: t.title || t.titleManual || t.titleAuto || 'Untitled Training',
+        title: t.title || t.titleManual || t.titleAuto || tr('table.untitledTraining'),
         sport: normalizeSport(t.sport),
         category: t.category
       });
@@ -217,7 +226,7 @@ export default function TrainingTable({
       combined.push({
         ...act,
         date: act.date || act.startDate || act.timestamp,
-        title: act.title || act.titleManual || act.name || 'Untitled Activity',
+        title: act.title || act.titleManual || act.name || tr('table.untitledActivity'),
         sport: normalizeSport(act.sport),
         category: act.category
       });
@@ -259,7 +268,7 @@ export default function TrainingTable({
     });
     
     return deduped;
-  }, [trainings, calendarData]);
+  }, [trainings, calendarData, tr]);
   
   // Get available sports from all activities (normalized)
   const availableSports = [...new Set(allActivities.map(t => t.sport).filter(Boolean))].sort();
@@ -544,10 +553,10 @@ export default function TrainingTable({
     const pace = averageValue > 0 ? convertPowerToPace(averageValue, item.sport, unitSystem) : '-';
 
     return {
-      training: item.title || item.name || 'Untitled',
+      training: item.title || item.name || tr('table.untitled'),
       activity: item, // Pass full activity object for onActivitySelect
       sport: item.sport,
-      date: new Date(item.date || item.startDate || item.timestamp || Date.now()).toLocaleDateString(),
+      date: new Date(item.date || item.startDate || item.timestamp || Date.now()).toLocaleDateString(displayLocale()),
       averagePace: pace,
       status,
     };
@@ -560,8 +569,8 @@ export default function TrainingTable({
           <div className="flex flex-wrap gap-3 sm:gap-10 items-center w-full max-md:max-w-full">
             <div className="flex-1 shrink self-stretch my-auto text-base sm:text-lg font-semibold leading-loose text-gray-900 basis-3.5">
               {selectedCategory === 'all' 
-                ? 'View last trainings by categories'
-                : `View last trainings ${selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1)} category`}
+                ? tr('table.titleAll')
+                : tr('table.titleCategory', { category: selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1) })}
             </div>
             <div className="flex items-center gap-2 sm:gap-4">
              
@@ -569,7 +578,7 @@ export default function TrainingTable({
                 onClick={() => window.location.href = "/training"}
                 className="flex overflow-hidden gap-1 items-center self-stretch py-0.5  my-auto text-xs sm:text-base text-secondary bg-white rounded min-h-[24px] sm:min-h-[28px]"
               >
-                <div className="self-stretch my-auto">View more</div>
+                <div className="self-stretch my-auto">{tr('table.viewMore')}</div>
                 <img
                   loading="lazy"
                   src="https://cdn.builder.io/api/v1/image/assets/069fe6e63e3c490cb6056c51644919ef/d5620c00b89d258c2df851956089e1cf63163537c904e90b0ae529b03aba7f72?"
@@ -589,7 +598,7 @@ export default function TrainingTable({
                   <div className="absolute right-0 mt-2 w-40 sm:w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
                     <div className="p-2">
                       <div className="mb-2 sm:mb-3">
-                        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Category</label>
+                        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">{tr('filters.category')}</label>
                         <div className="relative">
                           <select 
                             className="w-full border border-gray-300 rounded-lg px-2 sm:px-3 py-1 text-gray-600 text-xs sm:text-sm bg-white appearance-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary pr-8"
@@ -597,7 +606,7 @@ export default function TrainingTable({
                             value={selectedCategory}
                             onChange={(e) => setSelectedCategory(e.target.value)}
                           >
-                            <option value="all">All Categories</option>
+                            <option value="all">{tr('filters.allCategories')}</option>
                             {availableCategories.map((category) => (
                               <option key={category} value={category}>
                                 {category.charAt(0).toUpperCase() + category.slice(1)}
@@ -612,7 +621,7 @@ export default function TrainingTable({
                         </div>
                       </div>
                       <div className="mb-2 sm:mb-3">
-                        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Sport</label>
+                        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">{tr('common:people.sport')}</label>
                         <div className="relative">
                           <select 
                             className="w-full border border-gray-300 rounded-lg px-2 sm:px-3 py-1 text-gray-600 text-xs sm:text-sm bg-white appearance-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary pr-8"
@@ -621,11 +630,11 @@ export default function TrainingTable({
                             onChange={(e) => handleSportChange(e.target.value)}
                           >
                             {availableSports.length > 1 && (
-                              <option value="all">All Sports</option>
+                              <option value="all">{tr('filters.allSports')}</option>
                             )}
                             {availableSports.map((sport) => (
                               <option key={sport} value={sport}>
-                                {getSportDisplayName(sport)}
+                                {getSportDisplayName(sport, tr)}
                               </option>
                             ))}
                           </select>
@@ -637,7 +646,7 @@ export default function TrainingTable({
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Number of trainings</label>
+                        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">{tr('table.numberOfTrainings')}</label>
                         <div className="relative">
                           <select 
                             className="w-full border border-gray-300 rounded-lg px-2 sm:px-3 py-1 text-gray-600 text-xs sm:text-sm bg-white appearance-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary pr-8"
@@ -647,7 +656,7 @@ export default function TrainingTable({
                           >
                             {[3, 6, 9, 12].map((count) => (
                               <option key={count} value={count}>
-                                {count} trainings
+                                {tr('table.nTrainings', { count })}
                               </option>
                             ))}
                           </select>
@@ -677,7 +686,7 @@ export default function TrainingTable({
             ))
           ) : (
             <div className="col-span-4 text-center py-8 text-gray-500">
-              No trainings available. Connect with Strava or upload FIT files to see your training data.
+              {tr('table.empty')}
             </div>
           )}
         </div>

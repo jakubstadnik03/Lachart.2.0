@@ -10,8 +10,11 @@ import {
   ACT_H as H,
   ACT_FONT,
   ActivityShareBackground,
+  shareText,
 } from './activityShareChrome';
 import { buildRoutePath as routePathFromGps } from '../shareRoutePath';
+import tc from '../../../i18n/content';
+import { getLocale } from '../../../i18n/format';
 
 function fmtDist(meters) {
   if (!meters) return '—';
@@ -19,7 +22,7 @@ function fmtDist(meters) {
 }
 function fmtElev(meters) {
   if (!meters && meters !== 0) return '—';
-  return `${Math.round(meters).toLocaleString('en')} m`;
+  return `${Math.round(meters).toLocaleString(getLocale('en'))} m`;
 }
 function fmtDur(sec) {
   if (!sec) return '—';
@@ -41,7 +44,6 @@ export default function RouteStatsTemplate({
   const dur = Number(activity.movingTime || activity.moving_time || activity.duration || activity.elapsed_time || 0);
   const isLight = theme === 'light';
   const valueFill = isLight ? '#0F172A' : '#FFFFFF';
-  const labelFill = isLight ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.65)';
 
   const routePath = useMemo(() => routePathFromGps(gpsPoints, {
     boxX: (W - 800) / 2,
@@ -75,7 +77,7 @@ export default function RouteStatsTemplate({
         x={W / 2}
         y="1560"
         textAnchor="middle"
-        style={{ fontFamily: ACT_FONT, fontSize: 88, fontWeight: 800, fill: valueFill, letterSpacing: '-0.01em' }}
+        style={{ fontFamily: ACT_FONT, fontSize: 88, fontWeight: 800, letterSpacing: '-0.01em', ...shareText(theme, transparent) }}
       >
         LaChart
       </text>
@@ -89,10 +91,10 @@ export default function RouteStatsTemplate({
           const x = 60 + i * 320;
           return (
             <g key={label} transform={`translate(${x}, 0)`}>
-              <text x="0" y="0" style={{ fontFamily: ACT_FONT, fontSize: 28, fontWeight: 600, fill: labelFill, letterSpacing: '0.04em' }}>
-                {label}
+              <text x="0" y="0" style={{ fontFamily: ACT_FONT, fontSize: 28, fontWeight: 600, letterSpacing: '0.04em', ...shareText(theme, transparent, true) }}>
+                {tc(label)}
               </text>
-              <text x="0" y="60" style={{ fontFamily: ACT_FONT, fontSize: 56, fontWeight: 800, fill: valueFill }}>
+              <text x="0" y="60" style={{ fontFamily: ACT_FONT, fontSize: 56, fontWeight: 800, ...shareText(theme, transparent) }}>
                 {value}
               </text>
             </g>

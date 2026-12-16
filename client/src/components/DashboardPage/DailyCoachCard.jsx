@@ -44,6 +44,9 @@ import {
   saveDailyCardPrefs,
   setCardExpanded,
 } from '../../utils/dailyCardPrefs';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import tc from '../../i18n/content';
 
 /** One glyph per readiness band, so the collapsed card reads at a glance. */
 const READINESS_ICON = {
@@ -87,16 +90,17 @@ function ReadinessChip({ readiness, recovery }) {
 
 /** Today's sessions as sport glyphs; a dot marks the hard ones. */
 function PlannedGlyphs({ items, done = [] }) {
+  const { t } = useTranslation('dashboard');
   // "Rest day" sat on the card of a day the athlete had already trained.
   if (!items.length && done.length) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-600" aria-label={`Done today: ${done.map((i) => i.title).join(', ')}`}>
+      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-600" aria-label={t('daily.doneTodayAria', { titles: done.map((i) => i.title).join(', ') })}>
         {done.slice(0, 3).map((it, i) => <SportGlyph key={it.id || i} sport={it.sport} size={15} />)}
-        Done
+        {t('common:actions.done')}
       </span>
     );
   }
-  if (!items.length) return <span className="text-[10px] font-semibold text-gray-400">Rest day</span>;
+  if (!items.length) return <span className="text-[10px] font-semibold text-gray-400">{t('daily.restDay')}</span>;
   return (
     <span className="inline-flex items-center gap-1.5" aria-label={items.map((i) => i.title).join(', ')}>
       {items.slice(0, 4).map((it) => (
@@ -112,15 +116,16 @@ function PlannedGlyphs({ items, done = [] }) {
 
 /** Form gauge: the five readiness bands laid out left (strained) → right (very fresh). */
 function ReadinessGauge({ readiness, compact }) {
+  const { t } = useTranslation('dashboard');
   const pct = Math.round(readiness.gauge * 100);
   return (
     <div className={compact ? 'mt-3' : 'mt-4'}>
       <div className="flex items-end justify-between gap-2 mb-2">
         {[
-          { label: 'Fitness', value: readiness.fitness, hint: 'CTL' },
-          { label: 'Fatigue', value: readiness.fatigue, hint: 'ATL' },
+          { label: t('common:metrics.fitness'), value: readiness.fitness, hint: 'CTL' },
+          { label: t('common:metrics.fatigue'), value: readiness.fatigue, hint: 'ATL' },
           {
-            label: 'Form',
+            label: t('common:metrics.form'),
             value: `${readiness.form > 0 ? '+' : ''}${readiness.form}`,
             hint: 'TSB',
             accent: readiness.color,
@@ -167,9 +172,9 @@ function ReadinessGauge({ readiness, compact }) {
         />
       </div>
       <div className="flex justify-between mt-2 text-[9px] font-medium uppercase tracking-wide text-gray-400">
-        <span>Strained</span>
-        <span>Neutral</span>
-        <span>Fresh</span>
+        <span>{t('daily.gauge.strained')}</span>
+        <span>{t('daily.gauge.neutral')}</span>
+        <span>{t('daily.gauge.fresh')}</span>
       </div>
     </div>
   );
@@ -189,6 +194,7 @@ function formatSleep(minutes) {
  * something. Renders nothing without a wearable, which is most athletes.
  */
 function RecoveryStrip({ recovery }) {
+  const { t } = useTranslation('dashboard');
   if (!recovery) return null;
 
   const sleep = formatSleep(recovery.sleepMinutes);
@@ -197,21 +203,21 @@ function RecoveryStrip({ recovery }) {
 
   const items = [
     {
-      label: 'Sleep',
+      label: t('common:metrics.sleep'),
       value: sleep || '—',
       // The reasons list is the source of truth for what counts as a problem.
       bad: recovery.reasons.some((r) => r.includes('short sleep')),
       delta: null,
     },
     {
-      label: 'Resting HR',
+      label: t('common:metrics.restingHr'),
       value: recovery.restingHeartRate ? `${Math.round(recovery.restingHeartRate)}` : '—',
       unit: 'bpm',
       bad: recovery.reasons.some((r) => r.startsWith('resting HR')),
       delta: recovery.restingHeartRateDeltaPct,
     },
     {
-      label: 'HRV',
+      label: t('common:metrics.hrv'),
       value: recovery.hrvMs ? `${Math.round(recovery.hrvMs)}` : '—',
       unit: 'ms',
       bad: recovery.reasons.some((r) => r.startsWith('HRV')),
@@ -222,7 +228,7 @@ function RecoveryStrip({ recovery }) {
   return (
     <div className="mt-3 rounded-xl border px-3 py-2" style={{ borderColor: `${recovery.hex}40`, background: `${recovery.hex}0D` }}>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Body</span>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{t('daily.body')}</span>
         <span className="text-[10px] font-bold" style={{ color: recovery.hex }}>{recovery.label}</span>
       </div>
       <div className="grid grid-cols-3 gap-2">
@@ -235,7 +241,7 @@ function RecoveryStrip({ recovery }) {
             </div>
             {it.delta !== null && it.delta !== undefined && it.value !== '—' ? (
               <div className="text-[9px] text-gray-500">
-                {it.delta > 0 ? '+' : ''}{it.delta}% vs your normal
+                {t('daily.vsNormal', { delta: `${it.delta > 0 ? '+' : ''}${it.delta}` })}
               </div>
             ) : null}
           </div>
@@ -243,7 +249,7 @@ function RecoveryStrip({ recovery }) {
       </div>
       {recovery.disagreesWithLoad ? (
         <p className="mt-1.5 text-[10px] text-gray-600 leading-snug">
-          Your numbers and your body disagree today — trust the body.
+          {t('daily.trustBody')}
         </p>
       ) : null}
     </div>
@@ -252,6 +258,7 @@ function RecoveryStrip({ recovery }) {
 
 /** Already-rated sessions get the comparison without the ten buttons. */
 function FeltVsDataLine({ activity, userProfile }) {
+  const { t } = useTranslation('dashboard');
   const felt = assessFeltVsData(activity, userProfile);
   if (!felt) return null;
   const color = felt.direction === 'harder' ? '#B45309' : felt.direction === 'easier' ? '#047857' : '#6B7280';
@@ -259,8 +266,9 @@ function FeltVsDataLine({ activity, userProfile }) {
     <div className="text-[11px] mt-0.5">
       <span style={{ color }} className="font-semibold">{felt.verdict}</span>
       <span className="text-gray-500">
-        {' '}— you rated it {felt.rpe}
-        {felt.expected !== null ? `, the numbers say ${felt.expected}` : ''}
+        {' '}{felt.expected !== null
+          ? t('daily.felt.ratedExpected', { rpe: felt.rpe, expected: felt.expected })
+          : t('daily.felt.rated', { rpe: felt.rpe })}
       </span>
     </div>
   );
@@ -269,6 +277,7 @@ function FeltVsDataLine({ activity, userProfile }) {
 const isNerdStyle = (id) => id === 'nerd';
 
 function SessionRow({ item, muted = false, prefix = null, done = false, onOpen = null }) {
+  const { t } = useTranslation('dashboard');
   const body = (
     <>
       <span className="shrink-0 mt-0.5 relative" aria-hidden="true">
@@ -278,11 +287,11 @@ function SessionRow({ item, muted = false, prefix = null, done = false, onOpen =
       <div className="min-w-0 flex-1">
         <div className={`text-sm font-semibold truncate ${muted ? 'text-gray-600' : 'text-gray-900'}`}>
           {prefix ? <span className="text-gray-400 font-medium">{prefix} </span> : null}
-          {done ? <span className="text-green-700 font-medium">Done · </span> : null}
+          {done ? <span className="text-green-700 font-medium">{t('daily.donePrefix')}</span> : null}
           {item.title}
           {item.hard ? (
             <span className="ml-1.5 align-middle inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-orange-100 text-orange-700">
-              HARD
+              {t('daily.hard')}
             </span>
           ) : null}
         </div>
@@ -309,7 +318,7 @@ function HardLegend({ items }) {
   if (!items.some((i) => i?.hard)) return null;
   return (
     <div className="text-[10px] text-gray-400 leading-snug mt-1">
-      <span className="font-bold text-orange-600">HARD</span> — threshold work or above, or a plan of {HARD_TSS_PER_HOUR}+ TSS an hour.
+      <Trans i18nKey="dashboard:daily.hardLegend" values={{ tss: HARD_TSS_PER_HOUR }} components={{ b: <span className="font-bold text-orange-600" /> }} />
     </div>
   );
 }
@@ -324,13 +333,14 @@ function Section({ title, children }) {
 }
 
 function StyleSlider({ value, onChange }) {
+  const { t } = useTranslation('dashboard');
   const idx = styleIndex(value);
   const current = COACHING_STYLES[idx];
   return (
     <div>
       <div className="flex items-baseline justify-between mb-1">
-        <span className="text-xs font-semibold text-gray-700">Coaching voice</span>
-        <span className="text-xs font-bold text-gray-900">{current.label}</span>
+        <span className="text-xs font-semibold text-gray-700">{t('daily.settings.voice')}</span>
+        <span className="text-xs font-bold text-gray-900">{tc(current.label)}</span>
       </div>
       <input
         type="range"
@@ -340,13 +350,13 @@ function StyleSlider({ value, onChange }) {
         value={idx}
         onChange={(e) => onChange(styleAtIndex(e.target.value).id)}
         className="w-full accent-primary cursor-pointer"
-        aria-label="Coaching voice"
+        aria-label={t('daily.settings.voice')}
       />
       <div className="flex justify-between text-[9px] text-gray-400 font-medium mt-0.5">
-        <span>{COACHING_STYLES[0].label}</span>
-        <span>{COACHING_STYLES[COACHING_STYLES.length - 1].label}</span>
+        <span>{tc(COACHING_STYLES[0].label)}</span>
+        <span>{tc(COACHING_STYLES[COACHING_STYLES.length - 1].label)}</span>
       </div>
-      <p className="text-[11px] text-gray-500 mt-1.5">{current.blurb}</p>
+      <p className="text-[11px] text-gray-500 mt-1.5">{tc(current.blurb)}</p>
     </div>
   );
 }
@@ -373,6 +383,7 @@ export default function DailyCoachCard({
   /** Tap on a done session — receives the raw activity. */
   onOpenActivity = null,
 }) {
+  const { t: tr, language } = useTranslation('dashboard');
   const [prefs, setPrefs] = useState(() => readDailyCardPrefs(user));
   const [showSettings, setShowSettings] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -414,7 +425,9 @@ export default function DailyCoachCard({
       wellness,
       now: new Date(),
     }),
-    [todayMetrics, plannedWorkouts, activities, userProfile, user, prefs.style, weather, wellness],
+    // `language` because the card's sentences are built here, already translated.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [todayMetrics, plannedWorkouts, activities, userProfile, user, prefs.style, weather, wellness, language],
   );
 
   // Collapsed by default. The card carries a lot, and on a phone it pushed the
@@ -561,7 +574,7 @@ export default function DailyCoachCard({
             >
               <span className="rounded-full" style={{ width: 8, height: 8, background: card.readiness.color }} />
             </span>
-            <span className="text-[15px] font-bold text-gray-900">Today</span>
+            <span className="text-[15px] font-bold text-gray-900">{tr('common:time.today')}</span>
             <ReadinessChip readiness={card.readiness} recovery={card.recovery} />
           </div>
           <PlannedGlyphs items={card.todayPlanned} done={card.todayCompleted || []} />
@@ -594,7 +607,7 @@ export default function DailyCoachCard({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: card.readiness.color }}>
-                Today
+                {tr('common:time.today')}
               </div>
               <ReadinessChip readiness={card.readiness} recovery={card.recovery} />
             </div>
@@ -668,7 +681,7 @@ export default function DailyCoachCard({
             {card.greeting && !readOnly ? (
               <div className="text-[11px] font-semibold text-gray-400">{card.greeting}</div>
             ) : (
-              <div className="text-[11px] font-semibold text-gray-400">Today</div>
+              <div className="text-[11px] font-semibold text-gray-400">{tr('common:time.today')}</div>
             )}
             <h3 className={`${compact ? 'text-base' : 'text-lg'} font-bold text-gray-900 leading-snug`}>
               {card.headline}
@@ -679,7 +692,7 @@ export default function DailyCoachCard({
               type="button"
               onClick={() => setShowSettings((v) => !v)}
               className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label="Card settings"
+              aria-label={tr('daily.settings.open')}
             >
               <AdjustmentsHorizontalIcon className="w-4 h-4 text-gray-400" />
             </button>
@@ -687,7 +700,7 @@ export default function DailyCoachCard({
               type="button"
               onClick={minimise}
               className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label="Minimise card"
+              aria-label={tr('daily.minimise')}
             >
               <MinusIcon className="w-4 h-4 text-gray-400" />
             </button>
@@ -719,8 +732,8 @@ export default function DailyCoachCard({
 
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-xs font-semibold text-gray-700">Morning card</div>
-                    <div className="text-[11px] text-gray-500">Push this card each day</div>
+                    <div className="text-xs font-semibold text-gray-700">{tr('daily.settings.morningCard')}</div>
+                    <div className="text-[11px] text-gray-500">{tr('daily.settings.morningCardHint')}</div>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer shrink-0">
                     <input
@@ -737,8 +750,8 @@ export default function DailyCoachCard({
                 {prefs.enabled ? (
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-semibold text-gray-700">Delivery time</div>
-                      <div className="text-[11px] text-gray-500">Your local time</div>
+                      <div className="text-xs font-semibold text-gray-700">{tr('daily.settings.deliveryTime')}</div>
+                      <div className="text-[11px] text-gray-500">{tr('daily.settings.localTime')}</div>
                     </div>
                     <input
                       type="time"
@@ -752,7 +765,7 @@ export default function DailyCoachCard({
                   </div>
                 ) : null}
 
-                {saving ? <div className="text-[11px] text-gray-400">Saving…</div> : null}
+                {saving ? <div className="text-[11px] text-gray-400">{tr('common:actions.saving')}</div> : null}
               </div>
             </motion.div>
           )}
@@ -760,7 +773,7 @@ export default function DailyCoachCard({
 
         {/* Today / yesterday / weather */}
         <div className="mt-4 pt-3.5 border-t border-gray-100 space-y-3">
-          <Section title="Today">
+          <Section title={tr('common:time.today')}>
             {card.todayPlanned.map((p) => (
               <SessionRow key={p.id} item={p} done={!!p.doneId} onOpen={openPlannedItem ? () => openPlannedItem(p) : null} />
             ))}
@@ -768,7 +781,7 @@ export default function DailyCoachCard({
               <SessionRow key={a.id} item={a} done onOpen={openActivityItem ? () => openActivityItem(a) : null} />
             ))}
             {!card.todayPlanned.length && !card.todayCompleted.length ? (
-              <div className="text-sm text-gray-500 py-1.5">Nothing planned</div>
+              <div className="text-sm text-gray-500 py-1.5">{tr('daily.nothingPlanned')}</div>
             ) : null}
             <HardLegend items={[...card.todayPlanned, ...card.tomorrowPlanned]} />
           </Section>
@@ -782,7 +795,7 @@ export default function DailyCoachCard({
                 className="overflow-hidden space-y-3"
               >
                 {card.yesterday ? (
-                  <Section title="Yesterday">
+                  <Section title={tr('common:time.yesterday')}>
                     <SessionRow
                       item={card.yesterday}
                       muted
@@ -808,27 +821,31 @@ export default function DailyCoachCard({
                 ) : null}
 
                 {card.tomorrowPlanned.length ? (
-                  <Section title="Tomorrow">
+                  <Section title={tr('common:time.tomorrow')}>
                     {card.tomorrowPlanned.map((p) => (
                       <SessionRow key={p.id} item={p} muted onOpen={openPlannedItem ? () => openPlannedItem(p) : null} />
                     ))}
                   </Section>
                 ) : null}
 
-                <Section title="Last 7 days">
+                <Section title={tr('daily.last7.title')}>
                   <div className="text-sm text-gray-700 py-1">
-                    <span className="font-bold text-gray-900">{card.load.last7} TSS</span>
-                    <span className="text-gray-500"> across {card.load.sessions7} session{card.load.sessions7 === 1 ? '' : 's'}</span>
+                    <Trans
+                      i18nKey="dashboard:daily.last7.summary"
+                      count={Number(card.load.sessions7) || 0}
+                      values={{ tss: card.load.last7 }}
+                      components={{ b: <span className="font-bold text-gray-900" />, m: <span className="text-gray-500" /> }}
+                    />
                     {card.load.changePct !== null ? (
                       <span className={card.load.changePct >= 0 ? 'text-orange-600' : 'text-blue-600'}>
-                        {' '}({card.load.changePct >= 0 ? '+' : ''}{card.load.changePct}% vs previous 7)
+                        {' '}{tr('daily.last7.change', { pct: `${card.load.changePct >= 0 ? '+' : ''}${card.load.changePct}` })}
                       </span>
                     ) : null}
                   </div>
                 </Section>
 
                 {card.weather ? (
-                  <Section title="Conditions">
+                  <Section title={tr('daily.conditions')}>
                     <div className="text-sm text-gray-700 py-1">
                       {card.weather.tempC != null ? `${Math.round(card.weather.tempC)}°C` : ''}
                       {card.weather.description ? ` · ${card.weather.description}` : ''}
@@ -845,7 +862,7 @@ export default function DailyCoachCard({
             onClick={() => setShowMore((v) => !v)}
             className="flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-gray-700"
           >
-            {showMore ? 'Less' : 'Yesterday, tomorrow & load'}
+            {showMore ? tr('daily.less') : tr('daily.more')}
             {showMore ? <ChevronUpIcon className="w-3.5 h-3.5" /> : <ChevronDownIcon className="w-3.5 h-3.5" />}
           </button>
         </div>

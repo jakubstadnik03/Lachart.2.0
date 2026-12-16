@@ -18,6 +18,9 @@ import {
   ShieldExclamationIcon,
 } from '@heroicons/react/24/outline';
 import { buildComparisonVerdict, formatMetric } from '../../utils/comparisonVerdict';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 const TONE = {
   good: { bg: '#ECFDF5', border: '#A7F3D0', accent: '#047857' },
@@ -27,7 +30,7 @@ const TONE = {
 
 function formatDate(date) {
   if (!date) return '';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
 }
 
 function TrendIcon({ direction, className }) {
@@ -37,11 +40,13 @@ function TrendIcon({ direction, className }) {
 }
 
 export default function ComparisonVerdict({ trainings, metric, workOnly = true }) {
+  const { t: tr, language } = useTranslation('training');
   const [showDetail, setShowDetail] = useState(false);
 
   const verdict = useMemo(
     () => buildComparisonVerdict(trainings, metric, { workOnly }),
-    [trainings, metric, workOnly],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- its sentences are already translated
+    [trainings, metric, workOnly, language],
   );
 
   // Fewer than two comparable sessions is not an error state worth a box —
@@ -60,7 +65,7 @@ export default function ComparisonVerdict({ trainings, metric, workOnly = true }
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: tone.accent }}>
-            Verdict
+            {tr('verdict.title')}
           </div>
           <div className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">
             {verdict.headline.verdict}
@@ -68,7 +73,7 @@ export default function ComparisonVerdict({ trainings, metric, workOnly = true }
           <div className="text-sm text-gray-600 mt-0.5">{verdict.headline.detail}</div>
         </div>
         <div className="text-right shrink-0">
-          <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Latest</div>
+          <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{tr('verdict.latest')}</div>
           <div className="text-xl font-bold" style={{ color: tone.accent }}>
             {formatMetric(latest.mean, metric)}
           </div>
@@ -89,7 +94,7 @@ export default function ComparisonVerdict({ trainings, metric, workOnly = true }
       {/* Supporting numbers */}
       <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
         <Stat
-          label="vs last"
+          label={tr('verdict.vsLast')}
           value={vsPrevious.comparable
             ? `${vsPrevious.delta > 0 ? '+' : ''}${formatMetric(vsPrevious.delta, metric)}`
             : '—'}
@@ -97,22 +102,22 @@ export default function ComparisonVerdict({ trainings, metric, workOnly = true }
           muted={!vsPrevious.significant}
         />
         <Stat
-          label="Best ever"
+          label={tr('verdict.bestEver')}
           value={best ? formatMetric(best.mean, metric) : '—'}
           sub={best ? formatDate(best.date) : null}
           muted={!vsBest?.significant}
         />
         <Stat
-          label="Efficiency"
+          label={tr('verdict.efficiency')}
           value={efficiency ? efficiency.current.toFixed(2) : '—'}
-          sub={efficiency ? `${efficiency.direction} · W/bpm` : 'needs power + HR'}
+          sub={efficiency ? `${tc(efficiency.direction)} · W/bpm` : tr('verdict.needsHr')}
           icon={efficiency ? <TrendIcon direction={efficiency.direction} className="w-3 h-3" /> : null}
           muted={!efficiency}
         />
         <Stat
-          label="Next session"
+          label={tr('verdict.nextSession')}
           value={projection ? formatMetric(projection.next, metric) : '—'}
-          sub={projection ? `projected from ${projection.basedOn}` : 'needs 3+ sessions'}
+          sub={projection ? tr('verdict.projected', { n: projection.basedOn }) : tr('verdict.needsSessions')}
           icon={projection ? <TrendIcon direction={projection.direction} className="w-3 h-3" /> : null}
           muted={!projection || projection.direction === 'flat'}
         />
@@ -123,32 +128,32 @@ export default function ComparisonVerdict({ trainings, metric, workOnly = true }
         onClick={() => setShowDetail((v) => !v)}
         className="mt-2.5 flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-gray-700"
       >
-        {showDetail ? 'Hide the maths' : 'How this was decided'}
+        {showDetail ? tr('verdict.hideMaths') : tr('verdict.how')}
         {showDetail ? <ChevronUpIcon className="w-3.5 h-3.5" /> : <ChevronDownIcon className="w-3.5 h-3.5" />}
       </button>
 
       {showDetail && (
         <div className="mt-2 rounded-xl bg-white/70 px-3 py-2.5 space-y-1.5 text-[11px] text-gray-600 leading-relaxed">
           <div>
-            <span className="font-semibold text-gray-800">Latest session:</span>{' '}
-            {latest.n} interval{latest.n === 1 ? '' : 's'}, mean {formatMetric(latest.mean, metric)},
-            spread ±{formatMetric(latest.sd, metric)}.
+            <span className="font-semibold text-gray-800">{tr('verdict.latestSession')}</span>{' '}
+            {tr('verdict.stats', { count: latest.n, mean: formatMetric(latest.mean, metric), spread: formatMetric(latest.sd, metric) })}
           </div>
           {previous ? (
             <div>
-              <span className="font-semibold text-gray-800">Previous session:</span>{' '}
-              {previous.n} interval{previous.n === 1 ? '' : 's'}, mean {formatMetric(previous.mean, metric)},
-              spread ±{formatMetric(previous.sd, metric)}.
+              <span className="font-semibold text-gray-800">{tr('verdict.previousSession')}</span>{' '}
+              {tr('verdict.stats', { count: previous.n, mean: formatMetric(previous.mean, metric), spread: formatMetric(previous.sd, metric) })}
             </div>
           ) : null}
           <div>
-            <span className="font-semibold text-gray-800">Threshold to call it real:</span>{' '}
-            {formatMetric(vsPrevious.band, metric)} — the larger of the 95% band around the difference
-            ({formatMetric(1.96 * vsPrevious.se, metric)}) and what the instrument can resolve
-            ({formatMetric(vsPrevious.floor, metric)}).
+            <span className="font-semibold text-gray-800">{tr('verdict.threshold')}</span>{' '}
+            {tr('verdict.thresholdBody', {
+              band: formatMetric(vsPrevious.band, metric),
+              ci: formatMetric(1.96 * vsPrevious.se, metric),
+              floor: formatMetric(vsPrevious.floor, metric),
+            })}
           </div>
           <div className="text-gray-500">
-            Warm-up and recovery intervals are excluded, so a longer warm-up doesn't move the average.
+            {tr('verdict.excluded')}
           </div>
         </div>
       )}

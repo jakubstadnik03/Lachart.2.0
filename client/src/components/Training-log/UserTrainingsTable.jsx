@@ -7,8 +7,10 @@ import { useTrainings } from "../../context/TrainingContext"; // Předpokládám
 import { useNotification } from "../../context/NotificationContext"; // Přidáme import pro notifikace
 import { prepareTrainingForLactateEntry } from "../../utils/trainingLactateModal";
 import { SearchableSelect } from "../SearchableSelect";
+import { useTranslation } from '../../i18n';
 
 const Pagination = ({ currentPage, totalPages, onPageChange, rowsPerPage, onRowsPerPageChange, totalItems }) => {
+  const { t: tr } = useTranslation('training');
   const getVisiblePages = () => {
     const pages = [];
     // Rozlišení mezi mobilem a desktopem pomocí window.innerWidth
@@ -41,7 +43,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange, rowsPerPage, onRows
   return (
     <nav className="flex flex-wrap justify-between items-center py-2.5 px-2">
       <div className="flex items-center gap-4">
-        <span className="text-sm text-gray-700">Show</span>
+        <span className="text-sm text-gray-700">{tr('log.entriesShow')}</span>
         <div className="relative">
           <select
             value={rowsPerPage}
@@ -61,12 +63,12 @@ const Pagination = ({ currentPage, totalPages, onPageChange, rowsPerPage, onRows
             </svg>
           </div>
         </div>
-        <span className="text-sm text-gray-700">entries</span>
+        <span className="text-sm text-gray-700">{tr('log.entries')}</span>
       </div>
 
       <div className="flex items-center gap-4">
         <p className="text-sm text-gray-700">
-          Showing {totalItems === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1} to {Math.min(currentPage * rowsPerPage, totalItems)} of {totalItems} entries
+          {tr('log.showing', { start: totalItems === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1, end: Math.min(currentPage * rowsPerPage, totalItems), total: totalItems })}
         </p>
         
         <div className="flex gap-2 items-center">
@@ -74,7 +76,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange, rowsPerPage, onRows
             className={`px-2 py-2 rounded-full transition-all ${currentPage === 1 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-primary text-white hover:bg-primary-dark'}`}
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            aria-label="Previous page"
+            aria-label={tr('log.prevPage')}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -95,7 +97,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange, rowsPerPage, onRows
             className={`px-2 py-2 rounded-full transition-all ${currentPage === totalPages ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-primary text-white hover:bg-primary-dark'}`}
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            aria-label="Next page"
+            aria-label={tr('log.nextPage')}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
@@ -179,6 +181,7 @@ function looksLikeLactateWorkout(training) {
 }
 
 const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
+  const { t: tr } = useTranslation('training');
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -405,7 +408,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
 
   const handleConfirmDelete = async () => {
     if (!trainingToDelete) {
-      setError("Nelze smazat trénink bez dat");
+      setError(tr('log.deleteNoData'));
       return;
     }
 
@@ -414,12 +417,12 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
 
     // Strava activities can't be deleted from LaChart (they live on Strava)
     if (trainingType === 'strava') {
-      setError("Strava aktivity nelze smazat z LaChart — odstraňte je přímo na Strava.cz");
+      setError(tr('log.deleteStrava'));
       return;
     }
 
     if (!id) {
-      setError("Nelze smazat trénink bez ID");
+      setError(tr('log.deleteNoId'));
       return;
     }
 
@@ -436,14 +439,14 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
       removeTrainingFromContext(id);
       setShowDeleteModal(false);
       setTrainingToDelete(null);
-      addNotification(`Trénink "${trainingToDelete.title || 'Untitled'}" byl úspěšně smazán`, 'success');
+      addNotification(tr('log.deleted', { title: trainingToDelete.title || tr('untitled') }), 'success');
 
       setTimeout(() => { window.location.reload(); }, 1000);
 
     } catch (error) {
       console.error("Error deleting training:", error);
-      setError("Nepodařilo se smazat trénink. " + (error.response?.data?.message || error.message));
-      addNotification("Nepodařilo se smazat trénink", 'error');
+      setError(`${tr('log.deleteFailed')}. ` + (error.response?.data?.message || error.message));
+      addNotification(tr('log.deleteFailed'), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -472,14 +475,14 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
       
     } catch (error) {
       console.error("Error updating training:", error);
-      setError("Nepodařilo se aktualizovat trénink. " + (error.response?.data?.message || error.message));
+      setError(`${tr('log.updateFailed')}. ` + (error.response?.data?.message || error.message));
     } finally {
       setIsLoading(false);
     }
   };
 
   if (!trainings || trainings.length === 0) {
-    return <div className="text-center text-lg font-semibold mt-5">No trainings available.</div>;
+    return <div className="text-center text-lg font-semibold mt-5">{tr('log.none')}</div>;
   }
 
   return (
@@ -487,9 +490,9 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
       {/* ── Header bar ── */}
       <div className="mb-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
         <div className="flex items-center gap-3 flex-wrap">
-          <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">Training Log</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-gray-900">{tr('log.title')}</h2>
           <span className="hidden sm:inline-block text-xs text-gray-400 bg-gray-100 rounded-full px-2.5 py-0.5">
-            {filteredTrainings.length} sessions
+            {tr('hub.nSessions', { n: filteredTrainings.length })}
           </span>
           {/* Exported-only toggle */}
           <button
@@ -499,21 +502,21 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
                 ? 'bg-primary text-white border-primary'
                 : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
             }`}
-            title={showExportedOnly ? 'Showing exported / curated trainings only — click to show all' : 'Showing all trainings — click to show only exported'}
+            title={showExportedOnly ? tr('log.exportedOnlyTip') : tr('log.allTrainingsTip')}
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 3l14 9-14 9V3z" />
             </svg>
-            {showExportedOnly ? 'Exported only' : 'All trainings'}
+            {showExportedOnly ? tr('log.exportedOnly') : tr('log.allTrainings')}
           </button>
         </div>
         <div className="flex items-center gap-2">
           {/* Sort buttons */}
           <div className="hidden sm:flex items-center gap-1 bg-gray-100 rounded-xl p-1">
             {[
-              { key: 'date',  label: 'Date' },
-              { key: 'sport', label: 'Sport' },
-              { key: 'title', label: 'Title' },
+              { key: 'date',  label: tr('date') },
+              { key: 'sport', label: tr('sport') },
+              { key: 'title', label: tr('title') },
             ].map(({ key, label }) => (
               <button
                 key={key}
@@ -533,7 +536,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
           </div>
           <input
             type="text"
-            placeholder="Search trainings…"
+            placeholder={tr('list.searchTrainings')}
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
             className="w-full sm:w-56 pl-8 pr-3 py-1.5 border border-gray-200 rounded-xl bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary relative"
@@ -549,7 +552,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
           {availableSports.length > 1 && (() => {
             const PRIORITY = ['bike', 'run', 'swim'];
             const SPORT_ICONS = { bike: '/icon/bike.svg', run: '/icon/run.svg', swim: '/icon/swim.svg' };
-            const LABELS   = { bike: 'Bike', run: 'Run', swim: 'Swim' };
+            const LABELS   = { bike: tr('planner:sports.bike'), run: tr('planner:sports.run'), swim: tr('planner:sports.swim') };
             const prioritySports = PRIORITY.filter(s => availableSports.includes(s));
             const otherSports    = availableSports.filter(s => !PRIORITY.includes(s));
             const isOtherActive  = filterSport !== 'all' && !PRIORITY.includes(filterSport);
@@ -565,7 +568,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
               <div className="flex items-center gap-1 flex-wrap">
                 {/* All sports */}
                 <button onClick={() => { setFilterSport('all'); setCurrentPage(1); }} className={chipCls(filterSport === 'all')}>
-                  All sports
+                  {tr('log.allSports')}
                 </button>
 
                 {/* Bike · Run · Swim */}
@@ -584,7 +587,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
                     options={otherSports.map(s => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) }))}
                     placeholder={isOtherActive
                       ? filterSport.charAt(0).toUpperCase() + filterSport.slice(1)
-                      : 'More…'}
+                      : tr('log.more')}
                   />
                 )}
               </div>
@@ -600,13 +603,13 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
           {availableCategories.length > 0 && (
             <div className="flex items-center gap-1 flex-wrap">
               {[
-                { key: 'all',  label: 'All categories', color: null },
+                { key: 'all',  label: tr('log.allCategories'), color: null },
                 ...availableCategories.map(c => ({
                   key: c,
                   label: c.charAt(0).toUpperCase() + c.slice(1),
                   color: { endurance: '#4299e1', tempo: '#f6ad55', threshold: '#ed8936', vo2max: '#e53e3e', anaerobic: '#9f7aea', recovery: '#68d391' }[c] || '#9ca3af',
                 })),
-                { key: 'none', label: 'No category', color: '#e5e7eb' },
+                { key: 'none', label: tr('log.noCategory'), color: '#e5e7eb' },
               ].map(({ key, label, color }) => (
                 <button
                   key={key}
@@ -636,7 +639,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
-              Clear filters
+              {tr('log.clearFilters')}
             </button>
           )}
         </div>
@@ -644,22 +647,22 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
 
       {/* ── Column hint bar (desktop only) ── */}
       <div className="hidden md:flex items-center px-4 mb-1 text-xs font-semibold uppercase tracking-wider text-gray-300" style={{ gap: 16 }}>
-        <div style={{ minWidth: 180, maxWidth: 240, flexShrink: 0 }}>Activity</div>
+        <div style={{ minWidth: 180, maxWidth: 240, flexShrink: 0 }}>{tr('log.activity')}</div>
         {/* 3 metric cols — same flex:1 1 0 as in TrainingItem */}
         <div className="flex-1 flex" style={{ gap: 0 }}>
-          <span style={{ flex: '1 1 0', textAlign: 'center' }}>Power / Pace</span>
-          <span style={{ flex: '1 1 0', textAlign: 'center' }}>Heart Rate</span>
-          <span style={{ flex: '1 1 0', textAlign: 'center' }}>Lactate</span>
+          <span style={{ flex: '1 1 0', textAlign: 'center' }}>{tr('log.powerPace')}</span>
+          <span style={{ flex: '1 1 0', textAlign: 'center' }}>{tr('log.heartRateCol')}</span>
+          <span style={{ flex: '1 1 0', textAlign: 'center' }}>{tr('lactate')}</span>
         </div>
-        <div style={{ width: 180, flexShrink: 0, textAlign: 'center' }}>Skyline</div>
+        <div style={{ width: 180, flexShrink: 0, textAlign: 'center' }}>{tr('log.skyline')}</div>
         <div style={{ width: 24, flexShrink: 0 }} />
       </div>
 
       {filteredTrainings.length === 0 && (
         <div className="py-12 text-center text-sm text-gray-400">
-          No trainings match the current filters.{' '}
+          {tr('log.noMatch')}{' '}
           <button className="underline hover:text-gray-600" onClick={() => { setFilterSport('all'); setFilterCategory('all'); setSearchQuery(''); setShowExportedOnly(false); setCurrentPage(1); }}>
-            Clear all filters
+            {tr('log.clearAllFilters')}
           </button>
         </div>
       )}
@@ -691,9 +694,9 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 flex-shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
                   </svg>
-                  <span className="flex-1 text-left">Structured workout — looks like you measured lactate. Add measurements?</span>
+                  <span className="flex-1 text-left">{tr('log.suggestLactate')}</span>
                   <span className="flex items-center gap-1 text-amber-600 font-semibold shrink-0">
-                    Add lactate
+                    {tr('addLactate')}
                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
@@ -708,7 +711,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); handleAddLactateTraining(training); }}
                   className="p-2 text-green-700 hover:text-green-900 hover:bg-green-50 rounded-full bg-white shadow-sm"
-                  title="Add lactate"
+                  title={tr('addLactate')}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
@@ -717,7 +720,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
                 <button
                   onClick={(e) => { e.stopPropagation(); handleEditTraining(training); }}
                   className="p-2 text-primary hover:text-primary-dark hover:bg-blue-100 rounded-full bg-white shadow-sm"
-                  title="Edit training"
+                  title={tr('log.editTraining')}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -726,7 +729,7 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
                 <button
                   onClick={(e) => { e.stopPropagation(); handleDeleteTraining(training); }}
                   className="p-2 text-red hover:text-red-dark hover:bg-red-100 rounded-full bg-white shadow-sm"
-                  title="Delete training"
+                  title={tr('log.deleteTraining')}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -751,10 +754,9 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
       {showDeleteModal && trainingToDelete && ReactDOM.createPortal(
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4" style={{ zIndex: 99999 }}>
           <div className="bg-white rounded-xl p-6 max-w-md w-full">
-            <h3 className="text-xl font-bold mb-4">Delete Training</h3>
+            <h3 className="text-xl font-bold mb-4">{tr('log.deleteTitle')}</h3>
             <p className="mb-6">
-              Are you sure you want to delete the training "{trainingToDelete.title}" from {formatDate(trainingToDelete.date)}?
-              This action cannot be undone.
+              {tr('log.deleteConfirm', { title: trainingToDelete.title, date: formatDate(trainingToDelete.date) })}
             </p>
 
             {error && (
@@ -773,14 +775,14 @@ const UserTrainingsTable = ({ trainings = [], onTrainingUpdate }) => {
                 className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 disabled={isLoading}
               >
-                Cancel
+                {tr('cancel')}
               </button>
               <button
                 onClick={handleConfirmDelete}
                 className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:bg-red-300"
                 disabled={isLoading}
               >
-                {isLoading ? "Deleting..." : "Delete"}
+                {isLoading ? tr('log.deleting') : tr('delete')}
               </button>
             </div>
           </div>

@@ -14,6 +14,9 @@ import { calculateThresholds as desktopCalculateThresholds } from '../Testing-pa
 import { extractLactateThresholds } from '../../utils/extractLactateThresholds';
 import { predictedFromProjection } from '../../utils/predictedLactateCurve';
 import { getThresholdDrift } from '../../services/api';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import Trans from '../../i18n/Trans';
 
 // ─── zone metadata (shared with NativeTestingPage) ────────────────────────────
 const ZONE_DEFS = [
@@ -177,11 +180,12 @@ function DeltaPill({ value, sport }) {
 // ─── trend mini sparkline (SVG) ───────────────────────────────────────────────
 
 function MiniSpark({ values, color, height = 36, width = 130, fillOpacity = 0.18 }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   const valid = values.filter(v => v != null && Number.isFinite(v));
   if (valid.length < 2) {
     return (
       <div style={{ height, color: '#D1D5DB', fontSize: 9.5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        Not enough data
+        {tr('lastTest.notEnoughData')}
       </div>
     );
   }
@@ -231,8 +235,9 @@ function LactateCurve({ thresholds }) {
   // Draw into a viewBox whose width equals the element's real pixel width so
   // the curve fills the full width with no horizontal stretch on iPad.
   const [wrapRef, measuredW] = useElementWidth(320);
+  const { t: tr } = useTranslation('nativeDashboard');
   if (!thresholds || !thresholds.points || thresholds.points.length < 2) {
-    return <div style={{ height: 130, color: '#9CA3AF', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>No curve data</div>;
+    return <div style={{ height: 130, color: '#9CA3AF', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{tr('lastTest.noCurve')}</div>;
   }
   const W = measuredW > 0 ? measuredW : 320, H = 130, padX = 14, padY = 12;
 
@@ -328,6 +333,7 @@ function LactateCurve({ thresholds }) {
 
 export default function LastTestCard({ tests = [] }) {
   const navigate = useNavigate();
+  const { t: tr } = useTranslation('nativeDashboard');
   const { user } = useAuth() || {};
 
   // Group tests by sport, sorted newest-first
@@ -437,10 +443,10 @@ export default function LastTestCard({ tests = [] }) {
     return (
       <div style={styles.card}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <span style={styles.sectionTitle}>Last Lab Test</span>
+          <span style={styles.sectionTitle}>{tr('lastTest.emptyTitle')}</span>
         </div>
         <div style={{ textAlign: 'center', padding: '18px 0', color: '#9CA3AF', fontSize: 12, fontWeight: 600 }}>
-          No tests recorded yet
+          {tr('lastTest.empty')}
         </div>
       </div>
     );
@@ -472,7 +478,7 @@ export default function LastTestCard({ tests = [] }) {
 
   // ── Date / stages line for the bottom card ─────────────────────────────────
   const testDate = new Date(last.raw.date || last.raw.testDate || 0);
-  const dateStr  = testDate.toLocaleDateString('en', { day: 'numeric', month: 'short' });
+  const dateStr  = testDate.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short' });
   const stagesCount = last.stagesCount;
   const xMin = last.points.length ? Math.min(...last.points.map(p => p.x)) : null;
   const xMax = last.points.length ? Math.max(...last.points.map(p => p.x)) : null;
@@ -493,8 +499,8 @@ export default function LastTestCard({ tests = [] }) {
         {/* Header: title + sport toggle */}
         <div style={styles.headerRow}>
           <div>
-            <div style={styles.sectionTitle}>Threshold trend</div>
-            <div style={styles.subtitle}>LT1 &amp; LT2 over time</div>
+            <div style={styles.sectionTitle}>{tr('lastTest.trendTitle')}</div>
+            <div style={styles.subtitle}>{tr('lastTest.trendSubtitle')}</div>
           </div>
           {showToggle && (
             <div style={styles.seg}>
@@ -515,7 +521,7 @@ export default function LastTestCard({ tests = [] }) {
                       transition: 'background .25s ease, color .25s ease, box-shadow .25s ease, transform .12s ease',
                     }}
                   >
-                    {sp.charAt(0).toUpperCase() + sp.slice(1)}
+                    {tr(`sport.${sp}`)}
                   </button>
                 );
               })}
@@ -536,7 +542,7 @@ export default function LastTestCard({ tests = [] }) {
             <div style={styles.subCardLabel}>
               <span style={{ color: '#E05347' }}>LT2</span>
               <span style={{ color: '#9CA3AF' }}>·</span>
-              <span style={{ color: '#9CA3AF' }}>THRESHOLD</span>
+              <span style={{ color: '#9CA3AF' }}>{tr('lastTest.thresholdCaps')}</span>
             </div>
             <div style={styles.subCardValueRow}>
               <span style={styles.subCardValue}>
@@ -557,7 +563,7 @@ export default function LastTestCard({ tests = [] }) {
             <div style={styles.subCardLabel}>
               <span style={{ color: '#4BA87D' }}>LT1</span>
               <span style={{ color: '#9CA3AF' }}>·</span>
-              <span style={{ color: '#9CA3AF' }}>AEROBIC</span>
+              <span style={{ color: '#9CA3AF' }}>{tr('lastTest.aerobicCaps')}</span>
             </div>
             <div style={styles.subCardValueRow}>
               <span style={styles.subCardValue}>
@@ -574,12 +580,12 @@ export default function LastTestCard({ tests = [] }) {
         {/* Footer line */}
         {trendStats && (
           <div style={styles.trendFooter}>
-            Last {trendStats.count} test{trendStats.count !== 1 ? 's' : ''}
-            {' · '}
-            <span style={{ color: trendStats.pct >= 0 ? '#047857' : '#B84238', fontWeight: 700 }}>
-              {trendStats.pct >= 0 ? '+' : ''}{trendStats.pct.toFixed(1)}%
-            </span>
-            {' LT2 over 90 days'}
+            <Trans
+              i18nKey="nativeDashboard:lastTest.trendFooter"
+              count={trendStats.count}
+              values={{ pct: `${trendStats.pct >= 0 ? '+' : ''}${trendStats.pct.toFixed(1)}%` }}
+              components={{ b: <span style={{ color: trendStats.pct >= 0 ? '#047857' : '#B84238', fontWeight: 700 }} /> }}
+            />
           </div>
         )}
       </div>
@@ -590,12 +596,12 @@ export default function LastTestCard({ tests = [] }) {
         <div style={styles.headerRow}>
           <div style={{ minWidth: 0 }}>
             <div style={styles.sectionTitle}>
-              {view === 'predicted' ? 'Where you are now' : 'Last lactate test'}
+              {view === 'predicted' ? tr('lastTest.nowTitle') : tr('lastTest.measuredTitle')}
             </div>
             <div style={styles.subtitle}>
               {view === 'predicted'
-                ? `Estimated from ${predicted.projection.sessions} sessions since ${dateStr}`
-                : `${dateStr}${stagesCount ? ` · ${stagesCount} stages` : ''}${rangeStr ? ` · ${rangeStr}` : ''}`}
+                ? tr('lastTest.estimatedFrom', { count: Number(predicted.projection.sessions) || 0, date: dateStr })
+                : `${dateStr}${stagesCount ? ` · ${tr('lastTest.stages', { count: Number(stagesCount) })}` : ''}${rangeStr ? ` · ${rangeStr}` : ''}`}
             </div>
           </div>
           {/* The toggle only appears when there is actually something to
@@ -604,8 +610,8 @@ export default function LastTestCard({ tests = [] }) {
           {predicted && (
             <div style={styles.seg}>
               {[
-                { key: 'predicted', label: 'Now' },
-                { key: 'measured', label: 'Tested' },
+                { key: 'predicted', label: tr('lastTest.viewNow') },
+                { key: 'measured', label: tr('lastTest.viewTested') },
               ].map(({ key, label }) => (
                 <button
                   key={key}
@@ -632,7 +638,7 @@ export default function LastTestCard({ tests = [] }) {
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-              Reviewed
+              {tr('lastTest.reviewed')}
             </span>
           )}
         </div>
@@ -712,8 +718,8 @@ export default function LastTestCard({ tests = [] }) {
           marginBottom: 12,
         }}>
           {[
-            { lbl: 'Base LA', val: fmtMmol(last.baseLactate) },
-            { lbl: 'Peak LA', val: fmtMmol(last.peakLactate) },
+            { lbl: tr('lastTest.baseLa'), val: fmtMmol(last.baseLactate) },
+            { lbl: tr('lastTest.peakLa'), val: fmtMmol(last.peakLactate) },
           ].map(({ lbl, val }, idx) => (
             <div key={lbl} style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6,
@@ -746,7 +752,7 @@ export default function LastTestCard({ tests = [] }) {
           const root = shown.isPace ? zones.pace : zones.power;
           const hr = zones.heartRate;
           if (!root && !hr) return null;
-          const primaryHeader = shown.isPace ? 'Pace' : 'Power';
+          const primaryHeader = shown.isPace ? tr('common:metrics.pace') : tr('common:metrics.power');
           // Compact 5-row zones strip — sized to fit on screen alongside the
           // curve + LT tiles + Open button (no inner scroll needed).
           return (
@@ -766,7 +772,7 @@ export default function LastTestCard({ tests = [] }) {
                   fontSize: 9.5, fontWeight: 800, color: '#0A0E1A',
                   letterSpacing: '0.06em', textTransform: 'uppercase',
                 }}>
-                  Zones · {primaryHeader} · HR
+                  {tr('lastTest.zonesHeader', { metric: primaryHeader })}
                 </span>
                 <button
                   onClick={() => testId && navigate(`/testing?testId=${encodeURIComponent(testId)}&full=1#zones`)}
@@ -790,7 +796,7 @@ export default function LastTestCard({ tests = [] }) {
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                     <path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                   </svg>
-                  Edit
+                  {tr('common:actions.edit')}
                 </button>
               </div>
               {/* 5 zone rows — single line, no header row, ~16px tall each */}
@@ -849,7 +855,7 @@ export default function LastTestCard({ tests = [] }) {
           onTouchEnd={(e)  => { e.currentTarget.style.transform = ''; }}
           style={styles.openBtn}
         >
-          Open full test
+          {tr('lastTest.openFull')}
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="9 18 15 12 9 6" />
           </svg>

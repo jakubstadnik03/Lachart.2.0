@@ -12,6 +12,8 @@ import {
 import { motion } from 'framer-motion';
 import api from '../../services/api';
 import { paceToViewer, viewerPaceSuffix, viewerPaceUnitLabel } from '../../utils/viewerUnits';
+import { useTranslation, getLanguage } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const STORAGE_PRESET = 'intensityDistribution_windowPreset';
 const STORAGE_SPORT = 'intensityDistribution_sportMode';
@@ -302,20 +304,20 @@ function smoothSeries(rows, keyFrom = 'pctRaw') {
   });
 }
 
-function formatRange(now, daysStart, daysEnd) {
+function formatRange(now, daysStart, daysEnd, locale) {
   const end = new Date(now.getTime() - daysEnd * 86400000);
   const start = new Date(now.getTime() - daysStart * 86400000);
   const opts = { month: 'short', day: 'numeric', year: 'numeric' };
-  return `${start.toLocaleDateString(undefined, opts)} – ${end.toLocaleDateString(undefined, opts)}`;
+  return `${start.toLocaleDateString(locale, opts)} – ${end.toLocaleDateString(locale, opts)}`;
 }
 
-function formatHoursPerWeek(totalSec, windowDays) {
+function formatHoursPerWeek(totalSec, windowDays, t) {
   if (!totalSec || !windowDays) return '—';
   const weeks = windowDays / 7;
   const hrs = totalSec / 3600 / weeks;
   const h = Math.floor(hrs);
   const m = Math.round((hrs - h) * 60);
-  return `${h}h ${m.toString().padStart(2, '0')}m / wk`;
+  return t('intensity.hoursPerWeek', { h, m: m.toString().padStart(2, '0') });
 }
 
 function formatPaceTick(sec) {
@@ -348,6 +350,9 @@ function CustomTooltip({ active, payload, label, sportMode }) {
 }
 
 export default function IntensityDistributionChart({ athleteId, activities = [], profileSport: profileSportProp = null }) {
+  const { t } = useTranslation('dashboardCharts');
+  // English keeps the browser's own date format, as before translations existed.
+  const rangeLocale = getLanguage() === 'en' ? undefined : getLocale();
   const [ltProfile, setLtProfile] = useState({ lt1: null, lt2: null });
   const [athleteProfileSport, setAthleteProfileSport] = useState(null);
   const [presetId, setPresetId] = useState(readStoredPreset);
@@ -584,7 +589,7 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
         daysStart: win.daysStart,
         color: style.stroke,
         fill: style.fill,
-        rangeLabel: formatRange(now, win.daysStart, win.daysEnd),
+        rangeLabel: formatRange(now, win.daysStart, win.daysEnd, rangeLocale),
         windowDays,
         totalSec,
         count,
@@ -621,18 +626,18 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
       yMax: yMaxCalc,
       hasChart: hasChartCalc,
     };
-  }, [activities, ltProfile.lt1, ltProfile.lt2, activePreset, sportMode, streamHist, histToken]);
+  }, [activities, ltProfile.lt1, ltProfile.lt2, activePreset, sportMode, streamHist, histToken, rangeLocale]);
 
-  const xAxisLabel = sportMode === 'bike' ? 'Power (W)' : `Pace (${viewerPaceUnitLabel('run')}), slow to fast`;
+  const xAxisLabel = sportMode === 'bike' ? t('intensity.axisPower') : t('intensity.axisPace', { unit: viewerPaceUnitLabel('run') });
   const noLtHint =
     sportMode === 'bike'
-      ? 'Set LT1/LT2 (W) in Profile → Zones for reference lines.'
-      : 'Set LT1/LT2 (pace) in Profile → Zones for reference lines.';
-  const emptyTitle = sportMode === 'bike' ? 'No power data yet' : 'No pace data yet';
+      ? t('intensity.noLtHintPower')
+      : t('intensity.noLtHintPace');
+  const emptyTitle = sportMode === 'bike' ? t('intensity.emptyPowerTitle') : t('intensity.emptyPaceTitle');
   const emptyBody =
     sportMode === 'bike'
-      ? 'Connect Strava or Garmin and sync rides with a power meter, or add average power to manual entries.'
-      : 'Connect Strava or Garmin for runs with GPS/pace, or ensure average speed is present on activities.';
+      ? t('intensity.emptyPowerBody')
+      : t('intensity.emptyPaceBody');
 
   return (
     <motion.div
@@ -645,10 +650,10 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
       <div className="mb-1.5 flex flex-shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold leading-tight text-gray-800">
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-primary">Training volume</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-primary">{t('intensity.trainingVolume')}</span>
             {' · '}
-            Intensity ({sportMode === 'bike' ? 'power' : 'pace'})
-            <span className="ml-1.5 text-[10px] font-normal text-gray-400">{activePreset.desc}</span>
+            {sportMode === 'bike' ? t('intensity.titlePower') : t('intensity.titlePace')}
+            <span className="ml-1.5 text-[10px] font-normal text-gray-400">{t(`intensity.presetDesc.${activePreset.id}`, { defaultValue: activePreset.desc })}</span>
           </h3>
         </div>
         <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-1.5">
@@ -662,7 +667,7 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
                   sportMode === s ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                {s}
+                {t(`sportShort.${s}`)}
               </button>
             ))}
           </div>
@@ -675,9 +680,9 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
                 className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
                   presetId === p.id ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                 }`}
-                title={p.desc}
+                title={t(`intensity.presetDesc.${p.id}`, { defaultValue: p.desc })}
               >
-                {p.name}
+                {t(`intensity.presetName.${p.id}`, { defaultValue: p.name })}
               </button>
             ))}
           </div>
@@ -686,7 +691,7 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
 
       {(toFinitePositive(ltProfile.lt1) == null && toFinitePositive(ltProfile.lt2) == null) ? (
         <div className="mb-1.5 rounded-md border border-amber-100 bg-amber-50/80 px-2 py-1 text-[10px] text-amber-900">
-          <span className="font-medium">LT1/LT2 not set.</span> {noLtHint}
+          <span className="font-medium">{t('intensity.ltNotSet')}</span> {noLtHint}
         </div>
       ) : null}
 
@@ -696,7 +701,7 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: m.color }} />
             <span className="truncate text-gray-600">
               <span className="font-medium" style={{ color: m.color }}>{m.count}</span>
-              <span className="text-gray-400"> act</span>
+              <span className="text-gray-400"> {t('intensity.actShort')}</span>
             </span>
           </div>
         ))}
@@ -704,7 +709,7 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
 
       {!athleteId ? (
         <div className="flex flex-1 flex-col items-center justify-center py-10 text-center text-xs text-gray-500">
-          Select an athlete to load history.
+          {t('intensity.selectAthlete')}
         </div>
       ) : !hasChart ? (
         <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
@@ -738,7 +743,7 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
                   width={44}
                   tickFormatter={(v) => `${Math.round(v)} %`}
                   label={{
-                    value: 'Time share (%)',
+                    value: t('intensity.axisTimeShare'),
                     angle: -90,
                     position: 'insideLeft',
                     style: { textAnchor: 'middle', fontSize: 10, fill: '#6b7280' },
@@ -811,7 +816,7 @@ export default function IntensityDistributionChart({ athleteId, activities = [],
                 style={{ borderLeftWidth: 2, borderLeftColor: m.color }}
                 title={m.rangeLabel}
               >
-                <span className="font-semibold text-gray-800">{formatHoursPerWeek(m.totalSec, m.windowDays)}</span>
+                <span className="font-semibold text-gray-800">{formatHoursPerWeek(m.totalSec, m.windowDays, t)}</span>
                 <span className="text-gray-500"> · {m.count} · {m.windowDays}d</span>
               </div>
             ))}

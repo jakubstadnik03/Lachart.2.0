@@ -1,0 +1,124 @@
+{
+  "title": "Report z laktátového testu",
+  "docTitle": "Laktátový report",
+  "tagline": "PLATFORMA PRO LAKTÁTOVOU ANALÝZU",
+  "athleteFallback": "Sportovec",
+  "page": "Strana {{n}} / {{total}}",
+  "sport": {
+    "bike": "Cyklistika",
+    "run": "Běh",
+    "swim": "Plavání",
+    "none": "Sport"
+  },
+  "axis": {
+    "power": "Výkon (W)",
+    "speed": "Rychlost ({{unit}})",
+    "pace": "Tempo (min{{unit}})",
+    "slower": "pomaleji",
+    "faster": "rychleji"
+  },
+  "cover": {
+    "athlete": "SPORTOVEC",
+    "sport": "SPORT",
+    "base": "KLIDOVÝ La"
+  },
+  "card": {
+    "athlete": "Sportovec",
+    "name": "Jméno",
+    "email": "E-mail",
+    "sport": "Sport",
+    "weight": "Hmotnost",
+    "height": "Výška"
+  },
+  "info": {
+    "title": "O testu",
+    "date": "Datum",
+    "name": "Název",
+    "base": "Klidový laktát",
+    "units": "Jednotky",
+    "stages": "Počet stupňů"
+  },
+  "units": {
+    "metric": "Metrické",
+    "imperial": "Imperiální"
+  },
+  "pre": {
+    "title": "Hodnoty před testem a po něm",
+    "restingHr": "Klidová TF",
+    "preLoadHr": "TF před zátěží",
+    "maxHr": "Maximální TF",
+    "maxLa": "Maximální laktát",
+    "recoveryHr": "TF po 3 min",
+    "recoveryLa": "Laktát po 3 min"
+  },
+  "proto": {
+    "title": "Protokol a podmínky",
+    "stageDuration": "Délka stupně",
+    "stageDistance": "Délka úseku",
+    "rest": "Pauza mezi stupni",
+    "conditions": "Podmínky",
+    "weather": "Počasí"
+  },
+  "curve": {
+    "title": "Laktátová křivka",
+    "lactate": "Laktát (mmol/L)",
+    "hr": "Tepová frekvence (bpm)",
+    "notEnough": "Pro vykreslení křivky je málo bodů."
+  },
+  "analysis": {
+    "title": "Rozbor",
+    "notes": "Poznámky trenéra a sportovce",
+    "intro": {
+      "bike": "Laktátová křivka z testu na kole, datum testu: {{date}}.",
+      "run": "Laktátová křivka z běžeckého testu, datum testu: {{date}}.",
+      "swim": "Laktátová křivka z plaveckého testu, datum testu: {{date}}.",
+      "other": "Laktátová křivka z testu, datum testu: {{date}}."
+    },
+    "lt1": "Aerobní práh (LT1): {{value}}. Pod touto hranicí zůstává laktát stabilní a převládá aerobní metabolismus.",
+    "lt2": "Anaerobní práh (LT2): {{value}}. Nad touto intenzitou se laktát hromadí rychleji, než ho tělo stihne odbourat. Je to horní hranice dlouhodobě udržitelného závodního úsilí.",
+    "same": "Oproti předchozímu testu ({{date}}) zůstal LT2 stejný.",
+    "improved": "Oproti předchozímu testu ({{date}}) se LT2 zlepšil o {{delta}}. Tělo na trénink reaguje dobře.",
+    "shifted": "Oproti předchozímu testu ({{date}}) se LT2 zhoršil o {{delta}}. Sledujte tréninkovou zátěž a regeneraci.",
+    "outro": "Trénink v zónách odvozených z těchto prahů podpoří rozvoj aerobního základu i celkovou vytrvalost."
+  },
+  "stages": {
+    "title": "Výsledky po stupních",
+    "stage": "Stupeň",
+    "hr": "TF (bpm)"
+  },
+  "thresholds": {
+    "key": "Hlavní prahy",
+    "lt1": "LT1 · Aerobní práh",
+    "lt2": "LT2 · Anaerobní práh",
+    "all": "Všechny metody určení prahů",
+    "method": "Metoda",
+    "la": "La (mmol/L)"
+  },
+  "zones": {
+    "title": "Tréninkové zóny",
+    "zone": "Zóna",
+    "hr": "Tepová frekvence"
+  },
+  "preTest": {
+    "title": "Trénink před testem · 8 týdnů",
+    "time": "Celkový čas",
+    "sessions": "Tréninky",
+    "aerobic": "Z1+Z2 aerobně",
+    "high": "Vysoká intenzita"
+  },
+  "compare": {
+    "trend": "Vývoj",
+    "title": "Srovnání s předchozím testem · {{date}}",
+    "prevMark": "LT2 dříve",
+    "nowMark": "LT2 nyní",
+    "current": "Aktuální test",
+    "previous": "Předchozí test",
+    "lt2This": "LT2 v tomto testu",
+    "lt2Prev": "LT2 v předchozím testu",
+    "lt1Change": "Změna LT1",
+    "lt2Change": "Změna LT2",
+    "lt2Hr": "TF na LT2",
+    "testDate": "Datum testu",
+    "now": "NYNÍ"
+  }
+}

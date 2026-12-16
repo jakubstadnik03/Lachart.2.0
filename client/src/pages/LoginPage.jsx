@@ -18,13 +18,15 @@ import { isCapacitorNative } from '../utils/isNativeApp';
 import { signInWithGoogleNative } from '../utils/nativeGoogleAuth';
 import { signInWithAppleNative } from '../utils/nativeAppleAuth';
 import { signInWithAppleWeb } from '../utils/webAppleAuth';
+import { useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
+import LanguageSelect from '../components/Settings/LanguageSelect';
 
 /** Shown after Google sign-in errors so users can recover without Google (same email in LaChart). */
-function withGoogleLoginPasswordHint(message) {
+function withGoogleLoginPasswordHint(message, t) {
   if (message == null || typeof message !== 'string') return message;
   if (/forgot\s+password|obnovit\s+heslo|reset.*password|email\+heslo/i.test(message)) return message;
-  const hint =
-    ' If you already have a LaChart account on this email, use “Forgot password?” above to set or reset your password and sign in with email.';
+  const hint = ` ${t('loginNotify.googleHint')}`;
   const trimmed = message.trim();
   if (!trimmed) return hint.trim();
   return /[.!?…]$/.test(trimmed) ? `${trimmed}${hint}` : `${trimmed}.${hint}`;
@@ -48,6 +50,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { addNotification } = useNotification();
+  const { t } = useTranslation('auth');
 
   // Získáme původní cíl navigace, pokud existuje
   const from = location.state?.from?.pathname || "/dashboard";
@@ -107,7 +110,7 @@ const LoginPage = () => {
 
     setIsLoading(true);
     setGoogleAuthError(null);
-    addNotification("Attempting to log in...", "info");
+    addNotification(t('loginNotify.attempting'), "info");
 
     try {
       console.log("Sending login request to:", API_ENDPOINTS.AUTH + "/login");
@@ -135,7 +138,7 @@ const LoginPage = () => {
         try {
           // First call login to update auth state
           await login(formData.email, formData.password, result.data.token, result.data.user);
-          addNotification("Successfully logged in", "success");
+          addNotification(t('loginNotify.success'), "success");
           trackEvent('login_success', { method: 'email' });
           trackConversionFunnel('login_complete', { method: 'email' });
           
@@ -194,37 +197,32 @@ const LoginPage = () => {
           }
         } catch (loginError) {
           console.error("Error updating auth state:", loginError);
-          addNotification("Error during login process", "error");
+          addNotification(t('loginNotify.processError'), "error");
         }
       }
     } catch (error) {
       console.error("Login error:", error);
-      let errorMessage = "Login failed";
+      let errorMessage = t('loginNotify.failed');
 
       if (error.code === "ECONNABORTED") {
-        errorMessage =
-          "Server neodpověděl včas (timeout). Na Renderu často první požadavek po pauze „probouzí“ službu a může trvat i 1–2 minuty — zkus to znovu. " +
-          "Ověř v prohlížeči https://lachart.onrender.com/health . Pro vývoj proti lokálnímu API nastav v client/.env REACT_APP_API_URL=http://localhost:PORT.";
+        errorMessage = t('loginNotify.timeout');
       } else if (error.response) {
         console.log("Error response:", error.response);
         if (error.response.status === 429) {
-          errorMessage = "Too many login attempts. Please wait a few minutes before trying again.";
+          errorMessage = t('loginNotify.tooMany');
         } else {
-          errorMessage = error.response.data?.error || error.response.data?.message || "Login failed";
+          errorMessage = error.response.data?.error || error.response.data?.message || t('loginNotify.failed');
           // Friendly hint for Google-created accounts that don't have a password yet.
           if (error.response.data?.reason === 'no_password_set') {
-            errorMessage = "Tenhle účet nemá heslo (byl vytvořen přes Google). Klikni na 'Forgot password' a nastav si heslo přes email, nebo se přihlas přes Google.";
+            errorMessage = t('loginNotify.noPasswordSet');
           }
         }
       } else if (error.request || error.code === "ERR_NETWORK") {
         console.log("No response received:", error.request);
-        errorMessage =
-          "Server unreachable. Check your connection. " +
-          "If the app is hosted (e.g. Render), the server may be starting up—try again in a minute. " +
-          "For local development, run the backend and set REACT_APP_API_URL=http://localhost:8000 in .env.development.";
+        errorMessage = t('loginNotify.unreachable');
       } else {
         console.log("Error setting up request:", error.message);
-        errorMessage = "Error setting up login request.";
+        errorMessage = t('loginNotify.setupError');
       }
       
       addNotification(errorMessage, "error");
@@ -237,7 +235,7 @@ const LoginPage = () => {
     if (isLoading) return;
     setIsLoading(true);
     setGoogleAuthError(null);
-    addNotification("Attempting to log in with Google...", "info");
+    addNotification(t('loginNotify.googleAttempting'), "info");
 
     try {
       console.log("Google credential response received");
@@ -265,7 +263,7 @@ const LoginPage = () => {
         try {
           // First call login to update auth state
           await login(null, null, result.data.token, result.data.user);
-          addNotification("Successfully logged in with Google", "success");
+          addNotification(t('loginNotify.googleSuccess'), "success");
 
           // Check if user profile is incomplete (only for athletes)
           const user = result.data.user;
@@ -319,36 +317,39 @@ const LoginPage = () => {
           }
         } catch (loginError) {
           console.error("Error updating auth state:", loginError);
-          const msg = withGoogleLoginPasswordHint("Error during login process");
+          const msg = withGoogleLoginPasswordHint(t('loginNotify.processError'), t);
           addNotification(msg, "error");
           setGoogleAuthError(msg);
         }
       } else {
         const msg = withGoogleLoginPasswordHint(
-          "Google sign-in did not return a valid session. Please try again."
+          t('loginNotify.googleNoSession'),
+          t
         );
         addNotification(msg, "error");
         setGoogleAuthError(msg);
       }
     } catch (error) {
       console.error("Google login error:", error);
-      let errorMessage = "Google login failed";
+      let errorMessage = t('loginNotify.googleFailed');
+      let skipPasswordHint = false;
       
       if (error.response) {
         console.log("Error response:", error.response);
-        errorMessage = error.response.data?.error || error.response.data?.message || "Google login failed";
+        errorMessage = error.response.data?.error || error.response.data?.message || t('loginNotify.googleFailed');
         if (error.response.status === 503) {
-          errorMessage = "Google login je teď na serveru vypnutý / špatně nakonfigurovaný. Zkus to později nebo se přihlas přes email+heslo (případně 'Forgot password').";
+          errorMessage = t('loginNotify.googleUnavailable');
+          skipPasswordHint = true;
         }
       } else if (error.request) {
         console.log("No response received:", error.request);
-        errorMessage = "No response from server. Please check your internet connection.";
+        errorMessage = t('loginNotify.noResponse');
       } else {
         console.log("Error setting up request:", error.message);
-        errorMessage = "Error setting up Google login request.";
+        errorMessage = t('loginNotify.googleSetupError');
       }
       
-      const fullMsg = withGoogleLoginPasswordHint(errorMessage);
+      const fullMsg = skipPasswordHint ? errorMessage : withGoogleLoginPasswordHint(errorMessage, t);
       addNotification(fullMsg, "error");
       setGoogleAuthError(fullMsg);
     } finally {
@@ -359,7 +360,8 @@ const LoginPage = () => {
   const handleGoogleError = () => {
     console.error("Google login error occurred");
     const msg = withGoogleLoginPasswordHint(
-      "Google sign-in was cancelled or could not start."
+      t('loginNotify.googleNotStarted'),
+      t
     );
     addNotification(msg, "error");
     setGoogleAuthError(msg);
@@ -371,15 +373,16 @@ const LoginPage = () => {
     try {
       setIsLoading(true);
       setGoogleAuthError(null);
-      addNotification("Signing in with Google…", "info");
+      addNotification(t('loginNotify.googleSigningIn'), "info");
       const credentialResponse = await signInWithGoogleNative();
       await handleGoogleSuccess(credentialResponse);
     } catch (err) {
       console.error("Native Google Sign-In error:", err);
       const msg = withGoogleLoginPasswordHint(
         err?.message?.includes("cancel") || err?.message?.includes("Cancel")
-          ? "Google sign-in was cancelled."
-          : "Google sign-in failed. Please try again."
+          ? t('loginNotify.googleCancelled')
+          : t('loginNotify.googleTryAgain'),
+        t
       );
       addNotification(msg, "error");
       setGoogleAuthError(msg);
@@ -404,7 +407,7 @@ const LoginPage = () => {
         saveUserToStorage(result.data.user);
         api.defaults.headers.common['Authorization'] = `Bearer ${result.data.token}`;
         await login(null, null, result.data.token, result.data.user);
-        addNotification('Signed in with Apple', 'success');
+        addNotification(t('loginNotify.appleSuccess'), 'success');
         navigate(from, { replace: true });
       }
     } catch (err) {
@@ -424,7 +427,7 @@ const LoginPage = () => {
         // 401 errors instead of just seeing "Request failed with status code 401".
         const serverErr = err?.response?.data;
         const detail = serverErr?.reason || serverErr?.error || err?.message;
-        addNotification(detail || 'Apple sign-in failed', 'error');
+        addNotification(detail || t('loginNotify.appleFailed'), 'error');
       }
     } finally {
       setIsLoading(false);
@@ -449,7 +452,7 @@ const LoginPage = () => {
         api.defaults.headers.common['Authorization'] = `Bearer ${result.data.token}`;
         await login(null, null, result.data.token, result.data.user);
         trackEvent('login_success', { method: 'apple_web' });
-        addNotification('Signed in with Apple', 'success');
+        addNotification(t('loginNotify.appleSuccess'), 'success');
 
         const user = result.data.user;
         if (user.role === 'athlete') {
@@ -470,7 +473,7 @@ const LoginPage = () => {
     } catch (err) {
       if (!err?.cancelled) {
         const serverErr = err?.response?.data;
-        const detail = serverErr?.reason || serverErr?.error || err?.message || 'Apple sign-in failed';
+        const detail = serverErr?.reason || serverErr?.error || err?.message || t('loginNotify.appleFailed');
         addNotification(detail, 'error');
         setGoogleAuthError(detail);
       }
@@ -502,7 +505,7 @@ const LoginPage = () => {
               <img className="w-full h-full object-contain" src="/images/LaChart.png" alt="LaChart" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">LaChart</h1>
-            <p className="mt-1 text-sm text-gray-500">Sign in to your account</p>
+            <p className="mt-1 text-sm text-gray-500">{t('login.subtitleNative')}</p>
           </div>
 
           {/* Form */}
@@ -513,7 +516,7 @@ const LoginPage = () => {
               autoComplete="email"
               required
               disabled={isLoading}
-              placeholder="Email"
+              placeholder={t('common:people.email')}
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="w-full px-4 py-3.5 bg-gray-100 rounded-2xl text-base text-gray-900 placeholder-gray-400 outline-none focus:bg-gray-200 transition-colors disabled:opacity-50"
@@ -526,7 +529,7 @@ const LoginPage = () => {
                 autoComplete="current-password"
                 required
                 disabled={isLoading}
-                placeholder="Password"
+                placeholder={t('common:people.password')}
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 className="w-full px-4 py-3.5 bg-gray-100 rounded-2xl text-base text-gray-900 placeholder-gray-400 outline-none focus:bg-gray-200 transition-colors pr-12 disabled:opacity-50"
@@ -551,7 +554,7 @@ const LoginPage = () => {
 
             <div className="flex justify-end pt-1">
               <Link to="/forgot-password" className="text-sm font-medium text-primary">
-                Forgot Password?
+                {t('shared.forgotPassword')}
               </Link>
             </div>
 
@@ -566,16 +569,16 @@ const LoginPage = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  Signing in…
+                  {t('login.signingIn')}
                 </span>
-              ) : 'Sign In'}
+              ) : t('shared.signIn')}
             </button>
           </form>
 
           {/* Divider */}
           <div className="mt-5 flex items-center gap-3">
             <div className="flex-1 h-px bg-gray-200" />
-            <span className="text-xs text-gray-400 font-medium">nebo</span>
+            <span className="text-xs text-gray-400 font-medium">{t('shared.or')}</span>
             <div className="flex-1 h-px bg-gray-200" />
           </div>
 
@@ -593,7 +596,7 @@ const LoginPage = () => {
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
             </svg>
             <span className="text-base font-medium text-gray-700">
-              {isLoading ? 'Signing in…' : 'Continue with Google'}
+              {isLoading ? t('login.signingIn') : t('shared.continueGoogle')}
             </span>
           </button>
 
@@ -609,20 +612,20 @@ const LoginPage = () => {
               <path d="M15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701z"/>
             </svg>
             <span className="text-base font-medium text-white">
-              {isLoading ? 'Signing in…' : 'Continue with Apple'}
+              {isLoading ? t('login.signingIn') : t('shared.continueApple')}
             </span>
           </button>
 
           <p className="mt-5 text-center text-sm text-gray-500">
-            Don't have an account?{' '}
-            <Link to="/signup" className="font-semibold text-primary">Sign Up</Link>
+            {t('login.noAccount')}{' '}
+            <Link to="/signup" className="font-semibold text-primary">{t('shared.signUp')}</Link>
           </p>
 
           {/* Privacy & Terms inline */}
           <div className="mt-4 mb-2 flex items-center justify-center gap-3 text-xs text-gray-400">
-            <a href="https://lachart.net/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+            <a href="https://lachart.net/privacy" target="_blank" rel="noopener noreferrer">{t('shared.privacyPolicy')}</a>
             <span>·</span>
-            <a href="/terms">Terms of Use</a>
+            <a href="/terms">{t('shared.termsOfUse')}</a>
           </div>
         </div>
         </div>{/* end scrollable */}
@@ -661,9 +664,9 @@ const LoginPage = () => {
                   } else {
                     setShowUnitsPreferencesModal(true);
                   }
-                  addNotification('Profile updated successfully', 'success');
+                  addNotification(t('onboarding.profileUpdated'), 'success');
                 }
-              } catch (e) { addNotification('Error updating profile', 'error'); }
+              } catch (e) { addNotification(t('onboarding.profileError'), 'error'); }
             }}
             userData={loggedInUser}
           />
@@ -693,9 +696,9 @@ const LoginPage = () => {
                   const hasNoZones = !response.data.powerZones?.cycling?.lt1 && !response.data.powerZones?.running?.lt1 && !response.data.powerZones?.swimming?.lt1;
                   if (hasNoZones) setShowTrainingZonesModal(true);
                   else if (!response.data.strava?.athleteId) setShowStravaModal(true);
-                  addNotification('Units saved', 'success');
+                  addNotification(t('onboarding.unitsSaved'), 'success');
                 }
-              } catch (e) { addNotification('Error updating units', 'error'); }
+              } catch (e) { addNotification(t('onboarding.unitsError'), 'error'); }
             }}
             userData={loggedInUser}
           />
@@ -719,9 +722,9 @@ const LoginPage = () => {
                   window.dispatchEvent(new CustomEvent('userUpdated', { detail: response.data }));
                   setShowTrainingZonesModal(false);
                   if (!response.data.strava?.athleteId) setShowStravaModal(true);
-                  addNotification('Training zones updated successfully', 'success');
+                  addNotification(t('onboarding.zonesUpdated'), 'success');
                 }
-              } catch (e) { addNotification('Error updating training zones', 'error'); }
+              } catch (e) { addNotification(t('onboarding.zonesError'), 'error'); }
             }}
             userData={loggedInUser}
           />
@@ -782,6 +785,11 @@ const LoginPage = () => {
           className="max-w-md w-full space-y-8 px-2 py-2"
           style={{ overflow: 'visible' }}
         >
+          {/* Language — reachable before signing in */}
+          <div className="flex justify-end -mb-4">
+            <LanguageSelect compact />
+          </div>
+
           <motion.div
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
@@ -798,10 +806,10 @@ const LoginPage = () => {
             </div>
 
             <h2 className="mt-6 text-center text-3xl font-bold text-gray-900">
-              Sign In to your Account
+              {t('login.title')}
             </h2>
             <p className="mt-2 text-center text-sm text-gray-600">
-              Welcome back! Please enter your details.
+              {t('login.subtitle')}
             </p>
           </motion.div>
 
@@ -834,7 +842,7 @@ const LoginPage = () => {
                   disabled={isLoading}
                   className="appearance-none rounded-xl relative block w-full px-4 py-3 border border-gray-200 placeholder-gray-400 text-gray-900 bg-white/80 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 disabled:bg-gray-100 disabled:cursor-not-allowed shadow-sm"
                   style={{ margin: '5px', width: 'calc(100% - 10px)' }}
-                  placeholder="Email"
+                  placeholder={t('common:people.email')}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
@@ -854,7 +862,7 @@ const LoginPage = () => {
                   disabled={isLoading}
                   className="appearance-none rounded-xl relative block w-full px-4 py-3 border border-gray-200 placeholder-gray-400 text-gray-900 bg-white/80 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 disabled:bg-gray-100 disabled:cursor-not-allowed shadow-sm"
                   style={{ margin: '5px', width: 'calc(100% - 10px)' }}
-                  placeholder="Password"
+                  placeholder={t('common:people.password')}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 />
@@ -897,7 +905,7 @@ const LoginPage = () => {
                   onChange={(e) => setFormData({ ...formData, rememberMe: e.target.checked })}
                 />
                 <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
-                  Remember me
+                  {t('login.rememberMe')}
                 </label>
               </div>
               <div className="text-sm">
@@ -905,7 +913,7 @@ const LoginPage = () => {
                   to="/forgot-password" 
                   className="font-medium text-primary hover:text-primary-dark"
                 >
-                  Forgot Password?
+                  {t('shared.forgotPassword')}
                 </Link>
               </div>
             </motion.div>
@@ -923,10 +931,10 @@ const LoginPage = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Signing in...
+                  {t('login.signingInAscii')}
                 </>
               ) : (
-                'Sign In'
+                t('shared.signIn')
               )}
             </motion.button>
 
@@ -942,7 +950,7 @@ const LoginPage = () => {
                   <div className="w-full border-t border-gray-300"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-500">Or sign in with</span>
+                  <span className="px-2 bg-white text-gray-500">{t('login.orSignInWith')}</span>
                 </div>
               </div>
 
@@ -978,19 +986,18 @@ const LoginPage = () => {
                     <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.54 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09z"/>
                     <path d="M15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701z"/>
                   </svg>
-                  <span>{isLoading ? 'Signing in...' : 'Sign in with Apple'}</span>
+                  <span>{isLoading ? t('login.signingInAscii') : t('login.signInApple')}</span>
                 </button>
 
                 {googleAuthError && (
                   <p className="mt-1 max-w-sm text-center text-sm text-gray-600">
-                    <span className="text-gray-700 font-medium">Can't use Google?</span>{' '}
-                    <Link
-                      to="/forgot-password"
-                      className="text-primary font-semibold hover:text-primary-dark underline"
-                    >
-                      Reset or set your password by email
-                    </Link>
-                    {' — '}then sign in with email above.
+                    <Trans
+                      i18nKey="auth:login.cantUseGoogle"
+                      components={{
+                        b: <span className="text-gray-700 font-medium" />,
+                        link: <Link to="/forgot-password" className="text-primary font-semibold hover:text-primary-dark underline" />,
+                      }}
+                    />
                   </p>
                 )}
               </div>
@@ -1004,7 +1011,7 @@ const LoginPage = () => {
             transition={{ duration: 0.5, delay: 1.6 }}
             className="text-center text-sm text-gray-600"
           >
-            Don't have an account?{' '}
+            {t('login.noAccount')}{' '}
             <motion.span
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -1018,7 +1025,7 @@ const LoginPage = () => {
                   console.log('Target path: /signup');
                 }}
               >
-              Sign Up
+              {t('shared.signUp')}
             </Link>
             </motion.span>
           </motion.p>
@@ -1033,7 +1040,7 @@ const LoginPage = () => {
               to="/lactate-curve-calculator" 
               className="text-sm text-gray-600 hover:text-gray-900"
             >
-              Continue without login (Demo Mode)
+              {t('login.demoMode')}
             </Link>
           </motion.div>
         </motion.div>
@@ -1077,11 +1084,11 @@ const LoginPage = () => {
                 } else {
                   setShowUnitsPreferencesModal(true);
                 }
-                addNotification('Profile updated successfully', 'success');
+                addNotification(t('onboarding.profileUpdated'), 'success');
               }
             } catch (error) {
               console.error('Error updating profile:', error);
-              addNotification('Error updating profile', 'error');
+              addNotification(t('onboarding.profileError'), 'error');
             }
           }}
           userData={loggedInUser}
@@ -1122,11 +1129,11 @@ const LoginPage = () => {
                 } else if (!response.data.strava?.athleteId) {
                   setShowStravaModal(true);
                 }
-                addNotification('Units saved', 'success');
+                addNotification(t('onboarding.unitsSaved'), 'success');
               }
             } catch (error) {
               console.error('Error updating units:', error);
-              addNotification('Error updating units', 'error');
+              addNotification(t('onboarding.unitsError'), 'error');
             }
           }}
           userData={loggedInUser}
@@ -1162,11 +1169,11 @@ const LoginPage = () => {
                 if (!response.data.strava?.athleteId) {
                   setShowStravaModal(true);
                 }
-                addNotification('Training zones updated successfully', 'success');
+                addNotification(t('onboarding.zonesUpdated'), 'success');
               }
             } catch (error) {
               console.error('Error updating training zones:', error);
-              addNotification('Error updating training zones', 'error');
+              addNotification(t('onboarding.zonesError'), 'error');
             }
           }}
           userData={loggedInUser}
@@ -1212,41 +1219,41 @@ const LoginPage = () => {
               <a href="/" className="flex items-center gap-2">
                 <picture>
                   
-                  <img src="/images/LaChart.png" alt="LaChart Logo" className="h-9 w-auto object-contain" />
+                  <img src="/images/LaChart.png" alt={t('shared.logoAlt')} className="h-9 w-auto object-contain" />
                 </picture>
                 <span className="text-2xl font-bold text-primary-dark tracking-tight">LaChart</span>
               </a>
               <p className="mt-4 text-gray-600">
-                Advanced lactate testing and analysis for athletes and coaches.
+                {t('footer.tagline')}
               </p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 tracking-wider uppercase">Quick Links</h3>
+              <h3 className="text-sm font-semibold text-gray-900 tracking-wider uppercase">{t('footer.quickLinks')}</h3>
               <ul className="mt-4 space-y-4">
                 <li>
                   <Link to="/lactate-curve-calculator" className="text-base text-gray-600 hover:text-primary">
-                    Try Demo
+                    {t('footer.tryDemo')}
                   </Link>
                 </li>
                 <li>
                   <a href="/lactate-guide" className="text-base text-gray-600 hover:text-primary">
-                    Lactate Guide
+                    {t('footer.lactateGuide')}
                   </a>
                 </li>
                 <li>
                   <a href="/login" className="text-base text-gray-600 hover:text-primary">
-                    Login
+                    {t('footer.login')}
                   </a>
                 </li>
                 <li>
                   <a href="/signup" className="text-base text-gray-600 hover:text-primary">
-                    Register
+                    {t('footer.register')}
                   </a>
                 </li>
               </ul>
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 tracking-wider uppercase">Contact</h3>
+              <h3 className="text-sm font-semibold text-gray-900 tracking-wider uppercase">{t('footer.contact')}</h3>
               <ul className="mt-4 space-y-4">
                 <li className="flex items-center">
                   <svg className="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1266,7 +1273,7 @@ const LoginPage = () => {
                     rel="noopener noreferrer"
                     className="ml-2 text-gray-600 hover:text-primary"
                   >
-                    @lachartapp on Instagram
+                    {t('footer.instagram')}
                   </a>
                 </li>
               </ul>
@@ -1274,7 +1281,7 @@ const LoginPage = () => {
           </div>
           <div className="mt-8 border-t border-gray-200 pt-8 text-center space-y-3">
             <p className="text-base text-gray-600">
-              &copy; {new Date().getFullYear()} LaChart. All rights reserved.
+              {t('footer.rights', { year: new Date().getFullYear() })}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-gray-500">
               <a
@@ -1283,25 +1290,21 @@ const LoginPage = () => {
                 rel="noopener noreferrer"
                 className="hover:text-primary transition-colors"
               >
-                Privacy Policy
+                {t('shared.privacyPolicy')}
               </a>
               <span className="text-gray-300">•</span>
               <a
                 href="/terms"
                 className="hover:text-primary transition-colors"
               >
-                Terms of Use
+                {t('shared.termsOfUse')}
               </a>
             </div>
             <p className="text-sm text-gray-500">
-              Need help or have questions?{" "}
-              <a
-                href="/about#contact"
-                className="text-primary-dark hover:text-primary font-medium"
-              >
-                Contact us
-              </a>
-              .
+              <Trans
+                i18nKey="auth:footer.needHelp"
+                components={{ link: <a href="/about#contact" className="text-primary-dark hover:text-primary font-medium">{null}</a> }}
+              />
             </p>
           </div>
         </div>

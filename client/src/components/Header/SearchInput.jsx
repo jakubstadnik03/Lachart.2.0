@@ -3,11 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthProvider';
 import api from '../../services/api';
 import AsyncSelect from 'react-select/async';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 export function SearchInput() {
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation('nav');
 
   // Univerzální funkce pro vyhledávání ve všech typech entit
   const loadOptions = useCallback(async (inputValue, callback) => {
@@ -33,7 +36,7 @@ export function SearchInput() {
 
           // FIT trainings
           (fitRes.data || []).forEach(training => {
-            const title = training.title || training.titleManual || training.titleAuto || 'Untitled Training';
+            const title = training.title || training.titleManual || training.titleAuto || t('search.untitledTraining');
             if (title.toLowerCase().includes(searchLower)) {
               results.push({
                 type: 'fit-training',
@@ -48,7 +51,7 @@ export function SearchInput() {
 
           // Strava activities
           (stravaRes.data || []).forEach(activity => {
-            const title = activity.title || activity.titleManual || activity.name || 'Untitled Activity';
+            const title = activity.title || activity.titleManual || activity.name || t('search.untitledActivity');
             if (title.toLowerCase().includes(searchLower)) {
               results.push({
                 type: 'strava-activity',
@@ -63,7 +66,7 @@ export function SearchInput() {
 
           // Regular trainings
           (trainingsRes.data || []).forEach(training => {
-            const title = training.title || 'Untitled Training';
+            const title = training.title || t('search.untitledTraining');
             if (title.toLowerCase().includes(searchLower)) {
               results.push({
                 type: 'training',
@@ -86,7 +89,7 @@ export function SearchInput() {
         if (targetId) {
           const testsRes = await api.get(`/test/list/${targetId}`).catch(() => ({ data: [] }));
           (testsRes.data || []).forEach(test => {
-            const title = test.title || test.name || `Test ${test.date ? new Date(test.date).toLocaleDateString() : ''}`;
+            const title = test.title || test.name || t('search.testOn', { date: test.date ? new Date(test.date).toLocaleDateString(getLocale('en-US')) : '' });
             if (title.toLowerCase().includes(searchLower)) {
               results.push({
                 type: 'test',
@@ -137,7 +140,7 @@ export function SearchInput() {
       console.error('Error in search:', error);
       callback([]);
     }
-  }, [user]);
+  }, [user, t]);
 
   // Funkce pro zpracování výběru
   const handleChange = (selectedOption) => {
@@ -219,17 +222,17 @@ export function SearchInput() {
   const getTypeLabel = (type) => {
     switch (type) {
       case 'fit-training':
-        return 'FIT Training';
+        return t('search.types.fitTraining');
       case 'strava-activity':
-        return 'Strava Activity';
+        return t('search.types.stravaActivity');
       case 'training':
-        return 'Training';
+        return t('search.types.training');
       case 'test':
-        return 'Test';
+        return t('search.types.test');
       case 'athlete':
-        return 'Athlete';
+        return t('search.types.athlete');
       default:
-        return 'Training';
+        return t('search.types.training');
     }
   };
 
@@ -246,7 +249,7 @@ export function SearchInput() {
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-gray-900 truncate">{label}</p>
         <p className="text-xs text-gray-500">
-          {getTypeLabel(type)} • {sport} {date ? `• ${new Date(date).toLocaleDateString()}` : ''}
+          {getTypeLabel(type)} • {sport} {date ? `• ${new Date(date).toLocaleDateString(getLocale('en-US'))}` : ''}
         </p>
       </div>
     </div>
@@ -260,15 +263,15 @@ export function SearchInput() {
         loadOptions={loadOptions}
         onChange={handleChange}
         value={searchTerm ? { value: searchTerm, label: searchTerm } : null}
-        placeholder="Search trainings, tests, athletes..."
+        placeholder={t('search.placeholder')}
         styles={customStyles}
         formatOptionLabel={formatOptionLabel}
         noOptionsMessage={({ inputValue }) => 
           inputValue.length < 2 
-            ? "Type at least 2 characters to search..." 
-            : "No results found"
+            ? t('search.minChars') 
+            : t('search.noResults')
         }
-        loadingMessage={() => "Searching..."}
+        loadingMessage={() => t('search.searching')}
         className="w-full"
         classNamePrefix="select"
         isClearable

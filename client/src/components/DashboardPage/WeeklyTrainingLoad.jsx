@@ -9,6 +9,8 @@ import TrainingGlossary from './TrainingGlossary';
 import { computeWeeklyTrainingLoadFromActivities, localWeekStartKey } from '../../utils/formFitnessFromActivities';
 import { mergeProfileZones } from '../../utils/inferThresholdsFromActivities';
 import { TSS_DISPLAY_MODE_EVENT, clearFormFitnessCache } from '../../utils/uiPrefs';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 // Total planned duration in seconds (respects interval-group repeats).
 const planStepTotalSecs = (steps) => {
@@ -37,11 +39,13 @@ const estimatePlannedTss = (pw) => {
 };
 
 // Monday-based week key (matches backend bucketing).
-const weekLabelFor = (weekKey) =>
-  new Date(weekKey).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const weekLabelFor = (weekKey, locale = 'en-US') =>
+  new Date(weekKey).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 
 const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, activitiesLoading = false }) => {
   const { user } = useAuth();
+  const { t } = useTranslation('dashboardCharts');
+  const dateLocale = getLocale('en-US');
   const profile = useMemo(
     () => mergeProfileZones(userProfile, user) || userProfile || user,
     [userProfile, user],
@@ -271,7 +275,12 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
   // Merge actual weeks with planned projection. The current week gets a stacked
   // "planned" segment for its remaining sessions; future weeks are planned-only.
   const displayData = useMemo(() => {
-    const base = Array.isArray(chartData) ? chartData : [];
+    // Week labels arrive formatted in English; redo them in the current language.
+    const base = (Array.isArray(chartData) ? chartData : []).map((w) => (
+      /^\d{4}-\d{2}-\d{2}$/.test(String(w.weekStart || ''))
+        ? { ...w, weekLabel: weekLabelFor(`${w.weekStart}T12:00:00`, dateLocale) }
+        : w
+    ));
     if (!showProjection || Object.keys(plannedByWeek).length === 0) {
       return base.map((w) => ({ ...w, plannedLoad: 0 }));
     }
@@ -284,7 +293,7 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
       .forEach((wk) => {
         merged.push({
           weekStart: wk,
-          weekLabel: weekLabelFor(wk),
+          weekLabel: weekLabelFor(wk, dateLocale),
           trainingLoad: 0,
           plannedLoad: Math.round(plannedByWeek[wk]),
           optimalLoad: lastOptimal,
@@ -292,32 +301,38 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
         });
       });
     return merged;
-  }, [chartData, plannedByWeek, showProjection]);
+  }, [chartData, plannedByWeek, showProjection, dateLocale]);
 
   const projectedWeeks = useMemo(() => displayData.filter((w) => w.projected), [displayData]);
   const hasProjection = projectedWeeks.length > 0 || displayData.some((w) => w.plannedLoad > 0);
   const projectionBandX1 = projectedWeeks.length > 0 ? projectedWeeks[0].weekLabel : null;
   const projectionBandX2 = projectedWeeks.length > 0 ? projectedWeeks[projectedWeeks.length - 1].weekLabel : null;
 
+  const seriesNames = {
+    load: t('weeklyLoad.trainingLoad'),
+    optimal: t('weeklyLoad.optimalLoad'),
+    planned: t('weeklyLoad.planned'),
+  };
+
   return (
     <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-lg h-full flex flex-col">
       <div className="flex items-center justify-between gap-3 mb-4">
-        <h3 className="text-lg font-semibold text-gray-900 min-w-0 truncate">Weekly Training Load</h3>
+        <h3 className="text-lg font-semibold text-gray-900 min-w-0 truncate">{t('weeklyLoad.title')}</h3>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">{timeRange}</span>
+          <span className="text-sm text-gray-600">{t('common:time.months', { count: parseInt(timeRange, 10) })}</span>
           <button
             onClick={() => setShowSettings(true)}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            aria-label="Open settings"
-            title="Settings"
+            aria-label={t('weeklyLoad.openSettings')}
+            title={t('weeklyLoad.settings')}
           >
             <EllipsisHorizontalIcon className="w-6 h-6 text-gray-500" />
           </button>
           <button
             onClick={() => setShowGlossary(true)}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            aria-label="Show explanation"
-            title="Glossary"
+            aria-label={t('weeklyLoad.showExplanation')}
+            title={t('weeklyLoad.glossary')}
           >
             <InformationCircleIcon className="w-6 h-6 text-gray-500" />
           </button>
@@ -334,11 +349,11 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
         >
           <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl border border-gray-200 max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-              <div className="font-semibold text-gray-900">Settings</div>
+              <div className="font-semibold text-gray-900">{t('weeklyLoad.settings')}</div>
               <button
                 onClick={() => setShowSettings(false)}
                 className="p-1 hover:bg-gray-100 rounded-full transition-colors"
-                aria-label="Close settings"
+                aria-label={t('weeklyLoad.closeSettings')}
               >
                 <XMarkIcon className="w-6 h-6 text-gray-500" />
               </button>
@@ -346,51 +361,51 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
 
             <div className="p-4 space-y-4">
               <div>
-                <div className="text-xs font-semibold text-gray-600 mb-1">Sport</div>
+                <div className="text-xs font-semibold text-gray-600 mb-1">{t('common:people.sport')}</div>
                 <div className="relative">
                   <select
                     value={sportFilter}
                     onChange={(e) => handleSportFilterChange(e.target.value)}
                     className="appearance-none w-full text-sm border border-gray-300 rounded-lg pl-3 pr-9 py-2 text-gray-700 bg-white h-10 leading-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                   >
-                    <option value="all">All Sports</option>
-                    <option value="bike">Bike</option>
-                    <option value="run">Run</option>
-                    <option value="swim">Swim</option>
+                    <option value="all">{t('filters.allSports')}</option>
+                    <option value="bike">{t('sportShort.bike')}</option>
+                    <option value="run">{t('sportShort.run')}</option>
+                    <option value="swim">{t('sportShort.swim')}</option>
                   </select>
                   <ChevronDownIcon className="w-4 h-4 text-gray-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
                 </div>
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-gray-600 mb-1">Time frame</div>
+                <div className="text-xs font-semibold text-gray-600 mb-1">{t('filters.timeFrame')}</div>
                 <div className="relative">
                   <select
                     value={timeRange}
                     onChange={(e) => handleTimeRangeChange(e.target.value)}
                     className="appearance-none w-full text-sm border border-gray-300 rounded-lg pl-3 pr-9 py-2 text-gray-700 bg-white h-10 leading-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                   >
-                    <option value="3 months">Past 3 months</option>
-                    <option value="6 months">Past 6 months</option>
-                    <option value="12 months">Past 12 months</option>
+                    <option value="3 months">{t('filters.pastMonths', { count: 3 })}</option>
+                    <option value="6 months">{t('filters.pastMonths', { count: 6 })}</option>
+                    <option value="12 months">{t('filters.pastMonths', { count: 12 })}</option>
                   </select>
                   <ChevronDownIcon className="w-4 h-4 text-gray-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
                 </div>
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-gray-600 mb-1">Projection</div>
+                <div className="text-xs font-semibold text-gray-600 mb-1">{t('weeklyLoad.projection')}</div>
                 <button
                   type="button"
                   onClick={() => setShowProjection((v) => !v)}
                   className="flex items-center justify-between w-full text-sm border border-gray-300 rounded-lg px-3 py-2 text-gray-700 bg-white h-10 hover:bg-gray-50 transition-colors"
                 >
-                  <span>Project planned workouts forward</span>
+                  <span>{t('weeklyLoad.projectForward')}</span>
                   <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${showProjection ? 'bg-primary' : 'bg-gray-300'}`}>
                     <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${showProjection ? 'translate-x-4' : 'translate-x-0.5'}`} />
                   </span>
                 </button>
-                <p className="mt-1 text-[11px] text-gray-400">Adds upcoming planned weeks (and this week&apos;s remaining sessions) as a forecast.</p>
+                <p className="mt-1 text-[11px] text-gray-400">{t('weeklyLoad.projectionHint')}</p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2 pt-2">
@@ -401,13 +416,13 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
                   }}
                   className="h-10 px-4 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-200 transition-colors w-full"
                 >
-                  Open glossary
+                  {t('filters.openGlossary')}
                 </button>
                 <button
                   onClick={() => setShowSettings(false)}
                   className="h-10 px-4 text-sm bg-white hover:bg-gray-50 rounded-lg border border-gray-200 transition-colors w-full"
                 >
-                  Done
+                  {t('common:actions.done')}
                 </button>
               </div>
             </div>
@@ -442,7 +457,7 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
                 padding: '12px'
               }}
               formatter={(value, name) => {
-                if (name === 'Training Load' || name === 'Optimal Load' || name === 'Planned (projected)') {
+                if (name === seriesNames.load || name === seriesNames.optimal || name === seriesNames.planned) {
                   return [`${value} TSS`, name];
                 }
                 return [value, name];
@@ -461,14 +476,14 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
               stroke="#22c55e" 
               strokeWidth={1}
               strokeDasharray="5 5"
-              name="Optimal Load"
+              name={seriesNames.optimal}
             />
             {/* Actual Training Load (stacked base) */}
             <Bar 
               dataKey="trainingLoad" 
               stackId="load"
               fill="#ef4444" 
-              name="Training Load"
+              name={seriesNames.load}
               radius={[4, 4, 0, 0]}
             />
             {/* Planned / projected load (stacked on top) */}
@@ -481,7 +496,7 @@ const WeeklyTrainingLoad = ({ athleteId, activities = null, userProfile = null, 
                 stroke="#ef4444"
                 strokeOpacity={0.5}
                 strokeDasharray="4 3"
-                name="Planned (projected)"
+                name={seriesNames.planned}
                 radius={[4, 4, 0, 0]}
               />
             )}

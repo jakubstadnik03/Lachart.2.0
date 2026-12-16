@@ -1,6 +1,9 @@
 import React, { useMemo } from 'react';
 import { formatElevation } from '../../utils/unitsConverter';
 import { buildRunSplits, formatSplitPace } from '../../utils/runKmSplits';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 /**
  * Strava-style per-km or per-mile splits table for running activities.
@@ -13,6 +16,7 @@ export default function RunSplitsTable({
   unitSystem = 'metric',
   className = '',
 }) {
+  useTranslation('training'); // re-render on a language change
   const splits = useMemo(
     () => buildRunSplits(laps, records, { lapTimeSource, unitSystem }),
     [laps, records, lapTimeSource, unitSystem],
@@ -52,15 +56,15 @@ export default function RunSplitsTable({
 
   return (
     <div className={className || 'px-4 py-3 border-b border-gray-100'}>
-      <h3 className="text-sm font-semibold text-gray-900 mb-2">Splits</h3>
+      <h3 className="text-sm font-semibold text-gray-900 mb-2">{tr('splits.title')}</h3>
 
       <div className="w-full">
         <div className={`grid ${splitsGrid} gap-x-2 items-center mb-1`}>
           <div className="text-[10px] font-medium text-gray-400">{distColLabel}</div>
-          <div className="text-[10px] font-medium text-gray-400">Pace</div>
+          <div className="text-[10px] font-medium text-gray-400">{tr('pace')}</div>
           <div />
-          <div className="text-[10px] font-medium text-gray-400 text-right">Elev</div>
-          <div className="text-[10px] font-medium text-gray-400 text-right">HR</div>
+          <div className="text-[10px] font-medium text-gray-400 text-right">{tr('splits.elev')}</div>
+          <div className="text-[10px] font-medium text-gray-400 text-right">{tr('hr')}</div>
           {hasCadence && (
             <div className="text-[10px] font-medium text-gray-400 text-right">spm</div>
           )}

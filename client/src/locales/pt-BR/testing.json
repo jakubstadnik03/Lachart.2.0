@@ -1,0 +1,536 @@
+{
+  "page": {
+    "allSports": "Todos os esportes",
+    "notify": {
+      "duplicates": "Atenção: testes duplicados encontrados ({{count}}). Mostrando apenas os únicos.",
+      "loadFailed": "Não foi possível carregar os testes",
+      "loadFailedRefresh": "Não foi possível carregar os testes. Atualize a página.",
+      "athleteReset": "Não foi possível carregar os dados do atleta. Voltamos ao seu perfil.",
+      "testNotFound": "Teste não encontrado",
+      "noPermission": "Você não tem permissão para ver este teste",
+      "loadTimeout": "O carregamento do teste demorou demais. A lista ainda pode carregar do cache — tente atualizar em instantes.",
+      "testLoadFailed": "Não foi possível carregar o teste",
+      "athleteDataFailed": "Não foi possível carregar os dados do atleta. Tente novamente.",
+      "selectAthleteFirst": "Selecione um atleta no cabeçalho antes de salvar o teste (contas de avaliador não podem salvar testes no próprio usuário).",
+      "unknownAthlete": "Não foi possível identificar a qual atleta este teste pertence.",
+      "zonesUpdated": "Zonas de treino atualizadas com este teste",
+      "confirmSendEmail": "Teste criado com sucesso! Quer enviar os resultados para {{email}}?",
+      "emailSent": "Teste enviado para o e-mail do atleta!",
+      "emailFailed": "Teste criado, mas o e-mail não pôde ser enviado"
+    },
+    "pendingBanner": "Atleta aguardando confirmação — é possível adicionar testes, mas os dados do perfil ficam ocultos.",
+    "tabs": {
+      "tests": "Testes",
+      "history": "Histórico"
+    },
+    "glossary": "Glossário",
+    "addAthleteTitle": "Adicionar atleta e teste",
+    "addAthlete": "Adicionar atleta",
+    "newTest": "Novo teste",
+    "renderError": "Não foi possível exibir este teste — tente selecionar outro na lista.",
+    "empty": {
+      "title": "Nenhum teste ainda",
+      "body": "Adicione seu primeiro teste de lactato para começar a acompanhar seu histórico.",
+      "cta": "Adicionar primeiro teste"
+    },
+    "locked": {
+      "title": "Histórico de limiares e análises",
+      "body": "Faça upgrade para o Pro para ver a evolução do seu LT1/LT2, recomendações de teste e comparativos com a população.",
+      "cta": "Fazer upgrade para o Pro"
+    },
+    "benchmarkLabel": "Premium · veja como seu LT1/LT2 se compara à comunidade",
+    "pickSportInsights": "Selecione um esporte específico acima para ver recomendações de protocolo e comparativos com a população.",
+    "pickSportCp": "Escolha um esporte específico acima (ciclismo / corrida / natação) para gerenciar os testes de Critical Power.",
+    "pickSportVlamax": "Escolha um esporte específico acima para gerenciar os testes de VLamax (sprint)."
+  },
+  "sportLower": {
+    "run": "corrida",
+    "bike": "ciclismo",
+    "swim": "natação"
+  },
+  "badge": {
+    "hide": "Ocultar teste",
+    "show": "Novo teste"
+  },
+  "newTest": {
+    "previewPoints": "Prévia da curva · {{count}} pts",
+    "previewEmpty": "Prévia da curva — vazia"
+  },
+  "section": {
+    "collapse": "Recolher {{title}}",
+    "expand": "Expandir {{title}}"
+  },
+  "retest": {
+    "plannedFor": "Reteste planejado para {{date}}",
+    "inDays_one": "Em {{count}} dia",
+    "inDays_other": "Em {{count}} dias",
+    "remindApp": "{{when}} · vamos lembrar você no app",
+    "remindHere": "{{when}} · vamos lembrar você aqui",
+    "change": "Alterar",
+    "dueTitle": "Está na hora do seu reteste",
+    "todayTitle": "Hoje é dia de reteste",
+    "dueBody": "Salve o teste e o LaChart mostra as duas curvas lado a lado — o que mudou e onde.",
+    "addTest": "Adicionar teste",
+    "pushBack": "Adiar",
+    "notNow": "Agora não",
+    "askTitle": "Quando você vai testar de novo?",
+    "askBody": "Um limiar só diz algo quando se move. Escolha uma data e vamos lembrar você no app — sem e-mails.",
+    "dueOn": "Previsto para {{date}}",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "nextTest": "Próximo teste",
+    "nativeDue": "Reteste pendente",
+    "nativeToday": "Reteste hoje",
+    "nativeDueBody": "Salve o teste e você verá as duas curvas lado a lado — o que mudou e onde.",
+    "nativePushBack": "Adiar",
+    "nativeAskBody": "Um limiar só diz algo quando se move. Escolha uma data — vamos lembrar você aqui, não por e-mail."
+  },
+  "tracker": {
+    "postSave": {
+      "title": "Suas zonas estão prontas",
+      "lead": "Este teste define as intensidades em que você deve treinar. Conecte seu relógio e cada sessão será medida automaticamente em relação a elas — tempo em cada zona, carga de treino e se o seu limiar está mesmo se movendo.",
+      "caption": "Do teste que você acabou de salvar"
+    },
+    "standing": {
+      "title": "Suas zonas estão esperando",
+      "lead": "Você tem limiares de um teste de lactato, mas nada está sendo medido em relação a eles. Conecte seu relógio e cada sessão passará a ser — tempo em cada zona, carga de treino e se o seu limiar está mesmo se movendo.",
+      "caption": "Do seu teste mais recente"
+    },
+    "untested": {
+      "title": "Veja seus limiares antes de testar",
+      "lead": "Conecte seu relógio e o LaChart lê seus treinos para estimar onde estão seus limiares — sua curva, suas zonas, sem laboratório. Um teste de lactato depois refina tudo; isto já coloca você no caminho."
+    },
+    "openFailStrava": "Não foi possível abrir o Strava. Você pode conectá-lo em Configurações → Integrações.",
+    "openFailGarmin": "Não foi possível abrir o Garmin. Você pode conectá-lo em Configurações → Integrações.",
+    "lt1Label": "LT1 · aeróbio",
+    "lt2Label": "LT2 · anaeróbio",
+    "notCompared": "No momento, nada está sendo comparado com esses valores.",
+    "openingStrava": "Abrindo o Strava…",
+    "connectStrava": "Conectar Strava",
+    "openingGarmin": "Abrindo o Garmin…",
+    "connectGarmin": "Conectar Garmin",
+    "notNow": "Agora não",
+    "laterHint": "Você também pode fazer isso depois em Configurações → Integrações."
+  },
+  "strava": {
+    "startFailStrava": "Não foi possível iniciar a conexão com o Strava",
+    "startFailGarmin": "Não foi possível iniciar a conexão com o Garmin",
+    "appleConnected": "Apple Health conectado",
+    "appleFail": "Não foi possível ler o Apple Health. Em Saúde → Perfil → Apps → LaChart, ative Sono, FC de repouso e VFC e tente novamente.",
+    "titleAfter": "Suas zonas estão prontas",
+    "titleLoad": "Conecte o Strava para receber recomendações de teste inteligentes",
+    "afterLead": "Conecte Strava, Garmin ou Apple Health e cada sessão será medida em relação às zonas de LT1/LT2 deste teste.",
+    "unlocks": "O que você libera a seguir",
+    "unlockImport": "<b>Importação automática:</b> as sessões caem no seu calendário — sem uploads",
+    "unlockZone": "<b>Tempo em zona:</b> veja quanto de cada treino ficou em LT1 / LT2",
+    "unlockForm": "<b>Forma / condicionamento:</b> TSS a partir dos seus limiares, não de estimativas genéricas",
+    "readingApple": "Lendo o Apple Health…",
+    "connectApple": "Conectar Apple Health",
+    "preferOther": "Prefere outra fonte? <link>Abrir Integrações</link>",
+    "loadLead": "Ao conectar sua conta do Strava, o LaChart analisa seus dados de corrida e ciclismo e traz recomendações personalizadas de teste de lactato para os dois esportes.",
+    "whatYouGet": "O que você recebe:",
+    "getHr": "<b>Plano de teste baseado em FC:</b> protocolo de teste de lactato recomendado a partir das suas atividades recentes no Strava (corrida e ciclismo) com dados de frequência cardíaca",
+    "getRun": "<b>Corrida:</b> pace inicial/final (min/km), duração do estágio e tempo estimado — ou sincronize corridas do Strava para estimar o pace de limiar automaticamente",
+    "getBike": "<b>Ciclismo:</b> potência inicial/final (W), incremento e alvos estágio a estágio a partir do seu perfil ou dos dados de potência do Strava",
+    "getLt": "<b>Estimativas de LT1/LT2:</b> zonas de frequência cardíaca e de pace/potência a partir do histórico de treinos; compare com os resultados dos testes ao longo do tempo",
+    "howTitle": "Como funciona:",
+    "how1": "Conecte sua conta do Strava (configuração única)",
+    "how2": "O LaChart analisa suas corridas e pedais recentes (com FC e, no ciclismo, potência)",
+    "how3": "Receba recomendações de protocolo: na corrida — faixa de pace e duração; no ciclismo — faixa de potência e estágios",
+    "how4": "Use o protocolo sugerido ao fazer seu teste de lactato",
+    "maybeLater": "Talvez depois",
+    "connecting": "Conectando..."
+  },
+  "selector": {
+    "sameSportOnly": "Só é possível comparar testes do mesmo esporte",
+    "filterAll": "Todos",
+    "filterRun": "Corrida",
+    "filterBike": "Bike",
+    "filterSwim": "Natação",
+    "title": "Comparar testes",
+    "subtitle": "Escolha dois ou mais testes para sobrepor as curvas.",
+    "selected": "{{count}} selecionados",
+    "selectedSport": "{{count}} selecionados · {{sport}}",
+    "noTestsAny": "Nenhum teste encontrado em nenhum esporte",
+    "noTestsSport": "Nenhum teste encontrado para {{sport}}",
+    "baseShort": "Basal: {{value}}",
+    "baseLong": "Lactato basal: {{value}}",
+    "showAll": "Mostrar todos ({{count}} testes)",
+    "previous": "Anterior",
+    "pageOf": "Página {{page}} de {{total}}",
+    "showLess": "Mostrar menos"
+  },
+  "comments": {
+    "roleTesting": "Avaliador",
+    "loadFailed": "Não foi possível carregar as notas.",
+    "postFailed": "Não foi possível publicar a nota.",
+    "deleteFailed": "Não foi possível excluir a nota.",
+    "title": "Notas do treinador",
+    "count_one": "{{count}} nota",
+    "count_other": "{{count}} notas",
+    "emptyCoach": "Nenhuma nota ainda. Adicione a primeira abaixo.",
+    "emptyAthlete": "Seu treinador ainda não adicionou notas.",
+    "unknown": "Desconhecido",
+    "deleteTitle": "Excluir nota",
+    "placeholder": "Escreva uma nota para seu atleta… (Ctrl+Enter para enviar)",
+    "adding": "Adicionando…",
+    "add": "Adicionar nota"
+  },
+  "addAthlete": {
+    "nameRequired": "Nome e sobrenome são obrigatórios",
+    "created": "Atleta criado com sucesso!",
+    "createFailed": "Não foi possível criar o atleta",
+    "title": "Adicionar novo atleta",
+    "info": "Depois de criar o atleta, você já pode criar um teste para ele pelo formulário normal.",
+    "name": "Nome *",
+    "surname": "Sobrenome *",
+    "dob": "Data de nascimento",
+    "phone": "Telefone",
+    "address": "Endereço",
+    "height": "Altura (cm)",
+    "weight": "Peso (kg)",
+    "selectSport": "Selecione o esporte",
+    "gender": "Sexo",
+    "specialization": "Especialização",
+    "specPlaceholder": "ex.: longa distância, sprint...",
+    "creating": "Criando…",
+    "create": "Criar atleta"
+  },
+  "previous": {
+    "upgradeToPro": "Fazer upgrade para o Pro",
+    "wall": {
+      "athleteTitle_one": "Este atleta tem {{count}} teste",
+      "athleteTitle_other": "Este atleta tem {{count}} testes",
+      "ownTitle_one": "Você salvou {{count}} teste",
+      "ownTitle_other": "Você salvou {{count}} testes",
+      "athleteBody": "O plano gratuito cobre os primeiros {{limit}}. Libere o histórico completo para alternar entre todos os {{total}} testes do atleta e acompanhar os limiares ao longo do tempo.",
+      "ownBody": "O plano gratuito cobre seus primeiros {{limit}}. Libere seu histórico completo para alternar entre todos os {{total}} testes e ver seus limiares evoluírem ao longo do tempo.",
+      "cta": "Liberar histórico completo"
+    },
+    "noTestsAny": "Nenhum teste disponível em nenhum esporte",
+    "noTestsSport": "Nenhum teste disponível para {{sport}}",
+    "details": "Detalhes do teste",
+    "zones": {
+      "title": "Zonas de treino",
+      "body": "Libere zonas de treino personalizadas com base nos seus limiares de lactato."
+    },
+    "loadingPredictor": "Carregando previsão de prova…",
+    "predictor": {
+      "title": "Previsão de pace de prova",
+      "body": "Preveja seus paces de prova com base nos limiares do seu teste de lactato."
+    },
+    "compare": {
+      "title": "Compare testes ao longo do tempo",
+      "body": "Sobreponha suas curvas de lactato de datas diferentes e veja exatamente como seu condicionamento evoluiu."
+    }
+  },
+  "form": {
+    "tutorial": {
+      "title": "Comece pelo título do teste",
+      "titleExample": "Exemplo: Teste de lactato - Bike (15.3.2024)",
+      "sport": "Escolha o esporte do teste",
+      "sportExample": "Corrida, ciclismo ou natação",
+      "weight": "Informe seu peso",
+      "weightExample": "Valor em kg (ex.: 75)",
+      "baseLa": "Informe seu lactato basal",
+      "baseLaExample": "Amostra em repouso antes do aquecimento (ex.: 1,2 mmol/L). Não é o lactato do estágio 1 — veja as dicas de protocolo abaixo.",
+      "power": "Informe a potência ou o pace do primeiro estágio",
+      "powerExample": "Ciclismo: watts (ex.: 200 W)\nCorrida/natação: pace (ex.: 4:30)",
+      "heartRate": "Informe a frequência cardíaca",
+      "heartRateExample": "Valor em batimentos por minuto (ex.: 150)",
+      "lactate": "Informe o lactato medido",
+      "lactateExample": "Valor no momento da coleta deste estágio (mmol/L, ex.: 2,5). Potência/FC = intensidade do estágio inteiro.",
+      "skip": "Pular tutorial",
+      "start": "Iniciar tutorial",
+      "label": "Tutorial"
+    },
+    "tips": {
+      "heading": "Dicas de protocolo — como registrar seu teste",
+      "baseLaLabel": "La basal",
+      "baseLaText": "em repouso, antes do teste",
+      "row1Label": "Linha 1",
+      "row1Text": "primeiro estágio de carga",
+      "lactateLabel": "Coluna de lactato",
+      "lactateText": "valor medido no momento da coleta",
+      "powerHrLabel": "Potência / FC",
+      "powerHrText": "intensidade daquele estágio",
+      "stoppedLabel": "Interrompido antes",
+      "stoppedText": "o último estágio ficou incompleto? Ative a coluna Dur. (configurações do formulário, Mostrar colunas) e informe o tempo alcançado, ex.: 1:40. Ele conta com velocidade ou potência proporcional."
+    },
+    "notify": {
+      "needInterval": "Adicione pelo menos um estágio com potência (ou pace) e lactato antes de salvar.",
+      "saveUnavailable": "Não é possível salvar nesta tela.",
+      "saved": "Dados do teste salvos",
+      "saveFailed": "Não foi possível salvar os dados do teste",
+      "titleRequired": "O título do teste é obrigatório",
+      "sportRequired": "O esporte é obrigatório",
+      "baseLaInvalid": "O lactato basal deve ser um número positivo (ou fique em branco).",
+      "wizardNeedStartStep": "Preencha Início e Incremento antes de gerar.",
+      "wizardNeedAll": "Preencha primeiro o início, o incremento e o número de estágios.",
+      "wizardZeroStep": "O incremento não pode ser 0 — todos os estágios teriam o mesmo valor.",
+      "generated_one": "{{count}} estágio gerado.",
+      "generated_other": "{{count}} estágios gerados.",
+      "confirmDelete": "Tem certeza de que quer excluir este teste? Esta ação não pode ser desfeita.",
+      "deleted": "Teste excluído",
+      "secondsRange": "Os segundos devem ficar entre 0 e 59 (você digitou \"{{value}}\")",
+      "paceFormat": "Use o formato MM:SS (ex.: 5:30) — \"{{value}}\" não é um pace válido",
+      "anomalousRow": "Este valor é menor que o de um estágio anterior — provavelmente um erro de digitação (ex.: 196 em vez de 296). Ele ficará fora da curva de lactato."
+    },
+    "settings": {
+      "aria": "Configurações de exibição do formulário",
+      "dialogAria": "Configurações de exibição do formulário de teste",
+      "title": "Configurações de exibição",
+      "inputMode": "Modo de entrada",
+      "unitSystem": "Sistema de unidades",
+      "paceKm": "pace/km",
+      "paceMile": "pace/milha",
+      "showColumns": "Mostrar colunas",
+      "stageColTitle": "Mostrar ou ocultar a coluna Dur. / Dist. na tabela de estágios",
+      "glucose": "Glicose",
+      "runPowerTitle": "Mostrar ou ocultar a coluna de potência de corrida (watts) — ex.: Stryd",
+      "rpeScale": "Escala de PSE",
+      "rpe": "PSE (1–10)",
+      "borg": "Borg (6–20)",
+      "showGlossary": "Mostrar glossário",
+      "glossaryTitle": "Glossário de treino"
+    },
+    "fields": {
+      "moreInfo": "Mais informações",
+      "titlePlaceholder": "Título do teste *",
+      "descriptionPlaceholder": "Descrição deste teste...",
+      "baseLa": "La basal",
+      "baseLaHint": "Antes do aquecimento — não é o lactato do estágio 1",
+      "mustBePositive": "Deve ser um número positivo",
+      "leaveBlank": "Deixe em branco se você não mediu o lactato de repouso.",
+      "sportPlaceholder": "Esporte *",
+      "selectSport": "Escolha um esporte para este teste",
+      "conditions": "Condições",
+      "conditionsPlaceholder": "ex.: indoor",
+      "weather": "Clima",
+      "weatherPlaceholder": "ex.: 20 °C",
+      "fillField": "Preencha o campo {{field}}",
+      "fieldTitle": "título",
+      "fieldSport": "esporte",
+      "fieldBaseLa": "lactato basal"
+    },
+    "sports": {
+      "run": "Corrida",
+      "bike": "Ciclismo",
+      "swim": "Natação"
+    },
+    "protocol": {
+      "heading": "Protocolo e valores pré/pós <opt>(opcional)</opt>",
+      "restingHr": "FC de repouso",
+      "preLoadHr": "FC pré-carga",
+      "maxHr": "FC máx.",
+      "maxLactate": "Lactato máx.",
+      "recoveryHr": "FC recuperação +3 min",
+      "recoveryLa": "La recuperação +3 min",
+      "stageDuration": "Duração do estágio",
+      "stageDurationHint": "Tempo do início do estágio até a coleta de sangue. Em estágios de 6 min com coleta no minuto 5, informe 5:00 (300 s). Estágios de ≥ 4 min não mudam o cálculo dos limiares.",
+      "stageDurationPlaceholder": "ex.: 300 (5 min)",
+      "stageDistance": "Distância do estágio",
+      "meters": "metros",
+      "restBetween": "Descanso entre estágios",
+      "seconds": "segundos"
+    },
+    "columns": {
+      "int": "Nº",
+      "dur": "Dur.",
+      "dist": "Dist.",
+      "durTooltip": "Duração do início do estágio até a coleta de sangue (MM:SS). Ex.: 5:00 se a coleta for no minuto 5 de um estágio de 6 min. Deixe em branco para usar a duração de estágio do teste. Se o último estágio foi interrompido antes, informe o tempo alcançado (ex.: 1:40): ele conta com velocidade ou potência proporcional.",
+      "distTooltip": "Distância deste estágio em metros. Deixe em branco para usar o padrão do teste. Estágios mais curtos ficam fora da curva para não distorcer a regressão, exceto um último estágio interrompido antes, que conta com velocidade proporcional.",
+      "switchToDuration": "Clique para mudar para duração (MM:SS).",
+      "switchToDistance": "Clique para mudar para distância (metros).",
+      "power": "Potência",
+      "pace": "Pace",
+      "speed": "Veloc.",
+      "showingPace": "Mostrando pace (MM:SS). Clique para mudar para velocidade ({{unit}}).",
+      "showingSpeed": "Mostrando velocidade ({{unit}}). Clique para mudar para pace (MM:SS).",
+      "runPower": "Pot.",
+      "runPowerTitle": "Potência de corrida (watts) — ex.: Stryd",
+      "hr": "FC",
+      "la": "La",
+      "laHint": "Medido no momento da coleta deste estágio (mmol/L).",
+      "glu": "Gli",
+      "rpe": "PSE",
+      "usingRpe": "Usando a escala de PSE (1–10). Clique para mudar.",
+      "usingBorg": "Usando a escala de Borg (6–20). Clique para mudar.",
+      "del": "Exc.",
+      "recoveryRowTitle": "Amostra de recuperação — fora da curva de lactato",
+      "markWork": "Linha de recuperação — clique para marcar como carga",
+      "markRecovery": "Clique para marcar como recuperação (fora da curva)",
+      "scrollDown": "Rolar para baixo",
+      "scrollMore": "Role para ver mais linhas",
+      "lastLevelNeedsLength": "Para o último estágio contar de forma proporcional, defina a duração do estágio em Protocolo ou preencha Dur. nos outros estágios."
+    },
+    "actions": {
+      "addInterval": "Adicionar estágio",
+      "stepWizard": "Assistente de estágios",
+      "stepWizardTitle": "Gerar os estágios de um teste incremental",
+      "deleteTest": "Excluir teste",
+      "saveTest": "Salvar teste",
+      "saveChanges": "Salvar alterações"
+    },
+    "wizard": {
+      "title": "Assistente de teste incremental",
+      "pickSport": "<b>Escolha um esporte primeiro.</b> O assistente adapta as unidades (watts ou pace) ao esporte.",
+      "intro": "Gera os estágios automaticamente. As linhas existentes serão substituídas.",
+      "hintWatts": "Início em watts + incremento em watts.",
+      "hintSpeed": "Velocidade em {{unit}}; incremento positivo = mais rápido.",
+      "hintPace": "Pace em MM:SS; incremento em segundos (negativo = mais rápido).",
+      "paceMode": "Pace (MM:SS)",
+      "speedMode": "Velocidade ({{unit}})",
+      "start": "Início {{unit}}",
+      "powerStep": "Incremento de potência (W)",
+      "speedStep": "Incremento de velocidade ({{unit}})",
+      "paceStep": "Incremento de pace (Δs)",
+      "direction": "<b>−</b> mais rápido · <b>+</b> mais lento",
+      "stages": "Número de estágios",
+      "stageDuration": "Duração do estágio (s)",
+      "previewStart": "Informe um valor inicial para ver a prévia.",
+      "previewStep": "Informe um incremento para ver a prévia.",
+      "previewAll": "Preencha todos os campos para ver a prévia.",
+      "previewZero": "O incremento não pode ser 0 — todos os estágios seriam iguais.",
+      "preview_one": "Prévia: {{count}} estágio, {{first}} → {{last}}, {{seconds}} s cada.",
+      "preview_other": "Prévia: {{count}} estágios, {{first}} → {{last}}, {{seconds}} s cada.",
+      "needSport": "Escolha primeiro um esporte no formulário",
+      "replaceRows": "Substituir as linhas existentes pelos estágios gerados",
+      "generate": "Gerar"
+    }
+  },
+  "table": {
+    "columns": {
+      "method": "Método",
+      "power": "Pot. (W)",
+      "paceSwimImperial": "Pace (/100yd)",
+      "paceSwimMetric": "Pace (/100m)",
+      "paceRunImperial": "Pace (/mi)",
+      "paceRunMetric": "Pace (/km)",
+      "speedImperial": "Vel. (mph)",
+      "speedMetric": "Vel. (km/h)",
+      "paceFallback": "Pace (km)",
+      "hr": "FC (bpm)",
+      "lactate": "La (mmol)"
+    },
+    "methods": {
+      "logLog": "Método matemático que identifica o limiar anaeróbio plotando o lactato contra a potência/pace em escalas logarítmicas. O ponto de deflexão dessa curva transformada marca a transição entre o metabolismo aeróbio e o anaeróbio.",
+      "iat": "O Limiar Anaeróbio Individual (IAT) é o ponto de maior aumento do lactato em relação ao aumento de potência/pace. O método leva em conta a resposta metabólica individual e é especialmente útil para atletas treinados.",
+      "obla20": "Início do acúmulo de lactato no sangue (OBLA) em 2,0 mmol/L. Esse limiar fixo costuma representar o limiar aeróbio e é muito usado para definir o limite superior das zonas de baixa intensidade. Especialmente indicado para o treino de endurance.",
+      "obla25": "Limiar fixo de lactato em 2,5 mmol/L, um marcador de intensidade moderada. Costuma corresponder à intensidade sustentável em provas longas de endurance e serve de referência para o treino de tempo.",
+      "obla30": "Limiar fixo em 3,0 mmol/L, muito usado para aproximar o limiar anaeróbio em atletas de endurance. Essa intensidade costuma representar o limite superior do exercício em estado estável e ajuda a definir as zonas de treino de limiar.",
+      "obla35": "Limiar fixo em 3,5 mmol/L, normalmente usado em atletas bem treinados, cujo ponto de deflexão do lactato aparece em concentrações mais altas. Costuma corresponder às zonas de treino intervalado de alta intensidade.",
+      "baseline05": "Método individualizado que identifica a potência/pace em que o lactato sobe 0,5 mmol/L acima do valor basal do atleta. Leva em conta as diferenças individuais de lactato em repouso e de eficiência metabólica.",
+      "baseline10": "Potência/pace em que o lactato está 1,0 mmol/L acima do basal individual. Esse limiar costuma corresponder às zonas de intensidade moderada e dá uma referência personalizada para a intensidade do treino.",
+      "baseline15": "Identifica o ponto em que o lactato está 1,5 mmol/L acima do basal. Esse limiar mais alto costuma indicar a passagem para zonas de treino mais intensas e ajuda a definir o limite superior do exercício em estado estável.",
+      "ltp1": "O primeiro ponto de virada do lactato (LTP1) é identificado pelo método D-max na primeira parte da curva de lactato. Representa o limiar aeróbio e a transição da intensidade baixa para a moderada. (Hofmann & Tschakert, 2017)\n\n**Como é calculado:** o método D-max encontra o ponto com a maior distância perpendicular em relação à reta que liga o primeiro e o último ponto do trecho da curva.\n\n**Observações importantes:**\n- Os resultados são estimativas e podem variar conforme o protocolo do teste e a fisiologia individual\n- Se o LTP1 parecer baixo ou alto demais, considere usar limiares fixos (p. ex., OBLA 2.0, Bsln + 0.5) ou consulte um fisiologista do esporte\n- Para as zonas de treino, valores fixos de lactato (p. ex., OBLA 3.5) podem dar uma orientação mais consistente e prática",
+      "ltp2": "O segundo ponto de virada do lactato (LTP2) é determinado pelo método D-max em toda a curva de lactato ou na sua segunda metade. Marca o limiar anaeróbio e representa a maior intensidade sustentável em estado estável. (Hofmann & Tschakert, 2017)\n\n**Como é calculado:** o método D-max encontra o ponto com a maior distância perpendicular em relação à reta que liga o primeiro e o último ponto da curva. Para o LTP2, olhamos a segunda metade da curva, onde o lactato costuma ficar entre 3,5 e 5,0 mmol/L.\n\n**Observações importantes:**\n- Os resultados são estimativas e nem sempre coincidem com o limiar que você percebe\n- Se o LTP2 parecer baixo demais (p. ex., 2,9 mmol/L), mas o OBLA 3.5 indicar um pace mais rápido que faz mais sentido, considere usar o OBLA 3.5 nas suas zonas de treino\n- Limiares fixos (OBLA 3.0, OBLA 3.5) costumam dar uma orientação mais prática e consistente para o treino intervalado, principalmente em atletas bem treinados\n- O método D-max é sensível ao protocolo do teste e à qualidade dos dados: compare sempre com outros métodos e com a sua percepção",
+      "ltRatio": "Razão entre a potência/pace no LTP2 e no LTP1 (normalmente 1,15–1,25). Ajuda a acompanhar as adaptações ao treino e a relação entre os limiares aeróbio e anaeróbio ao longo do tempo."
+    },
+    "tooltip": {
+      "reference": "Referência: Hofmann & Tschakert, 2017"
+    },
+    "info": {
+      "showAria": "Mostrar informações sobre os valores de limiar",
+      "showTitle": "Mostrar informações",
+      "title": "Como interpretar os valores de limiar",
+      "closeAria": "Fechar informações",
+      "estimates": "<b>LTP1 e LTP2 são estimativas calculadas</b> pelo método D-max. Os resultados podem variar conforme o protocolo do teste, a qualidade dos dados e a fisiologia individual.",
+      "guidance": "<b>Na prática:</b> se o LTP2 parecer baixo demais, mas o OBLA 3.5 indicar um pace mais rápido que combina melhor com o seu treino, considere usar o OBLA 3.5 nas zonas de treino intervalado. Limiares fixos (OBLA 2.0, 2.5, 3.0, 3.5) costumam dar uma orientação mais consistente e prática.",
+      "compare": "<b>Compare sempre</b> vários métodos e use o valor que melhor corresponde ao seu esforço percebido e aos seus objetivos de treino."
+    }
+  },
+  "native": {
+    "header": {
+      "title": "Testes de laboratório",
+      "new": "Novo",
+      "testCount_one": "{{count}} teste",
+      "testCount_other": "{{count}} testes",
+      "latestToday": "último hoje",
+      "latestYesterday": "último ontem",
+      "latestDaysAgo_one": "último há {{count}} dia",
+      "latestDaysAgo_other": "último há {{count}} dias",
+      "latestWeeksAgo_one": "último há {{count}} semana",
+      "latestWeeksAgo_other": "último há {{count}} semanas",
+      "latestMonthsAgo_one": "último há {{count}} mês",
+      "latestMonthsAgo_other": "último há {{count}} meses",
+      "latestOn": "último em {{date}}"
+    },
+    "sport": {
+      "bike": "Bike",
+      "run": "Corrida",
+      "swim": "Natação"
+    },
+    "defaultTitle": {
+      "bike": "Teste de ciclismo",
+      "run": "Teste de corrida",
+      "swim": "Teste de natação",
+      "generic": "Teste: {{sport}}"
+    },
+    "curve": {
+      "noData": "Sem dados da curva"
+    },
+    "selected": {
+      "stages_one": "{{count}} estágio",
+      "stages_other": "{{count}} estágios",
+      "reviewed": "Revisado",
+      "baseLactate": "LA basal",
+      "peakLactate": "LA pico",
+      "exportPdf": "Exportar PDF",
+      "openFull": "Abrir dados completos"
+    },
+    "zones": {
+      "title": "Zonas de treino",
+      "adjust": "Ajustar zonas",
+      "prefillNote": "Do seu teste de {{date}} — revise e salve."
+    },
+    "sinceTest": {
+      "title": "Desde o seu teste",
+      "unlockMoved": "Para onde LT1 e LT2 provavelmente foram desde o dia do teste",
+      "unlockSessions": "Lido de cada treino sincronizado desde então, contra a curva deste teste",
+      "unlockZones": "Se as suas zonas de treino ainda servem"
+    },
+    "filter": {
+      "title": "Filtro",
+      "all": "Todos"
+    },
+    "compare": {
+      "title": "Comparação",
+      "button": "Comparar",
+      "selectedCancel": "{{selected}}/2 selecionados · Cancelar",
+      "older": "Anterior",
+      "newer": "Mais recente",
+      "lt1Change": "Variação LT1",
+      "lt2Change": "Variação LT2",
+      "zonesPace": "Zonas de treino · pace",
+      "zonesPower": "Zonas de treino · potência",
+      "hintNone": "Toque em dois testes para comparar.",
+      "hintOne": "Toque em mais um teste para ver a comparação.",
+      "hintReady": "Comparação pronta — veja o cartão acima."
+    },
+    "history": {
+      "title": "Histórico",
+      "emptyTitle": "Nenhum teste ainda",
+      "emptyText": "Adicione seu primeiro teste de lactato para começar a acompanhar seu histórico"
+    },
+    "benchmark": {
+      "title": "Comparação com a comunidade",
+      "unlockPercentile": "Seu percentil de LT1 e LT2 entre os atletas do LaChart",
+      "unlockRealTests": "Comparado com testes de lactato reais, um por atleta",
+      "unlockPerKg": "Por quilo, para levar o peso corporal em conta",
+      "unlockGender": "Separado por sexo ou entre todos"
+    },
+    "limit": {
+      "notNow": "Agora não",
+      "title_one": "Você já usou seu {{count}} teste grátis",
+      "title_other": "Você já usou seus {{count}} testes grátis",
+      "unlockUnlimited": "Testes de lactato ilimitados, para sua evolução continuar",
+      "unlockMoved": "Para onde seus limiares foram desde cada teste",
+      "unlockCompare": "Como seu LT1 e LT2 se comparam com outros atletas"
+    },
+    "trackerPrompt": {
+      "title": "Suas zonas estão prontas",
+      "subtitle": "Este teste mostra as intensidades em que você deve treinar. Conecte seu relógio e cada treino será medido por elas automaticamente."
+    }
+  }
+}

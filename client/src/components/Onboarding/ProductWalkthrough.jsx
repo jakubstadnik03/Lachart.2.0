@@ -3,6 +3,7 @@ import Joyride, { ACTIONS, EVENTS, STATUS } from 'react-joyride';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { LAYOUT_DESKTOP_MIN_PX } from '../../constants/layoutBreakpoints';
+import { useTranslation } from '../../i18n';
 
 const COACH_LIKE = ['coach', 'tester', 'testing'];
 const WALKTHROUGH_DISMISSED_KEY = 'lachart:walkthroughDismissed';
@@ -28,12 +29,13 @@ function stepContent(title, body) {
 }
 
 /**
- * Interactive app tour (react-joyride). English copy. Tooltips point at real UI (`data-tour` targets).
+ * Interactive app tour (react-joyride). Copy lives in locales/<lang>/onboarding.json. Tooltips point at real UI (`data-tour` targets).
  * Overlay is disabled so the page is not dimmed and stays fully clickable during the tour.
  * Completion: user.onboarding.walkthroughDone (server).
  */
 const ProductWalkthrough = ({ open, onClose, userRole }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation('onboarding');
   const roleLower = String(userRole || '').toLowerCase();
   const isCoachLike = COACH_LIKE.includes(roleLower);
 
@@ -58,8 +60,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           placement: 'center',
           disableBeacon: true,
           content: stepContent(
-            'Welcome, coach',
-            'Here is your full workflow: invite athletes so they link their account & Strava, see all their training, plan workouts in the calendar, run lactate tests, and share your own branded PDF reports. Use Next, or Skip anytime.'
+            t('coachTour.welcome.title'),
+            t('coachTour.welcome.body')
           ),
         },
         {
@@ -68,8 +70,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Add an athlete',
-            'Use Add New Athlete to create a profile, or invite an existing athlete by email. Once they accept the request and connect Strava, all their training and tests sync straight to you.'
+            t('coachTour.addAthlete.title'),
+            t('coachTour.addAthlete.body')
           ),
         },
         isMobile
@@ -78,8 +80,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
               placement: 'center',
               disableBeacon: true,
               content: stepContent(
-                'Select an athlete',
-                'Open the menu (☰ top-left) and tap an athlete to load their Dashboard, Training and Testing. Once they connect Strava in their own Settings → Integrations, every activity they do shows up here for you.'
+                t('coachTour.selectAthlete.title'),
+                t('coachTour.selectAthlete.bodyMobile')
               ),
             }
           : {
@@ -88,8 +90,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
               disableBeacon: true,
               spotlightClicks: true,
               content: stepContent(
-                'Select an athlete',
-                'Click an athlete to load their Dashboard, Training and Testing. After they connect Strava in their own Settings → Integrations, every activity they do shows up here for you.'
+                t('coachTour.selectAthlete.title'),
+                t('coachTour.selectAthlete.body')
               ),
             },
         {
@@ -98,8 +100,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'New testing',
-            'Turn this on (or press Next) to open the create-test workspace. You will enter each stage’s power or pace, HR, and lactate, then save.'
+            t('coachTour.newTesting.title'),
+            t('coachTour.newTesting.body')
           ),
         },
         {
@@ -108,8 +110,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Create a test',
-            'Left: live lactate curve. Right: form and measurement grid. Fill details first, then add one row per protocol stage.'
+            t('coachTour.createTest.title'),
+            t('coachTour.createTest.body')
           ),
         },
         {
@@ -118,8 +120,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Live curve',
-            'The graph updates as you enter valid rows (power or pace + lactate). Use it to spot odd points before saving.'
+            t('coachTour.liveCurve.title'),
+            t('coachTour.liveCurve.body')
           ),
         },
         {
@@ -128,8 +130,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Test details',
-            'Set title, sport, baseline lactate (required), date, and weight. For run/swim you can switch pace vs speed and units here.'
+            t('coachTour.testDetails.title'),
+            t('coachTour.testDetails.body')
           ),
         },
         {
@@ -138,8 +140,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Measurement rows',
-            'Each row is one stage after warm-up: power or pace, heart rate, lactate (and optional RPE, glucose, VO₂ if you enable columns).'
+            t('coachTour.rows.title'),
+            t('coachTour.rows.body')
           ),
         },
         {
@@ -148,8 +150,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Add Interval',
-            'Add a row for every new workload step. Remove mistakes with the trash icon in the last column.'
+            t('coachTour.addInterval.title'),
+            t('coachTour.addInterval.body')
           ),
         },
         {
@@ -158,8 +160,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Save Test',
-            'When the protocol is complete, save. The test appears under Previous tests; open it to see thresholds, email the report, or download PDF.'
+            t('coachTour.saveTest.title'),
+            t('coachTour.saveTest.body')
           ),
         },
         {
@@ -168,8 +170,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Previous tests',
-            'Open a saved test to view the lactate curve and thresholds.'
+            t('coachTour.testList.title'),
+            t('coachTour.testList.body')
           ),
         },
         {
@@ -177,8 +179,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           placement: 'center',
           disableBeacon: true,
           content: stepContent(
-            'Share with your athlete',
-            'On the curve view, use Send results to email or Download PDF so your athlete gets the report. You can try it on any saved test.'
+            t('coachTour.share.title'),
+            t('coachTour.share.body')
           ),
         },
         {
@@ -187,8 +189,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           disableBeacon: true,
           spotlightClicks: true,
           content: stepContent(
-            'Email & PDF',
-            'These actions use the current curve on screen. If you do not see them, open a test from the list first, then restart this step from Settings.'
+            t('coachTour.emailPdf.title'),
+            t('coachTour.emailPdf.body')
           ),
         },
         {
@@ -196,8 +198,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           placement: 'center',
           disableBeacon: true,
           content: stepContent(
-            'Brand your PDF reports',
-            'In Settings → Branding upload your own logo, set your studio name / report title and brand colour. Every test PDF you export then goes out as your own branded report for the athlete.'
+            t('coachTour.branding.title'),
+            t('coachTour.branding.body')
           ),
         },
         {
@@ -205,8 +207,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           placement: 'center',
           disableBeacon: true,
           content: stepContent(
-            'Plan workouts in the calendar',
-            'In Workout Planner build structured sessions (warm-up, intervals with target zones, cooldown) and drop them onto any day in the Training Calendar — then track planned vs actual for each athlete.'
+            t('coachTour.plan.title'),
+            t('coachTour.plan.body')
           ),
         },
         {
@@ -214,8 +216,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           placement: 'center',
           disableBeacon: true,
           content: stepContent(
-            'Analyze every session',
-            'Open Training to review any workout: synced power, heart-rate, pace and elevation, auto-detected intervals, the athlete’s power profile, and drag-to-select segment averages.'
+            t('coachTour.analyze.title'),
+            t('coachTour.analyze.body')
           ),
         },
         {
@@ -223,8 +225,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           placement: 'center',
           disableBeacon: true,
           content: stepContent(
-            'Track form & fitness',
-            'The Dashboard charts CTL, ATL and TSB (fitness, fatigue, form) from every logged session, so you can see when an athlete is peaking or needs to back off.'
+            t('coachTour.form.title'),
+            t('coachTour.form.body')
           ),
         },
         {
@@ -232,8 +234,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
           placement: 'center',
           disableBeacon: true,
           content: stepContent(
-            'You are set',
-            'That’s the full workflow. Re-run this tour anytime from Settings → Profile → App walkthrough.'
+            t('coachTour.done.title'),
+            t('coachTour.done.body')
           ),
         },
       ];
@@ -245,8 +247,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         placement: 'center',
         disableBeacon: true,
         content: stepContent(
-          'Welcome to LaChart',
-            'We will connect Strava (optional but recommended), then use Testing for a demo or new test, and show how to share results. Follow the highlights and click the real buttons where indicated.'
+          t('athleteTour.welcome.title'),
+          t('athleteTour.welcome.body')
         ),
       },
       {
@@ -255,8 +257,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Connect Strava',
-          'Click Connect to authorize LaChart. Turn on auto-sync if you want new activities imported. You can press Next if you prefer to skip for now.'
+          t('athleteTour.strava.title'),
+          t('athleteTour.strava.body')
         ),
       },
       {
@@ -265,8 +267,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'New testing',
-          'Turn this on (or press Next) to create a lactate step test. You can also skip and open an older test from the list below later.'
+          t('athleteTour.newTesting.title'),
+          t('athleteTour.newTesting.body')
         ),
       },
       {
@@ -275,8 +277,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Create a test',
-          'Left: live curve preview. Right: form and table. Work top to bottom: details → rows → Save Test.'
+          t('athleteTour.createTest.title'),
+          t('athleteTour.createTest.body')
         ),
       },
       {
@@ -285,8 +287,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Live curve',
-          'The chart builds as you add stages with power (or pace) and lactate values.'
+          t('athleteTour.liveCurve.title'),
+          t('athleteTour.liveCurve.body')
         ),
       },
       {
@@ -295,8 +297,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Test details',
-          'Title, sport, and baseline lactate are required. Add date and weight for your records.'
+          t('athleteTour.testDetails.title'),
+          t('athleteTour.testDetails.body')
         ),
       },
       {
@@ -305,8 +307,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Stages table',
-          'Enter one row per step: intensity (W or pace), HR, blood lactate. Optional: RPE, glucose, VO₂ columns.'
+          t('athleteTour.rows.title'),
+          t('athleteTour.rows.body')
         ),
       },
       {
@@ -315,8 +317,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Add Interval',
-          'Tap here for each new stage. Delete a row with the bin icon if you need to correct the protocol.'
+          t('athleteTour.addInterval.title'),
+          t('athleteTour.addInterval.body')
         ),
       },
       {
@@ -325,8 +327,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Save Test',
-          'Saves to your account and lists the test below. Then you can share by email or PDF from the curve view.'
+          t('athleteTour.saveTest.title'),
+          t('athleteTour.saveTest.body')
         ),
       },
       {
@@ -335,8 +337,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Previous tests',
-          'Select a test here to open the lactate curve, zones, and export options.'
+          t('athleteTour.testList.title'),
+          t('athleteTour.testList.body')
         ),
       },
       {
@@ -344,8 +346,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         placement: 'center',
         disableBeacon: true,
         content: stepContent(
-          'Share results',
-          'With a test open, use Send results to email or Download PDF on the curve card. That is how you or your coach archive and share the report.'
+          t('athleteTour.share.title'),
+          t('athleteTour.share.body')
         ),
       },
       {
@@ -354,8 +356,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         disableBeacon: true,
         spotlightClicks: true,
         content: stepContent(
-          'Email & PDF',
-          'Try these when a test is displayed. If this step is empty, open a test from the list above, or press Next to finish.'
+          t('athleteTour.emailPdf.title'),
+          t('athleteTour.emailPdf.body')
         ),
       },
       {
@@ -363,8 +365,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         placement: 'center',
         disableBeacon: true,
         content: stepContent(
-          'Connect Strava & analyze',
-          'Connect Strava (Settings → Integrations) or drop in a FIT file to auto-import activities. Open Training to review power, HR, pace, your power profile and drag-to-select segment averages.'
+          t('athleteTour.analyze.title'),
+          t('athleteTour.analyze.body')
         ),
       },
       {
@@ -372,8 +374,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         placement: 'center',
         disableBeacon: true,
         content: stepContent(
-          'Plan & run workouts',
-          'Build sessions in Workout Planner, schedule them on the Training Calendar, and run them live with step-by-step prompts and target zones — on your phone or in the browser.'
+          t('athleteTour.plan.title'),
+          t('athleteTour.plan.body')
         ),
       },
       {
@@ -381,8 +383,8 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         placement: 'center',
         disableBeacon: true,
         content: stepContent(
-          'Track form & fitness',
-          'Your Dashboard charts fitness, fatigue and form (CTL / ATL / TSB) from every session, so you can time your best performances and avoid overtraining.'
+          t('athleteTour.form.title'),
+          t('athleteTour.form.body')
         ),
       },
       {
@@ -390,12 +392,12 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
         placement: 'center',
         disableBeacon: true,
         content: stepContent(
-          'Done',
-          'That’s the tour. Run it again anytime from Settings → Profile → App walkthrough.'
+          t('athleteTour.done.title'),
+          t('athleteTour.done.body')
         ),
       },
     ];
-  }, [isCoachLike, isMobile]);
+  }, [isCoachLike, isMobile, t]);
 
   const [run, setRun] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
@@ -563,11 +565,11 @@ const ProductWalkthrough = ({ open, onClose, userRole }) => {
       callback={handleCallback}
       styles={joyrideStyles}
       locale={{
-        back: 'Back',
-        close: 'Close',
-        last: 'Finish',
-        next: 'Next',
-        skip: 'Skip tour',
+        back: t('common:actions.back'),
+        close: t('common:actions.close'),
+        last: t('common:actions.finish'),
+        next: t('common:actions.next'),
+        skip: t('tourNav.skip'),
       }}
     />
   );

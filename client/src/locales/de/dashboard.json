@@ -1,0 +1,342 @@
+{
+  "health": {
+    "title": "Gesundheit",
+    "allDetails": "Alle Details"
+  },
+  "trainingStatus": {
+    "title": "Trainingsstatus",
+    "showExplanation": "Erklärung anzeigen"
+  },
+  "routes": {
+    "title": "Deine Stammstrecken",
+    "subtitle": "Der einzig faire Vergleich im Freien",
+    "same": "gleich",
+    "meta_one": "{{km}} km · {{count}}-mal",
+    "meta_other": "{{km}} km · {{count}}-mal",
+    "metaWithBest_one": "{{km}} km · {{count}}-mal · Bestzeit {{time}}",
+    "metaWithBest_other": "{{km}} km · {{count}}-mal · Bestzeit {{time}}",
+    "vsFirst": "{{delta}} ggü. 1. Mal"
+  },
+  "postRace": {
+    "feelings": {
+      "great": "Super",
+      "good": "Gut",
+      "ok": "Okay",
+      "tough": "Hart",
+      "rough": "Schlecht"
+    },
+    "saveError": "Feedback konnte nicht gespeichert werden",
+    "eyebrow": "Nach dem Wettkampf",
+    "howDidItGo": "{{date}} – wie lief es?",
+    "rpeLabel": "RPE (1–10):",
+    "feelingLabel": "So hat sich der Wettkampf angefühlt",
+    "notesPlaceholder": "Notiz für dich oder deinen Trainer…",
+    "save": "Rückblick speichern"
+  },
+  "welcome": {
+    "title": "Willkommen bei LaChart",
+    "titleNamed": "Willkommen, {{name}}!",
+    "intro": "Dein Dashboard ist bereit. Mit diesen Schritten lädst du Trainings, Diagramme und Statistiken – das dauert meist nur ein paar Minuten.",
+    "settings": "Einstellungen",
+    "profile": {
+      "title": "Profil vervollständigen",
+      "body": "Geburtsdatum, Größe, Gewicht und Sportart sorgen dafür, dass Diagramme und Zonen zu dir passen.",
+      "cta": "Profil öffnen"
+    },
+    "connect": {
+      "title": "Garmin oder Strava verbinden",
+      "body": "Aktivitäten werden automatisch synchronisiert. Mit Garmin landen geplante Einheiten außerdem auf deiner Uhr.",
+      "garmin": "Garmin verbinden",
+      "strava": "Strava verbinden"
+    },
+    "calendar": {
+      "title": "Erste Aktivität hinzufügen",
+      "body": "Lade eine FIT-Datei hoch oder lass Strava deinen Trainingskalender füllen.",
+      "cta": "Trainingskalender öffnen"
+    },
+    "testing": {
+      "title": "Laktattest eintragen (optional)",
+      "body": "Nach einem Test unter „Tests“ erscheinen Kurven und Vergleiche im Dashboard.",
+      "ctaView": "Tests ansehen",
+      "ctaGo": "Zu den Tests"
+    }
+  },
+  "wellness": {
+    "title": "Erholung & Bereitschaft",
+    "titleAthlete": "Erholung & Bereitschaft · Athlet",
+    "coachNotConnected": "Dieser Athlet hat Apple Health noch nicht verbunden. Dazu in der LaChart-iOS-App öffnen: Einstellungen → Integrationen → Apple Health → Verbinden & synchronisieren.",
+    "form": "Form {{value}}",
+    "previousDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag",
+    "logMetrics": "+ Gewicht, Schlaf, Schritte & Gefühl eintragen",
+    "lowHr": "Tiefste HF",
+    "overreaching": "Anzeichen von Überlastung – lieber locker trainieren oder pausieren: {{reasons}}.",
+    "watch": "Erholung im Blick behalten: {{reasons}}.",
+    "allGood": "Deine Erholungswerte liegen im Normalbereich – du kannst trainieren."
+  },
+  "coach": {
+    "relative": {
+      "today": "heute",
+      "yesterday": "gestern",
+      "daysAgo": "vor {{n}} T.",
+      "weeksAgo": "vor {{n}} Wo.",
+      "monthsAgo": "vor {{n}} Mon."
+    },
+    "status": {
+      "active": "Aktuell",
+      "dueSoon": "Bald fällig",
+      "overdue": "Überfällig"
+    },
+    "empty": {
+      "title": "Noch keine Athleten",
+      "body": "Füge Athleten hinzu und leg los",
+      "cta": "Athlet hinzufügen"
+    },
+    "athletesCount_one": "<b>{{count}}</b> Athlet",
+    "athletesCount_other": "<b>{{count}}</b> Athleten",
+    "needsTesting_one": "{{count}} braucht einen Test",
+    "needsTesting_other": "{{count}} brauchen einen Test",
+    "pending_one": "{{count}} ausstehend",
+    "pending_other": "{{count}} ausstehend",
+    "manage": "Verwalten →",
+    "myOverview": "Meine Übersicht",
+    "me": "Ich",
+    "meBadge": "ich",
+    "chipTitleTested": "{{name}} · Letzter Test: {{when}}",
+    "chipTitleNoTest": "{{name}} · Keine Testdaten",
+    "addAthlete": "Athlet hinzufügen",
+    "lastTest": "Letzter Test: {{when}}",
+    "noTestYet": "Noch keine Testdaten",
+    "tests": "Tests",
+    "profile": "Profil →"
+  },
+  "race": {
+    "sports": {
+      "run": "Laufen",
+      "bike": "Rad",
+      "swim": "Schwimmen",
+      "triathlon": "Triathlon",
+      "hyrox": "Hyrox",
+      "other": "Sonstiges"
+    },
+    "form": "Form {{value}}",
+    "hints": {
+      "ctlToTarget": "noch +{{gap}} CTL bis zum Ziel",
+      "ctlAboveTarget": "CTL {{ctl}} (Ziel {{target}})",
+      "taper": "Woche {{tss}} TSS → Tapering ~{{rec}}"
+    },
+    "addForm": {
+      "name": "Name des Wettkampfs",
+      "priorityA": "A – Hauptwettkampf",
+      "priorityB": "B-Wettkampf",
+      "priorityC": "C-Wettkampf",
+      "targetCtl": "Ziel-CTL (optional)"
+    },
+    "addRace": "Wettkampf hinzufügen",
+    "addRacePlus": "+ Wettkampf",
+    "upcoming": "Nächste Wettkämpfe",
+    "noRaces": "Keine Wettkämpfe geplant.",
+    "noRacesEditable": "Keine Wettkämpfe geplant. Füge einen hinzu, dann läuft dein Countdown.",
+    "raceDayLower": "Wettkampftag",
+    "daysUntil_one": "Tag bis",
+    "daysUntil_other": "Tage bis",
+    "targetCtl": "Ziel {{ctl}} CTL",
+    "taper": {
+      "apply": "Tapering in den Plan übernehmen",
+      "calculating": "Vorschlag wird berechnet…",
+      "summary_one": "{{count}} Einheit · {{before}} → {{after}} TSS",
+      "summary_other": "{{count}} Einheiten · {{before}} → {{after}} TSS",
+      "period": "+ Tapering-Phase ({{start}} – {{end}})",
+      "reschedule": "Umplanen",
+      "nothing": "Keine geplanten Einheiten zum Anpassen – trag erst Einheiten in den Kalender ein."
+    },
+    "daysShort": "{{n}} T.",
+    "daysShortSpaced": "{{n}} T.",
+    "todayLower": "heute",
+    "daysUnit_one": "Tag",
+    "daysUnit_other": "Tage",
+    "phase": {
+      "raceDay": "Wettkampftag",
+      "raceDayNote": "Hol es dir.",
+      "raceWeek": "Wettkampfwoche",
+      "raceWeekNote": "Kurz und knackig. Schlaf ist jetzt Training.",
+      "taper": "Tapering",
+      "taperNote_one": "Umfang runter, Intensität bleibt. Noch {{count}} Tag bis zur Wettkampfwoche.",
+      "taperNote_other": "Umfang runter, Intensität bleibt. Noch {{count}} Tage bis zur Wettkampfwoche.",
+      "build": "Aufbau",
+      "buildNote_one": "Das Tapering beginnt in {{count}} Tag.",
+      "buildNote_other": "Das Tapering beginnt in {{count}} Tagen."
+    }
+  },
+  "daily": {
+    "doneTodayAria": "Heute erledigt: {{titles}}",
+    "restDay": "Ruhetag",
+    "gauge": {
+      "strained": "Überlastet",
+      "neutral": "Neutral",
+      "fresh": "Frisch"
+    },
+    "body": "Körper",
+    "vsNormal": "{{delta}} % ggü. deinem Normalwert",
+    "trustBody": "Zahlen und Körper sind sich heute nicht einig – hör auf den Körper.",
+    "felt": {
+      "rated": "– du hast {{rpe}} vergeben",
+      "ratedExpected": "– du hast {{rpe}} vergeben, die Zahlen sagen {{expected}}"
+    },
+    "donePrefix": "Erledigt · ",
+    "hard": "HART",
+    "hardLegend": "<b>HART</b> – Schwellenarbeit oder mehr, oder ein Plan mit {{tss}}+ TSS pro Stunde.",
+    "settings": {
+      "voice": "Trainer-Ton",
+      "open": "Karteneinstellungen",
+      "morningCard": "Morgenkarte",
+      "morningCardHint": "Diese Karte täglich per Push senden",
+      "deliveryTime": "Zustellzeit",
+      "localTime": "Deine Ortszeit"
+    },
+    "minimise": "Karte minimieren",
+    "nothingPlanned": "Nichts geplant",
+    "last7": {
+      "title": "Letzte 7 Tage",
+      "summary_one": "<b>{{tss}} TSS</b><m> in {{count}} Einheit</m>",
+      "summary_other": "<b>{{tss}} TSS</b><m> in {{count}} Einheiten</m>",
+      "change": "({{pct}} % ggü. den 7 Tagen davor)"
+    },
+    "conditions": "Bedingungen",
+    "less": "Weniger",
+    "more": "Gestern, morgen & Belastung"
+  },
+  "weekly": {
+    "recovery": {
+      "poor": "Schlechte Erholung (erhöhte HF + niedrige HRV)",
+      "watch": "Erholung beobachten",
+      "good": "Gute Erholung"
+    },
+    "more": "+{{n}} weitere",
+    "exportFailed": "Export fehlgeschlagen",
+    "exportFailedWith": "Export fehlgeschlagen: {{msg}}",
+    "menu": {
+      "repeat": "Wiederholen ›",
+      "nextWeeks": "Nächste N Wochen",
+      "export": "Exportieren ›"
+    },
+    "plannedWorkout": "Geplante Einheit",
+    "activity": "Aktivität",
+    "raceDetail": "{{name}} – Wettkampfdetails",
+    "uncategorized": "Ohne Kategorie",
+    "planWorkout": "Einheit planen",
+    "detail": {
+      "title": "Trainingsdetails",
+      "errorTitle": "Titel konnte nicht gespeichert werden",
+      "saveTitle": "Titel speichern",
+      "editTitle": "Titel bearbeiten",
+      "anaerobic": "Anaerob",
+      "errorCategory": "Kategorie konnte nicht gespeichert werden",
+      "saveCategory": "Kategorie speichern",
+      "category": "Kategorie",
+      "editCategory": "Kategorie bearbeiten",
+      "noData": "Für dieses Training gibt es keine Daten für Diagramme (keine Aufzeichnung, keine Runden)",
+      "loading": "Trainingsdetails werden geladen..."
+    }
+  },
+  "page": {
+    "defaults": {
+      "activity": "Aktivität",
+      "workout": "Einheit",
+      "untitledTraining": "Training ohne Titel"
+    },
+    "notify": {
+      "stravaConnectFailed": "Verbindung mit Strava konnte nicht gestartet werden",
+      "stravaImported_one": "Strava: {{count}} neue Aktivität importiert",
+      "stravaImported_other": "Strava: {{count}} neue Aktivitäten importiert",
+      "stravaSyncError": "Strava-Sync: {{error}}",
+      "refreshed": "Dashboard aktualisiert.",
+      "upToDate": "Alles aktuell.",
+      "plannedLoadFailed": "Deine geplanten Einheiten konnten nicht geladen werden – prüf die Verbindung und zieh noch einmal.",
+      "refreshFailed": "Aktualisierung fehlgeschlagen. Bitte versuch es noch einmal."
+    },
+    "errors": {
+      "loadTests": "Tests konnten nicht geladen werden",
+      "serverBusy": "Der Server ist ausgelastet – wir zeigen gespeicherte Aktivitäten. Versuch es gleich noch einmal.",
+      "partialActivities": "Einige Aktivitäten konnten nicht geladen werden. Der Kalender ist möglicherweise unvollständig.",
+      "calendarLoad": "Die Kalenderaktivitäten konnten nicht geladen werden. Bitte versuch es noch einmal.",
+      "waitingConfirmation": "Warten auf Bestätigung des Athleten",
+      "stravaLaps": "Die Strava-Runden konnten nicht automatisch geladen werden – du kannst die Zeilen von Hand ergänzen.",
+      "saveFailed": "Speichern fehlgeschlagen"
+    },
+    "confirmDeletePlanned": "Diese geplante Einheit löschen?",
+    "loginRequired": "Bitte melde dich an, um diese Seite zu sehen",
+    "pendingAthlete": "Dieser Athlet hat noch nicht bestätigt. Profil und bisherige Daten werden freigeschaltet, sobald er die Einladung annimmt.",
+    "firstAthlete": {
+      "title": "Füge deinen ersten Athleten hinzu",
+      "body": "Lade Athleten per E-Mail ein – sie erscheinen hier mit Status, Tests und Trainingsbelastung. Du kannst für jeden auch Einheiten planen.",
+      "cta": "Athleten öffnen"
+    },
+    "stravaBanner": {
+      "title": "Verbinde Strava und schalte mehr Funktionen frei",
+      "body": "Verbinde dein Strava-Konto, damit deine Trainings automatisch synchronisiert werden und du persönliche Auswertungen bekommst!",
+      "autoImport": "Alle Aktivitäten automatisch importieren",
+      "recommendations": "Smarte Testempfehlungen",
+      "progress": "Fortschritt über die Zeit verfolgen",
+      "picture": "Profilbild synchronisieren",
+      "later": "Vielleicht später"
+    },
+    "connectStrava": "Strava verbinden",
+    "firstWorkout": {
+      "title": "Plane deine erste Einheit",
+      "body": "Bau dir eine strukturierte Einheit – Warm-up, Intervalle mit Zielzonen, Cool-down – und leg sie auf heute oder einen der nächsten Tage.",
+      "cta": "Planer öffnen"
+    },
+    "calendarEmpty": {
+      "errorTitle": "Die Kalendersynchronisierung braucht deine Aufmerksamkeit",
+      "title": "Noch keine Aktivitäten im Kalender",
+      "athlete": "Dieser Athlet hat noch keine synchronisierten Aktivitäten. Er kann in seinem Konto Strava verbinden oder FIT-Dateien hochladen.",
+      "coach": "Wähle oben einen Athleten, um seinen Trainingskalender zu sehen, oder verbinde Strava für deine eigenen Aktivitäten.",
+      "connected": "{{provider}} ist verbunden. Aktualisiere den Kalender oder synchronisiere neue Aktivitäten.",
+      "connect": "Verbinde Strava oder Garmin oder lade eine FIT-Datei hoch, um den Kalender im Dashboard zu füllen."
+    },
+    "retry": "Erneut versuchen",
+    "emptyCharts": "Form & Fitness, Wochenbelastung, Kalender und Trainingsdiagramme erscheinen hier, sobald du Aktivitäten hinzufügst (FIT hochladen oder mit Strava synchronisieren).",
+    "tests": {
+      "emptyTitle": "Noch keine Laktattests",
+      "emptySelf": "Sobald du unter „Tests“ einen Test einträgst, erscheinen hier Diagramme und Vergleiche.",
+      "emptyAthlete": "Für diesen Athleten gibt es keine Tests.",
+      "open": "Tests öffnen"
+    },
+    "dismiss": "Schließen"
+  },
+  "locked": {
+    "unlock": "Mit Pro freischalten",
+    "upgrade": "Auf Pro upgraden",
+    "workoutPlanning": "Trainingsplanung",
+    "formFitness": {
+      "title": "Form & Fitness",
+      "body": "Sieh den Verlauf von Fitness, Ermüdung und Form über deine gesamte Historie – mit Pro freischalten."
+    },
+    "weeklyLoad": {
+      "title": "Wöchentliche Trainingsbelastung",
+      "body": "Sieh deinen wöchentlichen TSS-Trend und wie konstant du trainierst."
+    },
+    "intensity": {
+      "title": "Intensitätsverteilung",
+      "body": "Analysiere die Verteilung deiner Trainingszonen über alle Einheiten."
+    },
+    "zones": {
+      "title": "Zonenverteilung",
+      "body": "Sieh, wie sich deine Trainingszeit auf HF- und Leistungszonen verteilt."
+    },
+    "heatmap": {
+      "title": "Heatmap der Trainingsbelastung",
+      "body": "Deine Trainingsverteilung übers Jahr auf einen Blick."
+    },
+    "profile": {
+      "title": "Leistungsprofil",
+      "gate": "Leistungsprofil (Netzdiagramm)",
+      "body": "Schalte das Netzdiagramm frei und sieh dein Leistungs-/Pace-Profil für Sprint, VO₂max, Schwelle und Grundlage."
+    },
+    "graph": {
+      "title": "Trainingsdiagramm",
+      "body": "Mit Pro siehst du die Trends von Leistung, Pace und Herzfrequenz über deine Einheiten."
+    }
+  }
+}

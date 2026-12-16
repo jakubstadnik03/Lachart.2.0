@@ -1,6 +1,8 @@
 import * as React from "react";
+import { useTranslation } from '../../i18n';
 
 function NotificationBadge({ isActive, onToggle }) {
+  const { t } = useTranslation('testing');
   return (
     <div className="w-full sm:w-auto">
       <div className="flex justify-center sm:justify-end">
@@ -20,7 +22,7 @@ function NotificationBadge({ isActive, onToggle }) {
             aria-hidden="true"
           />
           <div className="text-sm sm:text-base">
-            {isActive ? "Hide testing" : "New testing"}
+            {isActive ? t('badge.hide') : t('badge.show')}
           </div>
         </button>
       </div>

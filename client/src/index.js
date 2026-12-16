@@ -5,10 +5,11 @@ import App from './App';
 import { TrainingProvider } from "./context/TrainingContext";
 import { setMockUser } from "./mock/mockApi";
 import ErrorBoundary from './components/common/ErrorBoundary';
+import { initI18n } from './i18n';
 
 setMockUser(); 
 const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(
+const renderApp = () => root.render(
   <React.StrictMode>
     <ErrorBoundary>
       <TrainingProvider>
@@ -17,6 +18,14 @@ root.render(
     </ErrorBoundary>
   </React.StrictMode>
 );
+
+// Load the person's language before the first paint, so a Portuguese speaker
+// never sees an English flash. English needs no loading; a slow or failed
+// locale chunk must not hold the app back, hence the short race.
+Promise.race([
+  initI18n().catch(() => null),
+  new Promise((resolve) => setTimeout(resolve, 1500)),
+]).then(renderApp);
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))

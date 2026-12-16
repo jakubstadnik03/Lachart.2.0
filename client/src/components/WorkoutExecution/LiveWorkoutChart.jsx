@@ -3,6 +3,9 @@
  * Supports power, HR, cadence, CORE; stack or side-by-side layout.
  */
 import React, { useMemo, useRef, useState, useEffect, useCallback } from 'react';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('workout');
 
 const COL = {
   power: '#a78bfa',
@@ -296,6 +299,7 @@ export default function LiveWorkoutChart({
   showCadence = true,
   showCore = true,
 }) {
+  useTranslation('workout'); // re-render on a language change
   const wrapRef = useRef(null);
   const [w, setW] = useState(600);
   useEffect(() => {
@@ -430,7 +434,7 @@ export default function LiveWorkoutChart({
             onClick={() => { setFollowLive(true); setWindowEnd(currentT); }}
             className="absolute top-1 right-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
           >
-            Live
+            {tr('liveShort')}
           </button>
         )}
         <button
@@ -438,7 +442,7 @@ export default function LiveWorkoutChart({
           onClick={() => setShowAll((v) => !v)}
           className="absolute top-1 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-white/10 text-gray-300 border border-white/15"
         >
-          {showAll ? 'All' : '5 min'}
+          {showAll ? tr('all') : tr('min5')}
         </button>
       </div>
     </div>

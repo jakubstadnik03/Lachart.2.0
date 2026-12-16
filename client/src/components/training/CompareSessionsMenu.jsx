@@ -9,6 +9,10 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 export function sessionTitle(s) {
   return String(s?.titleManual || s?.title || s?.name || '').trim() || 'Training';
@@ -17,7 +21,7 @@ export function sessionTitle(s) {
 const fmtDay = (d) => {
   if (!d) return '';
   const dt = new Date(d);
-  return Number.isNaN(dt.getTime()) ? '' : dt.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(dt.getTime()) ? '' : dt.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 function EyeIcon({ off }) {
@@ -47,6 +51,7 @@ export default function CompareSessionsMenu({
   sessions, currentId, hidden, highlightId, describe,
   onToggleHidden, onShowAll, onHideOthers, onHighlight,
 }) {
+  useTranslation('training'); // re-render on a language change
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState(null);
   const triggerRef = useRef(null);
@@ -89,23 +94,23 @@ export default function CompareSessionsMenu({
     <div className="flex flex-col min-h-0">
       <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
         <div className="min-w-0">
-          <div className="text-[14px] font-semibold text-gray-900">Compared sessions</div>
-          <div className="text-[11px] text-gray-400">Tap one to highlight it in the chart · the eye hides it</div>
+          <div className="text-[14px] font-semibold text-gray-900">{tr('cmp.title')}</div>
+          <div className="text-[11px] text-gray-400">{tr('cmp.hint')}</div>
         </div>
-        <button type="button" onClick={() => setOpen(false)} aria-label="Close"
+        <button type="button" onClick={() => setOpen(false)} aria-label={tr('close')}
           className="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center flex-shrink-0">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
         </button>
       </div>
       {others.length > 0 && (
         <div className="flex items-center gap-2 px-4 pb-2 text-[11px] font-semibold">
-          <span className="text-gray-400">{others.length} compared{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ''}</span>
+          <span className="text-gray-400">{tr('cmp.compared', { n: others.length })}{hiddenCount > 0 ? ` ${tr('cmp.hidden', { n: hiddenCount })}` : ''}</span>
           <span className="flex-1" />
           {hiddenCount > 0 && (
-            <button type="button" onClick={onShowAll} className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">Show all</button>
+            <button type="button" onClick={onShowAll} className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">{tr('cmp.showAll')}</button>
           )}
           {hiddenCount < others.length && (
-            <button type="button" onClick={onHideOthers} className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">Hide all</button>
+            <button type="button" onClick={onHideOthers} className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">{tr('cmp.hideAll')}</button>
           )}
         </div>
       )}
@@ -125,7 +130,7 @@ export default function CompareSessionsMenu({
                 className="flex-1 min-w-0 flex items-center gap-2.5 py-2.5 text-left">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[12.5px] font-semibold text-gray-800 truncate">
-                    {isRef && <span className="text-[10px] font-bold uppercase tracking-wide text-violet-600 mr-1.5">This</span>}
+                    {isRef && <span className="text-[10px] font-bold uppercase tracking-wide text-violet-600 mr-1.5">{tr('cmp.this')}</span>}
                     {sessionTitle(s)}
                   </span>
                   <span className="block text-[10.5px] text-gray-400 tabular-nums truncate">
@@ -135,7 +140,7 @@ export default function CompareSessionsMenu({
               </button>
               {!isRef && (
                 <button type="button" onClick={() => onToggleHidden(sid)}
-                  aria-label={isHidden ? 'Show session' : 'Hide session'}
+                  aria-label={isHidden ? tr('cmp.show') : tr('cmp.hide')}
                   className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 ${isHidden ? 'text-gray-400' : 'text-gray-500'}`}>
                   <EyeIcon off={isHidden} />
                 </button>
@@ -175,8 +180,8 @@ export default function CompareSessionsMenu({
       <button ref={triggerRef} type="button" onClick={openMenu}
         className="flex items-center gap-1.5 pl-2.5 pr-2 py-1.5 rounded-full border border-gray-200 bg-white text-[11px] font-bold text-gray-700 active:bg-gray-50">
         <span className="w-2 h-2 rounded-full" style={{ background: 'rgb(109,88,217)' }} />
-        {others.length === 0 ? 'No compared sessions' : `${others.length} compared`}
-        {hiddenCount > 0 && <span className="text-gray-400 font-semibold">· {hiddenCount} hidden</span>}
+        {others.length === 0 ? tr('cmp.none') : tr('cmp.compared', { n: others.length })}
+        {hiddenCount > 0 && <span className="text-gray-400 font-semibold">{tr('cmp.hidden', { n: hiddenCount })}</span>}
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {highlighted && (

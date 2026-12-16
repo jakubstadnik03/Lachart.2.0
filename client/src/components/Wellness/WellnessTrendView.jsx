@@ -14,6 +14,10 @@ import React, { useMemo, useState } from 'react';
 import {
   WELLNESS_AREAS, areaByKey, BAND_GOOD, BAND_LOW, BAND_STYLE, TREND_STYLE, formatDelta, GUIDANCE_NOTE,
 } from './wellnessCopy';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('health');
 
 const DAY_MS = 86400000;
 
@@ -34,9 +38,9 @@ function daysAgo(date, today) {
 export function relativeDay(date, today) {
   const n = daysAgo(date, today);
   if (n == null) return '';
-  if (n <= 0) return 'Today';
-  if (n === 1) return 'Yesterday';
-  return `${n} days ago`;
+  if (n <= 0) return tr('common:time.today');
+  if (n === 1) return tr('common:time.yesterday');
+  return tr('common:time.daysAgo', { count: n });
 }
 
 function shortDay(key) {
@@ -134,7 +138,7 @@ function ScoreTrend({ days, byDate, line }) {
       min={0}
       max={100}
       height={130}
-      ariaLabel="Wellness score, last 14 days"
+      ariaLabel={tr('w.scoreAria')}
       bands={[
         { from: BAND_GOOD, to: 100, fill: 'rgba(16,185,129,0.07)' },
         { from: BAND_LOW, to: BAND_GOOD, fill: 'rgba(245,158,11,0.07)' },
@@ -166,7 +170,7 @@ function AreaTrend({ area, days, byDate, line }) {
       min={1}
       max={5}
       height={120}
-      ariaLabel={`${area.label}, last 14 days`}
+      ariaLabel={tr('w.areaAria', { area: tc(area.label) })}
       ticks={[1, 2, 3, 4, 5].map((v) => ({ value: v }))}
       colorFor={colorFor}
       line={line}
@@ -205,7 +209,7 @@ function AreaTile({ area, info, active, onClick, native }) {
           cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
         }}
       >
-        <div style={{ ...N.label, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{area.label}</div>
+        <div style={{ ...N.label, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tc(area.label)}</div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, marginTop: 2 }}>
           <span style={{ fontSize: 16, fontWeight: 800, color: N.ink, fontVariantNumeric: 'tabular-nums' }}>{value ?? '—'}</span>
           <span style={{ fontSize: 11.5, fontWeight: 800, color: trend.hex, fontVariantNumeric: 'tabular-nums' }}>
@@ -213,7 +217,7 @@ function AreaTile({ area, info, active, onClick, native }) {
           </span>
         </div>
         <div style={{ fontSize: 10.5, color: '#6B7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {value ? area.scale[value - 1] : ''}
+          {value ? tc(area.scale[value - 1]) : ''}
         </div>
       </button>
     );
@@ -227,12 +231,12 @@ function AreaTile({ area, info, active, onClick, native }) {
         active ? 'ring-blue-400 bg-blue-50/60' : 'ring-transparent bg-slate-50 hover:ring-slate-300'
       }`}
     >
-      <div className="text-[11px] font-medium text-gray-500 truncate">{area.label}</div>
+      <div className="text-[11px] font-medium text-gray-500 truncate">{tc(area.label)}</div>
       <div className="flex items-baseline gap-1.5 mt-0.5">
         <span className="text-lg font-bold text-gray-900 tabular-nums">{value ?? '—'}</span>
         <span className={`text-xs font-semibold tabular-nums ${trend.text}`}>{formatDelta(info?.delta)}</span>
       </div>
-      <div className="text-[10px] text-gray-400 truncate">{value ? area.scale[value - 1] : ''}</div>
+      <div className="text-[10px] text-gray-400 truncate">{value ? tc(area.scale[value - 1]) : ''}</div>
     </button>
   );
 }
@@ -257,6 +261,7 @@ function Flag({ children, native }) {
 }
 
 export default function WellnessTrendView({ summary, variant = 'web' }) {
+  useTranslation('health'); // re-render on a language change
   const [openArea, setOpenArea] = useState(null);
   const { latest, deltas, band, rows = [], today, trendFrom } = summary || {};
   const native = variant === 'native';
@@ -272,7 +277,7 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
   const bandStyle = BAND_STYLE[band] || null;
   const scoreTrend = TREND_STYLE[deltas?.score?.trend || 'same'];
   const area = openArea ? areaByKey(openArea) : null;
-  const logged = latest.linkedEpisodeId ? ' · logged' : '';
+  const logged = latest.linkedEpisodeId ? ` · ${tr('w.logged')}` : '';
 
   const scoreBlock = native ? (
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
@@ -291,7 +296,7 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
               borderRadius: 8, padding: '3px 8px',
             }}
             >
-              {bandStyle.label}
+              {tc(bandStyle.label)}
             </span>
           )}
           <div style={{ fontSize: 11.5, color: '#6B7280', marginTop: 5 }}>{relativeDay(latest.date, today)}</div>
@@ -301,7 +306,7 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
         <div style={{ fontSize: 15, fontWeight: 800, color: scoreTrend.hex, fontVariantNumeric: 'tabular-nums' }}>
           {formatDelta(deltas?.score?.delta)}
         </div>
-        <div style={N.label}>since last</div>
+        <div style={N.label}>{tr('w.sinceLast')}</div>
       </div>
     </div>
   ) : (
@@ -313,7 +318,7 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
         <div className="pb-0.5">
           {bandStyle && (
             <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full ring-1 ${bandStyle.pill}`}>
-              {bandStyle.label}
+              {tc(bandStyle.label)}
             </span>
           )}
           <div className="text-xs text-gray-500 mt-1">{relativeDay(latest.date, today)}</div>
@@ -323,7 +328,7 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
         <div className={`text-sm font-semibold tabular-nums ${scoreTrend.text}`}>
           {formatDelta(deltas?.score?.delta)}
         </div>
-        <div className="text-[11px] text-gray-400">since last check-in</div>
+        <div className="text-[11px] text-gray-400">{tr('w.sinceCheckIn')}</div>
       </div>
     </div>
   );
@@ -334,8 +339,8 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
 
       {(latest.pain || latest.illness) && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {latest.pain && <Flag native={native}>Pain reported{logged}</Flag>}
-          {latest.illness && <Flag native={native}>Feeling ill{logged}</Flag>}
+          {latest.pain && <Flag native={native}>{tr('w.painRep')}{logged}</Flag>}
+          {latest.illness && <Flag native={native}>{tr('w.illRep')}{logged}</Flag>}
         </div>
       )}
 
@@ -375,7 +380,7 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
             <div style={native ? { fontSize: 13, fontWeight: 800, color: N.ink } : undefined} className={native ? undefined : 'text-sm font-semibold text-gray-900'}>
-              {area.label} · 14 days
+              {tr('w.area14', { area: tc(area.label) })}
             </div>
             <button
               type="button"
@@ -383,12 +388,12 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
               style={native ? { background: 'none', border: 'none', fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: N.accent, padding: 4 } : undefined}
               className={native ? undefined : 'text-xs text-gray-500'}
             >
-              Close
+              {tr('common:actions.close')}
             </button>
           </div>
           <div style={native ? { fontSize: 11, color: '#6B7280', marginBottom: 2 } : undefined} className={native ? undefined : 'text-[11px] text-gray-500 mb-1'}>
-            1 = {area.scale[0]}, 5 = {area.scale[4]}
-            {area.higherIsBetter ? '' : ' · lower is better'}
+            1 = {tc(area.scale[0])}, 5 = {tc(area.scale[4])}
+            {area.higherIsBetter ? '' : ` · ${tr('w.lower')}`}
           </div>
           <AreaTrend area={area} days={days} byDate={byDate} line={native ? '#767EB5' : undefined} />
         </div>
@@ -398,7 +403,7 @@ export default function WellnessTrendView({ summary, variant = 'web' }) {
         style={native ? { fontSize: 10.5, lineHeight: 1.4, color: N.muted, margin: 0 } : undefined}
         className={native ? undefined : 'text-[11px] text-gray-400'}
       >
-        {GUIDANCE_NOTE}
+        {tc(GUIDANCE_NOTE)}
       </p>
     </div>
   );

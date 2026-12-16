@@ -11,6 +11,11 @@
 import React, { useState, useMemo } from 'react';
 import { XMarkIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { createEpisode, catalogForBodySite, todayKey } from '../../services/healthApi';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+import ht from './healthText';
+
+const tr = getFixedT('health');
 
 const REGION_ORDER = ['general', 'upper', 'trunk', 'hip', 'thigh', 'knee', 'lower_leg', 'ankle', 'foot'];
 const REGION_LABELS = {
@@ -38,6 +43,7 @@ export default function NewEpisodeModal({
       record, and the athlete never sees it. */
   athleteId = null,
 }) {
+  useTranslation('health'); // re-render on a language change
   const [site, setSite] = useState(null);
   const [entry, setEntry] = useState(null);
   const [side, setSide] = useState('n/a');
@@ -87,7 +93,7 @@ export default function NewEpisodeModal({
       onCreated?.(created);
       onClose?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Could not save');
+      setError(e?.response?.data?.error || e.message || tr('saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -108,9 +114,9 @@ export default function NewEpisodeModal({
           )}
           <div className="flex-1">
             <div className="text-base font-semibold text-gray-900">
-              {!site ? 'Where is it?' : !entry ? 'What is it?' : 'Details'}
+              {!site ? tr('whereIs') : !entry ? tr('whatIs') : tr('details')}
             </div>
-            {site && <div className="text-xs text-gray-500 mt-0.5">{site.label}</div>}
+            {site && <div className="text-xs text-gray-500 mt-0.5">{ht(site.label)}</div>}
           </div>
           <button type="button" onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600">
             <XMarkIcon className="w-5 h-5" />
@@ -124,7 +130,7 @@ export default function NewEpisodeModal({
               {grouped.map(({ region, sites }) => (
                 <div key={region}>
                   <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                    {REGION_LABELS[region] || region}
+                    {tc(REGION_LABELS[region] || region)}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {sites.map((s) => (
@@ -134,7 +140,7 @@ export default function NewEpisodeModal({
                         onClick={() => setSite(s)}
                         className="px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-sm text-gray-800 text-left"
                       >
-                        {s.label}
+                        {ht(s.label)}
                       </button>
                     ))}
                   </div>
@@ -156,25 +162,24 @@ export default function NewEpisodeModal({
                     className="w-full text-left px-3.5 py-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50/40"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="text-sm font-semibold text-gray-900">{e.label}</div>
+                      <div className="text-sm font-semibold text-gray-900">{ht(e.label)}</div>
                       {badge && (
                         <span
                           className="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0"
                           style={{ background: badge.bg, color: badge.color }}
                         >
-                          {badge.label}
+                          {tc(badge.label)}
                         </span>
                       )}
                     </div>
                     {e.summary && (
-                      <div className="text-xs text-gray-600 mt-1 leading-snug">{e.summary}</div>
+                      <div className="text-xs text-gray-600 mt-1 leading-snug">{ht(e.summary)}</div>
                     )}
                   </button>
                 );
               })}
               <p className="text-xs text-gray-500 pt-2 leading-relaxed">
-                Not sure which one? Pick the closest - you can change it later. If you have not had it
-                looked at and it is not settling, a diagnosis is worth more than any plan this app can build.
+                {tr('notSureWeb')}
               </p>
             </div>
           )}
@@ -183,23 +188,21 @@ export default function NewEpisodeModal({
           {site && entry && (
             <div className="space-y-4">
               <div className="bg-gray-50 rounded-lg px-3.5 py-3">
-                <div className="text-sm font-semibold text-gray-900">{entry.label}</div>
-                <div className="text-xs text-gray-600 mt-1 leading-snug">{entry.summary}</div>
+                <div className="text-sm font-semibold text-gray-900">{ht(entry.label)}</div>
+                <div className="text-xs text-gray-600 mt-1 leading-snug">{ht(entry.summary)}</div>
               </div>
 
               {entry.requiresMedicalClearance && (
                 <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 leading-relaxed">
-                  This site needs imaging and medical supervision. The app will track your symptoms
-                  and cross-training, but it will not build you a return-to-running plan without a
-                  clinician's clearance.
+                  {tr('needsClearance')}
                 </div>
               )}
 
               {needsSide && (
                 <div>
-                  <div className="text-sm font-medium text-gray-700 mb-1.5">Side</div>
+                  <div className="text-sm font-medium text-gray-700 mb-1.5">{tr('side')}</div>
                   <div className="flex gap-2">
-                    {[['L', 'Left'], ['R', 'Right'], ['bilateral', 'Both']].map(([v, label]) => (
+                    {[['L', tr('left')], ['R', tr('right')], ['bilateral', tr('both')]].map(([v, label]) => (
                       <button
                         key={v}
                         type="button"
@@ -218,13 +221,13 @@ export default function NewEpisodeModal({
               )}
 
               <div>
-                <div className="text-sm font-medium text-gray-700 mb-1.5">How bad is it?</div>
+                <div className="text-sm font-medium text-gray-700 mb-1.5">{tr('howBad')}</div>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    [1, 'A niggle'],
-                    [2, 'Affects training'],
-                    [3, 'Stops training'],
-                    [4, 'Affects daily life'],
+                    [1, tr('sev.1')],
+                    [2, tr('sev.2')],
+                    [3, tr('sev.3')],
+                    [4, tr('sev.4')],
                   ].map(([v, label]) => (
                     <button
                       key={v}
@@ -243,13 +246,13 @@ export default function NewEpisodeModal({
               </div>
 
               <div>
-                <div className="text-sm font-medium text-gray-700 mb-1.5">Who identified it?</div>
+                <div className="text-sm font-medium text-gray-700 mb-1.5">{tr('whoId')}</div>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    ['self', 'Just me'],
-                    ['physio', 'Physio'],
-                    ['doctor', 'Doctor'],
-                    ['imaging', 'Scan / imaging'],
+                    ['self', tr('who.self')],
+                    ['physio', tr('who.physio')],
+                    ['doctor', tr('who.doctor')],
+                    ['imaging', tr('who.imaging')],
                   ].map(([v, label]) => (
                     <button
                       key={v}
@@ -268,7 +271,7 @@ export default function NewEpisodeModal({
               </div>
 
               <label className="block">
-                <span className="block text-sm font-medium text-gray-700 mb-1.5">When did it start?</span>
+                <span className="block text-sm font-medium text-gray-700 mb-1.5">{tr('whenDid')}</span>
                 <input
                   type="date"
                   value={startDate}
@@ -280,13 +283,13 @@ export default function NewEpisodeModal({
 
               <label className="block">
                 <span className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Diagnosis or notes <span className="font-normal text-gray-400">(optional)</span>
+                  {tr('diagnosis')} <span className="font-normal text-gray-400">{tr('optionalP')}</span>
                 </span>
                 <textarea
                   value={diagnosis}
                   onChange={(e) => setDiagnosis(e.target.value)}
                   rows={2}
-                  placeholder="What the physio said, scan results, anything useful"
+                  placeholder={tr('diagnosisPh')}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
                 />
               </label>
@@ -308,16 +311,15 @@ export default function NewEpisodeModal({
                   )}
                 </span>
                 <span>
-                  <span className="block text-sm text-gray-800">Share with my coach</span>
+                  <span className="block text-sm text-gray-800">{tr('share')}</span>
                   <span className="block text-xs text-gray-500 mt-0.5">
-                    They see the stage and your symptom trend. Private notes stay private either way.
+                    {tr('shareHint')}
                   </span>
                 </span>
               </button>
 
               <p className="text-xs text-gray-400 leading-relaxed">
-                LaChart is a training log, not a medical device. It does not diagnose anything and
-                cannot replace a physiotherapist or doctor.
+                {tr('notMedical')}
               </p>
 
               {error && <div className="text-sm text-red-600">{error}</div>}
@@ -333,7 +335,7 @@ export default function NewEpisodeModal({
               disabled={saving}
               className="w-full px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300"
             >
-              {saving ? 'Saving…' : 'Start tracking'}
+              {saving ? tr('common:actions.saving') : tr('startTracking')}
             </button>
           </div>
         )}

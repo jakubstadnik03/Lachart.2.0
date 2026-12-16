@@ -22,6 +22,9 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { PlayIcon, XMarkIcon, Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { BoltIcon as BoltSolid } from '@heroicons/react/24/solid';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('workout');
 
 function fmtTime(s) {
   if (s == null) return '--:--';
@@ -45,8 +48,9 @@ export default function PreStartHero({
   stepColors,
   metricsSlot,
 }) {
+  useTranslation('workout'); // re-render on a language change
   const col = (stepColors && firstStep && stepColors[firstStep.stepType]) || { bar: '#22c55e', edge: '#16a34a' };
-  const stepName = firstStep?.label || firstStep?.stepType || 'Warming Up';
+  const stepName = firstStep?.label || firstStep?.stepType || tr('warming');
   const stepDur = firstStep?.durationSeconds || 0;
 
   // Shared action buttons (Exit / Start Now / Settings)
@@ -62,7 +66,7 @@ export default function PreStartHero({
           <span className="w-12 h-12 landscape:w-10 landscape:h-10 rounded-full bg-rose-600 group-hover:bg-rose-500 group-active:scale-95 flex items-center justify-center shadow-lg transition-all">
             <XMarkIcon className="w-6 h-6 text-white" strokeWidth={2.5} />
           </span>
-          <span className="text-[10px] text-gray-400 font-semibold">Exit</span>
+          <span className="text-[10px] text-gray-400 font-semibold">{tr('exitShort')}</span>
         </button>
       )}
       <button
@@ -77,7 +81,7 @@ export default function PreStartHero({
         >
           <PlayIcon className="w-9 h-9 text-white ml-1" strokeWidth={2.2} />
         </span>
-        <span className="text-xs text-white font-bold tracking-wide">Start Now</span>
+        <span className="text-xs text-white font-bold tracking-wide">{tr('startNow')}</span>
       </button>
       {onSettings && (
         <button
@@ -89,7 +93,7 @@ export default function PreStartHero({
           <span className="w-12 h-12 landscape:w-10 landscape:h-10 rounded-full bg-gray-700 group-hover:bg-gray-600 group-active:scale-95 flex items-center justify-center shadow-lg transition-all">
             <Cog6ToothIcon className="w-6 h-6 text-gray-200" strokeWidth={2} />
           </span>
-          <span className="text-[10px] text-gray-400 font-semibold">Settings</span>
+          <span className="text-[10px] text-gray-400 font-semibold">{tr('settingsShort')}</span>
         </button>
       )}
     </>
@@ -126,11 +130,11 @@ export default function PreStartHero({
             <div>
               <BoltSolid className="w-10 h-10 text-white opacity-90 mb-1 -ml-0.5" />
               <div className="text-2xl font-black leading-none truncate" style={{ maxWidth: '55vw' }}>
-                {workoutTitle || 'Workout'}
+                {workoutTitle || tr('workout')}
               </div>
               <div className="mt-0.5 text-xs text-white/80 tabular-nums">
-                {fmtTime(workoutDuration)} total
-                {stepDur > 0 && <span className="ml-1.5 opacity-75">· first step {fmtTime(stepDur)}</span>}
+                {tr('total', { time: fmtTime(workoutDuration) })}
+                {stepDur > 0 && <span className="ml-1.5 opacity-75">{tr('firstStep', { time: fmtTime(stepDur) })}</span>}
               </div>
             </div>
           </div>
@@ -176,11 +180,11 @@ export default function PreStartHero({
               <div>
                 <BoltSolid className="w-14 h-14 sm:w-20 sm:h-20 text-white opacity-90 mb-2 -ml-1" />
                 <div className="text-3xl sm:text-4xl font-black leading-none truncate" style={{ maxWidth: '70vw' }}>
-                  {workoutTitle || 'Workout'}
+                  {workoutTitle || tr('workout')}
                 </div>
                 <div className="mt-1 text-sm sm:text-base text-white/80 tabular-nums">
-                  {fmtTime(workoutDuration)} total
-                  {stepDur > 0 && <span className="ml-2 opacity-75">· first step {fmtTime(stepDur)}</span>}
+                  {tr('total', { time: fmtTime(workoutDuration) })}
+                  {stepDur > 0 && <span className="ml-2 opacity-75">{tr('firstStep', { time: fmtTime(stepDur) })}</span>}
                 </div>
               </div>
             </div>

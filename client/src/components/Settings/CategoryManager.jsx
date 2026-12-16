@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useCategories, PRESET_COLORS, hexToRgba } from '../../context/CategoryContext';
 import { PlusIcon, TrashIcon, PencilIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
 
 // ── Category icon SVGs (matching TrainingForm) ────────────────────────────────
 const CatSvg = ({ children, size = 14 }) => (
@@ -67,6 +69,7 @@ function ColorPicker({ value, onChange }) {
 
 /** Single category row in the manager list. */
 function CategoryRow({ cat, onUpdate, onDelete }) {
+  const { t } = useTranslation('settings');
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState(cat.label);
   const [color, setColor] = useState(cat.color);
@@ -106,21 +109,21 @@ function CategoryRow({ cat, onUpdate, onDelete }) {
               value={label}
               onChange={e => setLabel(e.target.value)}
               className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#767eb5] focus:outline-none focus:ring-1 focus:ring-[#767eb5]"
-              placeholder="Category name"
+              placeholder={t('categories.namePlaceholder')}
               autoFocus
               onKeyDown={e => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') handleCancel(); }}
             />
             <button
               onClick={handleSave}
               className="rounded-lg bg-emerald-500 p-1.5 text-white hover:bg-emerald-600 transition-colors"
-              title="Save"
+              title={t('common:actions.save')}
             >
               <CheckIcon className="w-4 h-4" />
             </button>
             <button
               onClick={handleCancel}
               className="rounded-lg bg-slate-400 p-1.5 text-white hover:bg-slate-500 transition-colors"
-              title="Cancel"
+              title={t('common:actions.cancel')}
             >
               <XMarkIcon className="w-4 h-4" />
             </button>
@@ -128,12 +131,12 @@ function CategoryRow({ cat, onUpdate, onDelete }) {
           <ColorPicker value={color} onChange={setColor} />
           {/* Preview */}
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            Preview:
+            {t('categories.preview')}
             <span
               className="rounded-full border px-2.5 py-0.5 text-xs font-semibold"
               style={{ backgroundColor: hexToRgba(color, 0.15), color, borderColor: hexToRgba(color, 0.35) }}
             >
-              {label || 'Category'}
+              {label || t('categories.fallbackLabel')}
             </span>
           </div>
         </div>
@@ -145,23 +148,23 @@ function CategoryRow({ cat, onUpdate, onDelete }) {
               style={tagStyle}
             >
               {cat.builtIn && CATEGORY_ICONS[cat.id] ? CATEGORY_ICONS[cat.id] : null}
-              {cat.label}
+              {tc(cat.label)}
             </span>
             {cat.builtIn && (
-              <span className="text-[10px] uppercase tracking-wide text-slate-400">built-in</span>
+              <span className="text-[10px] uppercase tracking-wide text-slate-400">{t('categories.builtIn')}</span>
             )}
             <div className="ml-auto flex items-center gap-1.5">
               <button
                 onClick={() => setEditing(true)}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
-                title="Edit"
+                title={t('common:actions.edit')}
               >
                 <PencilIcon className="w-4 h-4" />
               </button>
               <button
                 onClick={() => onDelete(cat.id)}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
-                title={cat.builtIn ? 'Reset to default' : 'Delete'}
+                title={cat.builtIn ? t('categories.resetDefault') : t('common:actions.delete')}
               >
                 <TrashIcon className="w-4 h-4" />
               </button>
@@ -178,9 +181,9 @@ function CategoryRow({ cat, onUpdate, onDelete }) {
               className="h-3.5 w-3.5 rounded border-slate-300 text-[#767eb5] focus:ring-1 focus:ring-[#767eb5]"
             />
             <span>
-              Skip auto-detection from workout name
+              {t('categories.skipAuto')}
               <span className="ml-1 text-slate-400">
-                (don't assign this category just because the title contains "{cat.label}")
+                {t('categories.skipAutoHint', { label: tc(cat.label) })}
               </span>
             </span>
           </label>
@@ -192,45 +195,46 @@ function CategoryRow({ cat, onUpdate, onDelete }) {
 
 /** Modal / panel for creating a new category. */
 function NewCategoryForm({ onAdd, onClose }) {
+  const { t } = useTranslation('settings');
   const [label, setLabel] = useState('');
   const [color, setColor] = useState(PRESET_COLORS[4]); // default green
   const [error, setError] = useState('');
 
   const handleSubmit = () => {
-    if (!label.trim()) { setError('Name is required'); return; }
+    if (!label.trim()) { setError(t('categories.nameRequired')); return; }
     const ok = onAdd(label, color);
-    if (!ok) { setError('A category with this name already exists'); return; }
+    if (!ok) { setError(t('categories.duplicate')); return; }
     onClose();
   };
 
   return (
     <div className="rounded-xl border border-[#767eb5]/30 bg-[#eef2ff]/50 p-4 space-y-4">
-      <h4 className="text-sm font-bold text-slate-900">Create new category</h4>
+      <h4 className="text-sm font-bold text-slate-900">{t('categories.createTitle')}</h4>
       <div>
-        <label className="block text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Name *</label>
+        <label className="block text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">{t('categories.nameLabel')}</label>
         <input
           type="text"
           value={label}
           onChange={e => { setLabel(e.target.value); setError(''); }}
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#767eb5] focus:outline-none focus:ring-1 focus:ring-[#767eb5]"
-          placeholder="e.g., Long Run, Sweet Spot, Race Prep"
+          placeholder={t('categories.newPlaceholder')}
           autoFocus
           onKeyDown={e => { if (e.key === 'Enter') handleSubmit(); if (e.key === 'Escape') onClose(); }}
         />
         {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
       </div>
       <div>
-        <label className="block text-xs font-medium text-slate-500 mb-2 uppercase tracking-wide">Color</label>
+        <label className="block text-xs font-medium text-slate-500 mb-2 uppercase tracking-wide">{t('categories.color')}</label>
         <ColorPicker value={color} onChange={setColor} />
       </div>
       {/* Preview */}
       <div className="flex items-center gap-2 text-xs text-slate-500">
-        Preview:
+        {t('categories.preview')}
         <span
           className="rounded-full border px-2.5 py-0.5 text-xs font-semibold"
           style={{ backgroundColor: hexToRgba(color, 0.15), color, borderColor: hexToRgba(color, 0.35) }}
         >
-          {label || 'New Category'}
+          {label || t('categories.newFallback')}
         </span>
       </div>
       <div className="flex gap-2 justify-end pt-1">
@@ -238,13 +242,13 @@ function NewCategoryForm({ onAdd, onClose }) {
           onClick={onClose}
           className="rounded-lg border border-slate-200 px-4 py-1.5 text-sm text-slate-600 hover:bg-slate-50 transition-colors"
         >
-          Cancel
+          {t('common:actions.cancel')}
         </button>
         <button
           onClick={handleSubmit}
           className="rounded-lg bg-[#767eb5] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#5e6699] transition-colors"
         >
-          Create
+          {t('common:actions.create')}
         </button>
       </div>
     </div>
@@ -256,6 +260,7 @@ function NewCategoryForm({ onAdd, onClose }) {
  * Shows all categories, allows editing colors/labels and adding custom ones.
  */
 export default function CategoryManager() {
+  const { t } = useTranslation('settings');
   const { categories, addCategory, updateCategory, deleteCategory } = useCategories();
   const [showNewForm, setShowNewForm] = useState(false);
 
@@ -266,9 +271,9 @@ export default function CategoryManager() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-base font-bold text-slate-900">Training Categories</h3>
+          <h3 className="text-base font-bold text-slate-900">{t('categories.title')}</h3>
           <p className="text-sm text-slate-500 mt-0.5">
-            Organise activities with color-coded categories. Used in Training Log, Calendar, and filters.
+            {t('categories.subtitle')}
           </p>
         </div>
         {!showNewForm && (
@@ -277,7 +282,7 @@ export default function CategoryManager() {
             className="flex items-center gap-1.5 rounded-xl bg-[#767eb5] px-3 py-2 text-sm font-semibold text-white hover:bg-[#5e6699] transition-colors shadow-sm"
           >
             <PlusIcon className="w-4 h-4" />
-            New category
+            {t('categories.newCategory')}
           </button>
         )}
       </div>
@@ -290,7 +295,7 @@ export default function CategoryManager() {
       )}
 
       <div className="space-y-3">
-        <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">Built-in</p>
+        <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">{t('categories.builtInHeading')}</p>
         {builtIn.map(cat => (
           <CategoryRow
             key={cat.id}
@@ -303,7 +308,7 @@ export default function CategoryManager() {
 
       {custom.length > 0 && (
         <div className="space-y-3">
-          <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">Custom</p>
+          <p className="text-xs uppercase tracking-wider font-semibold text-slate-400">{t('categories.customHeading')}</p>
           {custom.map(cat => (
             <CategoryRow
               key={cat.id}

@@ -12,6 +12,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import useWellnessCheckInForm from './useWellnessCheckInForm';
 import { WELLNESS_AREAS, BAND_STYLE, GUIDANCE_NOTE } from './wellnessCopy';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+import ht from '../Health/healthText';
+
+const tr = getFixedT('health');
 
 const SHEET_KEYFRAMES = `
 @keyframes nwSheetIn  { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -30,7 +35,7 @@ const tap = { cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAc
 function ScaleRow({ area, value, onChange }) {
   return (
     <div>
-      <div style={sx.question}>{area.question}</div>
+      <div style={sx.question}>{tc(area.question)}</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 5 }}>
         {area.scale.map((label, i) => {
           const n = i + 1;
@@ -59,7 +64,7 @@ function ScaleRow({ area, value, onChange }) {
                 color: active ? 'rgba(255,255,255,.85)' : '#6B7280',
               }}
               >
-                {label}
+                {tc(label)}
               </span>
             </button>
           );
@@ -98,7 +103,7 @@ function YesNo({ question, hint, value, onChange }) {
                 transition: 'background .15s ease, color .15s ease',
               }}
             >
-              {v ? 'Yes' : 'No'}
+              {v ? tr('common:actions.yes') : tr('common:actions.no')}
             </button>
           );
         })}
@@ -132,6 +137,7 @@ export default function NativeWellnessCheckInSheet({
   existing = null,
   sharedWithCoach = true,
 }) {
+  useTranslation('health'); // re-render on a language change
   const f = useWellnessCheckInForm({ open, existing, onSaved });
 
   const [closing, setClosing] = useState(false);
@@ -224,7 +230,7 @@ export default function NativeWellnessCheckInSheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Wellness check-in"
+        aria-label={tr('w.title')}
         style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
           maxHeight: 'calc(100dvh - env(safe-area-inset-top, 0px) - 12px)',
@@ -255,17 +261,17 @@ export default function NativeWellnessCheckInSheet({
         >
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 11, fontWeight: 800, color: ACCENT, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              Daily check-in{sharedWithCoach ? ' · shared with your coach' : ''}
+              {tr('w.daily')}{sharedWithCoach ? ` · ${tr('w.shared')}` : ''}
             </div>
             <div style={{ fontSize: 17, fontWeight: 800, color: INK, letterSpacing: '-0.02em', marginTop: 1 }}>
-              How are you today?
+              {tr('w.how')}
             </div>
           </div>
           <button
             type="button"
             onClick={triggerClose}
             onTouchStart={(e) => e.stopPropagation()}
-            aria-label="Close"
+            aria-label={tr('common:actions.close')}
             style={{
               ...tap,
               width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
@@ -298,24 +304,24 @@ export default function NativeWellnessCheckInSheet({
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 2 }}>
                 <YesNo
-                  question="Do you have any pain?"
-                  hint="Joint, tendon or anything that isn't normal muscle soreness"
+                  question={tr('w.pain')}
+                  hint={tr('w.painHint')}
                   value={f.pain}
                   onChange={f.setPain}
                 />
-                <YesNo question="Are you feeling ill?" value={f.illness} onChange={f.setIllness} />
+                <YesNo question={tr('w.ill')} value={f.illness} onChange={f.setIllness} />
               </div>
 
               <div>
                 <div style={sx.question}>
-                  Anything else we should know?
-                  <span style={{ fontWeight: 600, color: '#9CA3AF' }}> Optional</span>
+                  {tr('w.anything')}
+                  <span style={{ fontWeight: 600, color: '#9CA3AF' }}> {tr('w.optional')}</span>
                 </div>
                 <textarea
                   value={f.note}
                   onChange={(e) => f.setNote(e.target.value)}
                   rows={2}
-                  placeholder="Travel, exams, a bad night…"
+                  placeholder={tr('w.notePh')}
                   style={{ ...sx.input, resize: 'none' }}
                 />
               </div>
@@ -337,7 +343,7 @@ export default function NativeWellnessCheckInSheet({
                   cursor: f.complete ? 'pointer' : 'default',
                 }}
               >
-                {f.saving ? 'Saving…' : f.complete ? 'Save check-in' : `${f.answered} of ${f.total} answered`}
+                {f.saving ? tr('common:actions.saving') : f.complete ? tr('saveCheckIn') : tr('w.answered', { n: f.answered, total: f.total })}
               </button>
             </>
           ) : (
@@ -351,14 +357,14 @@ export default function NativeWellnessCheckInSheet({
                   {saved.checkIn.score}
                 </div>
                 <div>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: INK }}>Thanks, saved</div>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: INK }}>{tr('w.thanks')}</div>
                   {band && (
                     <span style={{
                       display: 'inline-block', marginTop: 4, fontSize: 10.5, fontWeight: 800,
                       color: band.hex, background: `${band.hex}1A`, borderRadius: 8, padding: '3px 8px',
                     }}
                     >
-                      {band.label}
+                      {tc(band.label)}
                     </span>
                   )}
                 </div>
@@ -368,27 +374,27 @@ export default function NativeWellnessCheckInSheet({
                 <div style={{ ...sx.warnRed, display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div>
                     {saved.checkIn.pain && saved.checkIn.illness
-                      ? 'You mentioned pain and feeling ill.'
-                      : saved.checkIn.pain ? 'You mentioned pain.' : 'You mentioned feeling ill.'}
-                    {' '}Logging it gives you and your coach a plan for getting back to full training.
+                      ? tr('w.mBoth')
+                      : saved.checkIn.pain ? tr('w.mPain') : tr('w.mIll')}
+                    {' '}{tr('w.logging')}
                   </div>
                   {!f.episodesLoaded ? (
-                    <div style={{ fontSize: 11.5 }}>Checking what is already logged…</div>
+                    <div style={{ fontSize: 11.5 }}>{tr('w.checking')}</div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
                       {f.relevantEpisodes.map((item) => (
                         <HandoffButton key={item.episode._id} onClick={() => onHandoff?.({ type: 'episode', item }, saved.checkIn)}>
-                          Update: {item.catalogEntry?.shortLabel || item.catalogEntry?.label || 'open episode'}
+                          {tr('w.update', { name: ht(item.catalogEntry?.shortLabel || item.catalogEntry?.label) || tr('w.openEpisode') })}
                         </HandoffButton>
                       ))}
                       {saved.checkIn.pain && (
                         <HandoffButton onClick={() => onHandoff?.({ type: 'new', kind: 'injury' }, saved.checkIn)}>
-                          Log a new injury or pain
+                          {tr('w.logPain')}
                         </HandoffButton>
                       )}
                       {saved.checkIn.illness && (
                         <HandoffButton onClick={() => onHandoff?.({ type: 'new', kind: 'illness' }, saved.checkIn)}>
-                          Log an illness
+                          {tr('w.logIll')}
                         </HandoffButton>
                       )}
                     </div>
@@ -398,7 +404,7 @@ export default function NativeWellnessCheckInSheet({
                     onClick={triggerClose}
                     style={{ ...tap, alignSelf: 'flex-start', background: 'none', border: 'none', padding: '2px 0', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, color: '#B91C1C' }}
                   >
-                    Not now
+                    {tr('w.notNow')}
                   </button>
                 </div>
               ) : (
@@ -411,10 +417,10 @@ export default function NativeWellnessCheckInSheet({
                     background: ACCENT, color: '#fff', fontFamily: 'inherit', fontSize: 14, fontWeight: 800,
                   }}
                 >
-                  Done
+                  {tr('common:actions.done')}
                 </button>
               )}
-              <div style={{ fontSize: 10.5, lineHeight: 1.4, color: '#9CA3AF' }}>{GUIDANCE_NOTE}</div>
+              <div style={{ fontSize: 10.5, lineHeight: 1.4, color: '#9CA3AF' }}>{tc(GUIDANCE_NOTE)}</div>
             </>
           )}
         </div>

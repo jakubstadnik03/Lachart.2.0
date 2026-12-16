@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import SportIcon from '../shared/SportIcon';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 /**
  * The few questions a block needs answered — with the answers already filled in.
@@ -72,6 +74,7 @@ function Num({ value, onChange, step = 0.5, min = 0, max = 30, suffix, disabled 
  * }} props
  */
 export default function PlannerIntake({ profile, startDate, onBuild, onCancel, isMobile = false }) {
+  const { t } = useTranslation('planner');
   const [rows, setRows] = useState(() => fromHistory(profile));
   const [weeks, setWeeks] = useState(6);
   const [recoveryEvery, setRecoveryEvery] = useState(4);
@@ -102,18 +105,20 @@ export default function PlannerIntake({ profile, startDate, onBuild, onCancel, i
 
   return (
     <div className={`bg-white rounded-2xl border border-gray-200 ${pad}`}>
-      <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-bold text-gray-900`}>Plan a block</h3>
+      <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-bold text-gray-900`}>{t('intake.title')}</h3>
 
       {profile ? (
         <p className="text-xs text-gray-500 mt-0.5">
-          From your last {profile.weeksTrained} trained week{profile.weeksTrained === 1 ? '' : 's'}:{' '}
-          <span className="font-semibold text-gray-700">{profile.perWeek.hours}h</span> and{' '}
-          <span className="font-semibold text-gray-700">{profile.perWeek.sessions} sessions</span> a week,
-          biggest week {profile.biggestWeekHours}h. Correct anything that looks wrong.
+          <Trans
+            i18nKey="planner:intake.fromHistory"
+            count={Number(profile.weeksTrained) || 0}
+            values={{ hours: profile.perWeek.hours, sessions: profile.perWeek.sessions, biggest: profile.biggestWeekHours }}
+            components={{ b: <span className="font-semibold text-gray-700" /> }}
+          />
         </p>
       ) : (
         <p className="text-xs text-gray-500 mt-0.5">
-          No training history to read yet, so these are starting points rather than your numbers.
+          {t('intake.noHistoryIntro')}
         </p>
       )}
 
@@ -139,13 +144,13 @@ export default function PlannerIntake({ profile, startDate, onBuild, onCancel, i
               />
               <SportIcon sport={r.sport} className="w-4 h-4 mt-0.5 shrink-0" />
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-gray-900 leading-tight">{r.label}</span>
+                <span className="block text-sm font-semibold text-gray-900 leading-tight">{t(`sports.${r.sport}`)}</span>
                 <span className="block text-[10px] text-gray-400 leading-tight">
                   {!r.fromHistory
-                    ? 'no history'
+                    ? t('intake.noHistory')
                     : r.kmPerWeek > 0
-                      ? `you do ${r.kmPerWeek} km/wk`
-                      : `you do ${r.hoursPerWeek}h/wk`}
+                      ? t('intake.youDoKm', { km: r.kmPerWeek })
+                      : t('intake.youDoHours', { hours: r.hoursPerWeek })}
                 </span>
               </span>
             </label>
@@ -154,7 +159,7 @@ export default function PlannerIntake({ profile, startDate, onBuild, onCancel, i
               value={r.hoursPerWeek}
               onChange={(v) => patch(r.sport, { hoursPerWeek: v })}
               disabled={!r.enabled}
-              suffix="h/wk"
+              suffix={t('intake.hoursPerWeek')}
             />
             <Num
               value={r.sessionsPerWeek}
@@ -163,7 +168,7 @@ export default function PlannerIntake({ profile, startDate, onBuild, onCancel, i
               min={1}
               max={7}
               disabled={!r.enabled}
-              suffix="×/wk"
+              suffix={t('intake.timesPerWeek')}
             />
           </div>
         ))}
@@ -172,13 +177,13 @@ export default function PlannerIntake({ profile, startDate, onBuild, onCancel, i
       {/* ── Block shape ────────────────────────────────────────── */}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <label className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">Weeks</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('intake.weeks')}</span>
           <Num value={weeks} onChange={(v) => setWeeks(Math.round(v))} step={1} min={1} max={24} />
         </label>
         <label className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">Recovery every</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('intake.recoveryEvery')}</span>
           <Num value={recoveryEvery} onChange={(v) => setRecoveryEvery(Math.round(v))} step={1} min={0} max={8} />
-          <span className="text-xs text-gray-400">{recoveryEvery === 0 ? 'never' : 'weeks'}</span>
+          <span className="text-xs text-gray-400">{recoveryEvery === 0 ? t('intake.never') : t('intake.weeksUnit')}</span>
         </label>
       </div>
 
@@ -186,17 +191,13 @@ export default function PlannerIntake({ profile, startDate, onBuild, onCancel, i
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
         <div className="text-xs text-gray-500">
           {enabled.length === 0 ? (
-            <span className="text-amber-600">Pick at least one sport.</span>
+            <span className="text-amber-600">{t('intake.pickSport')}</span>
           ) : (
-            <>
-              <span className="font-semibold text-gray-700">{totals.hours}h</span> and{' '}
-              <span className="font-semibold text-gray-700">{totals.sessions} sessions</span> in a normal week
-              {profile && totals.hours > profile.biggestWeekHours ? (
-                <span className="text-amber-600">
-                  {' '}— above your biggest week so far ({profile.biggestWeekHours}h)
-                </span>
-              ) : null}
-            </>
+            <Trans
+              i18nKey={profile && totals.hours > profile.biggestWeekHours ? 'planner:intake.totalsAbove' : 'planner:intake.totals'}
+              values={{ hours: totals.hours, sessions: totals.sessions, biggest: profile ? profile.biggestWeekHours : '' }}
+              components={{ b: <span className="font-semibold text-gray-700" />, warn: <span className="text-amber-600" /> }}
+            />
           )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -206,7 +207,7 @@ export default function PlannerIntake({ profile, startDate, onBuild, onCancel, i
               onClick={onCancel}
               className="px-3 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-700"
             >
-              Cancel
+              {t('common:actions.cancel')}
             </button>
           )}
           <button
@@ -215,7 +216,7 @@ export default function PlannerIntake({ profile, startDate, onBuild, onCancel, i
             disabled={enabled.length === 0}
             className="px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary-dark disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Build the block
+            {t('intake.build')}
           </button>
         </div>
       </div>

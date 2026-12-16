@@ -1,4 +1,6 @@
 import React from 'react';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 /**
  * The free user's own numbers, one per locked card on the native testing and
@@ -71,51 +73,57 @@ export function TeaserStat({ value, label, headline, hint, color = '#5E6590' }) 
 const fmtDay = (date) => {
   const d = new Date(date);
   if (!Number.isFinite(d.getTime())) return '';
-  return d.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 const sportWord = (sport) => (sport === 'run' ? 'run' : sport === 'swim' ? 'swim' : 'bike');
+// One whole sentence per sport: the sport word changes form in most languages.
+const LIMIT_HINT = { bike: 'teasers.limitHintBike', run: 'teasers.limitHintRun', swim: 'teasers.limitHintSwim' };
+const BENCH_EMPTY = { bike: 'teasers.benchEmptyBike', run: 'teasers.benchEmptyRun', swim: 'teasers.benchEmptySwim' };
+const BENCH_HINT = { bike: 'teasers.benchHintBike', run: 'teasers.benchHintRun', swim: 'teasers.benchHintSwim' };
 
 /** The free test quota, used up — with the threshold those tests produced. */
 export function TestLimitTeaser({ testCount, limit, lt2Label, sport, testDate }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   const hasLt2 = lt2Label && lt2Label !== '—';
   return (
     <TeaserStat
       value={`${testCount}/${limit}`}
-      label="Free tests"
-      headline={hasLt2 ? `Your LT2: ${lt2Label}` : 'All your free tests are used'}
+      label={tr('teasers.freeTests')}
+      headline={hasLt2 ? tr('teasers.yourLt2Value', { value: lt2Label }) : tr('teasers.allUsed')}
       hint={hasLt2
-        ? `From your ${sportWord(sport)} test on ${fmtDay(testDate)}. The next test is the one that shows whether it moved.`
-        : 'Your tests stay here either way. Adding the next one needs Premium.'}
+        ? tr(LIMIT_HINT[sportWord(sport)], { date: fmtDay(testDate) })
+        : tr('teasers.limitHintNone')}
     />
   );
 }
 
 /** How long ago the selected test was, and what it measured then. */
 export function SinceTestTeaser({ testDate, lt2Label }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   const days = daysSince(testDate);
   if (days == null) return null;
   const hasLt2 = lt2Label && lt2Label !== '—';
   return (
     <TeaserStat
       value={days}
-      label={days === 1 ? 'Day ago' : 'Days ago'}
-      headline={hasLt2 ? `LT2 on test day: ${lt2Label}` : 'Your last test'}
+      label={tr('teasers.daysAgoLabel', { count: days })}
+      headline={hasLt2 ? tr('teasers.lt2OnTestDay', { value: lt2Label }) : tr('teasers.yourLastTest')}
       hint={days >= 14
-        ? 'Your training since then has probably moved it.'
-        : 'Each session you sync from now on is read against this test.'}
+        ? tr('teasers.sinceMoved')
+        : tr('teasers.sinceFresh')}
     />
   );
 }
 
 /** The athlete's own thresholds, before any comparison. */
 export function BenchmarkTeaser({ lt1Label, lt2Label, sport }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   const hasLt2 = lt2Label && lt2Label !== '—';
   if (!hasLt2) {
     return (
       <div style={{ fontSize: 13, color: '#6B7280', lineHeight: 1.45 }}>
-        Add a {sportWord(sport)} test with clear thresholds and LaChart can place it among
-        other athletes&apos; real lactate tests.
+        {tr(BENCH_EMPTY[sportWord(sport)])}
       </div>
     );
   }
@@ -123,31 +131,34 @@ export function BenchmarkTeaser({ lt1Label, lt2Label, sport }) {
   return (
     <TeaserStat
       value={lt2Label}
-      label="Your LT2"
+      label={tr('teasers.yourLt2')}
       headline={hasLt1 ? `LT1 ${lt1Label}` : null}
-      hint={`From your latest ${sportWord(sport)} test. Where does that sit among other LaChart athletes?`}
+      hint={tr(BENCH_HINT[sportWord(sport)])}
     />
   );
 }
 
 /** One real number from the sessions the radar would be drawn from. */
 export function PerformanceProfileTeaser({ sport, count, bestLabel, bestDate }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   if (!count) {
     return (
       <div style={{ fontSize: 13, color: '#6B7280', lineHeight: 1.45 }}>
-        Once your rides and runs sync, LaChart draws your power or pace profile from them.
+        {tr('teasers.profileEmpty')}
       </div>
     );
   }
-  const noun = sport === 'run' ? 'run' : 'ride';
+  const isRun = sport === 'run';
   return (
     <TeaserStat
       value={bestLabel || count}
-      label={bestLabel ? (sport === 'run' ? 'Best avg pace' : 'Best avg') : `${noun}s`}
-      headline={`${count} ${noun}${count === 1 ? '' : 's'} in this view`}
+      label={bestLabel ? (isRun ? tr('teasers.bestAvgPace') : tr('teasers.bestAvg')) : (isRun ? tr('teasers.runs') : tr('teasers.rides'))}
+      headline={isRun ? tr('teasers.runsInView', { count }) : tr('teasers.ridesInView', { count })}
       hint={bestLabel
-        ? `Your best session average${sport === 'run' ? ' over 3 km+' : ''}${bestDate ? `, ${fmtDay(bestDate)}` : ''}.`
-        : 'Enough to start drawing your profile.'}
+        ? (bestDate
+          ? (isRun ? tr('teasers.bestHintRunDate', { date: fmtDay(bestDate) }) : tr('teasers.bestHintRideDate', { date: fmtDay(bestDate) }))
+          : (isRun ? tr('teasers.bestHintRun') : tr('teasers.bestHintRide')))
+        : tr('teasers.profileEnough')}
     />
   );
 }

@@ -35,6 +35,12 @@ import {
 } from '@heroicons/react/24/outline';
 import { CheckCircleIcon as CheckCircleSolid, BoltIcon as BoltSolid } from '@heroicons/react/24/solid';
 import UpgradeModal from '../components/UpgradeModal';
+import { getFixedT, getLanguage, useTranslation } from '../i18n';
+import { getLocale } from '../i18n/format';
+import Trans from '../i18n/Trans';
+import tc from '../i18n/content';
+
+const tr = getFixedT('liveTest');
 
 // ─────────────────────────────────────────────────────────────
 // Helpers
@@ -47,24 +53,27 @@ const fmtTime = (s) => {
   return `${m}:${String(sec).padStart(2, '0')}`;
 };
 
-const BORG_LABELS = {
-  6: 'No exertion', 7: 'Extremely light', 9: 'Very light',
-  11: 'Light', 13: 'Somewhat hard', 15: 'Hard',
-  17: 'Very hard', 19: 'Extremely hard', 20: 'Maximal',
-};
+const BORG_LEVELS = [6, 7, 9, 11, 13, 15, 17, 19, 20];
+const borgLabel = (value) => (BORG_LEVELS.includes(Number(value)) ? tr(`borg.${Number(value)}`) : null);
 
 // ─────────────────────────────────────────────────────────────
 // TrainerStatusBadge
 // ─────────────────────────────────────────────────────────────
+// In English the stored value is shown as it is.
+const sportName = (sport) => (
+  getLanguage() !== 'en' && ['bike', 'run', 'swim'].includes(sport) ? tr(`planner:sports.${sport}`) : sport
+);
+
 const TrainerStatusBadge = ({ status }) => {
+  useTranslation('liveTest'); // re-render on a language change
   const cfg = {
-    disconnected: { bg: 'bg-gray-100 text-gray-500',   dot: 'bg-gray-400',                  label: 'Disconnected' },
-    scanning:     { bg: 'bg-blue-100 text-blue-600',   dot: 'bg-blue-400 animate-pulse',    label: 'Scanning…'    },
-    connecting:   { bg: 'bg-amber-100 text-amber-600', dot: 'bg-amber-400 animate-pulse',   label: 'Connecting…'  },
-    ready:        { bg: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-500',            label: 'Connected'    },
-    controlled:   { bg: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-500',            label: 'ERG Mode'     },
-    erg_active:   { bg: 'bg-green-100 text-green-700', dot: 'bg-green-500 animate-pulse',   label: 'ERG Active'   },
-    error:        { bg: 'bg-red-100 text-red-600',     dot: 'bg-red-500',                   label: 'Error'        },
+    disconnected: { bg: 'bg-gray-100 text-gray-500',   dot: 'bg-gray-400',                  label: tr('st.disconnected') },
+    scanning:     { bg: 'bg-blue-100 text-blue-600',   dot: 'bg-blue-400 animate-pulse',    label: tr('st.scanning')    },
+    connecting:   { bg: 'bg-amber-100 text-amber-600', dot: 'bg-amber-400 animate-pulse',   label: tr('st.connecting')  },
+    ready:        { bg: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-500',            label: tr('st.connected')    },
+    controlled:   { bg: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-500',            label: tr('st.ergMode')     },
+    erg_active:   { bg: 'bg-green-100 text-green-700', dot: 'bg-green-500 animate-pulse',   label: tr('st.ergActive')   },
+    error:        { bg: 'bg-red-100 text-red-600',     dot: 'bg-red-500',                   label: tr('st.error')        },
   };
   const c = cfg[status] ?? cfg.disconnected;
   return (
@@ -118,6 +127,7 @@ const StepProgressBar = ({ steps, currentStep, lactateValues }) => (
 // Main component
 // ─────────────────────────────────────────────────────────────
 const LactateTestingPage = () => {
+  useTranslation('liveTest'); // re-render on a language change
   const { user } = useAuth();
   const { addNotification } = useNotification();
 
@@ -367,7 +377,7 @@ const LactateTestingPage = () => {
       try {
         if (trainer.requestControl) await trainer.requestControl();
         if (!cancelled && trainer.start) await trainer.start();
-        if (!cancelled) addNotification('Trainer ERG control established', 'success');
+        if (!cancelled) addNotification(tr('n.ergReady'), 'success');
       } catch (err) {
         if (!cancelled) console.warn('Trainer control retry failed:', err);
       }
@@ -457,7 +467,7 @@ const LactateTestingPage = () => {
     if (t0?.setErgWatts) {
       setTimeout(() => Promise.resolve(t0.setErgWatts(cd.power)).catch(console.error), 100);
     }
-    addNotification(`Cooldown: ${cd.power}W for ${fmtTime(cd.duration)}`, 'info');
+    addNotification(tr('n.cooldown', { w: cd.power, time: fmtTime(cd.duration) }), 'info');
 
     cooldownTimerRef.current = setInterval(() => {
       setCooldownTimer(prev => {
@@ -472,7 +482,7 @@ const LactateTestingPage = () => {
             playTestComplete();
             const t = trainerRef.current;
             if (t?.setErgWatts) Promise.resolve(t.setErgWatts(0)).catch(console.error);
-            addNotification('Cooldown complete. Test finished', 'success');
+            addNotification(tr('n.cooldownDone'), 'success');
           }, 100);
           return dur;
         }
@@ -490,7 +500,7 @@ const LactateTestingPage = () => {
       // All warmup steps done
       if (warmupTimerRef.current) { clearInterval(warmupTimerRef.current); warmupTimerRef.current = null; }
       playWarmupComplete();
-      addNotification('Warmup complete! Starting main test…', 'success');
+      addNotification(tr('n.warmupDone'), 'success');
       setTimeout(() => startMainTestRef.current?.(), 500);
       return;
     }
@@ -502,7 +512,7 @@ const LactateTestingPage = () => {
     if (t?.setErgWatts) {
       Promise.resolve(t.setErgWatts(power)).catch(console.error);
     }
-    addNotification(`Warmup step ${nextStep + 1}/${wu.stepCount}: ${power}W`, 'info');
+    addNotification(tr('n.warmupStep', { n: nextStep + 1, total: wu.stepCount, w: power }), 'info');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [addNotification]);
   useEffect(() => { advanceWarmupStepRef.current = advanceWarmupStep; }, [advanceWarmupStep]);
@@ -519,7 +529,7 @@ const LactateTestingPage = () => {
     if (t?.setErgWatts) {
       setTimeout(() => {
         Promise.resolve(trainerRef.current?.setErgWatts?.(firstPower)).catch(console.error);
-        addNotification(`ERG set to ${firstPower}W`, 'info');
+        addNotification(tr('n.ergSet', { w: firstPower }), 'info');
       }, 500);
     }
   }, [startIntervalTimer, addNotification]);
@@ -547,7 +557,7 @@ const LactateTestingPage = () => {
         playTestComplete();
         const t = trainerRef.current;
         if (t?.setErgWatts) Promise.resolve(t.setErgWatts(0)).catch(console.error);
-        addNotification('Test complete', 'success');
+        addNotification(tr('n.complete'), 'success');
       }
       return;
     }
@@ -595,7 +605,7 @@ const LactateTestingPage = () => {
       }
     }, 1000);
 
-    setTimeout(() => addNotification(`Step ${nextStep + 1}: ${nextTargetPower ? `${nextTargetPower}W — ` : ''}Starting in 3…`, 'info'), 0);
+    setTimeout(() => addNotification(tr(nextTargetPower ? 'n.stepInW' : 'n.stepIn', { n: nextStep + 1, w: nextTargetPower }), 'info'), 0);
   }, [startIntervalTimer, addNotification]);
 
   useEffect(() => { handleStartIntervalRef.current = handleStartInterval; }, [handleStartInterval]);
@@ -684,7 +694,7 @@ const LactateTestingPage = () => {
               clearInterval(warmupTimerRef.current);
               warmupTimerRef.current = null;
               playWarmupComplete();
-              addNotification('Warmup complete! Starting main test…', 'success');
+              addNotification(tr('n.warmupDone'), 'success');
               setTimeout(() => startMainTestRef.current?.(), 500);
               return dur;
             }
@@ -713,7 +723,7 @@ const LactateTestingPage = () => {
           });
         }, 1000);
       }
-      addNotification('Test started — Warmup phase', 'success');
+      addNotification(tr('n.startedWarmup'), 'success');
     } else {
       setPhase('work');
       startIntervalTimer();
@@ -723,19 +733,19 @@ const LactateTestingPage = () => {
         if (setErg && firstPower != null) {
           console.log('[LactateTest] start (no warmup) setErgWatts', firstPower);
           Promise.resolve(setErg(firstPower)).catch(e => console.warn('ERG start failed:', e));
-          addNotification(`ERG set to ${firstPower}W`, 'info');
+          addNotification(tr('n.ergSet', { w: firstPower }), 'info');
         } else {
           console.warn('[LactateTest] start: no setErgWatts on trainerRef or no firstPower', { hasFn: !!setErg, firstPower });
         }
       }, 1000);
-      setTimeout(() => addNotification('Test started!', 'success'), 0);
+      setTimeout(() => addNotification(tr('n.started'), 'success'), 0);
     }
   };
 
   // ── Skip warmup ────────────────────────────────────────────
   const handleSkipWarmup = () => {
     if (warmupTimerRef.current) { clearInterval(warmupTimerRef.current); warmupTimerRef.current = null; }
-    addNotification('Warmup skipped, starting main test…', 'info');
+    addNotification(tr('n.warmupSkipped'), 'info');
     startMainTestRef.current?.();
   };
 
@@ -745,7 +755,7 @@ const LactateTestingPage = () => {
     [intervalTimerRef.current, testTimerRef.current, dataCollectionRef.current,
      countdownRef.current, recoveryTimerRef.current, warmupTimerRef.current, cooldownTimerRef.current]
       .forEach(r => { if (r) clearInterval(r); });
-    setTimeout(() => addNotification('Test paused', 'info'), 0);
+    setTimeout(() => addNotification(tr('n.paused'), 'info'), 0);
   };
 
   // ── Resume ─────────────────────────────────────────────────
@@ -765,7 +775,7 @@ const LactateTestingPage = () => {
             if (wu.type === 'fixed') {
               clearInterval(warmupTimerRef.current);
               warmupTimerRef.current = null;
-              addNotification('Warmup complete! Starting main test…', 'success');
+              addNotification(tr('n.warmupDone'), 'success');
               setTimeout(() => startMainTestRef.current?.(), 500);
               return dur;
             } else {
@@ -790,7 +800,7 @@ const LactateTestingPage = () => {
               setPhase('work');
               const t = trainerRef.current;
               if (t?.setErgWatts) Promise.resolve(t.setErgWatts(0)).catch(console.error);
-              addNotification('Cooldown complete. Test finished', 'success');
+              addNotification(tr('n.cooldownDone'), 'success');
             }, 100);
             return dur;
           }
@@ -803,7 +813,7 @@ const LactateTestingPage = () => {
     dataCollectionRef.current = setInterval(() => {
       if (testStateRef.current === 'running') collectDataPoint();
     }, 1000);
-    setTimeout(() => addNotification('Test resumed', 'success'), 0);
+    setTimeout(() => addNotification(tr('n.resumed'), 'success'), 0);
   };
 
   // ── Stop ───────────────────────────────────────────────────
@@ -815,7 +825,7 @@ const LactateTestingPage = () => {
       .forEach(r => { if (r) clearInterval(r); });
     playTestComplete();
     if (trainer.setErgWatts) Promise.resolve(trainer.setErgWatts(0)).catch(console.error);
-    setTimeout(() => addNotification('Test complete', 'success'), 0);
+    setTimeout(() => addNotification(tr('n.complete'), 'success'), 0);
   };
 
   // ── End interval early ─────────────────────────────────────
@@ -828,13 +838,13 @@ const LactateTestingPage = () => {
     if (trainer.setErgWatts) {
       Promise.resolve(trainer.setErgWatts(0)).catch(console.error);
     }
-    setTimeout(() => addNotification('Interval ended. Enter lactate.', 'info'), 0);
+    setTimeout(() => addNotification(tr('n.enterLactate'), 'info'), 0);
   };
 
   // ── Add lactate (inline form) ──────────────────────────────
   const handleAddLactate = () => {
     const val = parseFloat(lactateInput);
-    if (!val || isNaN(val) || val <= 0) { addNotification('Enter a valid lactate value', 'error'); return; }
+    if (!val || isNaN(val) || val <= 0) { addNotification(tr('n.validLactate'), 'error'); return; }
     const sh = historicalData.filter(d => d.step === currentStep);
     const avgPower = sh.length
       ? Math.round(sh.reduce((s, d) => s + (d.power || 0), 0) / sh.length)
@@ -847,12 +857,12 @@ const LactateTestingPage = () => {
       time:    totalTestTime,
     }]);
     playLactateSaved();
-    setTimeout(() => addNotification('Lactate recorded', 'success'), 0);
+    setTimeout(() => addNotification(tr('n.recorded'), 'success'), 0);
   };
 
   // ── Clear ──────────────────────────────────────────────────
   const handleClearTest = () => {
-    if (!window.confirm('Clear all test data? This cannot be undone.')) return;
+    if (!window.confirm(tr('n.clearConfirm'))) return;
     [intervalTimerRef.current, testTimerRef.current, dataCollectionRef.current,
      countdownRef.current, recoveryTimerRef.current, warmupTimerRef.current, cooldownTimerRef.current]
       .forEach(r => { if (r) clearInterval(r); });
@@ -865,15 +875,15 @@ const LactateTestingPage = () => {
     setWarmupTimer(0); setCooldownTimer(0);
     testStateRef.current = 'idle'; currentStepRef.current = 0;
     totalTestTimeRef.current = 0; intervalTimerRef2.current = 0;
-    setTimeout(() => addNotification('Test cleared', 'info'), 0);
+    setTimeout(() => addNotification(tr('n.cleared'), 'info'), 0);
   };
 
   // ── Save ───────────────────────────────────────────────────
   const handleSaveTest = async () => {
-    if (!user?._id)            { addNotification('Login required', 'error');    return; }
-    if (!historicalData.length){ addNotification('No data to save', 'warning'); return; }
+    if (!user?._id)            { addNotification(tr('n.login'), 'error');    return; }
+    if (!historicalData.length){ addNotification(tr('n.noData'), 'warning'); return; }
     try {
-      addNotification('Saving…', 'info');
+      addNotification(tr('n.saving'), 'info');
       const startTime = new Date(Date.now() - totalTestTime * 1000);
       const sessionData = {
         athleteId:    user._id,
@@ -950,7 +960,7 @@ const LactateTestingPage = () => {
               results:   testResults,
               lactateSessionId: sessionId,   // link back to raw session
             });
-            addNotification('Test saved & added to Testing', 'success');
+            addNotification(tr('n.savedLinked'), 'success');
             // Ask at the moment of value. Until now the only upgrade prompt in
             // this flow fired when someone hit the quota on their SECOND test —
             // but most people never start a second one, so 437 users ran a test
@@ -961,20 +971,20 @@ const LactateTestingPage = () => {
             console.warn('[LactateTest] addTest failed (non-critical):', testErr?.message || testErr);
             const d = testErr?.response?.data;
             if (testErr?.response?.status === 403 && (d?.code === 'QUOTA_EXCEEDED' || d?.error === 'FREE_PLAN_LIMIT')) {
-              addNotification('Free plan limit reached — upgrade to Pro to save unlimited tests', 'error');
+              addNotification(tr('n.freeLimit'), 'error');
               setUpgradeReason('Unlimited Tests');
               setShowUpgradeModal(true);
             } else {
-              addNotification('Test saved (Testing DB link failed)', 'warning');
+              addNotification(tr('n.savedNoLink'), 'warning');
             }
           }
         } else {
-          addNotification('Test saved', 'success');
+          addNotification(tr('n.saved'), 'success');
         }
       }
     } catch (err) {
       console.error('Save error:', err);
-      addNotification(err?.response?.data?.message ?? 'Failed to save test', 'error');
+      addNotification(err?.response?.data?.message ?? tr('n.saveFailed'), 'error');
     }
   };
 
@@ -987,15 +997,15 @@ const LactateTestingPage = () => {
 
   // ── Other devices ──────────────────────────────────────────
   const connectOtherDevice = async (key, label) => {
-    if (!navigator.bluetooth && !isCapacitorNative()) { addNotification('Web Bluetooth is only supported in Chrome or Edge on desktop. Use the mobile app for Bluetooth on iOS.', 'error'); return; }
+    if (!navigator.bluetooth && !isCapacitorNative()) { addNotification(tr('n.noBluetooth'), 'error'); return; }
     try {
-      addNotification(`Connecting ${label}…`, 'info');
+      addNotification(tr('n.connectingX', { name: label }), 'info');
       await deviceConnectivity.connectWebBluetooth(key, (data) => {
         setDevices(prev => ({ ...prev, [key]: { connected: true, data } }));
         setLiveData(prev => { const upd = { ...prev, ...data, timestamp: Date.now() }; liveDataRef.current = upd; return upd; });
       });
-      addNotification(`${label} connected`, 'success');
-    } catch (err) { addNotification(`Failed to connect ${label}: ${err.message}`, 'error'); }
+      addNotification(tr('n.connectedX', { name: label }), 'success');
+    } catch (err) { addNotification(tr('n.connectFailed', { name: label, error: err.message }), 'error'); }
   };
 
   const disconnectOtherDevice = async (key) => {
@@ -1086,7 +1096,7 @@ const LactateTestingPage = () => {
           isOpen={showProtocolEdit}
           onClose={() => setShowProtocolEdit(false)}
           protocol={protocol}
-          onProtocolUpdate={(p) => { setProtocol(p); setShowProtocolEdit(false); addNotification('Protocol updated', 'success'); }}
+          onProtocolUpdate={(p) => { setProtocol(p); setShowProtocolEdit(false); addNotification(tr('n.protocolUpdated'), 'success'); }}
           testState={testState}
           currentStep={currentStep}
         />
@@ -1117,11 +1127,11 @@ const LactateTestingPage = () => {
                     phase === 'countdown' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'
                   }`}>
                     {phase === 'work'
-                      ? (testState === 'paused' ? '⏸ Paused' : `Step ${currentStep + 1} / ${protocol.steps.length}`)
-                      : phase === 'recovery'  ? `Recovery · Step ${currentStep + 1}`
-                      : phase === 'warmup'    ? `Warmup${warmup.type === 'steps' ? ` ${warmupStep + 1}/${warmup.stepCount}` : ''}`
-                      : phase === 'cooldown'  ? 'Cooldown'
-                      : phase === 'countdown' ? 'Get Ready'
+                      ? (testState === 'paused' ? tr('pausedTag') : tr('stepOf', { n: currentStep + 1, total: protocol.steps.length }))
+                      : phase === 'recovery'  ? tr('recoveryStep', { n: currentStep + 1 })
+                      : phase === 'warmup'    ? `${tr('warmup')}${warmup.type === 'steps' ? ` ${warmupStep + 1}/${warmup.stepCount}` : ''}`
+                      : phase === 'cooldown'  ? tr('cooldown')
+                      : phase === 'countdown' ? tr('getReady')
                       : phase}
                   </span>
                   <span className="text-sm text-gray-400 tabular-nums font-semibold">{fmtTime(totalTestTime)}</span>
@@ -1181,7 +1191,7 @@ const LactateTestingPage = () => {
                         Math.abs(powerDelta) <= 30 ? 'border-amber-200 bg-amber-50/60' : 'border-red-200 bg-red-50/60'
                       }`}>
                         <div className="text-[10px] font-bold uppercase tracking-wide text-gray-400 mb-0.5 flex items-center gap-0.5">
-                          <BoltIcon className="w-3 h-3" /> Watts
+                          <BoltIcon className="w-3 h-3" /> {tr('wattsLc')}
                         </div>
                         <div className={`text-5xl font-black tabular-nums leading-none ${
                           Math.abs(powerDelta) <= 15 ? 'text-emerald-700' :
@@ -1190,7 +1200,7 @@ const LactateTestingPage = () => {
                         <div className="flex items-center gap-1.5 mt-1">
                           {effectiveTargetPower != null && (
                             <span className="text-[10px] text-indigo-500 font-semibold bg-indigo-50 px-1.5 py-0.5 rounded-full">
-                              target {effectiveTargetPower}W
+                              {tr('targetW', { w: effectiveTargetPower })}
                             </span>
                           )}
                           {Math.abs(powerDelta) > 5 && (
@@ -1206,7 +1216,7 @@ const LactateTestingPage = () => {
                     {devices.heartRate?.connected && (
                       <div className="flex-shrink-0 flex flex-col items-center justify-center min-w-[80px] px-4 py-3 rounded-xl border border-rose-100 bg-rose-50/50">
                         <div className="text-[10px] font-bold uppercase tracking-wide text-rose-400 mb-0.5 flex items-center gap-0.5">
-                          <HeartIcon className="w-3 h-3" /> HR
+                          <HeartIcon className="w-3 h-3" /> {tr('hr')}
                         </div>
                         <div className="text-5xl font-black tabular-nums leading-none text-rose-700">
                           {liveData.heartRate > 0 ? Math.round(liveData.heartRate) : '—'}
@@ -1218,7 +1228,7 @@ const LactateTestingPage = () => {
                     {/* Cadence */}
                     {trainerConnected && (
                       <div className="flex-shrink-0 flex flex-col items-center justify-center min-w-[80px] px-4 py-3 rounded-xl border border-sky-100 bg-sky-50/50">
-                        <div className="text-[10px] font-bold uppercase tracking-wide text-sky-400 mb-0.5">CAD</div>
+                        <div className="text-[10px] font-bold uppercase tracking-wide text-sky-400 mb-0.5">{tr('cad')}</div>
                         <div className="text-5xl font-black tabular-nums leading-none text-sky-700">
                           {liveData.cadence > 0 ? Math.round(liveData.cadence) : '—'}
                         </div>
@@ -1229,7 +1239,7 @@ const LactateTestingPage = () => {
                     {/* Speed (non-trainer or when no power) */}
                     {devices.bikeTrainer?.connected && !trainerConnected && liveData.speed > 0 && (
                       <div className="flex-shrink-0 flex flex-col items-center justify-center min-w-[80px] px-4 py-3 rounded-xl border border-orange-100 bg-orange-50/50">
-                        <div className="text-[10px] font-bold uppercase tracking-wide text-orange-400 mb-0.5">SPEED</div>
+                        <div className="text-[10px] font-bold uppercase tracking-wide text-orange-400 mb-0.5">{tr('speedCap')}</div>
                         <div className="text-5xl font-black tabular-nums leading-none text-orange-700">
                           {liveData.speed.toFixed(1)}
                         </div>
@@ -1273,7 +1283,7 @@ const LactateTestingPage = () => {
                     {/* Core Temp */}
                     {devices.coreTemp?.connected && liveData.coreTemp > 0 && (
                       <div className="flex-shrink-0 flex flex-col items-center justify-center min-w-[80px] px-4 py-3 rounded-xl border border-red-100 bg-red-50/50">
-                        <div className="text-[10px] font-bold uppercase tracking-wide text-red-400 mb-0.5">TEMP</div>
+                        <div className="text-[10px] font-bold uppercase tracking-wide text-red-400 mb-0.5">{tr('temp')}</div>
                         <div className="text-5xl font-black tabular-nums leading-none text-red-700">
                           {liveData.coreTemp.toFixed(1)}
                         </div>
@@ -1284,8 +1294,8 @@ const LactateTestingPage = () => {
                     {/* No devices connected placeholder */}
                     {!trainerConnected && !devices.heartRate?.connected && (
                       <div className="flex-1 flex flex-col items-center justify-center py-4 text-gray-300">
-                        <div className="text-sm font-semibold">No devices</div>
-                        <div className="text-xs">Connect trainer or HR monitor</div>
+                        <div className="text-sm font-semibold">{tr('noDevices')}</div>
+                        <div className="text-xs">{tr('connectHint')}</div>
                       </div>
                     )}
 
@@ -1317,7 +1327,7 @@ const LactateTestingPage = () => {
                 {/* Watt adjust */}
                 {ergActive && testState === 'running' && (
                   <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-4">
-                    <div className="text-xs font-semibold text-gray-400 mb-3 text-center uppercase tracking-wide">Adjust Target</div>
+                    <div className="text-xs font-semibold text-gray-400 mb-3 text-center uppercase tracking-wide">{tr('adjust')}</div>
                     <div className="flex gap-2">
                       {[-20, -10, -5].map(d => (
                         <button key={d} onClick={() => adjustWatts(d)}
@@ -1354,8 +1364,8 @@ const LactateTestingPage = () => {
                 <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-sky-100 p-5">
                   <div className="flex items-center justify-between mb-3">
                     <div className="text-sm font-bold text-sky-600">
-                      Interval {currentStep + 1} complete
-                      {avgStepPower != null && <span className="text-gray-400 font-normal"> · avg {avgStepPower}W</span>}
+                      {tr('intDone', { n: currentStep + 1 })}
+                      {avgStepPower != null && <span className="text-gray-400 font-normal"> {tr('avgW', { w: avgStepPower })}</span>}
                     </div>
                     <div className="text-sm font-black text-sky-700 tabular-nums">
                       {fmtTime(recoveryTimer)} / {fmtTime(protocol.recoveryDuration)}
@@ -1372,7 +1382,7 @@ const LactateTestingPage = () => {
                 {/* Lactate input */}
                 {!stepLactateEntered ? (
                   <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-5 space-y-4">
-                    <div className="text-xs font-bold text-gray-400 uppercase tracking-wide text-center">Enter Lactate Value</div>
+                    <div className="text-xs font-bold text-gray-400 uppercase tracking-wide text-center">{tr('enterLactate')}</div>
                     <div className="flex items-center gap-2 justify-center">
                       <input
                         ref={lactateInputRef}
@@ -1387,7 +1397,7 @@ const LactateTestingPage = () => {
                     </div>
                     {/* BORG selector */}
                     <div>
-                      <div className="text-xs font-semibold text-gray-400 mb-2 text-center">BORG (optional)</div>
+                      <div className="text-xs font-semibold text-gray-400 mb-2 text-center">{tr('borgOpt')}</div>
                       <div className="flex gap-1.5 flex-wrap justify-center">
                         {[6, 9, 11, 13, 15, 17, 19, 20].map(b => (
                           <button key={b}
@@ -1400,13 +1410,13 @@ const LactateTestingPage = () => {
                           >{b}</button>
                         ))}
                       </div>
-                      {borgInput && BORG_LABELS[borgInput] && (
-                        <div className="text-center text-xs text-gray-500 mt-1">{BORG_LABELS[borgInput]}</div>
+                      {borgInput && borgLabel(borgInput) && (
+                        <div className="text-center text-xs text-gray-500 mt-1">{borgLabel(borgInput)}</div>
                       )}
                     </div>
                     <button onClick={handleAddLactate} disabled={!lactateInput}
                       className="w-full py-4 bg-primary text-white rounded-2xl text-base font-black disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98] transition-all shadow-sm shadow-primary/20 flex items-center justify-center gap-2">
-                      <CheckCircleIcon className="w-5 h-5" /> Save Lactate
+                      <CheckCircleIcon className="w-5 h-5" /> {tr('saveLactate')}
                     </button>
                   </div>
                 ) : (
@@ -1420,8 +1430,8 @@ const LactateTestingPage = () => {
                       {lactateValues.find(l => l.step === currentStep + 1)?.borg && (
                         <div className="text-sm text-gray-400 mt-1">
                           BORG {lactateValues.find(l => l.step === currentStep + 1)?.borg}
-                          {BORG_LABELS[lactateValues.find(l => l.step === currentStep + 1)?.borg] && (
-                            <span className="ml-1">· {BORG_LABELS[lactateValues.find(l => l.step === currentStep + 1)?.borg]}</span>
+                          {borgLabel(lactateValues.find(l => l.step === currentStep + 1)?.borg) && (
+                            <span className="ml-1">· {borgLabel(lactateValues.find(l => l.step === currentStep + 1)?.borg)}</span>
                           )}
                         </div>
                       )}
@@ -1434,9 +1444,9 @@ const LactateTestingPage = () => {
                   className="w-full py-4 bg-emerald-600 text-white rounded-2xl text-base font-black active:scale-[0.98] transition-all shadow-sm shadow-emerald-600/20 flex items-center justify-center gap-2">
                   {isLastStep
                     ? cooldown.enabled
-                      ? <><SparklesIcon className="w-5 h-5" /> Start Cooldown</>
-                      : <><FlagIcon className="w-5 h-5" /> Finish Test</>
-                    : <><PlayIcon className="w-5 h-5" /> Next Interval</>
+                      ? <><SparklesIcon className="w-5 h-5" /> {tr('startCooldown')}</>
+                      : <><FlagIcon className="w-5 h-5" /> {tr('finishTest')}</>
+                    : <><PlayIcon className="w-5 h-5" /> {tr('nextInterval')}</>
                   }
                 </button>
               </motion.div>
@@ -1451,12 +1461,12 @@ const LactateTestingPage = () => {
               >
                 <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-amber-100 p-5">
                   <div className="text-center mb-4">
-                    <div className="text-xs font-bold text-amber-500 uppercase tracking-wide mb-2">Warmup Target</div>
+                    <div className="text-xs font-bold text-amber-500 uppercase tracking-wide mb-2">{tr('warmupTarget')}</div>
                     <div className="text-8xl font-black text-amber-700 tabular-nums leading-none">{currentWarmupPower}</div>
-                    <div className="text-sm text-amber-500 font-semibold mt-1">watts</div>
+                    <div className="text-sm text-amber-500 font-semibold mt-1">{tr('wattsLc')}</div>
                     {trainerConnected && (
                       <div className="text-2xl font-black text-gray-400 tabular-nums mt-2">
-                        {actualPower}<span className="text-sm ml-1 font-normal">actual</span>
+                        {actualPower}<span className="text-sm ml-1 font-normal">{tr('actual')}</span>
                       </div>
                     )}
                   </div>
@@ -1472,7 +1482,7 @@ const LactateTestingPage = () => {
                   </div>
                   <button onClick={handleSkipWarmup}
                     className="w-full py-3 bg-amber-50 text-amber-700 rounded-xl text-sm font-bold border border-amber-200 active:scale-[0.98] transition-all">
-                    Skip Warmup →
+                    {tr('skipWarmup')}
                   </button>
                 </div>
               </motion.div>
@@ -1487,12 +1497,12 @@ const LactateTestingPage = () => {
               >
                 <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-teal-100 p-5">
                   <div className="text-center mb-4">
-                    <div className="text-xs font-bold text-teal-500 uppercase tracking-wide mb-2">Cooldown Target</div>
+                    <div className="text-xs font-bold text-teal-500 uppercase tracking-wide mb-2">{tr('cooldownTarget')}</div>
                     <div className="text-8xl font-black text-teal-700 tabular-nums leading-none">{cooldown.power}</div>
-                    <div className="text-sm text-teal-500 font-semibold mt-1">watts</div>
+                    <div className="text-sm text-teal-500 font-semibold mt-1">{tr('wattsLc')}</div>
                     {trainerConnected && (
                       <div className="text-2xl font-black text-gray-400 tabular-nums mt-2">
-                        {actualPower}<span className="text-sm ml-1 font-normal">actual</span>
+                        {actualPower}<span className="text-sm ml-1 font-normal">{tr('actual')}</span>
                       </div>
                     )}
                   </div>
@@ -1508,7 +1518,7 @@ const LactateTestingPage = () => {
                   </div>
                   <button onClick={handleStopTest}
                     className="w-full py-3 bg-teal-50 text-teal-700 rounded-xl text-sm font-bold border border-teal-200 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                    <FlagIcon className="w-4 h-4" /> Finish Now
+                    <FlagIcon className="w-4 h-4" /> {tr('finishNow')}
                   </button>
                 </div>
               </motion.div>
@@ -1532,9 +1542,9 @@ const LactateTestingPage = () => {
                     {countdown}
                   </motion.div>
                 </AnimatePresence>
-                <div className="text-base font-bold text-gray-500 mt-4">Next interval starting…</div>
+                <div className="text-base font-bold text-gray-500 mt-4">{tr('nextStarting')}</div>
                 <div className="text-sm text-gray-400 mt-1">
-                  Step {currentStep + 1}: <span className="text-primary font-bold">{protocol.steps[currentStep]?.targetPower}W</span>
+                  <Trans i18nKey="liveTest:stepW" values={{ n: currentStep + 1, w: protocol.steps[currentStep]?.targetPower }} components={{ 0: <span className="text-primary font-bold" /> }} />
                 </div>
               </motion.div>
             )}
@@ -1553,7 +1563,7 @@ const LactateTestingPage = () => {
               {historicalData.length > 0 && (
                 <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-2">
                   <h3 className="text-xs font-semibold text-gray-600 mb-1.5 flex items-center gap-1.5 px-1">
-                    <ChartBarIcon className="w-3.5 h-3.5 text-primary" /> Session Metrics
+                    <ChartBarIcon className="w-3.5 h-3.5 text-primary" /> {tr('metrics')}
                   </h3>
                   <LiveDashboard
                     liveData={liveData}
@@ -1571,8 +1581,7 @@ const LactateTestingPage = () => {
               {lactateValues.length > 0 && (
                 <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-4">
                   <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                    <BeakerIcon className="w-4 h-4 text-primary" /> Lactate Curve
-                  </h3>
+                    <BeakerIcon className="w-4 h-4 text-primary" /> {tr('curve')} </h3>
                   <LactateChart lactateValues={lactateValues} historicalData={historicalData} embedded />
                 </div>
               )}
@@ -1593,12 +1602,12 @@ const LactateTestingPage = () => {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              <BeakerIcon className="inline w-7 h-7 mr-2 text-primary align-middle" />Lactate Testing
+              <BeakerIcon className="inline w-7 h-7 mr-2 text-primary align-middle" />{tr('title')}
             </h1>
             <p className="text-sm text-gray-500 mt-0.5">
               {testState === 'idle'
-                ? 'Configure your step protocol and connect devices'
-                : `Test complete · ${fmtTime(totalTestTime)} · ${lactateValues.length} lactate samples`}
+                ? tr('subtitle')
+                : tr('subtitleDone', { time: fmtTime(totalTestTime), n: lactateValues.length })}
             </p>
           </div>
         </div>
@@ -1614,24 +1623,24 @@ const LactateTestingPage = () => {
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-semibold text-gray-800 flex items-center gap-2">
                   <span className="w-7 h-7 bg-primary/10 rounded-lg flex items-center justify-center"><ClipboardDocumentListIcon className="w-4 h-4 text-primary" /></span>
-                  Protocol Setup
+                  {tr('setup')}
                 </h2>
                 {protocol.steps.length > 0 && (
                   <button onClick={() => setShowProtocolEdit(true)}
                     className="text-xs text-primary hover:text-primary/70 flex items-center gap-1 transition-colors">
-                    <Cog6ToothIcon className="w-3.5 h-3.5" /> Edit steps
+                    <Cog6ToothIcon className="w-3.5 h-3.5" /> {tr('editSteps')}
                   </button>
                 )}
               </div>
 
               {/* Sport selector */}
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1.5">Sport</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">{tr('sport')}</label>
                 <div className="flex gap-2">
                   {[
-                    { key: 'bike', label: 'Bike', icon: '/icon/bike.svg' },
-                    { key: 'run',  label: 'Run',  icon: '/icon/run.svg'  },
-                    { key: 'swim', label: 'Swim', icon: '/icon/swim.svg' },
+                    { key: 'bike', label: tr('planner:sports.bike'), icon: '/icon/bike.svg' },
+                    { key: 'run',  label: tr('planner:sports.run'),  icon: '/icon/run.svg'  },
+                    { key: 'swim', label: tr('planner:sports.swim'), icon: '/icon/swim.svg' },
                   ].map(s => (
                     <button
                       key={s.key}
@@ -1652,11 +1661,11 @@ const LactateTestingPage = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: 'Start Power',     key: 'startPower',       unit: 'W',   min: 20,  max: 500  },
-                  { label: 'Power Increment', key: 'powerIncrement',   unit: 'W',   min: 5,   max: 100  },
-                  { label: 'Work Duration',   key: 'workDuration',     unit: 'sec', min: 60,  max: 1200 },
-                  { label: 'Recovery',        key: 'recoveryDuration', unit: 'sec', min: 0,   max: 600  },
-                  { label: 'Max Steps',       key: 'maxSteps',         unit: '',    min: 1,   max: 20   },
+                  { label: tr('startPower'),     key: 'startPower',       unit: 'W',   min: 20,  max: 500  },
+                  { label: tr('increment'), key: 'powerIncrement',   unit: 'W',   min: 5,   max: 100  },
+                  { label: tr('workDur'),   key: 'workDuration',     unit: 'sec', min: 60,  max: 1200 },
+                  { label: tr('recovery'),        key: 'recoveryDuration', unit: 'sec', min: 0,   max: 600  },
+                  { label: tr('maxSteps'),       key: 'maxSteps',         unit: '',    min: 1,   max: 20   },
                 ].map(({ label, key, unit, min, max }) => (
                   <div key={key} className={key === 'maxSteps' ? 'col-span-2 sm:col-span-1' : ''}>
                     <label className="block text-xs font-medium text-gray-500 mb-1">{label}</label>
@@ -1676,7 +1685,7 @@ const LactateTestingPage = () => {
               {/* Protocol Preview */}
               {protocol.steps.length > 0 && (
                 <div>
-                  <div className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">Preview</div>
+                  <div className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">{tr('preview')}</div>
                   <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
                     {protocol.steps.map((step, idx) => (
                       <div key={idx} className="flex items-center gap-3 px-3 py-2 bg-gray-50 hover:bg-gray-100/80 rounded-xl text-sm transition-colors">
@@ -1688,10 +1697,10 @@ const LactateTestingPage = () => {
                     ))}
                   </div>
                   <p className="text-xs text-gray-400 text-right mt-1.5">
-                    ~{fmtTime(estimatedTotal)} estimated
+                    {tr('estimated', { time: fmtTime(estimatedTotal) })}
                     {(warmup.enabled || cooldown.enabled) && (
                       <span className="ml-1 text-primary/60">
-                        (incl. {[warmup.enabled && 'warmup', cooldown.enabled && 'cooldown'].filter(Boolean).join(' + ')})
+                        {tr(warmup.enabled && cooldown.enabled ? 'inclBoth' : warmup.enabled ? 'inclWarmup' : 'inclCooldown')}
                       </span>
                     )}
                   </p>
@@ -1701,7 +1710,7 @@ const LactateTestingPage = () => {
               {/* ── Warmup Settings ─────────────────────── */}
               <div className="border-t border-gray-100 pt-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-1.5"><FireIcon className="w-4 h-4 text-amber-500" />Warmup</h3>
+                  <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-1.5"><FireIcon className="w-4 h-4 text-amber-500" />{tr('warmup')}</h3>
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <div
                       onClick={() => setWarmup(prev => ({ ...prev, enabled: !prev.enabled }))}
@@ -1709,7 +1718,7 @@ const LactateTestingPage = () => {
                     >
                       <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${warmup.enabled ? 'translate-x-4' : ''}`} />
                     </div>
-                    <span className="text-xs text-gray-500">{warmup.enabled ? 'On' : 'Off'}</span>
+                    <span className="text-xs text-gray-500">{warmup.enabled ? tr('on') : tr('off')}</span>
                   </label>
                 </div>
 
@@ -1717,7 +1726,7 @@ const LactateTestingPage = () => {
                   <div className="space-y-3 pl-1">
                     {/* Type selector */}
                     <div className="flex gap-2">
-                      {[['fixed', 'Fixed Power'], ['steps', 'Step Test']].map(([t, label]) => (
+                      {[['fixed', tr('fixedPower')], ['steps', tr('stepTest')]].map(([t, label]) => (
                         <button key={t}
                           onClick={() => setWarmup(prev => ({ ...prev, type: t }))}
                           className={`flex-1 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
@@ -1732,13 +1741,13 @@ const LactateTestingPage = () => {
                     {warmup.type === 'fixed' ? (
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1">Duration (sec)</label>
+                          <label className="block text-xs text-gray-500 mb-1">{tr('durSec')}</label>
                           <input type="number" min={60} max={3600} value={warmup.duration}
                             onChange={e => setWarmup(prev => ({ ...prev, duration: Number(e.target.value) }))}
                             className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                         </div>
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1">Power (W)</label>
+                          <label className="block text-xs text-gray-500 mb-1">{tr('powerW')}</label>
                           <input type="number" min={20} max={500} value={warmup.power}
                             onChange={e => setWarmup(prev => ({ ...prev, power: Number(e.target.value) }))}
                             className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
@@ -1747,25 +1756,25 @@ const LactateTestingPage = () => {
                     ) : (
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1">Steps</label>
+                          <label className="block text-xs text-gray-500 mb-1">{tr('steps')}</label>
                           <input type="number" min={2} max={10} value={warmup.stepCount}
                             onChange={e => setWarmup(prev => ({ ...prev, stepCount: Number(e.target.value) }))}
                             className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                         </div>
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1">Step Duration (sec)</label>
+                          <label className="block text-xs text-gray-500 mb-1">{tr('stepDurSec')}</label>
                           <input type="number" min={30} max={600} value={warmup.stepDuration}
                             onChange={e => setWarmup(prev => ({ ...prev, stepDuration: Number(e.target.value) }))}
                             className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                         </div>
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1">Start Power (W)</label>
+                          <label className="block text-xs text-gray-500 mb-1">{tr('startPowerW')}</label>
                           <input type="number" min={20} max={400} value={warmup.startPower}
                             onChange={e => setWarmup(prev => ({ ...prev, startPower: Number(e.target.value) }))}
                             className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                         </div>
                         <div>
-                          <label className="block text-xs text-gray-500 mb-1">End Power (W)</label>
+                          <label className="block text-xs text-gray-500 mb-1">{tr('endPowerW')}</label>
                           <input type="number" min={20} max={500} value={warmup.endPower}
                             onChange={e => setWarmup(prev => ({ ...prev, endPower: Number(e.target.value) }))}
                             className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
@@ -1776,8 +1785,8 @@ const LactateTestingPage = () => {
                     {/* Warmup preview */}
                     <div className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
                       {warmup.type === 'fixed'
-                        ? `Warmup: ${warmup.power}W · ${fmtTime(warmup.duration)}`
-                        : `Warmup: ${warmup.stepCount} steps ${warmup.startPower}→${warmup.endPower}W · ${fmtTime(warmup.stepDuration)}/step · ${fmtTime(warmup.stepCount * warmup.stepDuration)} total`
+                        ? tr('warmupFixed', { w: warmup.power, time: fmtTime(warmup.duration) })
+                        : tr('warmupSteps', { n: warmup.stepCount, from: warmup.startPower, to: warmup.endPower, time: fmtTime(warmup.stepDuration), total: fmtTime(warmup.stepCount * warmup.stepDuration) })
                       }
                     </div>
                   </div>
@@ -1787,7 +1796,7 @@ const LactateTestingPage = () => {
               {/* ── Cooldown Settings ────────────────────── */}
               <div className="border-t border-gray-100 pt-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-1.5"><SparklesIcon className="w-4 h-4 text-sky-500" />Cooldown</h3>
+                  <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-1.5"><SparklesIcon className="w-4 h-4 text-sky-500" />{tr('cooldown')}</h3>
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <div
                       onClick={() => setCooldown(prev => ({ ...prev, enabled: !prev.enabled }))}
@@ -1795,7 +1804,7 @@ const LactateTestingPage = () => {
                     >
                       <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${cooldown.enabled ? 'translate-x-4' : ''}`} />
                     </div>
-                    <span className="text-xs text-gray-500">{cooldown.enabled ? 'On' : 'Off'}</span>
+                    <span className="text-xs text-gray-500">{cooldown.enabled ? tr('on') : tr('off')}</span>
                   </label>
                 </div>
 
@@ -1803,20 +1812,20 @@ const LactateTestingPage = () => {
                   <div className="space-y-3 pl-1">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs text-gray-500 mb-1">Duration (sec)</label>
+                        <label className="block text-xs text-gray-500 mb-1">{tr('durSec')}</label>
                         <input type="number" min={60} max={3600} value={cooldown.duration}
                           onChange={e => setCooldown(prev => ({ ...prev, duration: Number(e.target.value) }))}
                           className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                       </div>
                       <div>
-                        <label className="block text-xs text-gray-500 mb-1">Power (W)</label>
+                        <label className="block text-xs text-gray-500 mb-1">{tr('powerW')}</label>
                         <input type="number" min={20} max={300} value={cooldown.power}
                           onChange={e => setCooldown(prev => ({ ...prev, power: Number(e.target.value) }))}
                           className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" />
                       </div>
                     </div>
                     <div className="text-xs text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">
-                      Cooldown: {cooldown.power}W · {fmtTime(cooldown.duration)} after last step
+                      {tr('cooldownInfo', { w: cooldown.power, time: fmtTime(cooldown.duration) })}
                     </div>
                   </div>
                 )}
@@ -1826,11 +1835,11 @@ const LactateTestingPage = () => {
                 onClick={handleStartTest}
                 className="w-full py-3 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary/90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-md shadow-primary/20"
               >
-                <PlayIcon className="w-5 h-5" /> Start Test
+                <PlayIcon className="w-5 h-5" /> {tr('startTest')}
               </button>
 
               {!trainerConnected && (
-                <p className="text-xs text-amber-600 text-center flex items-center justify-center gap-1"><ExclamationTriangleIcon className="w-3.5 h-3.5" />Connect trainer for automatic ERG control</p>
+                <p className="text-xs text-amber-600 text-center flex items-center justify-center gap-1"><ExclamationTriangleIcon className="w-3.5 h-3.5" />{tr('ergHint')}</p>
               )}
             </div>
 
@@ -1847,8 +1856,8 @@ const LactateTestingPage = () => {
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0"><CpuChipIcon className="w-5 h-5 text-gray-500" /></div>
                     <div>
-                      <div className="font-semibold text-gray-900 text-sm">Smart Trainer</div>
-                      <div className="text-xs text-gray-500">Bluetooth FTMS · ERG Mode</div>
+                      <div className="font-semibold text-gray-900 text-sm">{tr('smartTrainer')}</div>
+                      <div className="text-xs text-gray-500">{tr('ftms')}</div>
                     </div>
                   </div>
                   <TrainerStatusBadge status={trainer.status} />
@@ -1857,13 +1866,13 @@ const LactateTestingPage = () => {
                 {trainerConnected && (
                   <div className="mb-3 p-3 bg-white/70 rounded-xl border border-white/50">
                     <div className="text-xs text-gray-500 mb-2 font-medium">
-                      {trainer.connectedDevice?.name ?? 'Connected Device'}
+                      {trainer.connectedDevice?.name ?? tr('connectedDevice')}
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-center">
                       {[
-                        { label: 'Power',   val: trainer.telemetry?.power   != null ? `${Math.round(trainer.telemetry.power)}W`    : '—', color: 'text-primary' },
-                        { label: 'Cadence', val: trainer.telemetry?.cadence != null ? `${Math.round(trainer.telemetry.cadence)}`    : '—', color: 'text-gray-700' },
-                        { label: 'Speed',   val: trainer.telemetry?.speed   != null ? `${(Math.round(trainer.telemetry.speed * 10) / 10).toFixed(1)}` : '—', color: 'text-gray-700' },
+                        { label: tr('power'),   val: trainer.telemetry?.power   != null ? `${Math.round(trainer.telemetry.power)}W`    : '—', color: 'text-primary' },
+                        { label: tr('cadence'), val: trainer.telemetry?.cadence != null ? `${Math.round(trainer.telemetry.cadence)}`    : '—', color: 'text-gray-700' },
+                        { label: tr('speed'),   val: trainer.telemetry?.speed   != null ? `${(Math.round(trainer.telemetry.speed * 10) / 10).toFixed(1)}` : '—', color: 'text-gray-700' },
                       ].map(m => (
                         <div key={m.label}>
                           <div className={`text-xl font-black tabular-nums ${m.color}`}>{m.val}</div>
@@ -1873,14 +1882,14 @@ const LactateTestingPage = () => {
                     </div>
                     {ergActive && (
                       <div className="mt-2 flex items-center justify-center gap-1.5 text-xs text-emerald-700 font-semibold">
-                        <BoltSolid className="w-3.5 h-3.5 text-emerald-500" /> ERG control active
+                        <BoltSolid className="w-3.5 h-3.5 text-emerald-500" /> {tr('ergControl')}
                       </div>
                     )}
                   </div>
                 )}
 
                 {trainer.error && (
-                  <div className="mb-3 p-2.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600">{trainer.error}</div>
+                  <div className="mb-3 p-2.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600">{tc(trainer.error)}</div>
                 )}
 
                 <button
@@ -1892,20 +1901,20 @@ const LactateTestingPage = () => {
                   }`}
                 >
                   {trainerConnected
-                    ? <><WrenchScrewdriverIcon className="inline w-4 h-4 mr-1" />Manage Trainer</>
-                    : <><LinkIcon className="inline w-4 h-4 mr-1" />Connect Trainer</>
+                    ? <><WrenchScrewdriverIcon className="inline w-4 h-4 mr-1" />{tr('manageTrainer')}</>
+                    : <><LinkIcon className="inline w-4 h-4 mr-1" />{tr('connectTrainer')}</>
                   }
                 </button>
               </div>
 
               {/* Other sensors */}
               <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-4">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Additional Sensors</h3>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">{tr('sensors')}</h3>
                 <div className="space-y-2">
                   {[
-                    { key: 'heartRate', Icon: HeartIcon,   iconCls: 'text-rose-500',  label: 'Heart Rate Monitor', val: devices.heartRate?.data?.heartRate, unit: 'bpm'         },
+                    { key: 'heartRate', Icon: HeartIcon,   iconCls: 'text-rose-500',  label: tr('hrMonitor'), val: devices.heartRate?.data?.heartRate, unit: 'bpm'         },
                     { key: 'moxy',      Icon: ChartBarIcon, iconCls: 'text-blue-500', label: 'Moxy (SmO₂ / tHb)',  val: devices.moxy?.data?.smo2,          unit: '% SmO₂'       },
-                    { key: 'coreTemp',  Icon: SunIcon,      iconCls: 'text-orange-500',label: 'Core Temperature',  val: devices.coreTemp?.data?.coreTemp,  unit: '°C'           },
+                    { key: 'coreTemp',  Icon: SunIcon,      iconCls: 'text-orange-500',label: tr('coreTemp'),  val: devices.coreTemp?.data?.coreTemp,  unit: '°C'           },
                     { key: 'vo2master', Icon: SignalIcon,   iconCls: 'text-purple-500',label: 'VO₂ Master',        val: devices.vo2master?.data?.vo2,      unit: 'ml/kg/min'    },
                   ].map(({ key, Icon, iconCls, label, val, unit }) => {
                     const conn = devices[key]?.connected;
@@ -1926,7 +1935,7 @@ const LactateTestingPage = () => {
                             conn ? 'bg-red-100 text-red-600 hover:bg-red-200' : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
                           }`}
                         >
-                          {conn ? 'Disconnect' : 'Connect'}
+                          {conn ? tr('disconnect') : tr('connect')}
                         </button>
                       </div>
                     );
@@ -1946,16 +1955,15 @@ const LactateTestingPage = () => {
             <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-5">
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">Test Complete</h2>
+                  <h2 className="text-xl font-bold text-gray-900">{tr('testComplete')}</h2>
                   <p className="text-sm text-gray-500 mt-0.5">
-                    {new Date().toLocaleDateString()} · {fmtTime(totalTestTime)} total
+                    {new Date().toLocaleDateString(getLocale([]))} · {tr('totalTime', { time: fmtTime(totalTestTime) })}
                   </p>
                 </div>
                 <div className="flex gap-2 flex-shrink-0 flex-wrap">
                   <button onClick={handleSaveTest}
                     className="flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary/90 transition-colors shadow-sm shadow-primary/20">
-                    <ChartBarIcon className="w-4 h-4" /> Save
-                  </button>
+                    <ChartBarIcon className="w-4 h-4" /> {tr('save')}</button>
                   {savedSessionId && (
                     <button
                       onClick={async () => {
@@ -1967,28 +1975,27 @@ const LactateTestingPage = () => {
                           a.download = `lachart-${new Date().toISOString().slice(0,10)}.fit`;
                           a.click();
                           URL.revokeObjectURL(url);
-                          addNotification('FIT file downloaded', 'success');
+                          addNotification(tr('n.fitOk'), 'success');
                         } catch {
-                          addNotification('Failed to download FIT file', 'error');
+                          addNotification(tr('n.fitFailed'), 'error');
                         }
                       }}
                       className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm">
-                      <DownloadIcon className="w-4 h-4" /> Export FIT
+                      <DownloadIcon className="w-4 h-4" /> {tr('exportFit')}
                     </button>
                   )}
                   <button onClick={handleClearTest}
                     className="flex items-center gap-1.5 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors">
-                    <TrashIcon className="w-4 h-4" /> Clear
-                  </button>
+                    <TrashIcon className="w-4 h-4" /> {tr('clear')}</button>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { label: 'Duration',       val: fmtTime(totalTestTime),                              unit: '' },
-                  { label: 'Samples',        val: lactateValues.length,                                 unit: 'lactate' },
-                  { label: 'Peak Lactate',   val: lactateValues.length ? Math.max(...lactateValues.map(l => l.lactate)).toFixed(1) : '—', unit: 'mmol/L' },
-                  { label: 'Avg Heart Rate', val: hrPoints.length ? Math.round(hrPoints.reduce((s, d) => s + d.heartRate, 0) / hrPoints.length) : '—', unit: 'bpm' },
+                  { label: tr('duration'),       val: fmtTime(totalTestTime),                              unit: '' },
+                  { label: tr('samples'),        val: lactateValues.length,                                 unit: tr('lactateLc') },
+                  { label: tr('peakLactate'),   val: lactateValues.length ? Math.max(...lactateValues.map(l => l.lactate)).toFixed(1) : '—', unit: 'mmol/L' },
+                  { label: tr('avgHrLong'), val: hrPoints.length ? Math.round(hrPoints.reduce((s, d) => s + d.heartRate, 0) / hrPoints.length) : '—', unit: 'bpm' },
                 ].map(({ label, val, unit }) => (
                   <div key={label} className="bg-gray-50 rounded-2xl p-3 text-center">
                     <div className="text-2xl font-black text-gray-900 tabular-nums leading-none">{val}</div>
@@ -2002,16 +2009,16 @@ const LactateTestingPage = () => {
             {/* Interval table */}
             {lactateValues.length > 0 && (
               <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-5">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Interval Summary</h3>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">{tr('summary')}</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="text-xs font-bold text-gray-400 uppercase tracking-wide border-b border-gray-100">
-                        <th className="text-left py-2 pr-4">Step</th>
-                        <th className="text-right py-2 pr-4">Target</th>
-                        <th className="text-right py-2 pr-4">Avg Power</th>
-                        <th className="text-right py-2 pr-4">Avg HR</th>
-                        <th className="text-right py-2">Lactate</th>
+                        <th className="text-left py-2 pr-4">{tr('step')}</th>
+                        <th className="text-right py-2 pr-4">{tr('target')}</th>
+                        <th className="text-right py-2 pr-4">{tr('avgPower')}</th>
+                        <th className="text-right py-2 pr-4">{tr('avgHr')}</th>
+                        <th className="text-right py-2">{tr('lactate')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
@@ -2057,14 +2064,14 @@ const LactateTestingPage = () => {
                 {lactateValues.length > 0 && (
                   <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-3">
                     <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
-                      <ChartBarIcon className="w-4 h-4 text-primary" /> Lactate Curve Analysis
+                      <ChartBarIcon className="w-4 h-4 text-primary" /> {tr('analysis')}
                     </h3>
                     <LactateChart lactateValues={lactateValues} historicalData={historicalData} embedded />
                   </div>
                 )}
                 {historicalData.length > 0 && (
                   <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/60 p-3">
-                    <h3 className="text-sm font-semibold text-gray-700 mb-2">Session Metrics</h3>
+                    <h3 className="text-sm font-semibold text-gray-700 mb-2">{tr('metrics')}</h3>
                     <LiveDashboard
                       liveData={liveData}
                       devices={devices}
@@ -2088,7 +2095,7 @@ const LactateTestingPage = () => {
           <div className="flex items-center justify-between gap-3 mb-3">
             <h2 className="text-base font-semibold text-gray-800 flex items-center gap-2">
               <span className="w-6 h-6 bg-gray-100 rounded-lg flex items-center justify-center"><FolderIcon className="w-4 h-4 text-gray-500" /></span>
-              Previous Sessions
+              {tr('previous')}
             </h2>
             {previousSessions.length > 0 && (
               <select
@@ -2098,7 +2105,7 @@ const LactateTestingPage = () => {
               >
                 {previousSessions.map(s => (
                   <option key={s._id} value={s._id}>
-                    {new Date(s.completedAt ?? s.createdAt).toLocaleDateString()} · {s.sport ?? 'test'}
+                    {new Date(s.completedAt ?? s.createdAt).toLocaleDateString(getLocale([]))} · {sportName(s.sport) ?? 'test'}
                   </option>
                 ))}
               </select>
@@ -2107,20 +2114,20 @@ const LactateTestingPage = () => {
 
           {loadingSessions && (
             <div className="flex items-center gap-2 text-sm text-gray-400 py-3">
-              <ArrowPathIcon className="w-4 h-4 animate-spin" /> Loading…
+              <ArrowPathIcon className="w-4 h-4 animate-spin" /> {tr('loading')}
             </div>
           )}
           {!loadingSessions && previousSessions.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-8">No previous sessions yet.</p>
+            <p className="text-sm text-gray-400 text-center py-8">{tr('noPrevious')}</p>
           )}
 
           {!loadingSessions && selectedSession && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  { label: 'Sport',    val: selectedSession.sport ?? '—' },
-                  { label: 'Duration', val: selectedSession.duration ? `${Math.round(selectedSession.duration / 60)} min` : '—' },
-                  { label: 'Date',     val: new Date(selectedSession.completedAt ?? selectedSession.createdAt).toLocaleString() },
+                  { label: tr('sport'),    val: sportName(selectedSession.sport) ?? '—' },
+                  { label: tr('duration'), val: selectedSession.duration ? `${Math.round(selectedSession.duration / 60)} min` : '—' },
+                  { label: tr('date'),     val: new Date(selectedSession.completedAt ?? selectedSession.createdAt).toLocaleString(getLocale([])) },
                 ].map(({ label, val }) => (
                   <div key={label} className="bg-gray-50 rounded-xl p-3">
                     <div className="text-xs text-gray-400 font-medium mb-0.5">{label}</div>
@@ -2142,12 +2149,12 @@ const LactateTestingPage = () => {
                       });
                       document.body.appendChild(a); a.click();
                       URL.revokeObjectURL(url); document.body.removeChild(a);
-                      addNotification('FIT file downloaded', 'success');
-                    } catch { addNotification('Download failed', 'error'); }
+                      addNotification(tr('n.fitOk'), 'success');
+                    } catch { addNotification(tr('n.dlFailed'), 'error'); }
                   }}
                   className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary/90 transition-colors w-fit shadow-sm"
                 >
-                  <DownloadIcon className="w-4 h-4" /> Download FIT File
+                  <DownloadIcon className="w-4 h-4" /> {tr('downloadFit')}
                 </button>
               )}
 

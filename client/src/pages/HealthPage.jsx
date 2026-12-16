@@ -23,8 +23,13 @@ import HealthCheckInModal from '../components/Health/HealthCheckInModal';
 import SymptomLoadChart from '../components/Health/SymptomLoadChart';
 import { EpisodeProgressPanel } from '../components/Health/ReturnProgressChart';
 import NativeHealthPage from './NativeHealthPage';
+import { getFixedT, useTranslation } from '../i18n';
+import ht from '../components/Health/healthText';
+
+const tr = getFixedT('health');
 
 export default function HealthPage() {
+  useTranslation('health'); // re-render on a language change
   const { user } = useAuth();
   const { selectedAthleteId } = useAthleteSelection();
   const athleteId = selectedAthleteId && selectedAthleteId !== user?._id ? selectedAthleteId : null;
@@ -61,7 +66,7 @@ export default function HealthPage() {
       }));
       setCheckInsByEpisode(series);
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Could not load');
+      setError(e?.response?.data?.error || e.message || tr('loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -83,9 +88,9 @@ export default function HealthPage() {
     <div className="max-w-3xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Health</h1>
+          <h1 className="text-xl font-bold text-gray-900">{tr('title')}</h1>
           <p className="text-sm text-gray-500 mt-0.5">
-            Injuries, illness, and getting back without overdoing it
+            {tr('subtitle')}
           </p>
         </div>
         <button
@@ -93,7 +98,7 @@ export default function HealthPage() {
           onClick={() => setShowNew(true)}
           className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
         >
-          <PlusIcon className="w-4 h-4" /> Log something
+          <PlusIcon className="w-4 h-4" /> {tr('logSomething')}
         </button>
       </div>
 
@@ -114,17 +119,16 @@ export default function HealthPage() {
       {!loading && items.length === 0 && (
         <div className="text-center py-14 px-6 bg-white rounded-xl border border-gray-200">
           <HeartIcon className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-          <div className="text-base font-semibold text-gray-900">Nothing open - good</div>
+          <div className="text-base font-semibold text-gray-900">{tr('nothingGoodWeb')}</div>
           <p className="text-sm text-gray-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
-            If something starts niggling, log it early. A niggle tracked from day one is a much
-            shorter story than one you notice three weeks in.
+            {tr('logEarly')}
           </p>
           <button
             type="button"
             onClick={() => setShowNew(true)}
             className="mt-4 px-4 py-2 rounded-lg bg-gray-900 text-white text-sm font-semibold"
           >
-            Log an injury or illness
+            {tr('logNew')}
           </button>
         </div>
       )}
@@ -153,7 +157,7 @@ export default function HealthPage() {
                   onClick={() => resolveEpisode(item.episode._id)}
                   className="mt-2 w-full py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:bg-gray-50"
                 >
-                  Mark as fully resolved
+                  {tr('resolved')}
                 </button>
               )}
             </div>
@@ -163,7 +167,7 @@ export default function HealthPage() {
 
       {!loading && past.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2">History</h2>
+          <h2 className="text-sm font-semibold text-gray-700 mb-2">{tr('history')}</h2>
           <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
             {past.map((ep) => {
               const entry = catalog.catalog.find((c) => c.id === ep.catalogId);
@@ -174,7 +178,7 @@ export default function HealthPage() {
                 <div key={ep._id} className="px-4 py-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-gray-900 truncate">
-                      {entry?.shortLabel || entry?.label || ep.catalogId}
+                      {ht(entry?.shortLabel || entry?.label || ep.catalogId)}
                       {ep.side !== 'n/a' ? ` · ${ep.side}` : ''}
                     </div>
                     <div className="text-xs text-gray-500">

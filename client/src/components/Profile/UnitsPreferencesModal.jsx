@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import Modal from '../Modal';
+import { useTranslation } from '../../i18n';
 
 const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
+  const { t } = useTranslation('profile');
   const [units, setUnits] = useState({
     distance: 'metric',
     weight: 'kg',
@@ -24,15 +26,15 @@ const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Units Preferences">
+    <Modal isOpen={isOpen} onClose={onClose} title={t('units.title')}>
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
         <p className="mb-3 text-xs leading-relaxed text-gray-600 sm:mb-4 sm:text-sm">
-          Choose your preferred units for distance, weight, and temperature.
+          {t('units.intro')}
         </p>
 
         <div className="grid grid-cols-1 gap-4 min-w-0 md:grid-cols-3 md:gap-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Distance</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">{t('common:metrics.distance')}</label>
             <div className="flex flex-col gap-2">
               <label className="flex items-center">
                 <input
@@ -43,7 +45,7 @@ const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
                   onChange={(e) => setUnits(prev => ({ ...prev, distance: e.target.value }))}
                   className="mr-2"
                 />
-                <span className="text-sm text-gray-600">Metric (km, m)</span>
+                <span className="text-sm text-gray-600">{t('units.metric')}</span>
               </label>
               <label className="flex items-center">
                 <input
@@ -54,13 +56,13 @@ const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
                   onChange={(e) => setUnits(prev => ({ ...prev, distance: e.target.value }))}
                   className="mr-2"
                 />
-                <span className="text-sm text-gray-600">Imperial (miles, feet)</span>
+                <span className="text-sm text-gray-600">{t('units.imperial')}</span>
               </label>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Weight</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">{t('common:metrics.weight')}</label>
             <div className="flex flex-col gap-2">
               <label className="flex items-center">
                 <input
@@ -71,7 +73,7 @@ const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
                   onChange={(e) => setUnits(prev => ({ ...prev, weight: e.target.value }))}
                   className="mr-2"
                 />
-                <span className="text-sm text-gray-600">Kilograms (kg)</span>
+                <span className="text-sm text-gray-600">{t('units.kilograms')}</span>
               </label>
               <label className="flex items-center">
                 <input
@@ -82,13 +84,13 @@ const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
                   onChange={(e) => setUnits(prev => ({ ...prev, weight: e.target.value }))}
                   className="mr-2"
                 />
-                <span className="text-sm text-gray-600">Pounds (lbs)</span>
+                <span className="text-sm text-gray-600">{t('units.pounds')}</span>
               </label>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Temperature</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">{t('common:metrics.temperature')}</label>
             <div className="flex flex-col gap-2">
               <label className="flex items-center">
                 <input
@@ -99,7 +101,7 @@ const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
                   onChange={(e) => setUnits(prev => ({ ...prev, temperature: e.target.value }))}
                   className="mr-2"
                 />
-                <span className="text-sm text-gray-600">Celsius (°C)</span>
+                <span className="text-sm text-gray-600">{t('units.celsius')}</span>
               </label>
               <label className="flex items-center">
                 <input
@@ -110,7 +112,7 @@ const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
                   onChange={(e) => setUnits(prev => ({ ...prev, temperature: e.target.value }))}
                   className="mr-2"
                 />
-                <span className="text-sm text-gray-600">Fahrenheit (°F)</span>
+                <span className="text-sm text-gray-600">{t('units.fahrenheit')}</span>
               </label>
             </div>
           </div>
@@ -122,13 +124,13 @@ const UnitsPreferencesModal = ({ isOpen, onClose, onSubmit, userData }) => {
             onClick={onClose}
             className="w-full rounded-xl border-2 border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-50 sm:w-auto sm:px-6 sm:py-3"
           >
-            Skip for now
+            {t('actions.skipForNow')}
           </button>
           <button
             type="submit"
             className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-primary-dark hover:shadow-lg sm:w-auto sm:px-6 sm:py-3"
           >
-            Continue
+            {t('common:actions.continue')}
           </button>
         </div>
       </form>

@@ -1,0 +1,972 @@
+{
+ "texts": {
+  "New training synced": {
+   "cs": "Nový trénink synchronizován",
+   "de": "Neues Training synchronisiert",
+   "es": "Nuevo entrenamiento sincronizado",
+   "pt-BR": "Novo treino sincronizado"
+  },
+  "New training synced 🎉": {
+   "cs": "Nový trénink synchronizován 🎉",
+   "de": "Neues Training synchronisiert 🎉",
+   "es": "Nuevo entrenamiento sincronizado 🎉",
+   "pt-BR": "Novo treino sincronizado 🎉"
+  },
+  "New {{sport}} synced": {
+   "cs": "Synchronizováno: {{sport}}",
+   "de": "Synchronisiert: {{sport}}",
+   "es": "Sincronizado: {{sport}}",
+   "pt-BR": "Sincronizado: {{sport}}"
+  },
+  "{{sport}} · {{dist}} · Tap to add lactate": {
+   "cs": "{{sport}} · {{dist}} · Klepnutím přidáte laktát",
+   "de": "{{sport}} · {{dist}} · Tippen, um Laktat hinzuzufügen",
+   "es": "{{sport}} · {{dist}} · Toca para añadir lactato",
+   "pt-BR": "{{sport}} · {{dist}} · Toque para adicionar lactato"
+  },
+  "{{sport}} · Tap to add lactate": {
+   "cs": "{{sport}} · Klepnutím přidáte laktát",
+   "de": "{{sport}} · Tippen, um Laktat hinzuzufügen",
+   "es": "{{sport}} · Toca para añadir lactato",
+   "pt-BR": "{{sport}} · Toque para adicionar lactato"
+  },
+  "1 new activity imported from {{src}}.": {
+   "cs": "{{src}} se načetla 1 nová aktivita.",
+   "de": "1 neue Aktivität aus {{src}} importiert.",
+   "es": "1 actividad nueva importada de {{src}}.",
+   "pt-BR": "1 nova atividade importada de {{src}}."
+  },
+  "{{n}} new activities imported from {{src}}.": {
+   "cs": "{{src}} se [[načetla/načetly/načetlo]] {{n}} [[nová aktivita/nové aktivity/nových aktivit]].",
+   "de": "{{n}} neue Aktivitäten aus {{src}} importiert.",
+   "es": "{{n}} actividades nuevas importadas de {{src}}.",
+   "pt-BR": "{{n}} novas atividades importadas de {{src}}."
+  },
+  "You can add lap lactate for 1 activity (Training → Field lactate).": {
+   "cs": "U 1 aktivity můžete doplnit laktát ke kolům (Trénink → Laktát v terénu).",
+   "de": "Bei 1 Aktivität kannst du Laktat pro Runde ergänzen (Training → Feldlaktat).",
+   "es": "Puedes añadir lactato por vuelta en 1 actividad (Entrenamiento → Lactato de campo).",
+   "pt-BR": "Você pode adicionar lactato por volta em 1 atividade (Treino → Lactato de campo)."
+  },
+  "You can add lap lactate for {{n}} activities (Training → Field lactate).": {
+   "cs": "U {{n}} aktivit můžete doplnit laktát ke kolům (Trénink → Laktát v terénu).",
+   "de": "Bei {{n}} Aktivitäten kannst du Laktat pro Runde ergänzen (Training → Feldlaktat).",
+   "es": "Puedes añadir lactato por vuelta en {{n}} actividades (Entrenamiento → Lactato de campo).",
+   "pt-BR": "Você pode adicionar lactato por volta em {{n}} atividades (Treino → Lactato de campo)."
+  },
+  "You logged a {{dist}} {{sport}}! Open your training.": {
+   "cs": "Nová aktivita: {{sport}}, {{dist}}. Otevřete svůj trénink.",
+   "de": "Neue Aktivität: {{sport}}, {{dist}}. Öffne dein Training.",
+   "es": "Nueva actividad: {{sport}}, {{dist}}. Abre tu entrenamiento.",
+   "pt-BR": "Nova atividade: {{sport}}, {{dist}}. Abra seu treino."
+  },
+  "You logged a {{sport}}! Open your training.": {
+   "cs": "Nová aktivita: {{sport}}. Otevřete svůj trénink.",
+   "de": "Neue Aktivität: {{sport}}. Öffne dein Training.",
+   "es": "Nueva actividad: {{sport}}. Abre tu entrenamiento.",
+   "pt-BR": "Nova atividade: {{sport}}. Abra seu treino."
+  },
+  "New activity imported — open your training.": {
+   "cs": "Načetla se nová aktivita. Otevřete svůj trénink.",
+   "de": "Neue Aktivität importiert. Öffne dein Training.",
+   "es": "Nueva actividad importada. Abre tu entrenamiento.",
+   "pt-BR": "Nova atividade importada. Abra seu treino."
+  },
+  "1 new workout imported from Apple Health.": {
+   "cs": "Z Apple Health se načetl 1 nový trénink.",
+   "de": "1 neues Training aus Apple Health importiert.",
+   "es": "1 entrenamiento nuevo importado de Apple Health.",
+   "pt-BR": "1 novo treino importado do Apple Health."
+  },
+  "{{n}} new workouts imported from Apple Health.": {
+   "cs": "Z Apple Health se [[načetl/načetly/načetlo]] {{n}} [[nový trénink/nové tréninky/nových tréninků]].",
+   "de": "{{n}} neue Trainings aus Apple Health importiert.",
+   "es": "{{n}} entrenamientos nuevos importados de Apple Health.",
+   "pt-BR": "{{n}} novos treinos importados do Apple Health."
+  },
+  "Apple Health synced": {
+   "cs": "Apple Health synchronizováno",
+   "de": "Apple Health synchronisiert",
+   "es": "Apple Health sincronizado",
+   "pt-BR": "Apple Health sincronizado"
+  },
+  "1 Apple Health workout synced.": {
+   "cs": "Synchronizoval se 1 trénink z Apple Health.",
+   "de": "1 Training aus Apple Health synchronisiert.",
+   "es": "1 entrenamiento de Apple Health sincronizado.",
+   "pt-BR": "1 treino do Apple Health sincronizado."
+  },
+  "{{n}} Apple Health workouts synced.": {
+   "cs": "Tréninky synchronizované z Apple Health: {{n}}.",
+   "de": "{{n}} Trainings aus Apple Health synchronisiert.",
+   "es": "{{n}} entrenamientos de Apple Health sincronizados.",
+   "pt-BR": "{{n}} treinos do Apple Health sincronizados."
+  },
+  "Training uploaded": {
+   "cs": "Trénink nahrán",
+   "de": "Training hochgeladen",
+   "es": "Entrenamiento subido",
+   "pt-BR": "Treino enviado"
+  },
+  "FIT file uploaded.": {
+   "cs": "Soubor FIT nahrán.",
+   "de": "FIT-Datei hochgeladen.",
+   "es": "Archivo FIT subido.",
+   "pt-BR": "Arquivo FIT enviado."
+  },
+  "FIT file uploaded · {{n}} min.": {
+   "cs": "Soubor FIT nahrán · {{n}} min.",
+   "de": "FIT-Datei hochgeladen · {{n}} min.",
+   "es": "Archivo FIT subido · {{n}} min.",
+   "pt-BR": "Arquivo FIT enviado · {{n}} min."
+  },
+  "FIT file uploaded ({{kind}}).": {
+   "cs": "Soubor FIT nahrán ({{kind}}).",
+   "de": "FIT-Datei hochgeladen ({{kind}}).",
+   "es": "Archivo FIT subido ({{kind}}).",
+   "pt-BR": "Arquivo FIT enviado ({{kind}})."
+  },
+  "FIT file uploaded ({{kind}}) · {{n}} min.": {
+   "cs": "Soubor FIT nahrán ({{kind}}) · {{n}} min.",
+   "de": "FIT-Datei hochgeladen ({{kind}}) · {{n}} min.",
+   "es": "Archivo FIT subido ({{kind}}) · {{n}} min.",
+   "pt-BR": "Arquivo FIT enviado ({{kind}}) · {{n}} min."
+  },
+  "New watch workout": {
+   "cs": "Nový trénink z hodinek",
+   "de": "Neues Training von der Uhr",
+   "es": "Nuevo entrenamiento del reloj",
+   "pt-BR": "Novo treino do relógio"
+  },
+  "New training added": {
+   "cs": "Přidán nový trénink",
+   "de": "Neues Training hinzugefügt",
+   "es": "Nuevo entrenamiento añadido",
+   "pt-BR": "Novo treino adicionado"
+  },
+  "{{name}} logged \"{{title}}\" for you · {{kind}}": {
+   "cs": "{{name}}: nově zapsaný trénink „{{title}}“ · {{kind}}",
+   "de": "{{name}} hat „{{title}}“ für dich eingetragen · {{kind}}",
+   "es": "{{name}} registró «{{title}}» para ti · {{kind}}",
+   "pt-BR": "{{name}} registrou \"{{title}}\" para você · {{kind}}"
+  },
+  "{{name}} commented on their training": {
+   "cs": "{{name}}: komentář ke svému tréninku",
+   "de": "{{name}} hat das eigene Training kommentiert",
+   "es": "{{name}} comentó su entrenamiento",
+   "pt-BR": "{{name}} comentou o próprio treino"
+  },
+  "{{name}} commented on your training": {
+   "cs": "{{name}}: komentář k vašemu tréninku",
+   "de": "{{name}} hat dein Training kommentiert",
+   "es": "{{name}} comentó tu entrenamiento",
+   "pt-BR": "{{name}} comentou seu treino"
+  },
+  "{{name}} commented on \"{{title}}\"": {
+   "cs": "{{name}}: komentář k „{{title}}“",
+   "de": "{{name}} hat „{{title}}“ kommentiert",
+   "es": "{{name}} comentó «{{title}}»",
+   "pt-BR": "{{name}} comentou \"{{title}}\""
+  },
+  "{{name}} commented on their lactate test": {
+   "cs": "{{name}}: komentář ke svému laktátovému testu",
+   "de": "{{name}} hat den eigenen Laktattest kommentiert",
+   "es": "{{name}} comentó su test de lactato",
+   "pt-BR": "{{name}} comentou o próprio teste de lactato"
+  },
+  "{{name}} commented on your lactate test": {
+   "cs": "{{name}}: komentář k vašemu laktátovému testu",
+   "de": "{{name}} hat deinen Laktattest kommentiert",
+   "es": "{{name}} comentó tu test de lactato",
+   "pt-BR": "{{name}} comentou seu teste de lactato"
+  },
+  "{{name}} commented on their lactate test ({{date}})": {
+   "cs": "{{name}}: komentář ke svému laktátovému testu ({{date}})",
+   "de": "{{name}} hat den eigenen Laktattest kommentiert ({{date}})",
+   "es": "{{name}} comentó su test de lactato ({{date}})",
+   "pt-BR": "{{name}} comentou o próprio teste de lactato ({{date}})"
+  },
+  "{{name}} commented on your lactate test ({{date}})": {
+   "cs": "{{name}}: komentář k vašemu laktátovému testu ({{date}})",
+   "de": "{{name}} hat deinen Laktattest kommentiert ({{date}})",
+   "es": "{{name}} comentó tu test de lactato ({{date}})",
+   "pt-BR": "{{name}} comentou seu teste de lactato ({{date}})"
+  },
+  "Lactate added to training": {
+   "cs": "Laktát přidán k tréninku",
+   "de": "Laktat zum Training hinzugefügt",
+   "es": "Lactato añadido al entrenamiento",
+   "pt-BR": "Lactato adicionado ao treino"
+  },
+  "Lactate added to your training": {
+   "cs": "Laktát přidán k vašemu tréninku",
+   "de": "Laktat zu deinem Training hinzugefügt",
+   "es": "Lactato añadido a tu entrenamiento",
+   "pt-BR": "Lactato adicionado ao seu treino"
+  },
+  "💧 Lactate added to training": {
+   "cs": "💧 Laktát přidán k tréninku",
+   "de": "💧 Laktat zum Training hinzugefügt",
+   "es": "💧 Lactato añadido al entrenamiento",
+   "pt-BR": "💧 Lactato adicionado ao treino"
+  },
+  "💧 Lactate added to your training": {
+   "cs": "💧 Laktát přidán k vašemu tréninku",
+   "de": "💧 Laktat zu deinem Training hinzugefügt",
+   "es": "💧 Lactato añadido a tu entrenamiento",
+   "pt-BR": "💧 Lactato adicionado ao seu treino"
+  },
+  "{{name}} added lactate values to \"{{title}}\"": {
+   "cs": "{{name}}: nové hodnoty laktátu u „{{title}}“",
+   "de": "{{name}} hat Laktatwerte zu „{{title}}“ hinzugefügt",
+   "es": "{{name}} añadió valores de lactato a «{{title}}»",
+   "pt-BR": "{{name}} adicionou valores de lactato a \"{{title}}\""
+  },
+  "🧪 Lactate test completed": {
+   "cs": "🧪 Laktátový test dokončen",
+   "de": "🧪 Laktattest abgeschlossen",
+   "es": "🧪 Test de lactato completado",
+   "pt-BR": "🧪 Teste de lactato concluído"
+  },
+  "{{name}} completed a cycling lactate test. Zones have been updated.": {
+   "cs": "{{name}}: dokončený laktátový test na kole. Zóny jsou aktualizované.",
+   "de": "{{name}} hat einen Laktattest auf dem Rad abgeschlossen. Die Zonen wurden aktualisiert.",
+   "es": "{{name}} completó un test de lactato de ciclismo. Las zonas se han actualizado.",
+   "pt-BR": "{{name}} concluiu um teste de lactato de ciclismo. As zonas foram atualizadas."
+  },
+  "{{name}} completed a running lactate test. Zones have been updated.": {
+   "cs": "{{name}}: dokončený běžecký laktátový test. Zóny jsou aktualizované.",
+   "de": "{{name}} hat einen Lauf-Laktattest abgeschlossen. Die Zonen wurden aktualisiert.",
+   "es": "{{name}} completó un test de lactato de carrera. Las zonas se han actualizado.",
+   "pt-BR": "{{name}} concluiu um teste de lactato de corrida. As zonas foram atualizadas."
+  },
+  "{{name}} completed a swim lactate test. Zones have been updated.": {
+   "cs": "{{name}}: dokončený plavecký laktátový test. Zóny jsou aktualizované.",
+   "de": "{{name}} hat einen Schwimm-Laktattest abgeschlossen. Die Zonen wurden aktualisiert.",
+   "es": "{{name}} completó un test de lactato de natación. Las zonas se han actualizado.",
+   "pt-BR": "{{name}} concluiu um teste de lactato de natação. As zonas foram atualizadas."
+  },
+  "{{name}} completed a training lactate test. Zones have been updated.": {
+   "cs": "{{name}}: dokončený laktátový test. Zóny jsou aktualizované.",
+   "de": "{{name}} hat einen Laktattest abgeschlossen. Die Zonen wurden aktualisiert.",
+   "es": "{{name}} completó un test de lactato. Las zonas se han actualizado.",
+   "pt-BR": "{{name}} concluiu um teste de lactato. As zonas foram atualizadas."
+  },
+  "📊 Training zones updated": {
+   "cs": "📊 Tréninkové zóny aktualizovány",
+   "de": "📊 Trainingszonen aktualisiert",
+   "es": "📊 Zonas de entrenamiento actualizadas",
+   "pt-BR": "📊 Zonas de treino atualizadas"
+  },
+  "{{name}} updated their training zones.": {
+   "cs": "{{name}}: nově upravené tréninkové zóny.",
+   "de": "{{name}} hat die eigenen Trainingszonen aktualisiert.",
+   "es": "{{name}} actualizó sus zonas de entrenamiento.",
+   "pt-BR": "{{name}} atualizou as próprias zonas de treino."
+  },
+  "📊 Your training zones were updated": {
+   "cs": "📊 Vaše tréninkové zóny byly aktualizovány",
+   "de": "📊 Deine Trainingszonen wurden aktualisiert",
+   "es": "📊 Tus zonas de entrenamiento se han actualizado",
+   "pt-BR": "📊 Suas zonas de treino foram atualizadas"
+  },
+  "{{name}} updated your zones based on your lactate test.": {
+   "cs": "{{name}}: vaše zóny upravené podle laktátového testu.",
+   "de": "{{name}} hat deine Zonen anhand deines Laktattests aktualisiert.",
+   "es": "{{name}} actualizó tus zonas según tu test de lactato.",
+   "pt-BR": "{{name}} atualizou suas zonas com base no seu teste de lactato."
+  },
+  "🧪 Lactate test updated": {
+   "cs": "🧪 Laktátový test upraven",
+   "de": "🧪 Laktattest aktualisiert",
+   "es": "🧪 Test de lactato actualizado",
+   "pt-BR": "🧪 Teste de lactato atualizado"
+  },
+  "{{name}} updated a lactate test.": {
+   "cs": "{{name}}: upravený laktátový test.",
+   "de": "{{name}} hat einen Laktattest aktualisiert.",
+   "es": "{{name}} actualizó un test de lactato.",
+   "pt-BR": "{{name}} atualizou um teste de lactato."
+  },
+  "Your lactate test was saved. Open the app to review zones and thresholds.": {
+   "cs": "Laktátový test je uložený. Zóny a prahy najdete v aplikaci.",
+   "de": "Dein Laktattest ist gespeichert. Öffne die App, um Zonen und Schwellen anzusehen.",
+   "es": "Tu test de lactato se ha guardado. Abre la app para revisar zonas y umbrales.",
+   "pt-BR": "Seu teste de lactato foi salvo. Abra o app para ver zonas e limiares."
+  },
+  "Lactate test saved. Open the app to review zones and curves.": {
+   "cs": "Laktátový test je uložený. Zóny a křivky najdete v aplikaci.",
+   "de": "Laktattest gespeichert. Öffne die App, um Zonen und Kurven anzusehen.",
+   "es": "Test de lactato guardado. Abre la app para revisar zonas y curvas.",
+   "pt-BR": "Teste de lactato salvo. Abra o app para ver zonas e curvas."
+  },
+  "Revisit your lactate test — update zones or plan your next training block.": {
+   "cs": "Vraťte se k laktátovému testu: upravte zóny nebo naplánujte další tréninkový blok.",
+   "de": "Sieh dir deinen Laktattest noch einmal an: aktualisiere Zonen oder plane den nächsten Trainingsblock.",
+   "es": "Vuelve a tu test de lactato: actualiza las zonas o planifica tu próximo bloque.",
+   "pt-BR": "Volte ao seu teste de lactato: atualize as zonas ou planeje o próximo bloco de treino."
+  },
+  "Revisit your lactate test — check zones or plan your next session.": {
+   "cs": "Vraťte se k laktátovému testu: zkontrolujte zóny nebo naplánujte další trénink.",
+   "de": "Sieh dir deinen Laktattest noch einmal an: prüfe Zonen oder plane die nächste Einheit.",
+   "es": "Vuelve a tu test de lactato: revisa las zonas o planifica tu próxima sesión.",
+   "pt-BR": "Volte ao seu teste de lactato: confira as zonas ou planeje a próxima sessão."
+  },
+  "Your estimated cycling curve is ready": {
+   "cs": "Vaše odhadovaná křivka na kole je připravená",
+   "de": "Deine geschätzte Radkurve ist fertig",
+   "es": "Tu curva estimada de ciclismo está lista",
+   "pt-BR": "Sua curva estimada de ciclismo está pronta"
+  },
+  "Your estimated running curve is ready": {
+   "cs": "Vaše odhadovaná běžecká křivka je připravená",
+   "de": "Deine geschätzte Laufkurve ist fertig",
+   "es": "Tu curva estimada de carrera está lista",
+   "pt-BR": "Sua curva estimada de corrida está pronta"
+  },
+  "From your training, LT2 reads about {{value}} at {{n}} bpm. Open Testing to see the curve — and what a real test would change.": {
+   "cs": "Podle vašich tréninků vychází LT2 asi na {{value}} při {{n}} tepech. V Testování uvidíte křivku i to, co by změnil skutečný test.",
+   "de": "Nach deinem Training liegt LT2 bei etwa {{value}} bei {{n}} bpm. Unter Tests siehst du die Kurve und was ein echter Test ändern würde.",
+   "es": "Según tus entrenamientos, LT2 está en torno a {{value}} a {{n}} ppm. Abre Tests para ver la curva y lo que cambiaría un test real.",
+   "pt-BR": "Pelos seus treinos, o LT2 está em cerca de {{value}} a {{n}} bpm. Abra Testes para ver a curva e o que um teste real mudaria."
+  },
+  "From your training, LT2 reads about {{value}}. Open Testing to see the curve — and what a real test would change.": {
+   "cs": "Podle vašich tréninků vychází LT2 asi na {{value}}. V Testování uvidíte křivku i to, co by změnil skutečný test.",
+   "de": "Nach deinem Training liegt LT2 bei etwa {{value}}. Unter Tests siehst du die Kurve und was ein echter Test ändern würde.",
+   "es": "Según tus entrenamientos, LT2 está en torno a {{value}}. Abre Tests para ver la curva y lo que cambiaría un test real.",
+   "pt-BR": "Pelos seus treinos, o LT2 está em cerca de {{value}}. Abra Testes para ver a curva e o que um teste real mudaria."
+  },
+  "Your cycling {{lt}} has moved": {
+   "cs": "Váš {{lt}} na kole se posunul",
+   "de": "Deine {{lt}} auf dem Rad hat sich verschoben",
+   "es": "Tu {{lt}} de ciclismo se ha movido",
+   "pt-BR": "Seu {{lt}} de ciclismo mudou"
+  },
+  "Your running {{lt}} has moved": {
+   "cs": "Váš běžecký {{lt}} se posunul",
+   "de": "Deine {{lt}} beim Laufen hat sich verschoben",
+   "es": "Tu {{lt}} de carrera se ha movido",
+   "pt-BR": "Seu {{lt}} de corrida mudou"
+  },
+  "{{lt}} now reads {{value}} — {{delta}} above your test. Your zones are probably too easy. Tap to see the curve.": {
+   "cs": "{{lt}} teď vychází na {{value}}, o {{delta}} lépe než při testu. Vaše zóny jsou nejspíš příliš lehké. Klepnutím zobrazíte křivku.",
+   "de": "{{lt}} liegt jetzt bei {{value}}, {{delta}} besser als im Test. Deine Zonen sind wahrscheinlich zu leicht. Tippe, um die Kurve zu sehen.",
+   "es": "{{lt}} está ahora en {{value}}, {{delta}} por encima de tu test. Tus zonas probablemente son demasiado fáciles. Toca para ver la curva.",
+   "pt-BR": "{{lt}} está agora em {{value}}, {{delta}} acima do seu teste. Suas zonas provavelmente estão fáceis demais. Toque para ver a curva."
+  },
+  "{{lt}} now reads {{value}} — {{delta}} below your test. Worth checking before you change anything. Tap to see the curve.": {
+   "cs": "{{lt}} teď vychází na {{value}}, o {{delta}} hůř než při testu. Než něco změníte, stojí za to to ověřit. Klepnutím zobrazíte křivku.",
+   "de": "{{lt}} liegt jetzt bei {{value}}, {{delta}} schlechter als im Test. Prüfe das, bevor du etwas änderst. Tippe, um die Kurve zu sehen.",
+   "es": "{{lt}} está ahora en {{value}}, {{delta}} por debajo de tu test. Conviene comprobarlo antes de cambiar nada. Toca para ver la curva.",
+   "pt-BR": "{{lt}} está agora em {{value}}, {{delta}} abaixo do seu teste. Vale conferir antes de mudar qualquer coisa. Toque para ver a curva."
+  },
+  "Your retest is due": {
+   "cs": "Je čas na opakovaný test",
+   "de": "Dein Wiederholungstest ist fällig",
+   "es": "Toca repetir el test",
+   "pt-BR": "Está na hora do reteste"
+  },
+  "Your bike retest is due": {
+   "cs": "Je čas na opakovaný test na kole",
+   "de": "Dein Wiederholungstest auf dem Rad ist fällig",
+   "es": "Toca repetir el test de bici",
+   "pt-BR": "Está na hora do reteste de bike"
+  },
+  "Your run retest is due": {
+   "cs": "Je čas na opakovaný běžecký test",
+   "de": "Dein Wiederholungstest im Laufen ist fällig",
+   "es": "Toca repetir el test de carrera",
+   "pt-BR": "Está na hora do reteste de corrida"
+  },
+  "Your swim retest is due": {
+   "cs": "Je čas na opakovaný plavecký test",
+   "de": "Dein Wiederholungstest im Schwimmen ist fällig",
+   "es": "Toca repetir el test de natación",
+   "pt-BR": "Está na hora do reteste de natação"
+  },
+  "You planned a retest a week ago. Save it and LaChart will show both curves side by side.": {
+   "cs": "Opakovaný test jste plánovali před týdnem. Po uložení vám LaChart ukáže obě křivky vedle sebe.",
+   "de": "Vor einer Woche hattest du einen Wiederholungstest geplant. Speichere ihn und LaChart zeigt beide Kurven nebeneinander.",
+   "es": "Planeaste repetir el test hace una semana. Guárdalo y LaChart mostrará ambas curvas lado a lado.",
+   "pt-BR": "Você planejou um reteste há uma semana. Salve-o e o LaChart mostrará as duas curvas lado a lado."
+  },
+  "Today is the day you planned to test again. Save it and LaChart will show what moved.": {
+   "cs": "Na dnešek jste si naplánovali opakovaný test. Po uložení vám LaChart ukáže, co se posunulo.",
+   "de": "Heute hattest du deinen nächsten Test geplant. Speichere ihn und LaChart zeigt, was sich verändert hat.",
+   "es": "Hoy es el día en que planeaste repetir el test. Guárdalo y LaChart mostrará qué ha cambiado.",
+   "pt-BR": "Hoje é o dia que você planejou para testar de novo. Salve e o LaChart mostrará o que mudou."
+  },
+  "{{provider}} disconnected": {
+   "cs": "{{provider}}: odpojeno",
+   "de": "{{provider}} getrennt",
+   "es": "{{provider}} desconectado",
+   "pt-BR": "{{provider}} desconectado"
+  },
+  "{{provider}} access was revoked, so new activities are not arriving. Tap to reconnect — nothing already imported is lost.": {
+   "cs": "{{provider}}: přístup byl odebrán, nové aktivity proto nechodí. Klepnutím se znovu připojíte, už načtená data zůstanou.",
+   "de": "{{provider}}: Der Zugriff wurde entzogen, daher kommen keine neuen Aktivitäten an. Tippe, um dich neu zu verbinden. Bereits Importiertes bleibt erhalten.",
+   "es": "{{provider}}: se revocó el acceso y no llegan actividades nuevas. Toca para volver a conectar; no se pierde nada de lo ya importado.",
+   "pt-BR": "{{provider}}: o acesso foi revogado e novas atividades não estão chegando. Toque para reconectar; nada do que já foi importado se perde."
+  },
+  "{{provider}} the connection expired, so new activities are not arriving. Tap to reconnect — nothing already imported is lost.": {
+   "cs": "{{provider}}: připojení vypršelo, nové aktivity proto nechodí. Klepnutím se znovu připojíte, už načtená data zůstanou.",
+   "de": "{{provider}}: Die Verbindung ist abgelaufen, daher kommen keine neuen Aktivitäten an. Tippe, um dich neu zu verbinden. Bereits Importiertes bleibt erhalten.",
+   "es": "{{provider}}: la conexión ha caducado y no llegan actividades nuevas. Toca para volver a conectar; no se pierde nada de lo ya importado.",
+   "pt-BR": "{{provider}}: a conexão expirou e novas atividades não estão chegando. Toque para reconectar; nada do que já foi importado se perde."
+  },
+  "{{provider}} the connection is no longer authorised, so new activities are not arriving. Tap to reconnect — nothing already imported is lost.": {
+   "cs": "{{provider}}: připojení už nemá oprávnění, nové aktivity proto nechodí. Klepnutím se znovu připojíte, už načtená data zůstanou.",
+   "de": "{{provider}}: Die Verbindung ist nicht mehr autorisiert, daher kommen keine neuen Aktivitäten an. Tippe, um dich neu zu verbinden. Bereits Importiertes bleibt erhalten.",
+   "es": "{{provider}}: la conexión ya no está autorizada y no llegan actividades nuevas. Toca para volver a conectar; no se pierde nada de lo ya importado.",
+   "pt-BR": "{{provider}}: a conexão não está mais autorizada e novas atividades não estão chegando. Toque para reconectar; nada do que já foi importado se perde."
+  },
+  "High overreach risk": {
+   "cs": "Vysoké riziko přetížení",
+   "de": "Hohes Überlastungsrisiko",
+   "es": "Alto riesgo de sobrecarga",
+   "pt-BR": "Alto risco de sobrecarga"
+  },
+  "Form {{form}} with suppressed HRV — prioritize recovery.": {
+   "cs": "Forma {{form}} a snížená HRV. Dejte přednost regeneraci.",
+   "de": "Form {{form}} bei gedrückter HRV. Erholung geht jetzt vor.",
+   "es": "Forma {{form}} con la HRV baja. Prioriza la recuperación.",
+   "pt-BR": "Forma {{form}} com HRV reduzida. Priorize a recuperação."
+  },
+  "Weekly summary": {
+   "cs": "Týdenní souhrn",
+   "de": "Wochenübersicht",
+   "es": "Resumen semanal",
+   "pt-BR": "Resumo semanal"
+  },
+  "This week: {{tss}} TSS.": {
+   "cs": "Tento týden: {{tss}} TSS.",
+   "de": "Diese Woche: {{tss}} TSS.",
+   "es": "Esta semana: {{tss}} TSS.",
+   "pt-BR": "Esta semana: {{tss}} TSS."
+  },
+  "This week: {{tss}} TSS, Form {{form}}.": {
+   "cs": "Tento týden: {{tss}} TSS, forma {{form}}.",
+   "de": "Diese Woche: {{tss}} TSS, Form {{form}}.",
+   "es": "Esta semana: {{tss}} TSS, forma {{form}}.",
+   "pt-BR": "Esta semana: {{tss}} TSS, forma {{form}}."
+  },
+  "This week: {{tss}} TSS, 1× overreaching.": {
+   "cs": "Tento týden: {{tss}} TSS, 1× přetížení.",
+   "de": "Diese Woche: {{tss}} TSS, 1× Überlastung.",
+   "es": "Esta semana: {{tss}} TSS, 1× sobrecarga.",
+   "pt-BR": "Esta semana: {{tss}} TSS, 1× sobrecarga."
+  },
+  "This week: {{tss}} TSS, Form {{form}}, 1× overreaching.": {
+   "cs": "Tento týden: {{tss}} TSS, forma {{form}}, 1× přetížení.",
+   "de": "Diese Woche: {{tss}} TSS, Form {{form}}, 1× Überlastung.",
+   "es": "Esta semana: {{tss}} TSS, forma {{form}}, 1× sobrecarga.",
+   "pt-BR": "Esta semana: {{tss}} TSS, forma {{form}}, 1× sobrecarga."
+  },
+  "Weekly review": {
+   "cs": "Týdenní hodnocení",
+   "de": "Wochenrückblick",
+   "es": "Revisión semanal",
+   "pt-BR": "Revisão semanal"
+  },
+  "{{name}} is waiting for your week — add a note or summary.": {
+   "cs": "{{name}} čeká na váš týden. Přidejte poznámku nebo shrnutí.",
+   "de": "{{name}} wartet auf deine Woche. Füge eine Notiz oder Zusammenfassung hinzu.",
+   "es": "{{name}} espera tu semana. Añade una nota o un resumen.",
+   "pt-BR": "{{name}} está esperando sua semana. Adicione uma nota ou um resumo."
+  },
+  "New plan from coach": {
+   "cs": "Nový plán od trenéra",
+   "de": "Neuer Plan vom Coach",
+   "es": "Nuevo plan del entrenador",
+   "pt-BR": "Novo plano do treinador"
+  },
+  "Coach updated your plan": {
+   "cs": "Trenér upravil váš plán",
+   "de": "Dein Coach hat deinen Plan geändert",
+   "es": "Tu entrenador actualizó tu plan",
+   "pt-BR": "Seu treinador atualizou seu plano"
+  },
+  "{{name}} added for tomorrow: {{title}}": {
+   "cs": "{{name}}, nově na zítra: {{title}}",
+   "de": "{{name}} hat für morgen hinzugefügt: {{title}}",
+   "es": "{{name}} añadió para mañana: {{title}}",
+   "pt-BR": "{{name}} adicionou para amanhã: {{title}}"
+  },
+  "{{name}} updated tomorrow's plan: {{title}} ({{date}})": {
+   "cs": "{{name}}, změna plánu na zítra: {{title}} ({{date}})",
+   "de": "{{name}} hat den Plan für morgen geändert: {{title}} ({{date}})",
+   "es": "{{name}} actualizó el plan de mañana: {{title}} ({{date}})",
+   "pt-BR": "{{name}} atualizou o plano de amanhã: {{title}} ({{date}})"
+  },
+  "New race from coach": {
+   "cs": "Nový závod od trenéra",
+   "de": "Neues Rennen vom Coach",
+   "es": "Nueva carrera del entrenador",
+   "pt-BR": "Nova prova do treinador"
+  },
+  "{{name}} added {{race}} ({{date}})": {
+   "cs": "{{name}}: nový závod {{race}} ({{date}})",
+   "de": "{{name}} hat {{race}} hinzugefügt ({{date}})",
+   "es": "{{name}} añadió {{race}} ({{date}})",
+   "pt-BR": "{{name}} adicionou {{race}} ({{date}})"
+  },
+  "Race reflection": {
+   "cs": "Ohlédnutí za závodem",
+   "de": "Rennrückblick",
+   "es": "Reflexión sobre la carrera",
+   "pt-BR": "Reflexão sobre a prova"
+  },
+  "How did the race go?": {
+   "cs": "Jak dopadl závod?",
+   "de": "Wie lief das Rennen?",
+   "es": "¿Cómo fue la carrera?",
+   "pt-BR": "Como foi a prova?"
+  },
+  "How did {{race}} go? Add how you felt, RPE, or a race note.": {
+   "cs": "Jak dopadl závod {{race}}? Přidejte, jak jste se cítili, RPE nebo poznámku.",
+   "de": "Wie lief {{race}}? Ergänze dein Gefühl, RPE oder eine Notiz.",
+   "es": "¿Cómo fue {{race}}? Añade cómo te sentiste, el RPE o una nota.",
+   "pt-BR": "Como foi {{race}}? Adicione como se sentiu, o RPE ou uma nota."
+  },
+  "Race tomorrow!": {
+   "cs": "Zítra závod!",
+   "de": "Morgen ist Rennen!",
+   "es": "¡Mañana hay carrera!",
+   "pt-BR": "Amanhã tem prova!"
+  },
+  "Race in {{n}} days": {
+   "cs": "Závod za {{n}} [[den/dny/dní]]",
+   "de": "Rennen in {{n}} Tagen",
+   "es": "Carrera en {{n}} días",
+   "pt-BR": "Prova em {{n}} dias"
+  },
+  "Taper — reduce volume": {
+   "cs": "Ladění: uberte objem",
+   "de": "Taper: Umfang reduzieren",
+   "es": "Puesta a punto: reduce el volumen",
+   "pt-BR": "Polimento: reduza o volume"
+  },
+  "{{race}} in 10 days — {{tss}} TSS planned this week, recommended taper ~{{target}}": {
+   "cs": "{{race}} za 10 dní. Na tento týden je v plánu {{tss}} TSS, doporučené ladění asi {{target}}.",
+   "de": "{{race}} in 10 Tagen. Diese Woche sind {{tss}} TSS geplant, empfohlener Taper etwa {{target}}.",
+   "es": "{{race}} en 10 días. Esta semana hay {{tss}} TSS planificados; puesta a punto recomendada: unos {{target}}.",
+   "pt-BR": "{{race}} em 10 dias. Nesta semana há {{tss}} TSS planejados; polimento recomendado: cerca de {{target}}."
+  },
+  "Fitness vs. race target": {
+   "cs": "Kondice vs. cíl na závod",
+   "de": "Fitness vs. Rennziel",
+   "es": "Fitness vs. objetivo de carrera",
+   "pt-BR": "Fitness vs. meta da prova"
+  },
+  "{{n}} days to {{race}} — you're at target CTL {{target}}": {
+   "cs": "{{race}} za {{n}} [[den/dny/dní]]. Jste na cílovém CTL {{target}}.",
+   "de": "Noch {{n}} [[Tag/Tage]] bis {{race}}. Du bist beim Ziel-CTL {{target}}.",
+   "es": "{{n}} [[día/días]] para {{race}}. Estás en tu CTL objetivo: {{target}}.",
+   "pt-BR": "{{n}} [[dia/dias]] para {{race}}. Você está no CTL alvo: {{target}}."
+  },
+  "{{gap}} CTL to target in {{n}} days — add volume or lower the goal": {
+   "cs": "Do cíle {{gap}} CTL, zbývá {{n}} [[den/dny/dní]]. Přidejte objem, nebo snižte cíl.",
+   "de": "{{gap}} CTL bis zum Ziel in {{n}} [[Tag/Tagen]]. Mehr Umfang oder ein niedrigeres Ziel.",
+   "es": "{{gap}} CTL hasta el objetivo en {{n}} [[día/días]]. Añade volumen o baja el objetivo.",
+   "pt-BR": "{{gap}} CTL até a meta em {{n}} [[dia/dias]]. Aumente o volume ou reduza a meta."
+  },
+  "Today's training": {
+   "cs": "Dnešní trénink",
+   "de": "Heutiges Training",
+   "es": "Entrenamiento de hoy",
+   "pt-BR": "Treino de hoje"
+  },
+  "On your plan: {{n}} workouts. Open LaChart.": {
+   "cs": "V plánu máte {{n}} [[trénink/tréninky/tréninků]]. Otevřete LaChart.",
+   "de": "In deinem Plan: {{n}} Trainings. Öffne LaChart.",
+   "es": "En tu plan: {{n}} entrenamientos. Abre LaChart.",
+   "pt-BR": "No seu plano: {{n}} treinos. Abra o LaChart."
+  },
+  "On your plan: {{title}}. Open LaChart.": {
+   "cs": "V plánu: {{title}}. Otevřete LaChart.",
+   "de": "In deinem Plan: {{title}}. Öffne LaChart.",
+   "es": "En tu plan: {{title}}. Abre LaChart.",
+   "pt-BR": "No seu plano: {{title}}. Abra o LaChart."
+  },
+  "Race tomorrow — checklist": {
+   "cs": "Zítra závod: na co nezapomenout",
+   "de": "Morgen Rennen: Checkliste",
+   "es": "Mañana carrera: lista de control",
+   "pt-BR": "Prova amanhã: checklist"
+  },
+  "{{race}}: sleep, hydration, light shake-out, no extra TSS.": {
+   "cs": "{{race}}: spánek, pití, lehké rozhýbání, žádné TSS navíc.",
+   "de": "{{race}}: Schlaf, Trinken, lockeres Bewegen, kein zusätzlicher TSS.",
+   "es": "{{race}}: sueño, hidratación, activación suave, nada de TSS extra.",
+   "pt-BR": "{{race}}: sono, hidratação, ativação leve, nada de TSS extra."
+  },
+  "Race day — good luck!": {
+   "cs": "Den závodu. Hodně štěstí!",
+   "de": "Renntag. Viel Erfolg!",
+   "es": "Día de carrera. ¡Suerte!",
+   "pt-BR": "Dia de prova. Boa sorte!"
+  },
+  "{{race}} — open today's plan in LaChart.": {
+   "cs": "{{race}}: otevřete dnešní plán v LaChart.",
+   "de": "{{race}}: Öffne den heutigen Plan in LaChart.",
+   "es": "{{race}}: abre el plan de hoy en LaChart.",
+   "pt-BR": "{{race}}: abra o plano de hoje no LaChart."
+  },
+  "In 1 day: {{race}}": {
+   "cs": "Za 1 den: {{race}}",
+   "de": "In 1 Tag: {{race}}",
+   "es": "En 1 día: {{race}}",
+   "pt-BR": "Em 1 dia: {{race}}"
+  },
+  "In 1 day: {{race}}, target CTL {{target}}": {
+   "cs": "Za 1 den: {{race}}, cílové CTL {{target}}",
+   "de": "In 1 Tag: {{race}}, Ziel-CTL {{target}}",
+   "es": "En 1 día: {{race}}, CTL objetivo {{target}}",
+   "pt-BR": "Em 1 dia: {{race}}, CTL alvo {{target}}"
+  },
+  "In 1 day: {{race}}, target CTL {{target}} (yours {{ctl}})": {
+   "cs": "Za 1 den: {{race}}, cílové CTL {{target}} (vaše {{ctl}})",
+   "de": "In 1 Tag: {{race}}, Ziel-CTL {{target}} (deins {{ctl}})",
+   "es": "En 1 día: {{race}}, CTL objetivo {{target}} (el tuyo {{ctl}})",
+   "pt-BR": "Em 1 dia: {{race}}, CTL alvo {{target}} (o seu {{ctl}})"
+  },
+  "In 1 day: {{race}} — Form {{form}}": {
+   "cs": "Za 1 den: {{race}}, forma {{form}}",
+   "de": "In 1 Tag: {{race}}, Form {{form}}",
+   "es": "En 1 día: {{race}}, forma {{form}}",
+   "pt-BR": "Em 1 dia: {{race}}, forma {{form}}"
+  },
+  "In 1 day: {{race}} — Form {{form}}, target CTL {{target}}": {
+   "cs": "Za 1 den: {{race}}, forma {{form}}, cílové CTL {{target}}",
+   "de": "In 1 Tag: {{race}}, Form {{form}}, Ziel-CTL {{target}}",
+   "es": "En 1 día: {{race}}, forma {{form}}, CTL objetivo {{target}}",
+   "pt-BR": "Em 1 dia: {{race}}, forma {{form}}, CTL alvo {{target}}"
+  },
+  "In 1 day: {{race}} — Form {{form}}, target CTL {{target}} (yours {{ctl}})": {
+   "cs": "Za 1 den: {{race}}, forma {{form}}, cílové CTL {{target}} (vaše {{ctl}})",
+   "de": "In 1 Tag: {{race}}, Form {{form}}, Ziel-CTL {{target}} (deins {{ctl}})",
+   "es": "En 1 día: {{race}}, forma {{form}}, CTL objetivo {{target}} (el tuyo {{ctl}})",
+   "pt-BR": "Em 1 dia: {{race}}, forma {{form}}, CTL alvo {{target}} (o seu {{ctl}})"
+  },
+  "In {{n}} days: {{race}}": {
+   "cs": "Za {{n}} [[den/dny/dní]]: {{race}}",
+   "de": "In {{n}} Tagen: {{race}}",
+   "es": "En {{n}} días: {{race}}",
+   "pt-BR": "Em {{n}} dias: {{race}}"
+  },
+  "In {{n}} days: {{race}}, target CTL {{target}}": {
+   "cs": "Za {{n}} [[den/dny/dní]]: {{race}}, cílové CTL {{target}}",
+   "de": "In {{n}} Tagen: {{race}}, Ziel-CTL {{target}}",
+   "es": "En {{n}} días: {{race}}, CTL objetivo {{target}}",
+   "pt-BR": "Em {{n}} dias: {{race}}, CTL alvo {{target}}"
+  },
+  "In {{n}} days: {{race}}, target CTL {{target}} (yours {{ctl}})": {
+   "cs": "Za {{n}} [[den/dny/dní]]: {{race}}, cílové CTL {{target}} (vaše {{ctl}})",
+   "de": "In {{n}} Tagen: {{race}}, Ziel-CTL {{target}} (deins {{ctl}})",
+   "es": "En {{n}} días: {{race}}, CTL objetivo {{target}} (el tuyo {{ctl}})",
+   "pt-BR": "Em {{n}} dias: {{race}}, CTL alvo {{target}} (o seu {{ctl}})"
+  },
+  "In {{n}} days: {{race}} — Form {{form}}": {
+   "cs": "Za {{n}} [[den/dny/dní]]: {{race}}, forma {{form}}",
+   "de": "In {{n}} Tagen: {{race}}, Form {{form}}",
+   "es": "En {{n}} días: {{race}}, forma {{form}}",
+   "pt-BR": "Em {{n}} dias: {{race}}, forma {{form}}"
+  },
+  "In {{n}} days: {{race}} — Form {{form}}, target CTL {{target}}": {
+   "cs": "Za {{n}} [[den/dny/dní]]: {{race}}, forma {{form}}, cílové CTL {{target}}",
+   "de": "In {{n}} Tagen: {{race}}, Form {{form}}, Ziel-CTL {{target}}",
+   "es": "En {{n}} días: {{race}}, forma {{form}}, CTL objetivo {{target}}",
+   "pt-BR": "Em {{n}} dias: {{race}}, forma {{form}}, CTL alvo {{target}}"
+  },
+  "In {{n}} days: {{race}} — Form {{form}}, target CTL {{target}} (yours {{ctl}})": {
+   "cs": "Za {{n}} [[den/dny/dní]]: {{race}}, forma {{form}}, cílové CTL {{target}} (vaše {{ctl}})",
+   "de": "In {{n}} Tagen: {{race}}, Form {{form}}, Ziel-CTL {{target}} (deins {{ctl}})",
+   "es": "En {{n}} días: {{race}}, forma {{form}}, CTL objetivo {{target}} (el tuyo {{ctl}})",
+   "pt-BR": "Em {{n}} dias: {{race}}, forma {{form}}, CTL alvo {{target}} (o seu {{ctl}})"
+  }
+ },
+ "words": {
+  "ride": {
+   "cs": "jízda",
+   "de": "Fahrt",
+   "es": "salida en bici",
+   "pt-BR": "pedalada"
+  },
+  "Ride": {
+   "cs": "Jízda",
+   "de": "Fahrt",
+   "es": "Salida en bici",
+   "pt-BR": "Pedalada"
+  },
+  "run": {
+   "cs": "běh",
+   "de": "Lauf",
+   "es": "carrera",
+   "pt-BR": "corrida"
+  },
+  "Run": {
+   "cs": "Běh",
+   "de": "Lauf",
+   "es": "Carrera",
+   "pt-BR": "Corrida"
+  },
+  "swim": {
+   "cs": "plavání",
+   "de": "Schwimmen",
+   "es": "natación",
+   "pt-BR": "natação"
+  },
+  "Swim": {
+   "cs": "Plavání",
+   "de": "Schwimmen",
+   "es": "Natación",
+   "pt-BR": "Natação"
+  },
+  "hike": {
+   "cs": "turistika",
+   "de": "Wanderung",
+   "es": "senderismo",
+   "pt-BR": "trilha"
+  },
+  "Hike": {
+   "cs": "Turistika",
+   "de": "Wanderung",
+   "es": "Senderismo",
+   "pt-BR": "Trilha"
+  },
+  "walk": {
+   "cs": "chůze",
+   "de": "Spaziergang",
+   "es": "caminata",
+   "pt-BR": "caminhada"
+  },
+  "Walk": {
+   "cs": "Chůze",
+   "de": "Spaziergang",
+   "es": "Caminata",
+   "pt-BR": "Caminhada"
+  },
+  "workout": {
+   "cs": "trénink",
+   "de": "Workout",
+   "es": "entrenamiento",
+   "pt-BR": "treino"
+  },
+  "Workout": {
+   "cs": "Trénink",
+   "de": "Workout",
+   "es": "Entrenamiento",
+   "pt-BR": "Treino"
+  },
+  "activity": {
+   "cs": "aktivita",
+   "de": "Aktivität",
+   "es": "actividad",
+   "pt-BR": "atividade"
+  },
+  "Activity": {
+   "cs": "Aktivita",
+   "de": "Aktivität",
+   "es": "Actividad",
+   "pt-BR": "Atividade"
+  },
+  "bike": {
+   "cs": "kolo",
+   "de": "Rad",
+   "es": "bici",
+   "pt-BR": "bike"
+  },
+  "Bike": {
+   "cs": "Kolo",
+   "de": "Rad",
+   "es": "Bici",
+   "pt-BR": "Bike"
+  },
+  "gym": {
+   "cs": "posilovna",
+   "de": "Gym",
+   "es": "gimnasio",
+   "pt-BR": "academia"
+  },
+  "Gym": {
+   "cs": "Posilovna",
+   "de": "Gym",
+   "es": "Gimnasio",
+   "pt-BR": "Academia"
+  },
+  "training": {
+   "cs": "trénink",
+   "de": "Training",
+   "es": "entrenamiento",
+   "pt-BR": "treino"
+  },
+  "Training": {
+   "cs": "Trénink",
+   "de": "Training",
+   "es": "Entrenamiento",
+   "pt-BR": "Treino"
+  },
+  "cycling": {
+   "cs": "kolo",
+   "de": "Radfahren",
+   "es": "ciclismo",
+   "pt-BR": "ciclismo"
+  },
+  "Cycling": {
+   "cs": "Kolo",
+   "de": "Radfahren",
+   "es": "Ciclismo",
+   "pt-BR": "Ciclismo"
+  },
+  "running": {
+   "cs": "běh",
+   "de": "Laufen",
+   "es": "carrera",
+   "pt-BR": "corrida"
+  },
+  "Running": {
+   "cs": "Běh",
+   "de": "Laufen",
+   "es": "Carrera",
+   "pt-BR": "Corrida"
+  },
+  "swimming": {
+   "cs": "plavání",
+   "de": "Schwimmen",
+   "es": "natación",
+   "pt-BR": "natação"
+  },
+  "Swimming": {
+   "cs": "Plavání",
+   "de": "Schwimmen",
+   "es": "Natación",
+   "pt-BR": "Natação"
+  },
+  "strength": {
+   "cs": "síla",
+   "de": "Kraft",
+   "es": "fuerza",
+   "pt-BR": "força"
+  },
+  "Strength": {
+   "cs": "Síla",
+   "de": "Kraft",
+   "es": "Fuerza",
+   "pt-BR": "Força"
+  },
+  "walking": {
+   "cs": "chůze",
+   "de": "Gehen",
+   "es": "caminata",
+   "pt-BR": "caminhada"
+  },
+  "Walking": {
+   "cs": "Chůze",
+   "de": "Gehen",
+   "es": "Caminata",
+   "pt-BR": "Caminhada"
+  },
+  "hiking": {
+   "cs": "turistika",
+   "de": "Wandern",
+   "es": "senderismo",
+   "pt-BR": "trilha"
+  },
+  "Hiking": {
+   "cs": "Turistika",
+   "de": "Wandern",
+   "es": "Senderismo",
+   "pt-BR": "Trilha"
+  },
+  "generic": {
+   "cs": "jiné",
+   "de": "Sonstiges",
+   "es": "otro",
+   "pt-BR": "outro"
+  },
+  "Generic": {
+   "cs": "Jiné",
+   "de": "Sonstiges",
+   "es": "Otro",
+   "pt-BR": "Outro"
+  }
+ },
+ "people": {
+  "Coach": {
+   "cs": "Trenér",
+   "de": "Coach",
+   "es": "Entrenador",
+   "pt-BR": "Treinador"
+  },
+  "Your coach": {
+   "cs": "Váš trenér",
+   "de": "Dein Coach",
+   "es": "Tu entrenador",
+   "pt-BR": "Seu treinador"
+  },
+  "Athlete": {
+   "cs": "Sportovec",
+   "de": "Athlet",
+   "es": "Atleta",
+   "pt-BR": "Atleta"
+  },
+  "Your athlete": {
+   "cs": "Váš sportovec",
+   "de": "Dein Athlet",
+   "es": "Tu atleta",
+   "pt-BR": "Seu atleta"
+  }
+ },
+ "sources": {
+  "Strava": {
+   "cs": "Ze Stravy",
+   "de": "Strava",
+   "es": "Strava",
+   "pt-BR": "Strava"
+  },
+  "Garmin": {
+   "cs": "Z Garminu",
+   "de": "Garmin",
+   "es": "Garmin",
+   "pt-BR": "Garmin"
+  }
+ },
+ "raceFeedback": {
+  "felt great 🔥": {
+   "cs": "pocit skvělý 🔥",
+   "de": "Gefühl: super 🔥",
+   "es": "sensación: genial 🔥",
+   "pt-BR": "sensação: ótima 🔥"
+  },
+  "felt good 👍": {
+   "cs": "pocit dobrý 👍",
+   "de": "Gefühl: gut 👍",
+   "es": "sensación: buena 👍",
+   "pt-BR": "sensação: boa 👍"
+  },
+  "felt OK 😐": {
+   "cs": "pocit ujde 😐",
+   "de": "Gefühl: okay 😐",
+   "es": "sensación: normal 😐",
+   "pt-BR": "sensação: ok 😐"
+  },
+  "felt tough 😓": {
+   "cs": "pocit těžký 😓",
+   "de": "Gefühl: zäh 😓",
+   "es": "sensación: dura 😓",
+   "pt-BR": "sensação: difícil 😓"
+  },
+  "felt bad 😞": {
+   "cs": "pocit špatný 😞",
+   "de": "Gefühl: schlecht 😞",
+   "es": "sensación: mala 😞",
+   "pt-BR": "sensação: ruim 😞"
+  },
+  "reflection submitted": {
+   "cs": "hodnocení odesláno",
+   "de": "Rückblick eingereicht",
+   "es": "reflexión enviada",
+   "pt-BR": "reflexão enviada"
+  }
+ }
+}

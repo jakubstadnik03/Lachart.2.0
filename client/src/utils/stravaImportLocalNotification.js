@@ -1,5 +1,6 @@
 import { withLocalNotificationsPermission } from './localNotificationsHelper';
 import { isCapacitorNative } from './isNativeApp';
+import { notificationText } from './notificationCopy';
 
 let lastNotifyAt = 0;
 const DEDUP_MS = 5000;
@@ -30,8 +31,8 @@ export async function maybeNotifyStravaActivitiesImported(importedCount, userNot
       if (c > 0) {
         lactateHint =
           c === 1
-            ? ' You can add lap lactate for 1 activity (Training → Field lactate).'
-            : ` You can add lap lactate for ${c} activities (Training → Field lactate).`;
+            ? 'You can add lap lactate for 1 activity (Training → Field lactate).'
+            : `You can add lap lactate for ${c} activities (Training → Field lactate).`;
       }
     } catch {
       // ignore — notification still useful without pending count
@@ -44,7 +45,7 @@ export async function maybeNotifyStravaActivitiesImported(importedCount, userNot
       n === 1
         ? '1 new activity imported from Strava.'
         : `${n} new activities imported from Strava.`;
-    const body = `${base}${lactateHint}`;
+    const body = [base, lactateHint].filter(Boolean).map(notificationText).join(' ');
     await LocalNotifications.schedule({
       notifications: [
         {

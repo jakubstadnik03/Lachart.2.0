@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthProvider';
 import api from '../services/api';
+import i18n, { useTranslation } from '../i18n';
 
 /**
  * Landing point for one-click sign-in links in emails.
@@ -15,6 +16,7 @@ export default function EmailLoginPage() {
   const { login } = useAuth();
   const [error, setError] = useState(null);
   const ranRef = useRef(false); // StrictMode double-mount guard
+  const { t } = useTranslation('auth');
 
   useEffect(() => {
     if (ranRef.current) return;
@@ -26,7 +28,7 @@ export default function EmailLoginPage() {
         const token = frag.get('token');
         const next = frag.get('next') || '/settings?tab=subscription';
         if (!token) {
-          setError('This sign-in link is incomplete.');
+          setError(i18n.t('auth:emailLogin.incomplete'));
           return;
         }
 
@@ -42,7 +44,7 @@ export default function EmailLoginPage() {
         navigate(next.startsWith('/') ? next : '/settings?tab=subscription', { replace: true });
       } catch (e) {
         console.error('[EmailLogin]', e);
-        setError('This sign-in link has expired. Please log in normally.');
+        setError(i18n.t('auth:emailLogin.expired'));
       }
     })();
   }, [login, navigate]);
@@ -53,19 +55,19 @@ export default function EmailLoginPage() {
         {error ? (
           <>
             <div className="text-4xl mb-3">🔑</div>
-            <h1 className="text-lg font-semibold text-gray-900 mb-2">Sign-in link problem</h1>
+            <h1 className="text-lg font-semibold text-gray-900 mb-2">{t('emailLogin.title')}</h1>
             <p className="text-sm text-gray-600 mb-5">{error}</p>
             <button
               onClick={() => navigate('/login', { replace: true })}
               className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700"
             >
-              Go to login
+              {t('shared.goToLogin')}
             </button>
           </>
         ) : (
           <>
             <div className="w-10 h-10 mx-auto mb-4 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
-            <p className="text-sm text-gray-600">Signing you in…</p>
+            <p className="text-sm text-gray-600">{t('emailLogin.signingIn')}</p>
           </>
         )}
       </div>

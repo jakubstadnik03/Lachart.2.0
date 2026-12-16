@@ -10,9 +10,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthProvider';
 import { getReturnSession, clearReturnSession } from '../utils/impersonation';
+import { useTranslation } from '../i18n';
 
 export default function ImpersonationBar() {
   const { login, user, token } = useAuth();
+  const { t } = useTranslation('nav');
   const [ret, setRet] = useState(() => getReturnSession());
   const [leaving, setLeaving] = useState(false);
 
@@ -60,14 +62,14 @@ export default function ImpersonationBar() {
 
   if (!ret) return null;
 
-  const who = user?.name || user?.email || 'this athlete';
+  const who = user?.name || user?.email || t('impersonation.thisAthlete');
 
   return (
     <div className="sticky top-0 z-[10060] w-full bg-amber-500 text-white shadow-md">
       <div className="mx-auto flex max-w-[1700px] flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-[12px] sm:text-[13px]">
-        <span className="font-semibold">Signed in as {who}</span>
+        <span className="font-semibold">{t('impersonation.signedInAs', { who })}</span>
         <span className="hidden text-amber-100 sm:inline">
-          — you are looking at someone else&apos;s data
+          {t('impersonation.note')}
         </span>
         <button
           type="button"
@@ -75,7 +77,7 @@ export default function ImpersonationBar() {
           disabled={leaving}
           className="ml-auto rounded-md bg-white/95 px-2.5 py-1 text-[12px] font-bold text-amber-700 transition-colors hover:bg-white disabled:opacity-60"
         >
-          {leaving ? 'Switching…' : `Back to ${ret.user.name || 'admin'}`}
+          {leaving ? t('impersonation.switching') : t('impersonation.backTo', { name: ret.user.name || t('impersonation.admin') })}
         </button>
       </div>
     </div>

@@ -9,6 +9,9 @@
  */
 import React, { useState, useMemo, useEffect } from 'react';
 import Modal from '../Modal';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('atp');
 
 /** Monday of the week containing `date`, as YYYY-MM-DD. */
 function mondayOf(date) {
@@ -26,11 +29,11 @@ function addYears(dateStr, n) {
 }
 
 const SPORTS = [
-  { id: 'bike', label: 'Cycling' },
-  { id: 'run', label: 'Running' },
-  { id: 'triathlon', label: 'Triathlon' },
-  { id: 'swim', label: 'Swimming' },
-  { id: 'other', label: 'Other' },
+  { id: 'bike', labelKey: 'common:sports.bike' },
+  { id: 'run', labelKey: 'common:sports.run' },
+  { id: 'triathlon', labelKey: 'common:sports.triathlon' },
+  { id: 'swim', labelKey: 'common:sports.swim' },
+  { id: 'other', labelKey: 'common:sports.other' },
 ];
 
 export default function AtpSetupModal({
@@ -41,6 +44,7 @@ export default function AtpSetupModal({
   suggestedPeakTss = null,
   saving = false,
 }) {
+  useTranslation('atp'); // re-render on a language change
   const defaultStart = useMemo(() => mondayOf(new Date()), []);
   const [name, setName] = useState('');
   const [startDate, setStartDate] = useState(defaultStart);
@@ -82,9 +86,9 @@ export default function AtpSetupModal({
   const submit = async (e) => {
     e?.preventDefault();
     setError(null);
-    if (!startDate || !endDate) return setError('Pick a start and end date.');
-    if (endDate <= startDate) return setError('The season has to end after it starts.');
-    if (weekCount > 200) return setError('That is more than four years — shorten the season.');
+    if (!startDate || !endDate) return setError(tr('pickDates'));
+    if (endDate <= startDate) return setError(tr('endAfter'));
+    if (weekCount > 200) return setError(tr('tooLong'));
     try {
       await onSave({
         name: name.trim() || undefined,
@@ -95,16 +99,16 @@ export default function AtpSetupModal({
         ...(isEdit ? {} : { autoPeriodize }),
       });
     } catch (err) {
-      setError(err?.response?.data?.error || err.message || 'Could not save the plan.');
+      setError(err?.response?.data?.error || err.message || tr('saveFailed'));
     }
     return undefined;
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? 'Season settings' : 'New annual training plan'}>
+    <Modal isOpen={isOpen} onClose={onClose} title={isEdit ? tr('seasonSettings') : tr('newPlan')}>
       <form onSubmit={submit} className="p-4 space-y-4 max-w-md">
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Plan name</label>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">{tr('planName')}</label>
           <input
             type="text"
             value={name}
@@ -116,29 +120,29 @@ export default function AtpSetupModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Season starts</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">{tr('starts')}</label>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary/30"
             />
-            <p className="text-[10px] text-slate-400 mt-1">Snaps to the Monday of that week</p>
+            <p className="text-[10px] text-slate-400 mt-1">{tr('snaps')}</p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Season ends</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">{tr('ends')}</label>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary/30"
             />
-            <p className="text-[10px] text-slate-400 mt-1">{weekCount} weeks</p>
+            <p className="text-[10px] text-slate-400 mt-1">{tr('nWeeks', { n: weekCount })}</p>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Peak weekly TSS</label>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">{tr('peak')}</label>
           <input
             type="number"
             min="100"
@@ -148,8 +152,7 @@ export default function AtpSetupModal({
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary/30"
           />
           <p className="text-[11px] text-slate-500 mt-1">
-            The hardest week of the year. Every period scales off it — a Base 3 or Build week
-            reaches it, a recovery week sits near 60%.
+            {tr('peakHint')}
             {suggestedPeakTss > 0 && (
               <>
                 {' '}
@@ -158,22 +161,22 @@ export default function AtpSetupModal({
                   onClick={() => setPeakWeeklyTss(suggestedPeakTss)}
                   className="text-primary font-semibold hover:underline"
                 >
-                  Use {suggestedPeakTss}
+                  {tr('use', { n: suggestedPeakTss })}
                 </button>
-                {' '}— your biggest week in the last year.
+                {' '}{tr('biggest')}
               </>
             )}
           </p>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-600 mb-1">Main sport</label>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">{tr('mainSport')}</label>
           <select
             value={sport}
             onChange={(e) => setSport(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary/30"
           >
-            {SPORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            {SPORTS.map((s) => <option key={s.id} value={s.id}>{tr(s.labelKey)}</option>)}
           </select>
         </div>
 
@@ -186,9 +189,8 @@ export default function AtpSetupModal({
               className="mt-0.5 rounded text-primary focus:ring-primary/30"
             />
             <span className="text-xs text-slate-600">
-              <span className="font-semibold text-slate-700">Lay out the periods for me.</span>{' '}
-              Builds base, build, peak and race blocks backwards from each A-priority race
-              already on the calendar. Every week stays editable afterwards.
+              <span className="font-semibold text-slate-700">{tr('layOut')}</span>{' '}
+              {tr('layOutHint')}
             </span>
           </label>
         )}
@@ -203,14 +205,14 @@ export default function AtpSetupModal({
             onClick={onClose}
             className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800"
           >
-            Cancel
+            {tr('common:actions.cancel')}
           </button>
           <button
             type="submit"
             disabled={saving}
             className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark disabled:opacity-50"
           >
-            {saving ? 'Saving…' : isEdit ? 'Save' : 'Create plan'}
+            {saving ? tr('common:actions.saving') : isEdit ? tr('common:actions.save') : tr('createPlan')}
           </button>
         </div>
       </form>

@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../services/api';
+import { useTranslation } from '../i18n';
 
 const AthleteSelector = ({ selectedAthleteId, onAthleteChange, user, allowPendingSelection = false }) => {
   const [athletes, setAthletes] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation('nav');
   const currentPath = location.pathname.split('/')[1]; // Získá 'dashboard', 'training', nebo 'testing'
 
   const loadAthletes = useCallback(async () => {
@@ -75,7 +77,7 @@ const AthleteSelector = ({ selectedAthleteId, onAthleteChange, user, allowPendin
   };
 
   if (loading) {
-    return <div className="mb-4 sm:mb-6">Loading athletes...</div>;
+    return <div className="mb-4 sm:mb-6">{t('athleteSelector.loading')}</div>;
   }
 
   return (
@@ -96,10 +98,10 @@ const AthleteSelector = ({ selectedAthleteId, onAthleteChange, user, allowPendin
             paddingRight: '2.5rem'
           }}
         >
-          <option value="">Select athlete</option>
+          <option value="">{t('athleteSelector.select')}</option>
           {user && user.role === 'coach' && (
             <option key={user._id} value={user._id}>
-              {user.name} {user.surname} (Me)
+              {t('athleteSelector.me', { name: `${user.name} ${user.surname}` })}
             </option>
           )}
           {athletes.map((athlete) => (
@@ -108,10 +110,9 @@ const AthleteSelector = ({ selectedAthleteId, onAthleteChange, user, allowPendin
               value={athlete._id}
               disabled={Boolean(!allowPendingSelection && (athlete.invitationPending || athlete.coachLinkStatus === 'pending'))}
             >
-              {athlete.name} {athlete.surname}
               {athlete.invitationPending || athlete.coachLinkStatus === 'pending'
-                ? ' (Waiting for confirmation)'
-                : ''}
+                ? t('athleteSelector.waiting', { name: `${athlete.name} ${athlete.surname}` })
+                : `${athlete.name} ${athlete.surname}`}
             </option>
           ))}
         </select>

@@ -1,6 +1,9 @@
 /**
  * Report native app usage to the server (throttled) so admin can see who uses the mobile app.
  */
+import { getLanguage } from '../i18n';
+import { getReturnSession } from './impersonation';
+
 const THROTTLE_MS = 5 * 60 * 1000;
 let lastPingAt = 0;
 
@@ -18,6 +21,9 @@ async function getNativeAppMeta() {
   return {
     platform: Capacitor.getPlatform(),
     appVersion,
+    // So pushes come in the language on this screen. An admin inside someone
+    // else's account must not leave their own language behind there.
+    ...(getReturnSession() ? {} : { language: getLanguage() }),
   };
 }
 

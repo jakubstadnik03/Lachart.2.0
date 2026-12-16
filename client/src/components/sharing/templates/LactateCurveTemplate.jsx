@@ -12,6 +12,11 @@ import React, { useMemo } from 'react';
 import { fmtViewerPace } from '../../../utils/viewerUnits';
 import { KM_PER_MILE, testRunPaceStoredPerMile } from '../../../utils/unitsConverter';
 import { withShortenedLastLevel } from '../../../utils/lactateThresholdEngine';
+import { getFixedT } from '../../../i18n';
+import { getLocale } from '../../../i18n/format';
+import tc from '../../../i18n/content';
+
+const tr = getFixedT('sharing');
 
 const W = 1080;
 const H = 1920;
@@ -76,7 +81,7 @@ export default function LactateCurveTemplate({ test = {}, thresholds = null, acc
     : null;
 
   const dateStr = test.date
-    ? new Date(test.date).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(test.date).toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
 
   return (
@@ -101,7 +106,7 @@ export default function LactateCurveTemplate({ test = {}, thresholds = null, acc
       <rect x={W / 2 - 60} y="258" width="120" height="6" rx="3" fill={accent} />
       <text x={W / 2} y="360" textAnchor="middle"
         style={{ fontFamily: '-apple-system, "SF Pro Display", system-ui, sans-serif', fontSize: 48, fontWeight: 700, fill: 'rgba(255,255,255,.92)' }}>
-        Lactate test · {sport.charAt(0).toUpperCase() + sport.slice(1)}
+        {tr('testSport', { sport: sport === 'bike' ? tc('Bike') : sport === 'run' ? tc('Run') : sport === 'swim' ? tc('Swim') : sport.charAt(0).toUpperCase() + sport.slice(1) })}
       </text>
       {dateStr && (
         <text x={W / 2} y="430" textAnchor="middle"
@@ -163,7 +168,7 @@ export default function LactateCurveTemplate({ test = {}, thresholds = null, acc
       {/* X-axis label */}
       <text x={W / 2} y={CHART_Y1 + 60} textAnchor="middle"
         style={{ fontFamily: '-apple-system, "SF Pro Display", system-ui, sans-serif', fontSize: 32, fontWeight: 700, fill: 'rgba(255,255,255,.6)' }}>
-        {isPace ? 'Pace' : 'Power (W)'}
+        {isPace ? tc('Pace') : tr('powerW')}
       </text>
     </svg>
   );

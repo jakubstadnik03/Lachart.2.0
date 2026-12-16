@@ -25,6 +25,11 @@ import SymptomLoadChart from '../components/Health/SymptomLoadChart';
 import { EpisodeProgressPanel } from '../components/Health/ReturnProgressChart';
 import NativeCheckInSheet from '../components/Health/NativeCheckInSheet';
 import NativeNewEpisodeSheet from '../components/Health/NativeNewEpisodeSheet';
+import tc from '../i18n/content';
+import { getFixedT, useTranslation } from '../i18n';
+import ht from '../components/Health/healthText';
+
+const tr = getFixedT('health');
 
 /** Other health surfaces refetch on this rather than polling. */
 export const HEALTH_CHANGED_EVENT = 'health:changed';
@@ -33,6 +38,7 @@ export const HEALTH_CHANGED_EVENT = 'health:changed';
 const EVENT_SOURCE = 'native-health-page';
 
 export default function NativeHealthPage({ user, athleteId: externalAthleteId }) {
+  useTranslation('health'); // re-render on a language change
   useNativeTabScrollToTop('health');
 
   // Coaches viewing an athlete pass that athlete's id; an athlete viewing their
@@ -74,7 +80,7 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
       }));
       setCheckInsByEpisode(series);
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Could not load');
+      setError(e?.response?.data?.error || e.message || tr('loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -121,13 +127,13 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
         {/* ─── Header ─── */}
         <div style={{ ...styles.header, ...cardEntry(0) }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={styles.title}>Health</div>
+            <div style={styles.title}>{tr('title')}</div>
             <div style={styles.subtitle}>
               {loading
-                ? 'Loading…'
+                ? tr('common:status.loading')
                 : openCount === 0
-                  ? 'Nothing open'
-                  : `${openCount} open · injuries, illness and getting back`}
+                  ? tr('nothingOpen')
+                  : tr('openCount', { n: openCount })}
             </div>
           </div>
           <button
@@ -140,7 +146,7 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            Log
+            {tr('log')}
           </button>
         </div>
 
@@ -169,11 +175,10 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
                   </svg>
                 </div>
                 <div style={{ fontSize: 15, fontWeight: 800, color: '#0A0E1A' }}>
-                  Nothing open, good
+                  {tr('nothingGood')}
                 </div>
                 <p style={{ fontSize: 12.5, color: '#6B7280', lineHeight: 1.55, marginTop: 8 }}>
-                  If something starts niggling, log it early. A niggle tracked from day one is a much
-                  shorter story than one you notice three weeks in.
+                  {tr('logEarly')}
                 </p>
                 <button
                   type="button"
@@ -188,7 +193,7 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
                     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                   }}
                 >
-                  Log an injury or illness
+                  {tr('logNew')}
                 </button>
               </GlassCard>
             </div>
@@ -208,7 +213,7 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
 
           {!loading && past.length > 0 && (
             <div style={cardEntry(items.length + 1)}>
-              <div style={{ ...styles.sectionLabel, margin: '6px 4px 6px' }}>History</div>
+              <div style={{ ...styles.sectionLabel, margin: '6px 4px 6px' }}>{tr('history')}</div>
               <GlassCard style={{ padding: '4px 14px' }}>
                 {past.map((ep, i) => {
                   const entry = catalog.catalog.find((c) => c.id === ep.catalogId);
@@ -229,7 +234,7 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
                           fontSize: 13, fontWeight: 700, color: '#0A0E1A',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                         }}>
-                          {entry?.shortLabel || entry?.label || ep.catalogId}
+                          {ht(entry?.shortLabel || entry?.label || ep.catalogId)}
                           {ep.side !== 'n/a' ? ` · ${ep.side}` : ''}
                         </div>
                         <div style={{
@@ -291,6 +296,7 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
 // ── One open episode ──────────────────────────────────────────────────────
 
 function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
+  useTranslation('health'); // re-render on a language change
   const { episode, catalogEntry, gate, checkedInToday } = item || {};
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
@@ -332,7 +338,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
           <span className={colors.dot} style={{ width: 10, height: 10, borderRadius: 9999, flexShrink: 0 }} />
           <div className={colors.text} style={{ fontSize: 13, fontWeight: 800, minWidth: 0 }}>
-            {LIGHT_LABELS[light]}
+            {tc(LIGHT_LABELS[light])}
           </div>
           {!checkedInToday && (
             <span style={{
@@ -342,7 +348,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
               padding: '4px 8px', borderRadius: 9999,
               background: 'rgba(255,255,255,.75)', color: '#6B7280',
             }}>
-              No check-in
+              {tr('noCheckIn')}
             </span>
           )}
         </div>
@@ -361,9 +367,9 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
                   <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
                 </svg>
                 <div style={{ minWidth: 0 }}>
-                  <div className={colors.text} style={{ fontSize: 12, fontWeight: 800 }}>{r.title}</div>
+                  <div className={colors.text} style={{ fontSize: 12, fontWeight: 800 }}>{ht(r.title)}</div>
                   <div style={{ fontSize: 11.5, color: '#4B5563', lineHeight: 1.45, marginTop: 1 }}>
-                    {r.body}
+                    {ht(r.body)}
                   </div>
                 </div>
               </div>
@@ -376,7 +382,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             marginTop: 9, fontSize: 11.5, lineHeight: 1.45, color: '#B91C1C',
             background: 'rgba(255,255,255,.75)', borderRadius: 10, padding: '9px 11px',
           }}>
-            This is not a training-load problem. Please get it looked at before your next session.
+            {tr('seeDoctor')}
           </div>
         )}
       </div>
@@ -387,14 +393,14 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
           fontSize: 14, fontWeight: 800, color: '#0A0E1A',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>
-          {catalogEntry.shortLabel || catalogEntry.label}
-          {episode.side && episode.side !== 'n/a' ? ` · ${episode.side}` : ''}
+          {ht(catalogEntry.shortLabel || catalogEntry.label)}
+          {episode.side && episode.side !== 'n/a' ? ` · ${tc(episode.side)}` : ''}
         </div>
         <div style={{ fontSize: 11, color: '#6B7280', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
-          Day {dayNumber}
-          {episode.isRecurrence && ' · repeat'}
+          {tr('day', { n: dayNumber })}
+          {episode.isRecurrence && ` · ${tr('repeat')}`}
           {episode.stepBackCount > 0
-            && ` · ${episode.stepBackCount} step-back${episode.stepBackCount > 1 ? 's' : ''}`}
+            && ` · ${tr('stepBacks', { count: episode.stepBackCount })}`}
         </div>
 
         {/* Stage track */}
@@ -415,7 +421,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             gap: 8, marginTop: 7,
           }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: '#0A0E1A', minWidth: 0 }}>
-              {stage?.name}
+              {ht(stage?.name)}
               <span style={{ fontWeight: 600, color: '#9CA3AF' }}>
                 {' '}· {stageIndex + 1}/{stages.length}
               </span>
@@ -425,7 +431,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
                 fontSize: 11, color: '#6B7280', flexShrink: 0,
                 fontVariantNumeric: 'tabular-nums',
               }}>
-                {gate.volumePctOfBaseline}% of pre-injury
+                {tr('preInjury', { pct: gate.volumePctOfBaseline })}
               </div>
             )}
           </div>
@@ -436,29 +442,29 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             marginTop: 10, fontSize: 12, lineHeight: 1.5, color: '#374151',
             background: 'rgba(118,126,181,.07)', borderRadius: 12, padding: '10px 12px',
           }}>
-            {stage.focus}
+            {ht(stage.focus)}
           </div>
         )}
 
         <div style={{ marginTop: 8, fontSize: 11.5, color: '#6B7280', fontStyle: 'italic', lineHeight: 1.45 }}>
-          {loadResponseHeadline(catalogEntry)}
+          {tc(loadResponseHeadline(catalogEntry))}
         </div>
 
         {/* Today's ceiling */}
         {caps && (
           <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
             <CapTile
-              label="Weekly ceiling"
+              label={tr('weeklyCeiling')}
               value={
                 caps.runningAllowed === false
-                  ? 'No running'
+                  ? tr('noRunning')
                   : caps.weeklyDistanceCapM != null
                     ? formatDistance(caps.weeklyDistanceCapM)
                     : formatDuration(caps.weeklyDurationCapS)
               }
             />
             <CapTile
-              label={caps.speedCapMps != null ? `Speed ceiling (${caps.speedCapPct}%)` : 'Sessions / week'}
+              label={caps.speedCapMps != null ? tr('speedCeilingPct', { pct: caps.speedCapPct }) : tr('sessionsWeek')}
               value={
                 caps.speedCapMps != null
                   ? formatPace(caps.speedCapMps)
@@ -467,7 +473,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             />
             {caps.allowedZones?.length > 0 && (
               <CapTile
-                label="Zones"
+                label={tr('zones')}
                 value={
                   caps.allowedZones.length > 1
                     ? `${caps.allowedZones[0]}-${caps.allowedZones[caps.allowedZones.length - 1]}`
@@ -485,7 +491,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             ladder={stage.speedProgression}
             reached={episode.speedPctReached}
             busy={busy}
-            onClear={() => run(() => markSpeedStepCleared(episode._id), 'Could not update')}
+            onClear={() => run(() => markSpeedStepCleared(episode._id), tr('updateFailed'))}
           />
         )}
 
@@ -495,7 +501,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
         {gate?.stageGate?.conditions?.length > 0 && (
           <div style={{ marginTop: 14, paddingTop: 11, borderTop: '1px solid rgba(118,126,181,.14)' }}>
             <div style={styles.sectionLabel}>
-              {gate.stageGate.met ? 'Ready for the next stage' : 'To unlock the next stage'}
+              {gate.stageGate.met ? tr('ready') : tr('toUnlock')}
             </div>
             <div style={{ marginTop: 6 }}>
               {gate.stageGate.conditions.map((c) => (
@@ -514,7 +520,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}>
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
             </svg>
-            Final stage - the episode closes itself once you have been clear for a few weeks.
+            {tr('finalStage')}
           </div>
         )}
 
@@ -553,7 +559,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
           }}
         >
-          {checkedInToday ? 'Update check-in' : 'Check in'}
+          {checkedInToday ? tr('updateCheckIn') : tr('checkIn')}
         </button>
 
         {(gate?.canAdvance || (gate?.stepBack && stageIndex > 0)) && (
@@ -562,7 +568,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => run(() => advanceStage(episode._id), 'Could not advance')}
+                onClick={() => run(() => advanceStage(episode._id), tr('advanceFailed'))}
                 style={{
                   flex: 1,
                   padding: '12px 14px', borderRadius: 12,
@@ -573,7 +579,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
                   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                 }}
               >
-                Next stage
+                {tr('nextStage')}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
                 </svg>
@@ -585,7 +591,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
                 disabled={busy}
                 onClick={() => run(
                   () => stepBackStage(episode._id, gate?.reasons?.[0]?.title || 'Symptoms flared'),
-                  'Could not step back',
+                  tr('stepBackFailed'),
                 )}
                 style={{
                   flex: 1,
@@ -601,7 +607,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="9 14 4 9 9 4" /><path d="M20 20v-7a4 4 0 0 0-4-4H4" />
                 </svg>
-                Step back
+                {tr('stepBack')}
               </button>
             )}
           </div>
@@ -621,7 +627,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
               WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
             }}
           >
-            Mark as fully resolved
+            {tr('resolved')}
           </button>
         )}
 
@@ -653,7 +659,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
       setMode(null);
       onChanged?.();
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Did not work');
+      setError(e?.response?.data?.error || e.message || tr('didNotWork'));
     } finally {
       setBusy(false);
     }
@@ -679,7 +685,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
           cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
         }}
       >
-        Edit or delete
+        {tr('editOrDelete')}
       </button>
     );
   }
@@ -689,11 +695,11 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
       {mode === 'menu' && (
         <>
           <button type="button" style={rowStyle} onClick={() => setMode('date')}>
-            Correct the start date
+            {tr('correctStart')}
           </button>
           {(catalogEntry.stages || []).length > 1 && (
             <button type="button" style={rowStyle} onClick={() => setMode('stage')}>
-              Set the current stage
+              {tr('setStage')}
             </button>
           )}
           <button
@@ -701,14 +707,14 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
             style={{ ...rowStyle, color: '#B84238', borderColor: 'rgba(184,66,56,.28)' }}
             onClick={() => setMode('delete')}
           >
-            Delete this episode
+            {tr('deleteEpisode')}
           </button>
           <button
             type="button"
             style={{ ...rowStyle, background: 'transparent', border: 'none', color: '#8A90B8', marginBottom: 0 }}
             onClick={() => setMode(null)}
           >
-            Cancel
+            {tr('common:actions.cancel')}
           </button>
         </>
       )}
@@ -716,7 +722,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
       {mode === 'date' && (
         <div>
           <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A', marginBottom: 7 }}>
-            When did it actually start?
+            {tr('whenStart')}
           </div>
           <input
             type="date"
@@ -730,7 +736,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
             }}
           />
           <div style={{ fontSize: 11, color: '#6B7280', marginTop: 6, lineHeight: 1.4 }}>
-            This recalculates your pre-injury baseline, since that is the eight weeks before onset.
+            {tr('recalc')}
           </div>
           {error && <div style={{ fontSize: 11.5, color: '#B84238', marginTop: 6 }}>{error}</div>}
           <NativeAdminButtons
@@ -745,7 +751,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
       {mode === 'stage' && (
         <div>
           <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A', marginBottom: 7 }}>
-            Which stage are you on?
+            {tr('whichStage')}
           </div>
           {(catalogEntry.stages || []).map((s, i) => (
             <button
@@ -758,7 +764,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
                 background: i === episode.currentStageIndex ? 'rgba(118,126,181,.16)' : rowStyle.background,
               }}
             >
-              {i + 1}. {s.name}
+              {i + 1}. {ht(s.name)}
             </button>
           ))}
           {error && <div style={{ fontSize: 11.5, color: '#B84238', marginTop: 6 }}>{error}</div>}
@@ -767,16 +773,16 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
             style={{ ...rowStyle, background: 'transparent', border: 'none', color: '#8A90B8', marginBottom: 0 }}
             onClick={() => setMode('menu')}
           >
-            Cancel
+            {tr('common:actions.cancel')}
           </button>
         </div>
       )}
 
       {mode === 'delete' && (
         <div>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A' }}>Delete this episode?</div>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A' }}>{tr('deleteQ')}</div>
           <div style={{ fontSize: 11, color: '#6B7280', marginTop: 5, lineHeight: 1.4 }}>
-            Its check-ins and its band on the calendar go with it. This cannot be undone.
+            {tr('deleteHint')}
           </div>
           {error && <div style={{ fontSize: 11.5, color: '#B84238', marginTop: 6 }}>{error}</div>}
           <NativeAdminButtons
@@ -804,7 +810,7 @@ function NativeAdminButtons({ busy, onCancel, onConfirm, confirmLabel, danger })
           cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
         }}
       >
-        Cancel
+        {tr('common:actions.cancel')}
       </button>
       <button
         type="button"
@@ -817,7 +823,7 @@ function NativeAdminButtons({ busy, onCancel, onConfirm, confirmLabel, danger })
           cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
         }}
       >
-        {busy ? 'Working...' : confirmLabel}
+        {busy ? tr('working') : confirmLabel}
       </button>
     </div>
   );
@@ -851,7 +857,7 @@ function SpeedLadder({ ladder, reached, onClear, busy }) {
   const next = ladder.find((v) => v > (reached || 0));
   return (
     <div style={{ marginTop: 14, paddingTop: 11, borderTop: '1px solid rgba(118,126,181,.14)' }}>
-      <div style={styles.sectionLabel}>Speed progression</div>
+      <div style={styles.sectionLabel}>{tr('speedProg')}</div>
       <div style={{ display: 'flex', gap: 4, margin: '7px 0 9px' }}>
         {ladder.map((pct) => {
           const done = (reached || 0) >= pct;
@@ -888,10 +894,10 @@ function SpeedLadder({ ladder, reached, onClear, busy }) {
             WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
           }}
         >
-          I completed {next}% pain-free, unlock the next step
+          {tr('speedDone', { pct: next })}
         </button>
       ) : (
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#15803D' }}>Full speed cleared.</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: '#15803D' }}>{tr('fullSpeed')}</div>
       )}
     </div>
   );
@@ -917,10 +923,10 @@ function GateCondition({ condition }) {
           color: condition.met ? '#9CA3AF' : '#374151',
           textDecoration: condition.met ? 'line-through' : 'none',
         }}>
-          {condition.label}
+          {ht(condition.label)}
         </div>
         {condition.detail && (
-          <div style={{ fontSize: 11, color: '#6B7280', marginTop: 2 }}>{condition.detail}</div>
+          <div style={{ fontSize: 11, color: '#6B7280', marginTop: 2 }}>{ht(condition.detail)}</div>
         )}
       </div>
     </div>

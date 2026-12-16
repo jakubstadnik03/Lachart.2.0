@@ -12,6 +12,8 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import { fitCP, predictAtDuration, formatCpValue } from './cpCalculator';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 // Idempotent — ChartJS.register accepts repeat calls and dedupes.
 ChartJS.register(LineElement, PointElement, CategoryScale, LinearScale, Title, Tooltip, Legend, Filler);
@@ -24,6 +26,7 @@ ChartJS.register(LineElement, PointElement, CategoryScale, LinearScale, Title, T
  * at the top of the chart).
  */
 export function HyperbolaChart({ efforts, sport = 'bike', height = 220 }) {
+  const { t: tr } = useTranslation('testAnalysis');
   const data = useMemo(() => {
     const fit = fitCP(efforts, sport);
     if (!fit.valid) return null;
@@ -51,7 +54,7 @@ export function HyperbolaChart({ efforts, sport = 'bike', height = 220 }) {
     return {
       datasets: [
         {
-          label: `Model P(t) = CP + W'/t`,
+          label: tr('cpCharts.model'),
           data: curve,
           borderColor: '#6366f1',
           backgroundColor: 'transparent',
@@ -71,7 +74,7 @@ export function HyperbolaChart({ efforts, sport = 'bike', height = 220 }) {
           fill: false,
         },
         {
-          label: 'Efforts',
+          label: tr('cpCharts.efforts'),
           data: measured,
           borderColor: '#f59e0b',
           backgroundColor: '#f59e0b',
@@ -84,12 +87,12 @@ export function HyperbolaChart({ efforts, sport = 'bike', height = 220 }) {
       // expose isPace so options below can flip the Y axis
       _isPace: isPace,
     };
-  }, [efforts, sport]);
+  }, [efforts, sport, tr]);
 
   if (!data) {
     return (
       <div className="h-[120px] flex items-center justify-center text-xs text-gray-400">
-        Add a second effort to see the model curve.
+        {tr('cpCharts.addSecond')}
       </div>
     );
   }
@@ -125,7 +128,7 @@ export function HyperbolaChart({ efforts, sport = 'bike', height = 220 }) {
         type: 'linear',
         min: 60,
         max: 3600,
-        title: { display: true, text: 'Duration', font: { size: 10 }, color: '#6b7280' },
+        title: { display: true, text: tr('common:metrics.duration'), font: { size: 10 }, color: '#6b7280' },
         ticks: {
           font: { size: 10 },
           color: '#9ca3af',
@@ -140,7 +143,7 @@ export function HyperbolaChart({ efforts, sport = 'bike', height = 220 }) {
         reverse: isPace,
         title: {
           display: true,
-          text: sport === 'bike' ? 'Power (W)' : sport === 'swim' ? 'Pace /100m' : 'Pace /km',
+          text: sport === 'bike' ? tr('cpCharts.powerW') : sport === 'swim' ? tr('cpCharts.paceSwim') : tr('cpCharts.paceRun'),
           font: { size: 10 },
           color: '#6b7280',
         },
@@ -165,6 +168,8 @@ export function HyperbolaChart({ efforts, sport = 'bike', height = 220 }) {
  * Trend chart — CP progression across multiple tests for the same sport.
  */
 export function CPTrendChart({ tests, sport = 'bike', height = 180 }) {
+  const { t: tr } = useTranslation('testAnalysis');
+  const dateLocale = getLocale('en');
   const data = useMemo(() => {
     if (!Array.isArray(tests) || tests.length === 0) return null;
     const ordered = tests
@@ -174,7 +179,7 @@ export function CPTrendChart({ tests, sport = 'bike', height = 180 }) {
     return {
       // Use category axis (no chartjs-adapter dependency needed). Labels are
       // short ISO-ish dates; tooltip has the long form.
-      labels: ordered.map(t => new Date(t.date).toLocaleDateString('en', { month: 'short', day: 'numeric', year: '2-digit' })),
+      labels: ordered.map(t => new Date(t.date).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric', year: '2-digit' })),
       datasets: [
         {
           label: `CP — ${sport}`,
@@ -190,7 +195,7 @@ export function CPTrendChart({ tests, sport = 'bike', height = 180 }) {
         },
       ],
     };
-  }, [tests, sport]);
+  }, [tests, sport, dateLocale]);
 
   if (!data) return null;
 
@@ -223,7 +228,7 @@ export function CPTrendChart({ tests, sport = 'bike', height = 180 }) {
         reverse: isPace,
         title: {
           display: true,
-          text: sport === 'bike' ? 'CP (W)' : 'CP (pace)',
+          text: sport === 'bike' ? 'CP (W)' : tr('cpCharts.cpPace'),
           font: { size: 10 },
           color: '#6b7280',
         },

@@ -44,6 +44,10 @@ import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { isCapacitorNative } from '../utils/isNativeApp';
 import api from '../services/api';
 import { useNotification } from '../context/NotificationContext';
+import { getFixedT, useTranslation } from '../i18n';
+import tc from '../i18n/content';
+
+const tr = getFixedT('workout');
 
 // ─── Colours (matching WorkoutBuilder palette) ───────────────────────────────
 const STEP_COLORS = {
@@ -185,7 +189,7 @@ function PowerGauge({ actual, target, size = 200, zoneLabel = null }) {
             {pctInt}%
           </text>
           <text x={cx} y={cy + size * 0.12} textAnchor="middle" fontSize={size * 0.06} fontWeight="500" fill="#9ca3af">
-            of target
+            {tr('ofTarget')}
           </text>
         </>
       ) : (
@@ -204,6 +208,7 @@ function PowerGauge({ actual, target, size = 200, zoneLabel = null }) {
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function WorkoutExecutionPage() {
+  useTranslation('workout'); // re-render on a language change
   const { plannedWorkoutId } = useParams();
   const [searchParams] = useSearchParams();
   const athleteId = searchParams.get('athleteId');
@@ -441,7 +446,7 @@ export default function WorkoutExecutionPage() {
           context: ctx,
         });
       } catch (err) {
-        addNotification('Failed to load workout', 'error');
+        addNotification(tr('loadFailed'), 'error');
         navigate(-1);
       } finally {
         setLoading(false);
@@ -553,7 +558,7 @@ export default function WorkoutExecutionPage() {
     const raw = String(lactateInput || '').trim().replace(',', '.');
     const value = Number(raw);
     if (!Number.isFinite(value) || value <= 0 || value > 30) {
-      addNotification('Enter a value between 0.1 and 30 mmol/L', 'error');
+      addNotification(tr('laRange'), 'error');
       return;
     }
     setLactateSubmitting(true);
@@ -576,10 +581,10 @@ export default function WorkoutExecutionPage() {
       setLactateInput('');
       setLactateNote('');
       setShowLactateSheet(false);
-      addNotification(`Lactate ${value.toFixed(1)} mmol/L saved`, 'success');
+      addNotification(tr('laSaved', { v: value.toFixed(1) }), 'success');
     } catch (e) {
       console.error('[lactate] save failed', e);
-      addNotification('Failed to save lactate — try again', 'error');
+      addNotification(tr('laFailed'), 'error');
     } finally {
       setLactateSubmitting(false);
     }
@@ -654,17 +659,17 @@ export default function WorkoutExecutionPage() {
         console.warn('[workout] FIT download failed:', dlErr);
       }
       if (result?.strava?.activityId) {
-        addNotification('Workout saved and uploaded to Strava.', 'success');
+        addNotification(tr('savedStrava'), 'success');
       } else if (result?.strava?.error) {
-        addNotification(`Saved. Strava upload failed: ${result.strava.error}`, 'warning');
+        addNotification(tr('savedStravaFail', { error: result.strava.error }), 'warning');
       } else if (uploadToStrava && stravaConnected) {
-        addNotification('Workout saved. Strava is processing the upload.', 'success');
+        addNotification(tr('savedStravaWait'), 'success');
       } else {
-        addNotification('Workout saved with FIT file (laps included).', 'success');
+        addNotification(tr('savedFit'), 'success');
       }
     } catch (e) {
       console.error('[workout] complete failed:', e);
-      addNotification(e?.response?.data?.message || 'Failed to save workout', 'error');
+      addNotification(e?.response?.data?.message || tr('saveFailed'), 'error');
       setFinishSaving(false);
       return;
     }
@@ -680,9 +685,9 @@ export default function WorkoutExecutionPage() {
     if (!id) return;
     try {
       await downloadPlannedWorkoutFit(id, { athleteId, suggestedName: workout?.title || 'workout' });
-      addNotification('FIT file downloaded.', 'success');
+      addNotification(tr('fitOk'), 'success');
     } catch {
-      addNotification('Could not download FIT file.', 'error');
+      addNotification(tr('fitFailed'), 'error');
     }
   }, [savedWorkoutId, plannedWorkoutId, athleteId, workout?.title, addNotification]);
 
@@ -701,7 +706,7 @@ export default function WorkoutExecutionPage() {
       <div className="flex items-center justify-center h-screen bg-gray-950 text-white">
         <div className="text-center">
           <div className="w-12 h-12 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-400">Loading workout…</p>
+          <p className="text-gray-400">{tr('loading')}</p>
         </div>
       </div>
     );
@@ -711,8 +716,8 @@ export default function WorkoutExecutionPage() {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-950 text-white">
         <div className="text-center">
-          <p className="text-gray-400 mb-4">No steps found in this workout.</p>
-          <button onClick={() => navigate(-1)} className="px-4 py-2 rounded-lg bg-primary text-white">Go back</button>
+          <p className="text-gray-400 mb-4">{tr('noSteps')}</p>
+          <button onClick={() => navigate(-1)} className="px-4 py-2 rounded-lg bg-primary text-white">{tr('goBack')}</button>
         </div>
       </div>
     );
@@ -766,7 +771,7 @@ export default function WorkoutExecutionPage() {
       <div className="flex items-center justify-between px-2 py-2 border-b border-white/10 gap-1">
         <button
           onClick={handleAbandon}
-          aria-label="Exit workout"
+          aria-label={tr('exit')}
           className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-white/10 active:bg-white/15 transition-colors"
           style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
         >
@@ -777,7 +782,7 @@ export default function WorkoutExecutionPage() {
           <div className="flex-1 flex items-center justify-center gap-2 min-w-0 px-1">
             {/* Compact title + timer */}
             <div className="text-center min-w-0 flex-shrink-0 max-w-[120px]">
-              <p className="text-[11px] font-bold truncate text-white leading-tight">{workout.title || 'Workout'}</p>
+              <p className="text-[11px] font-bold truncate text-white leading-tight">{workout.title || tr('workout')}</p>
               <p className="text-[10px] text-gray-400 tabular-nums">{fmtTime(totalElapsed)} / {fmtTime(totalDuration)}</p>
             </div>
             {/* Live metric chips */}
@@ -812,7 +817,7 @@ export default function WorkoutExecutionPage() {
           </div>
         ) : (
           <div className="flex-1 text-center min-w-0">
-            <h1 className="text-sm font-bold truncate px-2">{workout.title || 'Workout'}</h1>
+            <h1 className="text-sm font-bold truncate px-2">{workout.title || tr('workout')}</h1>
             <p className="text-xs text-gray-400 tabular-nums">{fmtTime(totalElapsed)} / {fmtTime(totalDuration)}</p>
           </div>
         )}
@@ -822,10 +827,10 @@ export default function WorkoutExecutionPage() {
             <button
               type="button"
               onClick={() => setChartLayout((l) => (l === 'stack' ? 'row' : 'stack'))}
-              aria-label={chartLayout === 'stack' ? 'Charts side by side' : 'Charts stacked'}
+              aria-label={chartLayout === 'stack' ? tr('chartsSide') : tr('chartsStack')}
               className="w-11 h-11 flex items-center justify-center rounded-lg text-gray-400 hover:bg-white/10 active:bg-white/15 transition-all"
               style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-              title={chartLayout === 'stack' ? 'Side by side' : 'Stacked'}
+              title={chartLayout === 'stack' ? tr('side') : tr('stacked')}
             >
               {chartLayout === 'stack' ? (
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -841,14 +846,14 @@ export default function WorkoutExecutionPage() {
           {!isFinished && (
             <button
               onClick={() => setShowChart((s) => !s)}
-              aria-label={showChart ? 'Hide live chart' : 'Show live chart'}
+              aria-label={showChart ? tr('hideChart') : tr('showChart')}
               className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all ${
                 showChart
                   ? 'bg-primary/20 text-primary'
                   : 'text-gray-400 hover:bg-white/10 active:bg-white/15'
               }`}
               style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-              title={showChart ? 'Hide live chart' : 'Show live chart'}
+              title={showChart ? tr('hideChart') : tr('showChart')}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 17l6-6 4 4 7-7" />
@@ -859,14 +864,14 @@ export default function WorkoutExecutionPage() {
           {!isFinished && (
             <button
               onClick={() => setShowLapsSidebar((s) => !s)}
-              aria-label="Show all steps"
+              aria-label={tr('allStepsShow')}
               className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all ${
                 showLapsSidebar
                   ? 'bg-primary/20 text-primary'
                   : 'text-gray-400 hover:bg-white/10 active:bg-white/15'
               }`}
               style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-              title="Show all steps"
+              title={tr('allStepsShow')}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -877,13 +882,13 @@ export default function WorkoutExecutionPage() {
           {!isFinished && (
             <button
               onClick={() => setShowLactateSheet(true)}
-              aria-label="Record a lactate sample"
+              aria-label={tr('recordSample')}
               className="h-11 min-w-11 flex items-center justify-center gap-1 px-2 rounded-lg border border-amber-400/40 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20 active:bg-amber-400/30 transition-all"
               style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-              title="Record a lactate sample"
+              title={tr('recordSample')}
             >
               <BeakerIcon className="w-4 h-4" />
-              <span className="text-xs font-bold hidden xs:inline">+ Lac</span>
+              <span className="text-xs font-bold hidden xs:inline">{tr('plusLac')}</span>
               {lactateLogRef.current.length > 0 && (
                 <span className="ml-0.5 px-1.5 py-0 rounded-full bg-amber-400/30 text-[10px] font-bold">
                   {lactateLogRef.current.length}
@@ -899,14 +904,14 @@ export default function WorkoutExecutionPage() {
           {!isFinished && (
             <button
               onClick={() => setShowSettingsSheet(true)}
-              aria-label="Workout settings"
+              aria-label={tr('settings')}
               className={`w-11 h-11 flex items-center justify-center rounded-lg transition-all relative ${
                 ergMode
                   ? 'bg-primary/20 text-primary'
                   : 'text-gray-400 hover:bg-white/10 active:bg-white/15'
               }`}
               style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-              title="Settings · devices · ERG"
+              title={tr('settingsTip')}
             >
               <Cog6ToothIcon className="w-6 h-6" />
               {ergMode && (
@@ -965,9 +970,9 @@ export default function WorkoutExecutionPage() {
             className="text-center"
           >
             <CheckCircleIcon className="w-20 h-20 text-green-400 mx-auto mb-4" />
-            <h2 className="text-3xl font-bold mb-2">Workout Complete!</h2>
-            <p className="text-gray-400 mb-2">Total time: {fmtTime(totalElapsed)}</p>
-            <p className="text-gray-400 mb-6">{expandedSteps.length} steps completed</p>
+            <h2 className="text-3xl font-bold mb-2">{tr('complete')}</h2>
+            <p className="text-gray-400 mb-2">{tr('totalTimeX', { time: fmtTime(totalElapsed) })}</p>
+            <p className="text-gray-400 mb-6">{tr('stepsDone', { n: expandedSteps.length })}</p>
 
             {/* Summary chart of the entire workout */}
             {samplesRef.current.length > 0 && (
@@ -989,7 +994,7 @@ export default function WorkoutExecutionPage() {
                   onChange={(e) => setUploadToStrava(e.target.checked)}
                   className="rounded border-white/30"
                 />
-                Upload to Strava after save
+                {tr('uploadStrava')}
               </label>
             )}
 
@@ -1000,7 +1005,7 @@ export default function WorkoutExecutionPage() {
                   onClick={handleDownloadFitOnly}
                   className="px-6 py-3 rounded-2xl border border-white/20 text-white font-semibold hover:bg-white/10"
                 >
-                  Download FIT
+                  {tr('downloadFit')}
                 </button>
               )}
               <button
@@ -1009,11 +1014,11 @@ export default function WorkoutExecutionPage() {
                 disabled={finishSaving}
                 className="px-8 py-3 bg-primary rounded-2xl text-white font-bold text-lg hover:bg-primary/80 transition-colors disabled:opacity-50"
               >
-                {finishSaving ? 'Saving…' : 'Save & Finish'}
+                {finishSaving ? tr('common:actions.saving') : tr('saveFinish')}
               </button>
             </div>
             <p className="text-xs text-gray-500 mt-3 max-w-sm mx-auto">
-              Saves a .fit with one lap per workout step. You can upload to Garmin, TrainingPeaks, or Strava.
+              {tr('fitHint')}
             </p>
           </motion.div>
         ) : !hasStarted ? (
@@ -1104,7 +1109,7 @@ export default function WorkoutExecutionPage() {
                     className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1"
                     style={{ backgroundColor: col.bg + '33', color: col.bg, border: `1.5px solid ${col.bg}40` }}
                   >
-                    {currentStep?.label || currentStep?.stepType || 'Step'}
+                    {currentStep?.label || currentStep?.stepType || tr('step')}
                     {currentStep?._repeatIdx && (
                       <span className="ml-1 opacity-60">{currentStep._repeatIdx}/{currentStep._totalReps}</span>
                     )}
@@ -1116,7 +1121,7 @@ export default function WorkoutExecutionPage() {
                     {stepDuration > 0 ? fmtTime(stepRemaining) : fmtTime(stepElapsed)}
                   </div>
                   {stepDuration > 0 && (
-                    <p className="text-gray-600 text-[10px] mt-0.5">of {fmtTime(stepDuration)}</p>
+                    <p className="text-gray-600 text-[10px] mt-0.5">{tr('ofTime', { time: fmtTime(stepDuration) })}</p>
                   )}
                   {currentTargetWatts != null && (
                     <div className="flex items-center justify-center gap-1 mt-1">
@@ -1136,7 +1141,7 @@ export default function WorkoutExecutionPage() {
               {autoPausedAt && (
                 <div className="flex items-center gap-1 px-2 py-1 rounded-xl border border-amber-400/50 bg-amber-500/15 text-amber-200">
                   <span className="text-xs">⏸</span>
-                  <span className="text-[10px] font-bold">Auto-paused</span>
+                  <span className="text-[10px] font-bold">{tr('autoPaused')}</span>
                 </div>
               )}
 
@@ -1199,7 +1204,7 @@ export default function WorkoutExecutionPage() {
                     className="flex items-center gap-1 px-2 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-[10px]"
                     style={{ WebkitTapHighlightColor: 'transparent' }}
                   >
-                    <SignalIcon className="w-3 h-3" /> Trainer
+                    <SignalIcon className="w-3 h-3" /> {tr('trainer')}
                   </button>
                 ) : (
                   <button
@@ -1207,7 +1212,7 @@ export default function WorkoutExecutionPage() {
                     className="flex items-center gap-1 px-2 py-1 rounded-full border border-white/15 bg-white/[0.04] text-gray-400 text-[10px]"
                     style={{ WebkitTapHighlightColor: 'transparent' }}
                   >
-                    <SignalIcon className="w-3 h-3" /> Connect
+                    <SignalIcon className="w-3 h-3" /> {tr('common:actions.connect')}
                   </button>
                 )}
                 {hrStrap.status === 'connected' && liveHr != null && (
@@ -1227,10 +1232,10 @@ export default function WorkoutExecutionPage() {
               {/* Page dots */}
               {(() => {
                 const LS_PAGES = [
-                  { key: 'numbers', label: 'Numbers' },
-                  { key: 'chart',   label: 'Chart'   },
-                  { key: 'steps',   label: 'Steps'   },
-                  { key: 'stats',   label: 'Stats'   },
+                  { key: 'numbers', label: tr('numbers') },
+                  { key: 'chart',   label: tr('chart')   },
+                  { key: 'steps',   label: tr('steps')   },
+                  { key: 'stats',   label: tr('stats')   },
                 ];
                 return (
                   <div className="flex items-center justify-center gap-1.5 py-1.5 flex-shrink-0">
@@ -1274,7 +1279,7 @@ export default function WorkoutExecutionPage() {
                     <div className="h-full flex flex-col items-center justify-center px-4 py-2 gap-3">
                       {/* Big power */}
                       <div className="text-center">
-                        <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold mb-0.5">Power</div>
+                        <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold mb-0.5">{tr('power')}</div>
                         <div
                           className="font-black tabular-nums leading-none"
                           style={{
@@ -1298,7 +1303,7 @@ export default function WorkoutExecutionPage() {
                         )}
                         {currentTargetWatts != null && (
                           <div className="text-sm text-gray-400 tabular-nums mt-0.5">
-                            target {effectiveErgWatts ?? currentTargetWatts} W
+                            {tr('targetW', { w: effectiveErgWatts ?? currentTargetWatts })}
                             <span className="ml-1.5 text-gray-500 text-xs">
                               {resolveTargetLabel(currentStep?.powerTarget, context)}
                             </span>
@@ -1308,7 +1313,7 @@ export default function WorkoutExecutionPage() {
                       {/* HR + Cadence */}
                       <div className="grid grid-cols-2 gap-4">
                         <div className="text-center">
-                          <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Heart Rate</div>
+                          <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">{tr('hr')}</div>
                           <div className="text-[44px] font-black tabular-nums leading-none mt-0.5" style={{ color: liveHrZoneColor }}>
                             {liveHr != null ? Math.round(liveHr) : '—'}
                           </div>
@@ -1320,7 +1325,7 @@ export default function WorkoutExecutionPage() {
                           )}
                         </div>
                         <div className="text-center">
-                          <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Cadence</div>
+                          <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">{tr('cadence')}</div>
                           <div className="text-[44px] font-black text-sky-400 tabular-nums leading-none mt-0.5">
                             {trainer.data.cadence != null ? Math.round(trainer.data.cadence) : '—'}
                           </div>
@@ -1340,14 +1345,14 @@ export default function WorkoutExecutionPage() {
                         return (
                           <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold tabular-nums ${tone}`}>
                             <span>{pct}%</span>
-                            <span className="opacity-60">of target</span>
+                            <span className="opacity-60">{tr('ofTarget')}</span>
                           </div>
                         );
                       })()}
                       {/* Next step */}
                       {upcomingStep && (
                         <div className="text-center text-[11px] text-gray-500">
-                          Next: <span className="text-gray-300 font-medium">{upcomingStep.label || upcomingStep.stepType}</span>
+                          {tr('next')} <span className="text-gray-300 font-medium">{upcomingStep.label || upcomingStep.stepType}</span>
                           {upcomingStep.durationSeconds > 0 && <span className="ml-1">· {fmtTime(upcomingStep.durationSeconds)}</span>}
                           {upcomingStep.powerTarget && resolveTargetWatts(upcomingStep.powerTarget, context) != null && (
                             <span className="ml-1 text-gray-400 tabular-nums">@ {resolveTargetWatts(upcomingStep.powerTarget, context)} W</span>
@@ -1365,7 +1370,7 @@ export default function WorkoutExecutionPage() {
                           <LiveWorkoutChart {...liveChartProps} height={chartLayout === 'row' ? 340 : 300} />
                         ) : (
                           <div className="flex items-center justify-center text-xs text-gray-500 h-full">
-                            Chart starts after the first second of data.
+                            {tr('chartStarts')}
                           </div>
                         )}
                       </div>
@@ -1394,7 +1399,7 @@ export default function WorkoutExecutionPage() {
                             <div className="flex items-center gap-2">
                               <span className="text-[10px] text-gray-500 tabular-nums w-4 text-right">{i + 1}</span>
                               <span className="text-xs font-bold text-white truncate flex-1">{s.label || s.stepType}</span>
-                              {isCur && <span className="text-[9px] font-bold uppercase tracking-wider text-primary">Now</span>}
+                              {isCur && <span className="text-[9px] font-bold uppercase tracking-wider text-primary">{tr('now')}</span>}
                             </div>
                             <div className="flex items-center gap-2 text-[10px] text-gray-400 tabular-nums pl-6">
                               <span>{fmtTime(s.durationSeconds)}</span>
@@ -1434,7 +1439,7 @@ export default function WorkoutExecutionPage() {
               <div className="h-full flex flex-col justify-center items-center px-6 py-4">
                 {/* Huge live power — read at arm's length */}
                 <div className="text-center mb-4">
-                  <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Power</div>
+                  <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">{tr('power')}</div>
                   <div className="font-black text-white tabular-nums leading-none" style={{ letterSpacing: '-0.04em', fontSize: 'clamp(80px, 25vw, 120px)' }}>
                     {trainer.data.power != null ? Math.round(trainer.data.power) : '—'}
                   </div>
@@ -1446,14 +1451,14 @@ export default function WorkoutExecutionPage() {
                   )}
                   <div className="text-sm text-gray-400 tabular-nums mt-0.5">
                     {currentTargetWatts != null && (
-                      <>target {effectiveErgWatts ?? currentTargetWatts} W</>
+                      <>{tr('targetW', { w: effectiveErgWatts ?? currentTargetWatts })}</>
                     )}
                   </div>
                 </div>
                 {/* HR + Cadence */}
                 <div className="grid grid-cols-2 gap-3 w-full max-w-xs mb-4">
                   <div className="text-center">
-                    <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Heart Rate</div>
+                    <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">{tr('hr')}</div>
                     <div className="text-5xl font-black tabular-nums leading-none mt-1" style={{ color: liveHrZoneColor }}>
                       {liveHr != null ? Math.round(liveHr) : '—'}
                     </div>
@@ -1465,7 +1470,7 @@ export default function WorkoutExecutionPage() {
                     )}
                   </div>
                   <div className="text-center">
-                    <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Cadence</div>
+                    <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">{tr('cadence')}</div>
                     <div className="text-5xl font-black text-sky-400 tabular-nums leading-none mt-1">
                       {trainer.data.cadence != null ? Math.round(trainer.data.cadence) : '—'}
                     </div>
@@ -1494,9 +1499,9 @@ export default function WorkoutExecutionPage() {
                 </div>
                 {coreTemp.status === 'connected' && coreTemp.data?.coreTemp != null && (
                   <div className="w-full grid grid-cols-2 gap-1.5">
-                    <MetricTile compact label="CORE °C" value={coreTemp.data.coreTemp.toFixed(2)} accent="#f97316" trend={coreTemp.data.hsi != null ? `HSI ${coreTemp.data.hsi.toFixed(1)}` : null} />
+                    <MetricTile compact label={tr('core')} value={coreTemp.data.coreTemp.toFixed(2)} accent="#f97316" trend={coreTemp.data.hsi != null ? `HSI ${coreTemp.data.hsi.toFixed(1)}` : null} />
                     {coreTemp.data.skinTemp != null && (
-                      <MetricTile compact label="SKIN °C" value={coreTemp.data.skinTemp.toFixed(2)} accent="#fb923c" />
+                      <MetricTile compact label={tr('skin')} value={coreTemp.data.skinTemp.toFixed(2)} accent="#fb923c" />
                     )}
                   </div>
                 )}
@@ -1504,13 +1509,13 @@ export default function WorkoutExecutionPage() {
                 <div className="flex-1 flex flex-col items-center justify-center w-full">
                   <div className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2"
                     style={{ backgroundColor: col.bg + '33', color: col.bg, border: `1.5px solid ${col.bg}40` }}>
-                    {currentStep?.label || currentStep?.stepType || 'Step'}
+                    {currentStep?.label || currentStep?.stepType || tr('step')}
                   </div>
                   <div className="text-7xl font-black tabular-nums leading-none mb-1"
                     style={{ color: stepRemaining <= 10 && stepRemaining > 0 ? '#ef4444' : col.bg }}>
                     {stepDuration > 0 ? fmtTime(stepRemaining) : fmtTime(stepElapsed)}
                   </div>
-                  {stepDuration > 0 && <p className="text-gray-500 text-xs mb-3">of {fmtTime(stepDuration)}</p>}
+                  {stepDuration > 0 && <p className="text-gray-500 text-xs mb-3">{tr('ofTime', { time: fmtTime(stepDuration) })}</p>}
                   {currentTargetWatts != null && (
                     <div className="flex items-center gap-1.5 text-xl font-bold mb-3" style={{ color: col.bg }}>
                       <BoltSolid className="w-4 h-4" />
@@ -1536,7 +1541,7 @@ export default function WorkoutExecutionPage() {
                     <LiveWorkoutChart {...liveChartProps} height={chartLayout === 'row' ? 460 : 420} />
                   ) : (
                     <div className="flex items-center justify-center text-xs text-gray-500 h-full">
-                      Chart starts after the first second of data.
+                      {tr('chartStarts')}
                     </div>
                   )}
                 </div>
@@ -1566,7 +1571,7 @@ export default function WorkoutExecutionPage() {
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-bold text-gray-500 tabular-nums w-5 text-right">{i + 1}</span>
                         <span className="text-sm font-bold text-white truncate flex-1">{s.label || s.stepType}</span>
-                        {isCur && <span className="text-[9px] font-bold uppercase tracking-wider text-primary">Now</span>}
+                        {isCur && <span className="text-[9px] font-bold uppercase tracking-wider text-primary">{tr('now')}</span>}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-gray-400 tabular-nums">
                         <span>{fmtTime(s.durationSeconds)}</span>
@@ -1620,7 +1625,7 @@ export default function WorkoutExecutionPage() {
                 trend={(() => {
                   const denom = ergMode && effectiveErgWatts ? effectiveErgWatts : currentTargetWatts;
                   if (denom == null || trainer.data.power == null || denom === 0) return null;
-                  return `${Math.round((trainer.data.power / denom) * 100)}% target`;
+                  return tr('pctTarget', { pct: Math.round((trainer.data.power / denom) * 100) });
                 })()}
                 trendColor={(() => {
                   const denom = ergMode && effectiveErgWatts ? effectiveErgWatts : currentTargetWatts;
@@ -1659,7 +1664,7 @@ export default function WorkoutExecutionPage() {
               <div className="w-full max-w-5xl xl:max-w-6xl grid grid-cols-2 sm:grid-cols-3 gap-2 mb-1">
                 <MetricTile
                   compact
-                  label="CORE °C"
+                  label={tr('core')}
                   value={coreTemp.data.coreTemp.toFixed(2)}
                   accent="#f97316"
                   trend={coreTemp.data.hsi != null ? `HSI ${coreTemp.data.hsi.toFixed(1)}` : null}
@@ -1667,7 +1672,7 @@ export default function WorkoutExecutionPage() {
                 {coreTemp.data.skinTemp != null && (
                   <MetricTile
                     compact
-                    label="SKIN °C"
+                    label={tr('skin')}
                     value={coreTemp.data.skinTemp.toFixed(2)}
                     accent="#fb923c"
                   />
@@ -1697,9 +1702,9 @@ export default function WorkoutExecutionPage() {
                   className="inline-block px-4 py-1 rounded-full text-sm font-bold mb-3 uppercase tracking-wider"
                   style={{ backgroundColor: col.bg + '33', color: col.bg, border: `1.5px solid ${col.bg}40` }}
                 >
-                  {currentStep?.label || currentStep?.stepType || 'Step'}
+                  {currentStep?.label || currentStep?.stepType || tr('step')}
                   {currentStep?._repeatIdx && (
-                    <span className="ml-2 opacity-60">Rep {currentStep._repeatIdx}/{currentStep._totalReps}</span>
+                    <span className="ml-2 opacity-60">{tr('rep', { n: currentStep._repeatIdx, total: currentStep._totalReps })}</span>
                   )}
                 </div>
 
@@ -1714,7 +1719,7 @@ export default function WorkoutExecutionPage() {
                   {stepDuration > 0 ? fmtTime(stepRemaining) : fmtTime(stepElapsed)}
                 </div>
                 {stepDuration > 0 && (
-                  <p className="text-gray-500 text-xs sm:text-sm mb-1">of {fmtTime(stepDuration)}</p>
+                  <p className="text-gray-500 text-xs sm:text-sm mb-1">{tr('ofTime', { time: fmtTime(stepDuration) })}</p>
                 )}
 
                 {/* Target + compliance now live INSIDE the power gauge below
@@ -1740,7 +1745,7 @@ export default function WorkoutExecutionPage() {
                 return (
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-rose-400/40 bg-rose-500/15 text-rose-300 text-xs font-bold">
                     <span>⚠</span>
-                    <span>ERG: CPS-only — reconnect for ERG support</span>
+                    <span>{tr('ergCps')}</span>
                   </div>
                 );
               }
@@ -1748,7 +1753,7 @@ export default function WorkoutExecutionPage() {
                 return (
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-400/40 bg-amber-500/15 text-amber-300 text-xs font-bold">
                     <BoltSolid className="w-3 h-3" />
-                    <span>ERG on · open step</span>
+                    <span>{tr('ergOpen')}</span>
                   </div>
                 );
               }
@@ -1772,8 +1777,8 @@ export default function WorkoutExecutionPage() {
                 className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-amber-400/50 bg-amber-500/15 text-amber-200"
               >
                 <span className="text-base">⏸</span>
-                <span className="text-xs font-bold uppercase tracking-wider">Auto-paused</span>
-                <span className="text-[11px] opacity-70">— pedal to resume</span>
+                <span className="text-xs font-bold uppercase tracking-wider">{tr('autoPaused')}</span>
+                <span className="text-[11px] opacity-70">{tr('pedal')}</span>
               </motion.div>
             )}
 
@@ -1833,7 +1838,7 @@ export default function WorkoutExecutionPage() {
                     />
                   ) : (
                     <div className="flex items-center justify-center text-xs text-gray-500" style={{ height: 180 }}>
-                      Live chart will appear after the first second of data.
+                      {tr('chartAppears')}
                     </div>
                   )}
                 </div>
@@ -1844,7 +1849,7 @@ export default function WorkoutExecutionPage() {
             {/* ── Next step preview ── */}
             {upcomingStep && (
               <div className="text-center text-sm text-gray-500">
-                Next: <span className="text-gray-300 font-medium">
+                {tr('next')} <span className="text-gray-300 font-medium">
                   {upcomingStep.label || upcomingStep.stepType}
                 </span>
                 {upcomingStep.durationSeconds > 0 && (
@@ -1921,10 +1926,10 @@ export default function WorkoutExecutionPage() {
             {!isRunning && (
               <button
                 onClick={() => setShowSaveModal(true)}
-                aria-label="Save and end workout"
+                aria-label={tr('saveEnd')}
                 className="p-3 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 active:bg-emerald-500/40 border border-emerald-500/40 text-emerald-300 transition-colors"
                 style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                title="Save and end workout"
+                title={tr('saveEnd')}
               >
                 {/* Stop / square icon */}
                 <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
@@ -1948,14 +1953,14 @@ export default function WorkoutExecutionPage() {
                 <button
                   onClick={() => bumpErgBias(-ERG_BIAS_STEP)}
                   disabled={ergBias <= ERG_BIAS_MIN + 1e-9}
-                  aria-label="Decrease workout intensity"
+                  aria-label={tr('decInt')}
                   className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 disabled:opacity-30 text-xl font-bold leading-none flex items-center justify-center transition-colors"
                   style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                 >
                   −
                 </button>
                 <div className="text-center min-w-[88px]">
-                  <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Intensity</div>
+                  <div className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">{tr('intensity')}</div>
                   <div className="text-lg font-black tabular-nums leading-none" style={{ color: tone }}>
                     {pct}%{pct !== 100 ? <span className="text-xs ml-0.5">{pct > 100 ? '↑' : '↓'}</span> : null}
                   </div>
@@ -1963,7 +1968,7 @@ export default function WorkoutExecutionPage() {
                 <button
                   onClick={() => bumpErgBias(ERG_BIAS_STEP)}
                   disabled={ergBias >= ERG_BIAS_MAX - 1e-9}
-                  aria-label="Increase workout intensity"
+                  aria-label={tr('incInt')}
                   className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 disabled:opacity-30 text-xl font-bold leading-none flex items-center justify-center transition-colors"
                   style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                 >
@@ -1982,7 +1987,7 @@ export default function WorkoutExecutionPage() {
               <button onClick={() => setShowSettingsSheet(true)}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                 style={{ WebkitTapHighlightColor: 'transparent' }}>
-                <SignalIcon className="w-3.5 h-3.5" /> Trainer
+                <SignalIcon className="w-3.5 h-3.5" /> {tr('trainer')}
               </button>
             )}
             {hrStrap.status === 'connected' && (
@@ -2008,13 +2013,13 @@ export default function WorkoutExecutionPage() {
                 style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
               >
                 <SignalIcon className="w-3.5 h-3.5" />
-                Connect devices
+                {tr('connectDevices')}
               </button>
             )}
           </div>
           {(trainer.error || hrStrap.error || coreTemp.error) && (
             <p className="text-xs text-red-400 mt-1 text-center">
-              {trainer.error || hrStrap.error || coreTemp.error}
+              {tc(trainer.error || hrStrap.error || coreTemp.error)}
             </p>
           )}
         </div>
@@ -2054,10 +2059,10 @@ export default function WorkoutExecutionPage() {
               <div className="sticky top-0 z-10 bg-gray-900/95 backdrop-blur px-3 pb-2.5 border-b border-white/10 flex items-center justify-between"
                 style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}
               >
-                <h3 className="text-sm font-bold text-white pl-1">All Steps</h3>
+                <h3 className="text-sm font-bold text-white pl-1">{tr('allSteps')}</h3>
                 <button
                   onClick={() => setShowLapsSidebar(false)}
-                  aria-label="Close steps list"
+                  aria-label={tr('closeSteps')}
                   className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/10 active:bg-white/20 text-white"
                   style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                 >
@@ -2108,7 +2113,7 @@ export default function WorkoutExecutionPage() {
                             )}
                             {isCurrent && (
                               <span className="ml-auto text-[9px] font-bold uppercase tracking-wider text-primary">
-                                Now
+                                {tr('now')}
                               </span>
                             )}
                           </div>
@@ -2195,10 +2200,10 @@ export default function WorkoutExecutionPage() {
                 <div className="w-10 h-1 rounded-full bg-white/15" />
               </div>
               <div className="flex items-center justify-between px-5 pt-3 pb-2 flex-shrink-0">
-                <h3 className="text-base font-bold text-white">End Workout?</h3>
+                <h3 className="text-base font-bold text-white">{tr('endQ')}</h3>
                 <button
                   onClick={() => setShowSaveModal(false)}
-                  aria-label="Cancel"
+                  aria-label={tr('common:actions.cancel')}
                   className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full hover:bg-white/10 active:bg-white/15 text-white"
                   style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                 >
@@ -2208,25 +2213,23 @@ export default function WorkoutExecutionPage() {
 
               <div className="px-5 pb-2 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
                 <p className="text-xs text-gray-400 mb-3">
-                  Saving will close this session and store it under the planned workout. The
-                  resulting Training will appear in your history with per-step averages and
-                  any lactate samples you recorded.
+                  {tr('endHint')}
                 </p>
 
                 {/* Headline numbers */}
                 <div className="grid grid-cols-3 gap-2 mb-4">
                   <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-center">
-                    <div className="text-[10px] text-gray-500 uppercase tracking-wider">Total time</div>
+                    <div className="text-[10px] text-gray-500 uppercase tracking-wider">{tr('totalTime')}</div>
                     <div className="text-xl font-black text-white tabular-nums mt-1">{fmtTime(totalElapsed)}</div>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-center">
-                    <div className="text-[10px] text-gray-500 uppercase tracking-wider">Steps</div>
+                    <div className="text-[10px] text-gray-500 uppercase tracking-wider">{tr('steps')}</div>
                     <div className="text-xl font-black text-white tabular-nums mt-1">
                       {Math.min(currentStepIdx + 1, expandedSteps.length)}<span className="text-sm text-gray-500">/{expandedSteps.length}</span>
                     </div>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-center">
-                    <div className="text-[10px] text-gray-500 uppercase tracking-wider">Lactate</div>
+                    <div className="text-[10px] text-gray-500 uppercase tracking-wider">{tr('lactate')}</div>
                     <div className="text-xl font-black text-amber-300 tabular-nums mt-1">
                       {lactateLogRef.current.length}
                     </div>
@@ -2235,7 +2238,7 @@ export default function WorkoutExecutionPage() {
 
                 {/* Per-step actuals */}
                 <h4 className="text-[10px] font-bold uppercase tracking-[0.12em] text-gray-500 mb-2">
-                  Per step
+                  {tr('perStep')}
                 </h4>
                 <div className="space-y-1.5 mb-4">
                   {expandedSteps.slice(0, currentStepIdx + 1).map((s, i) => {
@@ -2278,7 +2281,7 @@ export default function WorkoutExecutionPage() {
                   className="flex-1 py-3 rounded-2xl border border-white/15 text-gray-300 font-semibold text-sm hover:bg-white/5 active:bg-white/10"
                   style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                 >
-                  Resume
+                  {tr('common:actions.resume')}
                 </button>
                 <button
                   onClick={() => {
@@ -2288,7 +2291,7 @@ export default function WorkoutExecutionPage() {
                   className="flex-[2] py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-white font-bold text-sm shadow-lg"
                   style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                 >
-                  Save &amp; Finish
+                  {tr('saveFinish')}
                 </button>
               </div>
             </motion.div>
@@ -2347,9 +2350,9 @@ export default function WorkoutExecutionPage() {
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-base font-bold text-white">Record Lactate</h3>
+                  <h3 className="text-base font-bold text-white">{tr('recordLa')}</h3>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    Step {currentStepIdx + 1} · {fmtTime(totalElapsed)}
+                    {tr('stepAt', { n: currentStepIdx + 1, time: fmtTime(totalElapsed) })}
                   </p>
                 </div>
                 <button
@@ -2372,12 +2375,12 @@ export default function WorkoutExecutionPage() {
                   <span>♥ {Math.round(liveHr)} bpm</span>
                 )}
                 {(trainer.data.power == null && liveHr == null) && (
-                  <span>No live data — value will be saved with current time only.</span>
+                  <span>{tr('noLive')}</span>
                 )}
               </div>
 
               <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
-                Lactate (mmol/L)
+                {tr('laMmol')}
               </label>
               <input
                 type="text"
@@ -2391,13 +2394,13 @@ export default function WorkoutExecutionPage() {
               />
 
               <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mt-3 mb-1.5">
-                Note (optional)
+                {tr('noteOpt')}
               </label>
               <input
                 type="text"
                 value={lactateNote}
                 onChange={(e) => setLactateNote(e.target.value)}
-                placeholder="e.g. end of 3rd interval"
+                placeholder={tr('notePh')}
                 className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-amber-400/40"
               />
 
@@ -2407,7 +2410,7 @@ export default function WorkoutExecutionPage() {
                   disabled={lactateSubmitting}
                   className="flex-1 py-3 rounded-xl border border-white/15 text-gray-300 font-semibold text-sm hover:bg-white/5 disabled:opacity-50"
                 >
-                  Cancel
+                  {tr('common:actions.cancel')}
                 </button>
                 <button
                   onClick={handleLactateSubmit}
@@ -2415,7 +2418,7 @@ export default function WorkoutExecutionPage() {
                   className="flex-2 py-3 px-6 rounded-xl bg-amber-500 text-white font-bold text-sm hover:bg-amber-400 disabled:opacity-50 transition-colors"
                   style={{ flex: 2 }}
                 >
-                  {lactateSubmitting ? 'Saving…' : 'Save'}
+                  {lactateSubmitting ? tr('common:actions.saving') : tr('common:actions.save')}
                 </button>
               </div>
             </motion.div>

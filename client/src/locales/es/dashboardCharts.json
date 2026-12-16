@@ -1,0 +1,511 @@
+{
+  "formFitness": {
+    "deltaYesterday": "desde ayer",
+    "delta7d": "en 7 días",
+    "delta28d": "en 28 días",
+    "deltaTimeframe": "en {{days}} días",
+    "status": {
+      "productive": "Entrenamiento productivo",
+      "detraining": "Desentrenamiento",
+      "maintaining": "Mantenimiento",
+      "overloading": "Sobrecarga",
+      "fatigued": "Fatigado",
+      "normal": "Normal",
+      "fresh": "Fresco",
+      "buildingFatigue": "Fatiga en aumento",
+      "sheddingFatigue": "Fatiga en descenso",
+      "maintainingFatigue": "Fatiga estable"
+    },
+    "zonesEstimated": "Zonas estimadas a partir de tus entrenamientos: define FTP/LT2 para un TSS preciso.",
+    "setZones": "Define las zonas de entrenamiento para activar Forma y forma física a partir de tus entrenamientos.",
+    "setUpZones": "Configurar zonas",
+    "ranges": {
+      "d30": "Últimos 30 días",
+      "d60": "Últimos 60 días",
+      "d90": "Últimos 90 días",
+      "d180": "Últimos 6 meses",
+      "d365": "Último año",
+      "d730": "Últimos 2 años"
+    },
+    "delta": "Variación",
+    "deltaOptTimeframe": "En el periodo",
+    "deltaOptYesterday": "Desde ayer",
+    "deltaOpt7d": "En 7 días",
+    "deltaOpt28d": "En 28 días",
+    "projectionHint": "Usa el TSS planificado para prever forma física, forma y fatiga hasta 8 semanas vista.",
+    "recoveryOverlay": "Capa de recuperación",
+    "showRecovery": "Mostrar FC en reposo y VFC",
+    "recoveryHint": "Superpone la frecuencia cardíaca en reposo y la VFC de Apple Health para detectar fatiga creciente / sobreentrenamiento.",
+    "noZoom": "Sin zoom activo",
+    "resetZoom": "Restablecer zoom",
+    "axisForm": "Forma (TSB)",
+    "plannedDate": "{{date}} · Planificado",
+    "raceTarget": "Objetivo {{ctl}} CTL · {{name}}"
+  },
+  "glossary": {
+    "title": "GLOSARIO DE ENTRENAMIENTO",
+    "term": "Término",
+    "calculation": "Cálculo:",
+    "definitions": "Definiciones:",
+    "statusTypes": "Tipos de estado:",
+    "noContent": "No hay contenido para este término.",
+    "categories": {
+      "training": "Entrenamiento",
+      "power": "Potencia y rendimiento",
+      "lactate": "Lactato",
+      "other": "Otros"
+    }
+  },
+  "sportShort": {
+    "other": "Otro",
+    "bike": "Bici",
+    "run": "Carrera",
+    "swim": "Natación",
+    "hike": "Senderismo",
+    "walk": "Caminata",
+    "ski": "Esquí",
+    "gym": "Gimnasio",
+    "elliptical": "Elíptica"
+  },
+  "heatmap": {
+    "title": "Carga de entrenamiento",
+    "lastWeeks": "Últimas {{weeks}} semanas",
+    "lastWeeksShort": "últ. {{weeks}} sem",
+    "less": "Menos",
+    "more": "Más",
+    "trainings": "Entrenamientos",
+    "hours": "Horas",
+    "trainingsSub": "entrenamientos",
+    "streak": "Racha",
+    "streakDays_one": "día",
+    "streakDays_other": "días",
+    "clickToOpen": "Haz clic para abrir",
+    "clickToChoose": "Haz clic para elegir actividad"
+  },
+  "insights": {
+    "severityOk": "OK",
+    "severityWatch": "Atención",
+    "severityRecovery": "Recuperación",
+    "loading": "Cargando consejo…",
+    "dismissAria": "Descartar consejo",
+    "todaysInsight": "Consejo de hoy",
+    "dismiss": "Descartar",
+    "weeklySignals": "Señales de la semana",
+    "restingHr": "Frecuencia cardíaca en reposo",
+    "restingHrHint": "más alta = más esfuerzo en reposo",
+    "hrv": "Variabilidad de la frecuencia cardíaca",
+    "hrvHint": "más baja = menos recuperado",
+    "takeEasy": "Tómatelo con calma hoy",
+    "takeEasyBody": "Tus datos de recuperación se salen de tu normalidad. Suele significar que el entrenamiento de ayer aún no está asimilado: entrenar fuerte encima suma fatiga, no forma física.",
+    "nowVsNormal": "{{now}} · normal {{base}}",
+    "whatToDo": "Qué hacer hoy",
+    "tipEasy": "Solo Z1–Z2 suave, o descanso total",
+    "tipSleep": "El sueño es lo que más ayuda: cuida esta noche",
+    "tipRecheck": "Vuelve a mirar mañana; un mal día es normal, tres seguidos no"
+  },
+  "filters": {
+    "allSports": "Todos los deportes",
+    "timeFrame": "Periodo",
+    "pastMonths_one": "Último mes",
+    "pastMonths_other": "Últimos {{count}} meses",
+    "openGlossary": "Abrir glosario",
+    "all": "Todos",
+    "category": "Categoría",
+    "allCategories": "Todas las categorías"
+  },
+  "weeklyLoad": {
+    "title": "Carga de entrenamiento semanal",
+    "trainingLoad": "Carga de entrenamiento",
+    "optimalLoad": "Carga óptima",
+    "planned": "Planificado (previsión)",
+    "openSettings": "Abrir ajustes",
+    "settings": "Ajustes",
+    "closeSettings": "Cerrar ajustes",
+    "showExplanation": "Mostrar explicación",
+    "glossary": "Glosario",
+    "projection": "Previsión",
+    "projectForward": "Proyectar entrenamientos planificados",
+    "projectionHint": "Añade las próximas semanas planificadas (y las sesiones que quedan de esta semana) como previsión."
+  },
+  "intensity": {
+    "hoursPerWeek": "{{h}} h {{m}} min / sem",
+    "axisPower": "Potencia (W)",
+    "axisPace": "Ritmo ({{unit}}), de lento a rápido",
+    "axisTimeShare": "Parte del tiempo (%)",
+    "noLtHintPower": "Define LT1/LT2 (W) en Perfil → Zonas para ver las líneas de referencia.",
+    "noLtHintPace": "Define LT1/LT2 (ritmo) en Perfil → Zonas para ver las líneas de referencia.",
+    "emptyPowerTitle": "Aún no hay datos de potencia",
+    "emptyPaceTitle": "Aún no hay datos de ritmo",
+    "emptyPowerBody": "Conecta Strava o Garmin y sincroniza salidas con potenciómetro, o añade la potencia media a las entradas manuales.",
+    "emptyPaceBody": "Conecta Strava o Garmin para carreras con GPS/ritmo, o comprueba que las actividades tengan velocidad media.",
+    "trainingVolume": "Volumen de entrenamiento",
+    "titlePower": "Intensidad (potencia)",
+    "titlePace": "Intensidad (ritmo)",
+    "presetName": {
+      "classic": "Clásico",
+      "stacked": "Seguidos",
+      "seasonal": "Temporada",
+      "short": "Corto"
+    },
+    "presetDesc": {
+      "classic": "2 sem · hueco de ~7 sem · hace 6–12 meses",
+      "stacked": "Seguidos: 2 sem · +4 sem · +8 sem",
+      "seasonal": "4 sem · ~3 meses · resto del año",
+      "short": "1 sem · 5 sem · hace 6–12 meses"
+    },
+    "ltNotSet": "LT1/LT2 sin definir.",
+    "actShort": "act.",
+    "selectAthlete": "Selecciona un deportista para cargar el historial."
+  },
+  "lt2Trend": {
+    "title": "Tendencia del LT2",
+    "empty": "Añade más tests para ver la tendencia del LT2",
+    "deltaOver": "{{delta}} en {{months}} meses"
+  },
+  "radar": {
+    "noCycling": "No se han encontrado actividades de ciclismo. Conecta Strava o sube un archivo FIT.",
+    "ridesNoPower_one": "{{count}} salida encontrada, sin potencia registrada.",
+    "ridesNoPower_other": "{{count}} salidas encontradas, ninguna con potencia registrada.",
+    "ridesNoTraces_one": "{{count}} salida tiene potencia, pero sus registros segundo a segundo aún no están guardados. Llegan en segundo plano: vuelve en un momento.",
+    "ridesNoTraces_other": "{{count}} salidas tienen potencia, pero sus registros segundo a segundo aún no están guardados. Llegan en segundo plano: vuelve en un momento.",
+    "athleteNotFound": "Deportista no encontrado",
+    "accessDenied": "Acceso denegado",
+    "axes": {
+      "sprint5s": "Sprint",
+      "attack1min": "Ataque",
+      "vo2max5min": "VO₂máx",
+      "threshold20min": "Umbral",
+      "endurance60min": "Resistencia",
+      "run400m": "Sprint",
+      "run1km": "1 km",
+      "run5km": "5 km",
+      "run10km": "10 km",
+      "runHalf": "Resistencia"
+    },
+    "halfPlus": "Media+",
+    "allTimeSeries": "Histórico",
+    "allTime": "Histórico",
+    "pctOfAllTime": "{{pct}} % del histórico",
+    "period30d": "30 d",
+    "period90d": "90 d",
+    "monthly": "Mensual",
+    "titlePower": "Radar de potencia",
+    "titlePace": "Radar de ritmo",
+    "subtitlePower": "Potencia pico por duración",
+    "subtitlePace": "Mejor ritmo por distancia",
+    "forceRefresh": "Forzar actualización: borra la caché y vuelve a cargar todas las marcas",
+    "monthsCompared": "Meses comparados",
+    "noMonthlyData": "Sin datos mensuales",
+    "fromMonth": "Mes inicial",
+    "to": "a",
+    "toMonth": "Mes final",
+    "lastN": "Últimos {{n}}",
+    "emptyPower": "Sube actividades de ciclismo con datos de potencia para ver tu radar.",
+    "emptyPace": "Registra entrenamientos de carrera con datos de intervalos para ver tu radar de ritmo.",
+    "compareEmptyPower": "Nada con potencia en los últimos {{days}} días: se muestran tus mejores marcas históricas.",
+    "compareEmptyPace": "Nada con ritmo en los últimos {{days}} días: se muestran tus mejores marcas históricas.",
+    "selectMonths": "Selecciona los meses que mostrar",
+    "powerBests": "Mejores marcas de potencia",
+    "paceBests": "Mejores marcas de ritmo",
+    "faster": "{{value}} más rápido"
+  },
+  "graph": {
+    "title": "Gráfico de entrenamiento",
+    "subtitle": "Potencia · Frecuencia cardíaca por intervalo",
+    "heartRate": "Frecuencia cardíaca",
+    "intervalN": "Intervalo {{n}}",
+    "selectTraining": "Selecciona entrenamiento",
+    "selectDate": "Selecciona fecha",
+    "selectTrainingEllipsis": "Selecciona entrenamiento…",
+    "selectDateEllipsis": "Selecciona fecha…",
+    "noData": "Sin datos de entrenamiento",
+    "noDataFor": "Sin datos de entrenamiento para {{sport}}",
+    "lactateTrainings": "Entrenamientos con lactato ({{n}})",
+    "noIntervalData": "Sin datos de intervalos para este entrenamiento",
+    "selectToView": "Selecciona un entrenamiento para ver los datos",
+    "condition": "Condiciones",
+    "weather": "Tiempo"
+  },
+  "zoneNames": {
+    "z1": "Recuperación",
+    "z2": "Aeróbico",
+    "z3": "Tempo",
+    "z4": "Umbral",
+    "z5": "VO2máx"
+  },
+  "timeline": {
+    "title": "Cronología de entrenamiento",
+    "windows": {
+      "w2": "2 sem",
+      "w6": "6 sem",
+      "m3": "3 m"
+    },
+    "viewLabel": {
+      "flow": "Flujo",
+      "balance": "Equilibrio",
+      "plan": "vs. plan"
+    },
+    "viewHint": {
+      "flow": "Carga diaria y el total de 7 días que arrastras",
+      "balance": "A dónde fue el tiempo, por zona de frecuencia cardíaca",
+      "plan": "Planificado frente a real"
+    },
+    "noHrData": "Sin datos de FC",
+    "didMore": "Más de lo planificado",
+    "didLess": "Menos",
+    "dailyTss": "TSS diario",
+    "rolling7": "7 días móviles",
+    "todayAxis": "hoy",
+    "plannedValue": "{{value}} planificado",
+    "noSession": "Sin sesión",
+    "carrying7": "Arrastras {{tss}} TSS en 7 días",
+    "noZones": "Tu perfil aún no tiene zonas de frecuencia cardíaca. Defínelas en Ajustes —o haz un test de lactato, que las rellena— y esta vista funcionará con tus sesiones existentes.",
+    "noSessions": "No hay sesiones en este periodo.",
+    "noHrRecorded": "Ninguna sesión de este periodo registró la frecuencia cardíaca.",
+    "easy": "suave (Z1–2)",
+    "grey": "zona gris (Z3)",
+    "hard": "duro (Z4–5)",
+    "zeroHardNote": "El 0 % duro es cosa de la estimación, no de tu entrenamiento: la media de una sesión nunca cae en Z4–5, por duros que fueran los intervalos.",
+    "estimatedNote": "El {{pct}} % de esto aún se estima con las medias de las sesiones, lo que aplana cada intervalo en una sola zona.",
+    "backfillRemaining": "Descargando los registros reales poco a poco: quedan {{remaining}}. Vuelve a abrir esto y se afina.",
+    "backfillFetched": "Se acaban de descargar {{fetched}}: vuelve a abrir esto para verlos.",
+    "backfillWaiting": "Esperando los registros de Strava; se reintenta cada vez que abres esto.",
+    "basedOn": "Basado en el {{pct}} % del tiempo registrado: el resto no tenía datos de frecuencia cardíaca.",
+    "nothingPlanned": "Nada planificado en este periodo.",
+    "compliance": "<b>{{pct}} %</b> de la carga planificada completada<muted> ({{actual}} de {{planned}} TSS)</muted>",
+    "missed": "{{days}} perdidos",
+    "unplanned": "{{days}} no planificados",
+    "carryingLast7": "Arrastras <b>{{tss}} TSS</b> de los últimos 7 días",
+    "vsWeekAgo": "({{change}} % frente a hace una semana)",
+    "exitFullScreen": "Salir de pantalla completa",
+    "fullScreen": "Pantalla completa",
+    "powerPace": "Potencia / Ritmo",
+    "overlayPlan": "Superponer plan"
+  },
+  "table": {
+    "sports": {
+      "mountainBikeRide": "Bici de montaña",
+      "virtualRide": "Rodaje virtual",
+      "gravelRide": "Gravel",
+      "eBikeRide": "Bici eléctrica"
+    },
+    "avgPace": "Ritmo medio",
+    "watts": "Vatios",
+    "untitledTraining": "Entrenamiento sin título",
+    "untitledActivity": "Actividad sin título",
+    "untitled": "Sin título",
+    "titleAll": "Últimos entrenamientos por categoría",
+    "titleCategory": "Últimos entrenamientos de la categoría {{category}}",
+    "viewMore": "Ver más",
+    "numberOfTrainings": "Número de entrenamientos",
+    "nTrainings_one": "{{count}} entrenamiento",
+    "nTrainings_other": "{{count}} entrenamientos",
+    "empty": "No hay entrenamientos. Conecta Strava o sube archivos FIT para ver tus datos de entrenamiento."
+  },
+  "sportInline": {
+    "bike": "bici",
+    "run": "carrera",
+    "swim": "natación"
+  },
+  "zoneDist": {
+    "title": "Distribución por zonas",
+    "periods": {
+      "wk": "Sem",
+      "lastWk": "Sem pasada",
+      "m1": "1 m",
+      "m3": "3 m",
+      "m6": "6 m",
+      "m12": "12 m"
+    },
+    "polarized": "Polarizado",
+    "zone2Focus": "Enfoque en zona 2",
+    "pyramidal": "Piramidal",
+    "thresholdHeavy": "Mucho umbral",
+    "noSessions": "No hay sesiones en este periodo.",
+    "noHrZones": "No hay zonas de frecuencia cardíaca para {{sport}}: un test de lactato las define.",
+    "noPowerZones": "No hay zonas de potencia o ritmo para {{sport}}: un test de lactato las define.",
+    "noHrZonesAll": "No hay zonas de frecuencia cardíaca para estos deportes: un test de lactato las define.",
+    "noPowerZonesAll": "No hay zonas de potencia o ritmo para estos deportes: un test de lactato las define.",
+    "nothingPlaceable": "No hay nada registrado en este periodo que se pueda asignar a una zona.",
+    "time": "Tiempo: {{value}}",
+    "share": "Parte: {{value}} %",
+    "sessShort": "{{n}} ses.",
+    "estimatedHint": "Estas sesiones no tienen vueltas guardadas, así que cada una cuenta entera por su media: una sesión dura cae en una sola zona en vez de en varias.",
+    "estimated": "estimado",
+    "fromLapsHint": "Leído de las vueltas de cada sesión. Los registros segundo a segundo dan un reparto más fino; aún se están descargando de Strava.",
+    "fromLaps": "de las vueltas",
+    "tracesHint": "Strava envía unos pocos por cada carga de página, así que esto se afina cada vez que vuelves.",
+    "tracesLoading": "{{n}} registros aún cargando",
+    "noData": "Sin datos de zonas en este periodo",
+    "uploadFit": "Sube archivos FIT con datos de potencia.",
+    "recordHr": "Registra sesiones con datos de FC.",
+    "avgMetric": "{{metric}} (media):",
+    "updating": "Actualizando…"
+  },
+  "glossaryTerms": {
+    "formFitness": {
+      "title": "Forma y forma física",
+      "description": "El gráfico Forma y forma física de LaChart te ayuda a seguir y prever tu nivel de forma física, fatiga y forma en todos los deportes (ciclismo, carrera, natación). Estas métricas se calculan con el Training Stress Score (TSS) de todas tus actividades.",
+      "calculation": "La forma física, la fatiga y la forma se calculan con medias móviles del TSS (Training Stress Score) diario. El cálculo empieza en tu actividad más antigua de la base de datos para que los valores se acumulen bien.",
+      "fitnessTerm": "Forma física",
+      "fitnessDef": "La forma física representa tu nivel acumulado a largo plazo. Es la media móvil del TSS diario de los últimos 42 días (los días de descanso cuentan con 0 TSS). Sube poco a poco cuando entrenas con constancia y refleja tu capacidad total de entrenamiento. Si pasas un periodo largo sin entrenar, baja lentamente. Forma física alta = gran capacidad de resistencia.",
+      "fatigueTerm": "Fatiga",
+      "fatigueDef": "La fatiga representa el cansancio a corto plazo del entrenamiento reciente. Es la media móvil del TSS diario de los últimos 7 días (los días de descanso cuentan con 0 TSS). Sube rápido tras sesiones duras y se acumula en periodos intensos. También baja rápido tras unos días de entrenamiento suave o recuperación. La fatiga reacciona mucho más rápido que la forma física. Una fatiga alta perjudica tu rendimiento aunque tu forma física sea alta.",
+      "formTerm": "Forma",
+      "formDef": "La forma indica lo preparado que estás ahora para rendir. Se calcula así: Forma = Forma física - Fatiga. Una forma positiva (+20 a +40) indica pico de forma (listo para competir). Una forma algo positiva (+5 a +15) significa que estás fresco y listo para entrenar bien. Cerca de cero (0 a -10) es el estado normal de entrenamiento. Una forma negativa (-10 a -30) indica un periodo de entrenamiento duro. Una forma muy negativa (< -30) apunta a riesgo de sobrecarga. Antes de una competición quieres forma positiva. Entrenando, la forma suele ser negativa."
+    },
+    "trainingLoad": {
+      "title": "Carga de entrenamiento",
+      "description": "La carga de entrenamiento es el Training Stress Score (TSS) acumulado de todas las actividades de una semana. Muestra lo duro que has entrenado cada semana en todos los deportes (ciclismo, carrera, natación).",
+      "calculation": "La carga semanal se calcula sumando el TSS de todas las actividades de la semana (de lunes a domingo). El TSS se calcula con los datos de potencia/ritmo y tus zonas personales del perfil (FTP en ciclismo, ritmo umbral en carrera/natación).",
+      "additional": "LaChart calcula tu rango óptimo de carga para cada semana a partir de tu entrenamiento anterior (media de las últimas 4 semanas). Entrenar en el rango óptimo (80-120 % de la media) te ayuda a mantener y mejorar tu forma física. Puedes filtrar por deporte (todos, bici, carrera, natación) para ver la carga de cada uno."
+    },
+    "trainingStatus": {
+      "title": "Estado de entrenamiento",
+      "description": "El estado de entrenamiento evalúa tu progreso semanal y muestra lo productivo que ha sido tu entrenamiento. Compara tu carga real (TSS semanal) de la semana actual con tu rango óptimo de carga, basado en tus últimas 4 semanas de entrenamiento.",
+      "calculation": "El rango óptimo de carga es el 80-120 % de tu TSS semanal medio de las últimas 4 semanas (sin contar la actual). El TSS de la semana actual se compara con ese rango para determinar tu estado de entrenamiento.",
+      "overreachingName": "Sobrecarga",
+      "overreachingDesc": "Tu carga de entrenamiento es demasiado alta y tu cuerpo necesita un periodo de recuperación. Añade actividades más suaves, de recuperación.",
+      "productiveName": "Productivo",
+      "productiveDesc": "Tu entrenamiento ha tenido un efecto positivo y ha mejorado tu forma física.",
+      "maintainingName": "Mantenimiento",
+      "maintainingDesc": "Carga suficiente para mantener tu nivel de forma física.",
+      "recoveryName": "Recuperación",
+      "recoveryDesc": "Carga más ligera tras un periodo de entrenamiento más intenso.",
+      "detrainingName": "Desentrenamiento",
+      "detrainingDesc": "La carga de entrenamiento es demasiado baja y tu forma física está bajando."
+    },
+    "np": {
+      "title": "Normalized Power® (NP)",
+      "description": "Normalized Power (NP) es una potencia media ponderada que refleja mejor que la potencia media el coste fisiológico de un esfuerzo variable. Tiene en cuenta que tu cuerpo responde de forma distinta a un esfuerzo constante que a uno variable.",
+      "calculation": "La NP se calcula con una media móvil de 30 segundos, que se eleva a la cuarta potencia, se promedia y después se le aplica la raíz cuarta. Así pesan más los esfuerzos de alta potencia, que tienen mayor impacto fisiológico."
+    },
+    "maxPower": {
+      "title": "Potencia máxima",
+      "description": "La potencia máxima es la potencia más alta que has alcanzado en una sesión o actividad. Representa tu pico de potencia para esa duración concreta.",
+      "calculation": "La potencia máxima es simplemente el valor de potencia más alto registrado entre todos los datos de tu actividad."
+    },
+    "ftp": {
+      "title": "Functional Threshold Power (FTP)",
+      "description": "La Functional Threshold Power (FTP) es la potencia más alta que puedes mantener durante aproximadamente una hora. Es una métrica clave para definir las zonas de entrenamiento y medir tu progreso.",
+      "calculation": "La FTP suele determinarse con una contrarreloj de 20 o 60 minutos, o puede estimarse a partir de tus zonas de potencia y tu historial de entrenamiento."
+    },
+    "tss": {
+      "title": "Training Stress Score® (TSS)",
+      "description": "El Training Stress Score (TSS) mide la carga total (el estrés para el cuerpo) de una sesión de entrenamiento. Tiene en cuenta la intensidad y la duración de la actividad. 100 puntos de TSS equivalen a una hora de entrenamiento a intensidad umbral (FTP en ciclismo, ritmo umbral en carrera/natación).",
+      "calculation": "El TSS se calcula de forma distinta en cada deporte:\n• Ciclismo: TSS = (segundos × NP²) / (FTP² × 3600) × 100\n• Carrera: TSS = (segundos × (ritmo umbral/ritmo medio)²) / 3600 × 100\n• Natación: TSS = (segundos × (ritmo umbral/ritmo medio)²) / 3600 × 100\n\nLaChart usa tus zonas personales del perfil (FTP, ritmo umbral) para calcular el TSS con precisión. Si no hay zonas, usa valores por defecto.",
+      "additional": "El TSS ayuda a estimar la recuperación necesaria tras cada actividad:\n• 0 - 150: Estrés bajo, recuperación probable al día siguiente\n• 150 - 300: Estrés medio, posible cansancio al día siguiente, desaparece al segundo día\n• 300 - 450: Estrés alto, algo de cansancio incluso tras dos días\n• 450+: Estrés muy alto, cansancio probable durante varios días"
+    },
+    "intensityFactor": {
+      "title": "Intensity Factor® (IF)",
+      "description": "El Intensity Factor (IF) mide lo intensa que ha sido una salida en relación con tu Functional Threshold Power (FTP).",
+      "calculation": "IF = Normalized Power / FTP. Un IF de 1,0 significa que has rodado a tu FTP toda la salida. Los valores por encima de 1,0 indican una salida muy intensa y los inferiores a 1,0, un esfuerzo más moderado."
+    },
+    "variabilityIndex": {
+      "title": "Índice de variabilidad",
+      "description": "El índice de variabilidad (VI) mide cuánto ha variado tu potencia durante una salida. Compara la Normalized Power con la potencia media.",
+      "calculation": "VI = Normalized Power / potencia media. Un VI de 1,0 significa potencia constante. Valores más altos indican una potencia más variable, que suele suponer más estrés fisiológico para la misma potencia media."
+    },
+    "efficiencyFactor": {
+      "title": "Factor de eficiencia",
+      "description": "El factor de eficiencia (EF) es la relación entre la Normalized Power y la frecuencia cardíaca media. Indica con qué eficiencia produces potencia respecto a tu frecuencia cardíaca.",
+      "calculation": "EF = Normalized Power / frecuencia cardíaca media. Valores más altos indican mejor eficiencia: produces más potencia a la misma frecuencia cardíaca."
+    },
+    "aerobicDecoupling": {
+      "title": "Desacoplamiento aeróbico",
+      "description": "El desacoplamiento aeróbico mide cuánto deriva al alza tu frecuencia cardíaca respecto a la potencia durante un esfuerzo constante. Indica tu forma aeróbica y tu capacidad de resistencia.",
+      "calculation": "Desacoplamiento aeróbico = (FC en la segunda mitad / FC en la primera mitad) - 1. Valores cercanos a 0 indican buena forma aeróbica; valores más altos apuntan a fatiga o a una base aeróbica pobre."
+    },
+    "hrTss": {
+      "title": "Heart Rate Stress Score (hrTSS)",
+      "description": "El Heart Rate Stress Score (hrTSS) es parecido al TSS, pero se calcula con datos de frecuencia cardíaca en lugar de potencia. Mide la carga de entrenamiento a partir de las zonas de frecuencia cardíaca.",
+      "calculation": "El hrTSS usa tus zonas de frecuencia cardíaca y el tiempo en cada zona para calcular una puntuación de estrés: una alternativa al TSS basado en potencia para actividades sin datos de potencia."
+    },
+    "trimp": {
+      "title": "Training Impulse (TRIMP)",
+      "description": "El Training Impulse (TRIMP) es un método para cuantificar la carga de entrenamiento a partir de la frecuencia cardíaca. Tiene en cuenta la duración y la intensidad del ejercicio.",
+      "calculation": "TRIMP = duración × frecuencia cardíaca media × frecuencia cardíaca de reserva. Da un único número que representa el estrés total de un entrenamiento."
+    },
+    "powerToWeight": {
+      "title": "Relación potencia-peso",
+      "description": "La relación potencia-peso es tu potencia dividida entre tu peso corporal. Es una métrica clave para el rendimiento en subida y en ciclismo en general.",
+      "calculation": "Relación potencia-peso = potencia (vatios) / peso (kg). Valores más altos indican mejor rendimiento, sobre todo en subida y en aceleración."
+    },
+    "powerProfile": {
+      "title": "Perfil de potencia",
+      "description": "El perfil de potencia muestra tus mejores potencias en distintas duraciones (p. ej., 5 segundos, 1 minuto, 5 minutos, 20 minutos, 1 hora). Ayuda a identificar tus puntos fuertes y débiles.",
+      "calculation": "El perfil de potencia se crea analizando todas tus actividades y buscando la potencia máxima para cada duración."
+    },
+    "powerCurveRecency": {
+      "title": "Vigencia de la curva de potencia",
+      "description": "La vigencia de la curva de potencia muestra cómo están tus potencias actuales frente a tus mejores marcas históricas. Ayuda a seguir la tendencia reciente de tu rendimiento.",
+      "calculation": "Compara tus mejores potencias de un periodo reciente (p. ej., los últimos 30 días) con tus mejores marcas históricas en las mismas duraciones."
+    },
+    "lactateThreshold": {
+      "title": "Umbral de lactato",
+      "description": "El umbral de lactato (LT) es la intensidad de ejercicio a la que el lactato en sangre empieza a acumularse con rapidez. Marca la transición del metabolismo aeróbico al anaeróbico.",
+      "calculation": "El umbral de lactato suele identificarse como el punto en el que el lactato sube claramente por encima del valor basal, normalmente en torno a 2-4 mmol/L según la persona."
+    },
+    "lt1": {
+      "title": "Umbral de lactato 1 (LT1)",
+      "description": "El umbral de lactato 1 (LT1), también llamado umbral aeróbico, es la primera subida clara del lactato en sangre por encima del valor basal. Es el límite superior del metabolismo puramente aeróbico.",
+      "calculation": "El LT1 suele identificarse como el punto en el que el lactato sube unos 2,0 mmol/L por encima del valor basal, o donde se separa claramente de él."
+    },
+    "lt2": {
+      "title": "Umbral de lactato 2 (LT2)",
+      "description": "El umbral de lactato 2 (LT2), también llamado umbral anaeróbico o máximo estado estable de lactato (MLSS), es la intensidad más alta a la que la producción y la eliminación de lactato están equilibradas.",
+      "calculation": "El LT2 suele identificarse como el punto en el que el lactato alcanza unos 4,0 mmol/L, o donde hay una segunda subida clara en el ritmo de acumulación de lactato."
+    },
+    "obla": {
+      "title": "OBLA (Onset of Blood Lactate Accumulation)",
+      "description": "OBLA es la intensidad de ejercicio a la que el lactato en sangre alcanza un nivel concreto (normalmente 2,0, 2,5, 3,0 o 3,5 mmol/L). Se usa para definir las zonas de entrenamiento y valorar la forma física.",
+      "calculation": "El OBLA se determina identificando la potencia o el ritmo a los que el lactato alcanza la concentración fijada durante un test incremental."
+    },
+    "baselineLactate": {
+      "title": "Lactato basal",
+      "description": "El lactato basal es la concentración de lactato en sangre en reposo, medida antes del ejercicio. Sirve de referencia para valorar la acumulación de lactato durante el ejercicio.",
+      "calculation": "El lactato basal se mide en reposo, antes de empezar el ejercicio. Los valores normales en reposo suelen estar entre 0,5 y 2,0 mmol/L."
+    },
+    "lactateCurve": {
+      "title": "Curva de lactato",
+      "description": "La curva de lactato es la representación gráfica del lactato en sangre frente a la intensidad del ejercicio (potencia o ritmo). Ayuda a identificar los umbrales y las zonas de entrenamiento.",
+      "calculation": "La curva de lactato se crea representando los valores de lactato de varias intensidades de ejercicio. A menudo se usa una regresión polinómica para suavizar la curva e identificar los puntos de inflexión clave."
+    },
+    "lactateTesting": {
+      "title": "Test de lactato",
+      "description": "El test de lactato es un método para valorar la forma física midiendo el lactato en sangre a distintas intensidades de ejercicio. Ayuda a definir las zonas de entrenamiento y a seguir tu progreso.",
+      "calculation": "En un test de lactato, el deportista realiza escalones de intensidad creciente (p. ej., intervalos de 3-5 minutos). Tras cada escalón se mide el lactato en sangre para crear la curva de lactato."
+    },
+    "trainingZones": {
+      "title": "Zonas de entrenamiento",
+      "description": "Las zonas de entrenamiento son rangos de intensidad que sirven para estructurar el entrenamiento. Suelen basarse en los umbrales de lactato, la frecuencia cardíaca o la potencia/ritmo. Ayudan a entrenar a la intensidad adecuada para cada adaptación.",
+      "calculation": "Las zonas de entrenamiento se calculan a partir de los umbrales de lactato (LT1 y LT2). La zona 1 está por debajo del LT1, la zona 2 en el LT1, la zona 3 entre el LT1 y el LT2, la zona 4 en el LT2 y la zona 5 por encima del LT2."
+    }
+  },
+  "stats": {
+    "intervalNumber": "Intervalo n.º {{n}}",
+    "work": "Trabajo",
+    "allSessions": "Todas las sesiones",
+    "lactateTested": "Con lactato medido",
+    "uncategorized": "Sin categoría",
+    "sessions": "Sesiones",
+    "selectSessions": "Seleccionar sesiones",
+    "searchSessions": "Buscar sesiones…",
+    "inCategory": "{{n}} en la categoría",
+    "selected": "Seleccionadas: {{n}}",
+    "noSessionsInCategory": "No hay sesiones en esta categoría",
+    "selectAllClose": "Seleccionar todo y cerrar",
+    "title": "Historial de entrenamientos",
+    "visible": "Visibles",
+    "hideWarmCool": "Ocultar calentamiento y vuelta a la calma",
+    "selectInPicker": "Selecciona una o más sesiones en la lista de arriba",
+    "intervalsShown": "{{shown}}/{{total}} intervalos",
+    "scrollChart": "desplaza el gráfico →",
+    "progress": "Progreso",
+    "rangeOf": "{{from}}–{{to}} de {{total}}",
+    "nTrainings_one": "{{count}} entrenamiento",
+    "nTrainings_other": "{{count}} entrenamientos",
+    "intervalsCount_one": "{{count}} intervalo",
+    "intervalsCount_other": "{{count}} intervalos"
+  }
+}

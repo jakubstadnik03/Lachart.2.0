@@ -5,6 +5,8 @@ import { getStravaAuthUrl, startGarminAuth } from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
 import { isAppleHealthSupported } from '../../services/appleHealthCapacitor';
 import { isCapacitorNative } from '../../utils/isNativeApp';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 /**
  * Tracker connect prompt on the Testing page.
@@ -18,6 +20,7 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
   const [busy, setBusy] = useState(null); // 'strava' | 'garmin' | 'apple' | null
   const [ahMsg, setAhMsg] = useState(null);
   const { addNotification } = useNotification();
+  const { t } = useTranslation('testing');
   const afterTest = variant === 'after-test';
   const appleHealthOk = afterTest && isCapacitorNative() && isAppleHealthSupported();
   const anyBusy = Boolean(busy);
@@ -29,7 +32,7 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
       window.location.href = url;
     } catch (error) {
       console.error('Strava connect error:', error);
-      addNotification('Failed to start Strava connection', 'error');
+      addNotification(t('strava.startFailStrava'), 'error');
       setBusy(null);
     }
   };
@@ -41,7 +44,7 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
       window.location.href = url;
     } catch (error) {
       console.error('Garmin connect error:', error);
-      addNotification('Failed to start Garmin connection', 'error');
+      addNotification(t('strava.startFailGarmin'), 'error');
       setBusy(null);
     }
   };
@@ -60,18 +63,18 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
           detail: { wellnessDays: wellness.length },
         }));
       } catch { /* ignore */ }
-      addNotification('Apple Health connected', 'success');
+      addNotification(t('strava.appleConnected'), 'success');
       onClose?.();
     } catch (e) {
       console.error('Apple Health connect error:', e);
-      setAhMsg('Could not read Apple Health. In Health → Profile → Apps → LaChart, enable Sleep, Resting HR and HRV, then try again.');
+      setAhMsg(t('strava.appleFail'));
       setBusy(null);
     }
   };
 
   const title = afterTest
-    ? 'Your zones are ready'
-    : 'Connect Strava for Smart Test Recommendations';
+    ? t('strava.titleAfter')
+    : t('strava.titleLoad');
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
@@ -79,23 +82,23 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
         {afterTest ? (
           <>
             <p className="text-sm text-gray-600 text-center leading-relaxed">
-              Connect Strava, Garmin or Apple Health and every session is measured against the LT1/LT2 zones from this test.
+              {t('strava.afterLead')}
             </p>
 
             <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-5">
-              <h4 className="text-base font-semibold text-gray-900 mb-3">What unlocks next</h4>
+              <h4 className="text-base font-semibold text-gray-900 mb-3">{t('strava.unlocks')}</h4>
               <ul className="text-sm text-gray-800 space-y-2.5">
                 <li className="flex items-start gap-2">
                   <span className="text-orange-600 font-bold mt-0.5">•</span>
-                  <span><strong>Auto-import:</strong> sessions land in your calendar — no uploads</span>
+                  <span><Trans i18nKey="testing:strava.unlockImport" components={{ b: <strong /> }} /></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-orange-600 font-bold mt-0.5">•</span>
-                  <span><strong>Time in zone:</strong> see how much of each workout sat in LT1 / LT2</span>
+                  <span><Trans i18nKey="testing:strava.unlockZone" components={{ b: <strong /> }} /></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-orange-600 font-bold mt-0.5">•</span>
-                  <span><strong>Form / Fitness:</strong> TSS from your thresholds, not generic estimates</span>
+                  <span><Trans i18nKey="testing:strava.unlockForm" components={{ b: <strong /> }} /></span>
                 </li>
               </ul>
             </div>
@@ -108,10 +111,10 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
                 className="w-full px-6 py-3 text-sm font-semibold text-white rounded-xl shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 style={{ background: '#FC5200' }}
               >
-                {busy === 'strava' ? 'Opening Strava…' : (
+                {busy === 'strava' ? t('tracker.openingStrava') : (
                   <>
                     <img src="/icon/strava.png" alt="" className="w-4 h-4 object-contain" />
-                    Connect Strava
+                    {t('tracker.connectStrava')}
                   </>
                 )}
               </button>
@@ -123,10 +126,10 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
                 className="w-full px-6 py-3 text-sm font-semibold text-white rounded-xl shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 style={{ background: '#007CC3' }}
               >
-                {busy === 'garmin' ? 'Opening Garmin…' : (
+                {busy === 'garmin' ? t('tracker.openingGarmin') : (
                   <>
                     <img src="/icon/garmin.svg" alt="" className="w-4 h-4 object-contain" />
-                    Connect Garmin
+                    {t('tracker.connectGarmin')}
                   </>
                 )}
               </button>
@@ -139,7 +142,7 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
                   className="w-full px-6 py-3 text-sm font-semibold text-white rounded-xl shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   style={{ background: '#111827' }}
                 >
-                  {busy === 'apple' ? 'Reading Apple Health…' : 'Connect Apple Health'}
+                  {busy === 'apple' ? t('strava.readingApple') : t('strava.connectApple')}
                 </button>
               )}
 
@@ -152,19 +155,23 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
                 onClick={onClose}
                 className="w-full px-6 py-3 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all"
               >
-                Not now
+                {t('tracker.notNow')}
               </button>
 
               {!appleHealthOk && (
                 <p className="text-center text-sm text-gray-500">
-                  Prefer another source?{' '}
-                  <Link
-                    to="/settings?tab=integrations"
-                    onClick={onClose}
-                    className="font-semibold text-[#5E6590] hover:underline"
-                  >
-                    Open Integrations
-                  </Link>
+                  <Trans
+                    i18nKey="testing:strava.preferOther"
+                    components={{
+                      link: (
+                        <Link
+                          to="/settings?tab=integrations"
+                          onClick={onClose}
+                          className="font-semibold text-[#5E6590] hover:underline"
+                        />
+                      ),
+                    }}
+                  />
                 </p>
               )}
             </div>
@@ -176,42 +183,42 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
                 <img src="/icon/strava.png" alt="Strava" className="w-7 h-7 object-contain" />
               </div>
               <p className="text-sm text-gray-600">
-                By connecting your Strava account, LaChart can analyze your running and cycling data and provide personalized lactate test recommendations for both sports.
+                {t('strava.loadLead')}
               </p>
             </div>
 
             <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
               <h4 className="text-base font-semibold text-blue-900 mb-3 flex items-center gap-2">
                 <span className="text-xl">🎯</span>
-                What you&apos;ll get:
+                {t('strava.whatYouGet')}
               </h4>
               <ul className="text-sm text-blue-800 space-y-2.5">
                 <li className="flex items-start gap-2">
                   <span className="text-blue-600 font-bold mt-0.5">•</span>
-                  <span><strong>HR-First Test Plan:</strong> Recommended lactate test protocol from your recent Strava activities (running and cycling) with heart rate data</span>
+                  <span><Trans i18nKey="testing:strava.getHr" components={{ b: <strong /> }} /></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-blue-600 font-bold mt-0.5">•</span>
-                  <span><strong>Running:</strong> Start/end pace (min/km), stage length, and estimated duration—or sync Strava runs to auto-estimate threshold pace</span>
+                  <span><Trans i18nKey="testing:strava.getRun" components={{ b: <strong /> }} /></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-blue-600 font-bold mt-0.5">•</span>
-                  <span><strong>Cycling:</strong> Start/end power (W), step size, and stage-by-stage targets from your profile or Strava power data</span>
+                  <span><Trans i18nKey="testing:strava.getBike" components={{ b: <strong /> }} /></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-blue-600 font-bold mt-0.5">•</span>
-                  <span><strong>LT1/LT2 estimates:</strong> Heart rate and pace/power zones from training history; compare with test results over time</span>
+                  <span><Trans i18nKey="testing:strava.getLt" components={{ b: <strong /> }} /></span>
                 </li>
               </ul>
             </div>
 
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-              <h4 className="text-sm font-semibold text-gray-900 mb-2">How it works:</h4>
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">{t('strava.howTitle')}</h4>
               <ol className="text-sm text-gray-700 space-y-2 list-decimal list-inside">
-                <li>Connect your Strava account (one-time setup)</li>
-                <li>LaChart analyzes your recent runs and rides (with HR and, for bike, power)</li>
-                <li>Get protocol recommendations: for run — pace range and duration; for bike — power range and stages</li>
-                <li>Use the suggested protocol when doing your lactate test</li>
+                <li>{t('strava.how1')}</li>
+                <li>{t('strava.how2')}</li>
+                <li>{t('strava.how3')}</li>
+                <li>{t('strava.how4')}</li>
               </ol>
             </div>
 
@@ -221,7 +228,7 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
                 onClick={onClose}
                 className="flex-1 px-6 py-3 text-sm font-semibold text-gray-700 bg-white border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all"
               >
-                Maybe Later
+                {t('strava.maybeLater')}
               </button>
               <button
                 type="button"
@@ -235,12 +242,12 @@ const StravaIntegrationModal = ({ isOpen, onClose, variant = 'page-load' }) => {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Connecting...
+                    {t('strava.connecting')}
                   </>
                 ) : (
                   <>
                     <img src="/icon/strava.png" alt="Strava" className="w-4 h-4 object-contain" />
-                    Connect Strava
+                    {t('tracker.connectStrava')}
                   </>
                 )}
               </button>

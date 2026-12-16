@@ -10,6 +10,7 @@ import { LAYOUT_DESKTOP_MIN_PX } from '../constants/layoutBreakpoints';
 import { isCapacitorNative } from '../utils/isNativeApp';
 import { usePremium } from '../hooks/usePremium';
 import { GuestIntro, GuestMenuList, GuestMenuFooter } from './GuestMenu';
+import { useTranslation } from '../i18n';
 
 const SIX_WEEKS_MS = 6 * 7 * 24 * 60 * 60 * 1000;
 const TWELVE_WEEKS_MS = 12 * 7 * 24 * 60 * 60 * 1000;
@@ -33,6 +34,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
   const navigate = useNavigate();
   const location = useLocation();
   const { isPremium, premiumResolved } = usePremium();
+  const { t } = useTranslation('nav');
   const currentPath = location.pathname.split('/')[1];
   const currentAthleteIdFromUrl = location.pathname.split('/')[2];
 
@@ -204,6 +206,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
   const menuItems = [
     {
       name: "Dashboard",
+      labelKey: "menu.dashboard",
       getPath: (athleteId) =>
         ["coach", "tester", "testing"].includes(user?.role) && athleteId
           ? `/dashboard/${athleteId}`
@@ -214,6 +217,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Testing",
+      labelKey: "menu.testing",
       getPath: (athleteId) =>
         ["coach", "tester", "testing"].includes(user?.role) && athleteId
           ? `/testing/${athleteId}`
@@ -224,6 +228,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Training Calendar",
+      labelKey: "menu.trainingCalendar",
       path: "/training-calendar",
       icon: "/icon/calendar.svg",
       iconWhite: "/icon/calendar-white.svg",
@@ -234,6 +239,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
       // Athlete plan sells it), but the entry was coach-only, so the only way
       // in was a URL or a link buried in the calendar.
       name: "Workout Planner",
+      labelKey: "menu.workoutPlanner",
       path: "/workout-planner",
       icon: "/icon/calendar.svg",
       iconWhite: "/icon/calendar-white.svg",
@@ -241,6 +247,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Annual Plan",
+      labelKey: "menu.annualPlan",
       path: "/annual-training-plan",
       icon: "/icon/calendar.svg",
       iconWhite: "/icon/calendar-white.svg",
@@ -248,6 +255,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Lactate Statistics",
+      labelKey: "menu.lactateStatistics",
       path: "/lactate-statistics",
       icon: "/icon/testing.svg",
       iconWhite: "/icon/testing-white.svg",
@@ -255,6 +263,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Training",
+      labelKey: "menu.training",
       getPath: (athleteId) => user?.role === "coach" && athleteId ? `/training/${athleteId}` : "/training",
       icon: "/icon/training.svg",
       iconWhite: "/icon/training-white.svg",
@@ -262,6 +271,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Lactate Testing",
+      labelKey: "menu.lactateTesting",
       path: "/lactate-testing",
       icon: "/icon/lactate-testing.svg",
       iconWhite: "/icon/lactate-testing-white.svg",
@@ -269,6 +279,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Athletes",
+      labelKey: "menu.athletes",
       path: "/athletes",
       icon: "/icon/athletes.svg",
       iconWhite: "/icon/athletes-white.svg",
@@ -276,6 +287,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Profile",
+      labelKey: "menu.profile",
       path: "/profile",
       icon: "/icon/profile.svg",
       iconWhite: "/icon/profile-white.svg",
@@ -283,6 +295,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
     },
     {
       name: "Admin Dashboard",
+      labelKey: "menu.adminDashboard",
       path: "/admin",
       icon: "/icon/dashboard.svg",
       iconWhite: "/icon/dashboard-white.svg",
@@ -310,7 +323,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
         <div 
           className="flex items-center justify-center h-14 border-b border-gray-200 flex-shrink-0"
         >
-          <img src={BRAND_LOGO_SRC} alt="LaChart Logo" className="h-8 w-auto mr-2 object-contain" />
+          <img src={BRAND_LOGO_SRC} alt={t('menu.logoAlt')} className="h-8 w-auto mr-2 object-contain" />
           <span className="text-xl font-bold text-primary">LaChart</span>
         </div>
 
@@ -322,7 +335,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
           >
             <img
               src={getAvatar(displayUser)} onError={onAvatarError(displayUser)}
-              alt="User Avatar"
+              alt={t('menu.avatarAlt')}
               className="w-12 h-12 rounded-full"
               key={displayUser?._id}
             />
@@ -351,7 +364,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
             <GuestMenuList onItemClick={handleMenuItemClick} />
           ) : (
             <>
-            <h2 className="mb-2 pt-2 text-base text-gray-700 sm:mb-3 sm:pt-4 sm:text-lg">Menu</h2>
+            <h2 className="mb-2 pt-2 text-base text-gray-700 sm:mb-3 sm:pt-4 sm:text-lg">{t('menu.heading')}</h2>
             <ul className="space-y-2 pb-2">
               {menuItems
                 .filter(item => {
@@ -381,10 +394,10 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
                         <>
                           <img
                             src={isActive ? item.iconWhite : item.icon}
-                            alt={item.name}
+                            alt={t(item.labelKey)}
                             className="w-5 h-5 mr-2 sm:mr-3 flex-shrink-0"
                           />
-                          {item.name}
+                          {t(item.labelKey)}
                         </>
                       )}
                     </NavLink>
@@ -411,11 +424,11 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
               scrollbarColor: '#D1D5DB transparent',
             }}
           >
-            <h2 className="mb-3 pt-4 text-sm font-bold text-gray-700">Athletes</h2>
+            <h2 className="mb-3 pt-4 text-sm font-bold text-gray-700">{t('menu.athletes')}</h2>
             {loadingAthletes ? (
               <div className="flex items-center gap-2 text-sm text-gray-500 pb-2">
                 <span className="inline-block w-3 h-3 border-2 border-primary border-r-transparent rounded-full animate-spin flex-shrink-0" />
-                Loading athletes…
+                {t('menu.loadingAthletes')}
               </div>
             ) : athletes.length > 0 ? (
               <ul className="space-y-1 pb-2">
@@ -453,7 +466,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
                           {athlete.name} {athlete.surname}
                         </span>
                         {isPending && (
-                          <span className="text-[9px] bg-amber-100 text-amber-600 rounded px-1 py-0.5 shrink-0">pending</span>
+                          <span className="text-[9px] bg-amber-100 text-amber-600 rounded px-1 py-0.5 shrink-0">{t('menu.pending')}</span>
                         )}
                       </button>
                     </li>
@@ -462,12 +475,12 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
               </ul>
             ) : (
               <div className="text-xs text-gray-400 pb-2">
-                No athletes yet.{' '}
+                {t('menu.noAthletes')}{' '}
                 <button
                   onClick={() => { navigate('/athletes'); if (window.innerWidth < LAYOUT_DESKTOP_MIN_PX) setIsMenuOpen(false); }}
                   className="text-primary underline"
                 >
-                  Add one
+                  {t('menu.addOne')}
                 </button>
               </div>
             )}
@@ -494,7 +507,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
                   className="w-full mb-2 flex items-center justify-center gap-2 min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-primary to-violet-500 hover:opacity-90 transition shadow-sm touch-manipulation"
                 >
                   <span aria-hidden>🎁</span>
-                  <span className="truncate">Start 2-week free trial</span>
+                  <span className="truncate">{t('menu.startTrial')}</span>
                 </button>
               )}
               <ul className="grid max-lg:grid-cols-2 max-lg:gap-1 lg:space-y-2">
@@ -516,7 +529,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
                           alt=""
                           className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-3 flex-shrink-0"
                         />
-                        <span className="truncate">Settings</span>
+                        <span className="truncate">{t('menu.settings')}</span>
                       </>
                     )}
                   </NavLink>
@@ -539,7 +552,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
                           alt=""
                           className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-3 flex-shrink-0"
                         />
-                        <span className="truncate">Support</span>
+                        <span className="truncate">{t('menu.support')}</span>
                       </>
                     )}
                   </NavLink>
@@ -563,7 +576,7 @@ const Menu = ({ isMenuOpen, setIsMenuOpen, user: propUser, token: propToken }) =
                   alt=""
                   className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 flex-shrink-0"
                 />
-                Log out
+                {t('menu.logOut')}
               </button>
             )}
           </div>

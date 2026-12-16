@@ -16,6 +16,9 @@ import { convertPowerToPace } from '../../utils/paceConverter';
 import { calculateZonesFromTest } from './zoneCalculator';
 import { ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
 import TestSection from './TestSection';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale } from '../../i18n/format';
 
 ChartJS.register(
   CategoryScale,
@@ -28,6 +31,7 @@ ChartJS.register(
 );
 
 const TestComparison = ({ tests = [] }) => {
+  const { t } = useTranslation('testAnalysis');
   const chartRef = useRef(null);
   const [showThresholdPoints, setShowThresholdPoints] = useState(true);
   const [showHeartRateGraph, setShowHeartRateGraph] = useState(false);
@@ -42,9 +46,9 @@ const TestComparison = ({ tests = [] }) => {
   // Early return if no tests or tests array is empty
   if (!tests || !Array.isArray(tests) || tests.length === 0) {
     return (
-      <TestSection id="test-comparison" icon={ArrowsRightLeftIcon} tint="sky" title="Curves side by side">
+      <TestSection id="test-comparison" icon={ArrowsRightLeftIcon} tint="sky" title={t('comparison.title')}>
         <div className="text-center py-4 text-slate-500">
-          No tests selected for comparison
+          {t('comparison.empty.noTests')}
         </div>
       </TestSection>
     );
@@ -65,9 +69,9 @@ const TestComparison = ({ tests = [] }) => {
 
   if (validTests.length === 0) {
     return (
-      <TestSection id="test-comparison" icon={ArrowsRightLeftIcon} tint="sky" title="Curves side by side">
+      <TestSection id="test-comparison" icon={ArrowsRightLeftIcon} tint="sky" title={t('comparison.title')}>
         <div className="text-center py-4 text-slate-500">
-          No valid test data available for comparison
+          {t('comparison.empty.noValid')}
         </div>
       </TestSection>
     );
@@ -140,7 +144,7 @@ const TestComparison = ({ tests = [] }) => {
     const opacity = validTests.length === 1 ? 1 : 0.3 + ((0.7 * (validTests.length - 1 - testIndex)) / (validTests.length - 1));
 
     const measuredDataset = {
-      label: `${new Date(test.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })} - Data points`,
+      label: `${new Date(test.date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' })} - Data points`,
       data: test.results.map((result, pointIndex) => ({
         x: result.power,
         y: result.lactate,
@@ -160,7 +164,7 @@ const TestComparison = ({ tests = [] }) => {
     };
 
     const polyDataset = {
-      label: `${new Date(test.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })} - Polynomial Fit`,
+      label: `${new Date(test.date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' })} - Polynomial Fit`,
       data: test.polyPoints.map(point => ({ ...point, testIndex: testIndex })),
       borderColor: `rgba(33, 150, 243, ${opacity})`,
       backgroundColor: 'transparent',
@@ -179,7 +183,7 @@ const TestComparison = ({ tests = [] }) => {
         const color = zoneColors[key];
         const rgbaColor = `rgba(${hexToRgb(color)}, ${opacity})`;
         return {
-          label: `${new Date(test.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })} - ${key}`,
+          label: `${new Date(test.date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' })} - ${key}`,
           data: [{ x: value, y: test.thresholds.lactates[key] || 0, label: key, testIndex: testIndex }],
           borderColor: rgbaColor,
           backgroundColor: rgbaColor,
@@ -199,7 +203,7 @@ const TestComparison = ({ tests = [] }) => {
     const redRgba = `rgba(220, 38, 38, ${opacity})`;
 
     const measuredDataset = {
-      label: `${new Date(test.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })} - Data points`,
+      label: `${new Date(test.date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' })} - Data points`,
       data: test.resultsWithHR.map((r, pointIndex) => ({
         x: Number(String(r.lactate).replace(',', '.')),
         y: Number(String(r.heartRate).replace(',', '.')),
@@ -219,7 +223,7 @@ const TestComparison = ({ tests = [] }) => {
     };
 
     const polyDataset = {
-      label: `${new Date(test.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })} - Polynomial Fit`,
+      label: `${new Date(test.date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' })} - Polynomial Fit`,
       data: test.polyPointsLactateToHR.map(point => ({ ...point, testIndex: testIndex })),
       borderColor: redRgba,
       backgroundColor: 'transparent',
@@ -241,7 +245,7 @@ const TestComparison = ({ tests = [] }) => {
           const color = zoneColors[key];
           const rgbaColor = `rgba(${hexToRgb(color)}, ${opacity})`;
           return {
-            label: `${new Date(test.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })} - ${key}`,
+            label: `${new Date(test.date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' })} - ${key}`,
             data: [{ x: Number(test.thresholds.lactates[key]), y: Number(test.thresholds.heartRates[key]), label: key, testIndex: testIndex }],
             borderColor: rgbaColor,
             backgroundColor: rgbaColor,
@@ -313,7 +317,7 @@ const TestComparison = ({ tests = [] }) => {
         grid: { color: "rgba(0, 0, 0, 0.1)", borderDash: [5, 5] },
         title: {
           display: !isMobile,
-          text: showHeartRateGraph ? "Heart rate (bpm)" : "Lactate (mmol/L)",
+          text: showHeartRateGraph ? t('comparison.axis.hr') : t('comparison.axis.lactate'),
           font: { size: isMobile ? 11 : 13 }
         },
         ticks: showHeartRateGraph ? { callback: (value) => Math.round(value) } : undefined
@@ -326,7 +330,7 @@ const TestComparison = ({ tests = [] }) => {
         grid: { color: "rgba(0, 0, 0, 0.1)", borderDash: [5, 5] },
         title: {
           display: !isMobile,
-          text: showHeartRateGraph ? "Lactate (mmol/L)" : (isBikeSport ? "Power (W)" : "Pace (min/km)"),
+          text: showHeartRateGraph ? t('comparison.axis.lactate') : (isBikeSport ? t('comparison.axis.power') : t('comparison.axis.pace')),
           font: { size: isMobile ? 11 : 13 }
         },
         ticks: {
@@ -366,28 +370,30 @@ const TestComparison = ({ tests = [] }) => {
             const testIndex = point.testIndex;
             const currentTest = testsWithThresholds[testIndex];
             const datasetLabel = context.dataset.label.split(' - ')[1];
+            // The dataset label stays the stable id; only the shown name is translated.
+            const shownLabel = datasetLabel === 'Data points' ? t('comparison.tooltip.dataPoints') : datasetLabel === 'Polynomial Fit' ? t('comparison.tooltip.polyFit') : datasetLabel;
 
             if (showHeartRateGraph) {
               const lactateStr = `${point.x.toFixed(1)} mmol/L`;
               const hrStr = `${Math.round(point.y)} bpm`;
               if (datasetLabel === 'Data points' || datasetLabel === 'Polynomial Fit') {
-                return `Lactate: ${lactateStr} | HR: ${hrStr}`;
+                return t('comparison.tooltip.hrPoint', { lactate: lactateStr, hr: hrStr });
               }
-              return `${datasetLabel}: Lactate ${lactateStr} | HR ${hrStr}`;
+              return t('comparison.tooltip.hrThreshold', { label: datasetLabel, lactate: lactateStr, hr: hrStr });
             }
 
             const xValue = isBikeSport ? `${Math.round(point.x)} W` : convertPowerToPace(point.x, sport);
 
             if (datasetLabel === 'Data points' || datasetLabel === 'Polynomial Fit') {
-              return `${datasetLabel}: ${isBikeSport ? 'Power' : 'Pace'} ${xValue} | Lactate ${point.y.toFixed(1)} mmol/L`;
+              return t(isBikeSport ? 'comparison.tooltip.pointPower' : 'comparison.tooltip.pointPace', { label: shownLabel, value: xValue, lactate: point.y.toFixed(1) });
             }
 
             if (datasetLabel === 'LTRatio') {
-              return `${datasetLabel}: Ratio ${currentTest.thresholds.LTRatio || 'N/A'}`;
+              return t('comparison.tooltip.ratio', { label: datasetLabel, ratio: currentTest.thresholds.LTRatio || t('comparison.na') });
             }
 
             const hr = currentTest.thresholds.heartRates[datasetLabel];
-            return `${datasetLabel}: ${isBikeSport ? 'Power' : 'Pace'} ${xValue} | Lactate ${point.y.toFixed(1)} mmol/L | HR ${hr ? Math.round(hr) : 'N/A'} bpm`;
+            return t(isBikeSport ? 'comparison.tooltip.thresholdPower' : 'comparison.tooltip.thresholdPace', { label: datasetLabel, value: xValue, lactate: point.y.toFixed(1), hr: hr ? Math.round(hr) : t('comparison.na') });
           }
         }
       },
@@ -403,9 +409,9 @@ const TestComparison = ({ tests = [] }) => {
         className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border transition-colors ${
           showHeartRateGraph ? 'bg-primary border-primary text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
         }`}
-        title={showHeartRateGraph ? 'Switch to power/pace vs lactate' : 'Switch to heart rate vs lactate'}
+        title={showHeartRateGraph ? t('comparison.actions.toPower') : t('comparison.actions.toHr')}
       >
-        HR vs La
+        {t('comparison.actions.hrVsLa')}
       </button>
       <button
         type="button"
@@ -413,25 +419,25 @@ const TestComparison = ({ tests = [] }) => {
         className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border transition-colors ${
           showThresholdPoints ? 'bg-primary border-primary text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
         }`}
-        title={showThresholdPoints ? 'Hide LT1, LT2, OBLA and show only curves and points' : 'Show threshold points again'}
+        title={showThresholdPoints ? t('comparison.actions.hideThresholds') : t('comparison.actions.showThresholds')}
       >
-        Thresholds
+        {t('comparison.actions.thresholds')}
       </button>
     </>
   );
 
   const dateSpan = validTests.length > 1
-    ? `${new Date(validTests[0].date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} → ${new Date(validTests[validTests.length - 1].date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`
-    : new Date(validTests[0].date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    ? `${new Date(validTests[0].date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: 'short', year: 'numeric' })} → ${new Date(validTests[validTests.length - 1].date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: 'short', year: 'numeric' })}`
+    : new Date(validTests[0].date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: 'short', year: 'numeric' });
 
   return (
     <TestSection
       id="test-comparison"
       icon={ArrowsRightLeftIcon}
       tint="sky"
-      title="Curves side by side"
-      meta={`${validTests.length} ${validTests.length === 1 ? 'test' : 'tests'} · ${dateSpan}`}
-      subtitle="Oldest to newest, LT1 and LT2 of each drawn in its colour; the zones table shows what moved between tests."
+      title={t('comparison.title')}
+      meta={t('comparison.meta', { count: validTests.length, span: dateSpan })}
+      subtitle={t('comparison.subtitle')}
       actions={compareActions}
       collapsible
       bodyClassName="!px-2 sm:!px-4"
@@ -441,7 +447,7 @@ const TestComparison = ({ tests = [] }) => {
       <div className="relative w-full h-[300px] sm:h-[450px] md:h-[450px] min-w-[280px]">
         {showHeartRateGraph && !hasAnyHRData ? (
           <div className="h-full flex items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-center p-6">
-            <p className="text-gray-600">No heart rate data in selected tests. Add HR (bpm) to at least 2 steps per test to see heart rate vs lactate.</p>
+            <p className="text-gray-600">{t('comparison.empty.noHr')}</p>
           </div>
         ) : (
           <Line 
@@ -457,7 +463,7 @@ const TestComparison = ({ tests = [] }) => {
                 const chartArea = chart.chartArea;
                 const xScale = chart.scales.x;
                 const testsList = testsWithThresholds;
-                const dateStr = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '';
+                const dateStr = (d) => d ? new Date(d).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' }) : '';
                 for (let testIndex = 0; testIndex < testsList.length; testIndex++) {
                   const test = testsList[testIndex];
                   const ltp1 = test.thresholds != null ? test.thresholds['LTP1'] : null;
@@ -558,7 +564,7 @@ const TestComparison = ({ tests = [] }) => {
           const arrow = noChange ? '−' : isImprove ? '↑' : '↓';
           const textClass = noChange ? 'text-gray-500' : isImprove ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold';
           return (
-            <td className={`px-2 py-1.5 text-xs border-l border-gray-200 ${bgClass}`} title={noChange ? 'No change' : isImprove ? 'Improvement' : 'Decline'}>
+            <td className={`px-2 py-1.5 text-xs border-l border-gray-200 ${bgClass}`} title={noChange ? t('comparison.zones.noChange') : isImprove ? t('comparison.zones.improvement') : t('comparison.zones.decline')}>
               <div className="space-y-0.5">
                 <div className={textClass}>
                   <span className="mr-1" aria-hidden>{arrow}</span>
@@ -566,7 +572,7 @@ const TestComparison = ({ tests = [] }) => {
                 </div>
                 {hrChangeMin != null && (hrChangeMin !== 0 || hrChangeMax !== 0) && (
                   <div className={hrImprove ? 'text-emerald-600 text-xs' : 'text-red-600 text-xs'}>
-                    <span aria-hidden>{hrImprove ? '↑' : '↓'}</span> HR {formatChangeValue(hrChangeMin)} / {formatChangeValue(hrChangeMax)}
+                    <span aria-hidden>{hrImprove ? '↑' : '↓'}</span> {t('common:metrics.hr')} {formatChangeValue(hrChangeMin)} / {formatChangeValue(hrChangeMax)}
                   </div>
                 )}
               </div>
@@ -576,27 +582,23 @@ const TestComparison = ({ tests = [] }) => {
 
         return (
           <div className="mt-5 overflow-x-auto pb-2">
-            <h3 className="text-[13.5px] font-bold text-slate-900">Training zones, test by test</h3>
+            <h3 className="text-[13.5px] font-bold text-slate-900">{t('comparison.zones.title')}</h3>
             <p className="text-[11px] text-slate-500 mt-0.5 mb-2.5">
-              <span className="text-emerald-600 font-semibold">↑ improvement</span>
-              {' · '}
-              <span className="text-rose-600 font-semibold">↓ decline</span>
-              {' · '}
-              change columns are against the previous test.
+              <Trans i18nKey="testAnalysis:comparison.zones.legend" components={{ up: <span className="text-emerald-600 font-semibold" />, down: <span className="text-rose-600 font-semibold" /> }} />
             </p>
             <table className="min-w-full text-xs sm:text-sm border-collapse border border-slate-200 rounded-lg overflow-hidden">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="px-3 py-2 text-left font-semibold border-r border-gray-200">Zone</th>
+                  <th className="px-3 py-2 text-left font-semibold border-r border-gray-200">{t('common:metrics.zone')}</th>
                   {validTests.map((test, i) => (
                     <React.Fragment key={i}>
                       {i > 0 && (
                         <th className="px-2 py-1.5 text-center font-medium text-gray-600 bg-gray-50 border-r border-gray-200 whitespace-nowrap" colSpan={1}>
-                          Change
+                          {t('comparison.zones.change')}
                         </th>
                       )}
                       <th className="px-3 py-2 text-left font-semibold border-r border-gray-200" colSpan={2}>
-                        {new Date(test.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })}
+                        {new Date(test.date).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' })}
                       </th>
                     </React.Fragment>
                   ))}
@@ -605,9 +607,9 @@ const TestComparison = ({ tests = [] }) => {
                   <th className="px-3 py-1.5 text-left text-xs font-medium text-gray-600 border-r border-gray-200"></th>
                   {validTests.map((_, i) => (
                     <React.Fragment key={i}>
-                      {i > 0 && <th className="px-2 py-1 text-center text-xs font-medium text-gray-500 bg-gray-50 border-r border-gray-200">vs prev.</th>}
-                      <th className="px-2 py-1 text-left text-xs font-medium text-gray-600 border-r border-gray-200">{isBikeSport ? 'Power (W)' : 'Pace'}</th>
-                      <th className="px-2 py-1 text-left text-xs font-medium text-gray-600 border-r border-gray-200">HR</th>
+                      {i > 0 && <th className="px-2 py-1 text-center text-xs font-medium text-gray-500 bg-gray-50 border-r border-gray-200">{t('comparison.zones.vsPrev')}</th>}
+                      <th className="px-2 py-1 text-left text-xs font-medium text-gray-600 border-r border-gray-200">{isBikeSport ? t('comparison.axis.power') : t('common:metrics.pace')}</th>
+                      <th className="px-2 py-1 text-left text-xs font-medium text-gray-600 border-r border-gray-200">{t('common:metrics.hr')}</th>
                     </React.Fragment>
                   ))}
                 </tr>

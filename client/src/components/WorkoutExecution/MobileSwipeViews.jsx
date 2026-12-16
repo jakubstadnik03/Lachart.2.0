@@ -29,13 +29,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('workout');
 
 const PAGES = [
-  { key: 'numbers', label: 'Numbers' },
-  { key: 'workout', label: 'Workout' },
-  { key: 'chart',   label: 'Chart'   },
-  { key: 'steps',   label: 'Steps'   },
-  { key: 'stats',   label: 'Stats'   },
+  { key: 'numbers', label: tr('numbers') },
+  { key: 'workout', label: tr('workout') },
+  { key: 'chart',   label: tr('chart')   },
+  { key: 'steps',   label: tr('steps')   },
+  { key: 'stats',   label: tr('stats')   },
 ];
 
 export default function MobileSwipeViews({
@@ -47,6 +50,7 @@ export default function MobileSwipeViews({
   renderSteps,
   renderStats,
 }) {
+  useTranslation('workout'); // re-render on a language change
   const [active, setActive] = useState(initialIndex);
   const swiperRef = useRef(null);
   const handleSlide = (i) => {

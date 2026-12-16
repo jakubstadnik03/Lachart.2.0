@@ -9,6 +9,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../services/api';
 import { GlassCard, SectionTitle } from './shared/Tiles';
 import { fmtViewerPace } from '../../utils/viewerUnits';
+import { useTranslation } from '../../i18n';
+
+// Whole sentences per sport: the sport word changes form in most languages.
+const INSUFFICIENT_KEY = { bike: 'benchmark.insufficientBike', run: 'benchmark.insufficientRun', swim: 'benchmark.insufficientSwim' };
 
 const C = {
   primary: '#767EB5',
@@ -45,16 +49,17 @@ function empiricalPercentile(value, stat) {
 }
 
 /** rank = share of athletes you beat (pace/ratio invert: lower value = better) */
-function rankLabel(rank) {
+function rankLabel(rank, t) {
   if (rank == null) return null;
-  if (rank >= 90) return { label: `Top ${Math.max(1, 100 - rank)}%`, color: C.green };
-  if (rank >= 70) return { label: `Top ${100 - rank}%`, color: C.blue };
-  return { label: `Better than ${rank}%`, color: rank >= 40 ? C.primary : C.lighter };
+  if (rank >= 90) return { label: t('benchmark.top', { pct: Math.max(1, 100 - rank) }), color: C.green };
+  if (rank >= 70) return { label: t('benchmark.top', { pct: 100 - rank }), color: C.blue };
+  return { label: t('benchmark.betterThan', { pct: rank }), color: rank >= 40 ? C.primary : C.lighter };
 }
 
 // ─── Compact histogram block ─────────────────────────────────────────────────
 
 function MetricBlock({ title, stat, refVal, fmt, lowerIsBetter = false }) {
+  const { t } = useTranslation('nativeDashboard');
   if (!stat || !stat.count) return null;
   const dist = stat.distribution || [];
   const maxBin = Math.max(...dist, 1);
@@ -62,7 +67,7 @@ function MetricBlock({ title, stat, refVal, fmt, lowerIsBetter = false }) {
   const hasRef = refVal != null && Number.isFinite(refVal);
   const pct = hasRef ? empiricalPercentile(refVal, stat) : null;
   const rank = pct == null ? null : (lowerIsBetter ? 100 - pct : pct);
-  const badge = rankLabel(rank);
+  const badge = rankLabel(rank, t);
   const refX = hasRef
     ? Math.min(99, Math.max(1, ((refVal - stat.min) / span) * 100))
     : null;
@@ -116,7 +121,7 @@ function MetricBlock({ title, stat, refVal, fmt, lowerIsBetter = false }) {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 3, fontSize: 9, color: C.grey }}>
         <span>{fmt(stat.min)}</span>
-        <span style={{ color: C.primary, fontWeight: 600 }}>med {fmt(stat.median)}</span>
+        <span style={{ color: C.primary, fontWeight: 600 }}>{t('benchmark.median', { value: fmt(stat.median) })}</span>
         <span>{fmt(stat.max)}</span>
       </div>
     </div>
@@ -126,6 +131,7 @@ function MetricBlock({ title, stat, refVal, fmt, lowerIsBetter = false }) {
 // ─── Main card ───────────────────────────────────────────────────────────────
 
 export default function NativeBenchmarkCard({ athleteId, sport, user }) {
+  const { t } = useTranslation('nativeDashboard');
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
   const isSelf = !athleteId || String(athleteId) === String(user?._id || user?.id || '');
@@ -159,7 +165,7 @@ export default function NativeBenchmarkCard({ athleteId, sport, user }) {
     ?? (s ? Math.max(s.lt1?.count || 0, s.lt2?.count || 0) : 0);
   const av = stats?.athlete;
   const isPaceSport = sport !== 'bike';
-  const sportLabel = sport === 'bike' ? 'Cycling' : sport === 'run' ? 'Running' : 'Swimming';
+  const sportLabel = sport === 'bike' ? t('common:sports.bike') : sport === 'run' ? t('common:sports.run') : t('common:sports.swim');
 
   // Bike prefers W/kg when the population has it; falls back to absolute W.
   const useWkg = sport === 'bike' && s?.lt2Wkg?.count > 0;
@@ -172,10 +178,10 @@ export default function NativeBenchmarkCard({ athleteId, sport, user }) {
   return (
     <GlassCard>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
-        <SectionTitle>Community Benchmark</SectionTitle>
+        <SectionTitle>{t('benchmark.title')}</SectionTitle>
         {/* Gender segment */}
         <div style={{ display: 'flex', borderRadius: 9, overflow: 'hidden', border: '1px solid #E5E7EB' }}>
-          {[['all', 'All'], ['male', '♂'], ['female', '♀']].map(([g, label]) => (
+          {[['all', t('benchmark.all')], ['male', '♂'], ['female', '♀']].map(([g, label]) => (
             <button
               key={g}
               onClick={() => setGender(g)}
@@ -192,59 +198,58 @@ export default function NativeBenchmarkCard({ athleteId, sport, user }) {
       </div>
       <div style={{ fontSize: 10, color: C.grey, marginBottom: 10 }}>
         {loading
-          ? 'Loading…'
+          ? t('common:status.loading')
           : n > 0
-            ? `${sportLabel} · most recent lactate test of ${n} athletes`
-            : `${sportLabel} · real lactate tests from the LaChart community`}
+            ? t('benchmark.subtitleCount', { sport: sportLabel, count: n })
+            : t('benchmark.subtitle', { sport: sportLabel })}
       </div>
 
       {loading && (
         <div style={{ padding: '14px 0', textAlign: 'center', fontSize: 11, color: C.lighter }}>
-          Loading community data…
+          {t('benchmark.loading')}
         </div>
       )}
 
       {!loading && insufficient && (
         <div style={{ padding: '10px 0 4px', textAlign: 'center' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>Not enough athletes yet</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>{t('benchmark.notEnough')}</div>
           <div style={{ fontSize: 10.5, color: C.grey, marginTop: 3 }}>
-            {n} {sportLabel.toLowerCase()} athlete{n === 1 ? '' : 's'} so far — benchmarks unlock
-            at {stats?.minSampleSize || 10}. Try the "All" filter or check back soon.
+            {t(INSUFFICIENT_KEY[sport === 'bike' ? 'bike' : sport === 'run' ? 'run' : 'swim'], { count: Number(n) || 0, min: stats?.minSampleSize || 10 })}
           </div>
         </div>
       )}
 
       {!loading && !insufficient && (!s || n === 0) && (
         <div style={{ padding: '10px 0 4px', textAlign: 'center', fontSize: 11, color: C.grey }}>
-          Community data is loading — check back soon.
+          {t('benchmark.pending')}
         </div>
       )}
 
       {!loading && !insufficient && s && n > 0 && (
         <div>
           <MetricBlock
-            title={`LT2 · Anaerobic threshold${useWkg ? ' (W/kg)' : ''}`}
+            title={`${t('benchmark.lt2Title')}${useWkg ? ' (W/kg)' : ''}`}
             stat={useWkg ? s.lt2Wkg : s.lt2}
             refVal={useWkg ? av?.lt2Wkg : av?.lt2}
             fmt={fmtVal}
             lowerIsBetter={isPaceSport}
           />
           <MetricBlock
-            title={`LT1 · Aerobic threshold${useWkg ? ' (W/kg)' : ''}`}
+            title={`${t('benchmark.lt1Title')}${useWkg ? ' (W/kg)' : ''}`}
             stat={useWkg ? s.lt1Wkg : s.lt1}
             refVal={useWkg ? av?.lt1Wkg : av?.lt1}
             fmt={fmtVal}
             lowerIsBetter={isPaceSport}
           />
           <MetricBlock
-            title="LT1 / LT2 intensity ratio"
+            title={t('benchmark.ratioTitle')}
             stat={s.lt1Lt2Ratio}
             refVal={av?.ratio}
             fmt={(v) => `${(v * 100).toFixed(0)}%`}
           />
           {!av && (
             <div style={{ fontSize: 9.5, color: C.grey, textAlign: 'center', marginTop: 2 }}>
-              Save a lactate test with 4+ stages to see your position.
+              {t('benchmark.saveTest')}
             </div>
           )}
         </div>

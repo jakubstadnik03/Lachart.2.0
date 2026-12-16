@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from '../../i18n';
 
 /**
  * The card every block of the testing page sits in.
@@ -46,6 +47,7 @@ export function useSectionOpen(id, defaultOpen = true) {
 }
 
 export function SectionHeader({ icon: Icon, tint = 'primary', title, subtitle, meta, actions, open, onToggle, compact = false }) {
+  const { t } = useTranslation('testing');
   const tintCls = TINTS[tint] || TINTS.primary;
   return (
     <div className={compact ? 'px-3 py-2.5' : 'px-4 py-3.5 sm:px-5'}>
@@ -67,7 +69,7 @@ export function SectionHeader({ icon: Icon, tint = 'primary', title, subtitle, m
                 type="button"
                 onClick={onToggle}
                 aria-expanded={open}
-                aria-label={open ? `Collapse ${title}` : `Expand ${title}`}
+                aria-label={open ? t('section.collapse', { title }) : t('section.expand', { title })}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
                 <ChevronDownIcon className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />

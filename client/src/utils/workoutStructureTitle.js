@@ -1,7 +1,7 @@
 /**
  * Builds a descriptive workout title from the detected interval structure,
- * e.g. "5×8min", "8×30s + 4×3min", optionally suffixed with a category label
- * ("5×8min LT2"). Returns null when there's no clear repeated work structure.
+ * e.g. "5×8min", "8×30s + 4×3min", optionally led by sport and category
+ * ("Bike LT2 5×8min"). Returns null when there's no clear repeated work structure.
  * Uses the shared intensity-based lap classifier.
  *
  * Some sessions are set in time and some in distance, and the title has to say
@@ -142,9 +142,12 @@ export function buildStructureTitle(laps, opts = {}) {
     .map((g) => `${g.count}×${fmt(byDistance ? roundDist(g.value, isSwim) : g.value)}`);
   if (parts.length === 0) return null;
 
-  let title = parts.join(' + ');
-  if (opts.categoryLabel) title += ` ${opts.categoryLabel}`;
-  return title;
+  const set = parts.join(' + ');
+  if (!opts.categoryLabel) return set;
+  // Name first, set behind it, as in utils/autoTrainingTitle: that is what
+  // puts the session with the other "Bike LT2" ones.
+  const name = isSwim ? 'Swim' : sport.includes('run') ? 'Run' : 'Bike';
+  return `${name} ${opts.categoryLabel} ${set}`;
 }
 
 export default buildStructureTitle;

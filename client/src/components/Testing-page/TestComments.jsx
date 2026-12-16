@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const MAX_CHARS = 2000;
 
 function formatTimestamp(dateStr) {
   const d = new Date(dateStr);
-  return d.toLocaleDateString('en-GB', {
+  return d.toLocaleDateString(getLocale('en-GB'), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -15,14 +17,22 @@ function formatTimestamp(dateStr) {
   });
 }
 
+const ROLE_KEYS = {
+  coach: 'common:people.coach',
+  athlete: 'common:people.athlete',
+  tester: 'common:people.tester',
+  testing: 'comments.roleTesting',
+};
+
 function RolePill({ role }) {
+  const { t } = useTranslation('testing');
   const colors = {
     coach: 'bg-[#767EB5] text-white',
     athlete: 'bg-emerald-100 text-emerald-700',
     tester: 'bg-amber-100 text-amber-700',
     testing: 'bg-amber-100 text-amber-700',
   };
-  const label = role.charAt(0).toUpperCase() + role.slice(1);
+  const label = ROLE_KEYS[role] ? t(ROLE_KEYS[role]) : role.charAt(0).toUpperCase() + role.slice(1);
   return (
     <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${colors[role] || 'bg-gray-100 text-gray-600'}`}>
       {label}
@@ -48,6 +58,7 @@ function CommentSkeleton() {
 }
 
 export default function TestComments({ testId, currentUser }) {
+  const { t } = useTranslation('testing');
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -64,11 +75,11 @@ export default function TestComments({ testId, currentUser }) {
       setComments(res.data || []);
       setError(null);
     } catch (err) {
-      setError('Failed to load comments.');
+      setError(t('comments.loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [testId]);
+  }, [testId, t]);
 
   // Initial fetch
   useEffect(() => {
@@ -90,7 +101,7 @@ export default function TestComments({ testId, currentUser }) {
       setComments((prev) => [...prev, res.data]);
       setText('');
     } catch {
-      setError('Failed to post comment.');
+      setError(t('comments.postFailed'));
     } finally {
       setPosting(false);
     }
@@ -102,7 +113,7 @@ export default function TestComments({ testId, currentUser }) {
       await api.delete(`/api/comments/${commentId}`);
       setComments((prev) => prev.filter((c) => c._id !== commentId));
     } catch {
-      setError('Failed to delete comment.');
+      setError(t('comments.deleteFailed'));
     } finally {
       setDeletingId(null);
     }
@@ -124,9 +135,9 @@ export default function TestComments({ testId, currentUser }) {
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
         <span className="text-xl">💬</span>
-        <h3 className="text-lg font-semibold text-gray-800">Coach Notes</h3>
+        <h3 className="text-lg font-semibold text-gray-800">{t('comments.title')}</h3>
         {comments.length > 0 && (
-          <span className="ml-auto text-xs text-gray-400">{comments.length} note{comments.length !== 1 ? 's' : ''}</span>
+          <span className="ml-auto text-xs text-gray-400">{t('comments.count', { count: comments.length })}</span>
         )}
       </div>
 
@@ -146,9 +157,9 @@ export default function TestComments({ testId, currentUser }) {
             className="text-center py-6"
           >
             {isCoach ? (
-              <p className="text-gray-400 text-sm">No notes yet. Add the first note below.</p>
+              <p className="text-gray-400 text-sm">{t('comments.emptyCoach')}</p>
             ) : (
-              <p className="text-gray-400 text-sm">Your coach hasn't added any notes yet.</p>
+              <p className="text-gray-400 text-sm">{t('comments.emptyAthlete')}</p>
             )}
           </motion.div>
         ) : (
@@ -174,7 +185,7 @@ export default function TestComments({ testId, currentUser }) {
                       <span className="text-sm font-medium text-gray-800">
                         {comment.author?.name
                           ? `${comment.author.name} ${comment.author.surname || ''}`.trim()
-                          : comment.authorName || 'Unknown'}
+                          : comment.authorName || t('comments.unknown')}
                       </span>
                       <RolePill role={comment.author?.role || comment.authorRole || 'coach'} />
                       <span className="text-xs text-gray-400 ml-auto whitespace-nowrap">
@@ -188,7 +199,7 @@ export default function TestComments({ testId, currentUser }) {
                           onClick={() => handleDelete(comment._id)}
                           disabled={deletingId === comment._id}
                           className="absolute -top-2 -right-2 w-5 h-5 bg-red-100 text-red-500 rounded-full text-xs items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden group-hover:flex hover:bg-red-200"
-                          title="Delete comment"
+                          title={t('comments.deleteTitle')}
                         >
                           {deletingId === comment._id ? '…' : '×'}
                         </button>
@@ -214,7 +225,7 @@ export default function TestComments({ testId, currentUser }) {
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, MAX_CHARS))}
               onKeyDown={handleKeyDown}
-              placeholder="Write a note for your athlete… (Ctrl+Enter to submit)"
+              placeholder={t('comments.placeholder')}
               rows={3}
               className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-700 resize-none focus:outline-none focus:ring-2 focus:ring-[#767EB5] focus:border-transparent placeholder-gray-400"
             />
@@ -228,7 +239,7 @@ export default function TestComments({ testId, currentUser }) {
               disabled={!text.trim() || posting}
               className="bg-[#767EB5] hover:bg-[#5a6299] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
             >
-              {posting ? 'Adding…' : 'Add Note'}
+              {posting ? t('comments.adding') : t('comments.add')}
             </button>
           </div>
         </motion.div>

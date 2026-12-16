@@ -32,6 +32,7 @@ import TestRecommendationCard from '../components/Testing-page/TestRecommendatio
 import { extractLactateThresholds } from '../utils/extractLactateThresholds';
 import PredictedCurveCard from '../components/Testing-page/PredictedCurveCard';
 import { FREE_TEST_LIMIT, FREE_COACH_ATHLETE_LIMIT } from '../constants/planLimits';
+import i18n, { useTranslation } from '../i18n';
 
 /** Map saved test sport to run | bike | swim for UI + advisor */
 function normalizeTestSportKey(sport) {
@@ -46,6 +47,7 @@ function normalizeTestSportKey(sport) {
 const NO_TESTS = [];
 
 const TestingPage = () => {
+  const { t } = useTranslation('testing');
   const { athleteId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAuthenticated } = useAuth();
@@ -269,10 +271,10 @@ const TestingPage = () => {
   };
 
   const sports = [
-    { id: "all", name: "All Sports" },
-    { id: "run", name: "Running" },
-    { id: "bike", name: "Cycling" },
-    { id: "swim", name: "Swimming" },
+    { id: "all", name: t('page.allSports') },
+    { id: "run", name: t('common:sports.run') },
+    { id: "bike", name: t('common:sports.bike') },
+    { id: "swim", name: t('common:sports.swim') },
   ];
 
   // Keep a stable ref to isTestingRole so loadTests doesn't need it as dep
@@ -327,7 +329,7 @@ const TestingPage = () => {
 
       if (duplicateIds.length > 0) {
         console.warn(`[TestingPage] Found ${duplicateIds.length} duplicate test IDs:`, duplicateIds);
-        addNotificationRef.current(`Warning: Found ${duplicateIds.length} duplicate test(s). Only showing unique tests.`, 'warning');
+        addNotificationRef.current(i18n.t('testing:page.notify.duplicates', { count: duplicateIds.length }), 'warning');
       }
 
       // Limit tests to prevent memory issues
@@ -345,11 +347,11 @@ const TestingPage = () => {
       if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return;
 
       console.error('Error loading tests:', err);
-      setError('Failed to load tests');
+      setError(i18n.t('testing:page.notify.loadFailed'));
       // Only show notification if this athlete is still the current one
       // (avoids stale-request errors firing for the previous user after re-login)
       if (String(effectiveAthleteIdRef.current) === String(targetId)) {
-        addNotificationRef.current('Failed to load tests. Please refresh the page.', 'error');
+        addNotificationRef.current(i18n.t('testing:page.notify.loadFailedRefresh'), 'error');
         // Do NOT reset lastLoadedTestsForAthleteRef here — that caused an infinite retry loop
         // where each failure cleared the guard and immediately triggered another fetch attempt.
       }
@@ -434,7 +436,7 @@ const TestingPage = () => {
         } catch {}
         setSelectedAthleteId(user?.role === 'coach' ? user._id : null);
         navigate('/testing', { replace: true });
-        addNotification('Athlete data could not be loaded. Reset to your profile.', 'warning');
+        addNotification(i18n.t('testing:page.notify.athleteReset'), 'warning');
       }
     };
     
@@ -489,7 +491,7 @@ const TestingPage = () => {
         
         if (!test || !test._id) {
           console.warn('[TestingPage] Test from URL not found or invalid');
-          notify('Test not found', 'error');
+          notify(i18n.t('testing:page.notify.testNotFound'), 'error');
           // Remove testId from URL if test doesn't exist
           setSearchParams(prev => {
             const newParams = new URLSearchParams(prev);
@@ -521,7 +523,7 @@ const TestingPage = () => {
 
         if (!isOwnTest && !isAthleteTest && !isTester) {
           // Avoid console spam in loops; notify once and remove testId from URL
-          notify('You do not have permission to view this test', 'error');
+          notify(i18n.t('testing:page.notify.noPermission'), 'error');
           // Remove testId from URL
           setSearchParams(prev => {
             const newParams = new URLSearchParams(prev);
@@ -550,16 +552,16 @@ const TestingPage = () => {
         if (isTimeout) {
           console.warn('[TestingPage] Timeout loading test from URL (server slow or overloaded):', testIdFromUrl);
           notify(
-            'Loading the test timed out. The list may still load from cache — try refreshing in a moment.',
+            i18n.t('testing:page.notify.loadTimeout'),
             'warning'
           );
           return;
         }
         console.error('[TestingPage] Error loading test from URL:', error);
         if (error.response?.status === 404) {
-          notify('Test not found', 'error');
+          notify(i18n.t('testing:page.notify.testNotFound'), 'error');
         } else {
-          notify('Failed to load test', 'error');
+          notify(i18n.t('testing:page.notify.testLoadFailed'), 'error');
         }
         setSearchParams(prev => {
           const newParams = new URLSearchParams(prev);
@@ -748,7 +750,7 @@ const TestingPage = () => {
             } catch {}
             setSelectedAthleteId(u?.role === 'coach' ? u._id : null);
             nav('/testing', { replace: true });
-            notify('Failed to load athlete data. Please try again.', 'error');
+            notify(i18n.t('testing:page.notify.athleteDataFailed'), 'error');
             return;
           }
           setAthleteProfile(null);
@@ -1286,7 +1288,7 @@ const TestingPage = () => {
       } else if (role === 'tester' || role === 'testing') {
         if (!selectedAthleteId || String(selectedAthleteId) === String(user._id)) {
           throw new Error(
-            'Select an athlete in the header before saving a test (tester/testing accounts cannot save a test to their own user).'
+            i18n.t('testing:page.notify.selectAthleteFirst')
           );
         }
         athleteIdForSave = selectedAthleteId;
@@ -1295,7 +1297,7 @@ const TestingPage = () => {
       }
 
       if (!athleteIdForSave) {
-        throw new Error('Could not determine which athlete this test belongs to.');
+        throw new Error(i18n.t('testing:page.notify.unknownAthlete'));
       }
 
       const processedTest = {
@@ -1328,7 +1330,7 @@ const TestingPage = () => {
       // a profile that silently rewrites itself on save is worse than one that
       // never did. Nothing is shown when zones were left alone.
       if (response.data?.zonesFromTest?.applied) {
-        addNotification('Training zones updated from this test', 'success');
+        addNotification(i18n.t('testing:page.notify.zonesUpdated'), 'success');
       }
       try {
         await logTestCreated(processedTest.sport || 'bike', (processedTest.results || []).length, user?._id);
@@ -1345,15 +1347,15 @@ const TestingPage = () => {
           
           if (athleteEmail) {
             // Ask user if they want to send email
-            if (window.confirm(`Test created successfully! Would you like to send the test results to ${athleteEmail}?`)) {
+            if (window.confirm(i18n.t('testing:page.notify.confirmSendEmail', { email: athleteEmail }))) {
               try {
                 await api.post(`/test/${testId}/send-report-email`, {
                   toEmail: athleteEmail
                 });
-                addNotification('Test sent to athlete\'s email!', 'success');
+                addNotification(i18n.t('testing:page.notify.emailSent'), 'success');
               } catch (emailError) {
                 console.error('Error sending email:', emailError);
-                addNotification('Test created, but failed to send email', 'warning');
+                addNotification(i18n.t('testing:page.notify.emailFailed'), 'warning');
               }
             }
           }
@@ -1450,7 +1452,7 @@ const TestingPage = () => {
         {isPendingSelectedAthlete && (
           <div className="px-4 pt-2">
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-800">
-              Athlete pending confirmation — tests can be added but profile data is hidden.
+              {t('page.pendingBanner')}
             </div>
           </div>
         )}
@@ -1463,8 +1465,8 @@ const TestingPage = () => {
               which give a non-invasive cross-check on LT2 (trainer feature). */}
           <div className="flex items-center bg-gray-100 rounded-xl p-1 gap-0.5 shrink-0">
             {[
-              { id: 'tests', label: 'Tests' },
-              { id: 'history', label: 'History' },
+              { id: 'tests', label: t('page.tabs.tests') },
+              { id: 'history', label: t('page.tabs.history') },
               { id: 'cp', label: 'CP' },
               { id: 'vlamax', label: 'VLamax' },
             ].map(tab => (
@@ -1496,7 +1498,7 @@ const TestingPage = () => {
             <button
               onClick={() => setShowGlossary(true)}
               className="w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 transition-colors touch-manipulation"
-              title="Glossary"
+              title={t('page.glossary')}
             >
               <InformationCircleIcon className="w-5 h-5" />
             </button>
@@ -1511,10 +1513,10 @@ const TestingPage = () => {
                   setShowAddAthleteModal(true);
                 }}
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition-colors touch-manipulation"
-                title="Add Athlete & Test"
+                title={t('page.addAthleteTitle')}
               >
                 <UserPlusIcon className="w-4 h-4" />
-                <span>Add Athlete</span>
+                <span>{t('page.addAthlete')}</span>
               </button>
             )}
             {user?.role === 'coach' && (
@@ -1555,8 +1557,8 @@ const TestingPage = () => {
               }`}
             >
               {showNewTesting
-                ? <><XMarkIcon className="w-4 h-4" /><span className="hidden sm:inline">Cancel</span></>
-                : <><PlusIcon className="w-4 h-4" /><span className="hidden sm:inline">New Test</span></>
+                ? <><XMarkIcon className="w-4 h-4" /><span className="hidden sm:inline">{t('common:actions.cancel')}</span></>
+                : <><PlusIcon className="w-4 h-4" /><span className="hidden sm:inline">{t('page.newTest')}</span></>
               }
             </button>
           </div>
@@ -1649,7 +1651,7 @@ const TestingPage = () => {
                 <ErrorBoundary
                   fallback={(
                     <div style={{ padding: 24, textAlign: 'center', color: '#B84238', fontSize: 13 }}>
-                      Couldn't render this test — try selecting a different one from the list.
+                      {t('page.renderError')}
                     </div>
                   )}
                 >
@@ -1681,13 +1683,13 @@ const TestingPage = () => {
               {tests.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
                   <PresentationChartLineIcon className="w-14 h-14 text-gray-200 mb-4" />
-                  <p className="text-gray-500 font-medium mb-1">No tests yet</p>
-                  <p className="text-sm text-gray-400 mb-4">Add your first lactate test to start tracking your history.</p>
+                  <p className="text-gray-500 font-medium mb-1">{t('page.empty.title')}</p>
+                  <p className="text-sm text-gray-400 mb-4">{t('page.empty.body')}</p>
                   <button
                     onClick={() => { setShowNewTesting(true); setActiveTab('tests'); }}
                     className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark transition-colors"
                   >
-                    <PlusIcon className="w-4 h-4" /> Add first test
+                    <PlusIcon className="w-4 h-4" /> {t('page.empty.cta')}
                   </button>
                 </div>
               ) : (
@@ -1698,14 +1700,14 @@ const TestingPage = () => {
                         <LockClosedIcon className="w-6 h-6 text-primary" />
                       </div>
                       <div>
-                        <p className="text-base font-bold text-gray-900">Threshold History &amp; Insights</p>
-                        <p className="text-sm text-gray-500 mt-1 max-w-sm">Upgrade to Pro to see your LT1/LT2 progression, test recommendations and population benchmarks.</p>
+                        <p className="text-base font-bold text-gray-900">{t('page.locked.title')}</p>
+                        <p className="text-sm text-gray-500 mt-1 max-w-sm">{t('page.locked.body')}</p>
                       </div>
                       <button
                         onClick={() => gate('Threshold History & Insights', 'pro')}
                         className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary/90 transition-colors shadow-sm"
                       >
-                        <SparklesIcon className="w-4 h-4" /> Upgrade to Pro
+                        <SparklesIcon className="w-4 h-4" /> {t('page.locked.cta')}
                       </button>
                     </div>
                   ) : (
@@ -1768,7 +1770,7 @@ const TestingPage = () => {
                         {athleteProfile && selectedSport !== 'all' && (
                           <PremiumLock
                             feature="Community Benchmark"
-                            label="Premium · see how your LT1/LT2 compares to the community"
+                            label={t('page.benchmarkLabel')}
                             minHeight={240}
                           >
                             <PopulationInsights
@@ -1782,7 +1784,7 @@ const TestingPage = () => {
                       {/* Prompt if no insights available */}
                       {(!recommendationsEligible && (!athleteProfile || selectedSport === 'all')) && (
                         <div className="rounded-2xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
-                          Select a specific sport above to see protocol recommendations and population insights.
+                          {t('page.pickSportInsights')}
                         </div>
                       )}
                     </>
@@ -1803,7 +1805,7 @@ const TestingPage = () => {
             >
               {selectedSport === 'all' ? (
                 <div className="rounded-2xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
-                  Pick a specific sport above (Bike / Run / Swim) to manage Critical Power tests.
+                  {t('page.pickSportCp')}
                 </div>
               ) : (
                 <CPTestPanel
@@ -1825,7 +1827,7 @@ const TestingPage = () => {
             >
               {selectedSport === 'all' ? (
                 <div className="rounded-2xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
-                  Pick a specific sport above to manage VLamax (sprint) tests.
+                  {t('page.pickSportVlamax')}
                 </div>
               ) : (
                 <VLamaxPanel

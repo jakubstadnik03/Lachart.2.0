@@ -16,6 +16,8 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { extractLactateThresholds } from '../../utils/extractLactateThresholds';
+import i18n, { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 // ─── App palette (matches tailwind.config.js) ──────────────────────────────
 const C = {
@@ -41,7 +43,7 @@ function fmtDate(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
   if (isNaN(d)) return '';
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  return d.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
 
 function fmtPace(secPerKm) {
@@ -103,7 +105,7 @@ function computeStravaPerf(sport, externalActivities, bikePowerMetrics) {
   if (sport === 'bike') {
     const p20 = bikePowerMetrics?.personalRecords?.threshold20min
       || bikePowerMetrics?.allTime?.threshold20min;
-    if (p20 && p20 > 50) return { value: Math.round(p20 * 0.95), label: '20-min FTP estimate', isPace: false };
+    if (p20 && p20 > 50) return { value: Math.round(p20 * 0.95), label: i18n.t('testAnalysis:thresholdHistory.strava.ftpEstimate'), isPace: false };
 
     const rides = externalActivities.filter(a => {
       const s = (a.sport || a.type || '').toLowerCase();
@@ -115,7 +117,7 @@ function computeStravaPerf(sport, externalActivities, bikePowerMetrics) {
     });
     if (!rides.length) return null;
     const avg = rides.reduce((s, r) => s + Number(r.avgPower || r.averagePower), 0) / rides.length;
-    return { value: Math.round(avg), label: `avg power · ${rides.length} rides`, isPace: false };
+    return { value: Math.round(avg), label: i18n.t('testAnalysis:thresholdHistory.strava.avgPowerRides', { count: rides.length }), isPace: false };
   }
 
   if (sport === 'run') {
@@ -132,7 +134,7 @@ function computeStravaPerf(sport, externalActivities, bikePowerMetrics) {
     }, 0);
     if (best <= 0) return null;
     const secPerKm = Math.round(1000 / best);
-    return { value: Math.round(secPerKm * 1.03), label: 'est. threshold pace', isPace: true };
+    return { value: Math.round(secPerKm * 1.03), label: i18n.t('testAnalysis:thresholdHistory.strava.thresholdPace'), isPace: true };
   }
 
   return null;
@@ -141,24 +143,25 @@ function computeStravaPerf(sport, externalActivities, bikePowerMetrics) {
 // ─── Sub-components ─────────────────────────────────────────────────────────
 
 function TrendBadge({ slope, isPace }) {
+  const { t } = useTranslation('testAnalysis');
   const abs = Math.abs(slope);
   const improving = isPace ? slope < 0 : slope > 0;
   if (abs < 0.5) {
     return (
       <span className="flex items-center gap-0.5 text-[10px] font-medium text-gray-400">
-        <ArrowRightIcon className="w-3 h-3" /> Stable
+        <ArrowRightIcon className="w-3 h-3" /> {t('thresholdHistory.trend.stable')}
       </span>
     );
   }
   return improving
     ? (
       <span className="flex items-center gap-0.5 text-[10px] font-semibold text-greenos">
-        <ArrowTrendingUpIcon className="w-3.5 h-3.5" /> Improving
+        <ArrowTrendingUpIcon className="w-3.5 h-3.5" /> {t('thresholdHistory.trend.improving')}
       </span>
     )
     : (
       <span className="flex items-center gap-0.5 text-[10px] font-semibold" style={{ color: C.red }}>
-        <ArrowTrendingDownIcon className="w-3.5 h-3.5" /> Declining
+        <ArrowTrendingDownIcon className="w-3.5 h-3.5" /> {t('thresholdHistory.trend.declining')}
       </span>
     );
 }
@@ -187,7 +190,7 @@ const REC = {
     border: '#F9BDB9',
     text: C.red,
     dot: C.red,
-    label: 'Retest Recommended',
+    labelKey: 'thresholdHistory.rec.retest',
   },
   soon: {
     Icon: ClockIcon,
@@ -195,7 +198,7 @@ const REC = {
     border: '#FDE68A',
     text: '#B45309',
     dot: '#F59E0B',
-    label: 'Test Due Soon',
+    labelKey: 'thresholdHistory.rec.soon',
   },
   ok: {
     Icon: CheckCircleIcon,
@@ -203,11 +206,11 @@ const REC = {
     border: '#A7F3D0',
     text: C.greenos,
     dot: C.greenos,
-    label: 'Threshold Still Valid',
+    labelKey: 'thresholdHistory.rec.ok',
   },
 };
 
-const SPORT_LABELS = { bike: 'Cycling', run: 'Running', swim: 'Swimming' };
+const SPORT_LABEL_KEYS = { bike: 'common:sports.bike', run: 'common:sports.run', swim: 'common:sports.swim' };
 const SPORT_ICONS  = { bike: '🚴', run: '🏃', swim: '🏊' };
 
 // ─── Main component ──────────────────────────────────────────────────────────
@@ -219,6 +222,7 @@ export default function ThresholdHistory({
   bikePowerMetrics = null,
   onClose,
 }) {
+  const { t: tr } = useTranslation('testAnalysis');
   const sportData = useMemo(() => {
     const result = {};
     [...tests]
@@ -241,7 +245,9 @@ export default function ThresholdHistory({
         });
       });
     return result;
-  }, [tests]);
+    // `tr` changes with the language: the points carry formatted dates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tests, tr]);
 
   const availableSports = Object.keys(sportData).filter(s => sportData[s].points.length >= 1);
 
@@ -259,7 +265,8 @@ export default function ThresholdHistory({
 
   const stravaPerf = useMemo(
     () => computeStravaPerf(activeSport, externalActivities, bikePowerMetrics),
-    [activeSport, externalActivities, bikePowerMetrics]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeSport, externalActivities, bikePowerMetrics, tr]
   );
 
   // Power-vs-threshold verdict (Strava) and the test's age, combined: the
@@ -270,7 +277,7 @@ export default function ThresholdHistory({
     const ageDays = lastPt.rawDate ? Math.floor((Date.now() - lastPt.rawDate) / 86400000) : null;
     const ageLevel = retestLevelForAge(ageDays);
     const ageRec = ageLevel && ageLevel !== 'ok'
-      ? { level: ageLevel, detail: `Last test ${ageDays} days ago — ${ageLevel === 'retest' ? 'retest recommended' : 'schedule a retest soon'}` }
+      ? { level: ageLevel, detail: ageLevel === 'retest' ? tr('thresholdHistory.rec.ageRetest', { count: ageDays }) : tr('thresholdHistory.rec.ageSoon', { count: ageDays }) }
       : null;
     const powerVerdict = () => {
       if (!stravaPerf) return null;
@@ -280,27 +287,27 @@ export default function ThresholdHistory({
       if (ratio >= 1.05) return {
         level: 'retest',
         detail: isPace
-          ? `Current pace (${fmtPace(stravaPerf.value)}) is faster than last test LTP2 (${fmtPace(lastPt.ltp2)})`
-          : `Current power (~${stravaPerf.value} W) exceeds last test LTP2 (${Math.round(lastPt.ltp2)} W)`,
+          ? tr('thresholdHistory.rec.paceFaster', { current: fmtPace(stravaPerf.value), ltp2: fmtPace(lastPt.ltp2) })
+          : tr('thresholdHistory.rec.powerExceeds', { current: stravaPerf.value, ltp2: Math.round(lastPt.ltp2) }),
       };
       if (ratio >= 1.02) return {
         level: 'soon',
         detail: isPace
-          ? `Current pace (${fmtPace(stravaPerf.value)}) approaching LTP2 (${fmtPace(lastPt.ltp2)})`
-          : `Current power (~${stravaPerf.value} W) approaching LTP2 (${Math.round(lastPt.ltp2)} W)`,
+          ? tr('thresholdHistory.rec.paceApproaching', { current: fmtPace(stravaPerf.value), ltp2: fmtPace(lastPt.ltp2) })
+          : tr('thresholdHistory.rec.powerApproaching', { current: stravaPerf.value, ltp2: Math.round(lastPt.ltp2) }),
       };
       return {
         level: 'ok',
         detail: isPace
-          ? `Fitness below LTP2 (${fmtPace(lastPt.ltp2)}) — no retest needed yet`
-          : `Fitness below LTP2 (${Math.round(lastPt.ltp2)} W) — no retest needed yet`,
+          ? tr('thresholdHistory.rec.belowLtp2', { ltp2: fmtPace(lastPt.ltp2) })
+          : tr('thresholdHistory.rec.belowLtp2', { ltp2: `${Math.round(lastPt.ltp2)} W` }),
       };
     };
     const powerRec = powerVerdict();
     if (!powerRec) return ageRec;
     if (!ageRec) return powerRec;
     return stricterRetestLevel(powerRec.level, ageRec.level) === powerRec.level ? powerRec : ageRec;
-  }, [stravaPerf, lastPt, isPace]);
+  }, [stravaPerf, lastPt, isPace, tr]);
 
   // Y-axis bounds
   const allVals = points.flatMap(p => [p.ltp1, p.ltp2].filter(v => v != null));
@@ -333,8 +340,8 @@ export default function ThresholdHistory({
             <PresentationChartLineIcon className="w-4.5 h-4.5" style={{ color: C.primary, width: 18, height: 18 }} />
           </div>
           <div>
-            <h2 className="text-sm font-bold" style={{ color: C.text }}>Threshold Progression</h2>
-            <p className="text-[10px] text-gray-400 leading-none mt-0.5">LT1 · LT2 history over time</p>
+            <h2 className="text-sm font-bold" style={{ color: C.text }}>{tr('thresholdHistory.title')}</h2>
+            <p className="text-[10px] text-gray-400 leading-none mt-0.5">{tr('thresholdHistory.subtitle')}</p>
           </div>
         </div>
 
@@ -351,7 +358,7 @@ export default function ThresholdHistory({
                 : { background: '#F3F4F6', color: C.lighter }
               }
             >
-              {SPORT_ICONS[sp]} {SPORT_LABELS[sp]}
+              {SPORT_ICONS[sp]} {tr(SPORT_LABEL_KEYS[sp])}
             </button>
           ))}
         </div>
@@ -360,7 +367,7 @@ export default function ThresholdHistory({
         {onClose && (
           <button
             onClick={onClose}
-            title="Hide threshold history"
+            title={tr('thresholdHistory.hide')}
             className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors flex-shrink-0"
             style={{ color: '#9CA3AF' }}
           >
@@ -372,7 +379,7 @@ export default function ThresholdHistory({
 
       {points.length === 0 ? (
         <div className="text-center py-8 text-xs text-gray-400 px-4">
-          Add at least one test with 3+ steps to see threshold history.
+          {tr('thresholdHistory.emptyNoTests')}
         </div>
       ) : (
         <div className="px-4 pb-4 space-y-3">
@@ -384,7 +391,7 @@ export default function ThresholdHistory({
               <div className="flex items-start justify-between gap-1">
                 <div>
                   <div className="text-[9px] font-bold uppercase tracking-widest mb-0.5" style={{ color: C.greenos }}>
-                    LT1 · Aerobic
+                    {tr('thresholdHistory.lt1Aerobic')}
                   </div>
                   <div className="text-lg font-black leading-none" style={{ color: C.greenos }}>
                     {fmtVal(lastPt?.ltp1, isPace)}
@@ -404,7 +411,7 @@ export default function ThresholdHistory({
               <div className="flex items-start justify-between gap-1">
                 <div>
                   <div className="text-[9px] font-bold uppercase tracking-widest mb-0.5" style={{ color: C.red }}>
-                    LT2 · Anaerobic
+                    {tr('thresholdHistory.lt2Anaerobic')}
                   </div>
                   <div className="text-lg font-black leading-none" style={{ color: C.red }}>
                     {fmtVal(lastPt?.ltp2, isPace)}
@@ -459,7 +466,7 @@ export default function ThresholdHistory({
                       strokeDasharray="5 3"
                       strokeWidth={1.5}
                       label={{
-                        value: 'Current (Strava)',
+                        value: tr('thresholdHistory.currentStrava'),
                         position: 'insideTopRight',
                         fontSize: 9,
                         fill: C.primary,
@@ -471,7 +478,7 @@ export default function ThresholdHistory({
                   <Line
                     type="monotone"
                     dataKey="ltp1"
-                    name="LT1 (Aerobic)"
+                    name={tr('thresholdHistory.lt1Legend')}
                     stroke={C.greenos}
                     strokeWidth={2.5}
                     dot={{ r: 5, fill: '#fff', stroke: C.greenos, strokeWidth: 2.5 }}
@@ -481,7 +488,7 @@ export default function ThresholdHistory({
                   <Line
                     type="monotone"
                     dataKey="ltp2"
-                    name="LT2 (Anaerobic)"
+                    name={tr('thresholdHistory.lt2Legend')}
                     stroke={C.red}
                     strokeWidth={2.5}
                     dot={{ r: 5, fill: '#fff', stroke: C.red, strokeWidth: 2.5 }}
@@ -499,7 +506,7 @@ export default function ThresholdHistory({
             </div>
           ) : (
             <p className="text-[11px] text-gray-400 text-center py-3">
-              Add a second test to display the progression chart.
+              {tr('thresholdHistory.emptyOneTest')}
             </p>
           )}
 
@@ -522,7 +529,7 @@ export default function ThresholdHistory({
                     e.currentTarget.style.background  = '#F9FAFB';
                     e.currentTarget.style.color        = C.lighter;
                   }}
-                  title={`Test ${i + 1}: LT1 ${fmtVal(pt.ltp1, isPace)} / LT2 ${fmtVal(pt.ltp2, isPace)}`}
+                  title={tr('thresholdHistory.chipTitle', { n: i + 1, lt1: fmtVal(pt.ltp1, isPace), lt2: fmtVal(pt.ltp2, isPace) })}
                 >
                   <span className="font-semibold">{pt.date}</span>
                   {pt.ltp2 && (
@@ -547,7 +554,7 @@ export default function ThresholdHistory({
                   {Icon && <Icon style={{ width: 15, height: 15, color: r.text }} />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold" style={{ color: r.text }}>{r.label}</div>
+                  <div className="text-xs font-bold" style={{ color: r.text }}>{tr(r.labelKey)}</div>
                   <div className="text-[10px] mt-0.5 leading-snug" style={{ color: `${r.text}B0` }}>
                     {stravaRec.detail}
                   </div>

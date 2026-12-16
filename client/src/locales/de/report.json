@@ -1,0 +1,124 @@
+{
+  "title": "Laktattest-Report",
+  "docTitle": "Laktat-Report",
+  "tagline": "PLATTFORM FÜR LAKTATANALYSE",
+  "athleteFallback": "Athlet",
+  "page": "Seite {{n}} / {{total}}",
+  "sport": {
+    "bike": "Radfahren",
+    "run": "Laufen",
+    "swim": "Schwimmen",
+    "none": "Sport"
+  },
+  "axis": {
+    "power": "Leistung (W)",
+    "speed": "Geschwindigkeit ({{unit}})",
+    "pace": "Pace (min{{unit}})",
+    "slower": "langsamer",
+    "faster": "schneller"
+  },
+  "cover": {
+    "athlete": "ATHLET",
+    "sport": "SPORT",
+    "base": "RUHE-La"
+  },
+  "card": {
+    "athlete": "Athlet",
+    "name": "Name",
+    "email": "E-Mail",
+    "sport": "Sport",
+    "weight": "Gewicht",
+    "height": "Größe"
+  },
+  "info": {
+    "title": "Testinfo",
+    "date": "Datum",
+    "name": "Titel",
+    "base": "Ruhelaktat",
+    "units": "Einheiten",
+    "stages": "Stufen"
+  },
+  "units": {
+    "metric": "Metrisch",
+    "imperial": "Imperial"
+  },
+  "pre": {
+    "title": "Werte vor / nach dem Test",
+    "restingHr": "Ruhe-HF",
+    "preLoadHr": "HF vor Belastung",
+    "maxHr": "Max. HF",
+    "maxLa": "Max. Laktat",
+    "recoveryHr": "HF nach 3 min",
+    "recoveryLa": "Laktat nach 3 min"
+  },
+  "proto": {
+    "title": "Protokoll & Bedingungen",
+    "stageDuration": "Stufendauer",
+    "stageDistance": "Stufendistanz",
+    "rest": "Pause dazwischen",
+    "conditions": "Bedingungen",
+    "weather": "Wetter"
+  },
+  "curve": {
+    "title": "Laktatkurve",
+    "lactate": "Laktat (mmol/L)",
+    "hr": "Herzfrequenz (bpm)",
+    "notEnough": "Zu wenige Messpunkte für eine Kurve."
+  },
+  "analysis": {
+    "title": "Analyse",
+    "notes": "Notizen von Coach / Athlet",
+    "intro": {
+      "bike": "Laktatkurve aus dem Radtest vom {{date}}.",
+      "run": "Laktatkurve aus dem Lauftest vom {{date}}.",
+      "swim": "Laktatkurve aus dem Schwimmtest vom {{date}}.",
+      "other": "Laktatkurve aus dem Test vom {{date}}."
+    },
+    "lt1": "Aerobe Schwelle (LT1): {{value}}. Darunter bleibt das Laktat stabil und der aerobe Stoffwechsel überwiegt.",
+    "lt2": "Anaerobe Schwelle (LT2): {{value}}. Darüber sammelt sich Laktat schneller an, als es abgebaut wird. Das ist die Obergrenze für dauerhaft haltbare Wettkampfbelastungen.",
+    "same": "Gegenüber dem vorherigen Test ({{date}}) ist LT2 stabil geblieben.",
+    "improved": "Gegenüber dem vorherigen Test ({{date}}) hat sich LT2 um {{delta}} verbessert. Das Training schlägt an.",
+    "shifted": "Gegenüber dem vorherigen Test ({{date}}) ist LT2 um {{delta}} schlechter. Behalte Belastung und Erholung im Blick.",
+    "outro": "Training in den Zonen, die sich aus diesen Schwellen ergeben, stärkt die aerobe Basis und die gesamte Ausdauerleistung."
+  },
+  "stages": {
+    "title": "Ergebnisse je Stufe",
+    "stage": "Stufe",
+    "hr": "HF (bpm)"
+  },
+  "thresholds": {
+    "key": "Wichtige Schwellen",
+    "lt1": "LT1 · Aerobe Schwelle",
+    "lt2": "LT2 · Anaerobe Schwelle",
+    "all": "Alle Schwellenmethoden",
+    "method": "Methode",
+    "la": "La (mmol/L)"
+  },
+  "zones": {
+    "title": "Trainingszonen",
+    "zone": "Zone",
+    "hr": "Herzfrequenz"
+  },
+  "preTest": {
+    "title": "Training vor dem Test · 8 Wochen",
+    "time": "Gesamtzeit",
+    "sessions": "Einheiten",
+    "aerobic": "Z1+Z2 aerob",
+    "high": "Hohe Intensität"
+  },
+  "compare": {
+    "trend": "Entwicklung",
+    "title": "Vergleich mit dem vorherigen Test · {{date}}",
+    "prevMark": "LT2 vorher",
+    "nowMark": "LT2 jetzt",
+    "current": "Aktueller Test",
+    "previous": "Vorheriger Test",
+    "lt2This": "LT2 dieser Test",
+    "lt2Prev": "LT2 vorheriger Test",
+    "lt1Change": "Änderung LT1",
+    "lt2Change": "Änderung LT2",
+    "lt2Hr": "HF an LT2",
+    "testDate": "Testdatum",
+    "now": "JETZT"
+  }
+}

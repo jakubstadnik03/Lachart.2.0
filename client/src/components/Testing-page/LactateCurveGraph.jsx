@@ -11,11 +11,13 @@ import {
 } from "chart.js";
 import { Line } from "react-chartjs-2";
 import regression from "regression";
+import { useTranslation } from "../../i18n";
 
 // Registrace Chart.js komponent
 ChartJS.register(LineElement, PointElement, CategoryScale, LinearScale, Title, Tooltip, Legend);
 
 const LactateCurveGraph = ({ mockData }) => {
+  const { t } = useTranslation('testAnalysis');
   if (!mockData || !mockData.results) return null;
 
   // Extrahování dat
@@ -51,7 +53,7 @@ const LactateCurveGraph = ({ mockData }) => {
     labels: xValues,
     datasets: [
       {
-        label: "Lactate Curve",
+        label: t('curveGraph.lactateCurve'),
         data: yValues,
         borderColor: "blue",
         borderWidth: 2,
@@ -59,7 +61,7 @@ const LactateCurveGraph = ({ mockData }) => {
         fill: false,
       },
       {
-        label: "Data Points",
+        label: t('curveGraph.dataPoints'),
         data: mockData.results.map((d) => ({ x: d.power, y: d.lactate })),
         borderColor: "black",
         backgroundColor: pointColors[0],
@@ -93,7 +95,7 @@ const LactateCurveGraph = ({ mockData }) => {
       x: {
         title: {
           display: true,
-          text: "Power (W)",
+          text: t('curveGraph.axisPower'),
           color: "#000",
           font: { size: 14, weight: "bold" },
         },
@@ -103,7 +105,7 @@ const LactateCurveGraph = ({ mockData }) => {
       y: {
         title: {
           display: true,
-          text: "Lactate (mmol/L)",
+          text: t('curveGraph.axisLactate'),
           color: "#000",
           font: { size: 14, weight: "bold" },
         },

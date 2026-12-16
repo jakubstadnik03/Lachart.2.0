@@ -1,4 +1,5 @@
 import { buildPlannerWeekSummary, startOfWeek, addDays, toLocalDateStr } from './plannerWeekUtils';
+import { getLocale } from '../../i18n/format';
 
 export function isCurrentWeek(weekStart, today = new Date()) {
   const ws = startOfWeek(weekStart);
@@ -36,7 +37,7 @@ export function buildWeeklyProgressPoints({
     return {
       weekStart: ws,
       weekKey: toLocalDateStr(ws),
-      weekLabel: ws.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+      weekLabel: ws.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' }),
       planHours: (plan.totalSec || 0) / 3600,
       doneHours: (done.totalSec || 0) / 3600,
       planTss: plan.totalTss || 0,
@@ -85,7 +86,7 @@ export function samplePmcByWeek(series = [], weekStarts = []) {
     }
     return {
       weekKey: toLocalDateStr(ws),
-      weekLabel: ws.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+      weekLabel: ws.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' }),
       fitness: pt?.Fitness ?? null,
       fatigue: pt?.Fatigue ?? null,
       form: pt?.Form ?? null,

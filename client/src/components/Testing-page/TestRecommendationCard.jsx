@@ -9,6 +9,8 @@ import { extractLactateThresholds } from '../../utils/extractLactateThresholds';
 import { useAuth } from '../../context/AuthProvider';
 import { formatRunPace } from '../../utils/unitsConverter';
 import { fmtViewerPace } from '../../utils/viewerUnits';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 import {
   ClipboardDocumentListIcon,
   BeakerIcon,
@@ -50,7 +52,7 @@ function daysSince(d) {
 
 function fmtDate(d) {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return new Date(d).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 // Rough %HRmax → bpm interpolation when no explicit LT1/LT2 HR available
@@ -107,7 +109,7 @@ function generateBikeProtocol({ ftpEst, hrMax, lt1Hr, lt2Hr, lt1Power, lt2Power 
                 lt2Power && Math.abs(w - lt2Power) < step * 0.6 ? 'LT2' : null;
     stages.push({ intensity: `${w} W`, pct: Math.round(pct * 100), hr, zone, tag, duration: 4, rest: 1 });
   }
-  return { stages, totalMin: stages.length * 5, note: '4 min effort · 1 min rest · blood sample last 30 sec' };
+  return { stages, totalMin: stages.length * 5, noteKey: 'recommendation.note.bike' };
 }
 
 function generateRunProtocol({ lt2Sec, hrMax, lt1Hr, lt2Hr }, fmt = fmtPaceFallback) {
@@ -127,7 +129,7 @@ function generateRunProtocol({ lt2Sec, hrMax, lt1Hr, lt2Hr }, fmt = fmtPaceFallb
                  Math.abs(s - lt2Sec) < step * 0.6 ? 'LT2' : null;
     stages.push({ intensity: fmt(s), pct: Math.round(pct * 100), hr, zone, tag, duration: 3, rest: 1 });
   }
-  return { stages, totalMin: stages.length * 4, note: '3 min effort · 1 min rest · blood sample last 30 sec' };
+  return { stages, totalMin: stages.length * 4, noteKey: 'recommendation.note.run' };
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -146,14 +148,15 @@ function SourceBadge({ icon: Icon, label, value, color = C.primary }) {
 }
 
 function UrgencyBadge({ days }) {
+  const { t } = useTranslation('testAnalysis');
   if (days == null) return null;
   const level = retestLevelForAge(days);
   // Age is all this badge knows, so a young test is not declared "up to date":
   // the threshold chart may still find current power above it.
   const cfg = {
-    ok:     { Icon: CheckCircleIcon,       bg: '#F0FDF9', border: '#A7F3D0', text: C.greenos,    msg: `Last test ${days}d ago` },
-    soon:   { Icon: ClockIcon,             bg: '#FFFBEB', border: '#FDE68A', text: '#B45309',    msg: `Last test ${days}d ago — schedule soon` },
-    retest: { Icon: ExclamationTriangleIcon, bg: '#FFF5F4', border: '#F9BDB9', text: C.red,     msg: `Last test ${days}d ago — retest recommended` },
+    ok:     { Icon: CheckCircleIcon,       bg: '#F0FDF9', border: '#A7F3D0', text: C.greenos,    msg: t('recommendation.urgency.ok', { days }) },
+    soon:   { Icon: ClockIcon,             bg: '#FFFBEB', border: '#FDE68A', text: '#B45309',    msg: t('recommendation.urgency.soon', { days }) },
+    retest: { Icon: ExclamationTriangleIcon, bg: '#FFF5F4', border: '#F9BDB9', text: C.red,     msg: t('recommendation.urgency.retest', { days }) },
   }[level];
   const { Icon } = cfg;
   return (
@@ -166,9 +169,10 @@ function UrgencyBadge({ days }) {
 }
 
 function ProtocolTable({ protocol, isPace, paceDisplay }) {
+  const { t } = useTranslation('testAnalysis');
   if (!protocol?.stages?.length) return null;
-  const intensityHeader = !isPace ? 'Power'
-    : paceDisplay === 'kmh' ? 'Speed' : 'Pace';
+  const intensityHeader = !isPace ? t('common:metrics.power')
+    : paceDisplay === 'kmh' ? t('common:metrics.speed') : t('common:metrics.pace');
   return (
     <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: '#E5E7EB' }}>
       <table className="w-full text-xs min-w-[380px]">
@@ -181,11 +185,11 @@ function ProtocolTable({ protocol, isPace, paceDisplay }) {
             <th className="px-2 py-2 text-center font-semibold" style={{ color: C.lighter }}>%</th>
             <th className="px-3 py-2 text-left font-semibold" style={{ color: C.lighter }}>
               <span className="flex items-center gap-1">
-                <HeartIcon style={{ width: 10, height: 10 }} /> HR (bpm)
+                <HeartIcon style={{ width: 10, height: 10 }} /> {t('recommendation.table.hrBpm')}
               </span>
             </th>
-            <th className="px-3 py-2 text-left font-semibold" style={{ color: C.lighter }}>Zone</th>
-            <th className="px-3 py-2 text-left font-semibold" style={{ color: C.lighter }}>Duration</th>
+            <th className="px-3 py-2 text-left font-semibold" style={{ color: C.lighter }}>{t('common:metrics.zone')}</th>
+            <th className="px-3 py-2 text-left font-semibold" style={{ color: C.lighter }}>{t('common:metrics.duration')}</th>
           </tr>
         </thead>
         <tbody>
@@ -238,7 +242,7 @@ function ProtocolTable({ protocol, isPace, paceDisplay }) {
 
 // ─── Main component ────────────────────────────────────────────────────────────
 
-const SPORT_LABELS = { bike: '🚴 Cycling', run: '🏃 Running', swim: '🏊 Swimming' };
+const SPORT_EMOJI = { bike: '🚴', run: '🏃', swim: '🏊' };
 
 export default function TestRecommendationCard({
   sportsWithPastTests = [],
@@ -252,6 +256,7 @@ export default function TestRecommendationCard({
   onStartTest,
   onClose,
 }) {
+  const { t: tr } = useTranslation('testAnalysis');
   const { user } = useAuth();
   const available = sportsWithPastTests.filter(s => ['bike', 'run', 'swim'].includes(s));
   const [sport, setSport] = useState(() =>
@@ -301,10 +306,10 @@ export default function TestRecommendationCard({
       const sources = {
         // Bare values: SourceBadge already prints "Strava:", "Last test:"…
         // ("Strava: Strava avg: 280 W", "Last test: Last test LT2: 415 W").
-        fit:    fitFtp   ? `${fitFtp} W (20-min)` : null,
-        strava: stravaW  ? `${stravaW} W avg` : null,
+        fit:    fitFtp   ? tr('recommendation.sources.fit20', { watts: fitFtp }) : null,
+        strava: stravaW  ? tr('recommendation.sources.stravaAvg', { watts: stravaW }) : null,
         test:   lt2Test  ? `LT2 ${Math.round(lt2Test)} W` : null,
-        hr:     hrMax    ? `max ${hrMax} bpm${lt1Hr ? ` · LT1 ${lt1Hr}` : ''}${lt2Hr ? ` · LT2 ${lt2Hr}` : ''}` : null,
+        hr:     hrMax    ? `${tr('recommendation.sources.hrMax', { hr: hrMax })}${lt1Hr ? ` · LT1 ${lt1Hr}` : ''}${lt2Hr ? ` · LT2 ${lt2Hr}` : ''}` : null,
       };
 
       return { isPace: false, ftpEst, hrMax, lt1Hr, lt2Hr, lt1Power, lt2Power, days, sources, lastTest };
@@ -331,9 +336,9 @@ export default function TestRecommendationCard({
       const lt2Hr   = (runTh?.lt2Hr ? Math.round(runTh.lt2Hr) : null) || hrTestPlan?.run?.lt2?.hr?.value || null;
 
       const sources = {
-        strava: stravaS ? `${fmtPace(stravaS)} est.` : null,
+        strava: stravaS ? tr('recommendation.sources.stravaEst', { pace: fmtPace(stravaS) }) : null,
         test:   lt2Test ? `LT2 ${fmtPace(lt2Test)}` : null,
-        hr:     hrMax   ? `max ${hrMax} bpm${lt1Hr ? ` · LT1 ${lt1Hr}` : ''}${lt2Hr ? ` · LT2 ${lt2Hr}` : ''}` : null,
+        hr:     hrMax    ? `${tr('recommendation.sources.hrMax', { hr: hrMax })}${lt1Hr ? ` · LT1 ${lt1Hr}` : ''}${lt2Hr ? ` · LT2 ${lt2Hr}` : ''}` : null,
       };
 
       return { isPace: sport !== 'bike', lt2Sec, hrMax, lt1Hr, lt2Hr, days, sources, lastTest };
@@ -341,7 +346,7 @@ export default function TestRecommendationCard({
 
     return { isPace: false, days: daysSince(latestBySport.swim?.date), sources: {}, lastTest: latestBySport.swim };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sport, latestBySport, advisor, hrTestPlan, bikePowerMetrics, externalActivities, user?.trainingPreferences?.paceDisplay]);
+  }, [sport, latestBySport, advisor, hrTestPlan, bikePowerMetrics, externalActivities, user?.trainingPreferences?.paceDisplay, tr]);
 
   // ── Generate protocol ──────────────────────────────────────────────────────
   const protocol = useMemo(() => {
@@ -370,8 +375,8 @@ export default function TestRecommendationCard({
             <ClipboardDocumentListIcon style={{ width: 18, height: 18, color: C.greenos }} />
           </div>
           <div>
-            <h2 className="text-sm font-bold" style={{ color: C.text }}>Recommended Test Protocol</h2>
-            <p className="text-[10px] text-gray-400 leading-none mt-0.5">generated from FIT files + Strava + previous tests</p>
+            <h2 className="text-sm font-bold" style={{ color: C.text }}>{tr('recommendation.title')}</h2>
+            <p className="text-[10px] text-gray-400 leading-none mt-0.5">{tr('recommendation.subtitle')}</p>
           </div>
         </div>
 
@@ -387,7 +392,7 @@ export default function TestRecommendationCard({
                 : { background: '#F3F4F6', color: C.lighter }
               }
             >
-              {SPORT_LABELS[sp]}
+              {SPORT_EMOJI[sp]} {tr(`common:sports.${sp}`)}
             </button>
           ))}
 
@@ -395,7 +400,7 @@ export default function TestRecommendationCard({
           {onClose && (
             <button
               onClick={onClose}
-              title="Hide recommended protocol"
+              title={tr('recommendation.hide')}
               className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors flex-shrink-0"
               style={{ color: '#9CA3AF' }}
             >
@@ -413,10 +418,10 @@ export default function TestRecommendationCard({
         {/* ── Data sources ───────────────────────────────────────────────── */}
         {sourcesUsed.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {inputs.sources.fit    && <SourceBadge icon={BoltIcon}    label="FIT files" value={inputs.sources.fit}    color={C.primary} />}
+            {inputs.sources.fit    && <SourceBadge icon={BoltIcon}    label={tr('recommendation.sources.fitFiles')} value={inputs.sources.fit}    color={C.primary} />}
             {inputs.sources.strava && <SourceBadge icon={BoltIcon}    label="Strava"    value={inputs.sources.strava} color={C.secondary} />}
-            {inputs.sources.test   && <SourceBadge icon={BeakerIcon}  label="Last test" value={inputs.sources.test}   color={C.greenos} />}
-            {inputs.sources.hr     && <SourceBadge icon={HeartIcon}   label="HR data"   value={inputs.sources.hr}     color={C.red} />}
+            {inputs.sources.test   && <SourceBadge icon={BeakerIcon}  label={tr('recommendation.sources.lastTest')} value={inputs.sources.test}   color={C.greenos} />}
+            {inputs.sources.hr     && <SourceBadge icon={HeartIcon}   label={tr('recommendation.sources.hrData')}   value={inputs.sources.hr}     color={C.red} />}
           </div>
         )}
 
@@ -425,22 +430,22 @@ export default function TestRecommendationCard({
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-1.5 text-xs" style={{ color: C.lighter }}>
               <ClockIcon style={{ width: 13, height: 13 }} />
-              <span>~{protocol.totalMin} min total</span>
+              <span>{tr('recommendation.summary.total', { minutes: protocol.totalMin })}</span>
             </div>
             <div className="flex items-center gap-1.5 text-xs" style={{ color: C.lighter }}>
               <ArrowRightIcon style={{ width: 13, height: 13 }} />
-              <span>{protocol.stages.length} stages</span>
+              <span>{tr('recommendation.summary.stages', { count: protocol.stages.length })}</span>
             </div>
             {sport === 'bike' && inputs.ftpEst && (
               <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: C.primary }}>
                 <BoltIcon style={{ width: 13, height: 13 }} />
-                <span>FTP est. {inputs.ftpEst} W</span>
+                <span>{tr('recommendation.summary.ftpEst', { watts: inputs.ftpEst })}</span>
               </div>
             )}
             {sport === 'run' && inputs.lt2Sec && (
               <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: C.primary }}>
                 <ArrowRightIcon style={{ width: 13, height: 13 }} />
-                <span>LT2 est. {fmtPace(inputs.lt2Sec)}</span>
+                <span>{tr('recommendation.summary.lt2Est', { pace: fmtPace(inputs.lt2Sec) })}</span>
               </div>
             )}
           </div>
@@ -451,7 +456,7 @@ export default function TestRecommendationCard({
           <div className="flex items-center gap-2 text-xs text-gray-400">
             <div className="w-3 h-3 rounded-full border-2 animate-spin"
                  style={{ borderColor: `${C.primary}30`, borderTopColor: C.primary }} />
-            Analysing Strava streams…
+            {tr('recommendation.loading')}
           </div>
         )}
 
@@ -460,17 +465,15 @@ export default function TestRecommendationCard({
           <ProtocolTable protocol={protocol} isPace={inputs.isPace} paceDisplay={user?.trainingPreferences?.paceDisplay || 'minpkm'} />
         ) : sport === 'swim' ? (
           <div className="rounded-2xl border p-4 text-sm" style={{ borderColor: '#E5E7EB', color: C.lighter }}>
-            <p className="font-semibold mb-1" style={{ color: C.text }}>Swimming Protocol</p>
+            <p className="font-semibold mb-1" style={{ color: C.text }}>{tr('recommendation.swim.title')}</p>
             <p className="text-xs leading-relaxed">
-              Use stepped pace or send-off intervals (e.g. 200–400 m per stage). Keep stroke style and
-              turn technique consistent between lactate samples. Suggested 4–6 stages from easy aerobic
-              to race pace, 4 min per stage with 1 min rest.
+              {tr('recommendation.swim.body')}
             </p>
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed p-4 text-center" style={{ borderColor: '#E5E7EB' }}>
             <p className="text-xs" style={{ color: C.lighter }}>
-              Connect Strava or upload FIT files to generate a personalised protocol.
+              {tr('recommendation.empty')}
             </p>
           </div>
         )}
@@ -478,14 +481,14 @@ export default function TestRecommendationCard({
         {/* ── Protocol note ─────────────────────────────────────────────── */}
         {protocol && (
           <p className="text-[10px] leading-snug" style={{ color: C.lighter }}>
-            💉 {protocol.note}
+            💉 {tr(protocol.noteKey)}
           </p>
         )}
 
         {/* ── Last test info ─────────────────────────────────────────────── */}
         {inputs.lastTest && (
           <p className="text-[10px]" style={{ color: '#94A3B8' }}>
-            Last {sport} test: {fmtDate(inputs.lastTest.date)}
+            {tr(`recommendation.lastTest.${sport}`, { date: fmtDate(inputs.lastTest.date) })}
           </p>
         )}
 
@@ -501,7 +504,7 @@ export default function TestRecommendationCard({
             }}
           >
             <PlayIcon style={{ width: 16, height: 16 }} />
-            Start {SPORT_LABELS[sport]} Test
+            {tr(`recommendation.startTest.${sport}`)}
           </button>
         )}
 

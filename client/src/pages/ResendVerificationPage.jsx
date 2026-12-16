@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
+import { useTranslation } from '../i18n';
 
 const ResendVerificationPage = () => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const { t } = useTranslation('auth');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -16,14 +18,14 @@ const ResendVerificationPage = () => {
 
     try {
       await api.post('/user/resend-verification-email', { email });
-      setMessage('If an account with this email exists, a verification email has been sent. Please check your inbox.');
+      setMessage(t('resend.sent'));
       setEmail('');
     } catch (error) {
       const errorData = error.response?.data;
       if (errorData?.error === 'Email already verified') {
-        setMessage('This email address has already been verified. You can log in now.');
+        setMessage(t('resend.alreadyVerified'));
       } else {
-        setError(errorData?.error || errorData?.message || 'Failed to send verification email. Please try again.');
+        setError(errorData?.error || errorData?.message || t('resend.failed'));
       }
     } finally {
       setLoading(false);
@@ -45,22 +47,22 @@ const ResendVerificationPage = () => {
               <img
                 className="h-12 w-auto"
                 src="/images/LaChart.png"
-                alt="LaChart Logo"
+                alt={t('shared.logoAlt')}
               />
               <h1 className='text-2xl font-bold text-primary'>LaChart</h1>
             </div>
             <h2 className="mt-6 text-center text-3xl font-bold text-gray-900">
-              Resend Verification Email
+              {t('resend.title')}
             </h2>
             <p className="mt-2 text-center text-sm text-gray-600">
-              Enter your email address to receive a new verification link
+              {t('resend.subtitle')}
             </p>
           </div>
 
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="email" className="sr-only">
-                Email address
+                {t('resend.emailAddress')}
               </label>
               <input
                 id="email"
@@ -69,7 +71,7 @@ const ResendVerificationPage = () => {
                 autoComplete="email"
                 required
                 className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
-                placeholder="Email address"
+                placeholder={t('resend.emailAddress')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -93,7 +95,7 @@ const ResendVerificationPage = () => {
                 disabled={loading}
                 className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? 'Sending...' : 'Send Verification Email'}
+                {loading ? t('resend.sending') : t('resend.send')}
               </button>
             </div>
 
@@ -102,7 +104,7 @@ const ResendVerificationPage = () => {
                 to="/login"
                 className="text-sm text-primary hover:text-primary-dark font-medium"
               >
-                Back to Login
+                {t('resend.backToLogin')}
               </Link>
             </div>
           </form>

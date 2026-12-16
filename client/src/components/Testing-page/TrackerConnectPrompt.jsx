@@ -8,6 +8,7 @@ import {
   extractLactateThresholds,
   formatThresholdIntensity,
 } from '../../utils/extractLactateThresholds';
+import { useTranslation } from '../../i18n';
 
 /**
  * Shown once a lactate test is saved by someone with no tracker connected.
@@ -17,16 +18,16 @@ import {
  * and a great deal next to your own numbers. See utils/trackerConnectPrompt.js
  * for when it fires.
  */
-const COPY = {
+const getCopy = (t) => ({
   post_save: {
-    title: 'Your zones are ready',
-    lead: 'This test gives you the intensities to train at. Connect your watch and every session gets measured against them automatically — time in each zone, training load, and whether your threshold is actually moving.',
-    caption: 'From the test you just saved',
+    title: t('tracker.postSave.title'),
+    lead: t('tracker.postSave.lead'),
+    caption: t('tracker.postSave.caption'),
   },
   standing: {
-    title: 'Your zones are waiting',
-    lead: 'You have thresholds from a lactate test, but nothing is being measured against them. Connect your watch and every session is — time in each zone, training load, and whether your threshold is actually moving.',
-    caption: 'From your latest test',
+    title: t('tracker.standing.title'),
+    lead: t('tracker.standing.lead'),
+    caption: t('tracker.standing.caption'),
   },
   /**
    * For someone with neither a test nor a tracker — 317 of 741 real accounts
@@ -39,15 +40,17 @@ const COPY = {
    * draw), which is something they can have today without a lab.
    */
   untested: {
-    title: 'See your thresholds before you test',
-    lead: 'Connect your watch and LaChart reads your training to estimate where your thresholds sit — your curve, your zones, no lab needed. A lactate test later sharpens it; this gets you started.',
+    title: t('tracker.untested.title'),
+    lead: t('tracker.untested.lead'),
     caption: null,
   },
-};
+});
 
 const TrackerConnectPrompt = ({ isOpen, onClose, test, variant = 'post_save' }) => {
   const { addNotification } = useNotification();
+  const { t } = useTranslation('testing');
   const [busy, setBusy] = useState(null);
+  const COPY = getCopy(t);
   const copy = COPY[variant] || COPY.post_save;
 
   useEffect(() => {
@@ -85,8 +88,8 @@ const TrackerConnectPrompt = ({ isOpen, onClose, test, variant = 'post_save' }) 
       console.error(`[TrackerConnectPrompt] ${provider} connect failed:`, error);
       addNotification(
         provider === 'strava'
-          ? 'Could not open Strava. You can connect it in Settings → Integrations.'
-          : 'Could not open Garmin. You can connect it in Settings → Integrations.',
+          ? t('tracker.openFailStrava')
+          : t('tracker.openFailGarmin'),
         'error'
       );
       setBusy(null);
@@ -111,7 +114,7 @@ const TrackerConnectPrompt = ({ isOpen, onClose, test, variant = 'post_save' }) 
             <div className="grid grid-cols-2 gap-3">
               {lt1 && (
                 <div>
-                  <div className="text-xs text-gray-500 mb-0.5">LT1 · aerobic</div>
+                  <div className="text-xs text-gray-500 mb-0.5">{t('tracker.lt1Label')}</div>
                   <div className="text-lg font-bold text-gray-900 tabular-nums">{lt1}</div>
                   {thresholds?.lt1Hr ? (
                     <div className="text-xs text-gray-500 tabular-nums">{thresholds.lt1Hr} bpm</div>
@@ -120,7 +123,7 @@ const TrackerConnectPrompt = ({ isOpen, onClose, test, variant = 'post_save' }) 
               )}
               {lt2 && (
                 <div>
-                  <div className="text-xs text-gray-500 mb-0.5">LT2 · anaerobic</div>
+                  <div className="text-xs text-gray-500 mb-0.5">{t('tracker.lt2Label')}</div>
                   <div className="text-lg font-bold text-gray-900 tabular-nums">{lt2}</div>
                   {thresholds?.lt2Hr ? (
                     <div className="text-xs text-gray-500 tabular-nums">{thresholds.lt2Hr} bpm</div>
@@ -129,7 +132,7 @@ const TrackerConnectPrompt = ({ isOpen, onClose, test, variant = 'post_save' }) 
               )}
             </div>
             <p className="text-xs text-gray-500 mt-3 leading-relaxed">
-              Right now nothing is being compared against these.
+              {t('tracker.notCompared')}
             </p>
           </div>
         )}
@@ -142,7 +145,7 @@ const TrackerConnectPrompt = ({ isOpen, onClose, test, variant = 'post_save' }) 
             className="w-full py-3 rounded-xl text-white text-sm font-bold disabled:opacity-60"
             style={{ background: '#FC5200' }}
           >
-            {busy === 'strava' ? 'Opening Strava…' : 'Connect Strava'}
+            {busy === 'strava' ? t('tracker.openingStrava') : t('tracker.connectStrava')}
           </button>
           <button
             type="button"
@@ -151,7 +154,7 @@ const TrackerConnectPrompt = ({ isOpen, onClose, test, variant = 'post_save' }) 
             className="w-full py-3 rounded-xl text-white text-sm font-bold disabled:opacity-60"
             style={{ background: '#007CC3' }}
           >
-            {busy === 'garmin' ? 'Opening Garmin…' : 'Connect Garmin'}
+            {busy === 'garmin' ? t('tracker.openingGarmin') : t('tracker.connectGarmin')}
           </button>
           <button
             type="button"
@@ -159,12 +162,12 @@ const TrackerConnectPrompt = ({ isOpen, onClose, test, variant = 'post_save' }) 
             disabled={Boolean(busy)}
             className="w-full py-3 text-sm font-semibold text-gray-500 disabled:opacity-60"
           >
-            Not now
+            {t('tracker.notNow')}
           </button>
         </div>
 
         <p className="text-xs text-gray-400 text-center">
-          You can also do this later in Settings → Integrations.
+          {t('tracker.laterHint')}
         </p>
       </div>
     </Modal>

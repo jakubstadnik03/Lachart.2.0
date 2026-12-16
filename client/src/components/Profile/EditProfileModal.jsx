@@ -12,6 +12,7 @@ import { getEditProfileZonesPrefs, setEditProfileZonesPrefs } from '../../utils/
 import { ltZones, TOP_FACTOR } from '../../utils/trainingZoneBounds';
 
 import { splitProfileNameFields } from '../../utils/profileName';
+import { useTranslation } from '../../i18n';
 
 // Zones share their edges, so each description names the boundary pair it
 // spans. The previous wording ("100% LT1 - 95% LT2", "96%-104% LT2") described
@@ -111,6 +112,7 @@ function PaceField({ value, onChange, paceSport, unitSystem, className, placehol
 }
 
 const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = false }) => {
+  const { t } = useTranslation('profile');
   const [formData, setFormData] = useState({});
   const [error, setError] = useState('');
   const [selectedSport, setSelectedSport] = useState(() => getEditProfileZonesPrefs()?.sport || 'cycling');
@@ -388,11 +390,11 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
     setError('');
 
     if (!zonesOnly && !formData.name?.trim()) {
-      setError('Name is required');
+      setError(t('errors.nameRequired'));
       return;
     }
     if (!zonesOnly && !formData.surname?.trim()) {
-      setError('Surname is required');
+      setError(t('errors.surnameRequired'));
       return;
     }
 
@@ -543,15 +545,15 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
     const lt2 = parseFloat(formData.powerZones?.[sport]?.lt2);
 
     if (!lt1 || !lt2 || isNaN(lt1) || isNaN(lt2)) {
-      const sportName = sport === 'cycling' ? 'cycling' : sport === 'running' ? 'running' : 'swimming';
-      setError(`Please enter both LTP1 and LTP2 for ${sportName}`);
+      const sportName = sport === 'cycling' ? t('sportLower.cycling') : sport === 'running' ? t('sportLower.running') : t('sportLower.swimming');
+      setError(t('editModal.errors.needBoth', { sport: sportName }));
       return;
     }
 
     if (sport === 'cycling') {
       // For cycling: LTP2 > LTP1 (power in watts)
       if (lt2 <= lt1) {
-        setError('LTP2 must be greater than LTP1 for cycling');
+        setError(t('editModal.errors.lt2Greater'));
         return;
       }
 
@@ -579,8 +581,8 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
       // For running and swimming: LTP2 < LTP1 (pace in seconds - faster pace = lower seconds)
       // Swimming pace is typically per 100m
       if (lt2 >= lt1) {
-        const sportName = sport === 'running' ? 'running' : 'swimming';
-        setError(`LTP2 must be less than LTP1 for ${sportName} (faster pace = lower seconds)`);
+        const sportName = sport === 'running' ? t('sportLower.running') : t('sportLower.swimming');
+        setError(t('editModal.errors.lt2Less', { sport: sportName }));
         return;
       }
 
@@ -619,8 +621,8 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
     const maxHR = parseFloat(formData.heartRateZones?.[sport]?.maxHeartRate);
     
     if (!maxHR || isNaN(maxHR) || maxHR <= 0) {
-      const sportName = sport === 'cycling' ? 'cycling' : sport === 'running' ? 'running' : 'swimming';
-      setError(`Please enter a valid max heart rate for ${sportName}`);
+      const sportName = sport === 'cycling' ? t('sportLower.cycling') : sport === 'running' ? t('sportLower.running') : t('sportLower.swimming');
+      setError(t('editModal.errors.maxHrInvalid', { sport: sportName }));
       return;
     }
 
@@ -707,7 +709,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
     'bg-red-100 text-red-700'
   );
 
-  const powerMetricLabel = selectedSport === 'cycling' ? 'Power (W)' : `Pace ${paceUnit}`;
+  const powerMetricLabel = selectedSport === 'cycling' ? t('zones.powerW') : t('zones.paceUnit', { unit: paceUnit });
   const zoneInputClass = 'w-full min-w-0 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm tabular-nums focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary';
   const ltInputClass = 'min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm tabular-nums transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3';
 
@@ -734,7 +736,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
 
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={zonesOnly ? "Set Training Zones" : "Edit Profile"}>
+    <Modal isOpen={isOpen} onClose={onClose} title={zonesOnly ? t('editModal.titleZones') : t('editModal.title')}>
       <form onSubmit={handleSubmit} className="w-full min-w-0 space-y-4 overflow-x-hidden sm:space-y-6">
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 sm:p-4 sm:text-sm">
@@ -744,31 +746,31 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
 
         {!zonesOnly && <div className="grid grid-cols-1 gap-3 min-w-0 sm:grid-cols-2 sm:gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Name</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.name')}</label>
             <input
               type="text"
               value={formData.name || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-              placeholder="First name"
+              placeholder={t('common:people.firstName')}
               autoComplete="given-name"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Surname</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.surname')}</label>
             <input
               type="text"
               value={formData.surname || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, surname: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-              placeholder="Last name"
+              placeholder={t('common:people.lastName')}
               autoComplete="family-name"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Date of Birth</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.dateOfBirth')}</label>
             <input
               type="date"
               value={formData.dateOfBirth || ''}
@@ -778,18 +780,18 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
           </div>
           
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Address</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.address')}</label>
             <input
               type="text"
               value={formData.address || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-              placeholder="Enter your address"
+              placeholder={t('placeholders.address')}
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Phone</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.phone')}</label>
             <input
               type="tel"
               value={formData.phone || ''}
@@ -800,7 +802,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">{`Height (${heightLabel(unitSystem)})`}</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.heightUnit', { unit: heightLabel(unitSystem) })}</label>
             <input
               type="number"
               value={formData.height || ''}
@@ -812,7 +814,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">{`Weight (${weightLabel(unitSystem)})`}</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.weightUnit', { unit: weightLabel(unitSystem) })}</label>
             <input
               type="number"
               value={formData.weight || ''}
@@ -824,60 +826,60 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Sport</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.sport')}</label>
             <select
               value={formData.sport || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, sport: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
             >
-              <option value="">Select sport</option>
-              <option value="triathlon">Triathlon</option>
-              <option value="cycling">Cycling</option>
-              <option value="running">Running</option>
-              <option value="swimming">Swimming</option>
+              <option value="">{t('placeholders.selectSport')}</option>
+              <option value="triathlon">{t('common:sports.triathlon')}</option>
+              <option value="cycling">{t('common:sports.bike')}</option>
+              <option value="running">{t('common:sports.run')}</option>
+              <option value="swimming">{t('common:sports.swim')}</option>
             </select>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Gender</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.gender')}</label>
             <select
               value={formData.gender || 'male'}
               onChange={(e) => setFormData(prev => ({ ...prev, gender: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
             >
-              <option value="male">Male</option>
-              <option value="female">Female</option>
+              <option value="male">{t('common:people.male')}</option>
+              <option value="female">{t('common:people.female')}</option>
             </select>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Specialization</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.specialization')}</label>
             <input
               type="text"
               value={formData.specialization || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, specialization: e.target.value }))}
               className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-              placeholder="e.g. Long distance, Sprint..."
+              placeholder={t('placeholders.specialization')}
             />
           </div>
 
           <div className="min-w-0 space-y-2 sm:col-span-2">
-            <label className="block text-sm font-semibold text-gray-700">Bio</label>
+            <label className="block text-sm font-semibold text-gray-700">{t('fields.bio')}</label>
             <textarea
               value={formData.bio || ''}
               onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
               rows={4}
               className="min-w-0 w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-              placeholder="Tell us about yourself..."
+              placeholder={t('placeholders.bio')}
             />
           </div>
         </div>}
 
         {!zonesOnly && <div className="mt-6 border-t border-gray-200 pt-4 sm:mt-8 sm:pt-6">
-          <h3 className="mb-4 text-lg font-bold text-gray-900 sm:mb-6 sm:text-xl">Units Preferences</h3>
+          <h3 className="mb-4 text-lg font-bold text-gray-900 sm:mb-6 sm:text-xl">{t('units.title')}</h3>
           <div className="grid grid-cols-1 gap-4 min-w-0 sm:grid-cols-3 sm:gap-6">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Distance</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">{t('common:metrics.distance')}</label>
               <div className="flex flex-col gap-2">
                 <label className="flex items-center">
                   <input
@@ -891,7 +893,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     }))}
                     className="mr-2"
                   />
-                  <span className="text-sm text-gray-600">Metric (km, m)</span>
+                  <span className="text-sm text-gray-600">{t('units.metric')}</span>
                 </label>
                 <label className="flex items-center">
                   <input
@@ -905,13 +907,13 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     }))}
                     className="mr-2"
                   />
-                  <span className="text-sm text-gray-600">Imperial (miles, feet)</span>
+                  <span className="text-sm text-gray-600">{t('units.imperial')}</span>
                 </label>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Weight</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">{t('common:metrics.weight')}</label>
               <div className="flex flex-col gap-2">
                 <label className="flex items-center">
                   <input
@@ -925,7 +927,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     }))}
                     className="mr-2"
                   />
-                  <span className="text-sm text-gray-600">Kilograms (kg)</span>
+                  <span className="text-sm text-gray-600">{t('units.kilograms')}</span>
                 </label>
                 <label className="flex items-center">
                   <input
@@ -939,13 +941,13 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     }))}
                     className="mr-2"
                   />
-                  <span className="text-sm text-gray-600">Pounds (lbs)</span>
+                  <span className="text-sm text-gray-600">{t('units.pounds')}</span>
                 </label>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Temperature</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">{t('common:metrics.temperature')}</label>
               <div className="flex flex-col gap-2">
                 <label className="flex items-center">
                   <input
@@ -959,7 +961,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     }))}
                     className="mr-2"
                   />
-                  <span className="text-sm text-gray-600">Celsius (°C)</span>
+                  <span className="text-sm text-gray-600">{t('units.celsius')}</span>
                 </label>
                 <label className="flex items-center">
                   <input
@@ -973,7 +975,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     }))}
                     className="mr-2"
                   />
-                  <span className="text-sm text-gray-600">Fahrenheit (°F)</span>
+                  <span className="text-sm text-gray-600">{t('units.fahrenheit')}</span>
                 </label>
               </div>
             </div>
@@ -983,7 +985,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
         {/* Power Zones Section */}
         <div className="mt-6 border-t border-gray-200 pt-4 sm:mt-8 sm:pt-6">
           <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <h3 className="text-lg font-bold text-gray-900 sm:text-xl">Training Zones</h3>
+            <h3 className="text-lg font-bold text-gray-900 sm:text-xl">{t('zones.title')}</h3>
             <div className="flex min-w-0 flex-wrap gap-1.5 sm:gap-2">
               <button
                 type="button"
@@ -994,7 +996,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                Cycling
+                {t('common:sports.bike')}
               </button>
               <button
                 type="button"
@@ -1005,7 +1007,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                Running
+                {t('common:sports.run')}
               </button>
               <button
                 type="button"
@@ -1016,15 +1018,15 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                Swimming
+                {t('common:sports.swim')}
               </button>
             </div>
           </div>
           
           <p className="mb-3 rounded-xl border border-blue-100 bg-blue-50 p-2.5 text-xs leading-relaxed text-gray-600 sm:mb-6 sm:p-4 sm:text-sm">
             {selectedSport === 'cycling'
-              ? 'Set LTP1/LTP2 (watts) and tap Generate, or edit zones below.'
-              : `Set LTP1/LTP2 as a pace, m:ss${paceUnit} (e.g. ${pacePlaceholder(selectedSport === 'running' ? 240 : 90)}). Generate zones or edit manually.`}
+              ? t('editModal.hintPower')
+              : t('editModal.hintPace', { unit: paceUnit, example: pacePlaceholder(selectedSport === 'running' ? 240 : 90) })}
           </p>
           
           <div className="space-y-3 sm:space-y-6">
@@ -1040,7 +1042,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     onChange={(v) => setLtValue('lt1', v)}
                     paceSport={paceSport}
                     unitSystem={unitSystem}
-                    ariaLabel="LTP1 pace"
+                    ariaLabel={t('editModal.aria.ltp1Pace')}
                     placeholder={pacePlaceholder(selectedSport === 'running' ? 240 : 90)}
                     className={ltInputClass}
                   />
@@ -1050,7 +1052,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     value={formData.powerZones?.cycling?.lt1 || ''}
                     onChange={(e) => setLtValue('lt1', e.target.value)}
                     className={ltInputClass}
-                    placeholder="e.g. 200"
+                    placeholder={t('editModal.egValue', { value: 200 })}
                   />
                 )}
               </div>
@@ -1064,7 +1066,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     onChange={(v) => setLtValue('lt2', v)}
                     paceSport={paceSport}
                     unitSystem={unitSystem}
-                    ariaLabel="LTP2 pace"
+                    ariaLabel={t('editModal.aria.ltp2Pace')}
                     placeholder={pacePlaceholder(selectedSport === 'running' ? 200 : 75)}
                     className={ltInputClass}
                   />
@@ -1074,13 +1076,13 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     value={formData.powerZones?.cycling?.lt2 || ''}
                     onChange={(e) => setLtValue('lt2', e.target.value)}
                     className={ltInputClass}
-                    placeholder="e.g. 280"
+                    placeholder={t('editModal.egValue', { value: 280 })}
                   />
                 )}
               </div>
               <div className="min-w-0 space-y-1">
                 <label className="block text-[11px] font-semibold leading-tight text-gray-700 sm:text-sm">
-                  Max HR
+                  {t('common:metrics.maxHr')}
                 </label>
                 <input
                   type="number"
@@ -1096,7 +1098,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                     }
                   }))}
                   className="min-w-0 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary sm:px-4 sm:py-3"
-                  placeholder="e.g. 190"
+                  placeholder={t('editModal.egValue', { value: 190 })}
                 />
               </div>
             </div>
@@ -1108,14 +1110,14 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                 onClick={() => generateZones(selectedSport)}
                 className="w-full rounded-xl bg-primary px-2 py-2 text-[11px] font-semibold text-white shadow-md transition-all hover:bg-primary-dark sm:px-4 sm:py-2.5 sm:text-sm"
               >
-                Generate {selectedSport === 'cycling' ? 'power' : 'pace'} zones
+                {selectedSport === 'cycling' ? t('editModal.generatePower') : t('editModal.generatePace')}
               </button>
               <button
                 type="button"
                 onClick={() => generateHeartRateZones(selectedSport)}
                 className="w-full rounded-xl bg-green-600 px-2 py-2 text-[11px] font-semibold text-white shadow-md transition-all hover:bg-green-700 sm:px-4 sm:py-2.5 sm:text-sm"
               >
-                Generate HR zones
+                {t('editModal.generateHr')}
               </button>
             </div>
 
@@ -1124,8 +1126,8 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
               <div className="flex gap-1 rounded-xl bg-gray-100 p-1">
                 {[
                   { id: 'power', label: powerMetricLabel },
-                  { id: 'hr', label: 'Heart rate' },
-                  { id: 'lactate', label: 'Lactate' },
+                  { id: 'hr', label: t('common:metrics.heartRate') },
+                  { id: 'lactate', label: t('common:metrics.lactate') },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -1144,9 +1146,9 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
 
               <div className="overflow-hidden rounded-xl border border-gray-200">
                 <div className="grid grid-cols-[32px_1fr_1fr] items-center gap-2 bg-gray-50 px-2 py-2 text-[10px] font-bold uppercase tracking-wide text-gray-500">
-                  <div>Zone</div>
-                  <div className="text-center">Min</div>
-                  <div className="text-center">Max</div>
+                  <div>{t('common:metrics.zone')}</div>
+                  <div className="text-center">{t('common:metrics.min')}</div>
+                  <div className="text-center">{t('common:metrics.max')}</div>
                 </div>
 
                 {[1, 2, 3, 4, 5].map((zoneNum) => (
@@ -1166,8 +1168,8 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                             onChange={(v) => setZoneBound(zoneNum, field, v)}
                             paceSport={paceSport}
                             unitSystem={unitSystem}
-                            ariaLabel={`Zone ${zoneNum} ${field} pace`}
-                            placeholder={field === 'max' && zoneNum === 5 ? '∞' : field === 'min' ? 'Min' : 'Max'}
+                            ariaLabel={t(field === 'min' ? 'editModal.aria.zoneMinPace' : 'editModal.aria.zoneMaxPace', { n: zoneNum })}
+                            placeholder={field === 'max' && zoneNum === 5 ? '∞' : field === 'min' ? t('common:metrics.min') : t('common:metrics.max')}
                             className={zoneInputClass}
                           />
                         ) : (
@@ -1176,7 +1178,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                             value={formData.powerZones?.cycling?.[`zone${zoneNum}`]?.[field] || ''}
                             onChange={(e) => setZoneBound(zoneNum, field, e.target.value)}
                             className={zoneInputClass}
-                            placeholder={field === 'max' && zoneNum === 5 ? '∞' : field === 'min' ? 'Min' : 'Max'}
+                            placeholder={field === 'max' && zoneNum === 5 ? '∞' : field === 'min' ? t('common:metrics.min') : t('common:metrics.max')}
                           />
                         )}
                       </div>
@@ -1202,7 +1204,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                               },
                             }))}
                             className={zoneInputClass}
-                            placeholder="Min"
+                            placeholder={t('common:metrics.min')}
                           />
                         </div>
                         <div className="min-w-0">
@@ -1223,7 +1225,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                               },
                             }))}
                             className={zoneInputClass}
-                            placeholder={zoneNum === 5 ? '∞' : 'Max'}
+                            placeholder={zoneNum === 5 ? '∞' : t('common:metrics.max')}
                           />
                         </div>
                       </>
@@ -1253,7 +1255,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                               },
                             }))}
                             className={zoneInputClass}
-                            placeholder="Min"
+                            placeholder={t('common:metrics.min')}
                           />
                         </div>
                         <div className="min-w-0">
@@ -1278,7 +1280,7 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
                               },
                             }))}
                             className={zoneInputClass}
-                            placeholder={zoneNum === 5 ? '∞' : 'Max'}
+                            placeholder={zoneNum === 5 ? '∞' : t('common:metrics.max')}
                           />
                         </div>
                       </>
@@ -1289,10 +1291,10 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
 
               <p className="text-[11px] leading-relaxed text-gray-500">
                 {zoneMetricTab === 'power' && (selectedSport === 'cycling'
-                  ? 'Power in watts for each zone.'
-                  : `Pace as m:ss${paceUnit} — lower is faster.`)}
-                {zoneMetricTab === 'hr' && 'Heart rate in BPM for each zone.'}
-                {zoneMetricTab === 'lactate' && 'Blood lactate range in mmol/L (optional).'}
+                  ? t('editModal.footPower')
+                  : t('editModal.footPace', { unit: paceUnit }))}
+                {zoneMetricTab === 'hr' && t('editModal.footHr')}
+                {zoneMetricTab === 'lactate' && t('editModal.footLactate')}
               </p>
             </div>
           </div>
@@ -1308,13 +1310,13 @@ const EditProfileModal = ({ isOpen, onClose, onSubmit, userData, zonesOnly = fal
             onClick={onClose}
             className="w-full rounded-xl border-2 border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-50 sm:w-auto sm:px-6 sm:py-3"
           >
-            Cancel
+            {t('common:actions.cancel')}
           </button>
           <button
             type="submit"
             className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-primary-dark hover:shadow-lg sm:w-auto sm:px-6 sm:py-3"
           >
-            Save Changes
+            {t('actions.saveChanges')}
           </button>
         </div>
       </form>

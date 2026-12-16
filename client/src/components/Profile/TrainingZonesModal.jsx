@@ -3,6 +3,7 @@ import Modal from '../Modal';
 import { ltZones, TOP_FACTOR } from '../../utils/trainingZoneBounds';
 import { parsePaceSeconds, formatPaceClock } from '../../utils/paceText';
 import { paceToViewer, paceFromViewer, viewerPaceSuffix, viewerIsImperial } from '../../utils/viewerUnits';
+import { useTranslation } from '../../i18n';
 
 /**
  * The full zone editor — every sport, every zone, by hand or generated.
@@ -33,17 +34,17 @@ const withDescriptions = (zones) =>
   );
 
 const ZONES = [
-  { key: 'zone1', n: 1, name: 'Recovery', color: '#60A5FA', hint: 'below 90% of LT1' },
-  { key: 'zone2', n: 2, name: 'Endurance', color: '#34D399', hint: '90–100% of LT1' },
-  { key: 'zone3', n: 3, name: 'Tempo', color: '#FBBF24', hint: 'LT1 to LT2' },
-  { key: 'zone4', n: 4, name: 'Threshold', color: '#F97316', hint: 'LT2 to 104% of LT2' },
-  { key: 'zone5', n: 5, name: 'VO₂max', color: '#F43F5E', hint: 'above 104% of LT2' },
+  { key: 'zone1', n: 1, nameKey: 'zoneShort.z1', color: '#60A5FA', hintKey: 'zonesModal.hints.z1' },
+  { key: 'zone2', n: 2, nameKey: 'zoneShort.z2', color: '#34D399', hintKey: 'zonesModal.hints.z2' },
+  { key: 'zone3', n: 3, nameKey: 'zoneShort.z3', color: '#FBBF24', hintKey: 'zonesModal.hints.z3' },
+  { key: 'zone4', n: 4, nameKey: 'zoneShort.z4', color: '#F97316', hintKey: 'zonesModal.hints.z4' },
+  { key: 'zone5', n: 5, nameKey: 'zoneShort.z5', color: '#F43F5E', hintKey: 'zonesModal.hints.z5' },
 ];
 
 const SPORTS = [
-  { id: 'cycling', label: 'Bike', pace: false },
-  { id: 'running', label: 'Run', pace: true },
-  { id: 'swimming', label: 'Swim', pace: true },
+  { id: 'cycling', labelKey: 'sportTabs.cycling', pace: false },
+  { id: 'running', labelKey: 'sportTabs.running', pace: true },
+  { id: 'swimming', labelKey: 'sportTabs.swimming', pace: true },
 ];
 const SPORT_IDS = SPORTS.map((s) => s.id);
 
@@ -134,6 +135,7 @@ function mapHrSportForSubmit(sport) {
 
 /** iOS segmented control. */
 function Segmented({ value, options, onChange }) {
+  const { t } = useTranslation('profile');
   return (
     <div className="flex gap-0.5 rounded-[10px] p-0.5" style={{ background: IOS.fill }} role="tablist">
       {options.map((o) => {
@@ -150,7 +152,7 @@ function Segmented({ value, options, onChange }) {
               ? { color: IOS.label, boxShadow: '0 1px 3px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.04)' }
               : { color: IOS.secondary }}
           >
-            {o.label}
+            {t(o.labelKey)}
           </button>
         );
       })}
@@ -205,12 +207,13 @@ function Field({ value, onChange, unit, placeholder, pace = false, paceSport = '
 }
 
 /** Min – max, one line. */
-function Range({ min, max, onMin, onMax, unit, pace, paceSport, step, last, label }) {
+function Range({ min, max, onMin, onMax, unit, pace, paceSport, step, last, ariaMin, ariaMax }) {
+  const { t } = useTranslation('profile');
   return (
     <div className="flex items-center gap-1.5 min-w-0">
-      <Field size="sm" value={min} onChange={onMin} unit={unit} pace={pace} paceSport={paceSport} step={step} placeholder="min" ariaLabel={`${label} min`} />
+      <Field size="sm" value={min} onChange={onMin} unit={unit} pace={pace} paceSport={paceSport} step={step} placeholder={t('zonesModal.minPlaceholder')} ariaLabel={ariaMin} />
       <span className="text-[12px] flex-shrink-0" style={{ color: IOS.tertiary }}>–</span>
-      <Field size="sm" value={max} onChange={onMax} unit={unit} pace={pace} paceSport={paceSport} step={step} placeholder={last ? '∞' : 'max'} ariaLabel={`${label} max`} />
+      <Field size="sm" value={max} onChange={onMax} unit={unit} pace={pace} paceSport={paceSport} step={step} placeholder={last ? '∞' : t('zonesModal.maxPlaceholder')} ariaLabel={ariaMax} />
     </div>
   );
 }
@@ -220,6 +223,7 @@ function Range({ min, max, onMin, onMax, unit, pace, paceSport, step, last, labe
  *   someone else's zones — it goes in the title so the coach knows whose
  */
 const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = null }) => {
+  const { t } = useTranslation('profile');
   const [formData, setFormData] = useState({});
   const [error, setError] = useState('');
   const [selectedSport, setSelectedSport] = useState('cycling');
@@ -326,13 +330,13 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
 
     if (!hasLt && !hasHr) {
       setError(sport.pace
-        ? 'Enter LT1 and LT2 as a pace, or a max heart rate, to generate zones.'
-        : 'Enter LT1 and LT2 in watts, or a max heart rate, to generate zones.');
+        ? t('zonesModal.errors.needAnchorsPace')
+        : t('zonesModal.errors.needAnchorsPower'));
       return;
     }
     if (hasLt) {
-      if (!sport.pace && lt2 <= lt1) { setError('LT2 must be higher than LT1 — it is the harder of the two.'); return; }
-      if (sport.pace && lt2 >= lt1) { setError('LT2 must be the faster pace — fewer minutes per ' + paceUnit.slice(1) + ' than LT1.'); return; }
+      if (!sport.pace && lt2 <= lt1) { setError(t('zonesModal.errors.lt2Higher')); return; }
+      if (sport.pace && lt2 >= lt1) { setError(t('zonesModal.errors.lt2Faster', { unit: paceUnit.slice(1) })); return; }
       const zones = withDescriptions(ltZones({
         lt1, lt2, ascending: !sport.pace,
         topFactor: sport.pace ? TOP_FACTOR.pace : TOP_FACTOR.power,
@@ -364,7 +368,7 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
   const paceUnit = viewerPaceSuffix(paceSport);
   const imperial = viewerIsImperial();
   const mainUnit = sport.pace ? paceUnit : 'W';
-  const mainLabel = sport.pace ? 'Pace' : 'Power';
+  const mainLabel = sport.pace ? t('common:metrics.pace') : t('common:metrics.power');
   const paceHint = sport.id === 'swimming'
     ? (imperial ? ['1:40', '1:25'] : ['1:50', '1:35'])
     : (imperial ? ['7:15', '6:25'] : ['4:30', '4:00']);
@@ -384,12 +388,12 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
   }, [power, sport.pace, paceSport]);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={forAthlete ? `Training zones · ${forAthlete}` : 'Training zones'}>
+    <Modal isOpen={isOpen} onClose={onClose} title={forAthlete ? t('zonesModal.titleFor', { name: forAthlete }) : t('zonesModal.title')}>
       <form onSubmit={handleSubmit} className="space-y-5" style={{ fontFamily: FONT }}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] leading-snug" style={{ color: IOS.secondary }}>
-            Two thresholds give the {sport.pace ? 'pace' : 'power'} zones, a max heart rate gives the heart-rate zones.
-            {forAthlete ? ` They are saved to ${forAthlete}\u2019s profile.` : ' Every number below stays yours to change.'}
+            {sport.pace ? t('zonesModal.introPace') : t('zonesModal.introPower')}
+            {' '}{forAthlete ? t('zonesModal.savedTo', { name: forAthlete }) : t('zonesModal.yoursToChange')}
           </p>
           <div className="w-full sm:w-[280px] flex-shrink-0">
             <Segmented value={selectedSport} options={SPORTS} onChange={setSelectedSport} />
@@ -412,7 +416,7 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
               />
             </label>
             <label className="block min-w-0">
-              <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.05em]" style={{ color: IOS.secondary }}>LT2 · threshold</span>
+              <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.05em]" style={{ color: IOS.secondary }}>{t('zonesModal.lt2Threshold')}</span>
               <Field
                 value={power.lt2}
                 onChange={(v) => setPower({ lt2: v })}
@@ -424,19 +428,19 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
               />
             </label>
             <label className="block min-w-0">
-              <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.05em]" style={{ color: IOS.secondary }}>Max heart rate</span>
+              <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.05em]" style={{ color: IOS.secondary }}>{t('zonesModal.maxHeartRate')}</span>
               <Field
                 value={hr.maxHeartRate}
                 onChange={(v) => setHr({ maxHeartRate: v })}
                 unit="bpm"
                 placeholder="190"
-                ariaLabel="Max heart rate"
+                ariaLabel={t('zonesModal.maxHeartRate')}
               />
             </label>
           </div>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-[12px] min-h-[16px]" style={{ color: error ? IOS.red : (prefillNote ? '#5856D6' : IOS.tertiary) }} role={error ? 'alert' : undefined}>
-              {error || prefillNote || (sport.pace ? `Pace as m:ss per ${paceUnit.slice(1)} — ${paceHint[1]}, not seconds.` : 'Watts at LT1 and LT2 from your last test.')}
+              {error || prefillNote || (sport.pace ? t('zonesModal.paceHint', { unit: paceUnit.slice(1), example: paceHint[1] }) : t('zonesModal.wattsHint'))}
             </div>
             <button
               type="button"
@@ -444,7 +448,7 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
               className="h-[38px] rounded-[10px] px-4 text-[14px] font-semibold text-white transition-opacity active:opacity-80 sm:flex-shrink-0"
               style={{ background: IOS.blue }}
             >
-              Generate zones
+              {t('zonesModal.generate')}
             </button>
           </div>
         </div>
@@ -458,7 +462,7 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
                   key={z.key}
                   className="flex-1 min-w-0 px-1.5 py-1.5 text-center text-[11px] font-semibold text-white tabular-nums"
                   style={{ background: z.color }}
-                  title={`${z.name}: ${z.from}${z.to ? ` – ${z.to}` : ' +'}`}
+                  title={`${t(z.nameKey)}: ${z.from}${z.to ? ` – ${z.to}` : ' +'}`}
                 >
                   <div className="truncate">Z{z.n}</div>
                   <div className="truncate opacity-90 font-medium">{z.from}{z.to ? '–' : '+'}{z.to || ''}</div>
@@ -471,10 +475,10 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
         {/* Zones */}
         <div>
           <div className="hidden sm:grid grid-cols-[150px_1fr_1fr_1fr] gap-3 px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.05em]" style={{ color: IOS.secondary }}>
-            <div>Zone</div>
+            <div>{t('common:metrics.zone')}</div>
             <div>{mainLabel} ({mainUnit})</div>
-            <div>Heart rate (bpm)</div>
-            <div>Lactate (mmol/L)</div>
+            <div>{t('zonesModal.hrBpm')}</div>
+            <div>{t('zonesModal.lactateMmol')}</div>
           </div>
           <div className="overflow-hidden rounded-2xl" style={{ boxShadow: `0 0 0 0.5px ${IOS.separator}` }}>
             {ZONES.map((z, i) => {
@@ -495,15 +499,16 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
                       {z.n}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-[13px] font-semibold leading-tight" style={{ color: IOS.label }}>{z.name}</div>
-                      <div className="text-[11px] leading-tight truncate" style={{ color: IOS.secondary }}>{z.hint}</div>
+                      <div className="text-[13px] font-semibold leading-tight" style={{ color: IOS.label }}>{t(z.nameKey)}</div>
+                      <div className="text-[11px] leading-tight truncate" style={{ color: IOS.secondary }}>{t(z.hintKey)}</div>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:contents">
                     <div>
                       <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] sm:hidden" style={{ color: IOS.secondary }}>{mainLabel} ({mainUnit})</div>
                       <Range
-                        label={`Zone ${z.n} ${mainLabel.toLowerCase()}`}
+                        ariaMin={t(sport.pace ? 'zonesModal.aria.paceMin' : 'zonesModal.aria.powerMin', { n: z.n })}
+                        ariaMax={t(sport.pace ? 'zonesModal.aria.paceMax' : 'zonesModal.aria.powerMax', { n: z.n })}
                         min={pz.min} max={pz.max}
                         onMin={(v) => setPowerZone(z.key, { min: v })}
                         onMax={(v) => setPowerZone(z.key, { max: v })}
@@ -513,9 +518,10 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
                       />
                     </div>
                     <div>
-                      <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] sm:hidden" style={{ color: IOS.secondary }}>Heart rate (bpm)</div>
+                      <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] sm:hidden" style={{ color: IOS.secondary }}>{t('zonesModal.hrBpm')}</div>
                       <Range
-                        label={`Zone ${z.n} heart rate`}
+                        ariaMin={t('zonesModal.aria.hrMin', { n: z.n })}
+                        ariaMax={t('zonesModal.aria.hrMax', { n: z.n })}
                         min={hz.min} max={hz.max}
                         onMin={(v) => setHrZone(z.key, { min: v })}
                         onMax={(v) => setHrZone(z.key, { max: v })}
@@ -523,9 +529,10 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
                       />
                     </div>
                     <div>
-                      <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] sm:hidden" style={{ color: IOS.secondary }}>Lactate (mmol/L)</div>
+                      <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] sm:hidden" style={{ color: IOS.secondary }}>{t('zonesModal.lactateMmol')}</div>
                       <Range
-                        label={`Zone ${z.n} lactate`}
+                        ariaMin={t('zonesModal.aria.lactateMin', { n: z.n })}
+                        ariaMax={t('zonesModal.aria.lactateMax', { n: z.n })}
                         min={pz.lactate?.min} max={pz.lactate?.max}
                         onMin={(v) => setLactate(z.key, { min: v })}
                         onMax={(v) => setLactate(z.key, { max: v })}
@@ -547,14 +554,14 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
             className="h-[42px] rounded-[10px] px-5 text-[15px] font-semibold transition-colors hover:bg-black/[.04]"
             style={{ color: IOS.blue }}
           >
-            Not now
+            {t('zonesModal.notNow')}
           </button>
           <button
             type="submit"
             className="h-[42px] rounded-[10px] px-6 text-[15px] font-semibold text-white transition-opacity active:opacity-80"
             style={{ background: IOS.blue }}
           >
-            Save zones
+            {t('zonesModal.save')}
           </button>
         </div>
       </form>

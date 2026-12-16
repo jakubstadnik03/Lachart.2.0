@@ -1,0 +1,979 @@
+{
+  "curveGraph": {
+    "lactateCurve": "Lactate Curve",
+    "dataPoints": "Data Points",
+    "axisPower": "Power (W)",
+    "axisLactate": "Lactate (mmol/L)"
+  },
+  "lactateCurve": {
+    "title": "Lactate curve",
+    "showGlossary": "Show glossary",
+    "glossary": "Training glossary",
+    "meta_one": "{{sport}} · {{count}} stage",
+    "meta_other": "{{sport}} · {{count}} stages",
+    "sport": {
+      "bike": "Bike",
+      "run": "Run",
+      "swim": "Swim"
+    },
+    "empty": {
+      "addResults": "Add test results to see the lactate curve",
+      "fillForm": "Fill in the test form above with your interval data",
+      "needTwo": "Need at least 2 valid data points to create the curve",
+      "enterBothPower": "Make sure to enter both power and lactate values",
+      "enterBothPace": "Make sure to enter both pace and lactate values in MM:SS format",
+      "currentSport": "Current sport: {{sport}}",
+      "resultCount": "Number of results: {{count}}"
+    },
+    "series": {
+      "lactate": "Lactate (mmol/L)",
+      "heartRate": "Heart Rate (BPM)",
+      "glucose": "Glucose (mmol/L)",
+      "borg": "Borg (6-20)",
+      "rpe": "RPE (1-10)"
+    },
+    "axis": {
+      "power": "Power (W)",
+      "pace100yd": "Pace (min/100yd)",
+      "pace100m": "Pace (min/100m)",
+      "paceMile": "Pace (min/mile)",
+      "paceKm": "Pace (min/km)",
+      "speedMph": "Speed (mph)",
+      "speedKmh": "Speed (km/h)"
+    },
+    "error": {
+      "title": "Error calculating lactate curve",
+      "hint": "Please check your input data and try again"
+    }
+  },
+  "methodPicker": {
+    "title": "Threshold methods",
+    "ensembleDefault": "Ensemble (default)",
+    "activeMethod": "Active method: {{method}}",
+    "activeInline": "· active: <b>{{method}}</b>",
+    "subtitle": "All candidates LaChart computes from this test. Tap to compare and optionally pin one.",
+    "subtitleCompact": "All candidates LaChart computes from this test · active: <b>{{method}}</b>. Tap a row to compare and optionally pin one.",
+    "colPick": "Pick",
+    "colMethod": "Method",
+    "colInfo": "Info",
+    "defaultBadge": "default",
+    "lt1Info": "LT1 method info",
+    "lt2Info": "LT2 method info",
+    "ensembleInfo": "How is the ensemble computed?",
+    "refs": "Methodology refs:",
+    "pinHint": "Pin a method to override the ensemble default for this test only.",
+    "formula": "Formula",
+    "reference": "Reference:",
+    "info": {
+      "baselineTitle": "Baseline + delta (Mader)",
+      "baselineSummary": "LT1 is the power/pace at which blood lactate first rises by a fixed delta above the resting baseline — most commonly +1.0 mmol/L. Conservative aerobic threshold; insensitive to individual baseline drift across tests.",
+      "baselineFormula": "LT1 = power where lactate(P) = baseline + 1.0 mmol/L",
+      "oblaTitle": "OBLA (Onset of Blood Lactate Accumulation)",
+      "oblaSummary": "A fixed-lactate threshold. OBLA 2.0 mmol/L is a common LT1 proxy; OBLA 4.0 is the classical LT2 / anaerobic threshold. Lab-standard but ignores individual variation in baseline.",
+      "oblaFormula": "Threshold = power where lactate(P) = target (2.0 or 4.0 mmol/L), via linear interpolation between stages.",
+      "loglogTitle": "Log-log breakpoint",
+      "loglogSummary": "Two-segment linear regression in log-log space (log power vs log lactate). The breakpoint between segments is taken as LT2. Less affected by absolute lactate magnitude than D-max.",
+      "loglogFormula": "breakpoint of two-segment linear regression on (log P, log La)",
+      "iatTitle": "Individual Anaerobic Threshold (Dickhuth)",
+      "iatSummary": "LT2 = the power at which lactate equals lactate(LT1) + 1.5 mmol/L. Individualised because it starts from the athlete's own LT1 instead of a fixed lactate value.",
+      "iatFormula": "LT2 = power where lactate(P) = lactate(LT1) + 1.5 mmol/L",
+      "modifiedDmaxTitle": "Modified D-max",
+      "modifiedDmaxSummary": "Reference chord drawn from LT1 (or the lactate minimum) to the last data point; LT2 = point on the polynomial fit with maximum perpendicular distance from the chord.",
+      "modifiedDmaxFormula": "LT2 = argmax_P |fit(P) − chord(P)| / √(1 + slope²)",
+      "classicDmaxTitle": "Classic D-max",
+      "classicDmaxSummary": "Reference chord drawn from the FIRST data point to the LAST; LT2 = point of maximum perpendicular distance. Original D-max definition — does NOT skip the lactate minimum / dip.",
+      "classicDmaxFormula": "LT2 = argmax_P |fit(P) − chord_classic(P)| / √(1 + slope²)",
+      "ensembleTitle": "Ensemble (LaChart default)",
+      "ensembleSummary": "Weighted median of the methods below. Robust against single-method pathologies on noisy data — recommended for routine reporting. The individual methods are shown here so you can audit.",
+      "ensembleFormula": "median(method values), with outlier rejection for \"first-50% lactate dip\" and \"explosive finish\" curves.",
+      "ensembleCitation": "Composite — see individual method citations above."
+    }
+  },
+  "thresholdHistory": {
+    "title": "Threshold Progression",
+    "subtitle": "LT1 · LT2 history over time",
+    "hide": "Hide threshold history",
+    "emptyNoTests": "Add at least one test with 3+ steps to see threshold history.",
+    "emptyOneTest": "Add a second test to display the progression chart.",
+    "lt1Aerobic": "LT1 · Aerobic",
+    "lt2Anaerobic": "LT2 · Anaerobic",
+    "lt1Legend": "LT1 (Aerobic)",
+    "lt2Legend": "LT2 (Anaerobic)",
+    "currentStrava": "Current (Strava)",
+    "chipTitle": "Test {{n}}: LT1 {{lt1}} / LT2 {{lt2}}",
+    "trend": {
+      "stable": "Stable",
+      "improving": "Improving",
+      "declining": "Declining"
+    },
+    "strava": {
+      "ftpEstimate": "20-min FTP estimate",
+      "avgPowerRides_one": "avg power · {{count}} rides",
+      "avgPowerRides_other": "avg power · {{count}} rides",
+      "thresholdPace": "est. threshold pace"
+    },
+    "rec": {
+      "retest": "Retest Recommended",
+      "soon": "Test Due Soon",
+      "ok": "Threshold Still Valid",
+      "ageRetest_one": "Last test {{count}} days ago — retest recommended",
+      "ageRetest_other": "Last test {{count}} days ago — retest recommended",
+      "ageSoon_one": "Last test {{count}} days ago — schedule a retest soon",
+      "ageSoon_other": "Last test {{count}} days ago — schedule a retest soon",
+      "paceFaster": "Current pace ({{current}}) is faster than last test LTP2 ({{ltp2}})",
+      "powerExceeds": "Current power (~{{current}} W) exceeds last test LTP2 ({{ltp2}} W)",
+      "paceApproaching": "Current pace ({{current}}) approaching LTP2 ({{ltp2}})",
+      "powerApproaching": "Current power (~{{current}} W) approaching LTP2 ({{ltp2}} W)",
+      "belowLtp2": "Fitness below LTP2 ({{ltp2}}) — no retest needed yet"
+    }
+  },
+  "zonesGenerator": {
+    "title": "Training zones",
+    "subtitleSeiler": "Three polarized zones from this test",
+    "subtitleFive": "Five zones from this test — power, pace, heart rate and lactate",
+    "noData": "No valid test data available for zone calculation",
+    "baseMissing": "Base lactate is missing or zero.",
+    "baseMissingZones": "Please edit the test and add base lactate value for accurate zone calculations.",
+    "baseMissingThresholds": "Please edit the test and add base lactate value for accurate threshold and zone calculations.",
+    "showGlossary": "Show glossary",
+    "glossary": "Training glossary",
+    "setZones": "Set zones",
+    "tip": "Tip:",
+    "tipText": "Scroll horizontally to see all columns. Tap zone numbers to see descriptions.",
+    "profileError": "Error updating profile",
+    "model": {
+      "fiveZone": "5-Zone",
+      "fiveZoneTitle": "Classic 5-zone LT-based model",
+      "seiler": "Seiler 3",
+      "seilerTitle": "Seiler polarized 3-zone model"
+    },
+    "col": {
+      "power": "Power (W)",
+      "pace100yd": "Pace /100yd",
+      "pace100m": "Pace /100m",
+      "paceMile": "Pace /mile",
+      "paceKm": "Pace /km",
+      "speedMph": "Speed (mph)",
+      "speedKmh": "Speed (km/h)"
+    },
+    "desc": {
+      "seilerBase": "Polarized Base (< LT1)",
+      "seilerTempo": "Tempo / Threshold (LT1–LT2)",
+      "seilerHigh": "High Intensity (> LT2)",
+      "z1": "< 80% LT1 (recovery / easy)",
+      "z2": "80%–100% LT1",
+      "z3": "LT1 – LT2 (tempo)",
+      "z4": "LT2 ± 3% (threshold)",
+      "z5": "> LT2 + 3% (VO₂max+ / sprint)"
+    },
+    "help": {
+      "title": "What each zone is for",
+      "seiler1": "<b>Zone 1 (Polarized Base):</b> <r>< LT1 · </r>Easy aerobic — bulk of training volume (≥80%)",
+      "seiler2": "<b>Zone 2 (Tempo):</b> <r>LT1–LT2 · </r>Threshold work — use sparingly (~5%)",
+      "seiler3": "<b>Zone 3 (High Intensity):</b> <r>> LT2 · </r>VO₂max intervals — targeted quality (~15%)",
+      "zone1": "<b>Zone 1 (Recovery/Easy):</b> <r><80% LT1 · </r>Long easy runs & recovery",
+      "zone2": "<b>Zone 2 (Base):</b> <r>80–100% LT1 · </r>Aerobic base building",
+      "zone3": "<b>Zone 3 (Tempo):</b> <r>LT1–LT2 · </r>Marathon / sweet spot",
+      "zone4": "<b>Zone 4 (Threshold):</b> <r>~LT2 · </r>Threshold / interval, high aerobic",
+      "zone5": "<b>Zone 5 (VO2max+):</b> <r>>LT2 + 3% · </r>Fast repeats, <m>max</m> zone"
+    }
+  },
+  "analysis": {
+    "validation": "Test validation: {{errors}}.",
+    "baselineElevated": "Baseline lactate is elevated, which may reduce LT1 accuracy.",
+    "notRested": "The athlete may not have been fully rested or recovered before testing.",
+    "baselineSlightlyElevated": "Baseline lactate is slightly elevated compared to typical resting values.",
+    "loadNotIncreasing": "Load does not increase strictly between all steps — check step order or data entry.",
+    "hrNotSteady": "Heart rate does not rise steadily; HR-based zones are less reliable.",
+    "poorLt1": "Lactate is nearly flat at the start while baseline is high — LT1 detectability is low.",
+    "sharpRise": "A sharp lactate rise indicates a clear anaerobic breakpoint (LT2 region).",
+    "lt1LowConfidence": "LT1 is estimated with reduced confidence — use easy training clearly below this estimate.",
+    "lt2High": "LT2 is well defined and suitable for threshold zone calculation.",
+    "lt2Medium": "LT2 is moderately supported by the curve — compare with RPE and other methods.",
+    "progressiveRise": "Lactate rises progressively from a normal baseline — LT1 estimate is more reliable."
+  },
+  "comparison": {
+    "title": "Curves side by side",
+    "subtitle": "Oldest to newest, LT1 and LT2 of each drawn in its colour; the zones table shows what moved between tests.",
+    "meta_one": "{{count}} test · {{span}}",
+    "meta_other": "{{count}} tests · {{span}}",
+    "na": "N/A",
+    "empty": {
+      "noTests": "No tests selected for comparison",
+      "noValid": "No valid test data available for comparison",
+      "noHr": "No heart rate data in selected tests. Add HR (bpm) to at least 2 steps per test to see heart rate vs lactate."
+    },
+    "axis": {
+      "hr": "Heart rate (bpm)",
+      "lactate": "Lactate (mmol/L)",
+      "power": "Power (W)",
+      "pace": "Pace (min/km)"
+    },
+    "tooltip": {
+      "dataPoints": "Data points",
+      "polyFit": "Polynomial Fit",
+      "hrPoint": "Lactate: {{lactate}} | HR: {{hr}}",
+      "hrThreshold": "{{label}}: Lactate {{lactate}} | HR {{hr}}",
+      "pointPower": "{{label}}: Power {{value}} | Lactate {{lactate}} mmol/L",
+      "pointPace": "{{label}}: Pace {{value}} | Lactate {{lactate}} mmol/L",
+      "ratio": "{{label}}: Ratio {{ratio}}",
+      "thresholdPower": "{{label}}: Power {{value}} | Lactate {{lactate}} mmol/L | HR {{hr}} bpm",
+      "thresholdPace": "{{label}}: Pace {{value}} | Lactate {{lactate}} mmol/L | HR {{hr}} bpm"
+    },
+    "actions": {
+      "toPower": "Switch to power/pace vs lactate",
+      "toHr": "Switch to heart rate vs lactate",
+      "hrVsLa": "HR vs La",
+      "hideThresholds": "Hide LT1, LT2, OBLA and show only curves and points",
+      "showThresholds": "Show threshold points again",
+      "thresholds": "Thresholds"
+    },
+    "zones": {
+      "title": "Training zones, test by test",
+      "legend": "<up>↑ improvement</up> · <down>↓ decline</down> · change columns are against the previous test.",
+      "noChange": "No change",
+      "improvement": "Improvement",
+      "decline": "Decline",
+      "change": "Change",
+      "vsPrev": "vs prev."
+    }
+  },
+  "comparisonPanel": {
+    "title": "Compare with previous tests",
+    "olderTests_one": "+{{count}} older tests",
+    "olderTests_other": "+{{count}} older tests",
+    "deltaVsPrevious": "Δ vs previous",
+    "tapHint": "Tap a previous test above to overlay it on the current one.",
+    "first": {
+      "title": "Test-to-test comparison",
+      "bike": "This is the first bike test on file for this athlete. After the next test, this panel will show a side-by-side comparison of LT1/LT2 power, HR and lactate across tests, plus an overlay of the curves.",
+      "run": "This is the first run test on file for this athlete. After the next test, this panel will show a side-by-side comparison of LT1/LT2 power, HR and lactate across tests, plus an overlay of the curves.",
+      "swim": "This is the first swim test on file for this athlete. After the next test, this panel will show a side-by-side comparison of LT1/LT2 power, HR and lactate across tests, plus an overlay of the curves."
+    },
+    "select": {
+      "bike": "Select up to 2 previous bike tests to overlay against this one. Δ shows the change from the previous test to this one.",
+      "run": "Select up to 2 previous run tests to overlay against this one. Δ shows the change from the previous test to this one.",
+      "swim": "Select up to 2 previous swim tests to overlay against this one. Δ shows the change from the previous test to this one."
+    },
+    "rows": {
+      "lt1Power": "LT1 power/pace",
+      "lt1Lactate": "LT1 lactate",
+      "lt1Hr": "LT1 HR",
+      "lt2Power": "LT2 power/pace",
+      "lt2Lactate": "LT2 lactate",
+      "lt2Hr": "LT2 HR"
+    }
+  },
+  "preTestSummary": {
+    "title": "Pre-test training · 8 weeks",
+    "error": "Could not load training data.",
+    "noZoneData": "No zone data available for this period.",
+    "hideDescriptions": "Hide descriptions",
+    "whatAreZones": "What are zones?",
+    "crossTraining": "Cross-training",
+    "empty": {
+      "title": "No training data found for the 8 weeks before this test.",
+      "hint": "Upload FIT files or connect Strava to see pre-test training context."
+    },
+    "chips": {
+      "totalTime": "Total time",
+      "sessions": "Sessions"
+    },
+    "zoneNames": {
+      "z1": "Recovery",
+      "z2": "Aerobic",
+      "z3": "Tempo",
+      "z4": "Threshold",
+      "z5": "VO₂max"
+    },
+    "zoneDescs": {
+      "z1": "Very easy — active recovery, fat oxidation",
+      "z2": "Base endurance — builds aerobic engine",
+      "z3": "Moderate — improves aerobic threshold",
+      "z4": "Hard — raises lactate threshold directly",
+      "z5": "Max effort — increases VO₂max capacity"
+    },
+    "labels": {
+      "polarized": "Polarized",
+      "zone2Focus": "Zone 2 Focus",
+      "aerobicBase": "Aerobic Base",
+      "thresholdBlock": "Threshold Block",
+      "pyramidal": "Pyramidal"
+    },
+    "context": {
+      "excellentBike": "Excellent aerobic base — {{pct}}% of Cycling in Z1–Z2 means fresh legs and reliable lactate readings.",
+      "excellentRun": "Excellent aerobic base — {{pct}}% of Running in Z1–Z2 means fresh legs and reliable lactate readings.",
+      "excellentSwim": "Excellent aerobic base — {{pct}}% of Swimming in Z1–Z2 means fresh legs and reliable lactate readings.",
+      "excellentOther": "Excellent aerobic base — {{pct}}% of training in Z1–Z2 means fresh legs and reliable lactate readings.",
+      "good": "Good aerobic preparation — {{pct}}% Z1–Z2 with minimal intensity before the test.",
+      "mixed": "Mixed load — significant high-intensity work ({{pct}}% Z4–Z5) may slightly raise baseline lactate.",
+      "highIntensity": "High-intensity block — {{pct}}% Z4–Z5 work may increase resting lactate; allow 48h recovery before testing.",
+      "lowAerobic": "Low aerobic volume — increasing Z1–Z2 training improves test repeatability and LT1 accuracy.",
+      "default": "{{pct}}% aerobic base (Z1–Z2) in the 8 weeks before this test."
+    }
+  },
+  "recommendation": {
+    "title": "Recommended Test Protocol",
+    "subtitle": "generated from FIT files + Strava + previous tests",
+    "hide": "Hide recommended protocol",
+    "loading": "Analysing Strava streams…",
+    "empty": "Connect Strava or upload FIT files to generate a personalised protocol.",
+    "note": {
+      "bike": "4 min effort · 1 min rest · blood sample last 30 sec",
+      "run": "3 min effort · 1 min rest · blood sample last 30 sec"
+    },
+    "urgency": {
+      "ok": "Last test {{days}}d ago",
+      "soon": "Last test {{days}}d ago — schedule soon",
+      "retest": "Last test {{days}}d ago — retest recommended"
+    },
+    "table": {
+      "hrBpm": "HR (bpm)"
+    },
+    "sources": {
+      "fitFiles": "FIT files",
+      "lastTest": "Last test",
+      "hrData": "HR data",
+      "fit20": "{{watts}} W (20-min)",
+      "stravaAvg": "{{watts}} W avg",
+      "stravaEst": "{{pace}} est.",
+      "hrMax": "max {{hr}} bpm"
+    },
+    "summary": {
+      "total": "~{{minutes}} min total",
+      "stages_one": "{{count}} stages",
+      "stages_other": "{{count}} stages",
+      "ftpEst": "FTP est. {{watts}} W",
+      "lt2Est": "LT2 est. {{pace}}"
+    },
+    "swim": {
+      "title": "Swimming Protocol",
+      "body": "Use stepped pace or send-off intervals (e.g. 200–400 m per stage). Keep stroke style and turn technique consistent between lactate samples. Suggested 4–6 stages from easy aerobic to race pace, 4 min per stage with 1 min rest."
+    },
+    "lastTest": {
+      "bike": "Last bike test: {{date}}",
+      "run": "Last run test: {{date}}",
+      "swim": "Last swim test: {{date}}"
+    },
+    "startTest": {
+      "bike": "Start 🚴 Cycling Test",
+      "run": "Start 🏃 Running Test",
+      "swim": "Start 🏊 Swimming Test"
+    }
+  },
+  "trainFromTest": {
+    "title": "Train from this test",
+    "suggested": "Suggested {{day}}",
+    "showAll": "Show all trainings",
+    "addAllThree": "Add all three on the suggested days",
+    "adding": "Adding…",
+    "comments": {
+      "template": "From your lactate test. Drag it onto any day.",
+      "planned": "Prescribed from your lactate test. Targets follow your LT1 and LT2."
+    },
+    "toast": {
+      "alreadyOn": "{{name}} is already on {{day}}.",
+      "added": "Added {{name}} to {{day}}.",
+      "errorOne": "Could not add the session. Try again in a moment.",
+      "weekAlready": "That week already has these sessions.",
+      "weekAdded": "Added to your planner, and saved as templates you can reuse.",
+      "errorWeek": "Could not add the sessions. Try again in a moment."
+    },
+    "modal": {
+      "allTrainings": "All trainings",
+      "addTraining": "Add training",
+      "backToSession": "Back to this session",
+      "prevWeek": "Previous week",
+      "nextWeek": "Next week",
+      "addsOn": "Adds {{name}} on {{day}}, and keeps it as a template.",
+      "premiumAdds": "Premium adds it to that day and keeps it as a template in the planner.",
+      "addTo": "Add to {{day}}"
+    }
+  },
+  "trainingInsights": {
+    "title": "What your training says",
+    "toWatch_one": "{{count}} to watch",
+    "toWatch_other": "{{count}} to watch",
+    "good_one": "{{count}} good",
+    "good_other": "{{count}} good",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "confidence": {
+      "high": "strong evidence",
+      "medium": "fair evidence",
+      "low": "a hint"
+    }
+  },
+  "trainingSince": {
+    "title": "Since your test",
+    "subtitle": "Every steady session since test day is a partial re-test: known intensity, known heart rate, hours of it. Read against your own curve, they say where your thresholds have moved to.",
+    "noLt2": "This test has no usable LT2 yet. Add at least three stages with lactate and heart rate and your training will be read against the curve they draw.",
+    "loading": "Reading your training against the curve…",
+    "error": "Could not read your training against this test just now. Nothing is wrong with the test itself — reload the page to try again.",
+    "defaultTitle": "Lactate test",
+    "sessionsRead": "{{read}} of {{total}} sessions read",
+    "sport": {
+      "bike": "Bike",
+      "run": "Run"
+    },
+    "older": {
+      "bike": "You have opened an older test. Everything below is read against your latest cycling test, {{date}} — only the training after it can say where you are now.",
+      "run": "You have opened an older test. Everything below is read against your latest running test, {{date}} — only the training after it can say where you are now.",
+      "open": "Open it"
+    },
+    "table": {
+      "measured": "Measured",
+      "lt1Gloss": "top of your easy pace",
+      "lt2Gloss": "hardest effort you can hold steady"
+    },
+    "modes": {
+      "training": "From training",
+      "history": "From test history",
+      "both": "Both",
+      "test": "Test only"
+    },
+    "series": {
+      "test": "Measured on test day",
+      "training": "Predicted from training",
+      "history": "Predicted from test history"
+    },
+    "curve": {
+      "titleNow": "Your curve, and where it sits now",
+      "titleMeasured": "Your curve, as your test measured it",
+      "fromHistory": " (test history)",
+      "fromTraining": " (training)",
+      "explain": "A predicted curve is the measured one slid along the intensity axis — the lactate values are carried across untouched; what moves is the intensity at which each appears. It tilts as well as slides, because LT1 and LT2 are estimated separately and genuinely move by different amounts. It is evidence that it may be time to test, never a replacement for one."
+    },
+    "legend": {
+      "measured": "measured on test day",
+      "fromSessions_one": "predicted from {{count}} sessions of training",
+      "fromSessions_other": "predicted from {{count}} sessions of training",
+      "fromTests_one": "predicted from {{count}} past tests",
+      "fromTests_other": "predicted from {{count}} past tests"
+    },
+    "season": {
+      "title": "Across the season",
+      "lt1Estimated": "LT1 (estimated)",
+      "lt2Estimated": "LT2 (estimated)",
+      "lt1Tested": "LT1 (tested)",
+      "lt2Tested": "LT2 (tested)",
+      "realTest": "a test you actually did",
+      "estimatedWeekly": "estimated weekly from a trailing six weeks"
+    }
+  },
+  "aiCoach": {
+    "title": "Test coach",
+    "fromThisTest": "From this test",
+    "loadFailed": "Failed to load",
+    "fallbackNotice": "<b>Protocol based on this test's measured LT2</b> ({{value}}). Connect Strava or set profile zones to get a server-computed protocol with training load context.",
+    "anchorLine": "Anchor: <b>{{source}}</b> → LT2 ≈ <v>{{value}}</v>",
+    "footnote": "Protocol anchored on a single reference point (priority: measured LT2 → prior test → best 20-min → profile FTP). Estimated lactate uses a piecewise model: flat below LT1, quadratic LT1→LT2, exponential above LT2.",
+    "anchor": {
+      "measured": "measured LT2 from this test",
+      "priorTest": "previous test",
+      "best20min": "best 20-min effort in last 30 days",
+      "profileFtp": "FTP in athlete profile",
+      "best10k": "best 10 km in last 30 days",
+      "none": "no usable data",
+      "unknown": "unknown"
+    },
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "curve": {
+      "title": "Measured vs predicted lactate curve",
+      "noData": "No data to plot yet.",
+      "measured": "Measured",
+      "predicted": "Predicted"
+    },
+    "protocol": {
+      "title": "Suggested next test protocol",
+      "summary": "{{n}} × {{min}} min · {{total}} min total",
+      "target": "Target",
+      "estLactate": "Est. lactate"
+    },
+    "tiles": {
+      "sessions": "Sessions (30d)",
+      "hours": "Hours",
+      "avgHrMax": "Avg HR % max"
+    },
+    "headline": {
+      "analysing": "Analysing training data…",
+      "nextTest": "Next test: LT2 ≈ {{value}} · based on {{source}}",
+      "fromMeasured": "Next test protocol · based on measured LT2 ({{value}})",
+      "noReference": "No FTP / LT2 reference — set profile zones or connect Strava"
+    },
+    "noProtocol": {
+      "title": "No protocol reference found",
+      "intro": "To generate a personalised test protocol, do one of:",
+      "setFtp": "Set your FTP / threshold pace in <b>Profile → Zones</b>",
+      "connectStrava": "Connect Strava — best 20-min power effort is used automatically",
+      "priorTest": "Complete at least one previous lactate test for the same sport"
+    }
+  },
+  "cpCharts": {
+    "model": "Model P(t) = CP + W'/t",
+    "efforts": "Efforts",
+    "addSecond": "Add a second effort to see the model curve.",
+    "powerW": "Power (W)",
+    "paceSwim": "Pace /100m",
+    "paceRun": "Pace /km",
+    "cpPace": "CP (pace)"
+  },
+  "cpTest": {
+    "defaultTitle": "CP Test",
+    "newTest": "New CP test",
+    "sport": {
+      "bike": "bike",
+      "run": "run",
+      "swim": "swim"
+    },
+    "sportName": {
+      "bike": "Bike",
+      "run": "Run",
+      "swim": "Swim"
+    },
+    "card": {
+      "meta_one": "{{date}} · {{sport}} · {{count}} effort",
+      "meta_other": "{{date}} · {{sport}} · {{count}} efforts",
+      "criticalPower": "Critical Power",
+      "wPrime": "W' (work capacity)",
+      "vsLt2": "vs LT2",
+      "showEfforts": "Show efforts ({{n}})"
+    },
+    "agreement": {
+      "excellent": "Excellent agreement — high confidence in zones.",
+      "good": "Good agreement — within typical 5–10 % range.",
+      "fair": "Fair agreement — check protocol or measurement quality.",
+      "poor": "Large disagreement — re-test or check one of the measurements."
+    },
+    "editor": {
+      "removeEffort": "Remove effort",
+      "noStravaEfforts": "No matching Strava efforts found in the last 180 days.",
+      "stravaScanFailed": "Strava scan failed",
+      "needTwoEfforts": "Need at least 2 efforts with duration and value.",
+      "updated": "CP test updated.",
+      "created": "CP test created.",
+      "saveFailed": "Save failed",
+      "editTitle": "Edit CP test",
+      "efforts": "Efforts",
+      "stravaHint": "Scan recent Strava activities and propose efforts matching the durations below",
+      "scanning": "Scanning Strava…",
+      "importStrava": "Import from Strava",
+      "addEffort": "Add effort",
+      "bestNear": "Best near {{time}} ({{n}})",
+      "noMatching": "No matching activities.",
+      "liveFit": "Live fit"
+    },
+    "panel": {
+      "confirmDelete": "Delete CP test from {{date}}?",
+      "deleted": "CP test deleted.",
+      "deleteFailed": "Delete failed",
+      "title": "Critical Power Tests",
+      "latestLt2": "<b>Latest LT2 ({{sport}}):</b> {{value}} from {{date}} — used for comparison below.",
+      "progression": "CP progression",
+      "testsCount_one": "{{count}} test",
+      "testsCount_other": "{{count}} tests",
+      "empty": "No CP tests yet for {{sport}}. Click <b>New CP test</b> to add the first one."
+    }
+  },
+  "population": {
+    "title": "Community Benchmark",
+    "loading": "Loading community data…",
+    "addWeight": "Add your weight in the profile (or on the test) to see W/kg comparisons and your position on the charts.",
+    "optIn": "Include my results in anonymous community benchmarks",
+    "sportLower": {
+      "bike": "cycling",
+      "run": "running",
+      "swim": "swimming"
+    },
+    "badge": {
+      "top": "Top {{pct}}%",
+      "percentile": "{{pct}}th percentile"
+    },
+    "card": {
+      "you": "You: <v>{{value}}</v>",
+      "youMarker": "You",
+      "athletes": "Athletes",
+      "median": "med {{value}}"
+    },
+    "header": {
+      "loading": "{{sport}} · loading…",
+      "count_one": "{{sport}} · {{count}} athlete · real lactate tests",
+      "count_other": "{{sport}} · {{count}} athletes · real lactate tests",
+      "none": "{{sport}} · from real lactate tests"
+    },
+    "gender": {
+      "all": "All",
+      "male": "♂ Men",
+      "female": "♀ Women"
+    },
+    "tip": {
+      "title": "How to read",
+      "body": "<h>How to read: </h>Every athlete counts once — their most recent valid lactate test. Each bar is a range of values; height = % of athletes in that bucket. The <r>red dashed line</r> is your latest test. The <p>box strip</p> below each chart shows min – IQR – max."
+    },
+    "insufficient": {
+      "title": "Not enough athletes yet",
+      "all_one": "{{count}} {{sport}} athlete with a valid lactate test so far — we show benchmarks from {{min}}. Try the “All” filter, or check back as the community grows.",
+      "all_other": "{{count}} {{sport}} athletes with a valid lactate test so far — we show benchmarks from {{min}}. Try the “All” filter, or check back as the community grows.",
+      "male_one": "{{count}} male {{sport}} athlete with a valid lactate test so far — we show benchmarks from {{min}}. Try the “All” filter, or check back as the community grows.",
+      "male_other": "{{count}} male {{sport}} athletes with a valid lactate test so far — we show benchmarks from {{min}}. Try the “All” filter, or check back as the community grows.",
+      "female_one": "{{count}} female {{sport}} athlete with a valid lactate test so far — we show benchmarks from {{min}}. Try the “All” filter, or check back as the community grows.",
+      "female_other": "{{count}} female {{sport}} athletes with a valid lactate test so far — we show benchmarks from {{min}}. Try the “All” filter, or check back as the community grows."
+    },
+    "noData": {
+      "title": "Not enough data yet",
+      "body": "Benchmarks are built from real lactate tests in the LaChart community. More data appears as the community grows."
+    },
+    "section": {
+      "relativePower": "Relative Power (W/kg)",
+      "absolutePower": "Absolute Power (W)",
+      "pace": "Pace (min{{suffix}})",
+      "ratio": "LT1 / LT2 intensity ratio"
+    },
+    "chart": {
+      "lt1Title": "LT1 — Aerobic threshold",
+      "lt2Title": "LT2 — Anaerobic threshold",
+      "lt1WkgSub": "First lactate threshold · relative to bodyweight",
+      "lt2WkgSub": "MLSS / second lactate threshold · relative to bodyweight",
+      "lt1Watts": "LT1 — Watts",
+      "lt1WattsSub": "Aerobic threshold · absolute power",
+      "lt2Watts": "LT2 — Watts",
+      "lt2WattsSub": "Anaerobic threshold · absolute power",
+      "lt1PaceSub": "First lactate threshold pace",
+      "lt2PaceSub": "Second lactate threshold pace",
+      "secPer": "sec{{suffix}}",
+      "gapTitle": "Aerobic / Anaerobic gap",
+      "gapSub": "LT1 intensity as % of LT2 · lower % = wider gap between thresholds",
+      "ratioAxis": "Ratio (%)"
+    },
+    "footer": {
+      "all_one": "Based on the most recent lactate test of {{count}} {{sport}} athlete in LaChart.",
+      "all_other": "Based on the most recent lactate test of {{count}} {{sport}} athletes in LaChart.",
+      "male_one": "Based on the most recent lactate test of {{count}} male {{sport}} athlete in LaChart.",
+      "male_other": "Based on the most recent lactate test of {{count}} male {{sport}} athletes in LaChart.",
+      "female_one": "Based on the most recent lactate test of {{count}} female {{sport}} athlete in LaChart.",
+      "female_other": "Based on the most recent lactate test of {{count}} female {{sport}} athletes in LaChart."
+    }
+  },
+  "predictedCurve": {
+    "titleBike": "Your estimated cycling curve",
+    "titleRun": "Your estimated running curve",
+    "ridesOnFile_one": "{{count}} ride on file from the last 6 months",
+    "ridesOnFile_other": "{{count}} rides on file from the last 6 months",
+    "runsOnFile_one": "{{count}} run on file from the last 6 months",
+    "runsOnFile_other": "{{count}} runs on file from the last 6 months",
+    "introHrPopulation": "You have not entered a lactate test yet, so this is the curve your training implies. The thresholds come from {{source}}, and the heart rates from a typical percentage of your maximum rather than from you. The lactate values are the population shape anchored at 4 mmol, not your blood — which is why the line is dashed.",
+    "introHrOwn": "You have not entered a lactate test yet, so this is the curve your training implies. The thresholds come from {{source}}, and the heart rates are read off your own sessions. The lactate values are the population shape anchored at 4 mmol, not your blood — which is why the line is dashed.",
+    "sourceFallback": "what the app knows about you",
+    "estimated": "Estimated",
+    "confidence": {
+      "high": "strong evidence",
+      "medium": "fair evidence",
+      "low": "a rough estimate"
+    },
+    "zones": {
+      "z1": "Recovery",
+      "z2": "Aerobic",
+      "z3": "Tempo",
+      "z4": "Threshold",
+      "z5": "VO₂max"
+    },
+    "tile": {
+      "derived": "derived",
+      "typical": "(typical)",
+      "lt1Name": "Top of your easy pace",
+      "lt2Name": "Hardest effort you can hold steady"
+    },
+    "zoneStrip": {
+      "title": "The zones this would give you",
+      "hrCaveat": "heart rates from a typical %HRmax, not measured on you"
+    },
+    "empty": {
+      "titleBike": "No cycling test yet",
+      "titleRun": "No running test yet",
+      "bodyBike": "There is not enough training on file to estimate where your thresholds sit either. Connect Strava or Garmin, or set your FTP in your profile, and this page will draw the curve your training implies while you decide whether to test.",
+      "bodyRun": "There is not enough training on file to estimate where your thresholds sit either. Connect Strava or Garmin, or set your threshold pace in your profile, and this page will draw the curve your training implies while you decide whether to test.",
+      "addTest": "Add a lactate test"
+    },
+    "sources": {
+      "toggle": "Where these numbers come from",
+      "lt2Hr": "LT2 heart rate",
+      "lactate": "<b>Lactate</b> — modelled, not measured. The shape is the one most ramp tests draw, placed so LT2 falls on 4 mmol. Only a real test can tell you where yours actually sits, and for some athletes it is a long way from here."
+    },
+    "cta": {
+      "body": "<b>Do the test and this stops being a guess.</b> A real curve pins your thresholds to blood rather than to a population average, and from then on every session you train is read against it — so you can see the curve move without testing again.",
+      "button": "Enter your lactate test"
+    }
+  },
+  "vlamax": {
+    "newTest": "New VLamax test",
+    "sport": {
+      "bike": "bike",
+      "run": "run",
+      "swim": "swim"
+    },
+    "sportName": {
+      "bike": "Bike",
+      "run": "Run",
+      "swim": "Swim"
+    },
+    "card": {
+      "defaultTitle": "VLamax Sprint Test",
+      "fallbackTitle": "VLamax Sprint",
+      "meta": "{{date}} · {{sport}} · {{seconds}}s sprint",
+      "peakLa": "Peak La",
+      "delta": "Δ Pre→Peak",
+      "profile": "Profile",
+      "showSamples": "Show samples (pre {{pre}} mmol + {{n}})",
+      "preSprint": "pre-sprint",
+      "plusMin": "+{{min}} min"
+    },
+    "editor": {
+      "needSamples": "Need pre-sprint lactate + at least one post-sprint sample.",
+      "updated": "VLamax test updated.",
+      "saved": "VLamax test saved.",
+      "saveFailed": "Save failed",
+      "editTitle": "Edit VLamax test",
+      "sprintSec": "Sprint (sec)",
+      "alacticHint": "Alactic phosphagen window — period before lactate accumulates. Typically 3.0–3.5 s.",
+      "alacticOffset": "Alactic offset",
+      "preLactate": "Pre-sprint lactate",
+      "sprintAvgPower": "Sprint avg power (W)",
+      "paceSwim": "Pace (sec/100m)",
+      "paceRun": "Pace (sec/km)",
+      "opt": "(opt.)",
+      "postSamples": "Post-sprint lactate samples",
+      "plusMinHeader": "+min",
+      "addSample": "Add sample",
+      "liveResult": "Live result",
+      "peakAt": "peak {{lactate}} at +{{min}}min"
+    },
+    "panel": {
+      "confirmDelete": "Delete VLamax test from {{date}}?",
+      "deleted": "VLamax test deleted.",
+      "deleteFailed": "Delete failed",
+      "title": "VLamax Sprint Tests",
+      "empty": "No VLamax tests yet for {{sport}}. The 15-second sprint test reveals glycolytic capacity — useful alongside LT for profiling."
+    },
+    "profile": {
+      "sprinterLabel": "Sprinter / power",
+      "sprinterHint": "Very high glycolytic capacity — power events.",
+      "explosiveLabel": "Explosive / mixed",
+      "explosiveHint": "High glycolytic, well-rounded.",
+      "allRounderLabel": "All-rounder",
+      "allRounderHint": "Balanced — typical road cyclist / 5–10k runner.",
+      "enduranceLeaningLabel": "Endurance-leaning",
+      "enduranceLeaningHint": "Lower lactate production — good for TT / long climbs.",
+      "pureEnduranceLabel": "Pure endurance",
+      "pureEnduranceHint": "Very low glycolytic — ultra / Ironman profile."
+    }
+  },
+  "calculator": {
+    "title": "Threshold analysis",
+    "subtitle": "LT1 where lactate first leaves baseline, LT2 where it runs away — every method side by side.",
+    "subtitleDemo": "LT1 where lactate first leaves baseline, LT2 where it runs away.",
+    "legend": {
+      "dataPoints": "Data points",
+      "polynomialFit": "Polynomial Fit",
+      "hideAll": "Hide all",
+      "hideAllTitle": "Hide all except measured data and polynomial fit",
+      "hideZones": "Hide zones",
+      "toggleZonesTitle": "Hide/show training zones",
+      "clickToToggle": "Click to toggle"
+    },
+    "demo": {
+      "title": "Your thresholds",
+      "pitch": "<b>With a free account:</b> OBLA, IAT, log-log and baseline methods side by side, threshold confidence, your training zones — and the test saved to track over time.",
+      "unlock": "Unlock zones & methods for free →"
+    },
+    "status": {
+      "missingTestId": "Missing test id.",
+      "missingTestData": "Missing test data.",
+      "emailSent": "Email sent.",
+      "emailNotConfigured": "Email is not configured on server.",
+      "emailNotConfiguredServer": "Email is not configured on the server.",
+      "forbidden": "You do not have access to send this report.",
+      "testNotFound": "Test not found.",
+      "emailFailed": "Failed to send email.",
+      "saveFailed": "Save failed",
+      "overridesCleared": "Overrides cleared",
+      "clearFailed": "Clear failed",
+      "pinnedToMethod": "Pinned to method",
+      "pdfFailed": "Failed to generate PDF.",
+      "pdfDownloaded": "PDF downloaded.",
+      "pdfUnreadable": "Could not read the generated PDF.",
+      "reportSentTo": "Report sent to {{email}}.",
+      "reportSent": "Report sent.",
+      "notificationsOff": "This athlete has turned email notifications off.",
+      "noRecipient": "This athlete has no email address on file.",
+      "pdfTooLarge": "The PDF is too large to email.",
+      "reportFailed": "Failed to send the report.",
+      "pdfOpenFailed": "Could not open the PDF on this device."
+    },
+    "empty": {
+      "title": "Not enough valid data points to display the curve",
+      "hint": "Need at least 2 valid measurements with both power/pace and lactate values"
+    },
+    "zoneNames": {
+      "zone1": "Zone 1 - Recovery",
+      "zone2": "Zone 2 - Aerobic",
+      "zone3": "Zone 3 - Tempo",
+      "zone4": "Zone 4 - Threshold",
+      "zone5": "Zone 5 - VO2max"
+    },
+    "axis": {
+      "pace100yd": "Pace (min/100yd)",
+      "pace100m": "Pace (min/100m)",
+      "paceMile": "Pace (min/mile)",
+      "paceKm": "Pace (min/km)",
+      "speedMph": "Speed (mph)",
+      "speedKmh": "Speed (km/h)",
+      "power": "Power (W)",
+      "lactate": "Lactate (mmol/L)",
+      "heartRate": "Heart rate (bpm) / Tepy"
+    },
+    "chart": {
+      "baseLactate": "Base Lactate",
+      "baseLactateValue": "Base Lactate: {{value}} mmol/L",
+      "lactateValue": "Lactate: {{value}} mmol/L",
+      "hrValue": "HR: {{value}} bpm",
+      "speedValue": "Speed: {{value}}",
+      "paceValue": "Pace: {{value}}",
+      "powerValue": "Power: {{value}}",
+      "paceRange": "Pace: {{min}} - {{max}}",
+      "speedRange": "Speed: {{min}} - {{max}}",
+      "powerRange": "Power: {{min}} - {{max}}",
+      "hrRange": "HR: {{min}} - {{max}} bpm",
+      "zoneLine": "Zone: {{name}}",
+      "lt1Title": "LT1 · Aerobic threshold",
+      "lt2Title": "LT2 · Anaerobic threshold",
+      "lt1Full": "LT1 (Aerobic Threshold)",
+      "lt2Full": "LT2 (Anaerobic Threshold)",
+      "hrPointMeasured": "Lactate: {{lactate}} mmol/L | HR: {{hr}} bpm",
+      "hrPointMethod": "{{label}}: Lactate {{lactate}} mmol/L | HR {{hr}} bpm"
+    },
+    "header": {
+      "showGlossary": "Show glossary",
+      "glossary": "Training glossary",
+      "expandCurve": "Expand curve",
+      "showTable": "Show table",
+      "expandCurveTitle": "Expand curve to full width",
+      "showTableTitle": "Show data table"
+    },
+    "toolbar": {
+      "powerVsLactate": "Power vs lactate",
+      "speedVsLactate": "Speed vs lactate",
+      "paceVsLactate": "Pace vs lactate",
+      "hrVsLactateTitle": "Heart rate vs lactate",
+      "hrVsLa": "HR vs La",
+      "base": "Base",
+      "missing": "Missing",
+      "pinTitle": "Manually pin LT1/LT2 threshold values",
+      "pinned": "LT1/LT2 pinned",
+      "setLt": "Set LT1/LT2",
+      "emailTitle": "Send report to email",
+      "sending": "Sending…",
+      "pdfTitle": "Preview and download full report as PDF",
+      "preparing": "Preparing…"
+    },
+    "chips": {
+      "preTest": "Pre-test training",
+      "testCoach": "Test coach"
+    },
+    "override": {
+      "title": "Manual threshold override",
+      "unitsSpeed": "Speed {{unit}} · lactate mmol/L",
+      "unitsPace": "Pace mm:ss · lactate mmol/L",
+      "unitsWatts": "Watts · lactate mmol/L",
+      "autoLt1": "Auto LT1",
+      "autoLt2": "Auto LT2",
+      "useAutoTitle": "Click to use this auto value",
+      "clickToUse": "click to use",
+      "lt1Aerobic": "LT1 (Aerobic)",
+      "lt2Anaerobic": "LT2 (Anaerobic)",
+      "speedLabel": "Speed ({{unit}})",
+      "example": "e.g. {{value}}",
+      "auto": "auto",
+      "fromCurve": "from curve",
+      "pinnedValue": "Pinned: {{value}}",
+      "saveApply": "Save & apply",
+      "resetAuto": "Reset to auto",
+      "hint": "Lactate is auto-filled from the curve — you can override it manually. HR is always derived from the curve."
+    },
+    "hrEmpty": {
+      "title": "No heart rate data for this test",
+      "hint": "Add heart rate (bpm) to at least 2 steps to see Heart rate vs lactate."
+    },
+    "confidence": {
+      "label": "Threshold confidence:",
+      "help": "Score 0–100: how closely OBLA 4.0, modified D-max and IAT agreed on LT2, how many stages the test had, whether it reached 4 mmol/L, how clean the readings were, and whether LT2/LT1 is a ratio a human produces. Higher = more reliable thresholds.",
+      "high": "high",
+      "medium": "medium",
+      "low": "low"
+    },
+    "baselineLevel": {
+      "normal": "normal",
+      "elevated": "elevated",
+      "high": "high",
+      "very_high": "very_high"
+    },
+    "analysis": {
+      "title": "Test quality & protocol analysis",
+      "intro": "Heuristic model (breakpoint + baseline rules). Shown alongside classic LTP1/LTP2 in the table — use both for context.",
+      "flagHighBaseline": "High baseline La",
+      "flagSharpRise": "Sharp lactate rise",
+      "flagLowLt1": "Low LT1 detectability",
+      "flagNonMonotonic": "Non-monotonic load",
+      "flagHrNotRising": "HR not steadily rising",
+      "baseline": "Baseline (analysis): <b>{{value}}</b> mmol/L",
+      "lt1Label": "LT1 (analysis):",
+      "lt2Label": "LT2 (analysis @ 4.0 mmol):",
+      "hrLa": "· HR {{hr}} · La {{lactate}}",
+      "hrOnly": "· HR {{hr}}"
+    },
+    "email": {
+      "defaultTitle": "Lactate test",
+      "recipient": "Recipient email (optional)",
+      "recipientPlaceholder": "Leave empty to use your account email",
+      "zonesEditable": "Zones (editable)",
+      "noZones": "Zones could not be calculated for this test.",
+      "send": "Send email"
+    },
+    "zonesEdit": {
+      "min": "min",
+      "max": "max",
+      "hrMin": "HR min",
+      "hrMax": "HR max"
+    },
+    "pdf": {
+      "openFull": "Open full PDF",
+      "openFullBrowser": "Open full PDF in browser",
+      "preview": "PDF Preview",
+      "defaultTitle": "Lactate Report",
+      "closePreview": "Close PDF preview",
+      "generating": "Generating preview…",
+      "notSupported": "PDF preview not supported in this browser.",
+      "analysisLabel": "Analysis (override)",
+      "analysisHint": "Leave blank for auto-generated text. Filled text replaces the Analysis paragraph in the PDF.",
+      "analysisPlaceholder": "Write your own analysis to replace the default text…",
+      "notesLabel": "Coach / Athlete Notes",
+      "notesHint": "Appended after the Analysis paragraph.",
+      "notesPlaceholder": "Add notes, observations, training recommendations…",
+      "compareLabel": "Compare with previous tests",
+      "compareHint": "Select up to 2 tests to compare in the report.",
+      "zonesLabel": "Training Zones",
+      "updating": "Updating…",
+      "updatePreview": "Update Preview",
+      "sendTo": "Send this PDF to {{email}}",
+      "sendToAthlete": "Send this PDF to the athlete",
+      "emailToAthlete": "Email to athlete",
+      "downloading": "Downloading…",
+      "download": "Download PDF",
+      "openNewTab": "Open in new tab",
+      "emailGoesTo": "Email goes to<br/><b>{{email}}</b>"
+    }
+  }
+}

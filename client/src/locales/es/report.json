@@ -1,0 +1,124 @@
+{
+  "title": "Informe del test de lactato",
+  "docTitle": "Informe de lactato",
+  "tagline": "PLATAFORMA DE ANÁLISIS DE LACTATO",
+  "athleteFallback": "Deportista",
+  "page": "Página {{n}} / {{total}}",
+  "sport": {
+    "bike": "Ciclismo",
+    "run": "Carrera",
+    "swim": "Natación",
+    "none": "Deporte"
+  },
+  "axis": {
+    "power": "Potencia (W)",
+    "speed": "Velocidad ({{unit}})",
+    "pace": "Ritmo (min{{unit}})",
+    "slower": "más lento",
+    "faster": "más rápido"
+  },
+  "cover": {
+    "athlete": "DEPORTISTA",
+    "sport": "DEPORTE",
+    "base": "La BASAL"
+  },
+  "card": {
+    "athlete": "Deportista",
+    "name": "Nombre",
+    "email": "Correo",
+    "sport": "Deporte",
+    "weight": "Peso",
+    "height": "Altura"
+  },
+  "info": {
+    "title": "Datos del test",
+    "date": "Fecha",
+    "name": "Título",
+    "base": "Lactato basal",
+    "units": "Unidades",
+    "stages": "Escalones"
+  },
+  "units": {
+    "metric": "Métricas",
+    "imperial": "Imperiales"
+  },
+  "pre": {
+    "title": "Valores previos / posteriores",
+    "restingHr": "FC en reposo",
+    "preLoadHr": "FC antes de la carga",
+    "maxHr": "FC máxima",
+    "maxLa": "Lactato máximo",
+    "recoveryHr": "FC a los 3 min",
+    "recoveryLa": "Lactato a los 3 min"
+  },
+  "proto": {
+    "title": "Protocolo y condiciones",
+    "stageDuration": "Duración del escalón",
+    "stageDistance": "Distancia del escalón",
+    "rest": "Descanso entre escalones",
+    "conditions": "Condiciones",
+    "weather": "Tiempo"
+  },
+  "curve": {
+    "title": "Curva de lactato",
+    "lactate": "Lactato (mmol/L)",
+    "hr": "Frecuencia cardíaca (bpm)",
+    "notEnough": "No hay suficientes puntos para dibujar la curva."
+  },
+  "analysis": {
+    "title": "Análisis",
+    "notes": "Notas del entrenador / deportista",
+    "intro": {
+      "bike": "Curva de lactato registrada en el test de ciclismo del {{date}}.",
+      "run": "Curva de lactato registrada en el test de carrera del {{date}}.",
+      "swim": "Curva de lactato registrada en el test de natación del {{date}}.",
+      "other": "Curva de lactato registrada en el test del {{date}}."
+    },
+    "lt1": "Umbral aeróbico (LT1): {{value}}. Por debajo de este punto el lactato se mantiene estable y predomina el metabolismo aeróbico.",
+    "lt2": "Umbral anaeróbico (LT2): {{value}}. Por encima de esta intensidad el lactato se acumula más rápido de lo que se elimina: es el límite superior de un esfuerzo de competición sostenible.",
+    "same": "Respecto al test anterior ({{date}}), LT2 se ha mantenido estable.",
+    "improved": "Respecto al test anterior ({{date}}), LT2 ha mejorado {{delta}}: buena adaptación al entrenamiento.",
+    "shifted": "Respecto al test anterior ({{date}}), LT2 ha empeorado {{delta}}: vigila la carga de entrenamiento y la recuperación.",
+    "outro": "Entrenar en las zonas derivadas de estos umbrales favorece el desarrollo de la base aeróbica y el rendimiento general de resistencia."
+  },
+  "stages": {
+    "title": "Resultados por escalón",
+    "stage": "Escalón",
+    "hr": "FC (bpm)"
+  },
+  "thresholds": {
+    "key": "Umbrales principales",
+    "lt1": "LT1 · Umbral aeróbico",
+    "lt2": "LT2 · Umbral anaeróbico",
+    "all": "Todos los métodos de umbral",
+    "method": "Método",
+    "la": "La (mmol/L)"
+  },
+  "zones": {
+    "title": "Zonas de entrenamiento",
+    "zone": "Zona",
+    "hr": "Frecuencia cardíaca"
+  },
+  "preTest": {
+    "title": "Entrenamiento previo al test · 8 semanas",
+    "time": "Tiempo total",
+    "sessions": "Sesiones",
+    "aerobic": "Z1+Z2 aeróbico",
+    "high": "Alta intensidad"
+  },
+  "compare": {
+    "trend": "Evolución",
+    "title": "Comparación con el test anterior · {{date}}",
+    "prevMark": "LT2 antes",
+    "nowMark": "LT2 ahora",
+    "current": "Test actual",
+    "previous": "Test anterior",
+    "lt2This": "LT2 de este test",
+    "lt2Prev": "LT2 del test anterior",
+    "lt1Change": "Cambio de LT1",
+    "lt2Change": "Cambio de LT2",
+    "lt2Hr": "FC en LT2",
+    "testDate": "Fecha del test",
+    "now": "AHORA"
+  }
+}
