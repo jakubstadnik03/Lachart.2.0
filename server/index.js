@@ -365,7 +365,7 @@ startCoachFridayReviewScheduler();
 // Retention & lifecycle emails (weekly progress, monthly reports, milestones, re-engagement)
 startRetentionScheduler();
 
-// Web-only 3-step drip: app download → Strava → workout planning (Zoho-safe auto pacing)
+// Automatic letters, a week apart: connect Strava → get the app → go Premium
 startAppReengagementScheduler();
 // Cold outreach to strangers: off unless ENABLE_TESTER_OUTREACH_SCHEDULER=true,
 // in production too. A deploy is not consent to start mailing people who never
