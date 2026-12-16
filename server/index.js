@@ -24,6 +24,32 @@ try {
   }
 } catch { /* v8 stats unavailable — not worth failing boot over */ }
 
+// Last line of defence for the whole API.
+//
+// Until now there was none, anywhere in server/. On Node 24 an unhandled
+// promise rejection terminates the process, so one stray `.then()` without a
+// `.catch()` — in a scheduler tick, in a fire-and-forget write, in any single
+// request — took the entire API down for every user. That is the shape of the
+// 2026-12-01 outage: the process restarted at 15:29:30 and nothing answered,
+// not even /health, while it came back up.
+//
+// A rejection is NOT worth killing the server over, so log it loudly (with the
+// stack, which is the part that was always missing) and keep serving. An
+// uncaughtException is different: the process is in an unknown state afterwards
+// and limping on can corrupt data, so log it and let Render restart us — but
+// exit on our own terms, after the log line has actually flushed.
+process.on('unhandledRejection', (reason) => {
+  const err = reason instanceof Error ? reason : new Error(String(reason));
+  console.error('[FATAL-GUARD] Unhandled promise rejection — staying up:', err.stack || err.message);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[FATAL-GUARD] Uncaught exception — exiting for a clean restart:', err?.stack || err?.message || err);
+  // Give stdout a tick to reach Render's log drain; without this the one line
+  // that explains the restart is the line that gets lost.
+  setTimeout(() => process.exit(1), 250).unref();
+});
+
 // Public web address used to build every link we email out — verification,
 // password reset, receipts, weekly digests, campaigns, one-click sign-in.
 //
@@ -573,11 +599,29 @@ app.use('/api-docs', swaggerAdminGuard, swaggerUi.serve, swaggerUi.setup(swagger
 // verification (without needing Render dashboard access).
 const SERVER_COMMIT = process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT || process.env.COMMIT_SHA || null;
 app.get('/health', (req, res) => {
+  // Memory is reported here because the 2026-12-01 outage could not be
+  // diagnosed from outside: the process had restarted and we had no way to
+  // tell a heap-limit death from anything else without the Render dashboard.
+  // This server has died of "Reached heap limit" before (see the boot check
+  // above), so heapUsed against heapLimit is the single most useful number to
+  // be able to read from a plain curl.
+  let memory = null;
+  try {
+    const m = process.memoryUsage();
+    memory = {
+      rssMB: Math.round(m.rss / 1048576),
+      heapUsedMB: Math.round(m.heapUsed / 1048576),
+      heapTotalMB: Math.round(m.heapTotal / 1048576),
+      heapLimitMB: Math.round(require('v8').getHeapStatistics().heap_size_limit / 1048576),
+    };
+  } catch { /* never let the health check itself fail */ }
+
   res.status(200).json({
     status: 'OK',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
     commit: SERVER_COMMIT,
+    memory,
   });
 });
 
