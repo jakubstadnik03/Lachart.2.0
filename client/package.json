@@ -73,7 +73,9 @@
     "capacitor:sync:after": "node scripts/patch-ios-health-plugin.mjs",
     "cap:ios": "npx cap open ios",
     "cap:android": "npx cap open android",
-    "whats-new:videos": "node scripts/check-whats-new-videos.js"
+    "whats-new:videos": "node scripts/check-whats-new-videos.js",
+    "play:check": "node scripts/play-upload.mjs --check",
+    "play:upload": "node scripts/play-upload.mjs android/app/build/outputs/bundle/release/app-release.aab --track internal"
   },
   "eslintConfig": {
     "extends": [
