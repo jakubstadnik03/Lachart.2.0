@@ -46,7 +46,7 @@
     "acc4": "Verbinde bei Bedarf Strava oder lade eine FIT-Datei hoch",
     "acc5": "Erstelle deinen ersten Laktattest oder trag im Dashboard ein Training ein",
     "sports": "LaChart unterstützt Laufen, Radfahren und Schwimmen vollständig. Für jede dieser Sportarten kannst du Leistung, Pace, Herzfrequenz, Trittfrequenz und Laktat erfassen. Weitere Sportarten lassen sich im Trainingskalender eintragen.",
-    "free": "Ja. Der Free-Tarif bietet grundlegende Laktattests und Kurven, begrenzt auf 5 Tests pro Monat. Den öffentlichen Laktatrechner kannst du auch ohne Konto nutzen. Athlete bietet unbegrenzte Tests, PDF-Export, erweiterte Analysen und bevorzugten Support.",
+    "free": "Ja. Der Free-Tarif bietet grundlegende Laktattests und Kurven, begrenzt auf 2 gespeicherte Tests. Den öffentlichen Laktatrechner kannst du auch ohne Konto nutzen. Athlete bietet unbegrenzte Tests, PDF-Export, erweiterte Analysen und bevorzugten Support.",
     "test0": "Geh zu <0>Laktattests → Neuer Test</0> und gib die Stufen ein:",
     "test1": "<0>Leistung / Pace</0>: Intensität jeder Stufe",
     "test2": "<0>Herzfrequenz</0>: durchschnittliche HF der Stufe",

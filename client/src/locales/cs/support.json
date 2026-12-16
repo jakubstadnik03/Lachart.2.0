@@ -46,7 +46,7 @@
     "acc4": "Případně připojte Stravu nebo nahrajte FIT soubor s tréninkem",
     "acc5": "Vytvořte první laktátový test nebo z přehledu zapište trénink",
     "sports": "LaChart plně podporuje běh, cyklistiku a plavání. U každého z těchto sportů můžete zapisovat výkon, tempo, tep, kadenci i laktát. Další sporty lze zapsat do tréninkového kalendáře.",
-    "free": "Ano. Tarif Free obsahuje základní laktátové testy a křivky, nejvýše 5 testů za měsíc. Veřejnou laktátovou kalkulačku můžete používat i bez účtu. Tarif Athlete přidá neomezené testy, export do PDF, pokročilou analýzu a přednostní podporu.",
+    "free": "Ano. Tarif Free obsahuje základní laktátové testy a křivky, nejvýše 2 uložené testy. Veřejnou laktátovou kalkulačku můžete používat i bez účtu. Tarif Athlete přidá neomezené testy, export do PDF, pokročilou analýzu a přednostní podporu.",
     "test0": "Otevřete <0>Laktátové testy → Nový test</0> a zadejte jednotlivé stupně:",
     "test1": "<0>Výkon / tempo</0>: intenzita každého stupně",
     "test2": "<0>Tep</0>: průměrný tep na stupni",
