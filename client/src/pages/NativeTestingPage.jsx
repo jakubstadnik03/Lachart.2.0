@@ -225,7 +225,7 @@ function thresholdToProfile(th, key) {
 function LactateCurve({ thresholds }) {
   const { t } = useTranslation('testing');
   if (!thresholds || !thresholds.points || thresholds.points.length < 2) {
-    return <div style={{ height: 140, color: '#9CA3AF', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('native.curve.noData')}</div>;
+    return <div style={{ height: 140, color: 'var(--lc-text-400)', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('native.curve.noData')}</div>;
   }
   const W = 320, H = 140, padX = 16, padY = 14;
 
@@ -265,14 +265,14 @@ function LactateCurve({ thresholds }) {
       style={{ width: '100%', height: H, display: 'block' }}>
       <defs>
         <linearGradient id="ntp-curve" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#5E6590" stopOpacity=".18" />
-          <stop offset="1" stopColor="#5E6590" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--lc-brand-ink)" stopOpacity=".18" />
+          <stop offset="1" stopColor="var(--lc-brand-ink)" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       {/* X baseline */}
       <line x1={padX} y1={H - padY} x2={W - padX} y2={H - padY}
-        stroke="rgba(118,126,181,.18)" />
+        stroke="rgba(var(--lc-brand-rgb),.18)" />
 
       {/* 4 mmol horizontal reference */}
       {fourMmolY > padY && fourMmolY < H - padY && (
@@ -294,7 +294,7 @@ function LactateCurve({ thresholds }) {
 
       {/* Fill + curve */}
       <path d={fillPath} fill="url(#ntp-curve)" style={{ animation: 'ndFadeIn .55s ease both' }} />
-      <path d={linePath} fill="none" stroke="#5E6590" strokeWidth="2.4"
+      <path d={linePath} fill="none" stroke="var(--lc-brand-ink)" strokeWidth="2.4"
         strokeLinecap="round" strokeLinejoin="round"
         style={{
           strokeDasharray: 1200, strokeDashoffset: 1200,
@@ -303,7 +303,7 @@ function LactateCurve({ thresholds }) {
 
       {/* Data points */}
       {xy.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="3.2" fill="#fff" stroke="#5E6590" strokeWidth="1.5"
+        <circle key={i} cx={x} cy={y} r="3.2" fill="var(--lc-surface)" stroke="var(--lc-brand-ink)" strokeWidth="1.5"
           style={{ animation: `ndPopIn .35s ${320 + i * 40}ms cubic-bezier(.22,1.4,.36,1) both` }} />
       ))}
     </svg>
@@ -328,7 +328,7 @@ function TestLimitSheet({ onClose, children }) {
       />
       <div style={{
         position: 'absolute', left: 0, right: 0, bottom: 0,
-        background: '#EEF0F4',
+        background: 'var(--lc-page-a)',
         borderTopLeftRadius: 22, borderTopRightRadius: 22,
         boxShadow: '0 -10px 32px -8px rgba(10,14,26,.18)',
         padding: '10px 14px calc(16px + env(safe-area-inset-bottom))',
@@ -341,7 +341,7 @@ function TestLimitSheet({ onClose, children }) {
             onClick={onClose}
             aria-label={t('common:actions.close')}
             style={{
-              border: 'none', background: 'rgba(118,126,181,.12)', color: '#5E6590',
+              border: 'none', background: 'rgba(var(--lc-brand-rgb),.12)', color: 'var(--lc-brand-ink)',
               borderRadius: 999, padding: '6px 12px', fontSize: 13, fontWeight: 700,
             }}
           >
@@ -666,9 +666,9 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                   style={{
                     flex: 1, padding: '8px 12px', borderRadius: 12,
                     fontSize: 13, fontWeight: 700,
-                    background: on ? '#5E6590' : 'rgba(255,255,255,.6)',
-                    color: on ? '#fff' : (hasTests ? '#5E6590' : '#C7CAD3'),
-                    border: `1px solid ${on ? '#5E6590' : 'rgba(118,126,181,.18)'}`,
+                    background: on ? '#5E6590' : 'rgba(var(--lc-glass-rgb),.6)',
+                    color: on ? '#fff' : (hasTests ? 'var(--lc-brand-ink)' : 'var(--lc-line-grey)'),
+                    border: `1px solid ${on ? 'var(--lc-brand-ink)' : 'rgba(var(--lc-brand-rgb),.18)'}`,
                     backdropFilter: 'blur(8px) saturate(160%)',
                     WebkitBackdropFilter: 'blur(8px) saturate(160%)',
                     textTransform: 'capitalize',
@@ -752,7 +752,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                       <span style={{
                         fontSize: 9.5, fontWeight: 700,
                         padding: '3px 8px', borderRadius: 9999,
-                        background: '#ECFDF5', color: '#047857',
+                        background: 'var(--lc-green-tint)', color: 'var(--lc-green-ink)',
                         display: 'inline-flex', alignItems: 'center', gap: 4,
                         animation: 'ndPopIn .5s .3s cubic-bezier(.22,1.4,.36,1) both',
                       }}>
@@ -810,29 +810,29 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                           letterSpacing: '0.06em', textTransform: 'uppercase',
                         }}>{lbl}</span>
                         <span style={{
-                          fontSize: 16, fontWeight: 800, color: '#0A0E1A',
+                          fontSize: 16, fontWeight: 800, color: 'var(--lc-ink)',
                           fontVariantNumeric: 'tabular-nums', lineHeight: 1.15,
                           letterSpacing: '-0.01em',
                         }}>{val}</span>
                         {(lac != null || hr != null) && (
                           <div style={{
                             display: 'flex', alignItems: 'center', gap: 5,
-                            marginTop: 2, fontSize: 10, fontWeight: 600, color: '#6B7280',
+                            marginTop: 2, fontSize: 10, fontWeight: 600, color: 'var(--lc-text-500)',
                             fontVariantNumeric: 'tabular-nums',
                           }}>
                             {lac != null && (
                               <span>
                                 <span style={{ color: col, fontWeight: 700 }}>{Number(lac).toFixed(1)}</span>
-                                <span style={{ color: '#9CA3AF' }}> mmol</span>
+                                <span style={{ color: 'var(--lc-text-400)' }}> mmol</span>
                               </span>
                             )}
                             {lac != null && hr != null && (
-                              <span style={{ color: '#D1D5DB' }}>·</span>
+                              <span style={{ color: 'var(--lc-line-300)' }}>·</span>
                             )}
                             {hr != null && (
                               <span>
-                                <span style={{ color: '#0A0E1A', fontWeight: 700 }}>{hr}</span>
-                                <span style={{ color: '#9CA3AF' }}> bpm</span>
+                                <span style={{ color: 'var(--lc-ink)', fontWeight: 700 }}>{hr}</span>
+                                <span style={{ color: 'var(--lc-text-400)' }}> bpm</span>
                               </span>
                             )}
                           </div>
@@ -853,16 +853,16 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                       <div key={lbl} style={{
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6,
                         padding: '6px 10px', borderRadius: 9,
-                        background: 'rgba(255,255,255,.5)',
-                        border: '1px solid rgba(118,126,181,.12)',
+                        background: 'rgba(var(--lc-glass-rgb),.5)',
+                        border: '1px solid rgba(var(--lc-brand-rgb),.12)',
                         animation: `ndPopIn .4s ${(idx + 2) * 70}ms cubic-bezier(.22,1.4,.36,1) both`,
                       }}>
                         <span style={{
-                          fontSize: 9, fontWeight: 800, color: '#9CA3AF',
+                          fontSize: 9, fontWeight: 800, color: 'var(--lc-text-400)',
                           letterSpacing: '0.06em', textTransform: 'uppercase',
                         }}>{lbl}</span>
                         <span style={{
-                          fontSize: 12, fontWeight: 800, color: '#0A0E1A',
+                          fontSize: 12, fontWeight: 800, color: 'var(--lc-ink)',
                           fontVariantNumeric: 'tabular-nums',
                         }}>{val}</span>
                       </div>
@@ -883,8 +883,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                         marginBottom: 11,
                         padding: '8px 10px',
                         borderRadius: 11,
-                        background: 'rgba(255,255,255,.5)',
-                        border: '1px solid rgba(118,126,181,.12)',
+                        background: 'rgba(var(--lc-glass-rgb),.5)',
+                        border: '1px solid rgba(var(--lc-brand-rgb),.12)',
                         animation: 'ndPopIn .45s 280ms cubic-bezier(.22,1.4,.36,1) both',
                       }}>
                         <div style={{
@@ -920,9 +920,9 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                               marginLeft: 'auto',
                               padding: '3px 9px',
                               borderRadius: 999,
-                              border: '1px solid rgba(118,126,181,.28)',
-                              background: 'rgba(118,126,181,.08)',
-                              color: '#5E6590',
+                              border: '1px solid rgba(var(--lc-brand-rgb),.28)',
+                              background: 'rgba(var(--lc-brand-rgb),.08)',
+                              color: 'var(--lc-brand-ink)',
                               fontSize: 9.5, fontWeight: 800,
                               letterSpacing: '0.02em',
                             }}
@@ -936,8 +936,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                           gridTemplateColumns: '52px 1fr 1fr',
                           gap: 6,
                           padding: '0 0 4px',
-                          borderBottom: '1px solid rgba(118,126,181,.1)',
-                          fontSize: 8.5, fontWeight: 800, color: '#9CA3AF',
+                          borderBottom: '1px solid rgba(var(--lc-brand-rgb),.1)',
+                          fontSize: 8.5, fontWeight: 800, color: 'var(--lc-text-400)',
                           letterSpacing: '0.04em', textTransform: 'uppercase',
                         }}>
                           <span>{tr('common:metrics.zone')}</span>
@@ -960,7 +960,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                               gap: 6, alignItems: 'center',
                               padding: '5px 0',
                               borderBottom: i < ZONE_DEFS.length - 1
-                                ? '1px solid rgba(118,126,181,.07)'
+                                ? '1px solid rgba(var(--lc-brand-rgb),.07)'
                                 : 'none',
                               animation: `ndFadeIn .35s ${i * 35}ms cubic-bezier(.22,1,.36,1) both`,
                             }}>
@@ -975,11 +975,11 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                                 Z{i + 1}
                               </span>
                               <span style={{
-                                fontSize: 11, fontWeight: 700, color: '#0A0E1A',
+                                fontSize: 11, fontWeight: 700, color: 'var(--lc-ink)',
                                 fontVariantNumeric: 'tabular-nums', textAlign: 'right',
                               }}>{primary}</span>
                               <span style={{
-                                fontSize: 11, fontWeight: 700, color: '#B84238',
+                                fontSize: 11, fontWeight: 700, color: 'var(--lc-red-ink-3)',
                                 fontVariantNumeric: 'tabular-nums', textAlign: 'right',
                               }}>{hrCell}</span>
                             </div>
@@ -1085,7 +1085,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                   <SectionTitle style={{ marginRight: 4 }}>{tr('native.filter.title')}</SectionTitle>
                   {sportToggles.map((sp, idx) => {
                     const on = selectedSport === sp;
-                    const tint = sp === 'all' ? '#5E6590' : (SPORT_TINT[sp] || SPORT_TINT.other);
+                    const tint = sp === 'all' ? 'var(--lc-brand-ink)' : (SPORT_TINT[sp] || SPORT_TINT.other);
                     const icon = SPORT_ICONS[sp];
                     return (
                       <button
@@ -1100,9 +1100,9 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                           display: 'inline-flex', alignItems: 'center', gap: 5,
                           padding: icon ? '4px 10px 4px 7px' : '4px 12px',
                           borderRadius: 9999,
-                          border: on ? `1px solid ${tint}` : '1px solid rgba(118,126,181,.18)',
+                          border: on ? `1px solid ${tint}` : '1px solid rgba(var(--lc-brand-rgb),.18)',
                           background: on ? tint : 'rgba(255,255,255,.55)',
-                          color: on ? '#fff' : '#6B7280',
+                          color: on ? '#fff' : 'var(--lc-text-500)',
                           fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700,
                           cursor: 'pointer',
                           transition: 'background .25s ease, color .25s ease, border-color .25s ease, transform .12s ease',
@@ -1113,7 +1113,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                         {icon && (
                           <span style={{
                             width: 13, height: 13, display: 'block', flexShrink: 0,
-                            background: on ? '#fff' : tint,
+                            background: on ? 'var(--lc-surface)' : tint,
                             WebkitMaskImage: `url(${icon})`, maskImage: `url(${icon})`,
                             WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
                             WebkitMaskPosition: 'center', maskPosition: 'center',
@@ -1151,7 +1151,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12, gap: 8 }}>
                     <div>
                       <SectionTitle>{tr('native.compare.title')}</SectionTitle>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: '#6B7280', marginTop: 2 }}>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--lc-text-500)', marginTop: 2 }}>
                         {dOld.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short' })}
                         {' → '}
                         {dNew.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -1171,11 +1171,11 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                       { th: thOld, zones: zoneOld, t: oldT, dt: dOld, label: tr('native.compare.older') },
                       { th: thNew, zones: zoneNew, t: newT, dt: dNew, label: tr('native.compare.newer') },
                     ].map(({ th, t, dt, label }, idx) => {
-                      const tint = SPORT_TINT[th.sport] || '#5E6590';
+                      const tint = SPORT_TINT[th.sport] || 'var(--lc-brand-ink)';
                       return (
                         <div key={idx} style={{
                           padding: 10, borderRadius: 12,
-                          background: 'rgba(255,255,255,.55)',
+                          background: 'rgba(var(--lc-glass-rgb),.55)',
                           border: `1px solid ${tint}33`,
                           borderTop: `3px solid ${tint}`,
                           animation: `ndPopIn .45s ${idx * 90}ms cubic-bezier(.22,1.4,.36,1) both`,
@@ -1187,7 +1187,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                                 fontSize: 9, fontWeight: 800, color: tint,
                                 letterSpacing: '0.06em', textTransform: 'uppercase',
                               }}>{label}</div>
-                              <div style={{ fontSize: 10, fontWeight: 700, color: '#0A0E1A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--lc-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {dt.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short' })}
                               </div>
                             </div>
@@ -1200,13 +1200,13 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                               <span style={{ fontSize: 9, fontWeight: 800, color: '#4BA87D', letterSpacing: '0.04em' }}>LT1</span>
-                              <span style={{ fontSize: 11, fontWeight: 800, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>
+                              <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' }}>
                                 {fmtThreshold(th.lt1, th.sport, user, t)}
                               </span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                               <span style={{ fontSize: 9, fontWeight: 800, color: '#E05347', letterSpacing: '0.04em' }}>LT2</span>
-                              <span style={{ fontSize: 11, fontWeight: 800, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>
+                              <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' }}>
                                 {fmtThreshold(th.lt2, th.sport, user, t)}
                               </span>
                             </div>
@@ -1229,8 +1229,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                         if (d == null) return null;
                         const better = isPace ? d < 0 : d > 0;
                         const sign = better ? '▲' : (d === 0 ? '—' : '▼');
-                        const color = better ? '#047857' : (d === 0 ? '#9CA3AF' : '#B84238');
-                        const bg    = better ? '#ECFDF5' : (d === 0 ? '#F3F4F6' : '#FEF2F2');
+                        const color = better ? 'var(--lc-green-ink)' : (d === 0 ? 'var(--lc-text-400)' : 'var(--lc-red-ink-3)');
+                        const bg    = better ? 'var(--lc-green-tint)' : (d === 0 ? 'var(--lc-fill-100)' : 'var(--lc-red-tint)');
                         const display = isPace
                           ? `${Math.abs(Math.round(d))}s`
                           : `${d > 0 ? '+' : ''}${Math.round(d)} W`;
@@ -1243,8 +1243,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                       return items.map(({ label, delta, color }, idx) => (
                         <div key={idx} style={{
                           padding: '7px 10px', borderRadius: 10,
-                          background: 'rgba(255,255,255,.55)',
-                          border: '1px solid rgba(118,126,181,.14)',
+                          background: 'rgba(var(--lc-glass-rgb),.55)',
+                          border: '1px solid rgba(var(--lc-brand-rgb),.14)',
                           display: 'flex', flexDirection: 'column', gap: 2,
                         }}>
                           <span style={{ fontSize: 9, fontWeight: 800, color, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{label}</span>
@@ -1259,7 +1259,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                               {delta.sign} {delta.display}
                             </span>
                           ) : (
-                            <span style={{ fontSize: 11, color: '#9CA3AF', fontWeight: 600 }}>—</span>
+                            <span style={{ fontSize: 11, color: 'var(--lc-text-400)', fontWeight: 600 }}>—</span>
                           )}
                         </div>
                       ));
@@ -1269,7 +1269,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                   {/* Zones table — derived from data table thresholds */}
                   {(zoneOld || zoneNew) && (
                     <div>
-                      <div style={{ fontSize: 9, fontWeight: 800, color: '#6B7280', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 6 }}>
+                      <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--lc-text-500)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 6 }}>
                         {thOld.isPace ? tr('native.compare.zonesPace') : tr('native.compare.zonesPower')}
                       </div>
                       <div style={{
@@ -1278,8 +1278,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                       }}>
                         {/* Header row */}
                         <div />
-                        <div style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{tr('native.compare.older')}</div>
-                        <div style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{tr('native.compare.newer')}</div>
+                        <div style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: 'var(--lc-text-400)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{tr('native.compare.older')}</div>
+                        <div style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: 'var(--lc-text-400)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{tr('native.compare.newer')}</div>
 
                         {ZONE_DEFS.map(z => {
                           const valOld = zoneVal(zoneOld, z.key, thOld.isPace);
@@ -1296,14 +1296,14 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                               </span>
                               <span style={{
                                 padding: '3px 6px', borderRadius: 6,
-                                background: 'rgba(255,255,255,.5)',
-                                color: '#374151', fontWeight: 600,
+                                background: 'rgba(var(--lc-glass-rgb),.5)',
+                                color: 'var(--lc-text-700)', fontWeight: 600,
                                 textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                               }}>{valOld}</span>
                               <span style={{
                                 padding: '3px 6px', borderRadius: 6,
-                                background: 'rgba(255,255,255,.5)',
-                                color: '#374151', fontWeight: 600,
+                                background: 'rgba(var(--lc-glass-rgb),.5)',
+                                color: 'var(--lc-text-700)', fontWeight: 600,
                                 textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                               }}>{valNew}</span>
                             </React.Fragment>
@@ -1323,7 +1323,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
               <div style={{ marginBottom: 11, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <SectionTitle>{tr('native.history.title')}</SectionTitle>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600 }}>
+                  <span style={{ fontSize: 10.5, color: 'var(--lc-text-400)', fontWeight: 600 }}>
                     {tr('native.header.testCount', { count: filtered.length })}
                   </span>
                   {filtered.length >= 2 && (
@@ -1350,8 +1350,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
 
               {compareMode && (
                 <div style={{
-                  fontSize: 10.5, color: '#5E6590', fontWeight: 600,
-                  background: 'rgba(118,126,181,.1)',
+                  fontSize: 10.5, color: 'var(--lc-brand-ink)', fontWeight: 600,
+                  background: 'rgba(var(--lc-brand-rgb),.1)',
                   padding: '6px 10px', borderRadius: 9,
                   marginBottom: 10,
                   animation: 'ndFadeIn .35s ease both',
@@ -1369,13 +1369,13 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
               ) : filtered.length === 0 ? (
                 <div style={{ padding: '20px 0', textAlign: 'center' }}>
                   {/* Beaker icon — empty tests state */}
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: 6 }}>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--lc-text-400)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: 6 }}>
                     <path d="M9 2v6L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3L15 8V2" />
                     <line x1="6.5" y1="13" x2="17.5" y2="13" />
                     <line x1="9" y1="2" x2="15" y2="2" />
                   </svg>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>{tr('native.history.emptyTitle')}</div>
-                  <div style={{ fontSize: 11, color: '#9CA3AF', marginTop: 3 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--lc-text-500)' }}>{tr('native.history.emptyTitle')}</div>
+                  <div style={{ fontSize: 11, color: 'var(--lc-text-400)', marginTop: 3 }}>
                     {tr('native.history.emptyText')}
                   </div>
                 </div>
@@ -1387,7 +1387,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                     const id = t._id || t.id;
                     const isCompareSel = compareIds.some(x => String(x) === String(id));
                     const isViewSel    = !compareMode && String(selectedTestId) === String(id);
-                    const tint = SPORT_TINT[th?.sport] || '#5E6590';
+                    const tint = SPORT_TINT[th?.sport] || 'var(--lc-brand-ink)';
                     const date = new Date(t.date || t.testDate || 0);
 
                     const handleClick = () => {
@@ -1417,7 +1417,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                             ? `1.5px solid ${tint}`
                             : isViewSel
                               ? `1.5px solid ${tint}55`
-                              : '1px solid rgba(118,126,181,.14)',
+                              : '1px solid rgba(var(--lc-brand-rgb),.14)',
                           borderLeft: `3px solid ${tint}`,
                           textAlign: 'left',
                           cursor: 'pointer', fontFamily: 'inherit',
@@ -1432,7 +1432,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                             position: 'absolute', top: 5, right: 5,
                             width: 18, height: 18, borderRadius: '50%',
                             background: isCompareSel ? tint : 'rgba(255,255,255,.7)',
-                            border: isCompareSel ? `1.5px solid ${tint}` : '1.5px solid rgba(118,126,181,.3)',
+                            border: isCompareSel ? `1.5px solid ${tint}` : '1.5px solid rgba(var(--lc-brand-rgb),.3)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             transition: 'background .15s ease, border-color .15s ease',
                           }}>
@@ -1448,7 +1448,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           <SportTile sport={th?.sport} size={22} />
                           <div style={{
-                            fontSize: 10, color: '#6B7280', fontWeight: 600,
+                            fontSize: 10, color: 'var(--lc-text-500)', fontWeight: 600,
                             fontVariantNumeric: 'tabular-nums', flex: 1, minWidth: 0,
                             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                           }}>
@@ -1458,7 +1458,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
 
                         {/* Title */}
                         <div style={{
-                          fontSize: 11.5, fontWeight: 700, color: '#0A0E1A',
+                          fontSize: 11.5, fontWeight: 700, color: 'var(--lc-ink)',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                           paddingRight: compareMode ? 22 : 0,
                         }}>
@@ -1471,7 +1471,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                             {th.lt1 != null && (
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontSize: 9, fontWeight: 800, color: '#4BA87D', letterSpacing: '0.04em' }}>LT1</span>
-                                <span style={{ fontSize: 10.5, fontWeight: 800, color: '#0A0E1A' }}>
+                                <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--lc-ink)' }}>
                                   {fmtThreshold(th.lt1, th.sport, user, t)}
                                 </span>
                               </div>
@@ -1479,7 +1479,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                             {th.lt2 != null && (
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontSize: 9, fontWeight: 800, color: '#E05347', letterSpacing: '0.04em' }}>LT2</span>
-                                <span style={{ fontSize: 10.5, fontWeight: 800, color: '#0A0E1A' }}>
+                                <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--lc-ink)' }}>
                                   {fmtThreshold(th.lt2, th.sport, user, t)}
                                 </span>
                               </div>
@@ -1616,7 +1616,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
 const styles = {
   page: {
     display: 'flex', flexDirection: 'column', minHeight: '100%',
-    background: 'linear-gradient(160deg, #EEF0F4 0%, #E8EAF0 100%)',
+    background: 'linear-gradient(160deg, var(--lc-page-a) 0%, var(--lc-page-b) 100%)',
     fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
   },
   header: {
@@ -1625,11 +1625,11 @@ const styles = {
     padding: '22px 18px 10px',
   },
   title: {
-    fontSize: 19, fontWeight: 800, color: '#0A0E1A',
+    fontSize: 19, fontWeight: 800, color: 'var(--lc-ink)',
     letterSpacing: '-0.02em', lineHeight: 1.25,
   },
   subtitle: {
-    fontSize: 12, fontWeight: 600, color: '#6B7280', marginTop: 2,
+    fontSize: 12, fontWeight: 600, color: 'var(--lc-text-500)', marginTop: 2,
   },
   newBtn: {
     fontFamily: 'inherit', cursor: 'pointer',
@@ -1647,20 +1647,20 @@ const styles = {
     display: 'flex', flexDirection: 'column', gap: 10,
   },
   testTitle: {
-    fontSize: 13.5, fontWeight: 700, color: '#0A0E1A',
+    fontSize: 13.5, fontWeight: 700, color: 'var(--lc-ink)',
     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
   },
   testMeta: {
-    fontSize: 11, color: '#6B7280', marginTop: 1,
+    fontSize: 11, color: 'var(--lc-text-500)', marginTop: 1,
     fontVariantNumeric: 'tabular-nums',
   },
   openBtn: {
     width: '100%',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     padding: '11px 16px', borderRadius: 12,
-    background: 'rgba(255,255,255,.55)',
-    border: '1.5px solid #767EB5',
-    color: '#5E6590',
+    background: 'rgba(var(--lc-glass-rgb),.55)',
+    border: '1.5px solid var(--lc-brand-ink-2)',
+    color: 'var(--lc-brand-ink)',
     fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700,
     cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -1670,24 +1670,24 @@ const styles = {
     fontFamily: 'inherit', cursor: 'pointer',
     fontSize: 10.5, fontWeight: 700,
     padding: '5px 11px', borderRadius: 9999,
-    background: 'rgba(118,126,181,.12)',
-    color: '#5E6590',
-    border: '1px solid rgba(118,126,181,.2)',
+    background: 'rgba(var(--lc-brand-rgb),.12)',
+    color: 'var(--lc-brand-ink)',
+    border: '1px solid rgba(var(--lc-brand-rgb),.2)',
     transition: 'background .2s ease, color .2s ease, transform .12s ease',
     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
   },
   compareBtnOn: {
     background: '#5E6590', color: '#fff',
-    border: '1px solid #5E6590',
+    border: '1px solid var(--lc-brand-ink)',
     boxShadow: '0 2px 6px -2px rgba(94,101,144,.5)',
   },
   clearBtn: {
     fontFamily: 'inherit', cursor: 'pointer',
     fontSize: 10.5, fontWeight: 700,
     padding: '4px 10px', borderRadius: 9999,
-    background: 'rgba(255,255,255,.65)',
-    border: '1px solid rgba(118,126,181,.2)',
-    color: '#5E6590',
+    background: 'rgba(var(--lc-glass-rgb),.65)',
+    border: '1px solid rgba(var(--lc-brand-rgb),.2)',
+    color: 'var(--lc-brand-ink)',
     transition: 'background .15s ease, transform .12s ease',
     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
   },

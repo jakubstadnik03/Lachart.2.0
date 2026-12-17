@@ -13,10 +13,10 @@ export default function FormTeaser({ todayMetrics, loading }) {
   const { t } = useTranslation('nativeDashboard');
   const fitness = Number(todayMetrics?.fitness);
   const form = Number(todayMetrics?.form);
-  if (loading) return <div style={{ height: 52, borderRadius: 12, background: '#F3F4F6' }} />;
+  if (loading) return <div style={{ height: 52, borderRadius: 12, background: 'var(--lc-fill-100)' }} />;
   if (!Number.isFinite(fitness) || fitness <= 0 || !Number.isFinite(form)) {
     return (
-      <div style={{ fontSize: 13, color: '#6B7280', lineHeight: 1.45 }}>
+      <div style={{ fontSize: 13, color: 'var(--lc-text-500)', lineHeight: 1.45 }}>
         {t('formTeaser.empty')}
       </div>
     );
@@ -26,19 +26,19 @@ export default function FormTeaser({ todayMetrics, loading }) {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 14,
-      background: '#F7F8FA', borderRadius: 14, padding: '12px 14px',
+      background: 'var(--lc-fill-soft)', borderRadius: 14, padding: '12px 14px',
     }}>
       <div style={{ textAlign: 'center', minWidth: 56 }}>
         <div style={{ fontSize: 26, fontWeight: 800, color: status.color, lineHeight: 1 }}>
           {formRounded > 0 ? `+${formRounded}` : formRounded}
         </div>
-        <div style={{ fontSize: 10, fontWeight: 700, color: '#9CA3AF', marginTop: 4, textTransform: 'uppercase', letterSpacing: '.05em' }}>
+        <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--lc-text-400)', marginTop: 4, textTransform: 'uppercase', letterSpacing: '.05em' }}>
           {t('common:metrics.form')}
         </div>
       </div>
       <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 700, color: status.color }}>{tc(status.label)}</div>
-        <div style={{ fontSize: 12, color: '#4B5563', lineHeight: 1.4, marginTop: 2 }}>{tc(status.hint)}</div>
+        <div style={{ fontSize: 12, color: 'var(--lc-text-600)', lineHeight: 1.4, marginTop: 2 }}>{tc(status.hint)}</div>
       </div>
     </div>
   );

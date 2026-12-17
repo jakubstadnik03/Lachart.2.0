@@ -34,9 +34,9 @@ const SWIPE_THRESHOLD = 90;      // px down to trigger close on slow drag
 const SWIPE_VEL_THRESHOLD = 400; // px/s fast flick
 
 const PAIN_BANDS = [
-  { max: 2, label: 'Aware of it', color: '#16A34A', bg: '#F0FDF4' },
-  { max: 5, label: 'Changes how I move', color: '#EA580C', bg: '#FFF7ED' },
-  { max: 10, label: 'Have to stop', color: '#DC2626', bg: '#FEF2F2' },
+  { max: 2, label: 'Aware of it', color: '#16A34A', bg: 'var(--lc-green-tint-2)' },
+  { max: 5, label: 'Changes how I move', color: '#EA580C', bg: 'var(--lc-orange-tint)' },
+  { max: 10, label: 'Have to stop', color: '#DC2626', bg: 'var(--lc-red-tint)' },
 ];
 
 /**
@@ -265,7 +265,7 @@ export default function NativeCheckInSheet({
         style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
           maxHeight: 'calc(100dvh - env(safe-area-inset-top, 0px) - 12px)',
-          background: 'linear-gradient(180deg, rgba(255,255,255,.97), rgba(238,240,244,.99))',
+          background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.97), rgba(238,240,244,.99))',
           backdropFilter: 'blur(28px) saturate(170%)',
           WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           borderTopLeftRadius: 22, borderTopRightRadius: 22,
@@ -288,7 +288,7 @@ export default function NativeCheckInSheet({
         >
           <div style={{
             width: 44, height: 4, borderRadius: 9999,
-            background: 'rgba(118,126,181,.3)', margin: '0 auto',
+            background: 'rgba(var(--lc-brand-rgb),.3)', margin: '0 auto',
           }} />
         </div>
 
@@ -300,7 +300,7 @@ export default function NativeCheckInSheet({
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
             padding: '4px 18px 12px',
-            borderBottom: '1px solid rgba(118,126,181,.12)',
+            borderBottom: '1px solid rgba(var(--lc-brand-rgb),.12)',
             flexShrink: 0,
             touchAction: 'none',
             cursor: 'grab',
@@ -308,7 +308,7 @@ export default function NativeCheckInSheet({
         >
           <div style={{ minWidth: 0 }}>
             <div style={{
-              fontSize: 11, fontWeight: 800, color: '#5E6590',
+              fontSize: 11, fontWeight: 800, color: 'var(--lc-brand-ink)',
               letterSpacing: '0.06em', textTransform: 'uppercase',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>
@@ -316,7 +316,7 @@ export default function NativeCheckInSheet({
               {episode.side && episode.side !== 'n/a' ? ` · ${tc(episode.side)}` : ''}
             </div>
             <div style={{
-              fontSize: 17, fontWeight: 800, color: '#0A0E1A',
+              fontSize: 17, fontWeight: 800, color: 'var(--lc-ink)',
               letterSpacing: '-0.02em', marginTop: 1,
             }}>
               {tr('checkInTitle')}
@@ -333,13 +333,13 @@ export default function NativeCheckInSheet({
                 onChange={(e) => setDate(e.target.value || todayKey())}
                 style={{
                   fontSize: 14, padding: '5px 8px', borderRadius: 9,
-                  border: '1px solid rgba(118,126,181,.28)',
-                  background: 'rgba(255,255,255,.65)', color: '#0A0E1A',
+                  border: '1px solid rgba(var(--lc-brand-rgb),.28)',
+                  background: 'rgba(var(--lc-glass-rgb),.65)', color: 'var(--lc-ink)',
                 }}
               />
               {date !== todayKey() && (
                 <span style={{
-                  fontSize: 10.5, fontWeight: 700, color: '#92400E',
+                  fontSize: 10.5, fontWeight: 700, color: 'var(--lc-amber-ink-2)',
                   background: '#FEF3C7', borderRadius: 999, padding: '3px 8px', whiteSpace: 'nowrap',
                 }}>
                   {tr('pastDay')}
@@ -353,9 +353,9 @@ export default function NativeCheckInSheet({
             onTouchStart={(e) => e.stopPropagation()}
             style={{
               width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
-              background: 'rgba(118,126,181,.12)', border: 'none',
+              background: 'rgba(var(--lc-brand-rgb),.12)', border: 'none',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
+              color: 'var(--lc-brand-ink)', cursor: 'pointer', fontFamily: 'inherit',
               WebkitTapHighlightColor: 'transparent',
             }}
             aria-label={tr('common:actions.close')}
@@ -479,7 +479,7 @@ export default function NativeCheckInSheet({
           {gateTests.length > 0 && (
             <div>
               <div style={sx.question}>
-                {tr('fieldTest')} <span style={{ fontWeight: 600, color: '#6B7280' }}>{tr('unlocks')}</span>
+                {tr('fieldTest')} <span style={{ fontWeight: 600, color: 'var(--lc-text-500)' }}>{tr('unlocks')}</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {gateTests.map((t) => (
@@ -501,7 +501,7 @@ export default function NativeCheckInSheet({
               alignSelf: 'flex-start',
               display: 'flex', alignItems: 'center', gap: 6,
               background: 'none', border: 'none', padding: '4px 0',
-              fontFamily: 'inherit', fontSize: 13, fontWeight: 700, color: '#5E6590',
+              fontFamily: 'inherit', fontSize: 13, fontWeight: 700, color: 'var(--lc-brand-ink)',
               cursor: 'pointer',
               WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
             }}
@@ -541,9 +541,9 @@ export default function NativeCheckInSheet({
                         flex: 1, padding: '13px 0', borderRadius: 12,
                         fontFamily: 'inherit', fontSize: 14, fontWeight: 700,
                         fontVariantNumeric: 'tabular-nums',
-                        background: confidence === n ? '#5E6590' : 'rgba(118,126,181,.06)',
-                        color: confidence === n ? '#fff' : '#5E6590',
-                        border: `1px solid ${confidence === n ? '#5E6590' : 'rgba(118,126,181,.22)'}`,
+                        background: confidence === n ? '#5E6590' : 'rgba(var(--lc-brand-rgb),.06)',
+                        color: confidence === n ? '#fff' : 'var(--lc-brand-ink)',
+                        border: `1px solid ${confidence === n ? 'var(--lc-brand-ink)' : 'rgba(var(--lc-brand-rgb),.22)'}`,
                         cursor: 'pointer',
                         WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                       }}
@@ -577,8 +577,8 @@ export default function NativeCheckInSheet({
             style={{
               width: '100%',
               padding: '14px 16px', borderRadius: 14,
-              background: canSave ? '#5E6590' : 'rgba(118,126,181,.25)',
-              border: `1px solid ${canSave ? '#5E6590' : 'transparent'}`,
+              background: canSave ? '#5E6590' : 'rgba(var(--lc-brand-rgb),.25)',
+              border: `1px solid ${canSave ? 'var(--lc-brand-ink)' : 'transparent'}`,
               color: '#fff',
               fontFamily: 'inherit', fontSize: 14, fontWeight: 800,
               cursor: canSave ? 'pointer' : 'default',
@@ -592,7 +592,7 @@ export default function NativeCheckInSheet({
           </button>
 
           {!canSave && (
-            <div style={{ fontSize: 11.5, color: '#9CA3AF', textAlign: 'center', marginTop: -12 }}>
+            <div style={{ fontSize: 11.5, color: 'var(--lc-text-400)', textAlign: 'center', marginTop: -12 }}>
               {tr('answerOne')}
             </div>
           )}
@@ -668,9 +668,9 @@ function OptionPicker({ options, value, onChange }) {
               width: '100%', textAlign: 'left',
               padding: '14px 14px', borderRadius: 12,
               fontFamily: 'inherit', fontSize: 14, fontWeight: 600,
-              background: active ? '#5E6590' : 'rgba(255,255,255,.7)',
-              color: active ? '#fff' : '#0A0E1A',
-              border: `1px solid ${active ? '#5E6590' : 'rgba(118,126,181,.22)'}`,
+              background: active ? '#5E6590' : 'rgba(var(--lc-glass-rgb),.7)',
+              color: active ? '#fff' : 'var(--lc-ink)',
+              border: `1px solid ${active ? 'var(--lc-brand-ink)' : 'rgba(var(--lc-brand-rgb),.22)'}`,
               cursor: 'pointer',
               WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
               transition: 'background .15s ease, color .15s ease',
@@ -685,7 +685,7 @@ function OptionPicker({ options, value, onChange }) {
 }
 
 function Toggle({ checked, onChange, label, danger }) {
-  const tint = danger ? '#DC2626' : '#5E6590';
+  const tint = danger ? '#DC2626' : 'var(--lc-brand-ink)';
   return (
     <button
       type="button"
@@ -694,9 +694,9 @@ function Toggle({ checked, onChange, label, danger }) {
         width: '100%', textAlign: 'left',
         display: 'flex', alignItems: 'center', gap: 12,
         padding: '13px 13px', borderRadius: 12,
-        background: checked ? (danger ? '#FEF2F2' : 'rgba(118,126,181,.10)') : 'rgba(255,255,255,.7)',
-        border: `1px solid ${checked ? (danger ? '#FECACA' : 'rgba(118,126,181,.35)') : 'rgba(118,126,181,.18)'}`,
-        color: checked ? (danger ? '#B91C1C' : '#3F456B') : '#374151',
+        background: checked ? (danger ? 'var(--lc-red-tint)' : 'rgba(var(--lc-brand-rgb),.10)') : 'rgba(var(--lc-glass-rgb),.7)',
+        border: `1px solid ${checked ? (danger ? 'var(--lc-red-line)' : 'rgba(var(--lc-brand-rgb),.35)') : 'rgba(var(--lc-brand-rgb),.18)'}`,
+        color: checked ? (danger ? 'var(--lc-red-ink)' : 'var(--lc-indigo-ink)') : 'var(--lc-text-700)',
         fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, lineHeight: 1.35,
         cursor: 'pointer',
         WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -707,7 +707,7 @@ function Toggle({ checked, onChange, label, danger }) {
         width: 22, height: 22, borderRadius: 7, flexShrink: 0,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: checked ? tint : 'transparent',
-        border: `1.5px solid ${checked ? tint : 'rgba(118,126,181,.4)'}`,
+        border: `1.5px solid ${checked ? tint : 'rgba(var(--lc-brand-rgb),.4)'}`,
       }}>
         {checked && (
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="2.4">
@@ -728,11 +728,11 @@ function TestRow({ test, value, onChange }) {
 
   return (
     <div style={{
-      border: '1px solid rgba(118,126,181,.18)', borderRadius: 14,
-      background: 'rgba(255,255,255,.55)', padding: '12px 12px',
+      border: '1px solid rgba(var(--lc-brand-rgb),.18)', borderRadius: 14,
+      background: 'rgba(var(--lc-glass-rgb),.55)', padding: '12px 12px',
     }}>
-      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0A0E1A' }}>{ht(test.label)}</div>
-      <div style={{ fontSize: 11.5, color: '#6B7280', marginTop: 3, marginBottom: 10, lineHeight: 1.4 }}>
+      <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--lc-ink)' }}>{ht(test.label)}</div>
+      <div style={{ fontSize: 11.5, color: 'var(--lc-text-500)', marginTop: 3, marginBottom: 10, lineHeight: 1.4 }}>
         {ht(test.instructions)}
       </div>
       {test.bilateral ? (
@@ -761,7 +761,7 @@ function TestRow({ test, value, onChange }) {
             <span style={sx.fieldLabel}>{tr('symmetry')}</span>
             <div style={{
               fontSize: 14, fontWeight: 800, fontVariantNumeric: 'tabular-nums',
-              color: symmetry == null ? '#9CA3AF' : symmetry >= 90 ? '#16A34A' : '#EA580C',
+              color: symmetry == null ? 'var(--lc-text-400)' : symmetry >= 90 ? '#16A34A' : '#EA580C',
             }}>
               {symmetry == null ? '-' : `${symmetry}%`}
             </div>
@@ -799,17 +799,17 @@ function TestRow({ test, value, onChange }) {
 // iOS focus-zoom, and there is no keyboard-avoidance layer to recover from it.
 const sx = {
   question: {
-    fontSize: 13.5, fontWeight: 700, color: '#0A0E1A',
+    fontSize: 13.5, fontWeight: 700, color: 'var(--lc-ink)',
     marginBottom: 9, lineHeight: 1.35,
   },
   groupLabel: {
-    fontSize: 9.5, fontWeight: 800, color: '#6B7280',
+    fontSize: 9.5, fontWeight: 800, color: 'var(--lc-text-500)',
     letterSpacing: '0.08em', textTransform: 'uppercase',
     marginBottom: 7,
   },
   fieldLabel: {
     display: 'block',
-    fontSize: 9.5, fontWeight: 800, color: '#6B7280',
+    fontSize: 9.5, fontWeight: 800, color: 'var(--lc-text-500)',
     letterSpacing: '0.08em', textTransform: 'uppercase',
     marginBottom: 5,
   },
@@ -817,23 +817,23 @@ const sx = {
   input: {
     width: '100%',
     fontFamily: 'inherit', fontSize: 14, fontWeight: 600,
-    color: '#0A0E1A',
+    color: 'var(--lc-ink)',
     padding: '11px 12px',
     borderRadius: 10,
-    border: '1px solid rgba(118,126,181,.22)',
-    background: 'rgba(255,255,255,.8)',
+    border: '1px solid rgba(var(--lc-brand-rgb),.22)',
+    background: 'rgba(var(--lc-glass-rgb),.8)',
     outline: 'none',
     WebkitAppearance: 'none',
     appearance: 'none',
     fontVariantNumeric: 'tabular-nums',
   },
   warnRed: {
-    fontSize: 12.5, lineHeight: 1.5, color: '#B91C1C',
-    background: '#FEF2F2', border: '1px solid #FECACA',
+    fontSize: 12.5, lineHeight: 1.5, color: 'var(--lc-red-ink)',
+    background: 'var(--lc-red-tint)', border: '1px solid var(--lc-red-line)',
     borderRadius: 12, padding: '11px 13px',
   },
   warnGreen: {
-    fontSize: 12.5, lineHeight: 1.5, color: '#15803D',
+    fontSize: 12.5, lineHeight: 1.5, color: 'var(--lc-green-ink-2)',
     background: 'rgba(34,197,94,.08)', border: '1px solid rgba(34,197,94,.25)',
     borderRadius: 12, padding: '11px 13px',
   },

@@ -22,6 +22,8 @@ import FormFitnessHelpSheet from './FormFitnessHelpSheet';
 import tc from '../../i18n/content';
 import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
+import { resolveThemeColors } from '../../utils/themeColors';
+import { useCountUp } from '../../utils/liveMotion';
 
 const ReactECharts = EChartsModule?.default ?? EChartsModule;
 
@@ -79,14 +81,25 @@ function Segmented({ value, options, onChange, dense = false, ariaLabel }) {
 }
 
 /** One of the three headline numbers, coloured like its line. */
-function Stat({ label, value, sub, color }) {
+/** A signed or plain integer counts up; anything else is shown as it is. */
+function useCountedText(value, instant) {
+  const m = typeof value === 'string' ? /^([+-]?)(\d+)$/.exec(value) : null;
+  const num = typeof value === 'number' ? value : m ? Number(m[2]) * (m[1] === '-' ? -1 : 1) : null;
+  const shown = useCountUp(num, { duration: instant ? 0 : 900 });
+  if (num == null) return value;
+  if (typeof value === 'number') return shown;
+  return shown > 0 && m[1] === '+' ? `+${shown}` : String(shown);
+}
+
+function Stat({ label, value, sub, color, instant }) {
+  const text = useCountedText(value, instant);
   return (
     <div className="min-w-0">
       <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em]" style={{ color: IOS.secondary }}>
         {label}
       </div>
       <div className="text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums" style={{ color }}>
-        {value}
+        {text}
       </div>
       <div className="text-[11px] tabular-nums truncate min-h-[15px]" style={{ color: IOS.secondary }}>
         {sub}
@@ -458,18 +471,21 @@ export default function PmcCombinedChart({
           <Stat
             label={tc('Fitness')}
             value={Math.round(headline.fitness ?? 0)}
+            instant={scrubbing}
             sub={scrubbing ? '' : deltaText(restHeadline.fitnessChange)}
             color={PMC_COLORS.fitness}
           />
           <Stat
             label={tc('Form')}
             value={fmtForm(headline.form)}
+            instant={scrubbing}
             sub={scrubbing ? '' : deltaText(restHeadline.formChange)}
             color={PMC_COLORS.form}
           />
           <Stat
             label={tc('Fatigue')}
             value={Math.round(headline.fatigue ?? 0)}
+            instant={scrubbing}
             sub={scrubbing ? '' : deltaText(restHeadline.fatigueChange)}
             color={PMC_COLORS.fatigue}
           />
@@ -486,7 +502,7 @@ export default function PmcCombinedChart({
             <Chart
               ref={chartRef}
               key={isMobile ? 'pmc' : zoomResetKey}
-              option={chartOption}
+              option={resolveThemeColors(chartOption)}
               style={{ height: chartHeight, width: '100%' }}
               notMerge
               onEvents={chartEvents}

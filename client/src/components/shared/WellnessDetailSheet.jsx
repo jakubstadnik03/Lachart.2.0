@@ -7,6 +7,7 @@ import { metricDayStatus } from '../../utils/recovery';
 import { getFixedT, useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
 import tc from '../../i18n/content';
+import { resolveThemeColors } from '../../utils/themeColors';
 
 const tr = getFixedT('health');
 
@@ -190,8 +191,8 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
           position: 'insideStartTop', // left side — the right edge clips the text
           formatter: () => tr('d.avg', { value: isSleep ? fmtSleepHm(stats.mean) : `${Math.round(avg)} ${metric.unit}` }),
           fontSize: 10,
-          color: '#b45309',
-          backgroundColor: 'rgba(255,255,255,0.85)',
+          color: 'var(--lc-amber-ink)',
+          backgroundColor: 'rgba(var(--lc-glass-rgb),0.85)',
           padding: [1, 3],
           borderRadius: 3,
         },
@@ -230,15 +231,15 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
       xAxis: {
         type: 'category',
         data: dates,
-        axisLabel: { fontSize: 10, color: '#9ca3af' },
-        axisLine: { lineStyle: { color: '#e5e7eb' } },
+        axisLabel: { fontSize: 10, color: 'var(--lc-text-400)' },
+        axisLine: { lineStyle: { color: 'var(--lc-line-200)' } },
         axisTick: { show: false },
       },
       yAxis: {
         type: 'value',
         scale: true,
-        axisLabel: { fontSize: 10, color: '#9ca3af' },
-        splitLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLabel: { fontSize: 10, color: 'var(--lc-text-400)' },
+        splitLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
       },
       series: [{
         type: 'line',
@@ -303,17 +304,17 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
         type: 'time',
         min: minX,
         max: maxX,
-        axisLabel: { fontSize: 9, color: '#9ca3af', formatter: (v) => fmtClock(v) },
-        axisLine: { lineStyle: { color: '#e5e7eb' } },
+        axisLabel: { fontSize: 9, color: 'var(--lc-text-400)', formatter: (v) => fmtClock(v) },
+        axisLine: { lineStyle: { color: 'var(--lc-line-200)' } },
         splitLine: { show: false },
       },
       yAxis: {
         type: 'category',
         data: STAGE_ROWS.map((s) => tc(STAGE_META[s].label)),
-        axisLabel: { fontSize: 9, color: '#9ca3af' },
+        axisLabel: { fontSize: 9, color: 'var(--lc-text-400)' },
         axisTick: { show: false },
         axisLine: { show: false },
-        splitLine: { show: true, lineStyle: { color: '#f3f4f6' } },
+        splitLine: { show: true, lineStyle: { color: 'var(--lc-fill-100)' } },
       },
       series: [{
         type: 'custom',
@@ -451,7 +452,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
           ) : (
             <ReactECharts
               key={`${metric.id}-${rangeDays}`}
-              option={chartOption}
+              option={resolveThemeColors(chartOption)}
               onEvents={onChartEvents}
               style={{ height: 220 }}
               notMerge
@@ -478,7 +479,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
               <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1">
                 {tr('d.stages')}{selDateLabel ? ` · ${selDateLabel}` : ''}
               </div>
-              <ReactECharts key={`hypno-${selectedRow?.date}`} option={hypnoOption} style={{ height: 150 }} notMerge lazyUpdate />
+              <ReactECharts key={`hypno-${selectedRow?.date}`} option={resolveThemeColors(hypnoOption)} style={{ height: 150 }} notMerge lazyUpdate />
               {stageLegend && (
                 <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
                   {stageLegend.map((s) => (

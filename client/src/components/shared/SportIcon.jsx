@@ -44,12 +44,12 @@ export const SPORT_ICON_COLORS = {
   bike:  '#3b82f6',
   run:   '#f97316',
   swim:  '#06b6d4',
-  hike:  '#a16207',
+  hike:  'var(--lc-amber-ink-4)',
   walk:  '#22c55e',
   ski:   '#0ea5e9',
   gym:   '#8b5cf6',
   elliptical: '#a855f7',
-  other: '#9ca3af',
+  other: 'var(--lc-text-400)',
 };
 
 export const SPORT_LABELS = {

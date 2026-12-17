@@ -423,5 +423,59 @@
       "u2": "Sua tendência de 90 dias, para ver um pico chegando",
       "u3": "Qualquer dia passado, para comparar um bloco com outro"
     }
+  },
+  "morning": {
+    "title": "Prontidão",
+    "aria": "Prontidão matinal {{score}} de 100",
+    "band": {
+      "ready": "Pronto para qualidade",
+      "steady": "Conforme o plano",
+      "easy": "Dia leve"
+    },
+    "sport": {
+      "bike": "Bike",
+      "run": "Corrida",
+      "swim": "Natação"
+    },
+    "ceiling": {
+      "ready": "{{sport}}: intervalos até {{threshold}}",
+      "steady": "{{sport}}: partes leves abaixo de {{threshold}}",
+      "easy": "{{sport}}: só leve, abaixo de {{threshold}}"
+    },
+    "short": {
+      "hrv": "VFC",
+      "rhr": "FCR",
+      "sleep": "Sono",
+      "form": "Forma"
+    },
+    "noZones": "Faça um teste de lactato para seu teto",
+    "loadOnly": "Só carga de treino",
+    "widgetOpen": "Abra o LaChart para hoje"
+  },
+  "session": {
+    "title": "Último treino",
+    "aria": "{{title}}, nota {{score}} de 100",
+    "when": {
+      "today": "Hoje",
+      "yesterday": "Ontem"
+    },
+    "band": {
+      "onPlan": "Conforme o plano",
+      "good": "Bom",
+      "partial": "Em parte",
+      "off": "Fora do plano"
+    },
+    "plan": {
+      "easy": "Plano: {{dur}} abaixo do LT1",
+      "hard": "Plano: {{dur}} com esforço acima do LT1",
+      "test": "Teste de lactato",
+      "none": "Sem plano · {{dur}}"
+    },
+    "done": {
+      "below": "{{dur}} abaixo do LT1",
+      "between": "{{dur}} LT1–LT2",
+      "above": "{{dur}} acima do LT2"
+    },
+    "noZones": "Ainda sem dados de zonas para este treino"
   }
 }

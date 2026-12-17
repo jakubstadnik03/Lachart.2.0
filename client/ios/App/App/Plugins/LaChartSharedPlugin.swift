@@ -9,6 +9,7 @@
 
 import Foundation
 import Capacitor
+import UIKit
 import WidgetKit
 
 @objc(LaChartSharedPlugin)
@@ -23,6 +24,8 @@ public class LaChartSharedPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "setFormFitness", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reloadWidgets",  returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "haptic",         returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setReadiness",   returnType: CAPPluginReturnPromise),
     ]
 
     /// App Group identifier — must match the entitlement on BOTH the main
@@ -92,6 +95,74 @@ public class LaChartSharedPlugin: CAPPlugin, CAPBridgedPlugin {
             WidgetCenter.shared.reloadAllTimelines()
         }
         call.resolve()
+    }
+
+    /// Morning readiness for the Readiness widget (Home and Lock Screen).
+    /// Its own key, so the Today's Training cache and this one never erase
+    /// each other. All strings arrive translated; see
+    /// `client/src/utils/widgetReadiness.js` for the shape. Pass `clear: true`
+    /// to remove it (logout, or a day with nothing to say).
+    @objc func setReadiness(_ call: CAPPluginCall) {
+        guard let defaults = UserDefaults(suiteName: appGroupId) else {
+            call.reject("App Group \(appGroupId) is not configured.")
+            return
+        }
+        let key = "lachart_readiness_v1"
+        if call.getBool("clear") == true {
+            defaults.removeObject(forKey: key)
+        } else {
+            var payload: [String: Any] = [
+                "score":     call.getInt("score") ?? 0,
+                "band":      call.getString("band") ?? "steady",
+                "title":     call.getString("title") ?? "Readiness",
+                "bandLabel": call.getString("bandLabel") ?? "",
+                "dateKey":   call.getString("dateKey") ?? "",
+            ]
+            for k in ["ceilingLabel", "ceilingValue", "markers", "openHint"] {
+                if let v = call.getString(k), !v.isEmpty { payload[k] = v }
+            }
+            do {
+                let data = try JSONSerialization.data(withJSONObject: payload, options: [])
+                defaults.set(data, forKey: key)
+            } catch {
+                call.reject("Failed to encode readiness: \(error.localizedDescription)")
+                return
+            }
+        }
+        if #available(iOS 14.0, *) {
+            WidgetCenter.shared.reloadTimelines(ofKind: "ReadinessWidget")
+        }
+        call.resolve(["ok": true])
+    }
+
+    /// A short tap of the Taptic Engine, so a save or a page turn feels
+    /// physical. `kind`: "selection" (page turns, pickers), "light" / "medium"
+    /// (taps), "success" / "warning" / "error" (the end of an action).
+    /// Lives here rather than in @capacitor/haptics so the app takes on no new
+    /// native dependency for five lines of UIKit.
+    @objc func haptic(_ call: CAPPluginCall) {
+        let kind = call.getString("kind") ?? "light"
+        DispatchQueue.main.async {
+            switch kind {
+            case "selection":
+                let g = UISelectionFeedbackGenerator()
+                g.prepare()
+                g.selectionChanged()
+            case "success", "warning", "error":
+                let g = UINotificationFeedbackGenerator()
+                g.prepare()
+                g.notificationOccurred(kind == "success" ? .success : kind == "warning" ? .warning : .error)
+            case "medium":
+                let g = UIImpactFeedbackGenerator(style: .medium)
+                g.prepare()
+                g.impactOccurred()
+            default:
+                let g = UIImpactFeedbackGenerator(style: .light)
+                g.prepare()
+                g.impactOccurred()
+            }
+            call.resolve()
+        }
     }
 
     // MARK: - Helpers

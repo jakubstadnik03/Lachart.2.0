@@ -17,9 +17,9 @@ import { useTranslation } from '../../i18n';
 import tc from '../../i18n/content';
 
 const TONE = {
-  good: { bg: 'rgba(16,185,129,.10)', border: 'rgba(16,185,129,.28)', accent: '#047857' },
-  bad: { bg: 'rgba(244,63,94,.10)', border: 'rgba(244,63,94,.28)', accent: '#B91C1C' },
-  neutral: { bg: 'rgba(118,126,181,.08)', border: 'rgba(118,126,181,.18)', accent: '#5E6590' },
+  good: { bg: 'rgba(16,185,129,.10)', border: 'rgba(16,185,129,.28)', accent: 'var(--lc-green-ink)' },
+  bad: { bg: 'rgba(244,63,94,.10)', border: 'rgba(244,63,94,.28)', accent: 'var(--lc-red-ink)' },
+  neutral: { bg: 'rgba(var(--lc-brand-rgb),.08)', border: 'rgba(var(--lc-brand-rgb),.18)', accent: 'var(--lc-brand-ink)' },
 };
 
 /**
@@ -78,15 +78,15 @@ export default function NativeComparisonVerdict({
           }}>
             {t('verdict.title')}
           </div>
-          <div style={{ fontSize: 14.5, fontWeight: 800, color: '#111827', lineHeight: 1.25 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 800, color: 'var(--lc-text-900)', lineHeight: 1.25 }}>
             {verdict.headline.verdict}
           </div>
-          <div style={{ fontSize: 11, color: '#6B7280', marginTop: 1 }}>
+          <div style={{ fontSize: 11, color: 'var(--lc-text-500)', marginTop: 1 }}>
             {verdict.headline.detail}
           </div>
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-          <div style={{ fontSize: 8.5, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase' }}>
+          <div style={{ fontSize: 8.5, fontWeight: 700, color: 'var(--lc-text-400)', textTransform: 'uppercase' }}>
             {t('verdict.latest')}
           </div>
           <div style={{ fontSize: 15, fontWeight: 800, color: tone.accent }}>{fmt(latest.mean)}</div>
@@ -96,12 +96,12 @@ export default function NativeComparisonVerdict({
       {/* The confidence line is the point of the whole block on mobile. */}
       <div style={{
         marginTop: 7,
-        background: 'rgba(255,255,255,.6)',
+        background: 'rgba(var(--lc-glass-rgb),.6)',
         borderRadius: 9,
         padding: '6px 8px',
         fontSize: 10.5,
         lineHeight: 1.4,
-        color: '#374151',
+        color: 'var(--lc-text-700)',
       }}>
         {vsPrevious.significant ? '✓ ' : '⚠︎ '}
         {vsPrevious.confidenceLine}
@@ -112,7 +112,7 @@ export default function NativeComparisonVerdict({
         onClick={() => setOpen((v) => !v)}
         style={{
           border: 'none', background: 'transparent', padding: '5px 0 0',
-          fontFamily: 'inherit', fontSize: 10, fontWeight: 700, color: '#6B7280', cursor: 'pointer',
+          fontFamily: 'inherit', fontSize: 10, fontWeight: 700, color: 'var(--lc-text-500)', cursor: 'pointer',
         }}
       >
         {open ? t('verdict.hide') : t('verdict.more')}
@@ -145,17 +145,17 @@ export default function NativeComparisonVerdict({
             <div
               key={s.label}
               style={{
-                background: 'rgba(255,255,255,.6)',
+                background: 'rgba(var(--lc-glass-rgb),.6)',
                 borderRadius: 9,
                 padding: '5px 8px',
                 opacity: s.muted ? 0.6 : 1,
               }}
             >
-              <div style={{ fontSize: 8, fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '.06em' }}>
+              <div style={{ fontSize: 8, fontWeight: 800, color: 'var(--lc-text-400)', textTransform: 'uppercase', letterSpacing: '.06em' }}>
                 {s.label}
               </div>
-              <div style={{ fontSize: 12.5, fontWeight: 800, color: '#111827' }}>{s.value}</div>
-              {s.sub ? <div style={{ fontSize: 8.5, color: '#9CA3AF' }}>{s.sub}</div> : null}
+              <div style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--lc-text-900)' }}>{s.value}</div>
+              {s.sub ? <div style={{ fontSize: 8.5, color: 'var(--lc-text-400)' }}>{s.sub}</div> : null}
             </div>
           ))}
         </div>

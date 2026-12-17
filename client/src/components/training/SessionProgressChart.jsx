@@ -133,7 +133,7 @@ function lapBarColor({ intervalType, lactate, sessionShade: shade, isSelected = 
   const t = String(intervalType || '').toLowerCase();
   if (t === 'warmup')   return isSelected ? '#d97706' : '#fbbf24';
   if (t === 'cooldown') return isSelected ? '#0284c7' : '#38bdf8';
-  if (t === 'recovery') return isSelected ? '#6b7280' : '#d1d5db';
+  if (t === 'recovery') return isSelected ? 'var(--lc-text-500)' : 'var(--lc-line-300)';
   if (lactate != null) {
     // Lactate-annotated lap: emphasise with metric's saturated colour so the
     // accent stays in the same colour family as the surrounding work bars
@@ -221,10 +221,10 @@ function getIntervalMetric(item, metric) {
 function Metric({ label, value, color }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 3, lineHeight: 1.1 }}>
-      <span style={{ fontSize: 8.5, fontWeight: 800, color: '#9CA3AF', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+      <span style={{ fontSize: 8.5, fontWeight: 800, color: 'var(--lc-text-400)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
         {label}
       </span>
-      <span style={{ fontSize: 10.5, fontWeight: 700, color: color || '#0A0E1A' }}>{value}</span>
+      <span style={{ fontSize: 10.5, fontWeight: 700, color: color || 'var(--lc-ink)' }}>{value}</span>
     </span>
   );
 }
@@ -238,18 +238,18 @@ function SelectedLapInfo({ selected, onOpen, onEdit, onClear, formatValue }) {
       onClick={(e) => e.stopPropagation()}
       style={{
         minHeight: 44, marginBottom: 6, padding: '6px 9px', borderRadius: 10,
-        background: empty ? 'rgba(118,126,181,.06)' : 'rgba(255,255,255,.85)',
-        border: `1px solid ${empty ? 'rgba(118,126,181,.14)' : (selected.sessionColor + '55')}`,
+        background: empty ? 'rgba(var(--lc-brand-rgb),.06)' : 'rgba(var(--lc-glass-rgb),.85)',
+        border: `1px solid ${empty ? 'rgba(var(--lc-brand-rgb),.14)' : (selected.sessionColor + '55')}`,
         display: 'flex', alignItems: 'center', gap: 8,
         transition: 'background .2s ease, border-color .2s ease',
         backdropFilter: 'blur(4px)',
       }}
     >
       {empty ? (
-        <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600 }}>{tr('prog.tapBar')}</span>
+        <span style={{ fontSize: 10.5, color: 'var(--lc-text-400)', fontWeight: 600 }}>{tr('prog.tapBar')}</span>
       ) : (
         <>
-          <div style={{ minWidth: 0, flex: 1, display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', fontSize: 10, fontVariantNumeric: 'tabular-nums', color: '#6B7280' }}>
+          <div style={{ minWidth: 0, flex: 1, display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', fontSize: 10, fontVariantNumeric: 'tabular-nums', color: 'var(--lc-text-500)' }}>
             {/* Primary value = the selected metric; the metrics below never repeat it. */}
             <span style={{ fontSize: 12, fontWeight: 800, color: selected.sessionColor }}>{formatValue(selected.value)}</span>
             {selected.dist > 0 && (
@@ -267,10 +267,10 @@ function SelectedLapInfo({ selected, onOpen, onEdit, onClear, formatValue }) {
               <Metric label={tr('caps.power')} value={`${Math.round(selected.power)} W`} />
             )}
             {selected.hr > 0 && selected.metric !== 'heartRate' && (
-              <Metric label={tr('caps.hr')} value={`${Math.round(selected.hr)} bpm`} color="#B84238" />
+              <Metric label={tr('caps.hr')} value={`${Math.round(selected.hr)} bpm`} color="var(--lc-red-ink-3)" />
             )}
             {selected.lactate != null && selected.metric !== 'lactate' && (
-              <Metric label={tr('prog.lac')} value={`${Number(selected.lactate).toFixed(1)} mmol`} color="#B45309" />
+              <Metric label={tr('prog.lac')} value={`${Number(selected.lactate).toFixed(1)} mmol`} color="var(--lc-amber-ink)" />
             )}
             {selected.rpe > 0 && selected.metric !== 'RPE' && (
               <Metric label="RPE" value={String(Math.round(selected.rpe))} />
@@ -280,7 +280,7 @@ function SelectedLapInfo({ selected, onOpen, onEdit, onClear, formatValue }) {
           {onEdit && (
             <button onClick={onEdit} title={tr('log.editTraining')} aria-label={tr('log.editTraining')} style={{
               flexShrink: 0, width: 26, height: 26, padding: 0, borderRadius: 8,
-              background: '#F0F9FF', border: '1px solid #BAE6FD', color: '#0369A1',
+              background: 'var(--lc-sky-tint)', border: '1px solid #BAE6FD', color: '#0369A1',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
               WebkitTapHighlightColor: 'transparent',
             }}>
@@ -301,8 +301,8 @@ function SelectedLapInfo({ selected, onOpen, onEdit, onClear, formatValue }) {
           {/* Clear */}
           <button onClick={onClear} aria-label={tr('clear')} style={{
             flexShrink: 0, width: 22, height: 22, borderRadius: '50%',
-            border: 'none', background: 'rgba(118,126,181,.12)',
-            color: '#5E6590', cursor: 'pointer', padding: 0,
+            border: 'none', background: 'rgba(var(--lc-brand-rgb),.12)',
+            color: 'var(--lc-brand-ink)', cursor: 'pointer', padding: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             WebkitTapHighlightColor: 'transparent',
           }}>
@@ -391,7 +391,7 @@ export default function SessionProgressChart({
 
   if (data.length === 0) {
     return (
-      <div style={{ height: H, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 11 }}>
+      <div style={{ height: H, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--lc-text-400)', fontSize: 11 }}>
         {tr(isPace ? 'prog.noPaceData' : 'prog.noPowerData')}
       </div>
     );
@@ -469,7 +469,7 @@ export default function SessionProgressChart({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 0 6px' }}>
         {/* X-axis mode toggle (per-lap clusters ↔ shared time axis) */}
         <div style={{ display: 'flex', gap: 2,
-          padding: 2, borderRadius: 7, background: 'rgba(118,126,181,.08)', border: '1px solid rgba(118,126,181,.14)' }}>
+          padding: 2, borderRadius: 7, background: 'rgba(var(--lc-brand-rgb),.08)', border: '1px solid rgba(var(--lc-brand-rgb),.14)' }}>
           {[{ k: 'laps', label: 'Laps' }, { k: 'time', label: 'Time' }].map(opt => {
             const active = xMode === opt.k;
             return (
@@ -477,8 +477,8 @@ export default function SessionProgressChart({
                 style={{
                   padding: '3px 7px', borderRadius: 5, border: 'none', cursor: 'pointer',
                   fontSize: 9.5, fontWeight: 700, fontFamily: 'inherit',
-                  background: active ? '#fff' : 'transparent',
-                  color: active ? metricStroke : '#9CA3AF',
+                  background: active ? 'var(--lc-surface)' : 'transparent',
+                  color: active ? metricStroke : 'var(--lc-text-400)',
                   boxShadow: active ? '0 1px 2px rgba(10,14,26,.10)' : 'none',
                   WebkitTapHighlightColor: 'transparent',
                 }}>
@@ -489,14 +489,14 @@ export default function SessionProgressChart({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           {scrollable && (
-            <span style={{ fontSize: 9.5, fontWeight: 700, color: '#9CA3AF', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--lc-text-400)', whiteSpace: 'nowrap' }}>
               {tr('prog.swipe', { n: data.length })}
             </span>
           )}
           {/* Chart-type toggle (bars ↔ line) — laps mode only */}
           {xMode === 'laps' && (
           <div style={{ display: 'flex', gap: 2,
-            padding: 2, borderRadius: 7, background: 'rgba(118,126,181,.08)', border: '1px solid rgba(118,126,181,.14)' }}>
+            padding: 2, borderRadius: 7, background: 'rgba(var(--lc-brand-rgb),.08)', border: '1px solid rgba(var(--lc-brand-rgb),.14)' }}>
             {[
               { k: 'bars', label: 'Bars', d: 'M3 18V9 M9 18V4 M15 18V11 M21 18V7' },
               { k: 'line', label: 'Line', d: 'M3 16 L9 9 L14 13 L21 5' },
@@ -507,8 +507,8 @@ export default function SessionProgressChart({
                   title={opt.label}
                   style={{
                     padding: '3px 6px', borderRadius: 5, border: 'none', cursor: 'pointer',
-                    background: active ? '#fff' : 'transparent',
-                    color: active ? metricStroke : '#9CA3AF',
+                    background: active ? 'var(--lc-surface)' : 'transparent',
+                    color: active ? metricStroke : 'var(--lc-text-400)',
                     boxShadow: active ? '0 1px 2px rgba(10,14,26,.10)' : 'none',
                     display: 'flex', alignItems: 'center', WebkitTapHighlightColor: 'transparent',
                   }}>
@@ -530,10 +530,10 @@ export default function SessionProgressChart({
         style={{ width: scrollable ? chartW : '100%', height: H, display: 'block' }}>
         {/* Y grid */}
         {ticks.map((t, i) => (
-          <line key={`y-${i}`} x1={padLeft} y1={py(t)} x2={chartW - padRight} y2={py(t)} stroke="rgba(118,126,181,.08)" strokeDasharray="2 4" />
+          <line key={`y-${i}`} x1={padLeft} y1={py(t)} x2={chartW - padRight} y2={py(t)} stroke="rgba(var(--lc-brand-rgb),.08)" strokeDasharray="2 4" />
         ))}
         {/* Baseline */}
-        <line x1={padLeft} y1={H - padBottom} x2={chartW - padRight} y2={H - padBottom} stroke="rgba(118,126,181,.18)" />
+        <line x1={padLeft} y1={H - padBottom} x2={chartW - padRight} y2={H - padBottom} stroke="rgba(var(--lc-brand-rgb),.18)" />
 
         {/* ── TIME MODE — sessions overlaid on a shared elapsed-time axis ── */}
         {xMode === 'time' && (
@@ -541,7 +541,7 @@ export default function SessionProgressChart({
             {timeTicks.map((t, i) => (
               <text key={`tt-${i}`} x={tx(t)} y={H - 10}
                 textAnchor={i === 0 ? 'start' : i === timeTicks.length - 1 ? 'end' : 'middle'}
-                style={{ fontSize: 9, fontWeight: 700, fill: '#9CA3AF', fontVariantNumeric: 'tabular-nums' }}>
+                style={{ fontSize: 9, fontWeight: 700, fill: 'var(--lc-text-400)', fontVariantNumeric: 'tabular-nums' }}>
                 {fmtClockSec(t)}
               </text>
             ))}
@@ -702,7 +702,7 @@ export default function SessionProgressChart({
                 })}
                 {labeledIdxs.includes(si) && (
                   <text x={clusterX + sessionW / 2} y={H - 10} textAnchor="middle"
-                    style={{ fontSize: 9, fontWeight: 700, fill: isHighlight ? '#5E6590' : '#9CA3AF', fontVariantNumeric: 'tabular-nums', transition: 'fill .2s ease' }}>
+                    style={{ fontSize: 9, fontWeight: 700, fill: isHighlight ? 'var(--lc-brand-ink)' : 'var(--lc-text-400)', fontVariantNumeric: 'tabular-nums', transition: 'fill .2s ease' }}>
                     {s.date.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'numeric', year: '2-digit' })}
                   </text>
                 )}
@@ -717,19 +717,19 @@ export default function SessionProgressChart({
         style={{ position: 'absolute', left: 0, top: 0, width: padLeft, height: H, pointerEvents: 'none' }}>
         {scrollable && (
           <>
-            <rect x={0} y={0} width={padLeft - 6} height={H} fill="#fff" />
+            <rect x={0} y={0} width={padLeft - 6} height={H} style={{ fill: 'var(--lc-surface)' }} />
             <rect x={padLeft - 6} y={0} width={6} height={H} fill="url(#spc-axis-fade)" />
             <defs>
               <linearGradient id="spc-axis-fade" x1="0" x2="1" y1="0" y2="0">
-                <stop offset="0" stopColor="#fff" stopOpacity="1" />
-                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                <stop offset="0" style={{ stopColor: 'var(--lc-surface)', stopOpacity: 1 }} />
+                <stop offset="1" style={{ stopColor: 'var(--lc-surface)', stopOpacity: 0 }} />
               </linearGradient>
             </defs>
           </>
         )}
         {ticks.map((t, i) => (
           <text key={`yl-${i}`} x={padX - 4} y={py(t)} dy="3" textAnchor="end"
-            style={{ fontSize: 8.5, fill: '#9CA3AF', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+            style={{ fontSize: 8.5, fill: 'var(--lc-text-400)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
             {fmtY(t)}
           </text>
         ))}

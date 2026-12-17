@@ -99,7 +99,7 @@ const SPORT_ICONS = { cycling: '/icon/bike.svg', running: '/icon/run.svg', swimm
 
 function CategoryPill({ category }) {
   if (!category) return <span className="text-gray-400 text-xs">—</span>;
-  const color = CAT_COLORS[category] || '#6b7280';
+  const color = CAT_COLORS[category] || 'var(--lc-text-500)';
   const icon = CAT_ICONS[category] || null;
   const label = CAT_LABELS[category] || category;
   return (
@@ -576,7 +576,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                   {tr('ac.allN', { n: proposals.length })}
                 </button>
                 {Object.entries(catCounts).sort((a,b) => b[1]-a[1]).map(([cat, count]) => {
-                  const color = CAT_COLORS[cat] || '#6b7280';
+                  const color = CAT_COLORS[cat] || 'var(--lc-text-500)';
                   const icon = CAT_ICONS[cat] || null;
                   const label = CAT_LABELS[cat] || cat;
                   return (

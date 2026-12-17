@@ -116,8 +116,8 @@ const METRICS = ['TSS', 'Time', 'Distance'];
 // Square chevron button used by the week navigator at the top of the card.
 const navBtnStyle = {
   width: 28, height: 28, borderRadius: 8,
-  background: 'rgba(118,126,181,.12)', border: 'none',
-  color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
+  background: 'rgba(var(--lc-brand-rgb),.12)', border: 'none',
+  color: 'var(--lc-brand-ink)', cursor: 'pointer', fontFamily: 'inherit',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   padding: 0, flexShrink: 0,
   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -319,7 +319,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
         <ActivityShareSheet
           open={shareOpen}
           summary={shareSummary}
-          accent="#5E6590"
+          accent="var(--lc-brand-ink)"
           onClose={() => setShareOpen(false)}
         />
       </React.Suspense>
@@ -346,7 +346,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
           <span style={{
-            fontSize: 12, fontWeight: 800, color: '#0A0E1A',
+            fontSize: 12, fontWeight: 800, color: 'var(--lc-ink)',
             letterSpacing: '-0.01em', whiteSpace: 'nowrap',
           }}>
             {weekLabel}
@@ -356,7 +356,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
               onClick={() => setWeekOffset(0)}
               style={{
                 fontSize: 9.5, fontWeight: 800, padding: '2px 7px', borderRadius: 9999,
-                background: 'rgba(118,126,181,.12)', color: '#5E6590', border: 'none',
+                background: 'rgba(var(--lc-brand-rgb),.12)', color: 'var(--lc-brand-ink)', border: 'none',
                 cursor: 'pointer', fontFamily: 'inherit',
                 letterSpacing: '0.04em', textTransform: 'uppercase',
                 WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -383,7 +383,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
           <button
             onClick={() => setShareOpen(true)}
             aria-label={tr('weekly.shareAria')}
-            style={{ ...navBtnStyle, background: 'rgba(118,126,181,.12)', color: '#5E6590' }}
+            style={{ ...navBtnStyle, background: 'rgba(var(--lc-brand-rgb),.12)', color: 'var(--lc-brand-ink)' }}
           >
             <Share2 width={13} height={13} strokeWidth={2.3} />
           </button>
@@ -423,7 +423,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
       {ffStats && (
         <div key={`ff-${weekOffset}`} style={{ marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9CA3AF' }}>
+            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--lc-text-400)' }}>
               {tr('weekly.balance')}
             </span>
             <button
@@ -432,7 +432,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
               aria-label={tr('weekly.helpAria')}
               style={{
                 border: 'none', background: 'transparent', padding: '2px 4px',
-                fontSize: 10, fontWeight: 700, color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
+                fontSize: 10, fontWeight: 700, color: 'var(--lc-brand-ink)', cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
               {tr('weekly.whatIsThis')}
@@ -445,9 +445,9 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
             }}
           >
           {[
-            { id: 'Form', label: tr('common:metrics.form'),    value: ffStats.form,    delta: ffStats.dForm,    accent: ffStats.form >= 0 ? '#15803D' : '#B45309' },
-            { id: 'Fitness', label: tr('common:metrics.fitness'), value: ffStats.fitness, delta: ffStats.dFitness, accent: '#5E6590' },
-            { id: 'Fatigue', label: tr('common:metrics.fatigue'), value: ffStats.fatigue, delta: ffStats.dFatigue, accent: '#B84238' },
+            { id: 'Form', label: tr('common:metrics.form'),    value: ffStats.form,    delta: ffStats.dForm,    accent: ffStats.form >= 0 ? 'var(--lc-green-ink-2)' : 'var(--lc-amber-ink)' },
+            { id: 'Fitness', label: tr('common:metrics.fitness'), value: ffStats.fitness, delta: ffStats.dFitness, accent: 'var(--lc-brand-ink)' },
+            { id: 'Fatigue', label: tr('common:metrics.fatigue'), value: ffStats.fatigue, delta: ffStats.dFatigue, accent: 'var(--lc-red-ink-3)' },
           ].map(({ id, label, value, delta, accent }) => {
             // Delta tinting:
             //  - Fitness ↑ = good (green), ↓ = warn (amber)
@@ -457,7 +457,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
               id === 'Fatigue' ? delta < 0 :
               id === 'Form'    ? delta >= 0 :
                                     delta >= 0;
-            const deltaCol = delta === 0 ? '#9CA3AF' : (deltaGood ? '#15803D' : '#B91C1C');
+            const deltaCol = delta === 0 ? 'var(--lc-text-400)' : (deltaGood ? 'var(--lc-green-ink-2)' : 'var(--lc-red-ink)');
             const sign = delta > 0 ? '+' : '';
             return (
               <div
@@ -492,7 +492,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
       <FormFitnessHelpSheet open={ffHelpOpen} onClose={() => setFfHelpOpen(false)} />
 
       {/* ── Divider + toggle ── */}
-      <div style={{ borderTop: '1px solid rgba(118,126,181,.14)', paddingTop: 10 }}>
+      <div style={{ borderTop: '1px solid rgba(var(--lc-brand-rgb),.14)', paddingTop: 10 }}>
         {/* Title row + toggle */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: plannedLabel ? 9 : 8 }}>
           <span style={styles.sectionLabel}>{metric === 'TSS' ? tr('weekly.dailyTss') : metric === 'Time' ? tr('weekly.dailyTime') : tr('weekly.dailyDistance')}</span>
@@ -525,14 +525,14 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
           const pct = progressPct ?? 0;
           // Status palette by progress state
           const status = pct >= 100
-            ? { label: tr('weekly.status.achieved'),    fg: '#15803D', bg: '#DCFCE7', grad: ['#4ade80','#22c55e'], track: 'rgba(34,197,94,.12)' }
+            ? { label: tr('weekly.status.achieved'),    fg: 'var(--lc-green-ink-2)', bg: 'var(--lc-green-tint-3)', grad: ['#4ade80','#22c55e'], track: 'rgba(34,197,94,.12)' }
             : pct >= 90
-            ? { label: tr('weekly.status.onTarget'),   fg: '#15803D', bg: '#DCFCE7', grad: ['#4ade80','#22c55e'], track: 'rgba(34,197,94,.12)' }
+            ? { label: tr('weekly.status.onTarget'),   fg: 'var(--lc-green-ink-2)', bg: 'var(--lc-green-tint-3)', grad: ['#4ade80','#22c55e'], track: 'rgba(34,197,94,.12)' }
             : pct >= 60
-            ? { label: tr('weekly.status.building'),    fg: '#9A3412', bg: '#FFEDD5', grad: ['#fbbf24','#f59e0b'], track: 'rgba(245,158,11,.12)' }
+            ? { label: tr('weekly.status.building'),    fg: 'var(--lc-orange-ink-2)', bg: 'var(--lc-orange-tint-2)', grad: ['#fbbf24','#f59e0b'], track: 'rgba(245,158,11,.12)' }
             : pct > 0
-            ? { label: tr('weekly.status.below'),fg: '#991B1B', bg: '#FEE2E2', grad: ['#f87171','#ef4444'], track: 'rgba(239,68,68,.12)' }
-            : { label: tr('weekly.status.notStarted'), fg: '#6B7280', bg: '#F3F4F6', grad: ['#9CA3AF','#6B7280'], track: 'rgba(156,163,175,.12)' };
+            ? { label: tr('weekly.status.below'),fg: 'var(--lc-red-ink-2)', bg: 'var(--lc-red-tint-2)', grad: ['#f87171','#ef4444'], track: 'rgba(239,68,68,.12)' }
+            : { label: tr('weekly.status.notStarted'), fg: 'var(--lc-text-500)', bg: 'var(--lc-fill-100)', grad: ['#9CA3AF','#6B7280'], track: 'rgba(156,163,175,.12)' };
 
           const fillW = Math.max(0, Math.min(100, pct));
 
@@ -551,14 +551,14 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
               }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, minWidth: 0 }}>
                   <span style={{
-                    fontSize: 18, fontWeight: 800, color: '#0A0E1A',
+                    fontSize: 18, fontWeight: 800, color: 'var(--lc-ink)',
                     fontVariantNumeric: 'tabular-nums', lineHeight: 1,
                     letterSpacing: '-0.02em',
                   }}>
                     {completedLabel}
                   </span>
                   <span style={{
-                    fontSize: 11, fontWeight: 600, color: '#9CA3AF',
+                    fontSize: 11, fontWeight: 600, color: 'var(--lc-text-400)',
                     fontVariantNumeric: 'tabular-nums',
                   }}>
                     / {plannedLabel}
@@ -641,8 +641,8 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
                       position: 'absolute', bottom: 0, left: '50%',
                       transform: 'translateX(-50%)',
                       width: 18, height: planH, borderRadius: '4px 4px 2px 2px',
-                      background: 'rgba(118,126,181,.15)',
-                      border: '1px dashed rgba(118,126,181,.35)',
+                      background: 'rgba(var(--lc-brand-rgb),.15)',
+                      border: '1px dashed rgba(var(--lc-brand-rgb),.35)',
                       transformOrigin: 'bottom center',
                       animation: `ndBarGrow .55s ${dayDelay}ms cubic-bezier(.22,1,.36,1) both`,
                       transition: 'height .35s ease',
@@ -667,7 +667,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
                   {comp === 0 && plan === 0 && (
                     <div style={{
                       width: 14, height: 4, borderRadius: 2,
-                      background: 'rgba(118,126,181,.15)',
+                      background: 'rgba(var(--lc-brand-rgb),.15)',
                       opacity: isPast ? 0.7 : 0.35,
                     }} />
                   )}
@@ -676,13 +676,13 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
                 {/* Day label */}
                 <span style={{
                   fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em',
-                  color: isToday ? '#5E6590' : '#9CA3AF',
+                  color: isToday ? 'var(--lc-brand-ink)' : 'var(--lc-text-400)',
                 }}>
                   {dowShort[i] || DOW_SHORT[i]}
                 </span>
 
                 {/* Value */}
-                <span style={{ fontSize: 9, fontWeight: 600, color: '#374151', fontVariantNumeric: 'tabular-nums', minHeight: 12 }}>
+                <span style={{ fontSize: 9, fontWeight: 600, color: 'var(--lc-text-700)', fontVariantNumeric: 'tabular-nums', minHeight: 12 }}>
                   {comp > 0
                     ? (metric === 'TSS' ? Math.round(comp)
                       : metric === 'Time' ? fmtDuration(comp)
@@ -697,11 +697,11 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
         {/* Legend (only when there's planned data) */}
         {weekPlanned.length > 0 && (
           <div style={{ display: 'flex', gap: 12, marginTop: 8, justifyContent: 'center' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: '#9CA3AF', fontWeight: 600 }}>
-              <span style={{ width: 10, height: 3, borderRadius: 1, background: 'rgba(118,126,181,.4)', display: 'inline-block', border: '1px dashed rgba(118,126,181,.5)' }} />
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: 'var(--lc-text-400)', fontWeight: 600 }}>
+              <span style={{ width: 10, height: 3, borderRadius: 1, background: 'rgba(var(--lc-brand-rgb),.4)', display: 'inline-block', border: '1px dashed rgba(var(--lc-brand-rgb),.5)' }} />
               {tr('common:status.planned')}
             </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: '#9CA3AF', fontWeight: 600 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: 'var(--lc-text-400)', fontWeight: 600 }}>
               <span style={{ width: 10, height: 3, borderRadius: 1, background: '#767EB5', display: 'inline-block' }} />
               {tr('common:status.completed')}
             </span>
@@ -715,23 +715,23 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
 
 const styles = {
   card: {
-    background: 'rgba(255,255,255,.65)',
+    background: 'rgba(var(--lc-glass-rgb),.65)',
     backdropFilter: 'blur(22px) saturate(170%)',
     WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-    border: '1px solid rgba(255,255,255,.7)',
-    boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+    border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+    boxShadow: 'var(--lc-card-shadow)',
     borderRadius: 18,
     padding: '13px 14px',
   },
   kpi: {
     display: 'flex', flexDirection: 'column', gap: 1,
     padding: '7px 5px', borderRadius: 10,
-    background: 'rgba(255,255,255,.45)', border: '1px solid rgba(255,255,255,.5)',
+    background: 'rgba(var(--lc-glass-rgb),.45)', border: '1px solid rgba(var(--lc-glass-rgb),.5)',
   },
-  kpiLabel: { fontSize: 9, fontWeight: 700, color: '#6B7280', letterSpacing: '0.06em', textTransform: 'uppercase' },
-  kpiValue: { fontSize: 13.5, fontWeight: 700, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' },
-  sectionLabel: { fontSize: 10.5, fontWeight: 700, color: '#0A0E1A', textTransform: 'uppercase', letterSpacing: '0.06em' },
-  seg:      { display: 'inline-flex', padding: 2, borderRadius: 9, background: 'rgba(118,126,181,.12)' },
-  segBtn:   { border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 10, fontWeight: 700, color: '#6B7280', padding: '3px 7px', borderRadius: 7, cursor: 'pointer' },
+  kpiLabel: { fontSize: 9, fontWeight: 700, color: 'var(--lc-text-500)', letterSpacing: '0.06em', textTransform: 'uppercase' },
+  kpiValue: { fontSize: 13.5, fontWeight: 700, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' },
+  sectionLabel: { fontSize: 10.5, fontWeight: 700, color: 'var(--lc-ink)', textTransform: 'uppercase', letterSpacing: '0.06em' },
+  seg:      { display: 'inline-flex', padding: 2, borderRadius: 9, background: 'rgba(var(--lc-brand-rgb),.12)' },
+  segBtn:   { border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 10, fontWeight: 700, color: 'var(--lc-text-500)', padding: '3px 7px', borderRadius: 7, cursor: 'pointer' },
   segBtnOn: { background: '#5E6590', color: '#fff', boxShadow: '0 2px 6px -2px rgba(94,101,144,.5)' },
 };

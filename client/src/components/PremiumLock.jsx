@@ -175,7 +175,7 @@ function PersonalPreviewLock({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: '#0A0E1A', letterSpacing: '-0.01em' }}>{title}</div>
+          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--lc-ink)', letterSpacing: '-0.01em' }}>{title}</div>
           <PremiumBadge />
         </div>
 
@@ -188,7 +188,7 @@ function PersonalPreviewLock({
             </div>
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
               {unlocks.map((u) => (
-                <li key={u} style={{ display: 'flex', gap: 10, fontSize: 13.5, color: '#1F2738', lineHeight: 1.4, alignItems: 'flex-start' }}>
+                <li key={u} style={{ display: 'flex', gap: 10, fontSize: 13.5, color: 'var(--lc-text-800)', lineHeight: 1.4, alignItems: 'flex-start' }}>
                   <span aria-hidden="true" style={{
                     flexShrink: 0, width: 18, height: 18, borderRadius: 9, marginTop: 1, background: PREMIUM_GRADIENT,
                     color: '#fff', fontSize: 11, fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
@@ -209,7 +209,7 @@ function PersonalPreviewLock({
             {useStore ? (
               <StorePurchaseFooter store={store} price={price} trialEligible={store.trialEligible} />
             ) : (
-              <p style={{ margin: 0, fontSize: 11, color: '#9CA3AF', lineHeight: 1.5, textAlign: 'center' }}>
+              <p style={{ margin: 0, fontSize: 11, color: 'var(--lc-text-400)', lineHeight: 1.5, textAlign: 'center' }}>
                 {t('lock.terms', { price })}
                 {isNative ? ` ${t('lock.opensWebsite')}` : ''}
               </p>

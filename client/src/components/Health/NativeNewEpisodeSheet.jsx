@@ -44,9 +44,9 @@ const REGION_LABELS = {
 };
 
 const LOAD_RESPONSE_BADGE = {
-  rest: { label: 'Needs load taken off', bg: '#FEF2F2', color: '#DC2626' },
-  modified_load: { label: 'Train under the threshold', bg: '#FFF7ED', color: '#EA580C' },
-  progressive_load: { label: 'Needs loading, not rest', bg: '#F0FDF4', color: '#16A34A' },
+  rest: { label: 'Needs load taken off', bg: 'var(--lc-red-tint)', color: '#DC2626' },
+  modified_load: { label: 'Train under the threshold', bg: 'var(--lc-orange-tint)', color: '#EA580C' },
+  progressive_load: { label: 'Needs loading, not rest', bg: 'var(--lc-green-tint-2)', color: '#16A34A' },
 };
 
 export default function NativeNewEpisodeSheet({
@@ -242,7 +242,7 @@ export default function NativeNewEpisodeSheet({
         style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
           top: 'env(safe-area-inset-top, 44px)',
-          background: 'linear-gradient(180deg, rgba(255,255,255,.97), rgba(238,240,244,.99))',
+          background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.97), rgba(238,240,244,.99))',
           backdropFilter: 'blur(28px) saturate(170%)',
           WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           borderTopLeftRadius: 22, borderTopRightRadius: 22,
@@ -265,7 +265,7 @@ export default function NativeNewEpisodeSheet({
         >
           <div style={{
             width: 44, height: 4, borderRadius: 9999,
-            background: 'rgba(118,126,181,.3)', margin: '0 auto',
+            background: 'rgba(var(--lc-brand-rgb),.3)', margin: '0 auto',
           }} />
         </div>
 
@@ -277,7 +277,7 @@ export default function NativeNewEpisodeSheet({
           style={{
             display: 'flex', alignItems: 'center', gap: 10,
             padding: '4px 18px 12px',
-            borderBottom: '1px solid rgba(118,126,181,.12)',
+            borderBottom: '1px solid rgba(var(--lc-brand-rgb),.12)',
             flexShrink: 0,
             touchAction: 'none',
             cursor: 'grab',
@@ -298,14 +298,14 @@ export default function NativeNewEpisodeSheet({
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{
-              fontSize: 11, fontWeight: 800, color: '#5E6590',
+              fontSize: 11, fontWeight: 800, color: 'var(--lc-brand-ink)',
               letterSpacing: '0.06em', textTransform: 'uppercase',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>
               {site ? ht(site.label) : tr('injuryOrIllness')}
             </div>
             <div style={{
-              fontSize: 17, fontWeight: 800, color: '#0A0E1A',
+              fontSize: 17, fontWeight: 800, color: 'var(--lc-ink)',
               letterSpacing: '-0.02em', marginTop: 1,
             }}>
               {stepTitle}
@@ -372,14 +372,14 @@ export default function NativeNewEpisodeSheet({
                     style={{
                       width: '100%', textAlign: 'left',
                       padding: '13px 14px', borderRadius: 14,
-                      background: 'rgba(255,255,255,.7)',
-                      border: '1px solid rgba(118,126,181,.2)',
+                      background: 'rgba(var(--lc-glass-rgb),.7)',
+                      border: '1px solid rgba(var(--lc-brand-rgb),.2)',
                       fontFamily: 'inherit', cursor: 'pointer',
                       WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0A0E1A', minWidth: 0 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--lc-ink)', minWidth: 0 }}>
                         {ht(e.label)}
                       </div>
                       {badge && (
@@ -394,14 +394,14 @@ export default function NativeNewEpisodeSheet({
                       )}
                     </div>
                     {e.summary && (
-                      <div style={{ fontSize: 12, color: '#6B7280', marginTop: 5, lineHeight: 1.45 }}>
+                      <div style={{ fontSize: 12, color: 'var(--lc-text-500)', marginTop: 5, lineHeight: 1.45 }}>
                         {ht(e.summary)}
                       </div>
                     )}
                   </button>
                 );
               })}
-              <p style={{ fontSize: 12, color: '#6B7280', lineHeight: 1.5, marginTop: 6 }}>
+              <p style={{ fontSize: 12, color: 'var(--lc-text-500)', lineHeight: 1.5, marginTop: 6 }}>
                 {tr('notSure')}
               </p>
             </div>
@@ -411,10 +411,10 @@ export default function NativeNewEpisodeSheet({
           {site && entry && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
               <div style={{
-                background: 'rgba(118,126,181,.07)', borderRadius: 14, padding: '12px 14px',
+                background: 'rgba(var(--lc-brand-rgb),.07)', borderRadius: 14, padding: '12px 14px',
               }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#0A0E1A' }}>{ht(entry.label)}</div>
-                <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4, lineHeight: 1.45 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--lc-ink)' }}>{ht(entry.label)}</div>
+                <div style={{ fontSize: 12, color: 'var(--lc-text-500)', marginTop: 4, lineHeight: 1.45 }}>
                   {ht(entry.summary)}
                 </div>
               </div>
@@ -498,7 +498,7 @@ export default function NativeNewEpisodeSheet({
 
               <div>
                 <div style={sx.question}>
-                  {tr('diagnosis')} <span style={{ fontWeight: 600, color: '#9CA3AF' }}>{tr('optionalP')}</span>
+                  {tr('diagnosis')} <span style={{ fontWeight: 600, color: 'var(--lc-text-400)' }}>{tr('optionalP')}</span>
                 </div>
                 <textarea
                   value={diagnosis}
@@ -516,8 +516,8 @@ export default function NativeNewEpisodeSheet({
                   width: '100%', textAlign: 'left',
                   display: 'flex', alignItems: 'flex-start', gap: 12,
                   padding: '13px 13px', borderRadius: 12,
-                  background: visibleToCoach ? 'rgba(118,126,181,.10)' : 'rgba(255,255,255,.7)',
-                  border: `1px solid ${visibleToCoach ? 'rgba(118,126,181,.35)' : 'rgba(118,126,181,.18)'}`,
+                  background: visibleToCoach ? 'rgba(var(--lc-brand-rgb),.10)' : 'rgba(var(--lc-glass-rgb),.7)',
+                  border: `1px solid ${visibleToCoach ? 'rgba(var(--lc-brand-rgb),.35)' : 'rgba(var(--lc-brand-rgb),.18)'}`,
                   fontFamily: 'inherit', cursor: 'pointer',
                   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                 }}
@@ -526,7 +526,7 @@ export default function NativeNewEpisodeSheet({
                   width: 22, height: 22, borderRadius: 7, flexShrink: 0, marginTop: 1,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   background: visibleToCoach ? '#5E6590' : 'transparent',
-                  border: `1.5px solid ${visibleToCoach ? '#5E6590' : 'rgba(118,126,181,.4)'}`,
+                  border: `1.5px solid ${visibleToCoach ? 'var(--lc-brand-ink)' : 'rgba(var(--lc-brand-rgb),.4)'}`,
                 }}>
                   {visibleToCoach && (
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="2.4">
@@ -535,16 +535,16 @@ export default function NativeNewEpisodeSheet({
                   )}
                 </span>
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: '#0A0E1A' }}>
+                  <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: 'var(--lc-ink)' }}>
                     {tr('share')}
                   </span>
-                  <span style={{ display: 'block', fontSize: 11.5, color: '#6B7280', marginTop: 3, lineHeight: 1.45 }}>
+                  <span style={{ display: 'block', fontSize: 11.5, color: 'var(--lc-text-500)', marginTop: 3, lineHeight: 1.45 }}>
                     {tr('shareHint')}
                   </span>
                 </span>
               </button>
 
-              <p style={{ fontSize: 11.5, color: '#9CA3AF', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 11.5, color: 'var(--lc-text-400)', lineHeight: 1.5 }}>
                 {tr('notMedical')}
               </p>
 
@@ -557,7 +557,7 @@ export default function NativeNewEpisodeSheet({
                 style={{
                   width: '100%',
                   padding: '14px 16px', borderRadius: 14,
-                  background: '#5E6590', border: '1px solid #5E6590',
+                  background: '#5E6590', border: '1px solid var(--lc-brand-ink)',
                   color: '#fff',
                   fontFamily: 'inherit', fontSize: 14, fontWeight: 800,
                   cursor: 'pointer', opacity: saving ? 0.6 : 1,
@@ -585,57 +585,57 @@ export default function NativeNewEpisodeSheet({
 const sx = {
   roundBtn: {
     width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
-    background: 'rgba(118,126,181,.12)', border: 'none',
+    background: 'rgba(var(--lc-brand-rgb),.12)', border: 'none',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
+    color: 'var(--lc-brand-ink)', cursor: 'pointer', fontFamily: 'inherit',
     WebkitTapHighlightColor: 'transparent',
   },
   question: {
-    fontSize: 13.5, fontWeight: 700, color: '#0A0E1A',
+    fontSize: 13.5, fontWeight: 700, color: 'var(--lc-ink)',
     marginBottom: 9, lineHeight: 1.35,
   },
   groupLabel: {
-    fontSize: 9.5, fontWeight: 800, color: '#6B7280',
+    fontSize: 9.5, fontWeight: 800, color: 'var(--lc-text-500)',
     letterSpacing: '0.08em', textTransform: 'uppercase',
     marginBottom: 8,
   },
   tileBtn: {
     padding: '14px 12px', borderRadius: 12,
-    background: 'rgba(255,255,255,.7)',
-    border: '1px solid rgba(118,126,181,.2)',
-    color: '#0A0E1A', textAlign: 'left',
+    background: 'rgba(var(--lc-glass-rgb),.7)',
+    border: '1px solid rgba(var(--lc-brand-rgb),.2)',
+    color: 'var(--lc-ink)', textAlign: 'left',
     fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600,
     cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
   },
   choiceBtn: {
     padding: '13px 10px', borderRadius: 12,
-    background: 'rgba(255,255,255,.7)',
-    border: '1px solid rgba(118,126,181,.22)',
-    color: '#3F456B',
+    background: 'rgba(var(--lc-glass-rgb),.7)',
+    border: '1px solid rgba(var(--lc-brand-rgb),.22)',
+    color: 'var(--lc-indigo-ink)',
     fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700,
     cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
     transition: 'background .15s ease, color .15s ease',
   },
   choiceBtnOn: {
-    background: '#5E6590', border: '1px solid #5E6590', color: '#fff',
+    background: '#5E6590', border: '1px solid var(--lc-brand-ink)', color: '#fff',
   },
   input: {
     width: '100%',
     fontFamily: 'inherit', fontSize: 14, fontWeight: 600,
-    color: '#0A0E1A',
+    color: 'var(--lc-ink)',
     padding: '11px 12px',
     borderRadius: 10,
-    border: '1px solid rgba(118,126,181,.22)',
-    background: 'rgba(255,255,255,.8)',
+    border: '1px solid rgba(var(--lc-brand-rgb),.22)',
+    background: 'rgba(var(--lc-glass-rgb),.8)',
     outline: 'none',
     WebkitAppearance: 'none',
     appearance: 'none',
   },
   warnRed: {
-    fontSize: 12.5, lineHeight: 1.5, color: '#B91C1C',
-    background: '#FEF2F2', border: '1px solid #FECACA',
+    fontSize: 12.5, lineHeight: 1.5, color: 'var(--lc-red-ink)',
+    background: 'var(--lc-red-tint)', border: '1px solid var(--lc-red-line)',
     borderRadius: 12, padding: '11px 13px',
   },
 };

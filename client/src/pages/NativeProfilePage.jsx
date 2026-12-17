@@ -116,16 +116,16 @@ function ConnectedAccountsCard({ hidden = false }) {
               <div key={key} style={{
                 display: 'flex', alignItems: 'center', gap: 9,
                 padding: '8px 10px', borderRadius: 11,
-                background: broken ? 'rgba(224,83,71,.07)' : 'rgba(255,255,255,.45)',
-                border: `1px solid ${broken ? 'rgba(224,83,71,.28)' : 'rgba(118,126,181,.14)'}`,
+                background: broken ? 'rgba(224,83,71,.07)' : 'rgba(var(--lc-glass-rgb),.45)',
+                border: `1px solid ${broken ? 'rgba(224,83,71,.28)' : 'rgba(var(--lc-brand-rgb),.14)'}`,
               }}>
                 <span style={{
                   width: 8, height: 8, borderRadius: '50%', flexShrink: 0,
                   background: broken ? '#E05347' : '#4BA87D',
                 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A' }}>{label}</div>
-                  <div style={{ fontSize: 10.5, color: broken ? '#B4322A' : '#6B7280', marginTop: 1 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--lc-ink)' }}>{label}</div>
+                  <div style={{ fontSize: 10.5, color: broken ? '#B4322A' : 'var(--lc-text-500)', marginTop: 1 }}>
                     {broken
                       ? t('accounts.notSyncing')
                       : last ? last : t('common:status.connected')}
@@ -462,7 +462,7 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
         <style>{NATIVE_DASHBOARD_KEYFRAMES}</style>
         <div ref={pageRef} style={styles.page}>
           <div style={{ ...styles.header, ...cardEntry(0) }}>
-            <div style={{ ...styles.avatar, background: 'linear-gradient(160deg,#C7CBE0,#A9AFCC)' }}>
+            <div style={{ ...styles.avatar, background: 'linear-gradient(160deg,var(--lc-line-indigo-2),var(--lc-muted-indigo-4))' }}>
               {a.avatar || a.profilePicture
                 ? <img src={a.avatar || a.profilePicture} alt={pendingName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 : <span style={{ fontSize: 22, fontWeight: 800, color: '#fff' }}>{pendingInitials}</span>}
@@ -478,7 +478,7 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
                 <div style={{ marginBottom: 6 }}>
                   <SectionTitle>{t('native.pending.title')}</SectionTitle>
                 </div>
-                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#3C3C43' }}>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--lc-ios-label-2)' }}>
                   {a.email ? (
                     <Trans
                       i18nKey="profile:native.pending.bodyEmail"
@@ -530,7 +530,7 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
                 <div style={{ marginBottom: 6 }}>
                   <SectionTitle>{t('native.errors.title')}</SectionTitle>
                 </div>
-                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#3C3C43' }}>{athleteError}</p>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--lc-ios-label-2)' }}>{athleteError}</p>
                 <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
                   <button type="button" onClick={() => setAthleteLoadTick(t => t + 1)} style={{ ...styles.editBtn, flex: 1, padding: '10px 14px', fontSize: 13 }}>
                     {t('common:actions.retry')}
@@ -591,7 +591,7 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
               <span style={{
                 position: 'absolute', right: -1, bottom: -1,
                 width: 20, height: 20, borderRadius: '50%',
-                background: '#5E6590', border: '2px solid #fff',
+                background: '#5E6590', border: '2px solid var(--lc-surface)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 opacity: photoBusy ? 0.5 : 1,
               }}>
@@ -719,7 +719,7 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
                   <NativeSkeletonRows rows={3} />
                 </div>
               ) : tests.length === 0 ? (
-                <div style={{ padding: '14px 0', textAlign: 'center', color: '#9CA3AF', fontSize: 12, fontWeight: 600 }}>
+                <div style={{ padding: '14px 0', textAlign: 'center', color: 'var(--lc-text-400)', fontSize: 12, fontWeight: 600 }}>
                   {t('native.labTests.empty')}
                 </div>
               ) : (
@@ -743,8 +743,8 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
                         style={{
                           display: 'flex', alignItems: 'center', gap: 10,
                           width: '100%', padding: '10px 11px', borderRadius: 13,
-                          background: 'rgba(255,255,255,.55)',
-                          border: '1px solid rgba(255,255,255,.6)',
+                          background: 'rgba(var(--lc-glass-rgb),.55)',
+                          border: '1px solid rgba(var(--lc-glass-rgb),.6)',
                           borderLeft: `3px solid ${tint}`,
                           textAlign: 'left',
                           cursor: 'pointer',
@@ -756,10 +756,10 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
                       >
                         <SportTile sport={sp} size={36} />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: '#0A0E1A', textTransform: 'capitalize' }}>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--lc-ink)', textTransform: 'capitalize' }}>
                             {LAB_TEST_TITLE_KEYS[sp] ? t(LAB_TEST_TITLE_KEYS[sp]) : t('native.labTests.other', { sport: sp })}
                           </div>
-                          <div style={{ fontSize: 10.5, color: '#6B7280', marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>
+                          <div style={{ fontSize: 10.5, color: 'var(--lc-text-500)', marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>
                             {t('native.labTests.summary', { date: dateStr, count })}
                           </div>
                           {/* LT chips inline */}
@@ -784,7 +784,7 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
                             </div>
                           )}
                         </div>
-                        <span style={{ fontSize: 14, color: '#9CA3AF', flexShrink: 0 }}>›</span>
+                        <span style={{ fontSize: 14, color: 'var(--lc-text-400)', flexShrink: 0 }}>›</span>
                       </button>
                     );
                   })}
@@ -838,7 +838,7 @@ export default function NativeProfilePage({ user, userInfo, calendarData = [], o
 const styles = {
   page: {
     display: 'flex', flexDirection: 'column', minHeight: '100%',
-    background: 'linear-gradient(160deg, #EEF0F4 0%, #E8EAF0 100%)',
+    background: 'linear-gradient(160deg, var(--lc-page-a) 0%, var(--lc-page-b) 100%)',
     fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
   },
   header: {
@@ -847,27 +847,27 @@ const styles = {
   },
   avatar: {
     width: 56, height: 56, borderRadius: '50%',
-    background: 'linear-gradient(160deg,#5E6590,#767EB5)',
+    background: 'linear-gradient(160deg,var(--lc-brand-ink),var(--lc-brand-ink-2))',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     overflow: 'hidden', flexShrink: 0,
     boxShadow: '0 4px 12px -4px rgba(94,101,144,.4)',
   },
   name: {
-    fontSize: 19, fontWeight: 800, color: '#0A0E1A',
+    fontSize: 19, fontWeight: 800, color: 'var(--lc-ink)',
     letterSpacing: '-0.02em', lineHeight: 1.2,
     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
   },
   role: {
-    fontSize: 11, fontWeight: 600, color: '#6B7280',
+    fontSize: 11, fontWeight: 600, color: 'var(--lc-text-500)',
     marginTop: 1, textTransform: 'capitalize',
   },
   editBtn: {
     fontFamily: 'inherit', cursor: 'pointer',
     fontSize: 11, fontWeight: 700,
     padding: '6px 14px', borderRadius: 9999,
-    background: 'rgba(255,255,255,.65)',
-    border: '1px solid rgba(118,126,181,.2)',
-    color: '#5E6590',
+    background: 'rgba(var(--lc-glass-rgb),.65)',
+    border: '1px solid rgba(var(--lc-brand-rgb),.2)',
+    color: 'var(--lc-brand-ink)',
     transition: 'transform .12s ease',
     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
     flexShrink: 0,
@@ -880,7 +880,7 @@ const styles = {
   linkBtn: {
     background: 'none', border: 'none',
     fontFamily: 'inherit', fontSize: 11, fontWeight: 700,
-    color: '#767EB5', cursor: 'pointer', padding: 0,
+    color: 'var(--lc-brand-ink-2)', cursor: 'pointer', padding: 0,
     transition: 'transform .12s ease',
     WebkitTapHighlightColor: 'transparent',
   },
@@ -1146,7 +1146,7 @@ function SportZonesBlock({ sport, user, tests, athleteId = null, override, onEdi
   return (
     <div style={{
       borderRadius: 12,
-      background: 'rgba(255,255,255,.55)',
+      background: 'rgba(var(--lc-glass-rgb),.55)',
       border: `1px solid ${tint}26`,
       borderLeft: `3px solid ${tint}`,
       overflow: 'hidden',
@@ -1158,10 +1158,10 @@ function SportZonesBlock({ sport, user, tests, athleteId = null, override, onEdi
       }}>
         <SportTile sport={sport} size={28} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#0A0E1A', textTransform: 'capitalize' }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--lc-ink)', textTransform: 'capitalize' }}>
             {t(`nativeSport.${sport}`)}
           </div>
-          <div style={{ fontSize: 10, color: '#9CA3AF', fontWeight: 600 }}>
+          <div style={{ fontSize: 10, color: 'var(--lc-text-400)', fontWeight: 600 }}>
             {hasAnything && (lt1Show != null || lt2Show != null)
               ? `LT1 ${fmtShownLt(lt1Show)} · LT2 ${fmtShownLt(lt2Show)}`
               : t('native.noThresholds')}
@@ -1189,7 +1189,7 @@ function SportZonesBlock({ sport, user, tests, athleteId = null, override, onEdi
           style={{
             display: 'block', width: 'calc(100% - 22px)', margin: '0 11px 6px',
             padding: '6px 9px', borderRadius: 8, textAlign: 'left',
-            background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E',
+            background: 'var(--lc-amber-tint)', border: '1px solid var(--lc-amber-line)', color: 'var(--lc-amber-ink-2)',
             fontSize: 10.5, fontWeight: 600, lineHeight: 1.35, fontFamily: 'inherit',
             cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
           }}
@@ -1216,8 +1216,8 @@ function SportZonesBlock({ sport, user, tests, athleteId = null, override, onEdi
                 gridTemplateColumns: '90px 1fr 80px',
                 gap: 6, alignItems: 'center',
                 padding: '4px 0',
-                borderTop: i === 0 ? '1px solid rgba(118,126,181,.1)' : 'none',
-                borderBottom: i < ZONE_DEFS.length - 1 ? '1px solid rgba(118,126,181,.07)' : 'none',
+                borderTop: i === 0 ? '1px solid rgba(var(--lc-brand-rgb),.1)' : 'none',
+                borderBottom: i < ZONE_DEFS.length - 1 ? '1px solid rgba(var(--lc-brand-rgb),.07)' : 'none',
               }}>
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
@@ -1227,11 +1227,11 @@ function SportZonesBlock({ sport, user, tests, athleteId = null, override, onEdi
                   {t(z.labelKey)}
                 </span>
                 <span style={{
-                  fontSize: 10.5, fontWeight: 700, color: '#0A0E1A',
+                  fontSize: 10.5, fontWeight: 700, color: 'var(--lc-ink)',
                   fontVariantNumeric: 'tabular-nums', textAlign: 'right',
                 }}>{primaryStr}</span>
                 <span style={{
-                  fontSize: 10.5, fontWeight: 700, color: '#B84238',
+                  fontSize: 10.5, fontWeight: 700, color: 'var(--lc-red-ink-3)',
                   fontVariantNumeric: 'tabular-nums', textAlign: 'right',
                 }}>{hrStr}</span>
               </div>

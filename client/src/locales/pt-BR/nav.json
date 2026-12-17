@@ -99,7 +99,13 @@
   },
   "profileSheet": {
     "openProfile": "Abrir seu perfil",
-    "signOut": "Sair"
+    "signOut": "Sair",
+    "appearance": "Aparência",
+    "theme": {
+      "system": "Auto",
+      "light": "Claro",
+      "dark": "Escuro"
+    }
   },
   "roles": {
     "athlete": "atleta",

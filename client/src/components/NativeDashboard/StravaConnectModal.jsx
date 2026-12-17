@@ -188,7 +188,7 @@ export default function StravaConnectModal({ open, onClose, title, subtitle, hig
         >
           <div
             className="mx-auto"
-            style={{ width: 44, height: 5, borderRadius: 999, background: '#d1d5db' }}
+            style={{ width: 44, height: 5, borderRadius: 999, background: 'var(--lc-line-300)' }}
           />
         </div>
 

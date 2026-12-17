@@ -10,13 +10,13 @@
 import { PMC_COLORS, pmcDefaultZoomWindow } from './pmcChartAxes';
 import tc from '../i18n/content';
 
-/** iOS system palette for the chrome; the three series keep their own colours. */
+/** iOS system palette for the chrome (theme tokens: light and dark); the three series keep their own colours. */
 export const PMC_CHROME = {
-  label: '#000000',
-  secondary: 'rgba(60,60,67,0.6)',
-  tertiary: 'rgba(60,60,67,0.3)',
-  separator: 'rgba(60,60,67,0.14)',
-  fill: 'rgba(118,118,128,0.12)',
+  label: 'var(--lc-ios-label)',
+  secondary: 'var(--lc-ios-secondary)',
+  tertiary: 'var(--lc-ios-tertiary)',
+  separator: 'var(--lc-ios-separator)',
+  fill: 'var(--lc-ios-fill)',
 };
 export const PMC_FONT = '-apple-system, "SF Pro Text", "SF Pro Display", system-ui, sans-serif';
 

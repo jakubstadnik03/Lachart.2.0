@@ -255,21 +255,21 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
         const dayBg = isSelected
           ? 'linear-gradient(160deg,#5E6590,#767EB5)'
           : isToday
-          ? 'rgba(118,126,181,.12)'
+          ? 'rgba(var(--lc-brand-rgb),.12)'
           : 'transparent';
 
         const dayBorder = isSelected
           ? '1.5px solid rgba(255,255,255,.3)'
           : isToday
-          ? '1.5px solid rgba(118,126,181,.25)'
+          ? '1.5px solid rgba(var(--lc-brand-rgb),.25)'
           : '1.5px solid transparent';
 
         const dayBoxShadow = isSelected
-          ? '0 4px 14px -4px rgba(94,101,144,.55)'
+          ? '0 4px 14px -4px rgba(var(--lc-brand2-rgb),.55)'
           : 'none';
 
-        const numColor   = isSelected ? '#fff' : isToday ? '#5E6590' : !hasActs && !isPlan ? 'rgba(10,14,26,.28)' : '#0A0E1A';
-        const labelColor = isSelected ? 'rgba(255,255,255,.75)' : isToday ? '#767EB5' : '#9CA3AF';
+        const numColor   = isSelected ? '#fff' : isToday ? 'var(--lc-brand-ink)' : !hasActs && !isPlan ? 'rgba(var(--lc-ink-rgb),.28)' : 'var(--lc-ink)';
+        const labelColor = isSelected ? 'rgba(255,255,255,.75)' : isToday ? 'var(--lc-brand-ink-2)' : 'var(--lc-text-400)';
 
         // ─── Indicator area below the date number ───────────────────────────
         // Priority: if has activities → show sport icon + colored dot(s)
@@ -315,7 +315,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
               <span style={{
                 width: 6, height: 6, borderRadius: '50%', display: 'block',
                 background: 'transparent',
-                border: `1.5px dashed ${isSelected ? 'rgba(255,255,255,.5)' : 'rgba(118,126,181,.45)'}`,
+                border: `1.5px dashed ${isSelected ? 'rgba(255,255,255,.5)' : 'rgba(var(--lc-brand-rgb),.45)'}`,
               }} />
             );
           }
@@ -324,7 +324,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
           return (
             <span style={{
               width: 4, height: 4, borderRadius: '50%', display: 'block',
-              background: isSelected ? 'rgba(255,255,255,.2)' : 'rgba(118,126,181,.15)',
+              background: isSelected ? 'rgba(255,255,255,.2)' : 'rgba(var(--lc-brand-rgb),.15)',
             }} />
           );
         };
@@ -413,8 +413,8 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
               const text = tc(theme.title) || theme.category;
               if (!text) return null;
               const themeColor = dayThemePresetColor(theme.title);
-              const bg = isSelected ? 'rgba(255,255,255,.22)' : (themeColor ? `${themeColor}22` : 'rgba(94,101,144,.12)');
-              const fg = isSelected ? '#fff' : (themeColor || '#5E6590');
+              const bg = isSelected ? 'rgba(255,255,255,.22)' : (themeColor ? `${themeColor}22` : 'rgba(var(--lc-brand2-rgb),.12)');
+              const fg = isSelected ? '#fff' : (themeColor || 'var(--lc-brand-ink)');
               return (
                 <span style={{
                   marginTop: 2, maxWidth: '100%', padding: '1px 4px', borderRadius: 4,
@@ -437,7 +437,7 @@ export default function WeekStrip({ activities = [], plannedWorkouts = [], dayPl
 
               const totalsColor = isSelected
                 ? 'rgba(255,255,255,.85)'
-                : tot.planned ? '#9CA3AF' : '#5E6590';
+                : tot.planned ? 'var(--lc-text-400)' : 'var(--lc-brand-ink)';
 
               return (
                 <div style={{
@@ -466,11 +466,11 @@ const styles = {
     gridTemplateColumns: 'repeat(7,1fr)',
     gap: 3,
     padding: '6px 6px',
-    background: 'rgba(255,255,255,.65)',
+    background: 'rgba(var(--lc-glass-rgb),.65)',
     backdropFilter: 'blur(22px) saturate(170%)',
     WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-    border: '1px solid rgba(255,255,255,.7)',
-    boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+    border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+    boxShadow: 'var(--lc-card-shadow)',
     borderRadius: 16,
   },
   toolbar: {
@@ -480,8 +480,8 @@ const styles = {
   navBtn: {
     width: 30, height: 30, borderRadius: 999,
     border: 'none',
-    background: 'rgba(255,255,255,.55)',
-    color: '#5E6590',
+    background: 'rgba(var(--lc-glass-rgb),.55)',
+    color: 'var(--lc-brand-ink)',
     boxShadow: '0 1px 4px -1px rgba(10,14,26,.06)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     cursor: 'pointer', fontFamily: 'inherit',
@@ -492,7 +492,7 @@ const styles = {
     display: 'flex', alignItems: 'center', gap: 8,
   },
   weekLabel: {
-    fontSize: 11.5, fontWeight: 700, color: '#0A0E1A',
+    fontSize: 11.5, fontWeight: 700, color: 'var(--lc-ink)',
     letterSpacing: '0.04em', textTransform: 'uppercase',
     fontVariantNumeric: 'tabular-nums',
   },

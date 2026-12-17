@@ -29,21 +29,21 @@ export default function TrackerPromptThresholds({ test, caption }) {
 
   const cell = (label, value, hr) => (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 2 }}>{label}</div>
-      <div style={{ fontSize: 17, fontWeight: 700, color: '#111827', fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ fontSize: 11, color: 'var(--lc-text-500)', marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--lc-text-900)', fontVariantNumeric: 'tabular-nums' }}>
         {value}
       </div>
       {hr ? (
-        <div style={{ fontSize: 11, color: '#6b7280', fontVariantNumeric: 'tabular-nums' }}>{hr} bpm</div>
+        <div style={{ fontSize: 11, color: 'var(--lc-text-500)', fontVariantNumeric: 'tabular-nums' }}>{hr} bpm</div>
       ) : null}
     </div>
   );
 
   return (
-    <div style={{ background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 14, padding: 14 }}>
+    <div style={{ background: 'var(--lc-fill-50)', border: '1px solid var(--lc-line-200)', borderRadius: 14, padding: 14 }}>
       <div style={{
         fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase',
-        color: '#9ca3af', marginBottom: 10,
+        color: 'var(--lc-text-400)', marginBottom: 10,
       }}>
         {caption === undefined ? t('trackerPrompt.caption') : caption}
       </div>

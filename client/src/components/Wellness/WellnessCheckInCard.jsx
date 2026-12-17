@@ -63,7 +63,7 @@ function FrequencySelect({ frequency, onChange, saving, native }) {
   if (native) {
     return (
       <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-        <span style={{ fontSize: 9.5, fontWeight: 800, color: '#9CA3AF', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+        <span style={{ fontSize: 9.5, fontWeight: 800, color: 'var(--lc-text-400)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
           {tr('w.ask')}
         </span>
         {/* 14px or iOS zooms the page on focus. */}
@@ -72,8 +72,8 @@ function FrequencySelect({ frequency, onChange, saving, native }) {
           disabled={saving}
           onChange={handle}
           style={{
-            fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: '#5E6590',
-            background: 'rgba(118,126,181,.12)', border: 'none', borderRadius: 9,
+            fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: 'var(--lc-brand-ink)',
+            background: 'rgba(var(--lc-brand-rgb),.12)', border: 'none', borderRadius: 9,
             padding: '4px 8px', WebkitAppearance: 'none', appearance: 'none',
           }}
         >
@@ -220,13 +220,13 @@ export default function WellnessCheckInCard({
 
   const header = native ? (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-      <ClipboardCheck size={16} color="#767EB5" />
-      <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>{tr('w.wellness')}</span>
+      <ClipboardCheck size={16} color="var(--lc-brand-ink-2)" />
+      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--lc-text-900)' }}>{tr('w.wellness')}</span>
       <span style={{ marginLeft: 'auto' }}>
         {canSetFrequency ? (
           <FrequencySelect native frequency={frequency} onChange={changeFrequency} saving={savingFreq} />
         ) : (
-          <span style={{ fontSize: 10.5, fontWeight: 800, color: '#5E6590', background: 'rgba(118,126,181,.12)', borderRadius: 8, padding: '3px 8px' }}>
+          <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--lc-brand-ink)', background: 'rgba(var(--lc-brand-rgb),.12)', borderRadius: 8, padding: '3px 8px' }}>
             {frequencyText('asked', frequency)}
           </span>
         )}
@@ -263,7 +263,7 @@ export default function WellnessCheckInCard({
         <WellnessTrendView summary={summary} variant={variant} />
       ) : viewerIsCoach ? (
         native
-          ? <div style={{ fontSize: 12, lineHeight: 1.45, color: '#6B7280' }}>{emptyCoachText}</div>
+          ? <div style={{ fontSize: 12, lineHeight: 1.45, color: 'var(--lc-text-500)' }}>{emptyCoachText}</div>
           : <p className="text-xs text-gray-500">{emptyCoachText}</p>
       ) : null}
 
@@ -275,7 +275,7 @@ export default function WellnessCheckInCard({
           className={native ? undefined : 'mt-2 text-xs font-medium text-blue-600'}
           style={native ? {
             marginTop: 10, background: 'none', border: 'none', padding: 0, fontFamily: 'inherit',
-            fontSize: 12.5, fontWeight: 700, color: '#5E6590', cursor: 'pointer',
+            fontSize: 12.5, fontWeight: 700, color: 'var(--lc-brand-ink)', cursor: 'pointer',
           } : undefined}
         >
           {checkedInToday ? tr('w.edit') : tr('w.anyway')}

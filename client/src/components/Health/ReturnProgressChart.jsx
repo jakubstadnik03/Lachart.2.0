@@ -28,9 +28,9 @@ const tr = getFixedT('health');
 const COLORS = {
   ok: '#2563EB',
   breach: '#DC2626',
-  preInjury: '#CBD5E1',
+  preInjury: 'var(--lc-line-slate)',
   ceiling: '#EA580C',
-  baseline: '#94A3B8',
+  baseline: 'var(--lc-slate-400)',
   pace: '#0F766E',
   fastest: '#7C3AED',
   cap: '#EA580C',
@@ -78,7 +78,7 @@ function ChartTooltip({ active, payload, mode }) {
             {row.sessions ? ` ${tr('p.inSessions', { count: row.sessions })}` : ''}
           </div>
           {row.ceilingKm != null && (
-            <div style={{ color: row.breachedVolume ? COLORS.breach : '#6B7280' }}>
+            <div style={{ color: row.breachedVolume ? COLORS.breach : 'var(--lc-text-500)' }}>
               {tr('p.ceiling', { km: row.ceilingKm.toFixed(1) })}
               {row.breachedVolume ? ` ${tr('p.over')}` : ''}
             </div>
@@ -96,7 +96,7 @@ function ChartTooltip({ active, payload, mode }) {
             <div className="text-gray-500">{tr('p.fastest', { pace: `${fmtPaceSec(row.fastestPaceSec)} ${PACE_UNIT()}` })}</div>
           )}
           {row.capPaceSec != null && (
-            <div style={{ color: row.breachedSpeed ? COLORS.breach : '#6B7280' }}>
+            <div style={{ color: row.breachedSpeed ? COLORS.breach : 'var(--lc-text-500)' }}>
               {tr('p.speedCeiling', { pace: `${fmtPaceSec(row.capPaceSec)} ${PACE_UNIT()}` })}
               {row.breachedSpeed ? ` ${tr('p.faster')}` : ''}
             </div>
@@ -176,13 +176,13 @@ export default function ReturnProgressChart({ progress, loading, error }) {
       <div style={{ width: '100%', height: 210 }}>
         <ResponsiveContainer>
           <ComposedChart data={rows} margin={{ top: 6, right: 10, left: -16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--lc-slate-100)" vertical={false} />
 
             {preInjuryEnd && (
               <ReferenceArea
                 x1={rows[0].weekStart}
                 x2={preInjuryEnd}
-                fill="#F1F5F9"
+                fill="var(--lc-slate-100)"
                 fillOpacity={0.8}
                 ifOverflow="extendDomain"
               />
@@ -191,7 +191,7 @@ export default function ReturnProgressChart({ progress, loading, error }) {
             <XAxis
               dataKey="weekStart"
               tickFormatter={fmtWeek}
-              tick={{ fontSize: 10, fill: '#94A3B8' }}
+              tick={{ fontSize: 10, fill: 'var(--lc-slate-400)' }}
               axisLine={false}
               tickLine={false}
               minTickGap={28}
@@ -200,13 +200,13 @@ export default function ReturnProgressChart({ progress, loading, error }) {
             {mode === 'volume' ? (
               <>
                 <YAxis
-                  tick={{ fontSize: 10, fill: '#94A3B8' }}
+                  tick={{ fontSize: 10, fill: 'var(--lc-slate-400)' }}
                   axisLine={false}
                   tickLine={false}
                   width={34}
                   unit=" km"
                 />
-                <Tooltip content={<ChartTooltip mode="volume" />} cursor={{ fill: '#F8FAFC' }} />
+                <Tooltip content={<ChartTooltip mode="volume" />} cursor={{ fill: 'var(--lc-slate-50)' }} />
                 {baselineKm != null && (
                   <ReferenceLine
                     y={baselineKm}
@@ -248,12 +248,12 @@ export default function ReturnProgressChart({ progress, loading, error }) {
                   reversed
                   domain={['dataMin - 20', 'dataMax + 20']}
                   tickFormatter={fmtPaceSec}
-                  tick={{ fontSize: 10, fill: '#94A3B8' }}
+                  tick={{ fontSize: 10, fill: 'var(--lc-slate-400)' }}
                   axisLine={false}
                   tickLine={false}
                   width={40}
                 />
-                <Tooltip content={<ChartTooltip mode="pace" />} cursor={{ stroke: '#E2E8F0' }} />
+                <Tooltip content={<ChartTooltip mode="pace" />} cursor={{ stroke: 'var(--lc-slate-200)' }} />
                 <Line
                   type="monotone"
                   dataKey="avgPaceSec"

@@ -649,7 +649,7 @@ export default function PlannedWorkoutEditor({
         ref={sheetRef}
         style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
-          background: 'linear-gradient(180deg, rgba(255,255,255,.95), rgba(238,240,244,.98))',
+          background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.95), rgba(238,240,244,.98))',
           backdropFilter: 'blur(28px) saturate(170%)',
           WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           borderTopLeftRadius: 22, borderTopRightRadius: 22,
@@ -669,7 +669,7 @@ export default function PlannedWorkoutEditor({
         <div style={{ padding: '10px 0 4px', cursor: 'grab' }}>
           <div style={{
             width: 44, height: 4, borderRadius: 9999,
-            background: 'rgba(118,126,181,.3)', margin: '0 auto',
+            background: 'rgba(var(--lc-brand-rgb),.3)', margin: '0 auto',
           }} />
         </div>
 
@@ -683,7 +683,7 @@ export default function PlannedWorkoutEditor({
             <div style={{ fontSize: 11, fontWeight: 700, color: tint, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               {isCompleted ? tr('editor.eyebrowLinked') : tr('editor.eyebrow')}
             </div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#0A0E1A', letterSpacing: '-0.01em',
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--lc-ink)', letterSpacing: '-0.01em',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {title || tr('editor.untitled')}
             </div>
@@ -717,9 +717,9 @@ export default function PlannedWorkoutEditor({
             onClick={() => doClose.current()}
             style={{
               width: 32, height: 32, borderRadius: '50%',
-              background: 'rgba(118,126,181,.12)', border: 'none',
+              background: 'rgba(var(--lc-brand-rgb),.12)', border: 'none',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
+              color: 'var(--lc-brand-ink)', cursor: 'pointer', fontFamily: 'inherit',
               WebkitTapHighlightColor: 'transparent',
             }}
             aria-label={tr('common:actions.close')}
@@ -744,8 +744,8 @@ export default function PlannedWorkoutEditor({
                 Duration, Planned distance, Target TSS — so the same three
                 numbers sat on the sheet twice and the sheet was a screen
                 longer for it. */}
-            <div style={{ flex: 1, padding: '10px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #eef2f7' }}>
-              <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: .6, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>{tr('common:status.planned')}</div>
+            <div style={{ flex: 1, padding: '10px 12px', borderRadius: 12, background: 'var(--lc-slate-50)', border: '1px solid var(--lc-fill-soft-4)' }}>
+              <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: .6, color: 'var(--lc-slate-400)', textTransform: 'uppercase', marginBottom: 6 }}>{tr('common:status.planned')}</div>
               <DoneRow label={tr('weekly.time')}>
                 <DoneInput value={durH} onChange={setDurH} suffix="h" width={34} />
                 <DoneInput value={durM} onChange={setDurM} suffix="m" width={34} />
@@ -760,10 +760,10 @@ export default function PlannedWorkoutEditor({
             </div>
             <div style={{
               flex: 1, padding: '10px 12px', borderRadius: 12,
-              background: isCompleted ? 'rgba(34,197,94,.06)' : '#fff',
-              border: `1px solid ${isCompleted ? 'rgba(34,197,94,.25)' : '#eef2f7'}`,
+              background: isCompleted ? 'rgba(34,197,94,.06)' : 'var(--lc-surface)',
+              border: `1px solid ${isCompleted ? 'rgba(34,197,94,.25)' : 'var(--lc-fill-soft-4)'}`,
             }}>
-              <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: .6, color: isCompleted ? '#15803d' : '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>{tr('common:status.completed')}</div>
+              <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: .6, color: isCompleted ? 'var(--lc-green-ink-2)' : 'var(--lc-slate-400)', textTransform: 'uppercase', marginBottom: 6 }}>{tr('common:status.completed')}</div>
               {enteringDone ? (
                 <>
                   <DoneRow label={tr('weekly.time')}>
@@ -788,7 +788,7 @@ export default function PlannedWorkoutEditor({
           </div>
 
           {doneError && (
-            <div style={{ marginTop: 8, fontSize: 11, fontWeight: 600, color: '#b91c1c' }}>{doneError}</div>
+            <div style={{ marginTop: 8, fontSize: 11, fontWeight: 600, color: 'var(--lc-red-ink)' }}>{doneError}</div>
           )}
 
           {!isCompleted && !enteringDone && (
@@ -796,7 +796,7 @@ export default function PlannedWorkoutEditor({
               onClick={startEnteringDone}
               style={{
                 marginTop: 8, width: '100%', padding: '10px 12px', borderRadius: 12,
-                background: '#fff', border: '1px dashed #cbd5e1', color: '#475569',
+                background: 'var(--lc-surface)', border: '1px dashed var(--lc-line-slate)', color: 'var(--lc-slate-600)',
                 fontFamily: 'inherit', fontSize: 12, fontWeight: 700, cursor: 'pointer',
                 WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
               }}
@@ -810,8 +810,8 @@ export default function PlannedWorkoutEditor({
               <button
                 onClick={() => { setEnteringDone(false); setDoneError(null); }}
                 style={{
-                  flex: 1, padding: '10px 12px', borderRadius: 12, background: '#fff',
-                  border: '1px solid #e2e8f0', color: '#64748b',
+                  flex: 1, padding: '10px 12px', borderRadius: 12, background: 'var(--lc-surface)',
+                  border: '1px solid var(--lc-slate-200)', color: 'var(--lc-slate-500)',
                   fontFamily: 'inherit', fontSize: 12, fontWeight: 700, cursor: 'pointer',
                   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                 }}
@@ -846,7 +846,7 @@ export default function PlannedWorkoutEditor({
                 padding: '10px 12px', borderRadius: 12,
                 background: 'rgba(34,197,94,.08)',
                 border: '1px solid rgba(34,197,94,.25)',
-                color: '#15803d',
+                color: 'var(--lc-green-ink-2)',
                 fontFamily: 'inherit', fontSize: 12, fontWeight: 700,
                 cursor: 'pointer',
                 WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -869,15 +869,15 @@ export default function PlannedWorkoutEditor({
         {(isCompleted || pairOptions.length > 0) && (
           <div style={{ padding: '0 18px 8px' }}>
             <div style={{
-              borderRadius: 14, background: 'rgba(255,255,255,.7)',
-              border: '1px solid rgba(118,126,181,.15)', padding: '10px 12px',
+              borderRadius: 14, background: 'rgba(var(--lc-glass-rgb),.7)',
+              border: '1px solid rgba(var(--lc-brand-rgb),.15)', padding: '10px 12px',
             }}>
-              <div style={{ fontSize: 9, fontWeight: 800, color: '#9CA3AF', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>
+              <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--lc-text-400)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>
                 {isCompleted ? tr('editor.pairedSession') : tr('editor.pairWith')}
               </div>
               {isCompleted && (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: pairOptions.length ? 8 : 0 }}>
-                  <div style={{ minWidth: 0, fontSize: 12, fontWeight: 700, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ minWidth: 0, fontSize: 12, fontWeight: 700, color: 'var(--lc-text-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {linkedActivity.title || linkedActivity.name || linkedActivity.titleManual || tr('editor.activity')}
                   </div>
                   <button
@@ -886,7 +886,7 @@ export default function PlannedWorkoutEditor({
                     onClick={() => setPlanPairing(null)}
                     style={{
                       flexShrink: 0, padding: '6px 10px', borderRadius: 999,
-                      background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.25)', color: '#b91c1c',
+                      background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.25)', color: 'var(--lc-red-ink)',
                       fontFamily: 'inherit', fontSize: 11, fontWeight: 800, cursor: 'pointer',
                       WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation', opacity: pairing ? .6 : 1,
                     }}
@@ -898,7 +898,7 @@ export default function PlannedWorkoutEditor({
               {pairOptions.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {isCompleted && (
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#9CA3AF' }}>{tr('editor.pairDifferent')}</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--lc-text-400)' }}>{tr('editor.pairDifferent')}</div>
                   )}
                   {pairOptions.map((a) => {
                     const stats = activityCompletedStats(a);
@@ -910,17 +910,17 @@ export default function PlannedWorkoutEditor({
                         onClick={() => setPlanPairing(a)}
                         style={{
                           width: '100%', textAlign: 'left', padding: '9px 11px', borderRadius: 12,
-                          background: '#fff', border: '1px solid rgba(118,126,181,.22)',
+                          background: 'var(--lc-surface)', border: '1px solid rgba(var(--lc-brand-rgb),.22)',
                           fontFamily: 'inherit', cursor: 'pointer', opacity: pairing ? .6 : 1,
                           WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 12, fontWeight: 700, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--lc-text-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {a.title || a.name || a.titleManual || tr('editor.activity')}
                             </div>
-                            {stats ? <div style={{ fontSize: 10.5, color: '#6B7280' }}>{stats}</div> : null}
+                            {stats ? <div style={{ fontSize: 10.5, color: 'var(--lc-text-500)' }}>{stats}</div> : null}
                           </div>
                           <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 800, color: '#4f46e5' }}>{tr('editor.pair')}</span>
                         </div>
@@ -938,14 +938,14 @@ export default function PlannedWorkoutEditor({
           <div style={{ padding: '0 18px 4px' }}>
             <div style={{
               borderRadius: 14,
-              background: 'rgba(255,255,255,.7)',
-              border: '1px solid rgba(118,126,181,.15)',
+              background: 'rgba(var(--lc-glass-rgb),.7)',
+              border: '1px solid rgba(var(--lc-brand-rgb),.15)',
               padding: '10px 12px 6px',
               /* overflow must be visible so the hover/tap tooltip can appear above the bars */
               overflow: 'visible',
             }}>
               <div style={{
-                fontSize: 9, fontWeight: 800, color: '#9CA3AF',
+                fontSize: 9, fontWeight: 800, color: 'var(--lc-text-400)',
                 letterSpacing: '0.08em', textTransform: 'uppercase',
                 marginBottom: 6,
               }}>
@@ -1032,7 +1032,7 @@ export default function PlannedWorkoutEditor({
               border: `1px solid ${tint}33`,
             }}>
               <span style={{
-                fontSize: 9.5, fontWeight: 800, color: '#6B7280',
+                fontSize: 9.5, fontWeight: 800, color: 'var(--lc-text-500)',
                 letterSpacing: '0.08em', textTransform: 'uppercase',
               }}>
                 {tr(paceReadout.labelKey)}
@@ -1074,7 +1074,7 @@ export default function PlannedWorkoutEditor({
           {plannedWorkout?._id && (
             <div style={{
               padding: '12px 0 4px',
-              borderTop: '1px solid rgba(118,126,181,.12)',
+              borderTop: '1px solid rgba(var(--lc-brand-rgb),.12)',
             }}>
               <TrainingComments
                 trainingId={String(plannedWorkout._id)}
@@ -1088,8 +1088,8 @@ export default function PlannedWorkoutEditor({
           {error && (
             <div style={{
               padding: '8px 12px', borderRadius: 10,
-              background: '#FEF2F2', border: '1px solid #FECACA',
-              color: '#B91C1C', fontSize: 12, fontWeight: 600,
+              background: 'var(--lc-red-tint)', border: '1px solid var(--lc-red-line)',
+              color: 'var(--lc-red-ink)', fontSize: 12, fontWeight: 600,
             }}>
               {error}
             </div>
@@ -1103,7 +1103,7 @@ export default function PlannedWorkoutEditor({
               onClick={() => onEditStructure(plannedWorkout)}
               style={{
                 width: '100%', marginTop: 4, padding: '11px 12px', borderRadius: 12,
-                border: '1px solid rgba(118,126,181,.3)', background: 'rgba(118,126,181,.08)', color: '#4f46e5',
+                border: '1px solid rgba(var(--lc-brand-rgb),.3)', background: 'rgba(var(--lc-brand-rgb),.08)', color: '#4f46e5',
                 fontFamily: 'inherit', fontSize: 12.5, fontWeight: 800,
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                 cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -1147,9 +1147,9 @@ export default function PlannedWorkoutEditor({
                     flex: 1,
                     padding: '9px 8px',
                     borderRadius: 10,
-                    border: '1px solid rgba(118,126,181,.22)',
-                    background: 'rgba(118,126,181,.06)',
-                    color: '#5E6590',
+                    border: '1px solid rgba(var(--lc-brand-rgb),.22)',
+                    background: 'rgba(var(--lc-brand-rgb),.06)',
+                    color: 'var(--lc-brand-ink)',
                     fontFamily: 'inherit',
                     fontSize: 11.5,
                     fontWeight: 700,
@@ -1161,7 +1161,7 @@ export default function PlannedWorkoutEditor({
                   title={b.tip}
                 >
                   <span>{b.label}</span>
-                  <span style={{ fontSize: 9, color: '#9CA3AF', fontWeight: 500 }}>{b.tip}</span>
+                  <span style={{ fontSize: 9, color: 'var(--lc-text-400)', fontWeight: 500 }}>{b.tip}</span>
                 </button>
               ))}
             </div>
@@ -1239,7 +1239,7 @@ export default function PlannedWorkoutEditor({
                 flex: 1,
                 padding: '11px 14px', borderRadius: 12,
                 background: '#5E6590',
-                border: '1px solid #5E6590',
+                border: '1px solid var(--lc-brand-ink)',
                 color: '#fff',
                 fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700,
                 cursor: 'pointer',
@@ -1259,7 +1259,7 @@ export default function PlannedWorkoutEditor({
           <div style={{
             marginTop: 6, textAlign: 'center',
             fontSize: 11, fontWeight: 600,
-            color: saving ? '#8A8A8E' : savedAt ? '#34C759' : '#8A8A8E',
+            color: saving ? 'var(--lc-ios-grey)' : savedAt ? '#34C759' : 'var(--lc-ios-grey)',
             transition: 'color .2s ease',
           }}>
             {saving ? tr('common:actions.saving') : savedAt ? tr('common:status.saved') : tr('editor.autosaveHint')}
@@ -1278,7 +1278,7 @@ export default function PlannedWorkoutEditor({
 function DoneRow({ label, children }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, padding: '2px 0' }}>
-      <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>{label}</span>
+      <span style={{ fontSize: 11, color: 'var(--lc-slate-400)', fontWeight: 600 }}>{label}</span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>{children}</span>
     </div>
   );
@@ -1296,8 +1296,8 @@ function DoneInput({ value, onChange, suffix = null, width = 44, decimal = false
         onChange={(e) => onChange(clean(e.target.value))}
         inputMode={decimal ? 'decimal' : 'numeric'}
         style={{
-          width, padding: '2px 5px', borderRadius: 7, border: '1px solid #cbd5e1',
-          background: '#fff', color: '#0f172a', fontFamily: 'inherit',
+          width, padding: '2px 5px', borderRadius: 7, border: '1px solid var(--lc-line-slate)',
+          background: 'var(--lc-surface)', color: 'var(--lc-slate-900)', fontFamily: 'inherit',
           // Matches the Planned column beside it: same size, same weight. The
           // inputs were bigger and bold, so the two halves of one comparison
           // did not read as a pair.
@@ -1305,7 +1305,7 @@ function DoneInput({ value, onChange, suffix = null, width = 44, decimal = false
           fontVariantNumeric: 'tabular-nums',
         }}
       />
-      {suffix ? <span style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>{suffix}</span> : null}
+      {suffix ? <span style={{ fontSize: 10, color: 'var(--lc-slate-400)', fontWeight: 700 }}>{suffix}</span> : null}
     </span>
   );
 }
@@ -1314,10 +1314,10 @@ function DoneInput({ value, onChange, suffix = null, width = 44, decimal = false
 function PvcRow({ label, value, muted = false }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, padding: '2px 0' }}>
-      <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>{label}</span>
+      <span style={{ fontSize: 11, color: 'var(--lc-slate-400)', fontWeight: 600 }}>{label}</span>
       <span style={{
         fontSize: 13, fontWeight: 800, fontVariantNumeric: 'tabular-nums',
-        color: muted ? '#cbd5e1' : '#0f172a',
+        color: muted ? 'var(--lc-line-slate)' : 'var(--lc-slate-900)',
       }}>{value}</span>
     </div>
   );
@@ -1327,7 +1327,7 @@ function Field({ label, children }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
       <span style={{
-        fontSize: 9.5, fontWeight: 800, color: '#6B7280',
+        fontSize: 9.5, fontWeight: 800, color: 'var(--lc-text-500)',
         letterSpacing: '0.08em', textTransform: 'uppercase',
       }}>
         {label}
@@ -1340,11 +1340,11 @@ function Field({ label, children }) {
 const input = {
   width: '100%',
   fontFamily: 'inherit', fontSize: 14, fontWeight: 600,
-  color: '#0A0E1A',
+  color: 'var(--lc-ink)',
   padding: '10px 12px',
   borderRadius: 10,
-  border: '1px solid rgba(118,126,181,.22)',
-  background: 'rgba(255,255,255,.7)',
+  border: '1px solid rgba(var(--lc-brand-rgb),.22)',
+  background: 'rgba(var(--lc-glass-rgb),.7)',
   outline: 'none',
   WebkitAppearance: 'none',
   appearance: 'none',

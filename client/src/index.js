@@ -1,11 +1,18 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
+import './styles/themeTokens.css';
+import './styles/themeDark.css';
+import './styles/motion.css';
 import App from './App';
 import { TrainingProvider } from "./context/TrainingContext";
 import { setMockUser } from "./mock/mockApi";
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { initI18n } from './i18n';
+import { Capacitor } from '@capacitor/core';
+import { applyInitialTheme } from './utils/themeMode';
+
+applyInitialTheme(Capacitor.isNativePlatform());
 
 setMockUser(); 
 const root = ReactDOM.createRoot(document.getElementById("root"));

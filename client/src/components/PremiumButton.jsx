@@ -3,7 +3,7 @@ import { SparklesIcon } from '@heroicons/react/24/solid';
 
 /** The Premium look, shared by the locked cards and the full-screen offer. */
 export const PREMIUM_GRADIENT = 'linear-gradient(135deg, #8B7FF0 0%, #6C6FD6 45%, #4A4FA8 100%)';
-export const PREMIUM_DEEP = 'linear-gradient(160deg, #141833 0%, #262B5C 55%, #3D3F8F 100%)';
+export const PREMIUM_DEEP = 'linear-gradient(160deg, var(--lc-indigo-ink-2) 0%, #262B5C 55%, #3D3F8F 100%)';
 
 const KEYFRAMES = `
 @keyframes lcPremiumShine { 0% { transform: translateX(-120%) skewX(-20deg); } 60%, 100% { transform: translateX(260%) skewX(-20deg); } }
@@ -33,7 +33,7 @@ export function PremiumButton({ children, onClick, disabled = false, size = 'md'
       {!disabled && (
         <span aria-hidden="true" style={{
           position: 'absolute', top: 0, bottom: 0, left: 0, width: '40%',
-          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent)',
+          background: 'linear-gradient(90deg, transparent, rgba(var(--lc-glass-rgb),.35), transparent)',
           animation: 'lcPremiumShine 3.2s ease-in-out infinite',
         }} />
       )}

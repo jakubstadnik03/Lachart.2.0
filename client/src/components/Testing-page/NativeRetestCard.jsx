@@ -17,19 +17,19 @@ import { getLocale } from '../../i18n/format';
 
 const BTN = {
   padding: '8px 12px', borderRadius: 10,
-  background: 'rgba(255,255,255,.6)',
-  border: '1.5px solid #767EB5', color: '#5E6590',
+  background: 'rgba(var(--lc-glass-rgb),.6)',
+  border: '1.5px solid var(--lc-brand-ink-2)', color: 'var(--lc-brand-ink)',
   fontFamily: 'inherit', fontSize: 12, fontWeight: 700,
   cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
 };
 
 const BTN_PRIMARY = {
-  ...BTN, background: '#767EB5', color: '#fff', border: '1.5px solid #767EB5',
+  ...BTN, background: '#767EB5', color: '#fff', border: '1.5px solid var(--lc-brand-ink-2)',
 };
 
 const LINK = {
   background: 'none', border: 'none', padding: '8px 4px',
-  color: '#6B7280', fontFamily: 'inherit', fontSize: 11.5, fontWeight: 600,
+  color: 'var(--lc-text-500)', fontFamily: 'inherit', fontSize: 11.5, fontWeight: 600,
   cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
 };
 
@@ -50,21 +50,21 @@ export default function NativeRetestCard({ test, newerTestAt = null, onChanged, 
   };
 
   const Err = error
-    ? <div style={{ marginTop: 8, fontSize: 11, color: '#B84238' }}>{error}</div>
+    ? <div style={{ marginTop: 8, fontSize: 11, color: 'var(--lc-red-ink-3)' }}>{error}</div>
     : null;
 
   if (status === 'scheduled' && !picking) {
     return (
       <GlassCard>
         <SectionTitle>{t('retest.nextTest')}</SectionTitle>
-        <div style={{ marginTop: 6, fontSize: 13, fontWeight: 700, color: '#0A0E1A' }}>
+        <div style={{ marginTop: 6, fontSize: 13, fontWeight: 700, color: 'var(--lc-ink)' }}>
           {fmt(retest.dueAt)}
         </div>
-        <div style={{ marginTop: 2, fontSize: 11.5, color: '#6B7280' }}>
+        <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--lc-text-500)' }}>
           {t('retest.remindHere', { when: days === 0 ? t('common:time.today') : t('retest.inDays', { count: days }) })}
         </div>
         <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
-          <button type="button" style={{ ...LINK, color: '#5E6590' }} onClick={() => setPicking(true)} disabled={busy}>
+          <button type="button" style={{ ...LINK, color: 'var(--lc-brand-ink)' }} onClick={() => setPicking(true)} disabled={busy}>
             {t('retest.change')}
           </button>
           <button type="button" style={LINK} onClick={clear} disabled={busy}>{t('common:actions.remove')}</button>
@@ -79,7 +79,7 @@ export default function NativeRetestCard({ test, newerTestAt = null, onChanged, 
     return (
       <GlassCard>
         <SectionTitle>{overdue ? t('retest.nativeDue') : t('retest.nativeToday')}</SectionTitle>
-        <div style={{ marginTop: 6, fontSize: 11.5, color: '#4B5563', lineHeight: 1.45 }}>
+        <div style={{ marginTop: 6, fontSize: 11.5, color: 'var(--lc-text-600)', lineHeight: 1.45 }}>
           {t('retest.nativeDueBody')}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
@@ -98,7 +98,7 @@ export default function NativeRetestCard({ test, newerTestAt = null, onChanged, 
   return (
     <GlassCard>
       <SectionTitle>{t('retest.askTitle')}</SectionTitle>
-      <div style={{ marginTop: 6, fontSize: 11.5, color: '#4B5563', lineHeight: 1.45 }}>
+      <div style={{ marginTop: 6, fontSize: 11.5, color: 'var(--lc-text-600)', lineHeight: 1.45 }}>
         {t('retest.nativeAskBody')}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>

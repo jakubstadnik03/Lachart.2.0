@@ -40,6 +40,9 @@ import {
 } from '../../utils/trainingZonesSetup';
 import { formatProfileFullName } from '../../utils/profileName';
 import i18n, { useTranslation } from '../../i18n';
+import { Capacitor } from '@capacitor/core';
+import { useLiveMotion } from '../../utils/liveMotion';
+import { THEME_PREFERENCES, useAppliedTheme, useThemePreference } from '../../utils/themeMode';
 
 const TrainingZonesModal = lazy(() => import('../Profile/TrainingZonesModal'));
 const PremiumPaywall = lazy(() => import('./PremiumPaywall'));
@@ -200,7 +203,7 @@ function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick
           <motion.div
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl"
+            className="lc-themed absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl"
             style={{
               y, opacity,
               maxHeight: '80vh',
@@ -275,7 +278,7 @@ function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick
               )}
               {!loading && notifs.length === 0 && (
                 <div className="py-12 text-center flex flex-col items-center">
-                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mb-3">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--lc-line-300)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mb-3">
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                   </svg>
@@ -343,7 +346,7 @@ function NativeTopBar({ user, onProfileTap, onBellTap, onGuideTap, guideActive, 
   return (
     <div
       data-native-bar="top"
-      className="nl-top-bar lc-glass-bar flex-shrink-0"
+      className="lc-themed nl-top-bar lc-glass-bar flex-shrink-0"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <div className="flex items-center justify-between px-4 h-11">
@@ -368,7 +371,7 @@ function NativeTopBar({ user, onProfileTap, onBellTap, onGuideTap, guideActive, 
             <Icon
               d={ICONS.guide}
               size={22}
-              stroke={guideActive ? 'var(--color-primary, #6366f1)' : '#9ca3af'}
+              stroke={guideActive ? 'var(--color-primary, #6366f1)' : 'var(--lc-text-400)'}
               strokeWidth={guideActive ? 2.2 : 1.8}
             />
           </button>
@@ -382,7 +385,7 @@ function NativeTopBar({ user, onProfileTap, onBellTap, onGuideTap, guideActive, 
             <Icon
               d={ICONS.bell}
               size={22}
-              stroke={unreadCount > 0 ? 'var(--color-primary, #6366f1)' : '#9ca3af'}
+              stroke={unreadCount > 0 ? 'var(--color-primary, #6366f1)' : 'var(--lc-text-400)'}
               strokeWidth={unreadCount > 0 ? 2.2 : 1.8}
             />
             {unreadCount > 0 && (
@@ -438,7 +441,7 @@ function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statu
   /* ── Collapsed: icon-only strip ── */
   if (collapsed) {
     return (
-      <div className="flex-shrink-0 bg-white border-b border-gray-100"
+      <div className="lc-themed flex-shrink-0 bg-white border-b border-gray-100"
         onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <div className="flex items-center gap-1 px-3 py-1.5">
           {/* Me */}
@@ -494,7 +497,7 @@ function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statu
 
   /* ── Expanded ── */
   return (
-    <div className="flex-shrink-0 bg-white border-b border-gray-100"
+    <div className="lc-themed flex-shrink-0 bg-white border-b border-gray-100"
       onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
       {/* Top row: manage + collapse */}
       <div className="flex items-center justify-end px-3 pt-1.5 gap-1">
@@ -584,13 +587,13 @@ function NativeBottomTabBar({ tabs }) {
   return (
     <div
       data-native-bar="bottom"
-      className="nl-bottom-bar flex-shrink-0"
+      className="lc-themed nl-bottom-bar flex-shrink-0"
       style={{
         paddingBottom: 'env(safe-area-inset-bottom)',
-        background: 'rgba(255,255,255,.85)',
+        background: 'rgba(var(--lc-glass-rgb),.85)',
         backdropFilter: 'blur(18px) saturate(160%)',
         WebkitBackdropFilter: 'blur(18px) saturate(160%)',
-        borderTop: '1px solid rgba(118,126,181,.14)',
+        borderTop: '1px solid rgba(var(--lc-brand-rgb),.14)',
       }}
     >
       {/* Local keyframes for the active pill pop-in */}
@@ -659,7 +662,7 @@ function NativeBottomTabBar({ tabs }) {
                 {/* Icon */}
                 <span
                   style={{
-                    color: isActive ? '#5E6590' : '#9CA3AF',
+                    color: isActive ? 'var(--lc-brand-ink)' : 'var(--lc-text-400)',
                     transition: 'color .25s ease',
                   }}
                 >
@@ -672,7 +675,7 @@ function NativeBottomTabBar({ tabs }) {
                     fontSize: 10,
                     fontWeight: isActive ? 700 : 500,
                     lineHeight: 1,
-                    color: isActive ? '#5E6590' : '#9CA3AF',
+                    color: isActive ? 'var(--lc-brand-ink)' : 'var(--lc-text-400)',
                     transition: 'color .25s ease, font-weight .25s ease',
                   }}
                 >
@@ -700,6 +703,34 @@ function NativeBottomTabBar({ tabs }) {
 }
 
 // ─── Profile Sheet ─────────────────────────────────────────────────────────────
+// Light / dark / follow the iPhone. Dark shows on screens already drawn for it.
+function AppearanceRow() {
+  const { t } = useTranslation('nav');
+  const [pref, setPref] = useThemePreference();
+  return (
+    <div className="border-t border-gray-100 px-5 py-3 flex items-center gap-3">
+      <span className="flex-1 text-base font-medium text-gray-800">{t('profileSheet.appearance')}</span>
+      <div className="flex rounded-xl bg-gray-100 p-0.5" role="radiogroup" aria-label={t('profileSheet.appearance')}>
+        {THEME_PREFERENCES.map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={pref === key}
+            onClick={() => setPref(key)}
+            style={{ touchAction: 'manipulation' }}
+            className={`px-2.5 py-1 rounded-[10px] text-xs font-semibold transition-colors ${
+              pref === key ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+            }`}
+          >
+            {t(`profileSheet.theme.${key}`)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
   const { t } = useTranslation('nav');
   const isAdmin = user?.role === 'admin' || user?.admin === true;
@@ -730,7 +761,7 @@ function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
           <motion.div
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-3xl"
+            className="lc-themed fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-3xl"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
           >
             {/* Handle */}
@@ -776,6 +807,8 @@ function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
               ))}
             </div>
 
+            <AppearanceRow />
+
             {/* Logout */}
             <div className="border-t border-gray-100 py-2">
               <button
@@ -801,6 +834,8 @@ const NativeLayout = ({ athletes = [], athleteStatuses = {}, effectiveAthleteId,
   const { t: tr } = useTranslation('nav');
   const navigate = useNavigate();
   const location = useLocation();
+  useAppliedTheme(location.pathname);
+  useLiveMotion('nl-content-scroll', location.pathname, Capacitor.isNativePlatform());
   // Routes that take over the entire viewport — top bar, athlete bar, and
   // bottom tab bar all hide. Anything that needs to feel like a dedicated
   // session (live workout execution, future video playback) goes here.
@@ -1125,7 +1160,7 @@ const NativeLayout = ({ athletes = [], athleteStatuses = {}, effectiveAthleteId,
       inset: 0,
       display: 'flex',
       flexDirection: 'column',
-      background: '#f9fafb',
+      background: 'var(--lc-shell-bg)',
       overflow: 'hidden',
     }}>
       {/* Top bar — hidden on immersive routes so the page can use full height */}

@@ -445,5 +445,59 @@
       "u2": "Trend za 90 dní, abyste viděli blížící se vrchol",
       "u3": "Jakýkoli minulý den pro srovnání jednotlivých bloků"
     }
+  },
+  "morning": {
+    "title": "Připravenost",
+    "aria": "Ranní připravenost {{score}} ze 100",
+    "band": {
+      "ready": "Den na kvalitu",
+      "steady": "Podle plánu",
+      "easy": "Lehký den"
+    },
+    "sport": {
+      "bike": "Kolo",
+      "run": "Běh",
+      "swim": "Plavání"
+    },
+    "ceiling": {
+      "ready": "{{sport}}: intervaly až k {{threshold}}",
+      "steady": "{{sport}}: lehké části pod {{threshold}}",
+      "easy": "{{sport}}: jen lehce pod {{threshold}}"
+    },
+    "short": {
+      "hrv": "HRV",
+      "rhr": "Tep",
+      "sleep": "Spánek",
+      "form": "Forma"
+    },
+    "noZones": "Udělej laktátový test a získej svůj strop",
+    "loadOnly": "Jen ze zátěže",
+    "widgetOpen": "Otevři LaChart pro dnešek"
+  },
+  "session": {
+    "title": "Poslední trénink",
+    "aria": "{{title}}, skóre {{score}} ze 100",
+    "when": {
+      "today": "Dnes",
+      "yesterday": "Včera"
+    },
+    "band": {
+      "onPlan": "Podle plánu",
+      "good": "Dobře",
+      "partial": "Částečně",
+      "off": "Mimo plán"
+    },
+    "plan": {
+      "easy": "Plán: {{dur}} pod LT1",
+      "hard": "Plán: {{dur}} s úseky nad LT1",
+      "test": "Laktátový test",
+      "none": "Bez plánu · {{dur}}"
+    },
+    "done": {
+      "below": "{{dur}} pod LT1",
+      "between": "{{dur}} LT1–LT2",
+      "above": "{{dur}} nad LT2"
+    },
+    "noZones": "K tréninku zatím nejsou data o zónách"
   }
 }

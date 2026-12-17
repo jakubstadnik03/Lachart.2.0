@@ -412,14 +412,14 @@ function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete }) {
 
 // ─── Colours ────────────────────────────────────────────────────────────────
 const STEP_COLORS = {
-  warmup:   { bg: '#fbbf24', light: '#fef3c7', text: '#92400e' },
-  work:     { bg: '#767EB5', light: '#ede9fe', text: '#4c1d95' },
-  recovery: { bg: '#6ee7b7', light: '#d1fae5', text: '#065f46' },
-  cooldown: { bg: '#38bdf8', light: '#e0f2fe', text: '#0c4a6e' },
-  rest:     { bg: '#d1d5db', light: '#f3f4f6', text: '#374151' },
+  warmup:   { bg: '#fbbf24', light: '#fef3c7', text: 'var(--lc-amber-ink-2)' },
+  work:     { bg: '#767EB5', light: 'var(--lc-violet-tint-2)', text: '#4c1d95' },
+  recovery: { bg: '#6ee7b7', light: '#d1fae5', text: 'var(--lc-green-ink-3)' },
+  cooldown: { bg: '#38bdf8', light: 'var(--lc-sky-tint-2)', text: '#0c4a6e' },
+  rest:     { bg: 'var(--lc-line-300)', light: 'var(--lc-fill-100)', text: 'var(--lc-text-700)' },
 };
 
-const ZONE_COLORS = ['#93c5fd','#86efac','#fde68a','#fb923c','#f87171'];
+const ZONE_COLORS = ['#93c5fd','#86efac','var(--lc-amber-line)','#fb923c','#f87171'];
 
 /** Chart viewBox. Module-level so the window-drag handlers can use it without
  *  reaching forward to a const declared later in the component body. */
@@ -983,14 +983,14 @@ function totalDuration(steps) {
 // ─── Built-in preset catalog (exported for Templates tab) ────────────────────
 export const PRESET_CATALOG = [
   // ── Bike ────────────────────────────────────────────────────────────────────
-  { key: 'threshold_intervals', name: 'Threshold Intervals', sport: 'bike', cat: 'lt2',       desc: '5×8min @LT2',                 color: '#767EB5' },
+  { key: 'threshold_intervals', name: 'Threshold Intervals', sport: 'bike', cat: 'lt2',       desc: '5×8min @LT2',                 color: 'var(--lc-brand-ink-2)' },
   { key: 'bike_2x20',           name: '2×20 Threshold',      sport: 'bike', cat: 'lt2',       desc: '2×20min @LT2 + 5min easy',    color: '#5b21b6' },
   { key: 'sweet_spot',          name: 'Sweet Spot',          sport: 'bike', cat: 'tempo',     desc: '3×15min @88-93%FTP',          color: '#f97316' },
   { key: 'bike_ss_4x10',        name: 'Sweet Spot 4×10',     sport: 'bike', cat: 'tempo',     desc: '4×10min @90%FTP + 3min',      color: '#fb923c' },
   { key: 'tempo',               name: 'Tempo',               sport: 'bike', cat: 'tempo',     desc: '2×20min @90%LT2',             color: '#dc2626' },
   { key: 'bike_z3_hour',        name: 'Zone 3 Hour',         sport: 'bike', cat: 'tempo',     desc: '60min steady Z3',             color: '#f59e0b' },
   { key: 'vo2max',              name: 'VO2max Bike',         sport: 'bike', cat: 'vo2max',    desc: '6×4min @Z5',                  color: '#ef4444' },
-  { key: 'bike_5x5',            name: 'VO2max 5×5',          sport: 'bike', cat: 'vo2max',    desc: '5×5min @Z5 + 5min easy',      color: '#b91c1c' },
+  { key: 'bike_5x5',            name: 'VO2max 5×5',          sport: 'bike', cat: 'vo2max',    desc: '5×5min @Z5 + 5min easy',      color: 'var(--lc-red-ink)' },
   { key: 'bike_3030',           name: '30/30s',              sport: 'bike', cat: 'vo2max',    desc: '2×10×(30s Z5 + 30s Z1)',      color: '#e11d48' },
   { key: 'bike_4020',           name: '40/20s',              sport: 'bike', cat: 'vo2max',    desc: '3×8×(40s Z5 + 20s Z1)',       color: '#f43f5e' },
   { key: 'bike_anaerobic',      name: 'Anaerobic 8×1',       sport: 'bike', cat: 'sprint',    desc: '8×1min @130%LT2 + 3min',      color: '#9f1239' },
@@ -1003,22 +1003,22 @@ export const PRESET_CATALOG = [
   { key: 'bike_lt1_hour',       name: 'LT1 Hour',            sport: 'bike', cat: 'lt1',       desc: '60min @LT1',                  color: '#0ea5e9' },
   { key: 'zone2',               name: 'Zone 2 Ride',         sport: 'bike', cat: 'zone2',     desc: '60min steady Z2',             color: '#22c55e' },
   { key: 'bike_long',           name: 'Long Ride',           sport: 'bike', cat: 'endurance', desc: '2h Z2 + 3×10min tempo',       color: '#16a34a' },
-  { key: 'bike_3h',             name: 'Endurance 3h',        sport: 'bike', cat: 'endurance', desc: '3h Z2 with 2×20min Z3',       color: '#15803d' },
+  { key: 'bike_3h',             name: 'Endurance 3h',        sport: 'bike', cat: 'endurance', desc: '3h Z2 with 2×20min Z3',       color: 'var(--lc-green-ink-2)' },
   { key: 'bike_big_gear',       name: 'Big Gear Strength',   sport: 'bike', cat: 'strength',  desc: '5×5min low-cadence @85%LT2',  color: '#0ea5e9' },
   { key: 'bike_cadence',        name: 'Cadence Drills',      sport: 'bike', cat: 'technique', desc: '6×3min high cadence Z2',      color: '#06b6d4' },
-  { key: 'bike_ramp_test',      name: 'Ramp Test',           sport: 'bike', cat: 'race',      desc: '+20W every minute to failure', color: '#64748b' },
+  { key: 'bike_ramp_test',      name: 'Ramp Test',           sport: 'bike', cat: 'race',      desc: '+20W every minute to failure', color: 'var(--lc-slate-500)' },
   { key: 'bike_recovery',       name: 'Recovery Spin',       sport: 'bike', cat: 'recovery',  desc: '45min @Z1',                   color: '#86efac' },
 
   // ── Run ─────────────────────────────────────────────────────────────────────
   { key: 'run_easy',            name: 'Easy Run',            sport: 'run',  cat: 'zone2',     desc: '45min @Z2',                   color: '#86efac' },
   { key: 'run_long',            name: 'Long Run',            sport: 'run',  cat: 'endurance', desc: '90min @Z1-Z2',                color: '#22c55e' },
-  { key: 'run_long_progression', name: 'Progression Long Run', sport: 'run', cat: 'endurance', desc: '60min Z2 + 30min Z3 + 10min LT2', color: '#15803d' },
+  { key: 'run_long_progression', name: 'Progression Long Run', sport: 'run', cat: 'endurance', desc: '60min Z2 + 30min Z3 + 10min LT2', color: 'var(--lc-green-ink-2)' },
   { key: 'run_threshold',       name: 'Threshold Run',       sport: 'run',  cat: 'lt2',       desc: '2×15min @LT2',                color: '#f97316' },
   { key: 'run_tempo',           name: 'Tempo Run',           sport: 'run',  cat: 'tempo',     desc: '20min @90%LT2',               color: '#dc2626' },
   { key: 'run_cruise',          name: 'Cruise Intervals',    sport: 'run',  cat: 'lt2',       desc: '5×2km @LT2 + 90s jog',        color: '#7c3aed' },
   { key: 'run_marathon_pace',   name: 'Marathon Pace',       sport: 'run',  cat: 'race',      desc: '2×5km @LT1 + 3min jog',       color: '#ec4899' },
   { key: 'run_vo2max',          name: 'VO2max Run',          sport: 'run',  cat: 'vo2max',    desc: '6×3min @Z5 + jog',            color: '#ef4444' },
-  { key: 'run_5x2',             name: 'Intervals 5×2',       sport: 'run',  cat: 'vo2max',    desc: '5×2min @Z5 + 2min jog',       color: '#b91c1c' },
+  { key: 'run_5x2',             name: 'Intervals 5×2',       sport: 'run',  cat: 'vo2max',    desc: '5×2min @Z5 + 2min jog',       color: 'var(--lc-red-ink)' },
   { key: 'run_yasso',           name: 'Yasso 800s',          sport: 'run',  cat: 'vo2max',    desc: '8×800m @Z4 + 400m jog',       color: '#f43f5e' },
   { key: 'run_mile_repeats',    name: 'Mile Repeats',        sport: 'run',  cat: 'lt2',       desc: '4×1600m @LT2 + 3min jog',     color: '#8b5cf6' },
   { key: 'run_fartlek',         name: 'Fartlek',             sport: 'run',  cat: 'tempo',     desc: '10×1min fast + 1min jog',     color: '#a855f7' },
@@ -1044,7 +1044,7 @@ export const PRESET_CATALOG = [
   { key: 'swim_pyramid',        name: 'Pyramid',             sport: 'swim', cat: 'lt2',       desc: '400-300-200-100m @LT2',       color: '#6366f1' },
   { key: 'swim_pull',           name: 'Pull Set',            sport: 'swim', cat: 'tempo',     desc: '3×400m @90%LT2',              color: '#a855f7' },
   { key: 'swim_sprint',         name: 'Sprint Set',          sport: 'swim', cat: 'sprint',    desc: '12×25m @Z5 + 30s rest',       color: '#ef4444' },
-  { key: 'swim_16x25',          name: 'Sprint 16×25',        sport: 'swim', cat: 'sprint',    desc: '16×25m max + 40s rest',       color: '#b91c1c' },
+  { key: 'swim_16x25',          name: 'Sprint 16×25',        sport: 'swim', cat: 'sprint',    desc: '16×25m max + 40s rest',       color: 'var(--lc-red-ink)' },
   { key: 'swim_vo2_8x50',       name: 'VO2max 8×50',         sport: 'swim', cat: 'vo2max',    desc: '8×50m @Z5 + 30s rest',        color: '#f43f5e' },
   { key: 'swim_warmup_drills',  name: 'Drill Focus',         sport: 'swim', cat: 'technique', desc: 'WU + 8×50m drills + CD',      color: '#22c55e' },
   { key: 'swim_kick',           name: 'Kick Set',            sport: 'swim', cat: 'technique', desc: '8×50m kick + 20s rest',       color: '#f59e0b' },
@@ -1488,7 +1488,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
     const barH  = Math.max(FLOOR, watts / maxW) * H;
     const x = cx; cx += w;
     const bw = Math.max(1, w - 1);
-    let fill = STEP_COLORS[s.stepType]?.bg || '#94a3b8';
+    let fill = STEP_COLORS[s.stepType]?.bg || 'var(--lc-slate-400)';
     if (s.powerTarget?.type === 'zone') fill = ZONE_COLORS[Math.min((s.powerTarget.value||1)-1, 4)];
     return { s, i, x, w, bw, barH, watts: Math.round(watts), fill, dur, powerLabel: formatTargetLabel(s.powerTarget) };
   });
@@ -1532,7 +1532,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
           } else {
             shape = <rect key={`sh${i}`} x={x} y={H-barH} width={bw} height={barH} fill={fill} rx={2}
               opacity={isBeingMoved ? 0.35 : baseOpacity}
-              stroke={isDraft ? fill : (isMoveTarget ? '#767EB5' : 'none')}
+              stroke={isDraft ? fill : (isMoveTarget ? 'var(--lc-brand-ink-2)' : 'none')}
               strokeDasharray={isDraft ? '3 2' : undefined}
               strokeWidth={isDraft ? 1.5 : (isMoveTarget ? 2 : 0)} />;
           }
@@ -1592,11 +1592,11 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
                 const sub = formatStepPreviewSubLabel(s, context, dur);
                 return (
                   <>
-                    <text x={xc} y={Math.max(H - barH - (sub ? 12 : 4), 10)} textAnchor="middle" fontSize={10} fill={isDragging ? '#1e293b' : '#475569'} fontWeight="600" fontFamily="system-ui,sans-serif">
+                    <text x={xc} y={Math.max(H - barH - (sub ? 12 : 4), 10)} textAnchor="middle" fontSize={10} fill={isDragging ? 'var(--lc-slate-800)' : 'var(--lc-slate-600)'} fontWeight="600" fontFamily="system-ui,sans-serif">
                       {primary}
                     </text>
                     {sub && w > 44 && (
-                      <text x={xc} y={Math.max(H - barH - 2, 18)} textAnchor="middle" fontSize={8} fill={isDragging ? '#64748b' : '#94a3b8'} fontWeight="500" fontFamily="system-ui,sans-serif">
+                      <text x={xc} y={Math.max(H - barH - 2, 18)} textAnchor="middle" fontSize={8} fill={isDragging ? 'var(--lc-slate-500)' : 'var(--lc-slate-400)'} fontWeight="500" fontFamily="system-ui,sans-serif">
                         {sub}
                       </text>
                     )}
@@ -1661,7 +1661,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
           return (
             <g>
               <line x1={0} y1={y} x2={W} y2={y} stroke="#f87171" strokeWidth={1} strokeDasharray="5 4" opacity={0.7}/>
-              <rect x={W - lw - 2} y={y - 9} width={lw} height={12} rx={3} fill="#fef2f2" opacity={0.9}/>
+              <rect x={W - lw - 2} y={y - 9} width={lw} height={12} rx={3} fill="var(--lc-red-tint)" opacity={0.9}/>
               <text x={W - 2 - lw / 2} y={y + 0.5} textAnchor="middle" fontSize={8} fill="#ef4444" fontWeight="700" fontFamily="system-ui,sans-serif">
                 LT2 {ltLabels.lt2}
               </text>
@@ -1674,7 +1674,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
           return (
             <g>
               <line x1={0} y1={y} x2={W} y2={y} stroke="#34d399" strokeWidth={1} strokeDasharray="5 4" opacity={0.7}/>
-              <rect x={W - lw - 2} y={y - 9} width={lw} height={12} rx={3} fill="#f0fdf4" opacity={0.9}/>
+              <rect x={W - lw - 2} y={y - 9} width={lw} height={12} rx={3} fill="var(--lc-green-tint-2)" opacity={0.9}/>
               <text x={W - 2 - lw / 2} y={y + 0.5} textAnchor="middle" fontSize={8} fill="#16a34a" fontWeight="700" fontFamily="system-ui,sans-serif">
                 LT1 {ltLabels.lt1}
               </text>
@@ -2595,7 +2595,7 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
             style={{ backgroundColor: col.light, color: col.text }}
           >
             {STEP_TYPES.map((t) => (
-              <option key={t} value={t} style={{ backgroundColor: '#fff', color: '#374151' }}>
+              <option key={t} value={t} style={{ backgroundColor: 'var(--lc-surface)', color: 'var(--lc-text-700)' }}>
                 {tr(`stepTypes.${t}`)}
               </option>
             ))}

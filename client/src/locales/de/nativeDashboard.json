@@ -423,5 +423,59 @@
       "u2": "Dein 90-Tage-Trend, damit du einen Peak kommen siehst",
       "u3": "Jeder vergangene Tag, um Blöcke zu vergleichen"
     }
+  },
+  "morning": {
+    "title": "Bereitschaft",
+    "aria": "Morgendliche Bereitschaft {{score}} von 100",
+    "band": {
+      "ready": "Bereit für Qualität",
+      "steady": "Nach Plan",
+      "easy": "Lockerer Tag"
+    },
+    "sport": {
+      "bike": "Rad",
+      "run": "Lauf",
+      "swim": "Schwimmen"
+    },
+    "ceiling": {
+      "ready": "{{sport}}: Intervalle bis {{threshold}}",
+      "steady": "{{sport}}: Lockeres unter {{threshold}}",
+      "easy": "{{sport}}: nur locker unter {{threshold}}"
+    },
+    "short": {
+      "hrv": "HRV",
+      "rhr": "Ruhepuls",
+      "sleep": "Schlaf",
+      "form": "Form"
+    },
+    "noZones": "Mach einen Laktattest für deine Grenze",
+    "loadOnly": "Nur Trainingslast",
+    "widgetOpen": "Öffne LaChart für heute"
+  },
+  "session": {
+    "title": "Letzte Einheit",
+    "aria": "{{title}}, Wertung {{score}} von 100",
+    "when": {
+      "today": "Heute",
+      "yesterday": "Gestern"
+    },
+    "band": {
+      "onPlan": "Nach Plan",
+      "good": "Gut",
+      "partial": "Teilweise",
+      "off": "Neben dem Plan"
+    },
+    "plan": {
+      "easy": "Plan: {{dur}} unter LT1",
+      "hard": "Plan: {{dur}} mit Belastung über LT1",
+      "test": "Laktattest",
+      "none": "Ohne Plan · {{dur}}"
+    },
+    "done": {
+      "below": "{{dur}} unter LT1",
+      "between": "{{dur}} LT1–LT2",
+      "above": "{{dur}} über LT2"
+    },
+    "noZones": "Noch keine Zonendaten für diese Einheit"
   }
 }

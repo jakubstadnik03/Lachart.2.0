@@ -99,7 +99,13 @@
   },
   "profileSheet": {
     "openProfile": "Otevřít profil",
-    "signOut": "Odhlásit se"
+    "signOut": "Odhlásit se",
+    "appearance": "Vzhled",
+    "theme": {
+      "system": "Auto",
+      "light": "Světlý",
+      "dark": "Tmavý"
+    }
   },
   "roles": {
     "athlete": "sportovec",

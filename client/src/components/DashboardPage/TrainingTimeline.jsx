@@ -94,7 +94,7 @@ function FlowChart({ timeline, showPlan, onHover, hovered }) {
             {/* Full-height hit area — a 3px bar is impossible to hover */}
             <rect x={i * slot} y={0} width={slot} height={CHART_H} fill="transparent" />
             {p.isWeekStart ? (
-              <line x1={i * slot} y1={0} x2={i * slot} y2={CHART_H} stroke="#E5E7EB" strokeWidth="0.15" />
+              <line x1={i * slot} y1={0} x2={i * slot} y2={CHART_H} stroke="var(--lc-line-200)" strokeWidth="0.15" />
             ) : null}
             {showPlan && p.planned > 0 ? (
               <rect
@@ -102,7 +102,7 @@ function FlowChart({ timeline, showPlan, onHover, hovered }) {
                 y={CHART_H - planH}
                 width={barW * 1.36}
                 height={planH}
-                fill="#CBD5E1"
+                fill="var(--lc-line-slate)"
                 opacity={hovered === i ? 0.9 : 0.55}
                 rx="0.4"
               />
@@ -152,7 +152,7 @@ function BalanceChart({ timeline, onHover, hovered }) {
         if (p.unmeasuredSec > 0) {
           const h = (p.unmeasuredSec / maxSec) * (CHART_H - PAD_TOP);
           y -= h;
-          segments.push({ key: 'unmeasured', y, h, color: '#E5E7EB' });
+          segments.push({ key: 'unmeasured', y, h, color: 'var(--lc-line-200)' });
         }
         for (const z of ZONE_META) {
           const secs = p.zones?.[z.key] || 0;
@@ -166,7 +166,7 @@ function BalanceChart({ timeline, onHover, hovered }) {
           <g key={p.date} onMouseEnter={() => onHover(i)} onMouseLeave={() => onHover(null)}>
             <rect x={i * slot} y={0} width={slot} height={CHART_H} fill="transparent" />
             {p.isWeekStart ? (
-              <line x1={i * slot} y1={0} x2={i * slot} y2={CHART_H} stroke="#E5E7EB" strokeWidth="0.15" />
+              <line x1={i * slot} y1={0} x2={i * slot} y2={CHART_H} stroke="var(--lc-line-200)" strokeWidth="0.15" />
             ) : null}
             {segments.map((s) => (
               <rect
@@ -196,7 +196,7 @@ function PlanChart({ timeline, onHover, hovered }) {
 
   return (
     <svg viewBox={`0 0 100 ${CHART_H}`} preserveAspectRatio="none" className="w-full" style={{ height: CHART_H }}>
-      <line x1="0" y1={mid} x2="100" y2={mid} stroke="#CBD5E1" strokeWidth="0.2" />
+      <line x1="0" y1={mid} x2="100" y2={mid} stroke="var(--lc-line-slate)" strokeWidth="0.2" />
       {points.map((p, i) => {
         const x = i * slot + (slot - barW) / 2;
         const h = (Math.abs(p.delta) / maxDelta) * (mid - PAD_TOP);

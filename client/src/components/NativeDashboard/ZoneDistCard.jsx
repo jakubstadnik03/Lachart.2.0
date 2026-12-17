@@ -394,7 +394,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
         <div style={{ display: 'flex', gap: 6, marginBottom: metricOptions.length > 1 ? 7 : 11, flexWrap: 'wrap' }}>
           {sportToggles.map(({ key, label }, idx) => {
             const on = sport === key;
-            const tint = SPORT_ICON_COLORS[key] || '#6B7280';
+            const tint = SPORT_ICON_COLORS[key] || 'var(--lc-text-500)';
             return (
               <button
                 key={key}
@@ -408,9 +408,9 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   padding: key !== 'all' ? '4px 9px 4px 6px' : '4px 10px',
                   borderRadius: 9999,
-                  border: on ? '1px solid #5E6590' : '1px solid rgba(118,126,181,.18)',
-                  background: on ? '#5E6590' : 'rgba(255,255,255,.5)',
-                  color: on ? '#fff' : '#6B7280',
+                  border: on ? '1px solid var(--lc-brand-ink)' : '1px solid rgba(var(--lc-brand-rgb),.18)',
+                  background: on ? '#5E6590' : 'rgba(var(--lc-glass-rgb),.5)',
+                  color: on ? '#fff' : 'var(--lc-text-500)',
                   fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700,
                   cursor: 'pointer',
                   transition: 'background .25s ease, color .25s ease, border-color .25s ease, transform .12s ease',
@@ -446,12 +446,12 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                   padding: '3px 10px',
                   borderRadius: 9999,
                   border: on
-                    ? '1px solid rgba(94,101,144,.5)'
-                    : '1px solid rgba(118,126,181,.12)',
+                    ? '1px solid rgba(var(--lc-brand2-rgb),.5)'
+                    : '1px solid rgba(var(--lc-brand-rgb),.12)',
                   background: on
-                    ? 'rgba(94,101,144,.12)'
-                    : 'rgba(255,255,255,.35)',
-                  color: on ? '#5E6590' : '#9CA3AF',
+                    ? 'rgba(var(--lc-brand2-rgb),.12)'
+                    : 'rgba(var(--lc-glass-rgb),.35)',
+                  color: on ? 'var(--lc-brand-ink)' : 'var(--lc-text-400)',
                   fontFamily: 'inherit', fontSize: 10, fontWeight: 700,
                   cursor: 'pointer',
                   transition: 'background .2s ease, color .2s ease, border-color .2s ease, transform .12s ease',
@@ -480,14 +480,14 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
       {/* No data state */}
       {!loading && !hasData && (
         <div style={{ textAlign: 'center', padding: '16px 0' }}>
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: 6 }}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--lc-text-400)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: 6 }}>
             <line x1="12" y1="20" x2="12" y2="10" />
             <line x1="18" y1="20" x2="18" y2="4" />
             <line x1="6"  y1="20" x2="6"  y2="14" />
             <line x1="3"  y1="20" x2="21" y2="20" />
           </svg>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>{t('zoneDist.empty.title')}</div>
-          <div style={{ fontSize: 11, color: '#9CA3AF', marginTop: 3 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--lc-text-500)' }}>{t('zoneDist.empty.title')}</div>
+          <div style={{ fontSize: 11, color: 'var(--lc-text-400)', marginTop: 3 }}>
             {sport === 'bike' && metric === 'power'
               ? t('zoneDist.empty.power')
               : sport === 'all'
@@ -574,7 +574,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                       </span>
                       <span style={{
                         fontSize: 10.5, fontWeight: 600,
-                        color: isOpen ? color : '#374151',
+                        color: isOpen ? color : 'var(--lc-text-700)',
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                         transition: 'color .2s ease',
                       }}>
@@ -583,7 +583,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                     </div>
 
                     {/* Bar */}
-                    <div style={{ position: 'relative', height: 7, borderRadius: 4, background: 'rgba(118,126,181,.1)', overflow: 'hidden' }}>
+                    <div style={{ position: 'relative', height: 7, borderRadius: 4, background: 'rgba(var(--lc-brand-rgb),.1)', overflow: 'hidden' }}>
                       <div style={{
                         position: 'absolute', left: 0, top: 0, bottom: 0,
                         width: `${barW}%`, borderRadius: 4, background: color,
@@ -597,10 +597,10 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
 
                     {/* Time + % */}
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>
-                      <span style={{ fontSize: 10.5, fontWeight: 700, color: secs > 0 ? '#0A0E1A' : '#D1D5DB' }}>
+                      <span style={{ fontSize: 10.5, fontWeight: 700, color: secs > 0 ? 'var(--lc-ink)' : 'var(--lc-line-300)' }}>
                         {fmtDuration(secs)}
                       </span>
-                      <span style={{ fontSize: 9, color: secs > 0 ? '#9CA3AF' : 'transparent', fontWeight: 600, minHeight: 11 }}>
+                      <span style={{ fontSize: 9, color: secs > 0 ? 'var(--lc-text-400)' : 'transparent', fontWeight: 600, minHeight: 11 }}>
                         {secs > 0 ? `${pct.toFixed(0)}%` : '·'}
                       </span>
                     </div>
@@ -616,7 +616,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                       border: `1px solid ${color}28`,
                       animation: 'ndFadeIn .22s cubic-bezier(.22,1,.36,1) both',
                     }}>
-                      <p style={{ margin: 0, fontSize: 11, fontWeight: 500, color: '#374151', lineHeight: 1.45, marginBottom: (boundLabel || secs > 0) ? 8 : 0 }}>
+                      <p style={{ margin: 0, fontSize: 11, fontWeight: 500, color: 'var(--lc-text-700)', lineHeight: 1.45, marginBottom: (boundLabel || secs > 0) ? 8 : 0 }}>
                         {t(`zones.${key}.desc`)}
                       </p>
 
@@ -625,10 +625,10 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                           <div style={{
                             display: 'flex', alignItems: 'center', gap: 5,
-                            background: 'rgba(255,255,255,.7)', borderRadius: 7, padding: '4px 8px',
+                            background: 'rgba(var(--lc-glass-rgb),.7)', borderRadius: 7, padding: '4px 8px',
                           }}>
                             <BoundIcon />
-                            <span style={{ fontSize: 10.5, fontWeight: 700, color: '#374151', fontVariantNumeric: 'tabular-nums' }}>
+                            <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--lc-text-700)', fontVariantNumeric: 'tabular-nums' }}>
                               {boundLabel}
                             </span>
                           </div>
@@ -640,11 +640,11 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                         <div style={{ marginTop: 8, paddingTop: 7, borderTop: `1px solid ${color}20`, display: 'flex', gap: 12 }}>
                           <div>
                             <div style={{ fontSize: 9, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('zoneDist.time')}</div>
-                            <div style={{ fontSize: 12, fontWeight: 800, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>{fmtDuration(secs)}</div>
+                            <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' }}>{fmtDuration(secs)}</div>
                           </div>
                           <div>
                             <div style={{ fontSize: 9, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('zoneDist.share')}</div>
-                            <div style={{ fontSize: 12, fontWeight: 800, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>{pct.toFixed(0)}%</div>
+                            <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' }}>{pct.toFixed(0)}%</div>
                           </div>
                         </div>
                       )}
@@ -656,9 +656,9 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
           </div>
 
           {/* Total */}
-          <div style={{ borderTop: '1px solid rgba(118,126,181,.12)', marginTop: 10, paddingTop: 9, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 10, fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common:metrics.total')}</span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>{fmtDuration(totalSecs)}</span>
+          <div style={{ borderTop: '1px solid rgba(var(--lc-brand-rgb),.12)', marginTop: 10, paddingTop: 9, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--lc-text-500)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common:metrics.total')}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' }}>{fmtDuration(totalSecs)}</span>
           </div>
         </>
       )}
@@ -668,16 +668,16 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
 
 const styles = {
   card: {
-    background: 'rgba(255,255,255,.65)',
+    background: 'rgba(var(--lc-glass-rgb),.65)',
     backdropFilter: 'blur(22px) saturate(170%)',
     WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-    border: '1px solid rgba(255,255,255,.7)',
-    boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+    border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+    boxShadow: 'var(--lc-card-shadow)',
     borderRadius: 18,
     padding: '13px 14px',
   },
-  sectionLabel: { fontSize: 10.5, fontWeight: 700, color: '#0A0E1A', textTransform: 'uppercase', letterSpacing: '0.06em' },
-  seg:      { display: 'inline-flex', padding: 2, borderRadius: 9, background: 'rgba(118,126,181,.12)' },
-  segBtn:   { border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 9, fontWeight: 700, color: '#6B7280', padding: '3px 5px', borderRadius: 7, cursor: 'pointer' },
+  sectionLabel: { fontSize: 10.5, fontWeight: 700, color: 'var(--lc-ink)', textTransform: 'uppercase', letterSpacing: '0.06em' },
+  seg:      { display: 'inline-flex', padding: 2, borderRadius: 9, background: 'rgba(var(--lc-brand-rgb),.12)' },
+  segBtn:   { border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 9, fontWeight: 700, color: 'var(--lc-text-500)', padding: '3px 5px', borderRadius: 7, cursor: 'pointer' },
   segBtnOn: { background: '#5E6590', color: '#fff', boxShadow: '0 2px 6px -2px rgba(94,101,144,.5)' },
 };

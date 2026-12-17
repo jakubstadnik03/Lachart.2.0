@@ -14,7 +14,7 @@ import { useTranslation } from '../../i18n';
 
 export { stepsToLines, fmtStepSize } from '../../utils/workoutStepsText';
 
-const DOT = { warmup: '#fbbf24', work: '#767EB5', recovery: '#34d399', cooldown: '#38bdf8', rest: '#cbd5e1', group: '#767EB5' };
+const DOT = { warmup: '#fbbf24', work: 'var(--lc-brand-ink-2)', recovery: '#34d399', cooldown: '#38bdf8', rest: 'var(--lc-line-slate)', group: 'var(--lc-brand-ink-2)' };
 
 /** Hover-card body: the bar and the lines. */
 export function WorkoutStepsSummary({ title, sport, steps, note = null }) {

@@ -307,7 +307,7 @@ const LACTATE_STATS_STYLE_POWER_ZONES = [
   { zone: 2, description: 'Aerobic', color: '#1e7a9a' },
   { zone: 3, description: 'Tempo', color: '#185e7a' },
   { zone: 4, description: 'Threshold', color: '#0f425a' },
-  { zone: 5, description: 'VO2max', color: '#08263a' },
+  { zone: 5, description: 'VO2max', color: 'var(--lc-sky-ink)' },
 ];
 
 // Strava Laps Table Component
@@ -5779,13 +5779,13 @@ const FitAnalysisPage = () => {
                             >
                               <div
                                 style={{
-                                  background: 'rgba(255, 255, 255, 0.85)',
+                                  background: 'rgba(var(--lc-glass-rgb),0.85)',
                                   backdropFilter: 'blur(10px) saturate(180%)',
                                   WebkitBackdropFilter: 'blur(10px) saturate(180%)',
                                   borderRadius: '12px',
                                   padding: '12px 16px',
                                   boxShadow: '0 8px 32px rgba(139, 69, 190, 0.2), 0 0 1px rgba(139, 69, 190, 0.3) inset',
-                                  border: '1px solid rgba(255, 255, 255, 0.3)'
+                                  border: '1px solid rgba(var(--lc-glass-rgb),0.3)'
                                 }}
                               >
                                 <div className="font-bold mb-2 text-primary-dark">Training Data</div>
@@ -5813,7 +5813,7 @@ const FitAnalysisPage = () => {
                                   height: 0,
                                   borderLeft: '8px solid transparent',
                                   borderRight: '8px solid transparent',
-                                  borderTop: '8px solid rgba(255, 255, 255, 0.85)',
+                                  borderTop: '8px solid rgba(var(--lc-glass-rgb),0.85)',
                                   filter: 'drop-shadow(0 2px 4px rgba(139, 69, 190, 0.2))'
                                 }}
                               />

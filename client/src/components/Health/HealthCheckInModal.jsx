@@ -21,9 +21,9 @@ import ht from './healthText';
 const tr = getFixedT('health');
 
 const PAIN_BANDS = [
-  { max: 2, label: 'Aware of it', color: '#16A34A', bg: '#F0FDF4' },
-  { max: 5, label: 'Changes how I move', color: '#EA580C', bg: '#FFF7ED' },
-  { max: 10, label: 'Have to stop', color: '#DC2626', bg: '#FEF2F2' },
+  { max: 2, label: 'Aware of it', color: '#16A34A', bg: 'var(--lc-green-tint-2)' },
+  { max: 5, label: 'Changes how I move', color: '#EA580C', bg: 'var(--lc-orange-tint)' },
+  { max: 10, label: 'Have to stop', color: '#DC2626', bg: 'var(--lc-red-tint)' },
 ];
 
 function bandFor(value) {
@@ -173,7 +173,7 @@ function TestRow({ test, value, onChange }) {
             <div className="text-xs text-gray-500">{tr('symmetry')}</div>
             <div
               className="text-sm font-bold"
-              style={{ color: symmetry == null ? '#9CA3AF' : symmetry >= 90 ? '#16A34A' : '#EA580C' }}
+              style={{ color: symmetry == null ? 'var(--lc-text-400)' : symmetry >= 90 ? '#16A34A' : '#EA580C' }}
             >
               {symmetry == null ? '-' : `${symmetry}%`}
             </div>

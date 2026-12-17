@@ -31,9 +31,9 @@ const REGION_LABELS = {
 };
 
 const LOAD_RESPONSE_BADGE = {
-  rest: { label: 'Needs load taken off', bg: '#FEF2F2', color: '#DC2626' },
-  modified_load: { label: 'Train under the threshold', bg: '#FFF7ED', color: '#EA580C' },
-  progressive_load: { label: 'Needs loading, not rest', bg: '#F0FDF4', color: '#16A34A' },
+  rest: { label: 'Needs load taken off', bg: 'var(--lc-red-tint)', color: '#DC2626' },
+  modified_load: { label: 'Train under the threshold', bg: 'var(--lc-orange-tint)', color: '#EA580C' },
+  progressive_load: { label: 'Needs loading, not rest', bg: 'var(--lc-green-tint-2)', color: '#16A34A' },
 };
 
 export default function NewEpisodeModal({

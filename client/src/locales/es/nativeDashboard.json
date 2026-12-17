@@ -423,5 +423,59 @@
       "u2": "Tu tendencia de 90 días, para ver venir un pico",
       "u3": "Cualquier día pasado, para comparar un bloque con otro"
     }
+  },
+  "morning": {
+    "title": "Disposición",
+    "aria": "Disposición matinal {{score}} de 100",
+    "band": {
+      "ready": "Listo para calidad",
+      "steady": "Según el plan",
+      "easy": "Día suave"
+    },
+    "sport": {
+      "bike": "Bici",
+      "run": "Carrera",
+      "swim": "Natación"
+    },
+    "ceiling": {
+      "ready": "{{sport}}: intervalos hasta {{threshold}}",
+      "steady": "{{sport}}: lo suave bajo {{threshold}}",
+      "easy": "{{sport}}: solo suave bajo {{threshold}}"
+    },
+    "short": {
+      "hrv": "VFC",
+      "rhr": "FCR",
+      "sleep": "Sueño",
+      "form": "Forma"
+    },
+    "noZones": "Haz un test de lactato para tu techo",
+    "loadOnly": "Solo carga",
+    "widgetOpen": "Abre LaChart para hoy"
+  },
+  "session": {
+    "title": "Última sesión",
+    "aria": "{{title}}, puntuación {{score}} de 100",
+    "when": {
+      "today": "Hoy",
+      "yesterday": "Ayer"
+    },
+    "band": {
+      "onPlan": "Según el plan",
+      "good": "Bien",
+      "partial": "En parte",
+      "off": "Fuera del plan"
+    },
+    "plan": {
+      "easy": "Plan: {{dur}} bajo LT1",
+      "hard": "Plan: {{dur}} con trabajo sobre LT1",
+      "test": "Test de lactato",
+      "none": "Sin plan · {{dur}}"
+    },
+    "done": {
+      "below": "{{dur}} bajo LT1",
+      "between": "{{dur}} LT1–LT2",
+      "above": "{{dur}} sobre LT2"
+    },
+    "noZones": "Aún no hay datos de zonas para esta sesión"
   }
 }

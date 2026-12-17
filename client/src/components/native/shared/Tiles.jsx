@@ -20,13 +20,13 @@ export const SPORT_TINT = {
 };
 
 export const SPORT_BG = {
-  bike:  '#EFF6FF',
-  run:   '#FFF7ED',
-  swim:  '#ECFEFF',
-  hike:  '#FFFBEB',
-  walk:  '#F0FDF4',
-  gym:   '#F5F3FF',
-  other: '#F9FAFB',
+  bike:  'var(--lc-blue-tint)',
+  run:   'var(--lc-orange-tint)',
+  swim:  'var(--lc-cyan-tint)',
+  hike:  'var(--lc-amber-tint)',
+  walk:  'var(--lc-green-tint-2)',
+  gym:   'var(--lc-violet-tint)',
+  other: 'var(--lc-fill-50)',
 };
 
 export const normSport = resolveSportKey;
@@ -55,7 +55,7 @@ export function SportTile({ sport, size = 32, style }) {
 // Vertical chip showing a label, big mmol/L value, "mmol/L" subtitle.
 // Used for LT1 / LT2 lactate display.
 
-export function LacValueChip({ label, value, color = '#5E6590', style }) {
+export function LacValueChip({ label, value, color = 'var(--lc-brand-ink)', style }) {
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
@@ -64,7 +64,7 @@ export function LacValueChip({ label, value, color = '#5E6590', style }) {
       ...style,
     }}>
       <span style={{
-        fontSize: 9, fontWeight: 700, color: '#6B7280',
+        fontSize: 9, fontWeight: 700, color: 'var(--lc-text-500)',
         letterSpacing: '0.08em', textTransform: 'uppercase',
       }}>{label}</span>
       <span style={{
@@ -73,7 +73,7 @@ export function LacValueChip({ label, value, color = '#5E6590', style }) {
       }}>
         {value != null ? Number(value).toFixed(1) : '—'}
       </span>
-      <span style={{ fontSize: 9, color: '#9CA3AF', fontWeight: 600 }}>mmol/L</span>
+      <span style={{ fontSize: 9, color: 'var(--lc-text-400)', fontWeight: 600 }}>mmol/L</span>
     </div>
   );
 }
@@ -82,7 +82,7 @@ export function LacValueChip({ label, value, color = '#5E6590', style }) {
 // Inline horizontal chip: LABEL · VALUE · UNIT — colored background+border.
 // Used for "LT1 → 245 W" / "LT2 → 280 W" displays.
 
-export function ThresholdChip({ label, value, unit = 'W', color = '#5E6590' }) {
+export function ThresholdChip({ label, value, unit = 'W', color = 'var(--lc-brand-ink)' }) {
   return (
     <div style={{
       flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 5,
@@ -91,7 +91,7 @@ export function ThresholdChip({ label, value, unit = 'W', color = '#5E6590' }) {
       border: `1px solid ${color}33`,
     }}>
       <span style={{
-        fontSize: 9.5, fontWeight: 700, color: '#6B7280',
+        fontSize: 9.5, fontWeight: 700, color: 'var(--lc-text-500)',
         textTransform: 'uppercase', letterSpacing: '0.06em',
       }}>{label}</span>
       <span style={{
@@ -117,16 +117,16 @@ export function KpiTile({ label, value, style }) {
     <div style={{
       display: 'flex', flexDirection: 'column', gap: 1,
       padding: '7px 5px', borderRadius: 10,
-      background: 'rgba(255,255,255,.45)',
-      border: '1px solid rgba(255,255,255,.5)',
+      background: 'rgba(var(--lc-glass-rgb),.45)',
+      border: '1px solid rgba(var(--lc-glass-rgb),.5)',
       ...style,
     }}>
       <span style={{
-        fontSize: 9, fontWeight: 700, color: '#6B7280',
+        fontSize: 9, fontWeight: 700, color: 'var(--lc-text-500)',
         letterSpacing: '0.06em', textTransform: 'uppercase',
       }}>{label}</span>
       <span style={{
-        fontSize: 13.5, fontWeight: 700, color: '#0A0E1A',
+        fontSize: 13.5, fontWeight: 700, color: 'var(--lc-ink)',
         fontVariantNumeric: 'tabular-nums',
       }}>
         {value}
@@ -141,11 +141,11 @@ export function KpiTile({ label, value, style }) {
 export function GlassCard({ children, style, ...rest }) {
   return (
     <div {...rest} style={{
-      background: 'rgba(255,255,255,.65)',
+      background: 'rgba(var(--lc-glass-rgb),.65)',
       backdropFilter: 'blur(22px) saturate(170%)',
       WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-      border: '1px solid rgba(255,255,255,.7)',
-      boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+      border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+      boxShadow: 'var(--lc-card-shadow)',
       borderRadius: 18,
       padding: '14px 14px',
       ...style,
@@ -166,7 +166,7 @@ export function NativeSkeleton({ width = '100%', height = 12, radius = 999, styl
         width,
         height,
         borderRadius: radius,
-        background: 'linear-gradient(90deg, rgba(118,126,181,.10), rgba(118,126,181,.18), rgba(118,126,181,.10))',
+        background: 'linear-gradient(90deg, rgba(var(--lc-brand-rgb),.10), rgba(var(--lc-brand-rgb),.18), rgba(var(--lc-brand-rgb),.10))',
         ...style,
       }}
       aria-hidden="true"
@@ -205,7 +205,7 @@ export function NativeSkeletonCard({ rows = 3, style }) {
 export function SectionTitle({ children, style }) {
   return (
     <span style={{
-      fontSize: 10.5, fontWeight: 700, color: '#0A0E1A',
+      fontSize: 10.5, fontWeight: 700, color: 'var(--lc-ink)',
       textTransform: 'uppercase', letterSpacing: '0.06em',
       ...style,
     }}>

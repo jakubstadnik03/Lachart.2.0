@@ -7,7 +7,7 @@ import { getFixedT, useTranslation } from '../../i18n';
 const tr = getFixedT('training');
 
 /** Sport colours for the bars, shared with the calendar's own summaries. */
-export const SPORT_COLORS_CELL = { bike: '#767EB5', run: '#f97316', swim: '#599FD0', other: '#9ca3af' };
+export const SPORT_COLORS_CELL = { bike: 'var(--lc-brand-ink-2)', run: '#f97316', swim: '#599FD0', other: 'var(--lc-text-400)' };
 
 /**
  * WeekSummaryCell — the week's totals column.
@@ -88,7 +88,7 @@ export default function WeekSummaryCell({ weekSummary, formatHours, formatKm, us
       icon: <FireIcon className={`${cls.fire} flex-shrink-0 text-primary`} />,
       done: totalTSS, planned: plannedTSS,
       doneLabel: Math.round(totalTSS), plannedLabel: `${Math.round(plannedTSS)} TSS`,
-      color: '#767EB5',
+      color: 'var(--lc-brand-ink-2)',
     } : null,
     ...['bike', 'run', 'swim'].map(sport => {
       const done = sport === 'bike' ? distanceBike : sport === 'run' ? distanceRun : distanceSwim;

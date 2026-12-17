@@ -28,10 +28,10 @@ const TRAINING_COLOR = '#7C3AED';
 const HISTORY_COLOR = '#0D9488';
 
 const TONE_STYLE = {
-  good: { bg: '#ECFDF5', border: '#A7F3D0', text: '#065F46' },
-  warn: { bg: '#FFFBEB', border: '#FDE68A', text: '#92400E' },
-  info: { bg: '#EFF6FF', border: '#BFDBFE', text: '#1E40AF' },
-  neutral: { bg: 'rgba(255,255,255,.5)', border: 'rgba(118,126,181,.14)', text: '#0A0E1A' },
+  good: { bg: 'var(--lc-green-tint)', border: '#A7F3D0', text: 'var(--lc-green-ink-3)' },
+  warn: { bg: 'var(--lc-amber-tint)', border: 'var(--lc-amber-line)', text: 'var(--lc-amber-ink-2)' },
+  info: { bg: 'var(--lc-blue-tint)', border: '#BFDBFE', text: '#1E40AF' },
+  neutral: { bg: 'rgba(var(--lc-glass-rgb),.5)', border: 'rgba(var(--lc-brand-rgb),.14)', text: 'var(--lc-ink)' },
 };
 
 /** Matches the curve the native testing screen already draws above this card. */
@@ -53,7 +53,7 @@ function ThresholdCell({ label, testDemand, training, history, kind, storageMode
         fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
       }}>
         <span style={{ color: tint }}>{fmtDemand(est.toDemand, kind, storageMode)}</span>
-        <span style={{ color: '#9CA3AF', fontWeight: 600 }}>
+        <span style={{ color: 'var(--lc-text-400)', fontWeight: 600 }}>
           {fmtDemandDelta(est.shift, est.toDemand, kind, storageMode)}
         </span>
       </div>
@@ -72,7 +72,7 @@ function ThresholdCell({ label, testDemand, training, history, kind, storageMode
         {label}
       </span>
       <span style={{
-        fontSize: 15, fontWeight: 800, color: '#0A0E1A',
+        fontSize: 15, fontWeight: 800, color: 'var(--lc-ink)',
         fontVariantNumeric: 'tabular-nums', lineHeight: 1.15,
       }}>
         {fmtDemand(testDemand, kind, storageMode)}
@@ -89,8 +89,8 @@ function ThresholdCell({ label, testDemand, training, history, kind, storageMode
 const CURVE_MODES = [
   { key: 'training', labelKey: 'sinceTest.modeTraining', color: TRAINING_COLOR },
   { key: 'history', labelKey: 'sinceTest.modeHistory', color: HISTORY_COLOR },
-  { key: 'both', labelKey: 'sinceTest.modeBoth', color: '#475569' },
-  { key: 'test', labelKey: 'sinceTest.modeTest', color: '#5E6590' },
+  { key: 'both', labelKey: 'sinceTest.modeBoth', color: 'var(--lc-slate-600)' },
+  { key: 'test', labelKey: 'sinceTest.modeTest', color: 'var(--lc-brand-ink)' },
 ];
 
 /**
@@ -126,7 +126,7 @@ function PredictedCurve({ anchor, training, history, kind, storageMode, mode, on
     };
 
     const series = [
-      { key: 'test', pts: measured, color: '#94A3B8', dashed: true },
+      { key: 'test', pts: measured, color: 'var(--lc-slate-400)', dashed: true },
       shifted.training && { key: 'training', pts: toX(shifted.training.points), color: TRAINING_COLOR },
       shifted.history && { key: 'history', pts: toX(shifted.history.points), color: HISTORY_COLOR },
     ].filter((sr) => sr && sr.pts.length >= 3);
@@ -189,8 +189,8 @@ function PredictedCurve({ anchor, training, history, kind, storageMode, mode, on
               padding: '4px 9px', borderRadius: 999,
               fontSize: 10.5, fontWeight: 700, cursor: 'pointer',
               background: mode === m.key ? m.color : 'rgba(255,255,255,.6)',
-              color: mode === m.key ? '#fff' : '#6B7280',
-              border: `1px solid ${mode === m.key ? m.color : 'rgba(118,126,181,.18)'}`,
+              color: mode === m.key ? '#fff' : 'var(--lc-text-500)',
+              border: `1px solid ${mode === m.key ? m.color : 'rgba(var(--lc-brand-rgb),.18)'}`,
             }}
           >
             {tr(m.labelKey)}
@@ -202,7 +202,7 @@ function PredictedCurve({ anchor, training, history, kind, storageMode, mode, on
       <svg viewBox={`0 0 ${CURVE_W} ${CURVE_H}`} preserveAspectRatio="none"
         style={{ width: '100%', height: CURVE_H, display: 'block' }}>
         <line x1={PAD_X} y1={CURVE_H - PAD_Y} x2={CURVE_W - PAD_X} y2={CURVE_H - PAD_Y}
-          stroke="rgba(118,126,181,.18)" />
+          stroke="rgba(var(--lc-brand-rgb),.18)" />
         {shapes.fourMmolY > PAD_Y && shapes.fourMmolY < CURVE_H - PAD_Y && (
           <line x1={PAD_X} y1={shapes.fourMmolY} x2={CURVE_W - PAD_X} y2={shapes.fourMmolY}
             stroke="rgba(224,83,71,.25)" strokeDasharray="2 4" />
@@ -228,15 +228,15 @@ function PredictedCurve({ anchor, training, history, kind, storageMode, mode, on
         ))}
         {shapes.series.map((sr) => sr.xy.map(([x, y], i) => (
           <circle key={`${sr.key}-${i}`} cx={x} cy={y} r="2.6"
-            fill="#fff" stroke={sr.color} strokeWidth="1.4" />
+            fill="var(--lc-surface)" stroke={sr.color} strokeWidth="1.4" />
         )))}
       </svg>
 
       <div style={{
         display: 'flex', flexWrap: 'wrap', gap: 9, marginTop: 5,
-        fontSize: 9.5, fontWeight: 600, color: '#9CA3AF',
+        fontSize: 9.5, fontWeight: 600, color: 'var(--lc-text-400)',
       }}>
-        <span style={{ color: '#94A3B8' }}>{tr('sinceTest.legendTestDay')}</span>
+        <span style={{ color: 'var(--lc-slate-400)' }}>{tr('sinceTest.legendTestDay')}</span>
         {shapes.series.some((sr) => sr.key === 'training') && (
           <span style={{ color: TRAINING_COLOR }}>{tr('sinceTest.legendTraining')}</span>
         )}
@@ -362,8 +362,8 @@ export default function NativeSinceTestCard({
     return (
       <GlassCard>
         <SectionTitle>{tr('sinceTest.title')}</SectionTitle>
-        <div className="animate-pulse" style={{ marginTop: 10, height: 14, borderRadius: 8, background: 'rgba(118,126,181,.12)' }} />
-        <div className="animate-pulse" style={{ marginTop: 6, height: 34, borderRadius: 11, background: 'rgba(118,126,181,.08)' }} />
+        <div className="animate-pulse" style={{ marginTop: 10, height: 14, borderRadius: 8, background: 'rgba(var(--lc-brand-rgb),.12)' }} />
+        <div className="animate-pulse" style={{ marginTop: 6, height: 34, borderRadius: 11, background: 'rgba(var(--lc-brand-rgb),.08)' }} />
       </GlassCard>
     );
   }
@@ -378,7 +378,7 @@ export default function NativeSinceTestCard({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
         <SectionTitle>{tr('sinceTest.title')}</SectionTitle>
         {drift?.coverage?.considered ? (
-          <span style={{ fontSize: 9.5, fontWeight: 600, color: '#9CA3AF' }}>
+          <span style={{ fontSize: 9.5, fontWeight: 600, color: 'var(--lc-text-400)' }}>
             {tr('sinceTest.sessionsRead', { read: drift.coverage.compared ?? drift.coverage.read, total: drift.coverage.considered })}
           </span>
         ) : null}
@@ -394,8 +394,8 @@ export default function NativeSinceTestCard({
               style={{
                 border: 'none', borderRadius: 8, padding: '5px 14px', fontSize: 12.5, fontWeight: 700,
                 fontFamily: 'inherit', cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
-                background: kind === s ? '#fff' : 'transparent',
-                color: kind === s ? '#111827' : '#6B7280',
+                background: kind === s ? 'var(--lc-surface)' : 'transparent',
+                color: kind === s ? 'var(--lc-text-900)' : 'var(--lc-text-500)',
                 boxShadow: kind === s ? '0 1px 2px rgba(10,14,26,0.12)' : 'none',
               }}
             >
@@ -408,7 +408,7 @@ export default function NativeSinceTestCard({
       {isViewingOlder && (
         <div style={{
           marginBottom: 8, padding: '7px 10px', borderRadius: 11,
-          background: '#EFF6FF', border: '1px solid #BFDBFE',
+          background: 'var(--lc-blue-tint)', border: '1px solid #BFDBFE',
           fontSize: 10.5, fontWeight: 600, color: '#1E40AF', lineHeight: 1.45,
         }}>
           {tr(kind === 'bike' ? 'sinceTest.readAgainstBike' : 'sinceTest.readAgainstRun', { date: new Date(test.date).toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: 'numeric' }) })}
@@ -423,7 +423,7 @@ export default function NativeSinceTestCard({
         <div style={{ fontSize: 12.5, fontWeight: 800, color: tone.text, lineHeight: 1.35 }}>
           {summary.headline}
         </div>
-        <div style={{ marginTop: 3, fontSize: 10.5, fontWeight: 600, color: '#6B7280', lineHeight: 1.45 }}>
+        <div style={{ marginTop: 3, fontSize: 10.5, fontWeight: 600, color: 'var(--lc-text-500)', lineHeight: 1.45 }}>
           {summary.detail}
         </div>
       </div>
@@ -443,7 +443,7 @@ export default function NativeSinceTestCard({
           </div>
           <div style={{
             display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6,
-            fontSize: 9.5, fontWeight: 600, color: '#9CA3AF',
+            fontSize: 9.5, fontWeight: 600, color: 'var(--lc-text-400)',
           }}>
             <span>{tr('sinceTest.measured')}</span>
             {training && <span style={{ color: TRAINING_COLOR }}>{tr('sinceTest.fromTraining')}</span>}
@@ -468,7 +468,7 @@ export default function NativeSinceTestCard({
                 background: t.bg, border: `1px solid ${t.border}`,
               }}>
                 <div style={{ fontSize: 11.5, fontWeight: 800, color: t.text, lineHeight: 1.35 }}>{i.title}</div>
-                <div style={{ marginTop: 3, fontSize: 10.5, fontWeight: 500, color: '#6B7280', lineHeight: 1.5 }}>
+                <div style={{ marginTop: 3, fontSize: 10.5, fontWeight: 500, color: 'var(--lc-text-500)', lineHeight: 1.5 }}>
                   {i.body}
                 </div>
               </div>
@@ -483,8 +483,8 @@ export default function NativeSinceTestCard({
           onClick={onOpenFull}
           style={{
             marginTop: 10, width: '100%', padding: '9px 12px', borderRadius: 12,
-            background: 'rgba(118,126,181,.10)', border: '1px solid rgba(118,126,181,.18)',
-            color: '#5E6590', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+            background: 'rgba(var(--lc-brand-rgb),.10)', border: '1px solid rgba(var(--lc-brand-rgb),.18)',
+            color: 'var(--lc-brand-ink)', fontSize: 12, fontWeight: 700, cursor: 'pointer',
           }}
         >
           {tr('sinceTest.openFull')}

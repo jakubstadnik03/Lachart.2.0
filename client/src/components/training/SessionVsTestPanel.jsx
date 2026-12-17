@@ -57,11 +57,11 @@ const IOS = {
   red: '#FF3B30',
   orange: '#FF9500',
   indigo: '#5856D6',
-  label: '#000000',
-  secondary: 'rgba(60,60,67,0.6)',
-  tertiary: 'rgba(60,60,67,0.3)',
-  separator: 'rgba(60,60,67,0.14)',
-  grouped: '#F2F2F7',
+  label: 'var(--lc-ios-label)',
+  secondary: 'var(--lc-ios-secondary)',
+  tertiary: 'var(--lc-ios-tertiary)',
+  separator: 'var(--lc-ios-separator)',
+  grouped: 'var(--lc-ios-grouped)',
 };
 
 /** SF first, then whatever the platform actually has. */
@@ -70,7 +70,7 @@ const FONT = '-apple-system, "SF Pro Text", "SF Pro Display", system-ui, sans-se
 /** A card edge, hairline. iOS draws 0.5pt, not a 1px border. */
 const HAIRLINE = { boxShadow: `0 0 0 0.5px ${IOS.separator}` };
 
-const TEST_COLOR = 'rgba(60,60,67,0.35)';
+const TEST_COLOR = 'var(--lc-ios-test)';
 const NOW_COLOR = IOS.indigo;
 const LACTATE_COLOR = '#FF2D55';
 
@@ -217,7 +217,7 @@ function Dot({ cx, cy, r, color, opacity }) {
 const CONFIDENCE_UI = {
   high: { bg: 'rgba(52,199,89,0.14)', fg: '#248A3D' },
   medium: { bg: 'rgba(255,149,0,0.16)', fg: '#B25000' },
-  low: { bg: 'rgba(118,118,128,0.12)', fg: 'rgba(60,60,67,0.6)' },
+  low: { bg: 'var(--lc-ios-fill)', fg: 'var(--lc-ios-secondary)' },
 };
 
 const DRIFT_REASONS = {
@@ -646,7 +646,7 @@ function ZoneScatter({ result, anchor, governingTest, slopeFit, kind, storageMod
               dataKey="d"
               domain={chart.domain}
               tickFormatter={(v) => axisTick(v, kind, storageMode)}
-              tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
+              tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }}
               axisLine={false}
               tickLine={false}
               tickMargin={6}
@@ -655,7 +655,7 @@ function ZoneScatter({ result, anchor, governingTest, slopeFit, kind, storageMod
               type="number"
               domain={chart.hrDomain}
               tickFormatter={(v) => Math.round(v)}
-              tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
+              tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }}
               axisLine={false}
               tickLine={false}
               width={34}
@@ -778,7 +778,7 @@ function LactateVsCurve({ anchor, samples, kind, storageMode }) {
               domain={domain}
               allowDuplicatedCategory={false}
               tickFormatter={(v) => axisTick(v, kind, storageMode)}
-              tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
+              tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }}
               axisLine={false}
               tickLine={false}
               tickMargin={6}
@@ -786,7 +786,7 @@ function LactateVsCurve({ anchor, samples, kind, storageMode }) {
             <YAxis
               type="number"
               dataKey="lac"
-              tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
+              tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }}
               axisLine={false}
               tickLine={false}
               width={28}
@@ -1067,11 +1067,11 @@ function CurveShift({ anchor, projection, kind, storageMode }) {
             <XAxis
               type="number" dataKey="d" domain={chart.domain}
               tickFormatter={(v) => axisTick(v, kind, storageMode)}
-              tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
+              tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }}
               axisLine={false} tickLine={false} tickMargin={6}
             />
             <YAxis
-              type="number" tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
+              type="number" tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }}
               axisLine={false} tickLine={false} width={28}
             />
             <Tooltip
@@ -1199,11 +1199,11 @@ function ThresholdTimeline({ timeline, testMarkers, anchor, kind, storageMode })
               dataKey="ms" type="number" scale="time" domain={['dataMin', 'dataMax']}
               ticks={monthTicks}
               tickFormatter={(v) => new Date(v).toLocaleDateString(getLocale('en-GB'), { month: 'short' })}
-              tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
+              tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }}
               axisLine={false} tickLine={false} tickMargin={6}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }} axisLine={false} tickLine={false} width={42}
+              tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }} axisLine={false} tickLine={false} width={42}
               domain={['dataMin - 10', 'dataMax + 10']}
               tickFormatter={(v) => fmtDemand(v, kind, storageMode)}
             />
@@ -1498,9 +1498,9 @@ function AgainstYourZones({ data, athleteId, anchor, kind, storageMode, governin
                 <CartesianGrid stroke={IOS.separator} vertical={false} />
                 <XAxis dataKey="ms" type="number" scale="time" domain={['dataMin', 'dataMax']}
                   tickFormatter={(v) => new Date(v).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })}
-                  tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }}
+                  tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }}
                   axisLine={false} tickLine={false} tickMargin={6} />
-                <YAxis tick={{ fontSize: 11, fill: 'rgba(60,60,67,0.6)' }} axisLine={false} tickLine={false} width={34}
+                <YAxis tick={{ fontSize: 11, fill: 'var(--lc-ios-secondary)' }} axisLine={false} tickLine={false} width={34}
                   tickFormatter={(v) => (kind === 'bike' ? `${v > 0 ? '+' : ''}${Math.round(v)}` : `${v > 0 ? '+' : ''}${v.toFixed(1)}`)} />
                 <Tooltip
                   cursor={{ stroke: IOS.separator }}
@@ -1633,7 +1633,7 @@ export default function SessionVsTestPanel({
   if (tests === null) {
     return (
       <div className={`rounded-2xl p-4 ${className}`} style={{ background: IOS.grouped, fontFamily: FONT }}>
-        <div className="h-4 w-44 animate-pulse rounded-full" style={{ background: 'rgba(60,60,67,0.12)' }} />
+        <div className="h-4 w-44 animate-pulse rounded-full" style={{ background: 'var(--lc-ios-fill)' }} />
       </div>
     );
   }

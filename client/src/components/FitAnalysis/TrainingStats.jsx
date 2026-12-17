@@ -10,6 +10,7 @@ import { fmtViewerPaceBare, viewerPaceSuffix } from '../../utils/viewerUnits';
 import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
 import tc from '../../i18n/content';
+import { resolveThemeColors } from '../../utils/themeColors';
 
 /** Display / edit string for training name (covers FIT + regular + model variants). */
 function getTrainingTitleString(t) {
@@ -693,7 +694,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                 <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200 shadow-sm p-2 sm:p-4">
                   {trainingChartOption ? (
                     <ReactECharts
-                      option={trainingChartOption}
+                      option={resolveThemeColors(trainingChartOption)}
                       style={{ height: '320px', width: '100%' }}
                       className="min-h-[240px] sm:min-h-[320px]"
                       notMerge

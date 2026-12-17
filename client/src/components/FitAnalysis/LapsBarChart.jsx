@@ -96,7 +96,7 @@ export default function LapsBarChart({ laps = [], selectedLapNumber = null, onSe
   // Swim: navy-to-light-blue gradient by pace intensity.
   // Other sports: flat metric colours (legacy).
   const swimBarColor = (entry, isSelected) => {
-    if (entry.isPause) return '#e2e8f0'; // very light slate for rest stubs
+    if (entry.isPause) return 'var(--lc-slate-200)'; // very light slate for rest stubs
     const intensity = intensityMap.get(entry.lapNumber) ?? 0.5;
     // light blue #bfdbfe (slow) → dark navy #1e3a8a (fast)
     const light = [191, 219, 254];
@@ -114,11 +114,11 @@ export default function LapsBarChart({ laps = [], selectedLapNumber = null, onSe
   };
 
   const legacyBarColor = (entry, isSelected) => {
-    if (entry.isPause) return '#d1d5db';
+    if (entry.isPause) return 'var(--lc-line-300)';
     const itype = entry.intervalType;
     if (itype === 'warmup')   return isSelected ? '#d97706' : '#fbbf24';
     if (itype === 'cooldown') return isSelected ? '#0284c7' : '#38bdf8';
-    if (itype === 'recovery') return isSelected ? '#6b7280' : '#d1d5db';
+    if (itype === 'recovery') return isSelected ? 'var(--lc-text-500)' : 'var(--lc-line-300)';
     if (entry.lactate != null) return isSelected ? '#7c3aed' : '#a78bfa';
     if (entry.metric === 'power') return isSelected ? '#3b5bdb' : '#74c0fc';
     if (entry.metric === 'pace' || entry.metric === 'speed') return isSelected ? '#2f9e44' : '#8ce99a';
@@ -344,7 +344,7 @@ export default function LapsBarChart({ laps = [], selectedLapNumber = null, onSe
                 textAnchor="end"
                 dominantBaseline="middle"
                 fontSize={9}
-                fill="#9ca3af"
+                fill="var(--lc-text-400)"
                 fontFamily="system-ui, -apple-system, sans-serif"
               >
                 {fmtYValue(val)}
@@ -393,7 +393,7 @@ export default function LapsBarChart({ laps = [], selectedLapNumber = null, onSe
                             width: '100%',
                             height: 4,
                             borderRadius: '2px 2px 0 0',
-                            backgroundColor: '#cbd5e1',
+                            backgroundColor: 'var(--lc-line-slate)',
                           }}
                         />
                       </div>
@@ -491,7 +491,7 @@ export default function LapsBarChart({ laps = [], selectedLapNumber = null, onSe
                   if (entry.isPause) {
                     return (
                       <div key={entry.lapNumber} style={{ width: 5, flexShrink: 0, height: CHART_H_PX, position: 'relative' }}>
-                        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, borderRadius: '2px 2px 0 0', backgroundColor: '#d1d5db' }} />
+                        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, borderRadius: '2px 2px 0 0', backgroundColor: 'var(--lc-line-300)' }} />
                       </div>
                     );
                   }
@@ -686,7 +686,7 @@ export default function LapsBarChart({ laps = [], selectedLapNumber = null, onSe
           const TYPE_META = {
             warmup:   { label: 'Warm-up',  color: '#fbbf24' },
             work:     { label: 'Work',     color: '#74c0fc' },
-            recovery: { label: 'Rest',     color: '#d1d5db' },
+            recovery: { label: 'Rest',     color: 'var(--lc-line-300)' },
             cooldown: { label: 'Cool-down', color: '#38bdf8' },
           };
           if (!hasMultiple) return (

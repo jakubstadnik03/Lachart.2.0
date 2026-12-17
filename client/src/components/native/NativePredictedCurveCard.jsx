@@ -34,9 +34,9 @@ const LT1_COLOR = '#4BA87D';
 const LT2_COLOR = '#E05347';
 
 const CONFIDENCE = {
-  high: { labelKey: 'predicted.confidence.high', bg: '#ECFDF5', fg: '#065F46', border: '#A7F3D0' },
-  medium: { labelKey: 'predicted.confidence.medium', bg: '#EFF6FF', fg: '#1E40AF', border: '#BFDBFE' },
-  low: { labelKey: 'predicted.confidence.low', bg: '#FFFBEB', fg: '#92400E', border: '#FDE68A' },
+  high: { labelKey: 'predicted.confidence.high', bg: 'var(--lc-green-tint)', fg: 'var(--lc-green-ink-3)', border: '#A7F3D0' },
+  medium: { labelKey: 'predicted.confidence.medium', bg: 'var(--lc-blue-tint)', fg: '#1E40AF', border: '#BFDBFE' },
+  low: { labelKey: 'predicted.confidence.low', bg: 'var(--lc-amber-tint)', fg: 'var(--lc-amber-ink-2)', border: 'var(--lc-amber-line)' },
 };
 
 const ZONES = [
@@ -62,25 +62,25 @@ function ThresholdTile({ label, value, hr, lactate, color, kind, storageMode, de
         }}>{label}</span>
         {derived && (
           <span style={{
-            fontSize: 8, fontWeight: 700, color: '#9CA3AF',
-            background: 'rgba(255,255,255,.7)', borderRadius: 999, padding: '1px 5px',
+            fontSize: 8, fontWeight: 700, color: 'var(--lc-text-400)',
+            background: 'rgba(var(--lc-glass-rgb),.7)', borderRadius: 999, padding: '1px 5px',
           }}>{t('predicted.derived')}</span>
         )}
       </div>
       <span style={{
-        fontSize: 16, fontWeight: 800, color: '#0A0E1A',
+        fontSize: 16, fontWeight: 800, color: 'var(--lc-ink)',
         fontVariantNumeric: 'tabular-nums', lineHeight: 1.15,
       }}>
         {fmtDemand(thresholdToDemand(value, { kind, storageMode }), kind, storageMode)}
       </span>
       <div style={{
-        display: 'flex', gap: 5, fontSize: 10, fontWeight: 600, color: '#6B7280',
+        display: 'flex', gap: 5, fontSize: 10, fontWeight: 600, color: 'var(--lc-text-500)',
         fontVariantNumeric: 'tabular-nums',
       }}>
         {hr > 0 && (
           <span>
-            <span style={{ color: '#0A0E1A', fontWeight: 700 }}>{Math.round(hr)}</span> bpm
-            {hrPopulation ? <span style={{ color: '#9CA3AF' }}> {t('predicted.typical')}</span> : null}
+            <span style={{ color: 'var(--lc-ink)', fontWeight: 700 }}>{Math.round(hr)}</span> bpm
+            {hrPopulation ? <span style={{ color: 'var(--lc-text-400)' }}> {t('predicted.typical')}</span> : null}
           </span>
         )}
         {lactate > 0 && <span style={{ color }}>≈{Number(lactate).toFixed(1)} mmol</span>}
@@ -134,14 +134,14 @@ function ModelledCurve({ anchor, kind, storageMode }) {
         </linearGradient>
       </defs>
       <line x1={PAD_X} y1={CURVE_H - PAD_Y} x2={CURVE_W - PAD_X} y2={CURVE_H - PAD_Y}
-        stroke="rgba(118,126,181,.18)" />
+        stroke="rgba(var(--lc-brand-rgb),.18)" />
       {shape.fourMmolY > PAD_Y && shape.fourMmolY < CURVE_H - PAD_Y && (
         <line x1={PAD_X} y1={shape.fourMmolY} x2={CURVE_W - PAD_X} y2={shape.fourMmolY}
           stroke="rgba(224,83,71,.25)" strokeDasharray="2 4" />
       )}
       <rect x={Math.min(shape.lt1X, shape.lt2X)} y={PAD_Y}
         width={Math.abs(shape.lt2X - shape.lt1X)} height={CURVE_H - PAD_Y * 2}
-        fill="#94A3B8" fillOpacity={0.08} />
+        fill="var(--lc-slate-400)" fillOpacity={0.08} />
       <line x1={shape.lt1X} y1={PAD_Y} x2={shape.lt1X} y2={CURVE_H - PAD_Y}
         stroke={LT1_COLOR} strokeWidth="1.6" />
       <line x1={shape.lt2X} y1={PAD_Y} x2={shape.lt2X} y2={CURVE_H - PAD_Y}
@@ -150,7 +150,7 @@ function ModelledCurve({ anchor, kind, storageMode }) {
       <path d={shape.d} fill="none" stroke={CURVE_COLOR} strokeWidth="2.4"
         strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />
       {shape.xy.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="2.8" fill="#fff" stroke={CURVE_COLOR} strokeWidth="1.5" />
+        <circle key={i} cx={x} cy={y} r="2.8" fill="var(--lc-surface)" stroke={CURVE_COLOR} strokeWidth="1.5" />
       ))}
     </svg>
   );
@@ -166,18 +166,18 @@ function ZoneRows({ anchor, kind, storageMode }) {
   if (!rows) return null;
   const show = (v) => fmtDemand(thresholdToDemand(v, { kind, storageMode }), kind, storageMode);
   return (
-    <div style={{ marginTop: 10, borderRadius: 11, overflow: 'hidden', border: '1px solid rgba(118,126,181,.14)' }}>
+    <div style={{ marginTop: 10, borderRadius: 11, overflow: 'hidden', border: '1px solid rgba(var(--lc-brand-rgb),.14)' }}>
       {rows.map((z, i) => (
         <div key={z.label} style={{
           display: 'flex', alignItems: 'center', gap: 8, padding: '5px 9px',
-          borderBottom: i < rows.length - 1 ? '1px solid rgba(118,126,181,.08)' : 'none',
-          background: 'rgba(255,255,255,.45)',
+          borderBottom: i < rows.length - 1 ? '1px solid rgba(var(--lc-brand-rgb),.08)' : 'none',
+          background: 'rgba(var(--lc-glass-rgb),.45)',
         }}>
           <span style={{ width: 8, height: 8, borderRadius: 2, background: z.color, flexShrink: 0 }} />
-          <span style={{ fontSize: 10.5, fontWeight: 800, color: '#0A0E1A', width: 18 }}>{z.label}</span>
-          <span style={{ fontSize: 10, color: '#9CA3AF', flex: 1 }}>{t(z.nameKey)}</span>
+          <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--lc-ink)', width: 18 }}>{z.label}</span>
+          <span style={{ fontSize: 10, color: 'var(--lc-text-400)', flex: 1 }}>{t(z.nameKey)}</span>
           <span style={{
-            fontSize: 10.5, fontWeight: 700, color: '#374151', fontVariantNumeric: 'tabular-nums',
+            fontSize: 10.5, fontWeight: 700, color: 'var(--lc-text-700)', fontVariantNumeric: 'tabular-nums',
           }}>
             {show(z.from)} – {show(z.to)}
           </span>
@@ -224,7 +224,7 @@ export default function NativePredictedCurveCard({
     return (
       <GlassCard>
         <SectionTitle>{kind === 'bike' ? t('predicted.noTestBike') : t('predicted.noTestRun')}</SectionTitle>
-        <p style={{ marginTop: 6, fontSize: 11.5, lineHeight: 1.5, color: '#6B7280' }}>
+        <p style={{ marginTop: 6, fontSize: 11.5, lineHeight: 1.5, color: 'var(--lc-text-500)' }}>
           {kind === 'bike' ? t('predicted.emptyBike') : t('predicted.emptyRun')}
         </p>
         {onAddTest && (
@@ -255,7 +255,7 @@ export default function NativePredictedCurveCard({
         </span>
       </div>
 
-      <p style={{ marginTop: 6, fontSize: 11, lineHeight: 1.5, color: '#6B7280' }}>
+      <p style={{ marginTop: 6, fontSize: 11, lineHeight: 1.5, color: 'var(--lc-text-500)' }}>
         {lt2Source
           ? (anchor.hrIsPopulation
             ? t('predicted.explainSourceHr', { source: lt2Source.label })
@@ -281,10 +281,10 @@ export default function NativePredictedCurveCard({
 
       <div style={{
         marginTop: 10, padding: '9px 11px', borderRadius: 12,
-        background: 'rgba(118,126,181,.08)', border: '1px solid rgba(118,126,181,.16)',
+        background: 'rgba(var(--lc-brand-rgb),.08)', border: '1px solid rgba(var(--lc-brand-rgb),.16)',
       }}>
-        <p style={{ fontSize: 11, lineHeight: 1.5, color: '#374151', margin: 0 }}>
-          <Trans i18nKey="nativeDashboard:predicted.doTheTest" components={{ b: <strong style={{ color: '#0A0E1A' }} /> }} />
+        <p style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--lc-text-700)', margin: 0 }}>
+          <Trans i18nKey="nativeDashboard:predicted.doTheTest" components={{ b: <strong style={{ color: 'var(--lc-ink)' }} /> }} />
         </p>
         <div style={{ display: 'flex', gap: 6, marginTop: 9 }}>
           {onAddTest && (
@@ -298,8 +298,8 @@ export default function NativePredictedCurveCard({
           {onOpenFull && (
             <button type="button" onClick={onOpenFull} style={{
               flex: 1, padding: '9px 12px', borderRadius: 12,
-              background: 'rgba(255,255,255,.6)', border: '1px solid rgba(118,126,181,.18)',
-              color: '#5E6590', fontSize: 12, fontWeight: 700,
+              background: 'rgba(var(--lc-glass-rgb),.6)', border: '1px solid rgba(var(--lc-brand-rgb),.18)',
+              color: 'var(--lc-brand-ink)', fontSize: 12, fontWeight: 700,
             }}>
               {t('predicted.refine')}
             </button>

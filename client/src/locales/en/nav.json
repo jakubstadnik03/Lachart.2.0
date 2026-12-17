@@ -99,7 +99,13 @@
   },
   "profileSheet": {
     "openProfile": "Open your profile",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "appearance": "Appearance",
+    "theme": {
+      "system": "Auto",
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "roles": {
     "athlete": "athlete",

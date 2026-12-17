@@ -99,7 +99,13 @@
   },
   "profileSheet": {
     "openProfile": "Dein Profil öffnen",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "appearance": "Darstellung",
+    "theme": {
+      "system": "Auto",
+      "light": "Hell",
+      "dark": "Dunkel"
+    }
   },
   "roles": {
     "athlete": "Athlet",

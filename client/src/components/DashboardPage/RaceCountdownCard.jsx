@@ -36,11 +36,11 @@ function formatForm(tsb) {
 
 function formPillStyle(form) {
   const n = Number(form);
-  if (Number.isNaN(n)) return { background: '#F3F4F6', color: '#6B7280', border: '1px solid #E5E7EB' };
-  if (n <= -30) return { background: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA' };
-  if (n <= -10) return { background: '#FFF7ED', color: '#EA580C', border: '1px solid #FED7AA' };
-  if (n < 10) return { background: '#F3F4F6', color: '#6B7280', border: '1px solid #E5E7EB' };
-  return { background: '#F0FDF4', color: '#16A34A', border: '1px solid #BBF7D0' };
+  if (Number.isNaN(n)) return { background: 'var(--lc-fill-100)', color: 'var(--lc-text-500)', border: '1px solid var(--lc-line-200)' };
+  if (n <= -30) return { background: 'var(--lc-red-tint)', color: '#DC2626', border: '1px solid var(--lc-red-line)' };
+  if (n <= -10) return { background: 'var(--lc-orange-tint)', color: '#EA580C', border: '1px solid var(--lc-orange-line)' };
+  if (n < 10) return { background: 'var(--lc-fill-100)', color: 'var(--lc-text-500)', border: '1px solid var(--lc-line-200)' };
+  return { background: 'var(--lc-green-tint-2)', color: '#16A34A', border: '1px solid var(--lc-green-line)' };
 }
 
 function FormPill({ form }) {
@@ -253,7 +253,7 @@ export default function RaceCountdownCard({
             gap: 8,
             marginBottom: 12,
             padding: 12,
-            background: '#F8F9FC',
+            background: 'var(--lc-fill-soft-2)',
             borderRadius: 12,
           }}
         >
@@ -352,7 +352,7 @@ export default function RaceCountdownCard({
           rest={rest}
           onOpenRace={setSelectedRace}
         />
-        {addForm && <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #E5E7EB', padding: 4 }}>{addForm}</div>}
+        {addForm && <div style={{ background: 'var(--lc-surface)', borderRadius: 16, border: '1px solid var(--lc-line-200)', padding: 4 }}>{addForm}</div>}
         {raceModal}
       </div>
     );
@@ -361,8 +361,8 @@ export default function RaceCountdownCard({
   return (
     <div
       style={{
-        background: '#fff',
-        border: '1px solid #E5E7EB',
+        background: 'var(--lc-surface)',
+        border: '1px solid var(--lc-line-200)',
         borderRadius: 16,
         padding: '12px 16px 12px',
         boxShadow: '0 1px 2px rgba(15,23,42,.04)',
@@ -383,7 +383,7 @@ export default function RaceCountdownCard({
           style={{
             fontSize: 12,
             fontWeight: 800,
-            color: '#0A0E1A',
+            color: 'var(--lc-ink)',
             letterSpacing: '0.04em',
             textTransform: 'uppercase',
           }}
@@ -396,7 +396,7 @@ export default function RaceCountdownCard({
             style={{
               fontSize: 12,
               fontWeight: 700,
-              color: '#767EB5',
+              color: 'var(--lc-brand-ink-2)',
               background: 'transparent',
               border: '1px solid #767EB555',
               borderRadius: 999,
@@ -412,9 +412,9 @@ export default function RaceCountdownCard({
       {addForm}
 
       {loading ? (
-        <div style={{ fontSize: 12, color: '#9CA3AF', padding: '8px 0' }}>{t('common:status.loading')}</div>
+        <div style={{ fontSize: 12, color: 'var(--lc-text-400)', padding: '8px 0' }}>{t('common:status.loading')}</div>
       ) : !next ? (
-        <div style={{ fontSize: 12.5, color: '#9CA3AF', padding: '6px 0' }}>
+        <div style={{ fontSize: 12.5, color: 'var(--lc-text-400)', padding: '6px 0' }}>
           {editable ? t('race.noRacesEditable') : t('race.noRaces')}
         </div>
       ) : (
@@ -443,15 +443,15 @@ export default function RaceCountdownCard({
             {/* Stacks on mobile, single row on wide screens. */}
             <div className="flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-6 pr-8">
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }} className="shrink-0">
-                <span style={{ fontSize: 26, fontWeight: 800, color: '#0A0E1A', lineHeight: 1 }}>
+                <span style={{ fontSize: 26, fontWeight: 800, color: 'var(--lc-ink)', lineHeight: 1 }}>
                   {Math.max(0, days)}
                 </span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#6B7280' }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--lc-text-500)' }}>
                   {days === 0 ? t('race.raceDayLower') : t('race.daysUntil', { count: Math.max(0, days) })}
                 </span>
               </div>
               <div className="min-w-0 lg:flex-1">
-                <div style={{ fontSize: 15, fontWeight: 800, color: '#0A0E1A' }} className="truncate">{next.name}</div>
+                <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--lc-ink)' }} className="truncate">{next.name}</div>
                 <div
                   style={{
                     display: 'flex',
@@ -462,7 +462,7 @@ export default function RaceCountdownCard({
                     minWidth: 0,
                   }}
                 >
-                  <span style={{ fontSize: 11.5, color: '#6B7280' }}>
+                  <span style={{ fontSize: 11.5, color: 'var(--lc-text-500)' }}>
                     {fmtDate(next.date)}
                     {next.sport ? ` · ${sportLabel(next.sport, t)}` : ''}
                     {next.location ? ` · ${next.location}` : ''}
@@ -483,12 +483,12 @@ export default function RaceCountdownCard({
                   }}
                 >
                   {currentCTL != null && (
-                    <span style={{ color: '#6B7280', whiteSpace: 'nowrap' }}>
-                      {t('common:metrics.fitness')} <b style={{ color: '#0A0E1A' }}>{Math.round(currentCTL)}</b>
+                    <span style={{ color: 'var(--lc-text-500)', whiteSpace: 'nowrap' }}>
+                      {t('common:metrics.fitness')} <b style={{ color: 'var(--lc-ink)' }}>{Math.round(currentCTL)}</b>
                       <span style={{ margin: '0 3px' }}>→</span>
                     </span>
                   )}
-                  <span style={{ fontWeight: 700, color: '#767EB5', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--lc-brand-ink-2)', whiteSpace: 'nowrap' }}>
                     {t('race.targetCtl', { ctl: Math.round(next.targetCTL) })}
                   </span>
                 </div>
@@ -503,11 +503,11 @@ export default function RaceCountdownCard({
                   style={{
                     fontSize: 10.5,
                     fontWeight: 700,
-                    color: h.kind === 'taper' ? '#B45309' : '#374151',
-                    background: h.kind === 'taper' ? '#FFFBEB' : '#F3F4F6',
+                    color: h.kind === 'taper' ? 'var(--lc-amber-ink)' : 'var(--lc-text-700)',
+                    background: h.kind === 'taper' ? 'var(--lc-amber-tint)' : 'var(--lc-fill-100)',
                     borderRadius: 999,
                     padding: '3px 9px',
-                    border: h.kind === 'taper' ? '1px solid #FDE68A' : '1px solid #E5E7EB',
+                    border: h.kind === 'taper' ? '1px solid var(--lc-amber-line)' : '1px solid var(--lc-line-200)',
                   }}
                 >
                   {h.text}
@@ -526,9 +526,9 @@ export default function RaceCountdownCard({
                     width: '100%',
                     fontSize: 12,
                     fontWeight: 700,
-                    color: '#92400E',
-                    background: '#FFFBEB',
-                    border: '1px solid #FDE68A',
+                    color: 'var(--lc-amber-ink-2)',
+                    background: 'var(--lc-amber-tint)',
+                    border: '1px solid var(--lc-amber-line)',
                     borderRadius: 10,
                     padding: '8px 10px',
                     cursor: 'pointer',
@@ -537,15 +537,15 @@ export default function RaceCountdownCard({
                   {t('race.taper.apply')}
                 </button>
               ) : (
-                <div style={{ padding: 10, background: '#FFFBEB', borderRadius: 10, border: '1px solid #FDE68A' }}>
+                <div style={{ padding: 10, background: 'var(--lc-amber-tint)', borderRadius: 10, border: '1px solid var(--lc-amber-line)' }}>
                   {taperLoading ? (
-                    <div style={{ fontSize: 12, color: '#92400E' }}>{t('race.taper.calculating')}</div>
+                    <div style={{ fontSize: 12, color: 'var(--lc-amber-ink-2)' }}>{t('race.taper.calculating')}</div>
                   ) : taperPreview?.changes?.length ? (
                     <>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: '#92400E', marginBottom: 6 }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--lc-amber-ink-2)', marginBottom: 6 }}>
                         {t('race.taper.summary', { count: Number(taperPreview.summary.workouts) || 0, before: taperPreview.summary.tssBefore, after: taperPreview.summary.tssAfter })}
                       </div>
-                      <ul style={{ margin: '0 0 8px', paddingLeft: 16, fontSize: 11, color: '#78350F' }}>
+                      <ul style={{ margin: '0 0 8px', paddingLeft: 16, fontSize: 11, color: 'var(--lc-amber-ink-3)' }}>
                         {taperPreview.changes.slice(0, 4).map((c) => (
                           <li key={c.id}>
                             {c.date}: {c.title} ({c.before.targetTss || '—'} → {c.after.targetTss || '—'} TSS)
@@ -553,7 +553,7 @@ export default function RaceCountdownCard({
                         ))}
                       </ul>
                       {taperPreview.suggestedPeriod && (
-                        <div style={{ fontSize: 10.5, color: '#A16207', marginBottom: 8 }}>
+                        <div style={{ fontSize: 10.5, color: 'var(--lc-amber-ink-4)', marginBottom: 8 }}>
                           {t('race.taper.period', { start: taperPreview.suggestedPeriod.startDate, end: taperPreview.suggestedPeriod.endDate })}
                         </div>
                       )}
@@ -583,9 +583,9 @@ export default function RaceCountdownCard({
                           style={{
                             fontSize: 12,
                             fontWeight: 600,
-                            color: '#92400E',
+                            color: 'var(--lc-amber-ink-2)',
                             background: 'transparent',
-                            border: '1px solid #FDE68A',
+                            border: '1px solid var(--lc-amber-line)',
                             borderRadius: 8,
                             padding: '7px 12px',
                             cursor: 'pointer',
@@ -596,9 +596,9 @@ export default function RaceCountdownCard({
                       </div>
                     </>
                   ) : (
-                    <div style={{ fontSize: 12, color: '#92400E' }}>
+                    <div style={{ fontSize: 12, color: 'var(--lc-amber-ink-2)' }}>
                       {t('race.taper.nothing')}
-                      <button type="button" onClick={() => setTaperOpen(false)} style={{ marginLeft: 8, fontWeight: 700, background: 'none', border: 'none', color: '#B45309', cursor: 'pointer' }}>{t('common:actions.ok')}</button>
+                      <button type="button" onClick={() => setTaperOpen(false)} style={{ marginLeft: 8, fontWeight: 700, background: 'none', border: 'none', color: 'var(--lc-amber-ink)', cursor: 'pointer' }}>{t('common:actions.ok')}</button>
                     </div>
                   )}
                 </div>
@@ -610,7 +610,7 @@ export default function RaceCountdownCard({
             <div
               style={{
                 marginTop: 12,
-                borderTop: '1px solid #F3F4F6',
+                borderTop: '1px solid var(--lc-fill-100)',
                 paddingTop: 8,
                 display: 'flex',
                 flexDirection: 'column',
@@ -644,7 +644,7 @@ export default function RaceCountdownCard({
                       style={{
                         fontSize: 12,
                         fontWeight: 600,
-                        color: '#0A0E1A',
+                        color: 'var(--lc-ink)',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
@@ -655,7 +655,7 @@ export default function RaceCountdownCard({
                     >
                       {r.name}
                     </span>
-                    <span style={{ fontSize: 11, color: '#9CA3AF', flexShrink: 0, whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 11, color: 'var(--lc-text-400)', flexShrink: 0, whiteSpace: 'nowrap' }}>
                       {t('race.daysShort', { n: Math.max(0, daysUntil(r.date)) })}
                     </span>
                   </button>
@@ -666,7 +666,7 @@ export default function RaceCountdownCard({
                       style={{
                         background: 'transparent',
                         border: 'none',
-                        color: '#D1D5DB',
+                        color: 'var(--lc-line-300)',
                         cursor: 'pointer',
                         padding: 2,
                         flexShrink: 0,
@@ -693,9 +693,9 @@ const inputStyle = {
   fontSize: 13,
   padding: '7px 9px',
   borderRadius: 8,
-  border: '1px solid #E5E7EB',
-  background: '#fff',
-  color: '#0A0E1A',
+  border: '1px solid var(--lc-line-200)',
+  background: 'var(--lc-surface)',
+  color: 'var(--lc-ink)',
   fontFamily: 'inherit',
   outline: 'none',
   boxSizing: 'border-box',
@@ -747,10 +747,10 @@ function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, edita
 
   return (
     <div style={{
-      background: 'rgba(255,255,255,.65)',
+      background: 'rgba(var(--lc-glass-rgb),.65)',
       backdropFilter: 'blur(22px) saturate(170%)', WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-      border: '1px solid rgba(255,255,255,.7)',
-      boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+      border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+      boxShadow: 'var(--lc-card-shadow)',
       borderRadius: 18, padding: '14px 16px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -759,29 +759,29 @@ function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, edita
           border: 'none', padding: 0, textAlign: 'left', color: 'inherit', cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
         }}>
           <div style={{ textAlign: 'center', flexShrink: 0, minWidth: 48 }}>
-            <div style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' }}>
               {left}
             </div>
-            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: '#9CA3AF', marginTop: 3 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--lc-text-400)', marginTop: 3 }}>
               {left === 0 ? t('race.todayLower') : t('race.daysUnit', { count: left })}
             </div>
           </div>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 7, height: 7, borderRadius: 4, background: c1, flexShrink: 0 }} />
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--lc-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {race.name}
               </span>
             </div>
-            <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: 12, color: 'var(--lc-text-500)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {fmtDate(race.date)}{race.sport ? ` · ${sportLabel(race.sport, t)}` : ''}{form ? ` · ${t('race.form', { value: form })}` : ''}
             </div>
           </div>
         </button>
         {editable && (
           <button type="button" onClick={onAdd} aria-label={adding ? t('common:actions.cancel') : t('race.addRace')} style={{
-            flexShrink: 0, width: 28, height: 28, borderRadius: 14, border: '1px solid #E5E7EB',
-            background: '#fff', color: '#5E6590', fontSize: 16, lineHeight: '24px', padding: 0,
+            flexShrink: 0, width: 28, height: 28, borderRadius: 14, border: '1px solid var(--lc-line-200)',
+            background: 'var(--lc-surface)', color: 'var(--lc-brand-ink)', fontSize: 16, lineHeight: '24px', padding: 0,
             cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
           }}>
             {adding ? '×' : '+'}
@@ -794,16 +794,16 @@ function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, edita
         {segments.map((sg) => (
           <div key={sg.key} style={{
             flex: sg.flex, borderRadius: 2,
-            background: sg.key === activeKey ? '#5E6590' : '#E5E7EB',
+            background: sg.key === activeKey ? 'var(--lc-brand-ink)' : 'var(--lc-line-200)',
           }} />
         ))}
         <div aria-hidden="true" style={{
           position: 'absolute', top: -3, left: `calc(${pos * 100}% - 5px)`, width: 10, height: 10,
-          borderRadius: 5, background: '#fff', border: '2px solid #5E6590', boxSizing: 'border-box',
+          borderRadius: 5, background: 'var(--lc-surface)', border: '2px solid var(--lc-brand-ink)', boxSizing: 'border-box',
         }} />
       </div>
-      <div style={{ fontSize: 12, color: '#6B7280', marginTop: 8, lineHeight: 1.4 }}>
-        <b style={{ color: '#0A0E1A', fontWeight: 600 }}>{phase?.label}</b> · {phase?.note}
+      <div style={{ fontSize: 12, color: 'var(--lc-text-500)', marginTop: 8, lineHeight: 1.4 }}>
+        <b style={{ color: 'var(--lc-ink)', fontWeight: 600 }}>{phase?.label}</b> · {phase?.note}
       </div>
 
       {rest.length > 0 && (
@@ -811,11 +811,11 @@ function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, edita
           {rest.map((r) => (
             <button key={r._id} type="button" onClick={() => onOpenRace(r)} style={{
               display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'transparent', border: 'none',
-              padding: 0, color: '#0A0E1A', cursor: 'pointer', textAlign: 'left', WebkitTapHighlightColor: 'transparent',
+              padding: 0, color: 'var(--lc-ink)', cursor: 'pointer', textAlign: 'left', WebkitTapHighlightColor: 'transparent',
             }}>
               <span style={{ width: 6, height: 6, borderRadius: 3, flexShrink: 0, background: (HERO_ACCENT[r.priority] || ['#9AA1D6'])[0] }} />
               <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
-              <span style={{ fontSize: 12, color: '#9CA3AF', fontVariantNumeric: 'tabular-nums' }}>{t('race.daysShortSpaced', { n: Math.max(0, daysUntil(r.date)) })}</span>
+              <span style={{ fontSize: 12, color: 'var(--lc-text-400)', fontVariantNumeric: 'tabular-nums' }}>{t('race.daysShortSpaced', { n: Math.max(0, daysUntil(r.date)) })}</span>
             </button>
           ))}
         </div>

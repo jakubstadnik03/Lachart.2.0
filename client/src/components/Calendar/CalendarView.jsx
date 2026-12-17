@@ -135,7 +135,7 @@ function FitBoundsToRoute({ positions }) {
 }
 
 // ─── Planned workout helpers ──────────────────────────────────────────────────
-const SPORT_PLAN_COLORS = { bike: '#767EB5', run: '#f97316', swim: '#38bdf8' };
+const SPORT_PLAN_COLORS = { bike: 'var(--lc-brand-ink-2)', run: '#f97316', swim: '#38bdf8' };
 
 /**
  * Lap time in seconds, excluding stopped time.
@@ -294,10 +294,10 @@ function getCompliance(plannedSecs, actualSecs) {
   const r = actualSecs / plannedSecs;
   // Green from 0.85 so it matches the compliance gauge's green band (~86%+):
   // when the marker is green, the rows and calendar read green too.
-  if (r >= 0.85) return { color: '#22c55e', bg: '#f0fdf4', label: 'On target',  labelKey: 'compliance.onTarget', ring: '#22c55e' };
-  if (r >= 0.75) return { color: '#eab308', bg: '#fefce8', label: 'Good',        labelKey: 'compliance.good', ring: '#eab308' };
-  if (r >= 0.55) return { color: '#f97316', bg: '#fff7ed', label: 'Short',       labelKey: 'compliance.short', ring: '#f97316' };
-  return           { color: '#ef4444', bg: '#fef2f2', label: 'Missed',       labelKey: 'compliance.missed', ring: '#ef4444' };
+  if (r >= 0.85) return { color: '#22c55e', bg: 'var(--lc-green-tint-2)', label: 'On target',  labelKey: 'compliance.onTarget', ring: '#22c55e' };
+  if (r >= 0.75) return { color: '#eab308', bg: 'var(--lc-yellow-tint)', label: 'Good',        labelKey: 'compliance.good', ring: '#eab308' };
+  if (r >= 0.55) return { color: '#f97316', bg: 'var(--lc-orange-tint)', label: 'Short',       labelKey: 'compliance.short', ring: '#f97316' };
+  return           { color: '#ef4444', bg: 'var(--lc-red-tint)', label: 'Missed',       labelKey: 'compliance.missed', ring: '#ef4444' };
 }
 
 /** Table cell colour — aligned with the duration compliance gauge (rounded %). */
@@ -316,7 +316,7 @@ function getMetricComparisonColor(planned, actual, { durationCompliancePct = nul
   };
   // Gauge shows rounded duration % — when it's in the green band, don't flag rows red.
   if (durationCompliancePct != null && durationCompliancePct >= 85) {
-    if (tier.color === '#ef4444' || tier.color === '#f97316') return '#6b7280';
+    if (tier.color === '#ef4444' || tier.color === '#f97316') return 'var(--lc-text-500)';
     return TIER_TEXT[tier.color] || tier.color;
   }
   return TIER_TEXT[tier.color] || tier.color;
@@ -500,7 +500,7 @@ function SessionHoverContent({ planned, activity, profile, getCategory }) {
   const done = activity ? activityCompletedStats(activity, profile) : null;
   const plannedLine = planned ? plannedWorkoutPreviewStats(planned, sport || planned.sport) : null;
   const bars = activity ? activityProfileBars(activity) : null;
-  const color = SPORT_PLAN_COLORS[(sport || 'bike').toLowerCase()] || '#767EB5';
+  const color = SPORT_PLAN_COLORS[(sport || 'bike').toLowerCase()] || 'var(--lc-brand-ink-2)';
   const description = planned?.description || activity?.description || null;
 
   // The blood, over the reps it was drawn after. A card in the grid has no
@@ -630,7 +630,7 @@ function PeriodHoverContent({ periods }) {
  * "Pair with a session" for the phone's day list, where there is no hover
  * menu. Folded to one line until tapped; each candidate is one tap.
  */
-function PairWithSession({ pw, options, onPair, color = '#767EB5' }) {
+function PairWithSession({ pw, options, onPair, color = 'var(--lc-brand-ink-2)' }) {
   const { t } = useTranslation('calendar');
   const [open, setOpen] = React.useState(false);
   if (!onPair || !options?.length) return null;
@@ -709,7 +709,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
   };
 
   const plannedSport = (pw.sport || 'bike').toLowerCase();
-  const color = SPORT_PLAN_COLORS[plannedSport] || '#767EB5';
+  const color = SPORT_PLAN_COLORS[plannedSport] || 'var(--lc-brand-ink-2)';
   // Fall back to plannedDuration (seconds) when workout has no structured steps
   const plannedDur = plannedWorkoutDurationSecs(pw);
   const isCompleted = pw.status === 'completed';
@@ -742,12 +742,12 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
     // compliance      → white bg, solid border (legacy)
     let cardBgColor, cardBorderStyle, cardBorderColor;
     if (isCompletedPair) {
-      cardBgColor   = '#f0fdf4';
-      cardBorderColor = '#bbf7d0';
+      cardBgColor   = 'var(--lc-green-tint-2)';
+      cardBorderColor = 'var(--lc-green-line)';
       cardBorderStyle = 'solid';
     } else if (isMissedPair) {
-      cardBgColor   = '#fef2f2';
-      cardBorderColor = '#fecaca';
+      cardBgColor   = 'var(--lc-red-tint)';
+      cardBorderColor = 'var(--lc-red-line)';
       cardBorderStyle = 'solid';
     } else if (isPurelyPlanned) {
       // Ghost style: very faint sport-color tint + dashed border
@@ -755,8 +755,8 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
       cardBorderColor = color + '55'; // ~33% opacity
       cardBorderStyle = 'dashed';
     } else {
-      cardBgColor   = '#ffffff';
-      cardBorderColor = '#e5e7eb';
+      cardBgColor   = 'var(--lc-surface)';
+      cardBorderColor = 'var(--lc-line-200)';
       cardBorderStyle = 'solid';
     }
 
@@ -804,7 +804,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
             <SportIcon sport={sport} className="w-3.5 h-3.5 flex-shrink-0" />
             <span
               className="text-[11px] font-bold truncate flex-1 leading-tight"
-              style={{ color: isCompletedPair ? '#166534' : isMissedPair ? '#991b1b' : isSkipped ? '#9ca3af' : isPurelyPlanned ? color : '#1e293b' }}
+              style={{ color: isCompletedPair ? '#166534' : isMissedPair ? 'var(--lc-red-ink-2)' : isSkipped ? 'var(--lc-text-400)' : isPurelyPlanned ? color : 'var(--lc-slate-800)' }}
             >
               {pw.title || t('common:status.planned')}
             </span>
@@ -1063,7 +1063,7 @@ function CommentBadge({ count, isSelected = false, className = '' }) {
   return (
     <span
       className={`flex items-center gap-0.5 flex-shrink-0 text-[9px] font-bold leading-none ${className}`}
-      style={{ color: isSelected ? 'rgba(255,255,255,0.9)' : '#767EB5' }}
+      style={{ color: isSelected ? 'rgba(255,255,255,0.9)' : 'var(--lc-brand-ink-2)' }}
       title={t('commentCount', { count: Number(count) })}
     >
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -1116,7 +1116,7 @@ function WeekActivityCard({ a, isSelected, onSelect, onActivityClick, onAddLacta
             ? 'bg-gradient-to-br from-primary to-primary-dark text-white shadow-md ring-2 ring-primary/20'
             : 'bg-white hover:bg-gray-50 text-gray-800 shadow-sm hover:shadow-md'
         }`}
-        style={outlineBorder({ color: isSelected ? 'transparent' : '#e5e7eb', leftColor: color, leftWidth: 2 })}
+        style={outlineBorder({ color: isSelected ? 'transparent' : 'var(--lc-line-200)', leftColor: color, leftWidth: 2 })}
       >
         <div className="flex items-center gap-1 min-w-0">
           <SportIcon sport={a.sport} className="w-3.5 h-3.5 flex-shrink-0" />
@@ -1125,7 +1125,7 @@ function WeekActivityCard({ a, isSelected, onSelect, onActivityClick, onAddLacta
             <span
               className="text-[8px] font-bold uppercase tracking-wide px-1 py-0 rounded border flex-shrink-0 leading-none max-w-[64px] truncate"
               style={isSelected
-                ? { backgroundColor: 'rgba(255,255,255,.18)', color: '#fff', borderColor: 'rgba(255,255,255,.35)' }
+                ? { backgroundColor: 'rgba(var(--lc-glass-rgb),.18)', color: '#fff', borderColor: 'rgba(var(--lc-glass-rgb),.35)' }
                 : catBadgeStyle(a.category)}
               title={catLabel(a.category)}
             >
@@ -1753,7 +1753,7 @@ export function LapChart({ laps, color, isBike, isRun, isSwim, unitSystem = 'met
           className="absolute left-0 top-0 pointer-events-none"
           style={{
             width: Y_AXIS_W, height: CHART_H + X_LABEL_H, zIndex: 5,
-            background: 'linear-gradient(to right, rgba(255,255,255,0.9) 55%, rgba(255,255,255,0))',
+            background: 'linear-gradient(to right, rgba(var(--lc-glass-rgb),0.9) 55%, rgba(var(--lc-glass-rgb),0))',
           }}
         >
           {yTicks.map((v) => {
@@ -1856,7 +1856,7 @@ function CategoryPicker({ value, onChange }) {
         type="button"
         onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}
         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors hover:bg-gray-50"
-        style={current ? { ...getCategoryStyle(current.id), borderStyle: 'solid' } : { borderColor: '#e5e7eb', color: '#9ca3af', borderStyle: 'dashed' }}
+        style={current ? { ...getCategoryStyle(current.id), borderStyle: 'solid' } : { borderColor: 'var(--lc-line-200)', color: 'var(--lc-text-400)', borderStyle: 'dashed' }}
       >
         {current ? (
           <>
@@ -1933,7 +1933,7 @@ function PlannedVsCompletedRow({ label, labelCol, plannedInput, children, accent
       className={`grid items-center ${compact ? 'gap-1 py-0.5' : 'gap-2 py-1.5'}`}
       style={{ gridTemplateColumns: `${labelCol} 1fr 1fr` }}
     >
-      <div className="text-[10px] font-semibold uppercase tracking-wide leading-tight" style={{ color: accent || '#6b7280' }}>{label}</div>
+      <div className="text-[10px] font-semibold uppercase tracking-wide leading-tight" style={{ color: accent || 'var(--lc-text-500)' }}>{label}</div>
       <div>{plannedInput || <div className="text-sm text-gray-300 text-right pr-1">—</div>}</div>
       <div>{children}</div>
     </div>
@@ -2030,9 +2030,9 @@ function CalendarCategoryFilter({ value, onChange, activities }) {
 }
 
 // ─── CompareContent ───────────────────────────────────────────────────────────
-const COMPARE_STEP_COLORS = { warmup:'#fbbf24', work:'#767EB5', recovery:'#6ee7b7', cooldown:'#38bdf8', rest:'#d1d5db' };
-const COMPARE_STEP_BG     = { warmup:'#fef3c7', work:'#eef0fa', recovery:'#d1fae5', cooldown:'#e0f2fe', rest:'#f3f4f6' };
-const COMPARE_STEP_TEXT   = { warmup:'#92400e', work:'#3730a3', recovery:'#065f46', cooldown:'#0369a1', rest:'#4b5563' };
+const COMPARE_STEP_COLORS = { warmup:'#fbbf24', work:'var(--lc-brand-ink-2)', recovery:'#6ee7b7', cooldown:'#38bdf8', rest:'var(--lc-line-300)' };
+const COMPARE_STEP_BG     = { warmup:'#fef3c7', work:'var(--lc-brand-tint-2)', recovery:'#d1fae5', cooldown:'var(--lc-sky-tint-2)', rest:'var(--lc-fill-100)' };
+const COMPARE_STEP_TEXT   = { warmup:'var(--lc-amber-ink-2)', work:'#3730a3', recovery:'var(--lc-green-ink-3)', cooldown:'#0369a1', rest:'var(--lc-text-600)' };
 const COMPARE_TYPE_LABELS = { warmup:'Warm-up', work:'Work', recovery:'Recovery', cooldown:'Cool-down', rest:'Rest' };
 
 
@@ -2081,9 +2081,9 @@ function CompareLapTable({ laps, isBike, isRun, isSwim, workOnly, unitSystem = '
         {rows.map(({ lap, i, type }) => {
           const hr = Number(lap.average_heartrate || lap.avgHeartRate || lap.heartRate || 0);
           const dur = lapMovingSecs(lap);
-          const color  = COMPARE_STEP_COLORS[type] || '#6b7280';
-          const bg     = COMPARE_STEP_BG[type]     || '#f9fafb';
-          const txtCol = COMPARE_STEP_TEXT[type]   || '#374151';
+          const color  = COMPARE_STEP_COLORS[type] || 'var(--lc-text-500)';
+          const bg     = COMPARE_STEP_BG[type]     || 'var(--lc-fill-50)';
+          const txtCol = COMPARE_STEP_TEXT[type]   || 'var(--lc-text-700)';
           const label  = COMPARE_TYPE_LABELS[type] ? t(`lapTypes.${type}`) : type;
           return (
             <tr key={i} style={{ backgroundColor: bg }} className="border-b border-white">
@@ -2499,7 +2499,7 @@ function CompareContent({ merged, athleteId, onOpen }) {
       : powerAxisBounds({ work: values, plausible: values });
   }, [allValues, isRun, isSwim]);
 
-  const sportColor = isBike ? '#767EB5' : isRun ? '#f97316' : isSwim ? '#38bdf8' : '#6b7280';
+  const sportColor = isBike ? 'var(--lc-brand-ink-2)' : isRun ? '#f97316' : isSwim ? '#38bdf8' : 'var(--lc-text-500)';
 
   // Build the "current training" as a session object for SessionProgressChart
   const currentSession = useMemo(() => {
@@ -2781,7 +2781,7 @@ function CompareContent({ merged, athleteId, onOpen }) {
         const actIsBike = /bike|cycling|ride/i.test(act.sport || '');
         const actIsRun  = /run/i.test(act.sport || '');
         const actIsSwim = /swim/i.test(act.sport || '');
-        const actColor  = actIsBike ? '#767EB5' : actIsRun ? '#f97316' : actIsSwim ? '#38bdf8' : '#6b7280';
+        const actColor  = actIsBike ? 'var(--lc-brand-ink-2)' : actIsRun ? '#f97316' : actIsSwim ? '#38bdf8' : 'var(--lc-text-500)';
         const compLaps  = Array.isArray(act.laps) ? act.laps : [];
         const isExpanded = !!expandedCards[act.id];
         const isStrava  = String(act.id || '').startsWith('strava-') || act.type === 'strava';
@@ -2801,7 +2801,7 @@ function CompareContent({ merged, athleteId, onOpen }) {
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">{act.category}</span>
                   )}
                   {act.lactate > 0 && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor:'#f5f3ff', color:'#7c3aed' }}>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor:'var(--lc-violet-tint)', color:'#7c3aed' }}>
                       {Number(act.lactate).toFixed(1)} mmol
                     </span>
                   )}
@@ -5179,7 +5179,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               <button onClick={() => { onAddLactate(merged); onClose(); }}
                 title={t('addLactate')}
                 className="flex items-center gap-1 px-2 py-1.5 rounded-lg border-2 text-xs font-bold flex-shrink-0 active:opacity-70"
-                style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff' }}>
+                style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: 'var(--lc-violet-tint)' }}>
                 <BeakerIcon className="w-4 h-4" />
                 <span>{t('common:metrics.lactate')}</span>
               </button>
@@ -5319,8 +5319,8 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                     <div className={`grid ${showNp ? 'grid-cols-4' : 'grid-cols-3'} items-start gap-2 pt-1`}>
                       <div>
                         <span className="inline-flex items-baseline gap-1 px-2 py-0.5 rounded-lg tabular-nums"
-                          style={durCompliant ? { backgroundColor: '#dcfce7', border: '1px solid #86efac' } : {}}>
-                          <span className={`${kpiNum} font-extrabold`} style={{ color: durCompliant ? '#15803d' : '#1f2937' }}>{fmtDur(dur)}</span>
+                          style={durCompliant ? { backgroundColor: 'var(--lc-green-tint-3)', border: '1px solid #86efac' } : {}}>
+                          <span className={`${kpiNum} font-extrabold`} style={{ color: durCompliant ? 'var(--lc-green-ink-2)' : 'var(--lc-text-800)' }}>{fmtDur(dur)}</span>
                         </span>
                       </div>
                       <div className="text-center">
@@ -5401,12 +5401,12 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                                 ) : r.label}
                               </div>
                               <div className="text-[13px] font-medium text-gray-400 tabular-nums text-right">{r.pl != null ? r.pl : '—'}</div>
-                              <div className="text-[13px] font-bold tabular-nums text-right" style={{ color: r.color || '#1f2937' }}>{r.co != null ? r.co : '—'}</div>
+                              <div className="text-[13px] font-bold tabular-nums text-right" style={{ color: r.color || 'var(--lc-text-800)' }}>{r.co != null ? r.co : '—'}</div>
                               <div className="text-[9px] text-gray-400 font-medium pl-1">{r.unit}</div>
                               <div className="text-[11px] font-bold tabular-nums text-right" style={{
                                 color: r.delta == null ? 'transparent'
                                   : r.delta >= 0 ? (r.color || '#059669')
-                                  : (r.color === '#dc2626' ? '#dc2626' : (r.color || '#9ca3af')),
+                                  : (r.color === '#dc2626' ? '#dc2626' : (r.color || 'var(--lc-text-400)')),
                               }}>
                                 {r.delta != null ? `${r.delta >= 0 ? '+' : ''}${r.delta}%` : ''}
                               </div>
@@ -5586,7 +5586,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             <div className="px-4 pb-6">
               <button onClick={() => { onAddLactate(merged); onClose(); }}
                 className="w-full py-3 rounded-xl text-sm font-semibold border-2"
-                style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff' }}>
+                style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: 'var(--lc-violet-tint)' }}>
                 {t('activity.addLactatePlus')}
               </button>
             </div>
@@ -6006,15 +6006,15 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                           }
                           const isSelected = selectedLap === i;
                           // Type-based row styling
-                          const typeDot  = COMPARE_STEP_COLORS[lapType] || '#9ca3af';
-                          const typeRowBg = isSelected ? '#EFF6FF'
-                            : lapType === 'warmup'   ? '#fffbeb'
-                            : lapType === 'cooldown' ? '#f0f9ff'
-                            : lapType === 'recovery' || lapType === 'rest' ? '#f9fafb'
+                          const typeDot  = COMPARE_STEP_COLORS[lapType] || 'var(--lc-text-400)';
+                          const typeRowBg = isSelected ? 'var(--lc-blue-tint)'
+                            : lapType === 'warmup'   ? 'var(--lc-amber-tint)'
+                            : lapType === 'cooldown' ? 'var(--lc-sky-tint)'
+                            : lapType === 'recovery' || lapType === 'rest' ? 'var(--lc-fill-50)'
                             : undefined; // work = default white
                           const paceColor = isSelected ? '#2563EB'
-                            : !paceIsNormal ? '#9ca3af'
-                            : isRestLap ? '#9ca3af'
+                            : !paceIsNormal ? 'var(--lc-text-400)'
+                            : isRestLap ? 'var(--lc-text-400)'
                             : lapType === 'warmup' ? '#d97706'
                             : lapType === 'cooldown' ? '#0284c7'
                             : '#2563EB'; // work = blue
@@ -6085,7 +6085,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                                     <button
                                       onClick={e => { e.stopPropagation(); setAutoLapLaInput(i); }}
                                       className="flex items-center justify-center w-6 h-6 rounded-full ml-auto active:opacity-60 touch-manipulation"
-                                      style={{ backgroundColor: '#f5f3ff', color: '#7c3aed', WebkitTapHighlightColor: 'transparent' }}>
+                                      style={{ backgroundColor: 'var(--lc-violet-tint)', color: '#7c3aed', WebkitTapHighlightColor: 'transparent' }}>
                                       <span className="text-sm font-bold leading-none">+</span>
                                     </button>
                                   );
@@ -6098,7 +6098,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                                   return (
                                   <button onClick={e => { e.stopPropagation(); onAddLactate(merged, i); onClose(); }}
                                     className="flex items-center justify-center w-6 h-6 rounded-full ml-auto active:opacity-60 touch-manipulation"
-                                    style={{ backgroundColor: '#f5f3ff', color: '#7c3aed', WebkitTapHighlightColor: 'transparent' }}>
+                                    style={{ backgroundColor: 'var(--lc-violet-tint)', color: '#7c3aed', WebkitTapHighlightColor: 'transparent' }}>
                                     <span className="text-sm font-bold leading-none">+</span>
                                   </button>
                                   );
@@ -6186,7 +6186,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
           {onAddLactate && laps.length > 0 && (
             <button onClick={() => { onAddLactate(merged); onClose(); }}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 text-xs font-bold flex-shrink-0 hover:opacity-80 transition-opacity"
-              style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff' }}>
+              style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: 'var(--lc-violet-tint)' }}>
               <BeakerIcon className="w-4 h-4" />
               <span>{t('common:metrics.lactate')}</span>
             </button>
@@ -6717,15 +6717,15 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                             }
 
                             const isSelected = selectedLap === i;
-                            const typeDot  = COMPARE_STEP_COLORS[lapType] || '#9ca3af';
-                            const typeRowBg = isSelected ? '#EFF6FF'
-                              : lapType === 'warmup'   ? '#fffbeb'
-                              : lapType === 'cooldown' ? '#f0f9ff'
-                              : lapType === 'recovery' || lapType === 'rest' ? '#f9fafb'
+                            const typeDot  = COMPARE_STEP_COLORS[lapType] || 'var(--lc-text-400)';
+                            const typeRowBg = isSelected ? 'var(--lc-blue-tint)'
+                              : lapType === 'warmup'   ? 'var(--lc-amber-tint)'
+                              : lapType === 'cooldown' ? 'var(--lc-sky-tint)'
+                              : lapType === 'recovery' || lapType === 'rest' ? 'var(--lc-fill-50)'
                               : undefined;
                             const paceColor = isSelected ? '#2563EB'
-                              : !paceIsNormal ? '#9ca3af'
-                              : isRestLap ? '#9ca3af'
+                              : !paceIsNormal ? 'var(--lc-text-400)'
+                              : isRestLap ? 'var(--lc-text-400)'
                               : lapType === 'warmup' ? '#d97706'
                               : lapType === 'cooldown' ? '#0284c7'
                               : '#2563EB';
@@ -6758,7 +6758,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                                     <div className="flex justify-end">
                                       <button onClick={e => { e.stopPropagation(); onAddLactate(merged, i); onClose(); }}
                                         className="flex items-center justify-center w-5 h-5 rounded-full hover:opacity-80 transition-opacity"
-                                        style={{ backgroundColor: '#f5f3ff', color: '#7c3aed' }}
+                                        style={{ backgroundColor: 'var(--lc-violet-tint)', color: '#7c3aed' }}
                                         title={t('laps.addLactateForLap', { n: lapNum })}>
                                         <span className="text-xs font-bold leading-none">+</span>
                                       </button>
@@ -7019,7 +7019,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
             <div key={label} className="grid grid-cols-[1fr_auto_auto] px-3 py-2 border-b border-gray-50 last:border-0">
               <div className="text-[10px] font-medium text-gray-500">{label}</div>
               <div className="text-[10px] font-semibold text-gray-400 w-14 text-right tabular-nums">{planned}{unit && planned !== '—' ? <span className="text-gray-300 ml-0.5">{unit}</span> : ''}</div>
-              <div className="text-[10px] font-bold w-14 text-right tabular-nums" style={{ color: complianceRow?.color || color }}>{completed}{unit && completed !== '—' ? <span className="font-normal ml-0.5" style={{ color: '#d1d5db' }}>{unit}</span> : ''}</div>
+              <div className="text-[10px] font-bold w-14 text-right tabular-nums" style={{ color: complianceRow?.color || color }}>{completed}{unit && completed !== '—' ? <span className="font-normal ml-0.5" style={{ color: 'var(--lc-line-300)' }}>{unit}</span> : ''}</div>
             </div>
           ))}
           {/* Compliance summary row */}
@@ -7073,7 +7073,7 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
           <button
             onClick={() => { onAddLactate(a); onClose(); }}
             className="w-full py-2.5 rounded-xl text-sm font-semibold border-2 transition-colors touch-manipulation"
-            style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: '#f5f3ff', WebkitTapHighlightColor: 'transparent' }}
+            style={{ borderColor: '#7c3aed', color: '#7c3aed', backgroundColor: 'var(--lc-violet-tint)', WebkitTapHighlightColor: 'transparent' }}
           >
             {t('popup.addLactateTest')}
           </button>
@@ -7125,11 +7125,11 @@ function ActivityDetailPopup({ activity, anchorRect, onClose, onSelectActivity, 
 
 // ─── Add Completed Workout Sheet ──────────────────────────────────────────────
 const SPORT_OPTIONS_COMPLETED = [
-  { key: 'bike',     labelKey: 'common:sports.bike', label: 'Cycling',   icon: '/icon/bike.svg',   color: '#767EB5' },
+  { key: 'bike',     labelKey: 'common:sports.bike', label: 'Cycling',   icon: '/icon/bike.svg',   color: 'var(--lc-brand-ink-2)' },
   { key: 'run',      labelKey: 'common:sports.run', label: 'Running',   icon: '/icon/run.svg',    color: '#f97316' },
   { key: 'swim',     labelKey: 'common:sports.swim', label: 'Swimming',  icon: '/icon/swim.svg',   color: '#599FD0' },
-  { key: 'strength', labelKey: 'common:sports.strength', label: 'Strength',  icon: null,               color: '#9ca3af' },
-  { key: 'other',    labelKey: 'common:sports.other', label: 'Other',     icon: null,               color: '#9ca3af' },
+  { key: 'strength', labelKey: 'common:sports.strength', label: 'Strength',  icon: null,               color: 'var(--lc-text-400)' },
+  { key: 'other',    labelKey: 'common:sports.other', label: 'Other',     icon: null,               color: 'var(--lc-text-400)' },
 ];
 
 function AddCompletedSheet({ date, onClose, onSaved, athleteId, onPlanWorkout, initialStep = null, onAddDayTheme = null, onAddPeriod = null, user = null }) {
@@ -8035,7 +8035,7 @@ export function PeriodEditSheet({ period, defaultDate, onClose, onSave, onDelete
           onTouchStart={onDragStart} onTouchMove={onDragMove} onTouchEnd={onDragEnd}
           style={{ alignSelf: 'stretch', display: 'flex', justifyContent: 'center', paddingTop: 4, paddingBottom: 8, touchAction: 'none' }}
         >
-          <div style={{ width: 44, height: 5, borderRadius: 999, background: '#d1d5db' }} />
+          <div style={{ width: 44, height: 5, borderRadius: 999, background: 'var(--lc-line-300)' }} />
         </div>
         <div
           onTouchStart={onDragStart} onTouchMove={onDragMove} onTouchEnd={onDragEnd}
@@ -8239,7 +8239,7 @@ export default function CalendarView({
   /** Returns inline style for a category tag badge. */
   const catBadgeStyle = (catId) => {
     const cat = getCategory(catId);
-    if (!cat) return { backgroundColor: '#f3f4f6', color: '#6b7280', borderColor: '#d1d5db' };
+    if (!cat) return { backgroundColor: 'var(--lc-fill-100)', color: 'var(--lc-text-500)', borderColor: 'var(--lc-line-300)' };
     return {
       backgroundColor: hexToRgba(cat.color, 0.15),
       color: cat.color,
@@ -8561,7 +8561,7 @@ export default function CalendarView({
     if (!dp || (!dp.title && !dp.category)) return null;
     const themeColor = dayThemePresetColor(dp.title);
     const catColor = dp.category ? (getCategory(dp.category)?.color) : null;
-    const color = themeColor || catColor || '#5E6590';
+    const color = themeColor || catColor || 'var(--lc-brand-ink)';
     const open = (e) => { e.stopPropagation(); if (onDayPlanSave) setDayPlanEditDate(key); };
     return (
       <button
@@ -10340,7 +10340,7 @@ export default function CalendarView({
                                 const pw = item.pw;
                                 const act = item.act;
                                 const pwSport = (pw.sport || 'bike').toLowerCase();
-                                const planColor = SPORT_PLAN_COLORS[pwSport] || '#767EB5';
+                                const planColor = SPORT_PLAN_COLORS[pwSport] || 'var(--lc-brand-ink-2)';
                                 const pwCategory = plannedEffectiveCategory(pw, act);
                                 const isSkipped = pw.status === 'skipped';
                                 const compliance = act ? findCompliance(pw, [act]) : null;
@@ -10349,7 +10349,7 @@ export default function CalendarView({
                                   const actStats = activityCompletedStats(act, userProfile);
                                   const pairBars = activityProfileBars(act);
                                   const pairLa = sessionLactateDisplay(act, pairBars);
-                                  const cc = compliance || { color: '#22c55e', bg: '#f0fdf4', label: 'Done', labelKey: 'common:actions.done' };
+                                  const cc = compliance || { color: '#22c55e', bg: 'var(--lc-green-tint-2)', label: 'Done', labelKey: 'common:actions.done' };
                                   return (
                                     <button key={`pw-${pi}`}
                                       onClick={e => { e.stopPropagation(); handleActivityClick(act, null); }}
@@ -10412,12 +10412,12 @@ export default function CalendarView({
                                         leftWidth: 4,
                                         style: isMissed ? 'solid' : 'dashed',
                                       }),
-                                      backgroundColor: isMissed ? '#fef2f2' : planColor + '10',
+                                      backgroundColor: isMissed ? 'var(--lc-red-tint)' : planColor + '10',
                                       WebkitTapHighlightColor: 'transparent'
                                     }}>
                                     <div className="flex items-center gap-2 min-w-0">
                                       <SportIcon sport={pwSport} className="w-4 h-4 flex-shrink-0 opacity-80" style={{ color: isMissed ? '#ef4444' : planColor }} />
-                                      <span className="text-sm font-bold flex-1 truncate" style={{ color: isSkipped ? '#9ca3af' : isMissed ? '#991b1b' : planColor }}>{pw.title || t('plannedCard.fallbackTitle')}</span>
+                                      <span className="text-sm font-bold flex-1 truncate" style={{ color: isSkipped ? 'var(--lc-text-400)' : isMissed ? 'var(--lc-red-ink-2)' : planColor }}>{pw.title || t('plannedCard.fallbackTitle')}</span>
                                       {renderCategoryBadge(pwCategory, 'text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded-md flex-shrink-0 font-bold border leading-none max-w-[88px] truncate')}
                                       {isMissed && (
                                         <span className="text-[11px] font-bold flex-shrink-0" style={{ color: '#ef4444' }}>{t('common:status.missed')}</span>
@@ -10453,7 +10453,7 @@ export default function CalendarView({
                                   .filter((pw) => pw?._id && !pwToAct.has(String(pw._id)) && pw.status !== 'skipped')
                                   .map((pw) => (
                                     <PairWithSession key={`pair-${pw._id}`} pw={pw} options={free} onPair={handlePairPlan}
-                                      color={SPORT_PLAN_COLORS[(pw.sport || 'bike').toLowerCase()] || '#767EB5'} />
+                                      color={SPORT_PLAN_COLORS[(pw.sport || 'bike').toLowerCase()] || 'var(--lc-brand-ink-2)'} />
                                   ));
                               })()}
                             </>
@@ -10615,7 +10615,7 @@ export default function CalendarView({
                       const totalDist = wk.distanceBike + wk.distanceRun + wk.distanceSwim;
                       return (
                         <div key={wk.weekStart.toISOString()} className={`mb-2 rounded-xl border p-3 ${isCurrentWeek ? 'border-primary/30' : 'border-gray-100 bg-white'}`}
-                          style={{ backgroundColor: isCurrentWeek ? 'rgba(118,126,181,0.04)' : undefined }}>
+                          style={{ backgroundColor: isCurrentWeek ? 'rgba(var(--lc-brand-rgb),0.04)' : undefined }}>
                           <div className="flex items-center justify-between mb-2">
                             <span className={`text-xs font-bold ${isCurrentWeek ? 'text-primary' : 'text-gray-500'}`}>
                               {wk.weekStart.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })} – {weekEnd.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })}
@@ -11031,8 +11031,8 @@ export default function CalendarView({
                                 overflow: 'hidden',
                                 ...outlineBorder({
                                   color: a.category
-                                    ? (catBorderColor(a.category) || '#e5e7eb')
-                                    : (isSelected ? 'transparent' : '#e5e7eb'),
+                                    ? (catBorderColor(a.category) || 'var(--lc-line-200)')
+                                    : (isSelected ? 'transparent' : 'var(--lc-line-200)'),
                                   leftColor: a.category ? (catBorderColor(a.category) || sportColor(a.sport)) : sportColor(a.sport),
                                   leftWidth: 3,
                                 }),
@@ -11055,7 +11055,7 @@ export default function CalendarView({
                                     <span
                                       className="text-[10px] uppercase tracking-wide px-1.5 py-[1px] rounded-md flex-shrink-0 font-bold border leading-tight"
                                       style={isSelected
-                                        ? { backgroundColor: 'rgba(255,255,255,.20)', color: '#fff', borderColor: 'rgba(255,255,255,.4)' }
+                                        ? { backgroundColor: 'rgba(var(--lc-glass-rgb),.20)', color: '#fff', borderColor: 'rgba(var(--lc-glass-rgb),.4)' }
                                         : catBadgeStyle(a.category)}
                                       title={catLabel(a.category)}
                                     >

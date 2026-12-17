@@ -53,7 +53,7 @@ export { stepTotalSecs };
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 export const SPORT_ICONS  = { bike: '/icon/bike.svg', run: '/icon/run.svg', swim: '/icon/swim.svg' };
-const STEP_COLORS = { warmup:'#fbbf24', work:'#767EB5', recovery:'#6ee7b7', cooldown:'#38bdf8', rest:'#d1d5db' };
+const STEP_COLORS = { warmup:'#fbbf24', work:'var(--lc-brand-ink-2)', recovery:'#6ee7b7', cooldown:'#38bdf8', rest:'var(--lc-line-300)' };
 
 // ─── Sport SVG icons (lucide-react) ─────────────────────────────────────────
 const SPORT_LUCIDE_ICONS = {
@@ -91,19 +91,19 @@ export { SportSVG };
 
 // ─── Sport picker options ────────────────────────────────────────────────────
 export const SPORT_OPTIONS = [
-  { key: 'bike',       label: 'Bike',         color: '#767EB5', svgName: 'bike' },
+  { key: 'bike',       label: 'Bike',         color: 'var(--lc-brand-ink-2)', svgName: 'bike' },
   { key: 'run',        label: 'Run',          color: '#f97316', svgName: 'run' },
   { key: 'swim',       label: 'Swim',         color: '#38bdf8', svgName: 'swim' },
   { key: 'strength',   label: 'Strength',     color: '#8b5cf6', svgName: 'strength' },
   { key: 'walk',       label: 'Walk',         color: '#22c55e', svgName: 'walk' },
-  { key: 'hike',       label: 'Hike',         color: '#a16207', svgName: 'hike' },
+  { key: 'hike',       label: 'Hike',         color: 'var(--lc-amber-ink-4)', svgName: 'hike' },
   { key: 'ski',        label: 'Ski',          color: '#0ea5e9', svgName: 'ski' },
   { key: 'brick',      label: 'Brick',        color: '#f59e0b', svgName: 'brick' },
   { key: 'crosstrain', label: 'Cross-train',  color: '#ec4899', svgName: 'crosstrain' },
-  { key: 'mtbike',     label: 'MTB',          color: '#a16207', svgName: 'mtbike' },
+  { key: 'mtbike',     label: 'MTB',          color: 'var(--lc-amber-ink-4)', svgName: 'mtbike' },
   { key: 'rowing',     label: 'Rowing',       color: '#06b6d4', svgName: 'rowing' },
   { key: 'lactate',    label: 'Lactate Test', color: '#ef4444', svgName: 'lactate', isTest: true },
-  { key: 'other',      label: 'Other',        color: '#6b7280', svgName: 'other' },
+  { key: 'other',      label: 'Other',        color: 'var(--lc-text-500)', svgName: 'other' },
 ];
 
 export const SPORT_COLORS = Object.fromEntries(SPORT_OPTIONS.map((o) => [o.key, o.color]));
@@ -185,7 +185,7 @@ export function toLocalISO(d) {
 // Mini SVG chart for template cards (with ramp + compressed group support)
 export function MiniWorkoutChart({ steps, height = 20, width = 120 }) {
   if (!steps?.length) return null;
-  const ZONE_COLORS = ['#93c5fd','#86efac','#fde68a','#fb923c','#f87171'];
+  const ZONE_COLORS = ['#93c5fd','#86efac','var(--lc-amber-line)','#fb923c','#f87171'];
   const W = width, H = height;
   const FLOOR = 0.12;
 
@@ -216,7 +216,7 @@ export function MiniWorkoutChart({ steps, height = 20, width = 120 }) {
     if (seg.kind === 'step') {
       const s = seg.step;
       const w = Math.max(1, (s.durationSeconds / total) * W);
-      let fill = STEP_COLORS[s.stepType] || '#94a3b8';
+      let fill = STEP_COLORS[s.stepType] || 'var(--lc-slate-400)';
       if (s.powerTarget?.type === 'zone') fill = ZONE_COLORS[Math.min((s.powerTarget.value || 1) - 1, 4)];
       const intensity = s.stepType==='work' ? 1 : s.stepType==='warmup'||s.stepType==='cooldown' ? 0.55 : s.stepType==='recovery' ? 0.28 : 0.12;
       const barH = Math.max(FLOOR, intensity) * H;
@@ -288,8 +288,8 @@ function secsToHMS(s) {
 
 // ─── Main modal ────────────────────────────────────────────────────────────────
 const LAP_DOT = {
-  warmup: '#fbbf24', work: '#767EB5', recovery: '#34d399',
-  cooldown: '#38bdf8', rest: '#cbd5e1',
+  warmup: '#fbbf24', work: 'var(--lc-brand-ink-2)', recovery: '#34d399',
+  cooldown: '#38bdf8', rest: 'var(--lc-line-slate)',
 };
 const LAP_LABEL = {
   warmup: 'Warm up', work: 'Work', recovery: 'Recovery',
@@ -360,7 +360,7 @@ export function FieldSelect({ label, value, options, onChange, placeholder = 'Se
       >
         {selected?.dot && <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: selected.dot }} />}
         {selected?.icon}
-        <span className="flex-1 truncate" style={{ color: selected ? (selected.color || '#0f172a') : '#94a3b8' }}>
+        <span className="flex-1 truncate" style={{ color: selected ? (selected.color || 'var(--lc-slate-900)') : 'var(--lc-slate-400)' }}>
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDownIcon className={`w-3.5 h-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -384,7 +384,7 @@ export function FieldSelect({ label, value, options, onChange, placeholder = 'Se
                 >
                   {opt.dot && <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: opt.dot }} />}
                   {opt.icon}
-                  <span className="flex-1 truncate" style={{ color: opt.color || '#0f172a' }}>{opt.label}</span>
+                  <span className="flex-1 truncate" style={{ color: opt.color || 'var(--lc-slate-900)' }}>{opt.label}</span>
                   {active && <CheckIcon className="w-3.5 h-3.5 text-primary flex-shrink-0" />}
                 </button>
               </li>
@@ -1236,7 +1236,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                         <div className="flex gap-1.5 p-1 bg-slate-100 rounded-xl">
                           {['bike','run','swim'].map(s => {
                             const lbl = { bike: tr('sports.bike'), run: tr('sports.run'), swim: tr('sports.swim') };
-                            const clr = { bike: '#767EB5', run: '#f97316', swim: '#38bdf8' };
+                            const clr = { bike: 'var(--lc-brand-ink-2)', run: '#f97316', swim: '#38bdf8' };
                             const isActive = presetSport === s;
                             return (
                               <button key={s} onClick={() => setPresetSport(s)}
@@ -1302,7 +1302,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                                     {mineShown.map((tpl) => (
                                       <button key={tpl._id} onClick={() => { setSport(tpl.sport); loadTemplate(tpl); }}
                                         className="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:bg-primary/5 hover:border-primary/40 transition-all text-left group"
-                                        style={{ borderLeftColor: '#767EB5', borderLeftWidth: 3 }}>
+                                        style={{ borderLeftColor: 'var(--lc-brand-ink-2)', borderLeftWidth: 3 }}>
                                         <div className="flex-1 min-w-0">
                                           <p className="text-xs font-semibold text-slate-800 leading-tight truncate">{tpl.name}</p>
                                           <p className="text-[10px] text-slate-400 mt-0.5">
