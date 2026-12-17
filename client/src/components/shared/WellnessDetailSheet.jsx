@@ -206,6 +206,21 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
       });
     }
 
+    // Room above and below the data (and the normal band), so the highs and
+    // lows read as swings instead of touching the edges of the chart.
+    const span = [...points.filter((v) => v != null)];
+    if (stats && stats.count >= 3) span.push(toUnit(stats.lo), toUnit(stats.hi));
+    let yMin;
+    let yMax;
+    if (span.length) {
+      const lo = Math.min(...span);
+      const hi = Math.max(...span);
+      const pad = Math.max((hi - lo) * 0.35, isSleep ? 0.5 : 3);
+      const step = isSleep ? 1 : 10;
+      yMin = Math.max(0, Math.floor((lo - pad) / step) * step);
+      yMax = Math.ceil((hi + pad) / step) * step;
+    }
+
     return {
       grid: { left: 42, right: 16, top: 16, bottom: 26 },
       tooltip: {
@@ -238,6 +253,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
       yAxis: {
         type: 'value',
         scale: true,
+        ...(yMin != null ? { min: yMin, max: yMax } : {}),
         axisLabel: { fontSize: 10, color: 'var(--lc-text-400)' },
         splitLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
       },
@@ -454,7 +470,7 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
               key={`${metric.id}-${rangeDays}`}
               option={resolveThemeColors(chartOption)}
               onEvents={onChartEvents}
-              style={{ height: 220 }}
+              style={{ height: 280 }}
               notMerge
               lazyUpdate
             />

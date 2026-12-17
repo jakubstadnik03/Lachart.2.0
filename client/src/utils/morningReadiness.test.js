@@ -1,5 +1,6 @@
 import {
   buildMorningReadiness,
+  dropImplausibleRhr,
   formComponent,
   formatThreshold,
   freshWellness,
@@ -147,5 +148,38 @@ describe('buildMorningReadiness', () => {
     });
     expect(m.ceiling).toBeNull();
     expect(m.hasZones).toBe(false);
+  });
+});
+
+describe('dropImplausibleRhr', () => {
+  const nights = Array.from({ length: 10 }, (_, i) => ({
+    date: `2026-12-${String(7 + i).padStart(2, '0')}`, restingHeartRate: 48, hrvMs: 80, sleepMinutes: 450,
+  }));
+
+  it('drops a daytime "resting" HR far above the norm, keeping the rest of the row', () => {
+    const rows = [...nights, { date: '2026-12-17', restingHeartRate: 86, hrvMs: 82 }];
+    const out = dropImplausibleRhr(rows);
+    expect(out).toHaveLength(rows.length);
+    expect(out[out.length - 1].restingHeartRate).toBeUndefined();
+    expect(out[out.length - 1].hrvMs).toBe(82);
+  });
+
+  it('drops the row entirely when RHR was all it had', () => {
+    const rows = [...nights, { date: '2026-12-17', restingHeartRate: 86 }];
+    expect(dropImplausibleRhr(rows)).toHaveLength(nights.length);
+  });
+
+  it('keeps a raised but believable RHR', () => {
+    const rows = [...nights, { date: '2026-12-17', restingHeartRate: 56 }];
+    expect(dropImplausibleRhr(rows)[rows.length - 1].restingHeartRate).toBe(56);
+  });
+
+  it('never shows the bogus value as a marker', () => {
+    const now = new Date('2026-12-17T15:00:00');
+    const model = buildMorningReadiness({
+      wellness: [...nights, { date: '2026-12-17', restingHeartRate: 86, sleepingHeartRate: 55 }],
+      now,
+    });
+    expect(model.markers.find((m) => m.key === 'rhr')?.value).toBe(48);
   });
 });

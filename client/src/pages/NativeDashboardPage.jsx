@@ -745,14 +745,22 @@ export default function NativeDashboardPage({
   const [wellnessByDate, setWellnessByDate] = useState({});
   useEffect(() => {
     let cancelled = false;
-    const load = () => fetchWellness(90, athleteId || null)
-      .then((w) => {
-        if (cancelled) return;
-        const map = {};
-        (w.days || []).forEach((d) => { if (d?.date) map[d.date] = d; });
-        setWellnessByDate(map);
-      })
-      .catch(() => { if (!cancelled) setWellnessByDate({}); });
+    // A sync can land while the first load is still in flight; only the newest
+    // request may write, or the older answer (a Garmin-only morning row, say)
+    // lands last and the Home keeps showing it.
+    let latestReq = 0;
+    const load = () => {
+      latestReq += 1;
+      const req = latestReq;
+      return fetchWellness(90, athleteId || null)
+        .then((w) => {
+          if (cancelled || req !== latestReq) return;
+          const map = {};
+          (w.days || []).forEach((d) => { if (d?.date) map[d.date] = d; });
+          setWellnessByDate(map);
+        })
+        .catch(() => { if (!cancelled && req === latestReq) setWellnessByDate({}); });
+    };
     load();
     window.addEventListener('appleHealth:synced', load);
     window.addEventListener('garmin:synced', load);

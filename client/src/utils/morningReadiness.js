@@ -99,6 +99,23 @@ export function freshWellness(days, now = new Date()) {
   return latest >= dayKey(yesterday) ? rows.slice(-28) : [];
 }
 
+/**
+ * A "resting" HR far above the athlete's norm is a daytime reading, not a
+ * morning one: a Garmin row sent before the night is processed has carried
+ * 86 against a 48 baseline. Illness lifts it 10–20 %, never by 40 %, so the
+ * latest row loses that one field and the score goes on without it.
+ */
+export function dropImplausibleRhr(rows) {
+  if (!rows.length) return rows;
+  const latest = rows[rows.length - 1];
+  if (!(latest.restingHeartRate > 0)) return rows;
+  const { mean } = baselineStats(rows, 'restingHeartRate');
+  if (!mean || latest.restingHeartRate <= mean * 1.4) return rows;
+  const { restingHeartRate, ...rest } = latest;
+  const keep = rest.hrvMs > 0 || rest.sleepMinutes > 0;
+  return keep ? [...rows.slice(0, -1), rest] : rows.slice(0, -1);
+}
+
 /** 'bike' | 'run' | 'swim' | null from whatever a plan or activity calls its sport. */
 export function sportKey(sport) {
   const s = String(sport || '').toLowerCase();
@@ -206,7 +223,7 @@ export function buildMorningReadiness({
   const hasLoad = Number.isFinite(fitness) && Number.isFinite(form)
     && ((activities || []).length > 0 || (plannedWorkouts || []).length > 0);
 
-  const rows = freshWellness(wellness, now);
+  const rows = dropImplausibleRhr(freshWellness(wellness, now));
   const latest = rows.length ? rows[rows.length - 1] : null;
   if (!hasLoad && !latest) return null;
 
