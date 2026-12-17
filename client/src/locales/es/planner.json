@@ -400,7 +400,16 @@
     "descriptionHint": "Se guarda con la plantilla y se rellena cada vez que se planifica.",
     "commentLabel": "Comentario <hint>· se muestra en la tarjeta del calendario</hint>",
     "commentPlaceholder": "Nota breve que aparece en la tarjeta del día…",
-    "save": "Guardar plantilla"
+    "save": "Guardar plantilla",
+    "sport": "Deporte",
+    "difficulty": "Dificultad",
+    "difficulties": {
+      "easy": "Fácil",
+      "moderate": "Moderada",
+      "hard": "Dura"
+    },
+    "stepsFromLaps": "Pasos tomados de las vueltas: {{count}}",
+    "noLaps": "No hay vueltas con las que construir pasos: la plantilla se guarda sin pasos y puedes añadirlos en el editor."
   },
   "stepsPreview": {
     "noSteps": "Sin pasos estructurados: {{note}}.",

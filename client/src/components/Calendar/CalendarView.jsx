@@ -34,6 +34,7 @@ import {
   HeartIcon,
   FlagIcon,
   MoonIcon,
+  BookmarkIcon,
 } from '@heroicons/react/24/outline';
 import SportIcon, { SportGlyph } from '../shared/SportIcon';
 import HoverCard from '../shared/HoverCard';
@@ -62,6 +63,9 @@ import {
 import { resolveAvgPace, avgSpeedFrom } from '../../utils/activityAvgPace';
 import { distinctiveTitleTokens, isGenericTitle } from '../../utils/compareSimilarity';
 import { buildStructureTitle } from '../../utils/workoutStructureTitle';
+import { lapsToTemplateSteps, suggestDifficulty, templateSportOf, TEMPLATE_DIFFICULTIES } from '../../utils/lapsToTemplateSteps';
+import SaveTemplateDialog from '../WorkoutPlanner/SaveTemplateDialog';
+import { createWorkoutTemplate } from '../../services/workoutPlannerApi';
 import { plannedWorkoutDurationSecs } from '../../utils/planCompliance';
 import { activityCompletedStats, fmtPlanDuration, userUnitSystem } from '../../utils/activityStatsLine';
 import WeekSummaryCell, { SPORT_COLORS_CELL } from '../training/WeekSummaryCell';
@@ -2991,7 +2995,7 @@ function resolveCommentsTarget(activity, plannedWorkout) {
 export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWorkout, onClose, onEditPlanned, onAddLactate, onPlannedSaved, onCompletedSaved = null, onOpenFull = null, athleteId = null, onDeleted = null, highlightMetric: highlightMetricProp = null, radarWatts: radarWattsProp = null, profile: profileProp = null }) {
   const a = activity;
   const { t } = useTranslation('calendar');
-  const { getCategory } = useCategories();
+  const { getCategory, categories: allCategories } = useCategories();
 
   // Read highlightMetric + radarWatts from props (passed by SpiderChart navigation) or URL params
   const _urlParams = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -4156,6 +4160,77 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     finally { setApplyingTitle(false); }
   };
 
+  // ── Save as template ──
+  // The session that was actually ridden, filed with the athlete's own
+  // templates: its laps become the steps (utils/lapsToTemplateSteps), and the
+  // name, sport, category and difficulty are asked in a small sheet first.
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [templateStatus, setTemplateStatus] = useState(null); // 'saved' | 'failed' | null
+  const templateSport = templateSportOf(merged?.sport || a?.sport);
+  const templateSteps = useMemo(
+    () => (templateDialogOpen ? lapsToTemplateSteps(laps, { sport: templateSport }) : []),
+    [templateDialogOpen, laps, templateSport],
+  );
+  const templateInitialName = () => {
+    const catLabel = merged?.category ? (getCategory?.(merged.category)?.label || null) : null;
+    return suggestedTitle
+      || buildStructureTitle(laps, { categoryLabel: catLabel ? tc(catLabel) : null, sport: templateSport })
+      || displayTitle;
+  };
+  useEffect(() => {
+    if (templateStatus !== 'saved') return undefined;
+    const id = setTimeout(() => setTemplateStatus(null), 3500);
+    return () => clearTimeout(id);
+  }, [templateStatus]);
+  const saveAsTemplate = async ({ name, sport, category, description, comment, difficulty }) => {
+    if (savingTemplate) return;
+    setSavingTemplate(true);
+    try {
+      const sportKey = sport || templateSport;
+      // Steps follow the sport picked in the sheet: watts for a ride, pace on foot.
+      const steps = sportKey === templateSport ? templateSteps : lapsToTemplateSteps(laps, { sport: sportKey });
+      const saved = await createWorkoutTemplate({
+        name, sport: sportKey, steps, description, comment,
+        tags: category ? [category] : [],
+        ...(difficulty ? { difficulty } : {}),
+      });
+      try { window.dispatchEvent(new CustomEvent('workoutTemplateSaved', { detail: saved })); } catch { /* ignore */ }
+      setTemplateDialogOpen(false);
+      setTemplateStatus('saved');
+    } catch {
+      setTemplateStatus('failed');
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
+  const templateDialog = templateDialogOpen ? (
+    <SaveTemplateDialog
+      initialName={templateInitialName()}
+      initialCategory={merged?.category || ''}
+      categories={allCategories || []}
+      initialSport={templateSport}
+      sportOptions={['bike', 'run', 'swim']}
+      initialDifficulty={suggestDifficulty(merged?.category)}
+      difficulties={TEMPLATE_DIFFICULTIES}
+      saving={savingTemplate}
+      note={[
+        templateSteps.length > 0
+          ? t('planner:saveTemplate.stepsFromLaps', { count: templateSteps.length })
+          : t('planner:saveTemplate.noLaps'),
+        templateStatus === 'failed' ? t('activity.saveTemplate.failed') : null,
+      ].filter(Boolean).join(' · ')}
+      onSave={saveAsTemplate}
+      onClose={() => { setTemplateDialogOpen(false); setTemplateStatus(null); }}
+    />
+  ) : null;
+  const templateSavedNote = templateStatus === 'saved' ? (
+    <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600" role="status">
+      <BookmarkIcon className="w-3.5 h-3.5" />
+      {t('activity.saveTemplate.saved')}
+    </div>
+  ) : null;
+
   const titleSuggestion = suggestedTitle && !plannedWorkout?.title ? (
     <div className="mt-1 flex items-center gap-1.5 min-w-0">
       <button
@@ -5159,7 +5234,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
       // touch hit-test land on the lower of two stacked position:fixed
       // overlays even when the higher one has a bigger z-index, which
       // was making Copy/Save/Share buttons unresponsive.
-      <div className="fixed inset-0 z-[10001] bg-white flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', pointerEvents: shareOpen ? 'none' : 'auto' }}>
+      <div className="fixed inset-0 z-[10001] bg-white flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', pointerEvents: shareOpen || templateDialogOpen ? 'none' : 'auto' }}>
         {/* Header — title + actions kept together on one top row */}
         <div className="px-4 py-3 border-b border-gray-100 flex-shrink-0" style={{ borderLeftWidth: 4, borderLeftColor: color }}>
           <div className="flex items-center gap-2">
@@ -5168,6 +5243,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               <div className="font-bold text-gray-900 text-base leading-snug truncate">{displayTitle}</div>
               <div className="text-xs text-gray-400 mt-0.5 truncate">{dateStr}</div>
               {titleSuggestion}
+              {templateSavedNote}
             </div>
             {detailLoading && (
               <svg className="w-4 h-4 animate-spin text-gray-300 flex-shrink-0" fill="none" viewBox="0 0 24 24">
@@ -5202,6 +5278,16 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
               style={{ WebkitTapHighlightColor: 'transparent' }}
             >
               <PencilIcon className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => { setTemplateStatus(null); setTemplateDialogOpen(true); }}
+              title={t('activity.saveTemplate.button')}
+              aria-label={t('activity.saveTemplate.button')}
+              className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 active:bg-gray-200 flex-shrink-0 touch-manipulation"
+              style={{ WebkitTapHighlightColor: 'transparent' }}
+            >
+              <BookmarkIcon className="w-4 h-4" />
             </button>
             <button
               onClick={() => setShareOpen(true)}
@@ -6146,6 +6232,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     );
     return <>
       {mobilePortal}
+      {templateDialog}
       <ActivityShareSheet
         open={shareOpen}
         onClose={() => setShareOpen(false)}
@@ -6162,7 +6249,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
   }
 
   const desktopPortal = ReactDOM.createPortal(
-    <div className="fixed inset-0 z-[10001] flex items-center justify-center p-2 md:p-4 bg-black/50 backdrop-blur-sm" style={{ pointerEvents: shareOpen ? 'none' : 'auto' }}>
+    <div className="fixed inset-0 z-[10001] flex items-center justify-center p-2 md:p-4 bg-black/50 backdrop-blur-sm" style={{ pointerEvents: shareOpen || templateDialogOpen ? 'none' : 'auto' }}>
       {/* A session's analysis is a wide thing — a lap table, a chart with an
           hour on its x-axis, a map. Capping it at 1024px left every one of
           them squeezed while two thirds of a laptop screen sat empty behind
@@ -6176,6 +6263,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             <div className="font-bold text-gray-900 text-base leading-snug break-words">{displayTitle}</div>
             <div className="text-xs text-gray-400 mt-0.5">{dateStr}</div>
             {titleSuggestion}
+            {templateSavedNote}
           </div>
           {detailLoading && (
             <svg className="w-4 h-4 animate-spin text-gray-300 flex-shrink-0" fill="none" viewBox="0 0 24 24">
@@ -6200,6 +6288,15 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             }`}>
             <PencilIcon className="w-4 h-4" />
             <span>{t('common:actions.edit')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setTemplateStatus(null); setTemplateDialogOpen(true); }}
+            title={t('activity.saveTemplate.button')}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-500 hover:bg-gray-50 hover:text-gray-700 flex-shrink-0 transition-colors"
+          >
+            <BookmarkIcon className="w-4 h-4" />
+            <span>{t('activity.saveTemplate.button')}</span>
           </button>
           {onOpenFull && (
             <button onClick={onOpenFull} title={t('activity.openFull')} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
@@ -6827,6 +6924,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
   // tab, normalising the compare-result shape to the expected activity shape.
   return <>
     {desktopPortal}
+    {templateDialog}
     {showZonesNudge && zoneSport && (
       <ZonesNudgeSheet
         sport={zoneSport}

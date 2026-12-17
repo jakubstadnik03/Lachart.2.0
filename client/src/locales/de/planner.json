@@ -400,7 +400,16 @@
     "descriptionHint": "Bleibt bei der Vorlage und wird bei jedem Planen übernommen.",
     "commentLabel": "Kommentar <hint>· erscheint auf der Kalenderkarte</hint>",
     "commentPlaceholder": "Kurze Notiz für die Tageskarte…",
-    "save": "Vorlage speichern"
+    "save": "Vorlage speichern",
+    "sport": "Sportart",
+    "difficulty": "Schwierigkeit",
+    "difficulties": {
+      "easy": "Leicht",
+      "moderate": "Mittel",
+      "hard": "Hart"
+    },
+    "stepsFromLaps": "Schritte aus den Runden: {{count}}",
+    "noLaps": "Keine Runden, aus denen sich Schritte bauen lassen — die Vorlage wird ohne Schritte gespeichert, du kannst sie im Builder ergänzen."
   },
   "stepsPreview": {
     "noSteps": "Keine strukturierten Schritte – {{note}}.",

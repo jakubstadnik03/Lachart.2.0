@@ -107,6 +107,17 @@ export default function WorkoutPlannerPage() {
   const [calendarActivities, setCalendarActivities] = useState([]);
   const [chartActivities, setChartActivities] = useState([]);
   const [templates, setTemplates] = useState([]);
+
+  // "Save as template" on an activity files the template from inside the
+  // activity sheet; it lands here without a reload of the planner data.
+  useEffect(() => {
+    const onSaved = (e) => {
+      const tpl = e?.detail;
+      if (tpl?._id) setTemplates((prev) => [tpl, ...prev.filter((t) => t._id !== tpl._id)]);
+    };
+    window.addEventListener('workoutTemplateSaved', onSaved);
+    return () => window.removeEventListener('workoutTemplateSaved', onSaved);
+  }, []);
   const [userProfile, setUserProfile] = useState(null);
   const [loading,   setLoading]   = useState(false);
   const [dragOverDay, setDragOverDay] = useState(null);   // dateStr currently hovered with a template drag

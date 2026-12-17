@@ -1678,6 +1678,17 @@ const FitAnalysisPage = () => {
   const [compareModal, setCompareModal] = useState(null); // PlannedWorkout object with executionData
   const [mobileStravaTab, setMobileStravaTab] = useState('summary'); // 'summary' | 'laps'
   const [planTemplates, setPlanTemplates] = useState([]);
+
+  // "Save as template" on an activity files the template from inside the
+  // activity sheet; it lands here without a reload of the planner data.
+  useEffect(() => {
+    const onSaved = (e) => {
+      const tpl = e?.detail;
+      if (tpl?._id) setPlanTemplates((prev) => [tpl, ...prev.filter((t) => t._id !== tpl._id)]);
+    };
+    window.addEventListener('workoutTemplateSaved', onSaved);
+    return () => window.removeEventListener('workoutTemplateSaved', onSaved);
+  }, []);
   const [planContext, setPlanContext] = useState({ ftp: 250, lt1Power: null, lt2Power: null });
   const [selectedStrava, setSelectedStrava] = useState(null);
   const [selectedStravaStreams, setSelectedStravaStreams] = useState(null);

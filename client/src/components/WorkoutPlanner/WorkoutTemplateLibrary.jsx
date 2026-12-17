@@ -54,7 +54,11 @@ function fmtDur(secs) {
 function TemplateRow({ item, onOpen, onDelete, categoryLabel }) {
   const { t } = useTranslation('planner');
   const dur = fmtDur(stepSecs(item.steps));
-  const meta = [SPORT_LABELS[item.sportKey] ? t(`sports.${item.sportKey}`) : item.sportKey, dur, item.category ? categoryLabel(item.category) : null]
+  const meta = [
+    SPORT_LABELS[item.sportKey] ? t(`sports.${item.sportKey}`) : item.sportKey, dur,
+    item.category ? categoryLabel(item.category) : null,
+    item.difficulty ? t(`saveTemplate.difficulties.${item.difficulty}`) : null,
+  ]
     .filter(Boolean).join(' · ');
   return (
     <HoverCard content={<WorkoutStepsSummary title={item.name} sport={item.sport} steps={item.steps} note={!item.builtIn && item.desc ? item.desc : t('library.dragHint')} />}>
@@ -161,6 +165,7 @@ export default function WorkoutTemplateLibrary({
     category: (Array.isArray(t.tags) && t.tags[0]) || null,
     fromTest: Array.isArray(t.tags) && t.tags.includes('from-test'),
     desc: t.description || '', comment: t.comment || '', steps: t.steps || [], builtIn: false,
+    difficulty: t.difficulty || null,
   })), [templates]);
 
   const sports = useMemo(() => {
