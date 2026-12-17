@@ -12,6 +12,7 @@
  * themselves? If not, it is reported as "no measurable change" — which is a
  * real finding, not a failure to find one.
  */
+import tc from '../i18n/content';
 
 /**
  * Per-metric measurement noise.
@@ -128,7 +129,7 @@ export function summarizeSession(training, metric, { workOnly = true, intervals 
 
   return {
     id: training?._id || training?.stravaId || training?.id || null,
-    title: training?.titleManual || training?.title || 'Session',
+    title: training?.titleManual || training?.title || tc('Session'),
     date: sessionDate(training),
     n: values.length,
     values,
@@ -151,7 +152,7 @@ export function summarizeSession(training, metric, { workOnly = true, intervals 
 export function assessDifference(a, b, metric, noiseOverride = null) {
   const noise = noiseFor(metric, noiseOverride);
   if (!a || !b || a.mean === null || b.mean === null) {
-    return { comparable: false, reason: 'Not enough data in one of the sessions.' };
+    return { comparable: false, reason: tc('Not enough data in one of the sessions.') };
   }
 
   const delta = b.mean - a.mean;
@@ -188,10 +189,10 @@ export function assessDifference(a, b, metric, noiseOverride = null) {
     limitedBy,
     /** The sentence that goes under the headline number. */
     confidenceLine: significant
-      ? `Real change — ${fmt(absDelta, noise)} exceeds the ${fmt(band, noise)} needed to clear measurement noise.`
+      ? tc('Real change — {{delta}} exceeds the {{limit}} needed to clear measurement noise.', { delta: fmt(absDelta, noise), limit: fmt(band, noise) })
       : limitedBy === 'instrument'
-        ? `Within measurement error — ${fmt(absDelta, noise)} is under the ${fmt(floor, noise)} an instrument this precise can resolve. Treat these as the same.`
-        : `Not distinguishable from noise — the intervals varied by more than the ${fmt(absDelta, noise)} difference between sessions.`,
+        ? tc('Within measurement error — {{delta}} is under the {{limit}} an instrument this precise can resolve. Treat these as the same.', { delta: fmt(absDelta, noise), limit: fmt(floor, noise) })
+        : tc('Not distinguishable from noise — the intervals varied by more than the {{delta}} difference between sessions.', { delta: fmt(absDelta, noise) }),
   };
 }
 
@@ -336,13 +337,15 @@ function buildHeadline({ metric, latest, previous, vsPrevious, vsBest, best, noi
     : ({ power: 'Power', heartRate: 'Heart rate', lactate: 'Lactate', RPE: 'RPE' }[metric] || metric);
 
   if (!vsPrevious.comparable) {
-    return { verdict: 'Not comparable', detail: vsPrevious.reason, tone: 'neutral' };
+    return { verdict: tc('Not comparable'), detail: vsPrevious.reason, tone: 'neutral' };
   }
+
+  const versusLast = tc('{{now}} vs {{before}} last time.', { now: fmt(latest.mean, noise), before: fmt(previous.mean, noise) });
 
   if (!vsPrevious.significant) {
     return {
-      verdict: 'No measurable change',
-      detail: `${label} ${fmt(latest.mean, noise)} vs ${fmt(previous.mean, noise)} last time.`,
+      verdict: tc('No measurable change'),
+      detail: `${tc(label)} ${versusLast}`,
       tone: 'neutral',
     };
   }
@@ -353,11 +356,11 @@ function buildHeadline({ metric, latest, previous, vsPrevious, vsBest, best, noi
 
   return {
     verdict: beatBest
-      ? `Best yet — ${label.toLowerCase()} ${arrow} ${fmt(vsPrevious.absDelta, noise)}`
-      : `${label} ${arrow} ${fmt(vsPrevious.absDelta, noise)}`,
+      ? tc('Best yet — {{metric}} {{change}}', { metric: tc(label.toLowerCase()), change: `${arrow} ${fmt(vsPrevious.absDelta, noise)}` })
+      : `${tc(label)} ${arrow} ${fmt(vsPrevious.absDelta, noise)}`,
     detail: beatBest
-      ? `${fmt(latest.mean, noise)}, past your previous best of ${fmt(best.mean, noise)}.`
-      : `${fmt(latest.mean, noise)} vs ${fmt(previous.mean, noise)} last time.`,
+      ? tc('{{now}}, past your previous best of {{best}}.', { now: fmt(latest.mean, noise), best: fmt(best.mean, noise) })
+      : versusLast,
     tone: vsPrevious.better ? 'good' : 'bad',
   };
 }

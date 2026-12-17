@@ -1,7 +1,9 @@
 ext {
-    minSdkVersion = 22
-    compileSdkVersion = 34
-    targetSdkVersion = 34
+    // 26 (Android 8.0), because @capgo/capacitor-health needs it. Overriding
+    // instead would put the app on devices where that plugin crashes.
+    minSdkVersion = 26
+    compileSdkVersion = 36
+    targetSdkVersion = 36
     androidxActivityVersion = '1.8.0'
     androidxAppCompatVersion = '1.6.1'
     androidxCoordinatorLayoutVersion = '1.2.0'

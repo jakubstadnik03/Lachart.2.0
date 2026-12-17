@@ -20,6 +20,9 @@ import {
   ArrowTrendingDownIcon,
   MinusIcon
 } from '@heroicons/react/24/outline';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import Trans from '../../i18n/Trans';
 
 const SERIES_COLORS = ['#6366F1', '#22C55E', '#F97316', '#06B6D4', '#EF4444', '#A855F7', '#0EA5E9'];
 
@@ -111,12 +114,22 @@ function navigateTrainingToCalendar(trainingData, navigate) {
   }
 }
 
+const tr = getFixedT('training');
+
+/** Name of a metric the way the headings print it. */
+const metricName = (metric, allBike) => tr({
+  power: allBike ? 'power' : 'tc.powerPace',
+  heartRate: 'log.heartRateCol',
+  lactate: 'lactate',
+  RPE: 'rpeShort',
+}[metric] || metric);
+
 const TABS = ['compare', 'progress', 'monthly'];
 const METRICS = [
-  { id: 'power', label: 'Power/Pace' },
-  { id: 'heartRate', label: 'Heart Rate' },
-  { id: 'lactate', label: 'Lactate' },
-  { id: 'RPE', label: 'RPE' },
+  { id: 'power', labelKey: 'tc.powerPace' },
+  { id: 'heartRate', labelKey: 'log.heartRateCol' },
+  { id: 'lactate', labelKey: 'lactate' },
+  { id: 'RPE', labelKey: 'rpeShort' },
 ];
 
 // Parent passes the curated Training-collection set. Accept anything that
@@ -131,6 +144,7 @@ function isAnnotatedExport(t) {
 }
 
 const TrainingComparison = ({ trainings: rawTrainings }) => {
+  useTranslation('training'); // re-render on a language change
   const navigate = useNavigate();
   const { user } = useAuth();
   const unitSystem = resolveDistanceUnitSystem(user, 'metric');
@@ -211,7 +225,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
         const result = training.results?.[i];
         if (result) {
           const date = new Date(training.date || training.timestamp || training.createdAt);
-          const dateLabel = date.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit' });
+          const dateLabel = date.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit' });
           const trainingLabel = `${dateLabel} (${trainingIndex + 1})`;
           let value = null;
           if (selectedMetric === 'power') value = result.power;
@@ -254,7 +268,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
     const savedActiveSeries = activeSeries;
     filteredTrainings.forEach((training, index) => {
       const date = new Date(training.date || training.timestamp || training.createdAt);
-      const dateLabel = date.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit' });
+      const dateLabel = date.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit' });
       const trainingLabel = `${dateLabel} (${index + 1})`;
       meta[trainingLabel] = { training, index, results: training.results || [] };
       next[trainingLabel] = savedActiveSeries[trainingLabel] !== undefined
@@ -514,7 +528,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
 
   const snapshotSeries = useMemo(() => snapshotSelectedTrainings.map((training, idx) => {
     const date = getTrainingDate(training);
-    const dateLabel = Number.isNaN(date.getTime()) ? `Unknown ${idx + 1}` : date.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    const dateLabel = Number.isNaN(date.getTime()) ? `${tr('tc.unknown')} ${idx + 1}` : date.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' });
     return { key: `snapshot_${idx}`, label: dateLabel, training, color: SERIES_COLORS[idx % SERIES_COLORS.length] };
   }), [snapshotSelectedTrainings]);
 
@@ -557,7 +571,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
       const date = new Date(training.date || training.timestamp || training.createdAt);
       if (Number.isNaN(date.getTime())) return;
       const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      const monthLabel = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      const monthLabel = date.toLocaleDateString(getLocale('en-US'), { month: 'short', year: '2-digit' });
       if (!byMonth.has(monthKey)) byMonth.set(monthKey, { monthKey, monthLabel, powerValues: [], speedValues: [], trainings: 0 });
       const bucket = byMonth.get(monthKey);
       bucket.trainings += 1;
@@ -672,7 +686,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
 
     const rows = snapshotSelectedTrainings.map((training, tIdx) => {
       const d = getTrainingDate(training);
-      const label = Number.isNaN(d.getTime()) ? `#${tIdx+1}` : d.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: '2-digit' });
+      const label = Number.isNaN(d.getTime()) ? `#${tIdx+1}` : d.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' });
 
       // Use filtered items so timeline respects the work-interval filter
       const items = filteredIntervalSets.get(getTrainingUid(training)) || (training.results || []).map((r, i) => ({ result: r, originalIdx: i }));
@@ -740,7 +754,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
     if (!active || !payload || !payload.length) return null;
     return (
       <div className="bg-white border border-gray-200 rounded-xl shadow-lg p-3 text-xs min-w-[180px] max-w-[320px]">
-        <div className="font-semibold text-gray-900 mb-2">Interval {label}</div>
+        <div className="font-semibold text-gray-900 mb-2">{tr('tc.intervalN', { n: label })}</div>
         <div className="space-y-1.5">
           {payload.map((point, idx) => {
             const trainingLabel = point.dataKey;
@@ -786,27 +800,27 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
   if (filteredTrainings.length === 0) {
     return (
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-        <h2 className="text-lg font-bold text-gray-900 mb-2">Training Comparison</h2>
+        <h2 className="text-lg font-bold text-gray-900 mb-2">{tr('tc.title')}</h2>
         <p className="text-sm text-gray-500 mb-4">
           {recentSavedTrainings.length > 0
-            ? 'Select a category and title with interval data to enable comparison.'
-            : 'No trainings yet. Add trainings or sync Strava/FIT to start comparing.'}
+            ? tr('tc.emptyPick')
+            : tr('tc.emptyNone')}
         </p>
         {recentSavedTrainings.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-gray-700 mb-2">Recent sessions</p>
+            <p className="text-xs font-semibold text-gray-700 mb-2">{tr('tc.recent')}</p>
             <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 max-h-60 overflow-y-auto">
               {recentSavedTrainings.map(t => {
                 const when = new Date(t.date || t.timestamp || t.createdAt || 0);
-                const dateLabel = Number.isNaN(when.getTime()) ? '—' : when.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+                const dateLabel = Number.isNaN(when.getTime()) ? '—' : when.toLocaleDateString(getLocale('en-US'), { day: 'numeric', month: 'short', year: 'numeric' });
                 const hasIntervals = Array.isArray(t.results) && t.results.length > 0;
                 return (
                   <li key={String(t._id || t.stravaId || t.id)} className="flex items-center justify-between gap-3 px-3 py-2.5">
                     <div className="min-w-0">
-                      <p className="font-medium text-gray-900 text-sm truncate">{t.title || t.name || 'Untitled'}</p>
-                      <p className="text-xs text-gray-500">{dateLabel}{t.sport ? ` · ${t.sport}` : ''}{!hasIntervals ? ' · no intervals' : ''}</p>
+                      <p className="font-medium text-gray-900 text-sm truncate">{t.title || t.name || tr('untitled')}</p>
+                      <p className="text-xs text-gray-500">{dateLabel}{t.sport ? ` · ${t.sport}` : ''}{!hasIntervals ? ` ${tr('tc.noIntervals')}` : ''}</p>
                     </div>
-                    <button onClick={() => navigateTrainingToCalendar(t, navigate)} className="shrink-0 text-xs px-3 py-1.5 rounded-lg border border-primary/40 bg-indigo-50 text-primary font-medium hover:bg-indigo-100 transition-colors">Open</button>
+                    <button onClick={() => navigateTrainingToCalendar(t, navigate)} className="shrink-0 text-xs px-3 py-1.5 rounded-lg border border-primary/40 bg-indigo-50 text-primary font-medium hover:bg-indigo-100 transition-colors">{tr('open')}</button>
                   </li>
                 );
               })}
@@ -819,9 +833,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
 
   // ── Metric label helper ─────────────────────────────────────────────────────
   const metricLabel = () => {
-    if (selectedMetric === 'power') return areAllTrainingsBike() ? 'Power' : 'Power/Pace';
-    if (selectedMetric === 'heartRate') return 'Heart Rate';
-    return selectedMetric.charAt(0).toUpperCase() + selectedMetric.slice(1);
+    return metricName(selectedMetric, areAllTrainingsBike());
   };
 
   // ── Training list (for compare tab) ────────────────────────────────────────
@@ -834,7 +846,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
       {/* ── Header — single row on lg+, wraps on smaller screens ── */}
       <div className="px-4 pt-4 pb-3 md:px-6 md:pt-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h2 className="text-lg md:text-xl font-bold text-gray-900 shrink-0">Training Comparison</h2>
+          <h2 className="text-lg md:text-xl font-bold text-gray-900 shrink-0">{tr('tc.title')}</h2>
 
           {/* Filters */}
           <div className="flex flex-wrap gap-2">
@@ -849,9 +861,9 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
               }}
               options={categories.map(cat => ({
                 value: cat,
-                label: cat === 'all' ? 'All categories' : cat.charAt(0).toUpperCase() + cat.slice(1),
+                label: cat === 'all' ? tr('log.allCategories') : cat.charAt(0).toUpperCase() + cat.slice(1),
               }))}
-              placeholder="All categories"
+              placeholder={tr('log.allCategories')}
             />
 
             {/* Title */}
@@ -863,9 +875,9 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
               }}
               options={titles.map(title => ({
                 value: title,
-                label: title === 'all' ? 'All titles' : title,
+                label: title === 'all' ? tr('tc.allTitles') : title,
               }))}
-              placeholder="All titles"
+              placeholder={tr('tc.allTitles')}
             />
           </div>
 
@@ -874,7 +886,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
             {METRICS.map(m => (
               <button key={m.id} onClick={() => { setSelectedMetric(m.id); localStorage.setItem('trainingComparison_metric', m.id); }}
                 className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold border transition-all ${selectedMetric === m.id ? 'bg-primary text-white border-primary shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-primary/40 hover:text-primary'}`}>
-                {m.label}
+                {tr(m.labelKey)}
               </button>
             ))}
           </div>
@@ -886,11 +898,11 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
         {TABS.map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`px-3 py-2 text-sm font-medium capitalize border-b-2 transition-colors ${activeTab === tab ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
-            {tab === 'compare' ? 'Compare' : tab === 'progress' ? 'Progress' : 'Monthly'}
+            {tr(`tc.tab.${tab}`)}
           </button>
         ))}
         <div className="ml-auto flex items-center text-xs text-gray-400 pb-1">
-          {filteredTrainings.length} sessions
+          {tr('hub.nSessions', { n: filteredTrainings.length })}
         </div>
       </div>
 
@@ -914,17 +926,17 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
             {/* Training selector */}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2 flex-wrap gap-y-1.5">
-                <p className="text-xs font-semibold text-gray-700">Select trainings to compare</p>
+                <p className="text-xs font-semibold text-gray-700">{tr('tc.select')}</p>
                 <div className="flex gap-1.5 flex-wrap">
-                  <button onClick={() => setSnapshotSelectedIds(snapshotOptions.map(o => o.id))} className="text-[11px] px-2 py-0.5 rounded-full border border-green-200 bg-green-50 text-green-700 hover:bg-green-100">All</button>
-                  <button onClick={() => setSnapshotSelectedIds(snapshotOptions.slice(Math.max(0, snapshotOptions.length - 2)).map(o => o.id))} className="text-[11px] px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100">Latest 2</button>
-                  <button onClick={() => setSnapshotSelectedIds([])} className="text-[11px] px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100">Clear</button>
+                  <button onClick={() => setSnapshotSelectedIds(snapshotOptions.map(o => o.id))} className="text-[11px] px-2 py-0.5 rounded-full border border-green-200 bg-green-50 text-green-700 hover:bg-green-100">{tr('all')}</button>
+                  <button onClick={() => setSnapshotSelectedIds(snapshotOptions.slice(Math.max(0, snapshotOptions.length - 2)).map(o => o.id))} className="text-[11px] px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100">{tr('tc.latest2')}</button>
+                  <button onClick={() => setSnapshotSelectedIds([])} className="text-[11px] px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100">{tr('clear')}</button>
                   <button
                     onClick={() => setFilterWorkOnly(v => !v)}
-                    title="Match only work intervals of similar duration/distance — skips warmup, cooldown, recovery"
+                    title={tr('tc.workTip')}
                     className={`text-[11px] px-2 py-0.5 rounded-full border transition-all ${filterWorkOnly ? 'border-primary/50 bg-primary/10 text-primary font-semibold' : 'border-gray-200 bg-gray-50 text-gray-500 hover:bg-gray-100'}`}
                   >
-                    {filterWorkOnly ? '✓ Work laps' : 'Work laps'}
+                    {filterWorkOnly ? tr('tc.workOn') : tr('tc.workOff')}
                   </button>
                 </div>
               </div>
@@ -935,7 +947,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                   {snapshotSelectedTrainings.map((t, idx) => {
                     const id = getTrainingUid(t);
                     const d = getTrainingDate(t);
-                    const dateLabel = Number.isNaN(d.getTime()) ? 'Unknown' : d.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: '2-digit' });
+                    const dateLabel = Number.isNaN(d.getTime()) ? tr('tc.unknown') : d.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' });
                     return (
                       <button key={`chip-${id}`} onClick={() => setSnapshotSelectedIds(prev => prev.filter(x => x !== id))}
                         className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs border border-primary/20 bg-primary/8 text-primary hover:bg-primary/15 transition-colors"
@@ -957,7 +969,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                   const id = getTrainingUid(training);
                   const isSnapshotChecked = snapshotSelectedIds.includes(id);
                   const date = getTrainingDate(training);
-                  const dateLabel = Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: '2-digit' });
+                  const dateLabel = Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' });
                   const color = SERIES_COLORS[absIndex % SERIES_COLORS.length];
                   return (
                     <div key={training._id || index}
@@ -970,12 +982,12 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                       </button>
                       {/* Info */}
                       <div className="flex-1 min-w-0">
-                        <div className="font-medium text-gray-900 text-sm truncate">{training.title || 'Training'}</div>
-                        <div className="text-xs text-gray-500">{dateLabel} · {training.sport || '—'} · {training.results?.length || 0} int</div>
+                        <div className="font-medium text-gray-900 text-sm truncate">{training.title || tr('tc.training')}</div>
+                        <div className="text-xs text-gray-500">{dateLabel} · {training.sport || '—'} · {tr('tc.nInt', { n: training.results?.length || 0 })}</div>
                       </div>
                       {/* Open button */}
                       <button onClick={() => handleOpenTraining(training)} className="shrink-0 text-[11px] px-2 py-1 rounded-lg border border-gray-200 text-gray-500 hover:border-primary/40 hover:text-primary transition-colors">
-                        Open
+                        {tr('open')}
                       </button>
                     </div>
                   );
@@ -983,14 +995,14 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
               </div>
               {filteredTrainings.length > 8 && (
                 <button onClick={() => setShowAllTrainings(v => !v)} className="mt-1.5 text-xs text-primary hover:underline">
-                  {showAllTrainings ? 'Show fewer' : `Show all ${filteredTrainings.length} sessions`}
+                  {showAllTrainings ? tr('tc.fewer') : tr('tc.showAllN', { n: filteredTrainings.length })}
                 </button>
               )}
             </div>
 
             {snapshotSelectedTrainings.length < 2 && snapshotSelectedTrainings.length > 0 && (
               <div className="mb-4 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                Select at least <span className="font-semibold">2 trainings</span> to see interval comparison and progress.
+                <Trans i18nKey="training:tc.atLeast2" components={{ 0: <span className="font-semibold" /> }} />
               </div>
             )}
 
@@ -998,8 +1010,8 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
             {sameTrainingChartData.length > 0 && snapshotSelectedTrainings.length > 0 && (
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-semibold text-gray-700">{metricLabel()} by interval</p>
-                  {snapshotShowsPaceAxis && <span className="text-[11px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">Faster = lower</span>}
+                  <p className="text-xs font-semibold text-gray-700">{tr('tc.byInterval', { metric: metricLabel() })}</p>
+                  {snapshotShowsPaceAxis && <span className="text-[11px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">{tr('tc.fasterLower')}</span>}
                 </div>
                 <div className="w-full h-56 md:h-72 rounded-xl bg-gray-50 border border-gray-100 p-1">
                   <ResponsiveContainer width="100%" height="100%">
@@ -1022,8 +1034,8 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
             {timelineData && timelineData.rows.length > 0 && timelineData.rows.some(r => r.intervals.some(iv => iv.dur > 0)) && (
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-semibold text-gray-700">Interval duration breakdown</p>
-                  <span className="text-[11px] text-gray-400">bar width = duration</span>
+                  <p className="text-xs font-semibold text-gray-700">{tr('tc.breakdown')}</p>
+                  <span className="text-[11px] text-gray-400">{tr('tc.barWidth')}</span>
                 </div>
 
                 <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 space-y-2.5">
@@ -1159,12 +1171,12 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                       {formatMetricValue(snapshotShowsPaceAxis ? timelineData.minVal : timelineData.maxVal, selectedMetric)}
                     </span>
                     {snapshotShowsPaceAxis && (
-                      <span className="text-[10px] text-indigo-500 font-medium ml-1">(faster = redder)</span>
+                      <span className="text-[10px] text-indigo-500 font-medium ml-1">{tr('tc.redder')}</span>
                     )}
                     {timelineData.rows.some(r => r.intervals.some(iv => iv.restSec > 0)) && (
                       <div className="flex items-center gap-1 ml-2">
                         <div className="w-3 h-3 rounded-sm bg-gray-200" />
-                        <span className="text-[10px] text-gray-400">rest</span>
+                        <span className="text-[10px] text-gray-400">{tr('tc.restLc')}</span>
                       </div>
                     )}
                   </div>
@@ -1175,12 +1187,12 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
             {/* ── Avg progress badge ── */}
             {sameTrainingSnapshot && sameTrainingSnapshot.avgProgress !== null && (
               <div className="mb-4 flex items-center gap-2 flex-wrap">
-                <span className="text-xs text-gray-500">Avg progress (first → last):</span>
+                <span className="text-xs text-gray-500">{tr('tc.avgProgress')}</span>
                 <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${getTrendBg(sameTrainingSnapshot.avgProgress > 0 ? 'up' : sameTrainingSnapshot.avgProgress < 0 ? 'down' : 'same')}`}>
                   {getTrendIcon(sameTrainingSnapshot.avgProgress > 0 ? 'up' : sameTrainingSnapshot.avgProgress < 0 ? 'down' : 'same')}
                   {sameTrainingSnapshot.avgProgress > 0 ? '+' : ''}{sameTrainingSnapshot.avgProgress.toFixed(1)}%
                 </span>
-                <span className="text-xs text-gray-400">across {sameTrainingSnapshot.rows.filter(r => r.deltaPct !== null).length} intervals</span>
+                <span className="text-xs text-gray-400">{tr('tc.acrossN', { n: sameTrainingSnapshot.rows.filter(r => r.deltaPct !== null).length })}</span>
               </div>
             )}
 
@@ -1191,8 +1203,8 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 {filterWorkOnly && sameTrainingSnapshot.excludedCount > 0 && (
                   <div className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 border-b border-amber-100 text-[11px] text-amber-700">
                     <span>✦</span>
-                    <span>Showing <strong>{sameTrainingSnapshot.rows.length}</strong> work laps · <strong>{sameTrainingSnapshot.excludedCount}</strong> warmup/recovery laps excluded</span>
-                    <button onClick={() => setFilterWorkOnly(false)} className="ml-auto underline hover:no-underline">Show all</button>
+                    <span><Trans i18nKey="training:tc.excluded" values={{ n: sameTrainingSnapshot.rows.length, excluded: sameTrainingSnapshot.excludedCount }} components={{ 0: <strong /> }} /></span>
+                    <button onClick={() => setFilterWorkOnly(false)} className="ml-auto underline hover:no-underline">{tr('cmp.showAll')}</button>
                   </div>
                 )}
                 <table className="w-full text-sm min-w-[320px]">
@@ -1200,12 +1212,12 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                     <tr className="bg-gray-50 border-b border-gray-100">
                       <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 w-10">#</th>
                       <th className="px-3 py-2 text-left text-xs font-semibold" style={{ color: SERIES_COLORS[0] }}>
-                        {(() => { const d = getTrainingDate(sameTrainingSnapshot.firstTraining); return Number.isNaN(d.getTime()) ? 'First' : d.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: '2-digit' }); })()}
+                        {(() => { const d = getTrainingDate(sameTrainingSnapshot.firstTraining); return Number.isNaN(d.getTime()) ? tr('tc.first') : d.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' }); })()}
                       </th>
                       <th className="px-3 py-2 text-left text-xs font-semibold" style={{ color: SERIES_COLORS[snapshotSeries.length > 1 ? snapshotSeries.length - 1 : 1] }}>
-                        {(() => { const d = getTrainingDate(sameTrainingSnapshot.lastTraining); return Number.isNaN(d.getTime()) ? 'Last' : d.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: '2-digit' }); })()}
+                        {(() => { const d = getTrainingDate(sameTrainingSnapshot.lastTraining); return Number.isNaN(d.getTime()) ? tr('tc.last') : d.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' }); })()}
                       </th>
-                      <th className="px-3 py-2 text-right text-xs font-semibold text-gray-500">Delta</th>
+                      <th className="px-3 py-2 text-right text-xs font-semibold text-gray-500">{tr('tc.delta')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
@@ -1236,7 +1248,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
           <motion.div key="progress" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             {progressStats ? (
               <>
-                <p className="text-xs text-gray-500 mb-4">Comparing first vs last training for each metric</p>
+                <p className="text-xs text-gray-500 mb-4">{tr('tc.firstVsLast')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {['power', 'heartRate', 'lactate', 'RPE'].map(metric => {
                     const stat = progressStats[metric];
@@ -1245,7 +1257,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                       <div key={metric} className="bg-gray-50 rounded-xl border border-gray-100 p-4">
                         <div className="flex items-center justify-between mb-3">
                           <p className="text-xs font-semibold text-gray-600">
-                            {metric === 'power' ? (areAllTrainingsBike() ? 'Power' : 'Power/Pace') : metric === 'heartRate' ? 'Heart Rate' : metric.charAt(0).toUpperCase() + metric.slice(1)}
+                            {metricName(metric, areAllTrainingsBike())}
                           </p>
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${getTrendBg(stat.trend)}`}>
                             {getTrendIcon(stat.trend)}
@@ -1254,12 +1266,12 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                         </div>
                         <div className="flex items-end justify-between">
                           <div>
-                            <p className="text-[11px] text-gray-400">First</p>
+                            <p className="text-[11px] text-gray-400">{tr('tc.first')}</p>
                             <p className="text-sm font-semibold text-gray-700">{formatMetricValue(stat.first, metric)}</p>
                           </div>
                           <div className="text-gray-300 text-lg font-light px-2">→</div>
                           <div className="text-right">
-                            <p className="text-[11px] text-gray-400">Last</p>
+                            <p className="text-[11px] text-gray-400">{tr('tc.last')}</p>
                             <p className={`text-sm font-bold ${getTrendColor(stat.trend)}`}>{formatMetricValue(stat.last, metric)}</p>
                           </div>
                         </div>
@@ -1271,16 +1283,16 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 {/* All trainings list in progress view */}
                 <div className="mt-5">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-semibold text-gray-700">All sessions ({filteredTrainings.length})</p>
+                    <p className="text-xs font-semibold text-gray-700">{tr('tc.allSessionsN', { n: filteredTrainings.length })}</p>
                     <div className="flex gap-1.5">
-                      <button onClick={() => setAllSeriesVisible(true)} className="text-[11px] px-2 py-0.5 rounded-full border border-green-200 bg-green-50 text-green-700">Show all</button>
-                      <button onClick={() => setAllSeriesVisible(false)} className="text-[11px] px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600">Hide all</button>
+                      <button onClick={() => setAllSeriesVisible(true)} className="text-[11px] px-2 py-0.5 rounded-full border border-green-200 bg-green-50 text-green-700">{tr('cmp.showAll')}</button>
+                      <button onClick={() => setAllSeriesVisible(false)} className="text-[11px] px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600">{tr('cmp.hideAll')}</button>
                     </div>
                   </div>
                   <div className="space-y-1 max-h-56 overflow-y-auto rounded-xl border border-gray-100">
                     {filteredTrainings.map((training, index) => {
                       const date = getTrainingDate(training);
-                      const dateLabel = Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit' });
+                      const dateLabel = Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit' });
                       const trainingLabel = `${dateLabel} (${index + 1})`;
                       const color = SERIES_COLORS[index % SERIES_COLORS.length];
                       const isOn = activeSeries[trainingLabel] !== false;
@@ -1288,10 +1300,10 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                         <div key={training._id || index} className={`flex items-center gap-2.5 px-3 py-2 border-b border-gray-50 last:border-0 transition-opacity ${isOn ? '' : 'opacity-50'}`}>
                           <button onClick={() => toggleSeries(trainingLabel)} className={`shrink-0 w-4 h-4 rounded-full border-2 transition-all`} style={isOn ? { backgroundColor: color, borderColor: color } : { borderColor: '#D1D5DB' }} />
                           <div className="flex-1 min-w-0">
-                            <span className="text-xs font-medium text-gray-800 truncate block">{training.title || 'Training'}</span>
-                            <span className="text-[11px] text-gray-400">{dateLabel} · {training.results?.length || 0} intervals</span>
+                            <span className="text-xs font-medium text-gray-800 truncate block">{training.title || tr('tc.training')}</span>
+                            <span className="text-[11px] text-gray-400">{dateLabel} · {tr('tc.nIntervals', { n: training.results?.length || 0 })}</span>
                           </div>
-                          <button onClick={() => handleOpenTraining(training)} className="shrink-0 text-[11px] px-2 py-1 rounded-lg border border-gray-200 text-gray-500 hover:border-primary/40 hover:text-primary transition-colors">Open</button>
+                          <button onClick={() => handleOpenTraining(training)} className="shrink-0 text-[11px] px-2 py-1 rounded-lg border border-gray-200 text-gray-500 hover:border-primary/40 hover:text-primary transition-colors">{tr('open')}</button>
                         </div>
                       );
                     })}
@@ -1301,7 +1313,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 {/* Full interval chart */}
                 {chartData.length > 0 && (
                   <div className="mt-5">
-                    <p className="text-xs font-semibold text-gray-700 mb-2">All trainings overlay — {metricLabel()}</p>
+                    <p className="text-xs font-semibold text-gray-700 mb-2">{tr('tc.overlay', { metric: metricLabel() })}</p>
                     <div className="w-full h-64 md:h-80 rounded-xl bg-gray-50 border border-gray-100 p-1">
                       <ResponsiveContainer width="100%" height="100%">
                         <ComposedChart data={chartData} margin={{ top: 10, right: 8, left: 0, bottom: 20 }}>
@@ -1322,7 +1334,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 )}
               </>
             ) : (
-              <p className="text-sm text-gray-500">Need at least 2 sessions with intervals to show progress.</p>
+              <p className="text-sm text-gray-500">{tr('tc.need2')}</p>
             )}
           </motion.div>
         )}
@@ -1333,10 +1345,10 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
             {monthlyTrendData.length > 0 ? (
               <>
                 <div className="flex items-center justify-between mb-4">
-                  <p className="text-xs font-semibold text-gray-700">Average monthly trend</p>
+                  <p className="text-xs font-semibold text-gray-700">{tr('tc.monthlyTrend')}</p>
                   <div className="inline-flex rounded-lg border border-gray-200 overflow-hidden text-xs">
-                    <button onClick={() => setMonthlyMetric('power')} className={`px-3 py-1.5 ${monthlyMetric === 'power' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Power</button>
-                    <button onClick={() => setMonthlyMetric('speed')} className={`px-3 py-1.5 border-l border-gray-200 ${monthlyMetric === 'speed' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>Speed</button>
+                    <button onClick={() => setMonthlyMetric('power')} className={`px-3 py-1.5 ${monthlyMetric === 'power' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{tr('power')}</button>
+                    <button onClick={() => setMonthlyMetric('speed')} className={`px-3 py-1.5 border-l border-gray-200 ${monthlyMetric === 'speed' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{tr('speed')}</button>
                   </div>
                 </div>
                 {monthlyTrendData.some(d => d[monthlyMetric] !== null) ? (
@@ -1345,14 +1357,14 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                       <ComposedChart data={monthlyTrendData} margin={{ top: 10, right: 15, left: 0, bottom: 10 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
                         <XAxis dataKey="monthLabel" tick={{ fontSize: 10, fill: '#6B7280' }} />
-                        <YAxis tick={{ fontSize: 10, fill: '#6B7280' }} label={{ value: monthlyMetric === 'power' ? 'Power (W)' : `Speed (${unitSystem === 'imperial' ? 'mph' : 'km/h'})`, angle: -90, position: 'insideLeft', fill: '#9CA3AF', fontSize: 10 }} />
+                        <YAxis tick={{ fontSize: 10, fill: '#6B7280' }} label={{ value: monthlyMetric === 'power' ? tr('log.powerW') : tr(unitSystem === 'imperial' ? 'stats.speedMph' : 'stats.speedKmh'), angle: -90, position: 'insideLeft', fill: '#9CA3AF', fontSize: 10 }} />
                         <Tooltip formatter={v => v === null ? 'N/A' : monthlyMetric === 'power' ? `${Math.round(v)} W` : `${Number(v).toFixed(1)} ${unitSystem === 'imperial' ? 'mph' : 'km/h'}`} labelFormatter={(label, payload) => `${label} (${payload?.[0]?.payload?.trainings || 0} sessions)`} contentStyle={{ borderRadius: 10, border: '1px solid #E5E7EB', fontSize: 12 }} />
                         <Line type="monotone" dataKey={monthlyMetric} stroke="#6366F1" strokeWidth={2.5} dot={{ r: 4, fill: '#6366F1', stroke: '#fff', strokeWidth: 1.5 }} connectNulls={false} />
                       </ComposedChart>
                     </ResponsiveContainer>
                   </div>
                 ) : (
-                  <div className="text-sm text-gray-500 bg-gray-50 rounded-xl border border-gray-100 p-4">No {monthlyMetric} data for current filter.</div>
+                  <div className="text-sm text-gray-500 bg-gray-50 rounded-xl border border-gray-100 p-4">{tr(monthlyMetric === 'power' ? 'tc.noPower' : 'tc.noSpeed')}</div>
                 )}
 
                 {/* Monthly table */}
@@ -1360,10 +1372,10 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-gray-50 border-b border-gray-100">
-                        <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500">Month</th>
-                        <th className="px-3 py-2 text-right text-xs font-semibold text-gray-500">Sessions</th>
-                        <th className="px-3 py-2 text-right text-xs font-semibold text-gray-500">Avg Power</th>
-                        <th className="px-3 py-2 text-right text-xs font-semibold text-gray-500">Avg Speed</th>
+                        <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500">{tr('tc.month')}</th>
+                        <th className="px-3 py-2 text-right text-xs font-semibold text-gray-500">{tr('tc.sessions')}</th>
+                        <th className="px-3 py-2 text-right text-xs font-semibold text-gray-500">{tr('avgPower')}</th>
+                        <th className="px-3 py-2 text-right text-xs font-semibold text-gray-500">{tr('avgSpeed')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
@@ -1380,7 +1392,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 </div>
               </>
             ) : (
-              <p className="text-sm text-gray-500">No monthly data for the current filter.</p>
+              <p className="text-sm text-gray-500">{tr('tc.noMonthly')}</p>
             )}
           </motion.div>
         )}
@@ -1408,7 +1420,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                  style={{ background: 'linear-gradient(135deg,#f5f3ff 0%,#ede9fe 100%)' }}>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-bold text-indigo-700">
-                  Interval {barTooltip.iv.idx + 1}
+                  {tr('tc.intervalN', { n: barTooltip.iv.idx + 1 })}
                 </span>
                 {barTooltip.iv.lactate != null && (
                   <span className="flex items-center gap-1 text-[11px] font-bold text-red-500 bg-red-50 rounded-full px-2 py-0.5">
@@ -1426,7 +1438,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 <div className="flex items-center justify-between gap-6">
                   <span className="text-gray-400 flex items-center gap-1">
                     <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                    Distance
+                    {tr('distance')}
                   </span>
                   <span className="font-semibold text-gray-900">
                     {formatDistance(barTooltip.iv.dist, unitSystem).formatted}
@@ -1438,7 +1450,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 <div className="flex items-center justify-between gap-6">
                   <span className="text-gray-400 flex items-center gap-1">
                     <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="10"/><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2"/></svg>
-                    Duration
+                    {tr('duration')}
                   </span>
                   <span className="font-semibold text-gray-900">{barTooltip.durLabel}</span>
                 </div>
@@ -1448,7 +1460,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 <div className="flex items-center justify-between gap-6">
                   <span className="text-gray-400 flex items-center gap-1">
                     <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    {snapshotShowsPaceAxis ? 'Pace' : selectedMetric === 'power' ? 'Power' : 'HR'}
+                    {snapshotShowsPaceAxis ? tr('pace') : selectedMetric === 'power' ? tr('power') : tr('hr')}
                   </span>
                   <span className="font-semibold text-gray-900">{barTooltip.valLabel}</span>
                 </div>
@@ -1458,7 +1470,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 <div className="flex items-center justify-between gap-6">
                   <span className="text-gray-400 flex items-center gap-1">
                     <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-                    HR
+                    {tr('hr')}
                   </span>
                   <span className="font-semibold text-gray-900">{Math.round(barTooltip.iv.heartRate)} bpm</span>
                 </div>
@@ -1468,7 +1480,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 <div className="flex items-center justify-between gap-6">
                   <span className="text-gray-400 flex items-center gap-1">
                     <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    Power
+                    {tr('power')}
                   </span>
                   <span className="font-semibold text-gray-900">{Math.round(barTooltip.iv.power)} W</span>
                 </div>
@@ -1478,7 +1490,7 @@ const TrainingComparison = ({ trainings: rawTrainings }) => {
                 <div className="flex items-center justify-between gap-6 pt-1.5 mt-0.5 border-t border-gray-100">
                   <span className="text-gray-400 flex items-center gap-1">
                     <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    Rest
+                    {tr('lapType.rest')}
                   </span>
                   <span className="font-semibold text-gray-500">
                     {barTooltip.iv.restSec < 60

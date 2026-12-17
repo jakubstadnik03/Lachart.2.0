@@ -2,8 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import TestingForm from './TestingForm';
 import LactateCurve from './LactateCurve';
+import { useTranslation } from '../../i18n';
 
 const NewTestingComponent = ({ selectedSport, onSubmit }) => {
+    const { t } = useTranslation('testing');
     const [testData, setTestData] = useState({
       title: '',
       description: '',
@@ -69,7 +71,7 @@ const NewTestingComponent = ({ selectedSport, onSubmit }) => {
               className="w-full flex items-center justify-between rounded-xl bg-white border border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm active:bg-gray-50"
             >
               <span>
-                Live curve preview {hasPlottableData ? `· ${testData.results.filter(r => Number(r?.lactate) > 0).length} pts` : '— empty'}
+                {hasPlottableData ? t('newTest.previewPoints', { count: testData.results.filter(r => Number(r?.lactate) > 0).length }) : t('newTest.previewEmpty')}
               </span>
               {previewOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>

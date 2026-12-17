@@ -1,5 +1,6 @@
 import { withLocalNotificationsPermission } from './localNotificationsHelper';
 import { getAppleHealthPrefs } from './appleHealthPrefs';
+import { notificationText } from './notificationCopy';
 
 let lastNotifyAt = 0;
 const DEDUP_MS = 5000;
@@ -28,9 +29,9 @@ export async function maybeNotifyAppleHealthWorkoutsImported(importedCount) {
         {
           id,
           title: 'LaChart — Apple Health',
-          body: n === 1
+          body: notificationText(n === 1
             ? '1 new workout imported from Apple Health.'
-            : `${n} new workouts imported from Apple Health.`,
+            : `${n} new workouts imported from Apple Health.`),
           schedule: { at: new Date(now + 800) },
           // No activity id to deep-link into — resolveNotificationTarget falls
           // back to the dashboard, where the new sessions show up.

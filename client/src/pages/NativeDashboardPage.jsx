@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspens
 import ReactDOM from 'react-dom';
 import SharedSportIcon, { resolveSportKey, SPORT_ICON_COLORS } from '../components/shared/SportIcon';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from '../i18n';
+import { getLocale } from '../i18n/format';
 
 import StatusHeroCard    from '../components/NativeDashboard/StatusHeroCard';
 import WeekStrip         from '../components/NativeDashboard/WeekStrip';
@@ -10,6 +12,7 @@ import WeeklySummaryCarousel from '../components/NativeDashboard/WeeklySummaryCa
 import LastTestCard      from '../components/NativeDashboard/LastTestCard';
 import ZoneDistCard      from '../components/NativeDashboard/ZoneDistCard';
 import AppleHealthWellnessCard from '../components/NativeDashboard/AppleHealthWellnessCard';
+import WellnessCheckInCard from '../components/Wellness/WellnessCheckInCard';
 import HealthEpisodeCard from '../components/NativeDashboard/HealthEpisodeCard';
 import WellnessDetailSheet from '../components/shared/WellnessDetailSheet';
 import OnboardingChecklist from '../components/NativeDashboard/OnboardingChecklist';
@@ -20,8 +23,15 @@ import RaceCountdownCard from '../components/DashboardPage/RaceCountdownCard';
 import PostRaceFeedbackCard from '../components/DashboardPage/PostRaceFeedbackCard';
 import PlannedWorkoutEditor from '../components/NativeDashboard/PlannedWorkoutEditor';
 import StravaConnectModal from '../components/NativeDashboard/StravaConnectModal';
+import { trackEvent } from '../utils/analytics';
+import TrialOfferCard from '../components/NativeDashboard/TrialOfferCard';
+import { shouldOfferTrial, markTrialOfferShown } from '../utils/trialOfferPrompt';
+import { usePremium } from '../hooks/usePremium';
+import TrackerPromptThresholds from '../components/native/TrackerPromptThresholds';
+import { hasTrackerConnected } from '../utils/trackerConnectPrompt';
 import { garminLinked } from '../utils/syncSources';
 import PremiumLock from '../components/PremiumLock';
+import FormTeaser from '../components/NativeDashboard/FormTeaser';
 import { NATIVE_DASHBOARD_KEYFRAMES, cardEntry } from '../components/NativeDashboard/animations';
 import TrainingForm from '../components/TrainingForm';
 import { getStravaActivityDetail, addTraining, updateTraining, getTrainingCommentCounts } from '../services/api';
@@ -42,6 +52,7 @@ import {
   activityPaceOrPowerDisplay,
   formatActivityDistance,
 } from '../utils/unitsConverter';
+import tc from '../i18n/content';
 
 // Lazy-load ActivityFullModal: it lives in CalendarView (4k+ lines) and pulling
 // it eagerly into the dashboard chunk caused a webpack-split circular dep that
@@ -140,10 +151,11 @@ function AnimatedCard({ children, animKey }) {
 // onOpenPlanned receives the planned workout (with optional `linkedActivity`) for editing.
 /** Small speech-bubble badge for an activity that has coach/athlete comments. */
 function NdCommentBadge({ count }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   if (!count || count <= 0) return null;
   return (
     <span
-      title={`${count} comment${count > 1 ? 's' : ''}`}
+      title={tr('day.comments', { count: Number(count) })}
       style={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0, fontSize: 10, fontWeight: 800, color: '#767EB5', lineHeight: 1 }}
     >
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -156,6 +168,7 @@ function NdCommentBadge({ count }) {
 
 function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], periods = [], races = [], onEditTheme = null, onEditPeriod = null, onOpenActivity, onOpenPlanned, onPlanWorkout, onOpenRace = null, userProfile = null, commentCounts = {}, wellness = null, onOpenWellness = null }) {
   const { user } = useAuth() || {};
+  const { t: tr } = useTranslation('nativeDashboard');
   const profile = mergeProfileZones(userProfile, user) || userProfile || user;
   const dateStr = toLocalDateStr(date);
   const today   = new Date();
@@ -175,7 +188,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
   };
   const catLabel = (catId) => {
     const cat = getCategory(catId);
-    return cat ? cat.label : (catId ? catId.charAt(0).toUpperCase() + catId.slice(1) : null);
+    return cat ? tc(cat.label) : (catId ? catId.charAt(0).toUpperCase() + catId.slice(1) : null);
   };
 
   // Activities and planned for this day — sorted chronologically (earliest
@@ -201,17 +214,17 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
     return d && !Number.isNaN(d.getTime()) && toLocalDateStr(d) === dateStr;
   });
   const FEELING_DISPLAY = {
-    great: { emoji: '🔥', label: 'Great' },
-    good: { emoji: '👍', label: 'Good' },
-    ok: { emoji: '😐', label: 'OK' },
-    tough: { emoji: '😓', label: 'Tough' },
-    rough: { emoji: '😞', label: 'Bad' },
+    great: { emoji: '🔥', label: tr('day.feeling.great') },
+    good: { emoji: '👍', label: tr('day.feeling.good') },
+    ok: { emoji: '😐', label: tr('day.feeling.ok') },
+    tough: { emoji: '😓', label: tr('day.feeling.tough') },
+    rough: { emoji: '😞', label: tr('day.feeling.rough') },
   };
 
   const hasContent = dayActs.length > 0 || dayPlanned.length > 0 || dayRaces.length > 0;
   const label = isToday
-    ? 'Today'
-    : date.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'short' });
+    ? tr('common:time.today')
+    : date.toLocaleDateString(getLocale('en'), { weekday: 'long', day: 'numeric', month: 'short' });
 
   return (
     <div style={cardStyle}>
@@ -229,11 +242,11 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               <button
                 type="button"
                 onClick={() => onEditTheme(date)}
-                title={dayTheme.notes || dayTheme.title || catLabel(dayTheme.category)}
+                title={dayTheme.notes || tc(dayTheme.title) || catLabel(dayTheme.category)}
                 style={{
                   ...((() => {
-                    const tc = dayThemePresetColor(dayTheme.title);
-                    if (tc) return { background: hexToRgba(tc, 0.14), color: tc, border: `1px solid ${hexToRgba(tc, 0.32)}` };
+                    const themeColor = dayThemePresetColor(dayTheme.title);
+                    if (themeColor) return { background: hexToRgba(themeColor, 0.14), color: themeColor, border: `1px solid ${hexToRgba(themeColor, 0.32)}` };
                     return catStyle(dayTheme.category) || {
                       background: 'rgba(94,101,144,0.12)', color: '#5E6590',
                       border: '1px solid rgba(94,101,144,0.25)',
@@ -244,7 +257,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                   maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
                 }}
-              >{dayTheme.title || catLabel(dayTheme.category)}</button>
+              >{tc(dayTheme.title) || catLabel(dayTheme.category)}</button>
           )}
           {/* Period chips (tap to edit) + add-period affordance */}
           {onEditPeriod && dayPeriods.map((p) => (
@@ -252,7 +265,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               key={p._id}
               type="button"
               onClick={() => onEditPeriod({ period: p })}
-              title={`${p.type}${p.notes ? ` — ${p.notes}` : ''}`}
+              title={`${tc(p.type)}${p.notes ? ` — ${p.notes}` : ''}`}
               style={{
                 fontSize: 9.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em',
                 padding: '3px 7px', borderRadius: 6, lineHeight: 1,
@@ -261,7 +274,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                 border: `1px solid ${hexToRgba(periodColor(p), 0.32)}`,
                 cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
               }}
-            >{(p.notes && p.notes.trim()) || p.type}</button>
+            >{(p.notes && p.notes.trim()) || tc(p.type)}</button>
           ))}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -300,7 +313,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
             <button
               type="button"
               onClick={() => onPlanWorkout(date)}
-              aria-label="Plan workout for this day"
+              aria-label={tr('day.planAria')}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 4,
                 padding: '4px 9px', borderRadius: 999,
@@ -314,7 +327,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               }}
             >
               <span style={{ fontSize: 13, lineHeight: 1, fontWeight: 800 }}>+</span>
-              <span>Plan</span>
+              <span>{tr('day.plan')}</span>
             </button>
           )}
         </div>
@@ -385,7 +398,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                     )}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#7c2d12', fontWeight: 600 }}>
                       {feel && <span>{feel.emoji} {feel.label}</span>}
-                      {fb.rpe != null && <span>· RPE {fb.rpe}/10</span>}
+                      {fb.rpe != null && <span>{tr('day.rpe', { rpe: fb.rpe })}</span>}
                     </div>
                     {fb.notes && (
                       <div style={{ marginTop: 3, fontSize: 12, color: '#78350f', fontStyle: 'italic', whiteSpace: 'pre-wrap' }}>
@@ -395,7 +408,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                   </>
                 ) : (
                   <div style={{ fontSize: 11, color: '#b45309' }}>
-                    No race reflection yet — add it from the dashboard card.
+                    {tr('day.noReflection')}
                   </div>
                 )}
               </div>
@@ -410,7 +423,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
           const id = act._id || act.id;
           const sport = act.sport || '';
           const color = getSportColor(sport);
-          const title = act.title || act.name || act.titleManual || 'Training';
+          const title = act.title || act.name || act.titleManual || tr('day.training');
           const secs = completedSecs(act);
           const dur = fmtDuration(secs);
           const dist = Number(act.distance || act.totalDistance || 0);
@@ -467,7 +480,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                   )}
                 </div>
                 <div style={{ fontSize: 11, color: '#6B7280', marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>
-                  {[dur, distStr, paceOrPowerStr, tssStr].filter(Boolean).join(' · ') || 'Completed'}
+                  {[dur, distStr, paceOrPowerStr, tssStr].filter(Boolean).join(' · ') || tr('common:status.completed')}
                 </div>
               </div>
               <span style={{ fontSize: 13, color: '#9CA3AF', flexShrink: 0 }}>›</span>
@@ -488,10 +501,10 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
         const planColor = SPORT_PLAN_COLORS[pwSportKey] || planSportColor(pwSportKey);
         const sport     = pw.sport || linkedAct?.sport || '';
         const color     = getSportColor(sport);
-        const pwTitle   = pw.title || pw.name || 'Planned workout';
+        const pwTitle   = pw.title || pw.name || tr('day.plannedWorkout');
 
         const compliance = linkedAct ? findCompliance(pw, [linkedAct]) : null;
-        const cc = compliance || (isPaired ? { color: '#22c55e', bg: '#f0fdf4', label: 'Done' } : null);
+        const cc = compliance || (isPaired ? { color: '#22c55e', bg: '#f0fdf4', label: tr('day.done') } : null);
 
         const pwSecs = pw.plannedDuration || 0;
         const actSecs = linkedAct
@@ -626,7 +639,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                     )}
                     <div style={{ fontSize: 11, color: isPurelyPlanned ? color + 'cc' : '#6B7280', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                       {[
-                        !isPaired && dur ? (isPurelyPlanned ? dur : `Plan: ${dur}`) : null,
+                        !isPaired && dur ? (isPurelyPlanned ? dur : tr('day.planDur', { dur })) : null,
                         !isPaired && pwDistStr ? pwDistStr : null,
                         !isPaired && pw.targetTss > 0 ? `${pw.targetTss} TSS` : null,
                       ].filter(Boolean).join(' · ') || null}
@@ -640,7 +653,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                       padding: '2px 7px', borderRadius: 9999,
                       background: color + '18', color,
                     }}>
-                      Plan
+                      {tr('day.plan')}
                     </span>
                   )}
                   {isMissed && (
@@ -649,7 +662,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                       padding: '2px 7px', borderRadius: 9999,
                       background: '#fee2e2', color: '#dc2626',
                     }}>
-                      Missed
+                      {tr('common:status.missed')}
                     </span>
                   )}
                 </div>
@@ -668,7 +681,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
-          Rest day
+          {tr('day.restDay')}
         </div>
       )}
     </div>
@@ -702,6 +715,7 @@ export default function NativeDashboardPage({
   onTaperApplied = null,          // () => void — refresh plans after taper apply
 }) {
   const navigate      = useNavigate();
+  const { t: tr } = useTranslation('nativeDashboard');
   const fitnessProfile = useMemo(
     () => mergeProfileZones(userProfile, user) || userProfile || user,
     [userProfile, user],
@@ -803,6 +817,51 @@ export default function NativeDashboardPage({
     })();
     return () => { cancelled = true; };
   }, [stravaConnected, user]);
+  // The free trial offer. It reaches anyone with a tracker connected, tested or
+  // not — anyone without one gets the connect sheet instead, so the two never
+  // ask the same person at once. A test is no longer required: 21 of the 78
+  // accounts that have ever paid never saved one, and `hasTest` now only picks
+  // which promise the card leads with.
+  //
+  // `everSubscribed` is false here because the client user object carries only
+  // isPremium; there is no "has ever held a paid plan" flag on it yet. Until
+  // the server sends one, somebody who cancelled can see this up to three
+  // times over three months, which is the known rough edge.
+  //
+  // An athlete whose coach pays for them is not offered a plan of their own
+  // here: canViewAnalytics stands in for isPremium.
+  const { canViewAnalytics, premiumResolved } = usePremium();
+  const [trialOfferOpen, setTrialOfferOpen] = useState(false);
+  useEffect(() => {
+    const eligible = shouldOfferTrial({
+      user,
+      isPremium: canViewAnalytics,
+      premiumResolved,
+      hasTest: Array.isArray(tests) && tests.length > 0,
+      hasTracker: hasTrackerConnected(user),
+      everSubscribed: false,
+    });
+    if (!eligible) return;
+    markTrialOfferShown();
+    trackEvent('trial_offer_shown', { source: 'native_dashboard' });
+    setTrialOfferOpen(true);
+  }, [user, canViewAnalytics, premiumResolved, tests]);
+
+  // The viewer's own most recent test, used to frame the connect sheet above.
+  // `tests` is already on the page for the last-test card, so this costs
+  // nothing extra.
+  const trackerPromptTest = useMemo(() => {
+    if (hasTrackerConnected(user)) return null;
+    const mine = (Array.isArray(tests) ? tests : []).filter((t) => {
+      const owner = t?.athleteId ?? t?.userId;
+      return !owner || String(owner) === String(user?._id);
+    });
+    if (!mine.length) return null;
+    return [...mine].sort(
+      (a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0)
+    )[0];
+  }, [tests, user]);
+
   const dismissStravaConnect = useCallback(() => {
     try { localStorage.setItem('stravaConnectDismissedAt', String(Date.now())); } catch (_) {}
     setShowStravaConnect(false);
@@ -854,6 +913,12 @@ export default function NativeDashboardPage({
   useEffect(() => {
     const onReclicked = (e) => {
       if (e.detail?.key !== 'dashboard') return;
+      // Tapping Home on the overview goes back to Home itself.
+      if (new URLSearchParams(window.location.search).get('view') === 'overview') {
+        const next = new URLSearchParams(window.location.search);
+        next.delete('view');
+        setSearchParams(next);
+      }
       const node = scrollContainerRef.current;
       if (node) {
         node.scrollTo({ top: 0, behavior: 'smooth' });
@@ -861,7 +926,7 @@ export default function NativeDashboardPage({
     };
     window.addEventListener('nl-tab-reclicked', onReclicked);
     return () => window.removeEventListener('nl-tab-reclicked', onReclicked);
-  }, []);
+  }, [setSearchParams]);
 
   // Snap style applied to each card so it stops at viewport top
   const snapStyle = {
@@ -1011,8 +1076,33 @@ export default function NativeDashboardPage({
     setRaceFocusId(param);
     const next = new URLSearchParams(searchParams);
     next.delete('openRace');
+    // The race card lives on the overview, not on Home.
+    next.set('view', 'overview');
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
+
+  // Home answers three questions — what do I do today, how fresh am I, what
+  // are my zones. Everything else (weekly load, time in zones, the block's
+  // timeline, races, Apple Health) is one tap away on ?view=overview, which
+  // is the same page with the same data, so nothing has to be fetched twice.
+  const showOverview = searchParams.get('view') === 'overview';
+  const setOverview = useCallback((open) => {
+    const next = new URLSearchParams(searchParams);
+    if (open) next.set('view', 'overview');
+    else next.delete('view');
+    setSearchParams(next);
+  }, [searchParams, setSearchParams]);
+  // Switching between Home and the overview starts at the top. Instant, not
+  // the container's smooth scroll: the content swaps under a smooth scroll and
+  // scroll-snap then parks it halfway down the new page.
+  // The overview also scrolls freely: with snapping on, the first card snapped
+  // up under the top bar and took the back button with it.
+  useEffect(() => {
+    const node = scrollContainerRef.current;
+    if (!node) return;
+    node.style.scrollSnapType = showOverview ? 'none' : 'y proximity';
+    node.scrollTo({ top: 0, behavior: 'instant' });
+  }, [showOverview]);
 
   // Races (incl. past ones) — shown as flags in the WeekStrip and as a card
   // in the day view, with the saved post-race reflection. getRaceEvents has a
@@ -1165,11 +1255,11 @@ export default function NativeDashboardPage({
       } catch (err) {
         // Non-blocking: form is already open with empty rows.
         setLactateError(
-          'Couldn\'t load Strava laps automatically — you can add rows manually.'
+          tr('page.lapsError')
         );
       }
     }
-  }, [athleteId, user, lapsToResults]);
+  }, [athleteId, user, lapsToResults, tr]);
 
   // ── Pull-to-refresh: swipe down at scrollTop=0 → reload calendar + Form/Fitness ────
   const [refreshing, setRefreshing] = useState(false);
@@ -1265,12 +1355,12 @@ export default function NativeDashboardPage({
         err?.response?.data?.message ||
           err?.response?.data?.error ||
           err?.message ||
-          'Save failed'
+          tr('page.saveFailed')
       );
     } finally {
       setLactateSubmitting(false);
     }
-  }, [athleteId, user, closeLactateModal]);
+  }, [athleteId, user, closeLactateModal, tr]);
 
   return (
     <>
@@ -1311,9 +1401,132 @@ export default function NativeDashboardPage({
 
         {/* ── Cards (staggered fade-in) ── */}
         <div style={{ ...styles.body, ...bodyResponsive }}>
+        {showOverview ? (
+          <>
+            {/* ── Overview: everything that is not "today" ── */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => setOverview(false)}
+                style={styles.backBtn}
+                aria-label={tr('page.backHomeAria')}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+                {tr('page.home')}
+              </button>
+            </div>
+            <div style={styles.overviewTitle}>{tr('page.overview')}</div>
 
+            {!canViewAnalytics && (
+            <div style={{ ...cardEntry(0), ...snapStyle }}>
+              <PremiumLock
+                feature="Performance Insights"
+                plan="pro"
+                title={tr('locks.week.title')}
+                unlocks={[
+                  tr('locks.week.u1'),
+                  tr('locks.week.u2'),
+                  tr('locks.week.u3'),
+                ]}
+              >
+                <WeeklySummaryCarousel
+                  activities={activities}
+                  plannedWorkouts={plannedWorkouts}
+                  sparklineData={sparklineData}
+                  tests={tests}
+                  todayMetrics={todayMetrics}
+                  loading={metricsLoading}
+                  userProfile={fitnessProfile}
+                  kpis={{ fitness: todayMetrics?.fitness, form: todayMetrics?.form, fatigue: todayMetrics?.fatigue }}
+                />
+              </PremiumLock>
+            </div>
+            )}
+
+            {/* Time in zones — free, and the clearest proof the zones are working */}
+            <div style={{ ...cardEntry(1), ...snapStyle }}>
+              {/* The trace reader is the primary source; these let it fall back
+                  to the laps of what the page already holds when a back
+                  catalogue's traces have not arrived from Strava yet. */}
+              <ZoneDistCard
+                athleteId={athleteId || null}
+                activities={activities}
+                userProfile={fitnessProfile}
+              />
+            </div>
+
+            <div style={{ ...cardEntry(2), ...snapStyle }}>
+              <PremiumLock
+                feature="Upcoming Races"
+                coachCovered
+                plan="pro"
+                title={tr('locks.races.title')}
+                unlocks={[
+                  tr('locks.races.u1'),
+                  tr('locks.races.u2'),
+                ]}
+              >
+                <RaceCountdownCard
+                  athleteId={athleteId || user?._id || user?.id}
+                  currentCTL={todayMetrics?.fitness}
+                  currentForm={todayMetrics?.form}
+                  plannedWorkouts={plannedWorkouts}
+                  activities={activities}
+                  userProfile={fitnessProfile}
+                  onTaperApplied={onTaperApplied}
+                  focusRaceId={raceFocusId}
+                  onFocusHandled={() => setRaceFocusId(null)}
+                  compact
+                />
+              </PremiumLock>
+            </div>
+
+            {/* Training Timeline — the shape of the block behind today */}
+            <div style={{ ...cardEntry(3), ...snapStyle }}>
+              <TrainingTimeline
+                key={`nttl-${athleteId || user?._id || user?.id || 'self'}`}
+                athleteId={athleteId || user?._id || user?.id}
+                activities={activities}
+                plannedWorkouts={plannedWorkouts}
+                userProfile={fitnessProfile}
+                user={user}
+                loading={metricsLoading}
+              />
+            </div>
+
+            <div style={{ ...cardEntry(4), ...snapStyle }}>
+              <PremiumLock
+                feature="This Week & Daily TSS"
+                coachCovered
+                plan="pro"
+                title={tr('locks.daily.title')}
+                unlocks={[tr('locks.daily.u1')]}
+              >
+                <WeeklySummaryCard
+                  activities={activities}
+                  plannedWorkouts={plannedWorkouts}
+                  sparklineData={sparklineData}
+                  tests={tests}
+                  userProfile={fitnessProfile}
+                  todayMetrics={todayMetrics}
+                />
+              </PremiumLock>
+            </div>
+
+            {/* Apple Health wellness (iOS, when connected) */}
+            <div style={{ ...cardEntry(5) }}>
+              <AppleHealthWellnessCard loading={loading} />
+            </div>
+          </>
+        ) : (
+          <>
           {/* Getting-started checklist — self-hides once complete/dismissed */}
-          <div style={{ ...cardEntry(0), ...snapStyle }}>
+          {/* Hidden when the checklist renders nothing, so an empty slot does
+              not add a gap above Today. */}
+          <div className="nd-empty-slot" style={{ ...cardEntry(0), ...snapStyle }}>
             <OnboardingChecklist
               user={user}
               tests={tests}
@@ -1325,7 +1538,7 @@ export default function NativeDashboardPage({
             />
           </div>
 
-          {/* 0a · Open injury or illness, self-hiding when nothing is open.
+          {/* Open injury or illness, self-hiding when nothing is open.
               It sits above everything else because an athlete with something
               open needs today's ceiling before they read today's suggestion.
               No wrapper div: the card renders nothing at all when healthy, and
@@ -1337,9 +1550,51 @@ export default function NativeDashboardPage({
             style={{ ...cardEntry(0), ...snapStyle }}
           />
 
-          {/* 0a2 · The day's coaching card. First thing on the phone, because on
-              mobile the athlete is usually checking one thing: today. */}
+          {/* Daily wellness check-in: the "check in" prompt when one is due,
+              the trend once there are answers. Renders nothing otherwise. */}
+          <WellnessCheckInCard
+            key={`nwci-${athleteId || user?._id || user?.id || 'self'}`}
+            athleteId={athleteId || null}
+            variant="native"
+            style={{ ...cardEntry(0), ...snapStyle }}
+          />
+
+          {/* ── 1 · Today: the suggestion, the week, the selected day ──
+              No section label: the card itself says Today. */}
+          <style>{'.nd-empty-slot:empty { display: none; }'}</style>
+          {/* Today's coaching card is the first page of the insights carousel:
+              swipe on for Performance Insights, the week, sports and load.
+              Without Premium it stands alone and the carousel waits, locked,
+              on the overview. */}
           <div style={{ ...cardEntry(0), ...snapStyle }}>
+            {canViewAnalytics ? (
+              <WeeklySummaryCarousel
+                activities={activities}
+                plannedWorkouts={plannedWorkouts}
+                sparklineData={sparklineData}
+                tests={tests}
+                todayMetrics={todayMetrics}
+                loading={metricsLoading}
+                userProfile={fitnessProfile}
+                kpis={{ fitness: todayMetrics?.fitness, form: todayMetrics?.form, fatigue: todayMetrics?.fatigue }}
+                leadingSlide={(
+                <DailyCoachCard
+                  key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
+                  athleteId={athleteId || user?._id || user?.id}
+                  user={user}
+                  todayMetrics={todayMetrics}
+                  plannedWorkouts={plannedWorkouts}
+                  activities={activities}
+                  userProfile={fitnessProfile}
+                  loading={metricsLoading}
+                  compact
+                    variant="slide"
+                  onOpenActivity={(act, pw) => openActivity(act, pw || null)}
+                  onOpenPlanned={(pw) => openPlanned(pw, null)}
+                />
+                )}
+              />
+            ) : (
             <DailyCoachCard
               key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
               athleteId={athleteId || user?._id || user?.id}
@@ -1353,29 +1608,9 @@ export default function NativeDashboardPage({
               onOpenActivity={(act, pw) => openActivity(act, pw || null)}
               onOpenPlanned={(pw) => openPlanned(pw, null)}
             />
+            )}
           </div>
 
-          {/* 0 · Weekly summary carousel (swipeable) */}
-          <div style={{ ...cardEntry(0), ...snapStyle }}>
-            <PremiumLock feature="Performance Insights" plan="pro" minHeight={180}>
-              <WeeklySummaryCarousel
-                activities={activities}
-                plannedWorkouts={plannedWorkouts}
-                sparklineData={sparklineData}
-                tests={tests}
-                todayMetrics={todayMetrics}
-                loading={metricsLoading}
-                userProfile={fitnessProfile}
-                kpis={{ fitness: todayMetrics?.fitness, form: todayMetrics?.form, fatigue: todayMetrics?.fatigue }}
-              />
-            </PremiumLock>
-          </div>
-
-          {/* Routes you repeat is taken out of the dashboard for now. The
-              component and its /api/timeline/routes endpoint are still here —
-              put the card back to restore it. */}
-
-          {/* 1 · Week strip */}
           <div style={{ ...cardEntry(1), ...snapStyle }}>
             <WeekStrip
               activities={activities}
@@ -1390,8 +1625,7 @@ export default function NativeDashboardPage({
             />
           </div>
 
-
-          {/* 2 · Day activities — re-animates on date change */}
+          {/* Day activities — re-animates on date change */}
           <div style={snapStyle}>
             <AnimatedCard animKey={animKey}>
               <DayActivitiesCard
@@ -1421,60 +1655,8 @@ export default function NativeDashboardPage({
             </AnimatedCard>
           </div>
 
-          {/* 3 · Status hero */}
-          <div ref={statusHeroRef} style={{ ...cardEntry(3), ...snapStyle }}>
-            <PremiumLock feature="Form & Fitness (Status)" plan="pro" minHeight={180}>
-              <StatusHeroCard
-                activities={activities}
-                userProfile={fitnessProfile}
-                todayMetrics={todayMetrics}
-                sparklineData={sparklineData}
-                loading={metricsLoading}
-              />
-            </PremiumLock>
-          </div>
-
-          {/* 3b · Apple Health wellness (iOS, when connected) */}
-          <div style={{ ...cardEntry(3), ...snapStyle }}>
-            <AppleHealthWellnessCard loading={loading} />
-          </div>
-
-          {/* 3b² · Training Timeline — same three views as the web. Sits below
-              the week strip and Apple Health: those answer "what am I doing
-              today", this one is the shape of the block behind it, which is a
-              question you ask after the day's, not before. */}
-          <div style={{ ...cardEntry(3), ...snapStyle }}>
-            <TrainingTimeline
-              key={`nttl-${athleteId || user?._id || user?.id || 'self'}`}
-              athleteId={athleteId || user?._id || user?.id}
-              activities={activities}
-              plannedWorkouts={plannedWorkouts}
-              userProfile={fitnessProfile}
-              user={user}
-              loading={metricsLoading}
-            />
-          </div>
-
-          {/* 3c · Race countdown */}
-          <div style={{ ...cardEntry(4), ...snapStyle }}>
-            <PremiumLock feature="Upcoming Races" plan="pro" minHeight={110}>
-              <RaceCountdownCard
-                athleteId={athleteId || user?._id || user?.id}
-                currentCTL={todayMetrics?.fitness}
-                currentForm={todayMetrics?.form}
-                plannedWorkouts={plannedWorkouts}
-                activities={activities}
-                userProfile={fitnessProfile}
-                onTaperApplied={onTaperApplied}
-                focusRaceId={raceFocusId}
-                onFocusHandled={() => setRaceFocusId(null)}
-                compact
-              />
-            </PremiumLock>
-          </div>
-
-          {/* 3d · Post-race feedback */}
-          <div style={{ ...cardEntry(4), ...snapStyle }}>
+          {/* Post-race feedback — self-hides unless a race is waiting for one */}
+          <div style={{ ...cardEntry(2), ...snapStyle }}>
             <PostRaceFeedbackCard
               athleteId={athleteId || user?._id || user?.id}
               focusRaceId={raceFeedbackFocusId}
@@ -1492,39 +1674,74 @@ export default function NativeDashboardPage({
             />
           </div>
 
-          {/* 5 · Weekly summary */}
-          <div style={{ ...cardEntry(5), ...snapStyle }}>
-            <PremiumLock feature="This Week & Daily TSS" plan="pro" minHeight={180}>
-              <WeeklySummaryCard
+          {/* ── 2 · Form: how fresh am I ── */}
+          <div style={styles.sectionLabel}>{tr('page.yourForm')}</div>
+          <div ref={statusHeroRef} style={{ ...cardEntry(3), ...snapStyle }}>
+            <PremiumLock
+              feature="Form & Fitness (Status)"
+              coachCovered
+              plan="pro"
+              title={tr('locks.form.title')}
+              teaser={<FormTeaser todayMetrics={todayMetrics} loading={metricsLoading} />}
+              unlocks={[
+                tr('locks.form.u1'),
+                tr('locks.form.u2'),
+                tr('locks.form.u3'),
+              ]}
+            >
+              <StatusHeroCard
                 activities={activities}
-                plannedWorkouts={plannedWorkouts}
-                sparklineData={sparklineData}
-                tests={tests}
                 userProfile={fitnessProfile}
                 todayMetrics={todayMetrics}
+                sparklineData={sparklineData}
+                loading={metricsLoading}
               />
             </PremiumLock>
           </div>
 
-          {/* 6 · Zone distribution */}
-          <div style={{ ...cardEntry(6), ...snapStyle }}>
-            {/* The trace reader is the primary source; these let it fall back
-                to the laps of what the page already holds when a back
-                catalogue's traces have not arrived from Strava yet. */}
-            <ZoneDistCard
-              athleteId={athleteId || null}
-              activities={activities}
-              userProfile={fitnessProfile}
-            />
+          {trialOfferOpen && (
+            <div style={{ ...cardEntry(4), ...snapStyle }}>
+              <TrialOfferCard
+                user={user}
+                onDismiss={() => setTrialOfferOpen(false)}
+                hasTest={Array.isArray(tests) && tests.length > 0}
+              />
+            </div>
+          )}
+
+          {/* Everything else lives one tap away */}
+          <button type="button" onClick={() => setOverview(true)} style={styles.overviewLink}>
+            <div style={{ minWidth: 0, textAlign: 'left' }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>{tr('page.overview')}</div>
+              <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>
+                {tr('page.overviewHint')}
+              </div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF"
+                 strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+
+          {/* ── 3 · Zones from the last test — drop snap-align so a tall
+              zones table isn't clipped by scroll-snap on small phones ── */}
+          <div style={styles.sectionLabel}>{tr('page.yourZones')}</div>
+          <div style={{ ...cardEntry(5) }}>
+            {Array.isArray(tests) && tests.length > 0 ? (
+              <LastTestCard tests={tests} />
+            ) : !loading && (
+              <button type="button" onClick={() => navigate('/testing')} style={styles.emptyZones}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>{tr('page.noTest.title')}</div>
+                <div style={{ fontSize: 13, color: '#6B7280', marginTop: 4, lineHeight: 1.4 }}>
+                  {tr('page.noTest.body')}
+                </div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#5E6590', marginTop: 10 }}>{tr('page.noTest.cta')}</div>
+              </button>
+            )}
           </div>
 
-          {/* 7 · Last lab test — drop snap-align on the last card so its tail
-              isn't clipped by scroll-snap when the content is tall (zones table
-              pushes the card past one viewport on smaller phones). */}
-          <div style={{ ...cardEntry(7) }}>
-            <LastTestCard tests={tests} />
-          </div>
-
+          </>
+        )}
           {/* Generous bottom spacer so the very last row isn't hidden behind
               the bottom tab bar + iOS home-indicator on tall layouts. */}
           <div style={{ height: 48 }} />
@@ -1641,7 +1858,19 @@ export default function NativeDashboardPage({
       )}
 
       {/* Strava connect prompt (shown when not connected) */}
-      <StravaConnectModal open={showStravaConnect} onClose={dismissStravaConnect} />
+      {/* The weekly connect sheet. When this athlete already has a lactate
+          test, lead with the thresholds it produced instead of the generic
+          pitch: they have the numbers and nothing is measuring against them,
+          which is the actual argument for connecting a watch. */}
+      <StravaConnectModal
+        open={showStravaConnect}
+        onClose={dismissStravaConnect}
+        {...(trackerPromptTest ? {
+          title: tr('page.trackerPrompt.title'),
+          subtitle: tr('page.trackerPrompt.subtitle'),
+          highlight: <TrackerPromptThresholds test={trackerPromptTest} caption={tr('page.trackerPrompt.caption')} />,
+        } : {})}
+      />
 
       {/* Race detail — opened from the day-card race ribbon */}
       {selectedRace && (
@@ -1711,7 +1940,7 @@ export default function NativeDashboardPage({
             onClick={() => setLactateError(null)}
             style={{ background: '#fff', border: '1px solid #fecaca', borderRadius: 8, padding: '4px 8px', fontSize: 12, color: '#991b1b' }}
           >
-            Dismiss
+            {tr('dismiss')}
           </button>
         </div>
       )}
@@ -1788,9 +2017,34 @@ const styles = {
   },
   body: {
     flex: 1,
-    padding: '8px 14px 0',
+    padding: '4px 14px 0',
     display: 'flex',
     flexDirection: 'column',
     gap: 10,
+  },
+  sectionLabel: {
+    fontSize: 13, fontWeight: 700, color: '#6B7280',
+    letterSpacing: '.02em', margin: '10px 4px -2px',
+  },
+  overviewLink: {
+    ...cardStyle,
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+    width: '100%', padding: '14px 16px', marginTop: 4,
+    cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
+  },
+  emptyZones: {
+    ...cardStyle,
+    display: 'block', width: '100%', textAlign: 'left', padding: 16,
+    cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
+  },
+  backBtn: {
+    display: 'inline-flex', alignItems: 'center', gap: 2,
+    border: 'none', background: 'transparent', padding: '4px 4px 4px 0',
+    fontSize: 15, fontWeight: 600, color: '#5E6590', cursor: 'pointer',
+    WebkitTapHighlightColor: 'transparent',
+  },
+  overviewTitle: {
+    fontSize: 24, fontWeight: 800, color: '#0A0E1A',
+    letterSpacing: '-0.02em', margin: '0 2px 4px',
   },
 };

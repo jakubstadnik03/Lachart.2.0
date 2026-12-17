@@ -8,6 +8,7 @@
  */
 
 import { PMC_COLORS, pmcDefaultZoomWindow } from './pmcChartAxes';
+import tc from '../i18n/content';
 
 /** iOS system palette for the chrome; the three series keep their own colours. */
 export const PMC_CHROME = {
@@ -51,13 +52,13 @@ export function buildPmcChartOption({ chartSeries, viewDays, isMobile, hasProjec
 
   // Dots for the three lines, a dashed stroke for their continuation.
   const legendItems = [
-    { name: 'Fitness', icon: 'circle' },
-    { name: 'Fatigue', icon: 'circle' },
-    { name: 'Form', icon: 'circle' },
+    { name: tc('Fitness'), icon: 'circle' },
+    { name: tc('Fatigue'), icon: 'circle' },
+    { name: tc('Form'), icon: 'circle' },
   ];
   if (hasProjection) {
     legendItems.push({
-      name: 'Planned',
+      name: tc('Planned'),
       lineStyle: { type: [4, 3], color: IOS.secondary, width: 2 },
       itemStyle: { color: 'transparent', borderWidth: 0 },
     });
@@ -66,7 +67,7 @@ export function buildPmcChartOption({ chartSeries, viewDays, isMobile, hasProjec
   const axisText = { fontSize: 10, color: IOS.tertiary, fontFamily: FONT };
   const lineWidth = isMobile ? 2 : 2.5;
   const projected = (color, data, yAxisIndex) => ({
-    name: 'Planned',
+    name: tc('Planned'),
     type: 'line',
     yAxisIndex,
     smooth: 0.35,
@@ -114,17 +115,17 @@ export function buildPmcChartOption({ chartSeries, viewDays, isMobile, hasProjec
         const idx = params[0].dataIndex;
         const d = chartSeries[idx];
         if (!d) return '';
-        const planned = d.projected ? ' · Planned' : '';
+        const planned = d.projected ? ` · ${tc('Planned')}` : '';
         const v = (a, b) => (d.projected ? b : a);
         let html = `<div style="font-weight:600;margin-bottom:4px">${d.date}${planned}</div>`;
         const fit = v(d.Fitness, d.fitnessProj);
         const fat = v(d.Fatigue, d.fatigueProj);
         const frm = v(d.Form, d.formProj);
-        if (fit != null) html += `<div><span style="color:${PMC_COLORS.fitness}">●</span> Fitness: <b>${fit}</b></div>`;
-        if (fat != null) html += `<div><span style="color:${PMC_COLORS.fatigue}">●</span> Fatigue: <b>${fat}</b></div>`;
-        if (frm != null) html += `<div><span style="color:${PMC_COLORS.form}">●</span> Form: <b>${frm}</b></div>`;
+        if (fit != null) html += `<div><span style="color:${PMC_COLORS.fitness}">●</span> ${tc('Fitness')}: <b>${fit}</b></div>`;
+        if (fat != null) html += `<div><span style="color:${PMC_COLORS.fatigue}">●</span> ${tc('Fatigue')}: <b>${fat}</b></div>`;
+        if (frm != null) html += `<div><span style="color:${PMC_COLORS.form}">●</span> ${tc('Form')}: <b>${frm}</b></div>`;
         if (d.TSS > 0) {
-          html += `<div style="color:#6b7280;margin-top:2px">${d.projected ? 'Planned' : 'Daily'} TSS: ${d.TSS}</div>`;
+          html += `<div style="color:#6b7280;margin-top:2px">${tc(d.projected ? 'Planned' : 'Daily')} TSS: ${d.TSS}</div>`;
         }
         return html;
       },
@@ -202,7 +203,7 @@ export function buildPmcChartOption({ chartSeries, viewDays, isMobile, hasProjec
     ],
     series: [
       {
-        name: 'Fitness',
+        name: tc('Fitness'),
         type: 'line',
         yAxisIndex: 0,
         smooth: 0.35,
@@ -217,11 +218,11 @@ export function buildPmcChartOption({ chartSeries, viewDays, isMobile, hasProjec
           silent: true,
           symbol: 'none',
           lineStyle: { color: IOS.tertiary, type: 'dashed' },
-          data: [{ xAxis: todayLabel, label: { formatter: 'Today', position: 'end', fontSize: 10, color: IOS.secondary, fontFamily: FONT } }],
+          data: [{ xAxis: todayLabel, label: { formatter: tc('Today'), position: 'end', fontSize: 10, color: IOS.secondary, fontFamily: FONT } }],
         } : undefined,
       },
       {
-        name: 'Fatigue',
+        name: tc('Fatigue'),
         type: 'line',
         yAxisIndex: 0,
         smooth: 0.35,
@@ -233,7 +234,7 @@ export function buildPmcChartOption({ chartSeries, viewDays, isMobile, hasProjec
         z: 2,
       },
       {
-        name: 'Form',
+        name: tc('Form'),
         type: 'line',
         yAxisIndex: 1,
         smooth: 0.35,

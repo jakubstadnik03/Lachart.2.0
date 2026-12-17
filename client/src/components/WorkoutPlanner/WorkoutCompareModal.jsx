@@ -7,6 +7,8 @@
  */
 import React, { useMemo } from 'react';
 import { XMarkIcon, CheckCircleIcon, ChartBarIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const STEP_COLORS = {
   warmup:   '#fbbf24',
@@ -29,8 +31,9 @@ function fmtTime(secs) {
 }
 
 function ComplianceBadge({ pct }) {
+  const { t } = useTranslation('planner');
   const color = pct >= 85 ? '#22c55e' : pct >= 65 ? '#f59e0b' : '#ef4444';
-  const label = pct >= 85 ? 'Excellent' : pct >= 65 ? 'Good' : 'Needs work';
+  const label = pct >= 85 ? t('compare.excellent') : pct >= 65 ? t('compare.good') : t('compare.needsWork');
   return (
     <div className="flex flex-col items-center gap-1">
       <div className="relative w-20 h-20">
@@ -53,6 +56,7 @@ function ComplianceBadge({ pct }) {
 }
 
 export default function WorkoutCompareModal({ pw, onClose }) {
+  const { t } = useTranslation('planner');
   const executionData = pw?.executionData;
 
   const stats = useMemo(() => {
@@ -96,7 +100,7 @@ export default function WorkoutCompareModal({ pw, onClose }) {
   const steps = Array.isArray(executionData.steps) ? executionData.steps : EMPTY_STEPS;
 
   const completedAt = executionData.completedAt
-    ? new Date(executionData.completedAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+    ? new Date(executionData.completedAt).toLocaleDateString(getLocale('en-GB'), { weekday: 'short', month: 'short', day: 'numeric' })
     : null;
 
   return (
@@ -107,8 +111,8 @@ export default function WorkoutCompareModal({ pw, onClose }) {
           <div className="flex items-center gap-2">
             <ChartBarIcon className="w-5 h-5 text-primary" />
             <div>
-              <h2 className="text-base font-bold text-gray-900">{pw.title || 'Workout'}</h2>
-              {completedAt && <p className="text-xs text-gray-500">Completed {completedAt}</p>}
+              <h2 className="text-base font-bold text-gray-900">{pw.title || t('common:metrics.workout')}</h2>
+              {completedAt && <p className="text-xs text-gray-500">{t('compare.completedOn', { date: completedAt })}</p>}
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
@@ -122,18 +126,18 @@ export default function WorkoutCompareModal({ pw, onClose }) {
             {stats?.compliance != null && <ComplianceBadge pct={stats.compliance} />}
             <div className="flex-1 grid grid-cols-3 gap-3">
               <div className="bg-gray-50 rounded-xl p-3 text-center">
-                <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-1">Duration</p>
+                <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-1">{t('common:metrics.duration')}</p>
                 <p className="text-sm font-bold text-gray-900">{fmtTime(executionData.totalDuration || 0)}</p>
               </div>
               {stats?.avgPower != null && (
                 <div className="bg-gray-50 rounded-xl p-3 text-center">
-                  <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-1">Avg Power</p>
+                  <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-1">{t('compare.avgPower')}</p>
                   <p className="text-sm font-bold text-gray-900">{stats.avgPower} W</p>
                 </div>
               )}
               {stats?.workSteps != null && (
                 <div className="bg-gray-50 rounded-xl p-3 text-center">
-                  <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-1">Work Steps</p>
+                  <p className="text-[10px] text-gray-500 uppercase tracking-wide mb-1">{t('compare.workSteps')}</p>
                   <p className="text-sm font-bold text-gray-900">{stats.workSteps}</p>
                 </div>
               )}
@@ -143,15 +147,15 @@ export default function WorkoutCompareModal({ pw, onClose }) {
           {/* Chart: planned (grey) vs actual (colored) bars */}
           {chartData && (
             <div>
-              <p className="text-xs font-semibold text-gray-600 mb-2">Power Profile — Planned vs Actual</p>
+              <p className="text-xs font-semibold text-gray-600 mb-2">{t('compare.powerProfile')}</p>
               <div className="flex items-center gap-4 mb-2">
                 <div className="flex items-center gap-1.5">
                   <div className="w-3 h-3 rounded-sm bg-gray-300" />
-                  <span className="text-[10px] text-gray-500">Planned</span>
+                  <span className="text-[10px] text-gray-500">{t('common:status.planned')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <div className="w-3 h-3 rounded-sm bg-[#767EB5]" />
-                  <span className="text-[10px] text-gray-500">Actual</span>
+                  <span className="text-[10px] text-gray-500">{t('compare.actual')}</span>
                 </div>
               </div>
               <svg
@@ -215,16 +219,16 @@ export default function WorkoutCompareModal({ pw, onClose }) {
           {/* Per-step table */}
           {steps.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-gray-600 mb-2">Step Details</p>
+              <p className="text-xs font-semibold text-gray-600 mb-2">{t('compare.stepDetails')}</p>
               <div className="rounded-xl border border-gray-100 overflow-hidden">
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-gray-50 border-b border-gray-100">
-                      <th className="text-left px-3 py-2 text-gray-500 font-semibold">Step</th>
-                      <th className="text-center px-3 py-2 text-gray-500 font-semibold">Duration</th>
-                      <th className="text-center px-3 py-2 text-gray-500 font-semibold">Target</th>
-                      <th className="text-center px-3 py-2 text-gray-500 font-semibold">Actual</th>
-                      <th className="text-center px-3 py-2 text-gray-500 font-semibold">Status</th>
+                      <th className="text-left px-3 py-2 text-gray-500 font-semibold">{t('common:metrics.step')}</th>
+                      <th className="text-center px-3 py-2 text-gray-500 font-semibold">{t('common:metrics.duration')}</th>
+                      <th className="text-center px-3 py-2 text-gray-500 font-semibold">{t('compare.target')}</th>
+                      <th className="text-center px-3 py-2 text-gray-500 font-semibold">{t('compare.actual')}</th>
+                      <th className="text-center px-3 py-2 text-gray-500 font-semibold">{t('compare.status')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -233,8 +237,8 @@ export default function WorkoutCompareModal({ pw, onClose }) {
                       let statusIcon = null;
                       if (s.stepType === 'work' && s.targetWatts && s.actualAvgWatts) {
                         const diff = (s.actualAvgWatts - s.targetWatts) / s.targetWatts;
-                        if (diff > 0.10) statusIcon = <span className="text-red-500 font-bold">High</span>;
-                        else if (diff < -0.10) statusIcon = <span className="text-amber-500 font-bold">Low</span>;
+                        if (diff > 0.10) statusIcon = <span className="text-red-500 font-bold">{t('compare.high')}</span>;
+                        else if (diff < -0.10) statusIcon = <span className="text-amber-500 font-bold">{t('compare.low')}</span>;
                         else statusIcon = <CheckCircleIcon className="w-4 h-4 text-green-500 mx-auto" />;
                       }
                       return (
@@ -264,8 +268,8 @@ export default function WorkoutCompareModal({ pw, onClose }) {
           {steps.length === 0 && (
             <div className="text-center py-8 text-gray-400">
               <ChartBarIcon className="w-8 h-8 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No execution data recorded.</p>
-              <p className="text-xs mt-1">Connect a power meter during the workout to see comparison data.</p>
+              <p className="text-sm">{t('compare.noData')}</p>
+              <p className="text-xs mt-1">{t('compare.noDataHint')}</p>
             </div>
           )}
         </div>

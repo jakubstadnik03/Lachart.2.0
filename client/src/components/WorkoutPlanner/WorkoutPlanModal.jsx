@@ -21,7 +21,7 @@ import { isCapacitorNative } from '../../utils/isNativeApp';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { XMarkIcon, TrashIcon, BookmarkIcon, MagnifyingGlassIcon, WrenchScrewdriverIcon, RectangleStackIcon, ArrowRightIcon, ArrowLeftIcon, BellIcon, CheckCircleIcon, PlayIcon, ChevronDownIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { Bike, WavesLadder, Dumbbell, PersonStanding, Repeat2, Sparkles, Waves, TestTube2, MoreHorizontal, Mountain, Snowflake } from 'lucide-react';
-import { plannedTotals, stepTotalSecs } from './plannedTotals';
+import { plannedTotals, stepTotalSecs, stepsToSave } from './plannedTotals';
 import WorkoutBuilder, {
   PRESET_CATALOG, PRESET_CATEGORY_LABELS, buildPresetSteps, computeEstTSS,
   expandSteps, resolveTargetWatts, resolveTargetPace, resolveTargetSwimPace,
@@ -36,6 +36,8 @@ import { useAuth } from '../../context/AuthProvider';
 import DailyMetricsCard from '../training/DailyMetricsCard';
 import { plannedDistanceMetres } from '../../utils/plannedWorkoutDistance';
 import { viewerPaceSuffix } from '../../utils/viewerUnits';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 import {
   distanceInputUnitLabel,
   formatDistanceInputFromMetres,
@@ -43,6 +45,7 @@ import {
   parseDistanceInputToMetres,
   resolveDistanceUnitSystem,
 } from '../../utils/unitsConverter';
+import tc from '../../i18n/content';
 
 // Moved to ./plannedTotals so the totals can be tested without the modal;
 // re-exported because three other modules import it from here.
@@ -394,6 +397,7 @@ export function FieldSelect({ label, value, options, onChange, placeholder = 'Se
 }
 
 export function WorkoutSummary({ steps, context, sport, estTss }) {
+  const { t: tr } = useTranslation('planner');
   const expanded = expandSteps(Array.isArray(steps) ? steps : []);
   if (!expanded.length) return null;
   // The same distance the chart's own header reports. This row used to count
@@ -425,18 +429,18 @@ export function WorkoutSummary({ steps, context, sport, estTss }) {
   const kcal = avgW ? Math.round((avgW * totalSecs) / 1000) : null;
 
   const rows = [
-    ['Time', fmtStepDuration(totalSecs)],
-    workSecs > 0 && ['Work time', fmtStepDuration(workSecs)],
-    distM > 0 && ['Distance', fmtDistance(distM)],
-    avgW != null && ['Avg power', `~${avgW} W`],
-    estTss != null && ['Est. TSS', String(Math.round(estTss))],
+    [tr('common:metrics.time'), fmtStepDuration(totalSecs)],
+    workSecs > 0 && [tr('modal.workTime'), fmtStepDuration(workSecs)],
+    distM > 0 && [tr('common:metrics.distance'), fmtDistance(distM)],
+    avgW != null && [tr('modal.avgPower'), `~${avgW} W`],
+    estTss != null && [tr('modal.estTss'), String(Math.round(estTss))],
     intensityFactor != null && ['IF', intensityFactor.toFixed(2)],
-    kcal != null && ['Energy', `~${kcal} kcal`],
+    kcal != null && [tr('modal.energy'), `~${kcal} kcal`],
   ].filter(Boolean);
 
   return (
     <div>
-      <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1 block">Summary</label>
+      <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1 block">{tr('modal.summary')}</label>
       <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
         {rows.map(([label, val]) => (
           <div key={label} className="flex items-center justify-between px-3 py-1.5 text-[11px]">
@@ -455,6 +459,7 @@ export function WorkoutSummary({ steps, context, sport, estTss }) {
  * the watch will get.
  */
 export function WorkoutLapList({ steps, context, sport }) {
+  const { t: tr } = useTranslation('planner');
   const expanded = expandSteps(Array.isArray(steps) ? steps : []);
   if (!expanded.length) return null;
   const totalSecs = expanded.reduce((a, s) => a + (Number(s.durationSeconds) || 0), 0);
@@ -478,7 +483,7 @@ export function WorkoutLapList({ steps, context, sport }) {
   return (
     <div>
       <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1 block">
-        Laps <span className="normal-case font-normal text-slate-300">· {expanded.length} × · {fmtStepDuration(totalSecs)} total</span>
+        {tr('common:metrics.laps')} <span className="normal-case font-normal text-slate-300">· {expanded.length} × · {tr('modal.lapsTotal', { duration: fmtStepDuration(totalSecs) })}</span>
       </label>
       {/* No own max-height — the sticky left column scrolls as one piece. */}
       <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 bg-white">
@@ -491,7 +496,7 @@ export function WorkoutLapList({ steps, context, sport }) {
               <span className="w-5 shrink-0 text-right tabular-nums text-slate-300 font-medium">{i + 1}</span>
               <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: LAP_DOT[s.stepType] || LAP_DOT.work }} />
               <span className="font-semibold text-slate-700 tabular-nums shrink-0">{size}</span>
-              <span className="text-slate-500 truncate">{s.label || LAP_LABEL[s.stepType] || 'Step'}</span>
+              <span className="text-slate-500 truncate">{s.label || (LAP_LABEL[s.stepType] ? tr(`lapLabels.${s.stepType}`) : tr('common:metrics.step'))}</span>
               {target && <span className="ml-auto shrink-0 font-semibold text-slate-700 tabular-nums">{target}</span>}
             </div>
           );
@@ -503,6 +508,7 @@ export function WorkoutLapList({ steps, context, sport }) {
 
 export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onClose, context = {}, templates = [], onTemplateSaved = null, onAddDayTheme = null, onAddPeriod = null, onLogInjury = null }) {
   const isEdit = Boolean(workout?._id);
+  const { t: tr } = useTranslation('planner');
   const { user: authUser } = useAuth() || {};
 
   // ── Self-loaded target context ─────────────────────────────────────────
@@ -587,6 +593,10 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
   // through a scrollbar the size of a stamp. The panel around this already
   // scrolls, so there is nothing to protect by keeping the box small.
   const descRef = useRef(null);
+  // "Plan it" used to sit greyed out with no title and no word as to why.
+  // It now stays pressable and points at the field that is missing.
+  const titleRef = useRef(null);
+  const [titleMissing, setTitleMissing] = useState(false);
   const commentRef = useRef(null);
   useAutoGrow(descRef, desc);
   const [tss, setTss]             = useState(workout?.targetTss || '');
@@ -631,9 +641,12 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
   const [savedTemplateName, setSavedTemplateName] = useState('');
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
   const [savingTemplate, setSavingTemplate] = useState(false);
-  const categoryLabel = (id) => (categories || []).find((c) => c.id === id)?.label || PRESET_CATEGORY_LABELS[id] || id;
+  const categoryLabel = (id) => tc((categories || []).find((c) => c.id === id)?.label) || (PRESET_CATEGORY_LABELS[id] ? tr(`presetCategories.${id}`) : id);
   // Build workout section: collapsed until user clicks "Build Workout"
   const [showBuilder, setShowBuilder] = useState((isEdit || arrivesBuilt) && (workout?.steps?.length > 0));
+  // The builder's composer draft (pre-filled, drawn in the chart before
+  // "Build steps" is pressed). Cleared when the builder unmounts.
+  const [pendingDraft, setPendingDraft] = useState(null);
   // Planned manual stats (used when no builder steps)
   const [plannedDurStr, setPlannedDurStr] = useState(
     workout?.plannedDuration ? secsToHMS(workout.plannedDuration) : ''
@@ -679,8 +692,10 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
     // duration — so a session edited from 3h/120 down to 1:25/102 went back to
     // the calendar as 1:25/120, and the card went on claiming a number the
     // builder had already contradicted.
+    // Nothing built yet but a draft on the chart → the draft is what was shown.
+    const savedSteps = stepsToSave({ builderOpen: showBuilder, steps, draft: pendingDraft });
     const totals = plannedTotals({
-      steps, context: effContext, sport,
+      steps: savedSteps, context: effContext, sport,
       typedTss: tss, typedDurationSecs: parseDurStr(plannedDurStr),
     });
     try {
@@ -692,7 +707,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
         description: desc,
         comment: comment.trim() || undefined,
         targetTss:       totals.tss,
-        steps,
+        steps:           savedSteps,
         category:        category || null,
         plannedDuration: totals.durationSecs,
         plannedDistance: plannedDistStr
@@ -706,8 +721,8 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
       const code = err?.response?.data?.code;
       const refused = err?.response?.status === 403 && (code === 'PREMIUM_REQUIRED' || code === 'FEATURE_REQUIRES_UPGRADE');
       setSaveError(refused
-        ? { text: 'Planning workouts is part of LaChart Athlete — reading this plan is free, changing it needs the plan.', upgrade: true }
-        : { text: err?.response?.data?.error || err?.message || 'Could not save the workout.' });
+        ? { text: tr('modal.premiumRequired'), upgrade: true }
+        : { text: err?.response?.data?.error || err?.message || tr('modal.saveFailed') });
       setSaving(false);
       return;
     }
@@ -789,29 +804,29 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
               <BellIcon className="w-8 h-8 text-red-500" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900 mb-1">Lactate Test Scheduled!</h3>
+              <h3 className="text-lg font-bold text-slate-900 mb-1">{tr('modal.lactateScheduled')}</h3>
               <p className="text-sm text-slate-500">
-                {date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+                {date.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}
               </p>
               <p className="text-sm text-slate-500 mt-3 max-w-xs leading-relaxed">
-                Prepare your lactate analyzer and recording sheet. We recommend testing fasted or 3+ hours after your last meal.
+                {tr('modal.lactatePrep')}
               </p>
             </div>
             <div className="flex flex-col gap-2 w-full max-w-xs">
               <div className="flex items-center gap-2 px-3 py-2 bg-red-50 rounded-xl text-xs text-red-700 font-medium">
                 <CheckCircleIcon className="w-4 h-4 text-red-400 flex-shrink-0" />
-                Test saved to calendar
+                {tr('modal.lactateSaved')}
               </div>
               <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 rounded-xl text-xs text-amber-700 font-medium">
                 <BellIcon className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                Reminder shown the day before
+                {tr('modal.lactateReminder')}
               </div>
             </div>
             <button
               onClick={onClose}
               className="mt-2 px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90 transition-opacity min-h-[44px] w-full sm:w-auto"
             >
-              Done
+              {tr('common:actions.done')}
             </button>
           </div>
         ) : (<>
@@ -836,12 +851,12 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
             <div className="min-w-0">
               {step === 'build' ? (
                 <label className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium cursor-pointer">
-                  <span>{planDateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                  <span>{planDateObj.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                   <input
                     type="date"
                     value={planDate}
                     onChange={(e) => { if (e.target.value) setPlanDate(e.target.value); }}
-                    aria-label="Planned for"
+                    aria-label={tr('modal.plannedFor')}
                     className="text-[11px] text-primary font-semibold bg-transparent border-0 p-0 cursor-pointer outline-none w-[112px]"
                   />
                   <span className="text-slate-300">·</span>
@@ -849,18 +864,18 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                     type="time"
                     value={planTime}
                     onChange={(e) => setPlanTime(e.target.value)}
-                    aria-label="Start time (optional)"
-                    title="Start time — leave empty for no set time"
+                    aria-label={tr('modal.startTimeAria')}
+                    title={tr('modal.startTimeTitle')}
                     className="text-[11px] text-primary font-semibold bg-transparent border-0 p-0 cursor-pointer outline-none w-[62px]"
                   />
                 </label>
               ) : (
                 <p className="text-[11px] text-slate-400 font-medium">
-                  {date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  {date.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}
                 </p>
               )}
               <h2 className="text-[15px] font-bold text-slate-900 leading-tight">
-                {step === 'pick' ? 'Add a workout' : isEdit ? 'Edit planned workout' : `Plan a ${selectedSportMeta?.label || sport} workout`}
+                {step === 'pick' ? tr('modal.addWorkout') : isEdit ? tr('modal.editWorkout') : tr('modal.planSportWorkout', { sport: selectedSportMeta ? tr(`sportOptions.${selectedSportMeta.key}`) : sport })}
               </h2>
             </div>
           </div>
@@ -881,7 +896,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
             >
               {/* Sport grid */}
               <div>
-                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">Choose sport</p>
+                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">{tr('modal.chooseSport')}</p>
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
                   {SPORT_OPTIONS.map(opt => (
                     <button
@@ -897,7 +912,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                       >
                         <SportOptIcon opt={opt} size={22} />
                       </div>
-                      <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">{opt.label}</span>
+                      <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">{tr(`sportOptions.${opt.key}`)}</span>
                     </button>
                   ))}
                 </div>
@@ -908,7 +923,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                   wiring — so the row shows whenever the modal does. */}
               {true && (
                 <div>
-                  <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">Or mark this day</p>
+                  <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">{tr('modal.orMarkDay')}</p>
                   <div className="grid grid-cols-3 gap-2.5">
                     {onAddDayTheme && (
                       <button
@@ -919,7 +934,22 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinecap="round">
                           <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.4" fill="#6366f1" stroke="none" />
                         </svg>
-                        <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">Day theme</span>
+                        <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">{tr('modal.dayTheme')}</span>
+                      </button>
+                    )}
+                    {onAddDayTheme && (
+                      <button
+                        onClick={() => { onAddDayTheme(toLocalISO(date), 'Recovery'); onClose(); }}
+                        className="flex flex-col items-center gap-1.5 p-3 rounded-2xl border-2 border-slate-100 bg-white hover:border-teal-300 hover:bg-teal-50/40 active:scale-95 transition-all min-h-[72px] justify-center"
+                      >
+                        {/* Moon — a recovery day. This is a day theme with the
+                            title filled in: Recovery is already one of the
+                            presets, with its own colour, and reaching it took
+                            opening the theme editor and picking it. */}
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d9488" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" />
+                        </svg>
+                        <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">{tr('common:metrics.recovery')}</span>
                       </button>
                     )}
                     <button
@@ -930,7 +960,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M5 21V4" /><path d="M5 4c3-1.5 6 1.5 9 0s4 0 5 0v9c-1 0-2.5-1.5-5 0s-6-1.5-9 0" />
                       </svg>
-                      <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">Race</span>
+                      <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">{tr('common:metrics.race')}</span>
                     </button>
                     <button
                       onClick={() => setMetricsOpen(true)}
@@ -940,7 +970,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 3v3M7 6h10l3 9a5 5 0 0 1-10 0l3-9M4 21h16" />
                       </svg>
-                      <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">Metrics</span>
+                      <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">{tr('modal.metrics')}</span>
                     </button>
                     {onLogInjury && (
                       <button
@@ -952,7 +982,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                           <rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)" />
                           <path d="M12 10v4M10 12h4" />
                         </svg>
-                        <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">Injury</span>
+                        <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">{tr('modal.injury')}</span>
                       </button>
                     )}
                     {onAddPeriod && (
@@ -964,7 +994,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 9h18M8 3v4M16 3v4M8 14h8" />
                         </svg>
-                        <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">Period</span>
+                        <span className="text-[11px] font-semibold text-slate-600 leading-tight text-center">{tr('modal.period')}</span>
                       </button>
                     )}
                   </div>
@@ -974,7 +1004,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
               {/* Templates shortcut */}
               {templates.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">My templates</p>
+                  <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-3">{tr('library.myTemplates')}</p>
                   <div className="flex flex-col gap-2">
                     {templates.slice(0, 4).map(tpl => {
                       const opt = SPORT_OPTIONS.find(o => o.key === tpl.sport) || SPORT_OPTIONS[SPORT_OPTIONS.length - 1];
@@ -1017,11 +1047,17 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
               {/* ── Big title input ── */}
               <div className="px-5 pt-5 pb-3">
                 <input
-                  type="text" value={title} onChange={e => setTitle(e.target.value)}
-                  placeholder="Untitled Workout"
-                  className="w-full text-xl font-bold text-slate-900 border-0 border-b-2 border-slate-100 pb-2 focus:border-primary focus:outline-none bg-transparent placeholder:text-slate-300 transition-colors"
+                  ref={titleRef}
+                  type="text" value={title}
+                  onChange={e => { setTitle(e.target.value); if (e.target.value.trim()) setTitleMissing(false); }}
+                  placeholder={tr('modal.untitled')}
+                  aria-invalid={titleMissing || undefined}
+                  className={`w-full text-xl font-bold text-slate-900 border-0 border-b-2 pb-2 focus:outline-none bg-transparent placeholder:text-slate-300 transition-colors ${titleMissing ? 'border-red-400 focus:border-red-400' : 'border-slate-100 focus:border-primary'}`}
                   autoFocus={step === 'build'}
                 />
+                {titleMissing && (
+                  <p className="mt-1.5 text-xs font-medium text-red-500" role="alert">{tr('modal.titleMissing')}</p>
+                )}
               </div>
 
               {/* ── Sport + planned stats row ── */}
@@ -1034,25 +1070,25 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                     the option list grows. */}
                 <div className="flex items-start gap-2 mb-3">
                   <FieldSelect
-                    label="Sport"
+                    label={tr('common:people.sport')}
                     value={sport}
                     onChange={(k) => { setSport(k); setPresetSport(k); }}
                     options={SPORT_OPTIONS.map(opt => ({
                       key: opt.key,
-                      label: opt.label,
+                      label: tr(`sportOptions.${opt.key}`),
                       color: opt.color,
                       icon: <SportOptIcon opt={opt} size={14} />,
                     }))}
                   />
                   <FieldSelect
-                    label="Category"
+                    label={tr('saveTemplate.category')}
                     value={category || ''}
                     onChange={(k) => setCategory(k)}
-                    placeholder="No category"
+                    placeholder={tr('saveTemplate.noCategory')}
                     options={[
-                      { key: '', label: 'No category' },
+                      { key: '', label: tr('saveTemplate.noCategory') },
                       ...categories.map(cat => ({
-                        key: cat.id, label: cat.label, color: cat.color, dot: cat.color,
+                        key: cat.id, label: tc(cat.label), color: cat.color, dot: cat.color,
                       })),
                     ]}
                   />
@@ -1066,7 +1102,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                       the stored figure and save the computed one, which is a
                       field that tells you 3:00:00 and writes 1:25:00. */}
                   <div className="bg-slate-50 rounded-xl p-3 min-h-[70px]">
-                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block mb-1">Duration</span>
+                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block mb-1">{tr('common:metrics.duration')}</span>
                     {stepsDuration > 0 ? (
                       <span className="block text-base font-bold text-primary">{secsToHMS(stepsDuration)}</span>
                     ) : (
@@ -1076,18 +1112,18 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                       onChange={e => setPlannedDurStr(e.target.value)}
                       onBlur={() => { const s = parseDurStr(plannedDurStr); if (s > 0) setPlannedDurStr(secsToHMS(s)); else if (!plannedDurStr && stepsDuration > 0) setPlannedDurStr(secsToHMS(stepsDuration)); }}
                       onFocus={() => { if (!plannedDurStr && stepsDuration > 0) setPlannedDurStr(secsToHMS(stepsDuration)); }}
-                      placeholder={stepsDuration > 0 ? secsToHMS(stepsDuration) : '35 or 1:30:00'}
+                      placeholder={stepsDuration > 0 ? secsToHMS(stepsDuration) : tr('modal.durationPlaceholder')}
                       className="w-full text-base font-bold text-slate-800 bg-transparent border-0 focus:outline-none placeholder:text-slate-400 placeholder:font-normal"
                     />
                     )}
                     <span className="text-[10px] text-slate-400">
-                      {stepsDuration > 0 ? 'from the steps below' : 'h:mm:ss or minutes'}
+                      {stepsDuration > 0 ? tr('modal.fromSteps') : tr('modal.durationFormat')}
                     </span>
                   </div>
 
                   {/* Distance */}
                   <div className="bg-slate-50 rounded-xl p-3 min-h-[70px]">
-                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block mb-1">Distance</span>
+                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block mb-1">{tr('common:metrics.distance')}</span>
                     <div className="flex items-baseline gap-1">
                       <input
                         type="text" value={plannedDistStr} onChange={e => setPlannedDistStr(e.target.value)}
@@ -1124,18 +1160,18 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                 <div className="lg:w-72 xl:w-80 shrink-0 flex flex-col gap-3 order-2 lg:order-1 lg:sticky lg:top-2 lg:self-start lg:max-h-[calc(100vh-16rem)] lg:overflow-y-auto lg:pr-1">
                   <div>
                     <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1 block">
-                      Comment <span className="normal-case font-normal text-slate-300">· shown on calendar card</span>
+                      {tr('common:people.comment')} <span className="normal-case font-normal text-slate-300">{tr('modal.commentHint')}</span>
                     </label>
                     <textarea
                       ref={commentRef} rows={4} value={comment} onChange={e => setComment(e.target.value)}
-                      placeholder="Short note shown on the calendar card…"
+                      placeholder={tr('modal.commentPlaceholder')}
                       className="w-full text-sm leading-relaxed border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none overflow-hidden"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1 block">Description / Coach notes</label>
+                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1 block">{tr('modal.descriptionLabel')}</label>
                     <textarea ref={descRef} rows={4} value={desc} onChange={e => setDesc(e.target.value)}
-                      placeholder="Focus, context, feel…"
+                      placeholder={tr('modal.descriptionPlaceholder')}
                       className="w-full text-sm leading-relaxed border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none overflow-hidden"
                     />
                   </div>
@@ -1162,7 +1198,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                       <rect x="12" y="7" width="4" height="15" rx="1" />
                       <rect x="17" y="3" width="4" height="19" rx="1" />
                     </svg>
-                    Build workout
+                    {tr('modal.buildWorkout')}
                   </button>
                 ) : (
                   /* Expanded: tabs + builder/templates */
@@ -1171,8 +1207,8 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                     <div className="flex items-center justify-between">
                       <div className="flex gap-1">
                         {[
-                          { k: 'builder',   label: 'Builder',   Icon: WrenchScrewdriverIcon },
-                          { k: 'templates', label: 'Templates',  Icon: RectangleStackIcon },
+                          { k: 'builder',   label: tr('modal.tabBuilder'),   Icon: WrenchScrewdriverIcon },
+                          { k: 'templates', label: tr('modal.tabTemplates'),  Icon: RectangleStackIcon },
                         ].map(({ k, label, Icon }) => (
                           <button key={k} onClick={() => setTab(k)}
                             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors touch-manipulation min-h-[36px] ${tab === k ? 'bg-primary text-white' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'}`}>
@@ -1186,12 +1222,12 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                         onClick={() => { setShowBuilder(false); setSteps([]); }}
                         className="text-xs text-slate-400 hover:text-red-400 transition-colors px-3 py-1.5 rounded-lg hover:bg-red-50 touch-manipulation"
                       >
-                        Remove structure
+                        {tr('modal.removeStructure')}
                       </button>
                     </div>
 
                     {tab === 'builder' && (
-                      <WorkoutBuilder initialSteps={steps} context={effContext} sport={sport} onChange={setSteps} />
+                      <WorkoutBuilder initialSteps={steps} context={effContext} sport={sport} onChange={setSteps} onDraftChange={setPendingDraft} />
                     )}
 
                     {tab === 'templates' && (
@@ -1199,7 +1235,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                         {/* Sport switcher */}
                         <div className="flex gap-1.5 p-1 bg-slate-100 rounded-xl">
                           {['bike','run','swim'].map(s => {
-                            const lbl = { bike: 'Bike', run: 'Run', swim: 'Swim' };
+                            const lbl = { bike: tr('sports.bike'), run: tr('sports.run'), swim: tr('sports.swim') };
                             const clr = { bike: '#767EB5', run: '#f97316', swim: '#38bdf8' };
                             const isActive = presetSport === s;
                             return (
@@ -1233,7 +1269,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                                     type="search"
                                     value={tplQuery}
                                     onChange={(e) => setTplQuery(e.target.value)}
-                                    placeholder="Search workouts…"
+                                    placeholder={tr('modal.searchWorkouts')}
                                     className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
                                   />
                                 </div>
@@ -1244,11 +1280,11 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                                     onChange={(e) => setTplSavedOnly(e.target.checked)}
                                     className="w-3.5 h-3.5 rounded border-slate-300 text-primary focus:ring-primary/30"
                                   />
-                                  Show only my saved workouts
+                                  {tr('library.savedOnly')}
                                 </label>
                                 {cats.length > 1 && (
                                   <div className="flex gap-1.5 overflow-x-auto pb-0.5" style={{ WebkitOverflowScrolling: 'touch' }}>
-                                    {[{ id: 'all', label: 'All' }, ...cats.map((c) => ({ id: c, label: categoryLabel(c) }))].map((c) => (
+                                    {[{ id: 'all', label: tr('modal.all') }, ...cats.map((c) => ({ id: c, label: categoryLabel(c) }))].map((c) => (
                                       <button key={c.id} type="button" onClick={() => setTplCat(c.id)}
                                         className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${tplCat === c.id ? 'bg-primary text-white border-primary' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}`}>
                                         {c.label}
@@ -1261,7 +1297,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                               {/* Saved templates first — they are the coach's own */}
                               {mineShown.length > 0 && (
                                 <div>
-                                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2">My templates</p>
+                                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2">{tr('library.myTemplates')}</p>
                                   <div className="grid grid-cols-2 gap-2">
                                     {mineShown.map((tpl) => (
                                       <button key={tpl._id} onClick={() => { setSport(tpl.sport); loadTemplate(tpl); }}
@@ -1284,16 +1320,16 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
 
                               {tplSavedOnly && mineShown.length === 0 && (
                                 <p className="text-xs text-slate-400 py-4 text-center">
-                                  No saved {presetSport} workouts yet — build one and hit “Save template”, or untick to see the built-ins.
+                                  {presetSport === 'run' ? tr('modal.noSavedRun') : presetSport === 'swim' ? tr('modal.noSavedSwim') : tr('modal.noSavedBike')}
                                 </p>
                               )}
 
                               {/* Built-in presets */}
                               {!tplSavedOnly && (
                               <div>
-                                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2">Built-in workouts</p>
+                                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-2">{tr('modal.builtInWorkouts')}</p>
                                 {presetsShown.length === 0 && mineShown.length === 0 ? (
-                                  <p className="text-xs text-slate-400 py-4 text-center">Nothing matches — try another word or category.</p>
+                                  <p className="text-xs text-slate-400 py-4 text-center">{tr('modal.nothingMatches')}</p>
                                 ) : null}
                                 <div className="grid grid-cols-2 gap-2">
                                   {presetsShown.map(preset => {
@@ -1344,7 +1380,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                     className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-red-200 text-red-500 text-sm whitespace-nowrap shrink-0"
                   >
                     <TrashIcon className="w-4 h-4" />
-                    Delete
+                    {tr('common:actions.delete')}
                   </button>
                 )}
                 {steps.length > 0 && (
@@ -1354,7 +1390,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                     className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm whitespace-nowrap shrink-0"
                   >
                     <BookmarkIcon className="w-4 h-4" />
-                    {savedTemplateName ? `Saved “${savedTemplateName}”` : 'Save template'}
+                    {savedTemplateName ? tr('modal.savedTemplate', { name: savedTemplateName }) : tr('saveTemplate.save')}
                   </button>
                 )}
                 {saveTemplateOpen && (
@@ -1376,7 +1412,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                         setTimeout(() => setSavedTemplateName(''), 3500);
                         setSaveTemplateOpen(false);
                       } catch (_) {
-                        window.alert('Could not save the template.');
+                        window.alert(tr('modal.templateSaveFailed'));
                       } finally {
                         setSavingTemplate(false);
                       }
@@ -1395,11 +1431,11 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                             suggestedName: (title || 'workout').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 50),
                           });
                         } catch (err) {
-                          alert(`Export failed: ${err?.response?.data?.error || err?.message || 'unknown'}`);
+                          alert(tr('modal.exportFailed', { error: err?.response?.data?.error || err?.message || tr('modal.unknown') }));
                         }
                       }}
                       className="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm whitespace-nowrap shrink-0"
-                      title="Download .zwo"
+                      title={tr('modal.downloadZwo')}
                     >
                       .zwo
                     </button>
@@ -1413,11 +1449,11 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                             suggestedName: (title || 'workout').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 50),
                           });
                         } catch (err) {
-                          alert(`Export failed: ${err?.response?.data?.error || err?.message || 'unknown'}`);
+                          alert(tr('modal.exportFailed', { error: err?.response?.data?.error || err?.message || tr('modal.unknown') }));
                         }
                       }}
                       className="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm whitespace-nowrap shrink-0"
-                      title="Download .tcx"
+                      title={tr('modal.downloadTcx')}
                     >
                       .tcx
                     </button>
@@ -1435,7 +1471,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                     onClick={() => { onClose && onClose(); navigate('/settings?tab=subscription'); }}
                     className="ml-1.5 font-semibold text-primary underline underline-offset-2"
                   >
-                    See plans
+                    {tr('modal.seePlans')}
                   </button>
                 )}
               </p>
@@ -1468,7 +1504,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                   className="flex items-center justify-center gap-1.5 flex-1 min-w-0 px-4 py-3 rounded-xl bg-sky-500 text-white text-sm font-semibold disabled:opacity-40 min-h-[48px]"
                 >
                   <PlayIcon className="w-4 h-4 shrink-0" />
-                  Start
+                  {tr('common:actions.start')}
                 </button>
               )}
               <button
@@ -1476,15 +1512,18 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                 onClick={onClose}
                 className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold min-h-[48px]"
               >
-                Cancel
+                {tr('common:actions.cancel')}
               </button>
               <button
                 type="button"
-                onClick={handleSave}
-                disabled={!title.trim() || saving}
+                onClick={() => {
+                  if (!title.trim()) { setTitleMissing(true); titleRef.current?.focus(); return; }
+                  handleSave();
+                }}
+                disabled={saving}
                 className={`flex-[1.2] min-w-0 px-4 py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-40 min-h-[48px] ${sport === 'lactate' ? 'bg-red-500' : 'bg-primary'}`}
               >
-                {saving ? 'Saving…' : isEdit ? 'Update' : sport === 'lactate' ? 'Plan test' : 'Plan it'}
+                {saving ? tr('common:actions.saving') : isEdit ? tr('common:actions.update') : sport === 'lactate' ? tr('modal.planTest') : tr('modal.planIt')}
               </button>
             </div>
           </div>
@@ -1504,7 +1543,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
           >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900">{toLocalISO(date)}</h3>
-              <button onClick={() => setMetricsOpen(false)} className="text-sm font-semibold text-slate-400">Done</button>
+              <button onClick={() => setMetricsOpen(false)} className="text-sm font-semibold text-slate-400">{tr('common:actions.done')}</button>
             </div>
             <DailyMetricsCard date={toLocalISO(date)} athleteId={context?.athleteId || null} compact />
           </div>
@@ -1519,31 +1558,31 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
         >
           <div className="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl" style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-slate-900">Plan a race</h3>
-              <button onClick={() => setRaceOpen(false)} className="text-sm font-semibold text-slate-400">Cancel</button>
+              <h3 className="text-base font-bold text-slate-900">{tr('modal.planRace')}</h3>
+              <button onClick={() => setRaceOpen(false)} className="text-sm font-semibold text-slate-400">{tr('common:actions.cancel')}</button>
             </div>
             <div className="flex flex-col gap-3">
-              <input autoFocus placeholder="Race name" value={raceForm.name}
+              <input autoFocus placeholder={tr('modal.raceName')} value={raceForm.name}
                 onChange={e => setRaceForm(f => ({ ...f, name: e.target.value }))}
                 className="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-primary/40" />
               <div className="flex gap-3">
                 <select value={raceForm.sport} onChange={e => setRaceForm(f => ({ ...f, sport: e.target.value }))}
                   className="flex-1 text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 outline-none">
-                  {['run', 'bike', 'swim', 'triathlon', 'hyrox', 'other'].map(s => <option key={s} value={s}>{s}</option>)}
+                  {['run', 'bike', 'swim', 'triathlon', 'hyrox', 'other'].map(s => <option key={s} value={s}>{tr(`raceSports.${s}`)}</option>)}
                 </select>
                 <select value={raceForm.priority} onChange={e => setRaceForm(f => ({ ...f, priority: e.target.value }))}
                   className="flex-1 text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 outline-none">
-                  <option value="A">A — goal</option>
-                  <option value="B">B race</option>
-                  <option value="C">C race</option>
+                  <option value="A">{tr('modal.priorityA')}</option>
+                  <option value="B">{tr('modal.priorityB')}</option>
+                  <option value="C">{tr('modal.priorityC')}</option>
                 </select>
               </div>
-              <input type="number" placeholder="Target CTL (optional)" value={raceForm.targetCTL}
+              <input type="number" placeholder={tr('modal.targetCtl')} value={raceForm.targetCTL}
                 onChange={e => setRaceForm(f => ({ ...f, targetCTL: e.target.value }))}
                 className="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-primary/40" />
               <button onClick={submitRace} disabled={raceSaving || !raceForm.name}
                 className="w-full py-3 rounded-xl bg-primary text-white text-sm font-semibold disabled:opacity-50">
-                {raceSaving ? 'Saving…' : 'Add race'}
+                {raceSaving ? tr('common:actions.saving') : tr('modal.addRace')}
               </button>
             </div>
           </div>

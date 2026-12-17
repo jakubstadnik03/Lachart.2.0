@@ -10,8 +10,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { LightBulbIcon } from '@heroicons/react/24/outline';
 import { LightBulbIcon as LightBulbSolid } from '@heroicons/react/24/solid';
 import { activateGuide } from '../../utils/guideEvents';
+import { useTranslation } from '../../i18n';
 
 export default function FeatureGuideButton() {
+  const { t } = useTranslation('nav');
   const navigate = useNavigate();
   const { pathname } = useLocation();
   // Lit while you are on the page it opens, so the header says where you are.
@@ -26,9 +28,9 @@ export default function FeatureGuideButton() {
     <button
       type="button"
       onClick={onClick}
-      aria-label="What you can do in LaChart"
+      aria-label={t('header.guideAria')}
       aria-current={active ? 'page' : undefined}
-      title="What you can do"
+      title={t('header.guideTitle')}
       className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg touch-manipulation transition-colors ${
         active
           ? 'text-primary bg-primary/10'

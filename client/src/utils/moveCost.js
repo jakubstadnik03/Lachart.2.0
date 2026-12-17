@@ -14,6 +14,9 @@
  * plan and there are good reasons to break every one of these guidelines.
  */
 import { localCalendarDateKey } from './calendarDateKeys';
+import { getFixedT } from '../i18n';
+
+const tr = getFixedT('calendar');
 
 const HARD_HINT = /vo2|v̇o2|threshold|lt2|interval|tempo|race|hard|sprint|hill|\d+\s*[x×]\s*\d+/i;
 
@@ -102,8 +105,8 @@ export function assessMoveCost({
       id: 'collision',
       severity: collisions.some(isHardSession) && hard ? 'high' : 'medium',
       text: collisions.length === 1
-        ? `${collisions[0].title} is already on that day — you'd be doing both (${load + collisionLoad} TSS total).`
-        : `${collisions.length} sessions are already on that day — ${load + collisionLoad} TSS in one day.`,
+        ? tr('moveCost.collisionOne', { title: collisions[0].title, tss: load + collisionLoad })
+        : tr('moveCost.collisionMany', { n: collisions.length, tss: load + collisionLoad }),
     });
   }
 
@@ -118,28 +121,28 @@ export function assessMoveCost({
     if (adjacent.length) {
       // Repeated workouts genuinely share a title, and "Intervals and Intervals
       // sit either side of it" reads like a bug. Name each one once.
-      const unique = Array.from(new Set(adjacent.map((p) => p.title || 'a hard session')));
+      const unique = Array.from(new Set(adjacent.map((p) => p.title || tr('moveCost.hardSession'))));
       const names = unique.length === 1
-        ? (adjacent.length > 1 ? `two ${unique[0]} sessions` : unique[0])
-        : `${unique.slice(0, -1).join(', ')} and ${unique[unique.length - 1]}`;
+        ? (adjacent.length > 1 ? tr('moveCost.twoSame', { name: unique[0] }) : unique[0])
+        : tr('moveCost.and', { list: unique.slice(0, -1).join(', '), last: unique[unique.length - 1] });
       // Three in a row is a different animal from two.
       const threeInARow = dayBefore.length > 0 && dayAfter.length > 0;
       costs.push({
         id: 'hard-spacing',
         severity: threeInARow ? 'high' : 'medium',
         text: threeInARow
-          ? `That makes three hard days in a row — ${names} sit either side of it.`
-          : `Back-to-back hard days: ${names} is right next to it.`,
+          ? tr('moveCost.threeInARow', { names })
+          : tr('moveCost.backToBack', { names }),
       });
     } else {
-      neutral.push({ id: 'spacing-ok', text: 'Keeps an easy day either side of it.' });
+      neutral.push({ id: 'spacing-ok', text: tr('moveCost.spacingOk') });
     }
 
     // Moving a hard session *away* from a neighbour is worth saying too.
     const wasCrowded = hardOn(plannedWorkouts.filter((p) => p.status !== 'skipped'), shiftKey(from, -1)).length
       + hardOn(plannedWorkouts.filter((p) => p.status !== 'skipped'), shiftKey(from, 1)).length;
     if (wasCrowded > 0 && !dayBefore.length && !dayAfter.length) {
-      neutral.push({ id: 'spacing-improved', text: 'Better spaced than where it is now.' });
+      neutral.push({ id: 'spacing-improved', text: tr('moveCost.spacingImproved') });
     }
   }
 
@@ -156,7 +159,7 @@ export function assessMoveCost({
     costs.push({
       id: 'last-rest-day',
       severity: 'high',
-      text: 'That was the only rest day that week — the move leaves you training seven days straight.',
+      text: tr('moveCost.lastRestDay'),
     });
   }
 
@@ -170,12 +173,11 @@ export function assessMoveCost({
     // Sessions get dragged backwards as often as forwards; "into the following
     // week" is wrong half the time.
     const forward = toWeek > fromWeek;
+    const vars = { tss: load, to: Math.round(loadIn(toWeek)), from: Math.round(loadIn(fromWeek)) };
     costs.push({
       id: 'week-shift',
       severity: 'low',
-      text: forward
-        ? `Moves ${load} TSS into the following week — that week becomes ${Math.round(loadIn(toWeek))} TSS, this one drops to ${Math.round(loadIn(fromWeek))} TSS.`
-        : `Pulls ${load} TSS back into the earlier week — that week becomes ${Math.round(loadIn(toWeek))} TSS, the later one drops to ${Math.round(loadIn(fromWeek))} TSS.`,
+      text: forward ? tr('moveCost.weekForward', vars) : tr('moveCost.weekBack', vars),
     });
   }
 
@@ -189,10 +191,12 @@ export function assessMoveCost({
       costs.push({
         id: 'race-proximity',
         severity: gap <= 2 ? 'high' : 'medium',
-        text: `${race.name || 'Your race'} is ${gap === 0 ? 'that same day' : `${gap} day${gap === 1 ? '' : 's'} later`} — a hard session this close eats into the taper.`,
+        text: gap === 0
+          ? tr('moveCost.raceSameDay', { race: race.name || tr('moveCost.yourRace') })
+          : tr('moveCost.raceLater', { count: gap, race: race.name || tr('moveCost.yourRace') }),
       });
     } else if (gap <= 7) {
-      neutral.push({ id: 'race-week', text: `Lands in race week (${race.name || 'race'} in ${gap} days).` });
+      neutral.push({ id: 'race-week', text: tr('moveCost.raceWeek', { race: race.name || tr('moveCost.race'), n: gap }) });
     }
   }
 
@@ -202,7 +206,7 @@ export function assessMoveCost({
     costs.push({
       id: 'past',
       severity: 'medium',
-      text: 'That day has already passed — the session will show as missed unless you complete it.',
+      text: tr('moveCost.past'),
     });
   }
 
@@ -213,16 +217,16 @@ export function assessMoveCost({
       : costs.length ? 'low' : 'none';
 
   const HEADLINES = {
-    none: 'No cost — this one is free',
-    low: 'Small change',
-    medium: 'This costs you something',
-    high: 'This breaks the structure',
+    none: tr('moveCost.headline.none'),
+    low: tr('moveCost.headline.low'),
+    medium: tr('moveCost.headline.medium'),
+    high: tr('moveCost.headline.high'),
   };
 
   return {
     from,
     to,
-    workoutTitle: workout.title || 'Session',
+    workoutTitle: workout.title || tr('moveCost.session'),
     isHard: hard,
     load,
     daysMoved: daysBetween(from, to),
@@ -239,6 +243,6 @@ export function assessMoveCost({
 /** One-line summary, for a drag tooltip where a dialog would be too much. */
 export function summariseMoveCost(assessment) {
   if (!assessment) return null;
-  if (assessment.severity === 'none') return assessment.neutral[0]?.text || 'No conflicts.';
+  if (assessment.severity === 'none') return assessment.neutral[0]?.text || tr('moveCost.noConflicts');
   return assessment.costs[0]?.text || assessment.headline;
 }

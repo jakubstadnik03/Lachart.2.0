@@ -24,7 +24,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { normalizeNotificationActivityId, requestOpenActivity } from '../../utils/activityEventPatches';
 import { nudgeStravaHistoryImport } from '../../utils/stravaHistoryCatchUp';
 import { resolveNotificationTarget } from '../../utils/notificationNavigation';
-import { normalizeNotificationCopy } from '../../utils/notificationCopy';
+import { localizeNotification, normalizeNotificationCopy } from '../../utils/notificationCopy';
 import { syncWidgetFromApi } from '../../utils/widgetCache';
 import NotifIcon from '../Notifications/NotifIcon';
 import { SPORT_ICON_COLORS } from '../shared/SportIcon';
@@ -39,8 +39,10 @@ import {
   saveAthleteZones,
 } from '../../utils/trainingZonesSetup';
 import { formatProfileFullName } from '../../utils/profileName';
+import i18n, { useTranslation } from '../../i18n';
 
 const TrainingZonesModal = lazy(() => import('../Profile/TrainingZonesModal'));
+const PremiumPaywall = lazy(() => import('./PremiumPaywall'));
 
 // Admin sees coach UI only when their role is not 'athlete'.
 const isCoachRole = (user) =>
@@ -92,35 +94,42 @@ function getTabsForRole(user, effectiveAthleteId) {
   if (isCoach) {
     // Coach/Admin tabs: Athletes | Home | Testing | Calendar | Training  (5 tabs)
     return [
-      { key: 'athletes', label: 'Athletes', icon: ICONS.athletes,  path: '/athletes' },
-      { key: 'dashboard',label: 'Home',     icon: ICONS.dashboard, path: ap('dashboard') },
-      { key: 'testing',  label: 'Testing',  icon: ICONS.testing,   path: ap('testing') },
-      { key: 'calendar', label: 'Calendar', icon: ICONS.calendar,  path: '/training-calendar' },
-      { key: 'training', label: 'Training', icon: ICONS.training,  path: ap('training') },
+      { key: 'athletes', labelKey: 'tabs.athletes', icon: ICONS.athletes,  path: '/athletes' },
+      { key: 'dashboard',labelKey: 'tabs.home',     icon: ICONS.dashboard, path: ap('dashboard') },
+      { key: 'testing',  labelKey: 'tabs.testing',  icon: ICONS.testing,   path: ap('testing') },
+      { key: 'calendar', labelKey: 'tabs.calendar', icon: ICONS.calendar,  path: '/training-calendar' },
+      { key: 'training', labelKey: 'tabs.training', icon: ICONS.training,  path: ap('training') },
     ];
   }
 
   // Athlete tabs: Home | Testing | Calendar | Training  (4 tabs)
   return [
-    { key: 'dashboard', label: 'Home',     icon: ICONS.dashboard, path: ap('dashboard') },
-    { key: 'testing',   label: 'Testing',  icon: ICONS.testing,   path: ap('testing') },
-    { key: 'calendar',  label: 'Calendar', icon: ICONS.calendar,  path: '/training-calendar' },
-    { key: 'training',  label: 'Training', icon: ICONS.training,  path: ap('training') },
+    { key: 'dashboard', labelKey: 'tabs.home',     icon: ICONS.dashboard, path: ap('dashboard') },
+    { key: 'testing',   labelKey: 'tabs.testing',  icon: ICONS.testing,   path: ap('testing') },
+    { key: 'calendar',  labelKey: 'tabs.calendar', icon: ICONS.calendar,  path: '/training-calendar' },
+    { key: 'training',  labelKey: 'tabs.training', icon: ICONS.training,  path: ap('training') },
   ];
 }
+
+const SPORT_CHIP_KEYS = { bike: 'bike', run: 'run', swim: 'swim', gym: 'strength', walk: 'walk', hike: 'hike' };
+const sportChipLabel = (sport) => {
+  const key = SPORT_CHIP_KEYS[String(sport).toLowerCase()];
+  return key ? i18n.t(`common:sports.${key}`) : sport;
+};
 
 const fmtNotifTime = (d) => {
   const diff = Date.now() - new Date(d).getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 1)  return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1)  return i18n.t('nav:notifications.justNow');
+  if (mins < 60) return i18n.t('nav:notifications.minutesAgo', { n: mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24)  return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
+  if (hrs < 24)  return i18n.t('nav:notifications.hoursAgo', { n: hrs });
+  return i18n.t('nav:notifications.daysAgo', { n: Math.floor(hrs / 24) });
 };
 
 // ─── Notifications bottom sheet ────────────────────────────────────────────────
 function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick, onDelete, onMarkAllRead, onClearAll }) {
+  const { t } = useTranslation('nav');
   const unread = notifs.filter(n => !n.read).length;
 
   // Swipe-to-close
@@ -212,7 +221,7 @@ function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 flex-shrink-0 gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-base font-semibold text-gray-900">Notifications</span>
+                <span className="text-base font-semibold text-gray-900">{t('notifications.title')}</span>
                 {unread > 0 && (
                   <span className="min-w-[20px] h-5 px-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                     {unread > 9 ? '9+' : unread}
@@ -227,7 +236,7 @@ function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick
                     style={{ touchAction: 'manipulation' }}
                     className="text-xs text-primary font-semibold active:opacity-60"
                   >
-                    Mark all read
+                    {t('notifications.markAllRead')}
                   </button>
                 )}
                 {notifs.length > 0 && onClearAll && (
@@ -237,7 +246,7 @@ function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick
                     style={{ touchAction: 'manipulation' }}
                     className="text-xs text-red-500 font-semibold active:opacity-60"
                   >
-                    Clear all
+                    {t('notifications.clearAll')}
                   </button>
                 )}
               </div>
@@ -270,10 +279,10 @@ function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick
                     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                   </svg>
-                  <p className="text-sm text-gray-400 font-medium">No notifications yet</p>
+                  <p className="text-sm text-gray-400 font-medium">{t('notifications.emptyYet')}</p>
                 </div>
               )}
-              {notifs.map(n => (
+              {notifs.map(localizeNotification).map(n => (
                 <button
                   key={n._id}
                   onClick={() => onNotifClick(n)}
@@ -299,12 +308,12 @@ function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick
                             color: SPORT_ICON_COLORS[n.sport] || SPORT_ICON_COLORS.other,
                           }}
                         >
-                          {n.sport}
+                          {sportChipLabel(n.sport)}
                         </span>
                       </div>
                     )}
                     <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">{n.body}</p>
-                    {n.fromName && <p className="text-[11px] text-gray-400 mt-0.5">from {n.fromName}</p>}
+                    {n.fromName && <p className="text-[11px] text-gray-400 mt-0.5">{t('notifications.from', { name: n.fromName })}</p>}
                     <p className="text-[11px] text-gray-400 mt-1">{fmtNotifTime(n.createdAt)}</p>
                   </div>
                   {!n.read && <div className="w-2.5 h-2.5 bg-primary rounded-full flex-shrink-0 mt-1.5" />}
@@ -329,6 +338,7 @@ function NativeNotificationsSheet({ open, onClose, notifs, loading, onNotifClick
 
 // ─── Top Bar ───────────────────────────────────────────────────────────────────
 function NativeTopBar({ user, onProfileTap, onBellTap, onGuideTap, guideActive, unreadCount }) {
+  const { t } = useTranslation('nav');
   const avatar = user ? getAvatarBySportAndGender(user) : null;
   return (
     <div
@@ -348,7 +358,7 @@ function NativeTopBar({ user, onProfileTap, onBellTap, onGuideTap, guideActive, 
           {/* What you can do — the app's own contents page, one tap from anywhere */}
           <button
             onClick={onGuideTap}
-            aria-label="What you can do"
+            aria-label={t('header.guideTitle')}
             aria-current={guideActive ? 'page' : undefined}
             style={{ touchAction: 'manipulation' }}
             className={`w-9 h-9 flex items-center justify-center rounded-xl ${
@@ -389,7 +399,7 @@ function NativeTopBar({ user, onProfileTap, onBellTap, onGuideTap, guideActive, 
             className="w-8 h-8 rounded-full overflow-hidden border-2 border-primary/20 active:opacity-70"
           >
             {avatar
-              ? <img src={avatar} alt="Profile" className="w-full h-full object-cover" />
+              ? <img src={avatar} alt={t('menu.profile')} className="w-full h-full object-cover" />
               : <div className="w-full h-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
                   {(user?.name?.[0] || 'U').toUpperCase()}
                 </div>
@@ -403,6 +413,7 @@ function NativeTopBar({ user, onProfileTap, onBellTap, onGuideTap, guideActive, 
 
 // ─── Coach Athlete Bar ─────────────────────────────────────────────────────────
 function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statuses, onNavigateManage }) {
+  const { t } = useTranslation('nav');
   const hasAthletes = athletes && athletes.length > 0;
   const [collapsed, setCollapsed] = useState(() => {
     try { return localStorage.getItem('coachAthleteBarCollapsed') === 'true'; } catch { return false; }
@@ -435,7 +446,7 @@ function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statu
             <button onClick={() => onSelect(String(coach._id))}
               style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
               className={`flex-shrink-0 relative rounded-full ${effectiveAthleteId === String(coach._id) ? 'ring-2 ring-primary/50' : ''}`}>
-              <img src={getAvatarBySportAndGender(coach)} alt="Me"
+              <img src={getAvatarBySportAndGender(coach)} alt={t('coachBar.me')}
                 className={`w-6 h-6 rounded-full border ${effectiveAthleteId === String(coach._id) ? 'border-primary' : 'border-transparent'}`}
                 onError={e => { e.currentTarget.src = '/images/coach-avatar.webp'; }} />
             </button>
@@ -466,7 +477,7 @@ function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statu
             {onNavigateManage && (
               <button onClick={onNavigateManage}
                 style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
-                className="text-[10px] text-gray-400 font-medium whitespace-nowrap">Manage →</button>
+                className="text-[10px] text-gray-400 font-medium whitespace-nowrap">{t('coachBar.manage')}</button>
             )}
             <button onClick={() => toggleCollapsed(false)}
               style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
@@ -490,7 +501,7 @@ function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statu
         {onNavigateManage && (
           <button onClick={onNavigateManage}
             style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
-            className="text-xs text-gray-400 font-medium">Manage →</button>
+            className="text-xs text-gray-400 font-medium">{t('coachBar.manage')}</button>
         )}
         <button onClick={() => toggleCollapsed(true)}
           style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
@@ -522,7 +533,7 @@ function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statu
                 className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-all ${isMeSelected ? 'bg-primary/10' : ''}`}
               >
                 <div className="relative">
-                  <img src={getAvatarBySportAndGender(coach)} alt="Me"
+                  <img src={getAvatarBySportAndGender(coach)} alt={t('coachBar.me')}
                     className={`w-9 h-9 rounded-full border-2 ${isMeSelected ? 'border-primary' : 'border-transparent'}`}
                     onError={e => { e.currentTarget.src = '/images/coach-avatar.webp'; }} />
                   <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-primary border-2 border-white flex items-center justify-center">
@@ -532,7 +543,7 @@ function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statu
                   </span>
                 </div>
                 <span className={`text-[9px] font-semibold truncate max-w-[48px] ${isMeSelected ? 'text-primary' : 'text-gray-600'}`}>
-                  {coach.name || 'Me'}
+                  {coach.name || t('coachBar.me')}
                 </span>
               </button>
               {hasAthletes && <div className="w-px self-stretch bg-gray-200 my-1 flex-shrink-0" />}
@@ -567,6 +578,7 @@ function NativeAthleteBar({ coach, athletes, effectiveAthleteId, onSelect, statu
 
 // ─── Bottom Tab Bar ────────────────────────────────────────────────────────────
 function NativeBottomTabBar({ tabs }) {
+  const { t } = useTranslation('nav');
   const location = useLocation();
 
   return (
@@ -664,7 +676,7 @@ function NativeBottomTabBar({ tabs }) {
                     transition: 'color .25s ease, font-weight .25s ease',
                   }}
                 >
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </span>
 
                 {/* Tiny indicator dot below the label — only when active */}
@@ -689,19 +701,20 @@ function NativeBottomTabBar({ tabs }) {
 
 // ─── Profile Sheet ─────────────────────────────────────────────────────────────
 function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
+  const { t } = useTranslation('nav');
   const isAdmin = user?.role === 'admin' || user?.admin === true;
   const go = (path) => { onClose(); navigate(path); };
 
   const items = [
     // First, and deliberately: most of what the app does lives one tab deeper
     // than anyone looks.
-    { label: 'What you can do', icon: ICONS.guide, path: '/guide' },
-    { label: 'Profile',  icon: ICONS.profile,  path: '/profile' },
-    { label: 'Settings', icon: ICONS.settings, path: '/settings' },
-    { label: 'Support',  icon: ICONS.support,  path: '/support' },
+    { labelKey: 'header.guideTitle', icon: ICONS.guide, path: '/guide' },
+    { labelKey: 'menu.profile',  icon: ICONS.profile,  path: '/profile' },
+    { labelKey: 'menu.settings', icon: ICONS.settings, path: '/settings' },
+    { labelKey: 'menu.support',  icon: ICONS.support,  path: '/support' },
     ...(isAdmin ? [
-      { label: 'Lactate Testing', icon: ICONS.lactate, path: '/lactate-testing' },
-      { label: 'Admin Dashboard', icon: ICONS.admin,   path: '/admin' },
+      { labelKey: 'menu.lactateTesting', icon: ICONS.lactate, path: '/lactate-testing' },
+      { labelKey: 'menu.adminDashboard', icon: ICONS.admin,   path: '/admin' },
     ] : []),
   ];
 
@@ -733,7 +746,7 @@ function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
               type="button"
               onClick={() => go('/profile')}
               style={{ touchAction: 'manipulation' }}
-              aria-label="Open your profile"
+              aria-label={t('profileSheet.openProfile')}
               className="w-full flex items-center gap-3 px-5 py-4 border-b border-gray-100 text-left active:bg-gray-50"
             >
               <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-primary/20 flex-shrink-0">
@@ -742,7 +755,7 @@ function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-gray-900 truncate">{user?.name} {user?.surname}</p>
                 <p className="text-sm text-gray-500 truncate">{user?.email}</p>
-                <p className="text-xs text-primary capitalize mt-0.5">{user?.role}{isAdmin ? ' · Admin' : ''}</p>
+                <p className="text-xs text-primary capitalize mt-0.5">{user?.role ? t(`roles.${user.role}`, { defaultValue: user.role }) : ''}{isAdmin ? ' · Admin' : ''}</p>
               </div>
               <span className="text-gray-300 flex-shrink-0"><Icon d={ICONS.chevronRight} size={18} /></span>
             </button>
@@ -751,13 +764,13 @@ function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
             <div className="py-2">
               {items.map((item) => (
                 <button
-                  key={item.label}
+                  key={item.path}
                   onClick={() => go(item.path)}
                   style={{ touchAction: 'manipulation' }}
                   className="w-full flex items-center gap-4 px-5 py-3.5 active:bg-gray-50 text-gray-800"
                 >
                   <span className="text-gray-500"><Icon d={item.icon} size={20} /></span>
-                  <span className="flex-1 text-left text-base font-medium">{item.label}</span>
+                  <span className="flex-1 text-left text-base font-medium">{t(item.labelKey)}</span>
                   <span className="text-gray-300"><Icon d={ICONS.chevronRight} size={18} /></span>
                 </button>
               ))}
@@ -771,7 +784,7 @@ function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
                 className="w-full flex items-center gap-4 px-5 py-3.5 active:bg-red-50 text-red-500"
               >
                 <Icon d={ICONS.logout} size={20} />
-                <span className="text-base font-medium">Sign Out</span>
+                <span className="text-base font-medium">{t('profileSheet.signOut')}</span>
               </button>
             </div>
           </motion.div>
@@ -785,6 +798,7 @@ function NativeProfileSheet({ open, onClose, user, logout, navigate }) {
 const NativeLayout = ({ athletes = [], athleteStatuses = {}, effectiveAthleteId, onAthleteSelect }) => {
   const { user, logout, isAuthenticated } = useAuth();
   const { addNotification } = useNotification();
+  const { t: tr } = useTranslation('nav');
   const navigate = useNavigate();
   const location = useLocation();
   // Routes that take over the entire viewport — top bar, athlete bar, and
@@ -889,8 +903,11 @@ const NativeLayout = ({ athletes = [], athleteStatuses = {}, effectiveAthleteId,
     const onPush = (e) => {
       loadNotifs();
       const notif = e?.detail;
-      const title = notif?.title || notif?.data?.title;
-      const body = notif?.body || notif?.data?.body;
+      const { title, body } = localizeNotification({
+        type: notif?.data?.type || notif?.type,
+        title: notif?.title || notif?.data?.title,
+        body: notif?.body || notif?.data?.body,
+      });
       const resourceType = notif?.data?.resourceType || notif?.resourceType;
       const resourceId = notif?.data?.resourceId || notif?.resourceId;
       const openPlanned = notif?.data?.openPlanned || notif?.openPlanned
@@ -1160,6 +1177,11 @@ const NativeLayout = ({ athletes = [], athleteStatuses = {}, effectiveAthleteId,
       {/* Bottom tab bar — hidden on immersive routes (live workout) */}
       {!isImmersiveRoute && <NativeBottomTabBar tabs={tabs} />}
 
+      {/* Full-screen Premium offer for free users, every few days. */}
+      {!isImmersiveRoute && isAuthenticated && (
+        <Suspense fallback={null}><PremiumPaywall /></Suspense>
+      )}
+
       {/* Profile sheet */}
       <NativeProfileSheet
         open={showProfile}
@@ -1205,11 +1227,11 @@ const NativeLayout = ({ athletes = [], athleteStatuses = {}, effectiveAthleteId,
               if (zonesForAthlete) {
                 try {
                   await saveAthleteZones(zonesForAthlete.athleteId, formData);
-                  addNotification('Training zones saved for your athlete', 'success');
+                  addNotification(tr('toasts.zonesSavedAthlete'), 'success');
                   setZonesForAthlete(null);
                   setShowTrainingZonesModal(false);
                 } catch {
-                  addNotification('Error saving the athlete\u2019s training zones', 'error');
+                  addNotification(tr('toasts.zonesSaveAthleteError'), 'error');
                 }
                 return;
               }
@@ -1221,14 +1243,14 @@ const NativeLayout = ({ athletes = [], athleteStatuses = {}, effectiveAthleteId,
                 if (response.data) {
                   window.dispatchEvent(new CustomEvent('userUpdated', { detail: response.data }));
                   setShowTrainingZonesModal(false);
-                  addNotification('Training zones updated', 'success');
+                  addNotification(tr('toasts.zonesUpdated'), 'success');
                 }
               } catch {
-                addNotification('Error updating training zones', 'error');
+                addNotification(tr('toasts.zonesUpdateError'), 'error');
               }
             }}
             userData={zonesUserData}
-          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, 'your athlete') : null}
+          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, tr('toasts.yourAthlete')) : null}
           />
         </Suspense>
       )}

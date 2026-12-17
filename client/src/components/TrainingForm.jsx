@@ -10,21 +10,25 @@ import { isCapacitorNative } from "../utils/isNativeApp";
 import { sanitizeLactateInput, parseLactateValue } from "../utils/lactateInput";
 import LapsBarChart from "./FitAnalysis/LapsBarChart";
 import { Zap, TrendingUp, TrendingDown, RotateCcw } from 'lucide-react';
+import { getFixedT, useTranslation } from '../i18n';
+import { fmtDist, generateTrainingTitle } from '../utils/autoTrainingTitle';
+
+const tr = getFixedT('training');
 
 const ACTIVITIES = [
   {
     id: "swim",
-    label: "Swim",
+    labelKey: "planner:sports.swim",
     icon: "/icon/swim.svg"
   },
   {
     id: "bike",
-    label: "Bike",
+    labelKey: "planner:sports.bike",
     icon: "/icon/bike.svg"
   },
   {
     id: "run",
-    label: "Run",
+    labelKey: "planner:sports.run",
     icon: "/icon/run.svg"
   }
 ];
@@ -457,7 +461,7 @@ function TitleCombobox({ value, options, onChange, placeholder, hasWarning }) {
                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
-                <span className="truncate">Use &ldquo;{value}&rdquo;</span>
+                <span className="truncate">{tr('form.use', { value })}</span>
               </button>
             )}
           </div>
@@ -521,171 +525,6 @@ function isDefaultTitle(title) {
   return DEFAULT_TITLE_PATTERNS.some(p => p.test(title.trim()));
 }
 
-/* ─── Smart title generator ─────────────────────────────────────────────────── */
-function fmtDist(d) {
-  if (!d) return null;
-  const s = String(d).trim().toLowerCase().replace(/\s/g, '');
-  if (s.endsWith('km')) return s;
-  if (s.endsWith('m') && !s.endsWith('km')) return s;
-  const n = parseFloat(s);
-  if (isNaN(n)) return null;
-  if (n >= 1000) return `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}km`;
-  return `${Math.round(n)}m`;
-}
-
-function metersFromResult(r) {
-  const raw = r?.distanceMeters ?? r?.distance;
-  if (raw == null || raw === '') return 0;
-  if (typeof raw === 'string') {
-    const parsed = fmtDist(raw);
-    if (!parsed) return 0;
-    const s = parsed.toLowerCase();
-    if (s.endsWith('km')) return parseFloat(s) * 1000;
-    if (s.endsWith('m')) return parseFloat(s);
-  }
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n <= 0) return 0;
-  return n >= 100 ? n : n * 1000;
-}
-
-function fmtDistMeters(meters, sport) {
-  if (!meters || meters <= 0) return null;
-  if (sport === 'swim') {
-    if (meters >= 1000) return `${(meters / 1000).toFixed(meters % 1000 === 0 ? 0 : 1)}km`;
-    return `${Math.round(meters)}m`;
-  }
-  if (meters >= 1000) {
-    const km = meters / 1000;
-    return `${km % 1 === 0 ? km.toFixed(0) : km.toFixed(1)}km`;
-  }
-  return `${Math.round(meters)}m`;
-}
-
-function parseDurationToSeconds(dur) {
-  if (dur == null || dur === '') return null;
-  if (typeof dur === 'string' && dur.includes(':')) {
-    const parts = dur.split(':').map(Number);
-    if (parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
-    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-    if (parts.length === 2) return parts[0] * 60 + parts[1];
-  }
-  const n = parseFloat(dur);
-  return Number.isFinite(n) ? n : null;
-}
-
-function generateTrainingTitle(sport, category, results) {
-  const sportLabel = { bike: 'ride', run: 'run', swim: 'swim' }[sport] || 'workout';
-
-  // Full zone label map — covers all categories including LT1/LT2/Zone2
-  const CAT_ZONE = {
-    recovery:  'Recovery',
-    endurance: 'Endurance',
-    zone2:     'Z2',
-    lt1:       'LT1',
-    tempo:     'Tempo',
-    lt2:       'LT2',
-    threshold: 'Threshold',
-    vo2max:    'VO₂max',
-    anaerobic: 'Anaerobic',
-    hills:     'Hills',
-    race:      'Race',
-  };
-  const zoneLabel = CAT_ZONE[category] || null;
-
-
-
-  // Format duration rounded to whole minutes: "5min" / "30s"
-  const fmtDurLabel = (dur) => {
-    const totalSec = parseDurationToSeconds(dur);
-    if (totalSec == null || totalSec <= 0) return null;
-    if (totalSec < 60) return `${Math.round(totalSec)}s`;
-    return `${Math.round(totalSec / 60)}min`;
-  };
-
-  // Format power/pace target from first work interval
-  const fmtTarget = (r) => {
-    const pw = r?.power;
-    if (pw === '' || pw === null || pw === undefined) return null;
-    if (sport === 'bike') {
-      const w = parseFloat(pw);
-      if (!isNaN(w) && w > 0) return `@${Math.round(w / 10) * 10}w`;
-    } else {
-      // run / swim: pace stored as MM:SS string or raw seconds
-      if (typeof pw === 'string' && pw.includes(':')) {
-        const unit = sport === 'swim' ? '/100m' : '/km';
-        return `@${pw}${unit}`;
-      }
-      const secs = parseFloat(pw);
-      if (!isNaN(secs) && secs > 0) {
-        const m = Math.floor(secs / 60);
-        const s = Math.round(secs % 60);
-        const unit = sport === 'swim' ? '/100m' : '/km';
-        return `@${m}:${String(s).padStart(2, '0')}${unit}`;
-      }
-    }
-    return null;
-  };
-
-  // Work intervals only — rest no longer surfaced in the title
-  const workResults = (results || []).filter(r => !r.intervalType || r.intervalType === 'work');
-
-  // No structured intervals → simple label
-  if (workResults.length === 0) {
-    if (category === 'recovery') return `recovery ${sportLabel}`;
-    if (category === 'endurance') return `long ${sportLabel}`;
-    if (category === 'hills') return `hill ${sportLabel}`;
-    return zoneLabel ? `${zoneLabel.toLowerCase()} ${sportLabel}` : sportLabel;
-  }
-
-  // Total reps
-  const totalReps = workResults.reduce((s, r) => s + (Number(r.repeatCount) || 1), 0);
-  const first = workResults[0];
-  const preferDistance = sport === 'run' || sport === 'swim';
-
-  // Build work interval string: e.g. "8x5min", "6x800m", or "10.5km"
-  let workStr = null;
-  const firstMeters = metersFromResult(first);
-
-  if (preferDistance) {
-    const repDistances = workResults.map(metersFromResult).filter((m) => m > 0);
-    const totalMeters = repDistances.reduce((s, m) => s + m, 0);
-    const uniformReps = repDistances.length > 0
-      && repDistances.every((m) => Math.abs(m - firstMeters) <= Math.max(5, firstMeters * 0.02));
-
-    if (uniformReps && firstMeters > 0) {
-      const d = fmtDistMeters(firstMeters, sport);
-      if (d) workStr = `${totalReps}x${d}`;
-    } else if (totalMeters > 0) {
-      const d = fmtDistMeters(totalMeters, sport);
-      if (d) workStr = d;
-    }
-  }
-
-  if (!workStr && first.durationType === 'distance' && first.duration) {
-    const d = fmtDist(first.duration) || fmtDistMeters(metersFromResult(first), sport);
-    if (d) workStr = `${totalReps}x${d}`;
-  } else if (!workStr && (first.distance || first.distanceMeters)) {
-    const d = fmtDistMeters(firstMeters, sport) || fmtDist(first.distance);
-    if (d) workStr = `${totalReps}x${d}`;
-  }
-  if (!workStr && first.duration) {
-    const t = fmtDurLabel(first.duration);
-    if (t) workStr = `${totalReps}x${t}`;
-  }
-  if (!workStr) workStr = `${totalReps}x int`;
-
-  // Power/pace target
-  const targetStr = fmtTarget(first);
-
-  // Assemble: "8x5min @350w lt2 ride"
-  const parts = [workStr];
-  if (targetStr) parts.push(targetStr);
-  if (zoneLabel) parts.push(zoneLabel.toLowerCase());
-  parts.push(sportLabel);
-
-  return parts.join(' ');
-}
-
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 const TrainingForm = ({
@@ -696,6 +535,7 @@ const TrainingForm = ({
   isLoading = false,
   initialSelectedLap = null,
 }) => {
+  useTranslation('training'); // re-render on a language change
   const { addNotification } = useNotification();
   const dragControls = useDragControls();
   const [formData, setFormData] = useState(() => {
@@ -723,6 +563,9 @@ const TrainingForm = ({
   });
 
   const [trainingTitles, setTrainingTitles] = useState([]);
+  // The last name the form proposed. While the title still equals it, nobody has
+  // typed over it, so it may follow the category picked afterwards.
+  const proposedTitle = useRef(null);
   const [autoDetectEnabled, setAutoDetectEnabled] = useState(true);
   const [isCustomTitle, setIsCustomTitle] = useState(initialData?.customTitle ? true : false);
   const [isCustomWeather, setIsCustomWeather] = useState(initialData?.specifics?.customWeather ? true : false);
@@ -829,6 +672,7 @@ const TrainingForm = ({
       });
     } else if (needsTitle) {
       const generated = generateTrainingTitle(sportKey, formattedData.category, processedResults);
+      proposedTitle.current = generated;
       setIsCustomTitle(true);
       setFormData({
         ...formattedData,
@@ -841,12 +685,22 @@ const TrainingForm = ({
     }
   }, [initialData]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    const shown = proposedTitle.current;
+    if (!shown || formData.customTitle !== shown) return;
+    const next = generateTrainingTitle(formData.sport, formData.category, formData.results);
+    if (next === shown) return;
+    proposedTitle.current = next;
+    setFormData((prev) => ({ ...prev, customTitle: next }));
+  }, [formData.category]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Auto-generate title for brand-new (non-edit) forms with no title
   useEffect(() => {
     if (initialData) return; // handled above
     if (formData.title || formData.customTitle) return;
     if (formData.results.length === 0) return;
     const generated = generateTrainingTitle(formData.sport, formData.category, formData.results);
+    proposedTitle.current = generated;
     setIsCustomTitle(true);
     setFormData(prev => ({ ...prev, customTitle: generated, title: '' }));
   }, [formData.results.length, formData.sport, formData.category]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1071,13 +925,13 @@ const TrainingForm = ({
         // CustomEvent unavailable in very old environments — ignore.
       }
 
-      addNotification(isEditing ? 'Training updated successfully' : 'Training added successfully', 'success');
+      addNotification(isEditing ? tr('form.updated') : tr('form.added'), 'success');
 
       // Zavřeme formulář
       onClose();
     } catch (error) {
       console.error('Form submission error:', error);
-      addNotification('Failed to save training data', 'error');
+      addNotification(tr('form.saveFailed'), 'error');
     }
   };
 
@@ -1302,7 +1156,7 @@ const TrainingForm = ({
       <div className="flex-shrink-0 bg-white border-b border-gray-100 px-4 py-3 flex items-center gap-3 z-20">
         {/* Title */}
         <h2 className="flex-1 text-base font-semibold text-gray-900 truncate">
-          {isEditing ? "Edit Training" : "New Training"}
+          {isEditing ? tr('fa.editTraining') : tr('form.new')}
         </h2>
 
         {/* Sport — read-only chip. The sport is fixed by the source activity /
@@ -1313,7 +1167,7 @@ const TrainingForm = ({
           return (
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold min-h-[36px] bg-primary text-white shadow-sm select-none">
               <img src={current.icon} alt="" className="w-4 h-4 brightness-0 invert" />
-              <span>{current.label}</span>
+              <span>{tr(current.labelKey)}</span>
             </div>
           );
         })()}
@@ -1339,7 +1193,7 @@ const TrainingForm = ({
 
               {/* Date — full width */}
               <div className="min-w-0 w-full">
-                <label className={labelBase}>Date</label>
+                <label className={labelBase}>{tr('date')}</label>
                 <input
                   type="datetime-local"
                   value={formData.date}
@@ -1351,7 +1205,7 @@ const TrainingForm = ({
 
               {/* Category — pill selector */}
               <div>
-                <label className={labelBase}>Category</label>
+                <label className={labelBase}>{tr('ac.category')}</label>
                 <div
                   className="flex gap-2 pb-0.5"
                   style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', touchAction: 'pan-x' }}
@@ -1379,30 +1233,31 @@ const TrainingForm = ({
               {/* Training title */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className={labelBase} style={{ marginBottom: 0 }}>Training title</label>
+                  <label className={labelBase} style={{ marginBottom: 0 }}>{tr('form.title')}</label>
                   <div className="flex items-center gap-1.5">
                     {/* Auto-generate button */}
                     <button
                       type="button"
                       onClick={() => {
                         const generated = generateTrainingTitle(formData.sport, formData.category, formData.results);
+                        proposedTitle.current = generated;
                         setIsCustomTitle(true);
                         setFormData(prev => ({ ...prev, customTitle: generated, title: '' }));
                       }}
-                      title="Auto-generate title from intervals"
+                      title={tr('form.autoTitle')}
                       className="flex items-center gap-1 text-[11px] font-semibold text-primary bg-primary/8 hover:bg-primary/15 border border-primary/20 rounded-full px-2 py-0.5 transition-colors"
                     >
                       <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
                       </svg>
-                      Generate
+                      {tr('form.generate')}
                     </button>
                     {!formData.title && !formData.customTitle && (
                       <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 animate-pulse">
                         <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
                         </svg>
-                        Set a title
+                        {tr('form.setTitle')}
                       </span>
                     )}
                   </div>
@@ -1416,19 +1271,20 @@ const TrainingForm = ({
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
                       </svg>
                       <span className="text-[11px] text-amber-700 font-medium truncate">
-                        Generic name detected — give it a better title
+                        {tr('form.generic')}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
                         const generated = generateTrainingTitle(formData.sport, formData.category, formData.results);
+                        proposedTitle.current = generated;
                         setIsCustomTitle(true);
                         setFormData(prev => ({ ...prev, customTitle: generated, title: '' }));
                       }}
                       className="shrink-0 text-[11px] font-semibold text-amber-700 hover:text-amber-900 underline whitespace-nowrap"
                     >
-                      Auto-rename →
+                      {tr('form.rename')}
                     </button>
                   </div>
                 )}
@@ -1438,7 +1294,7 @@ const TrainingForm = ({
                   value={formData.customTitle || formData.title || ''}
                   options={trainingTitles}
                   hasWarning={!formData.title && !formData.customTitle}
-                  placeholder="Type or select a training title…"
+                  placeholder={tr('form.titlePh')}
                   onChange={(val) => {
                     setIsCustomTitle(true);
                     setFormData(prev => ({ ...prev, customTitle: val, title: '' }));
@@ -1453,7 +1309,7 @@ const TrainingForm = ({
                   onClick={() => setDescriptionOpen(o => !o)}
                   className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                 >
-                  <span>Description {formData.description ? <span className="text-primary">•</span> : null}</span>
+                  <span>{tr('form.description')} {formData.description ? <span className="text-primary">•</span> : null}</span>
                   <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${descriptionOpen ? "rotate-180" : ""}`} />
                 </button>
                 {descriptionOpen && (
@@ -1461,13 +1317,13 @@ const TrainingForm = ({
                     <textarea
                       value={formData.description}
                       onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="Write some notes about this training…"
+                      placeholder={tr('form.notesPh')}
                       rows={3}
                       className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary resize-none"
                     />
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wide block mb-1">RPE (1–10)</label>
+                        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wide block mb-1">{tr('form.rpe')}</label>
                         <input type="number" inputMode="numeric" min="1" max="10"
                           placeholder="—"
                           value={formData.rpe || ''}
@@ -1475,7 +1331,7 @@ const TrainingForm = ({
                           className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary" />
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wide block mb-1" style={{ color: '#7c3aed' }}>Lactate (mmol/L)</label>
+                        <label className="text-[10px] font-bold uppercase tracking-wide block mb-1" style={{ color: '#7c3aed' }}>{tr('form.laMmol')}</label>
                         <input type="text" inputMode="decimal"
                           placeholder="—"
                           value={formData.lactate || ''}
@@ -1495,7 +1351,7 @@ const TrainingForm = ({
                   className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                 >
                   <span>
-                    Specifics{" "}
+                    {tr('form.specifics')}{" "}
                     {(formData.specifics?.specific || formData.specifics?.weather) ? <span className="text-primary">•</span> : null}
                   </span>
                   <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${specificsOpen ? "rotate-180" : ""}`} />
@@ -1505,7 +1361,7 @@ const TrainingForm = ({
                     {/* Terrain / pool length */}
                     <div>
                       <label className={labelBase}>
-                        {formData.sport === "swim" ? "Pool Length" : "Terrain"}
+                        {formData.sport === "swim" ? tr('form.poolLength') : tr('form.terrain')}
                       </label>
                       {!isCustomSpecific ? (
                         <div className="relative">
@@ -1524,20 +1380,20 @@ const TrainingForm = ({
                             className={selectBase}
                           >
                             <option value="">
-                              Select {formData.sport === "swim" ? "pool length" : "terrain"}
+                              {formData.sport === "swim" ? tr('form.selPool') : tr('form.selTerrain')}
                             </option>
                             {formData.sport === "swim" ? (
                               <>
                                 <option value="25m">25m</option>
                                 <option value="50m">50m</option>
-                                <option value="custom">+ Custom length</option>
+                                <option value="custom">{tr('form.plusLength')}</option>
                               </>
                             ) : (
                               <>
                                 {TERRAIN_OPTIONS[formData.sport]?.map(option => (
-                                  <option key={option} value={option}>{option}</option>
+                                  <option key={option} value={option}>{tr(`form.opt.${option}`)}</option>
                                 ))}
-                                <option value="custom">+ Custom terrain</option>
+                                <option value="custom">{tr('form.plusTerrain')}</option>
                               </>
                             )}
                           </select>
@@ -1554,7 +1410,7 @@ const TrainingForm = ({
                               ...prev,
                               specifics: { ...prev.specifics, customSpecific: e.target.value }
                             }))}
-                            placeholder={`Custom ${formData.sport === "swim" ? "length" : "terrain"}`}
+                            placeholder={formData.sport === "swim" ? tr('form.customLength') : tr('form.customTerrain')}
                             className={inputBase}
                           />
                           <button
@@ -1568,7 +1424,7 @@ const TrainingForm = ({
                             }}
                             className="text-xs text-gray-500 hover:text-gray-700 whitespace-nowrap"
                           >
-                            Cancel
+                            {tr('cancel')}
                           </button>
                         </div>
                       )}
@@ -1576,7 +1432,7 @@ const TrainingForm = ({
 
                     {/* Weather */}
                     <div>
-                      <label className={labelBase}>Weather</label>
+                      <label className={labelBase}>{tr('form.weather')}</label>
                       {!isCustomWeather ? (
                         <div className="relative">
                           <select
@@ -1593,11 +1449,11 @@ const TrainingForm = ({
                             }}
                             className={selectBase}
                           >
-                            <option value="">Select weather</option>
+                            <option value="">{tr('form.selWeather')}</option>
                             {WEATHER_OPTIONS.map(option => (
-                              <option key={option} value={option}>{option}</option>
+                              <option key={option} value={option}>{tr(`form.opt.${option}`)}</option>
                             ))}
-                            <option value="custom">+ Custom weather</option>
+                            <option value="custom">{tr('form.plusWeather')}</option>
                           </select>
                           <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
                             <ChevronDown />
@@ -1612,7 +1468,7 @@ const TrainingForm = ({
                               ...prev,
                               specifics: { ...prev.specifics, customWeather: e.target.value }
                             }))}
-                            placeholder="Custom weather"
+                            placeholder={tr('form.customWeather')}
                             className={inputBase}
                           />
                           <button
@@ -1626,7 +1482,7 @@ const TrainingForm = ({
                             }}
                             className="text-xs text-gray-500 hover:text-gray-700 whitespace-nowrap"
                           >
-                            Cancel
+                            {tr('cancel')}
                           </button>
                         </div>
                       )}
@@ -1662,19 +1518,19 @@ const TrainingForm = ({
                   <svg className="w-4 h-4 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                   </svg>
-                  <span>Don't forget to set a training title ↑</span>
+                  <span>{tr('form.titleMissing')}</span>
                 </button>
               )}
 
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-semibold text-gray-700">Intervals</h3>
+                  <h3 className="text-sm font-semibold text-gray-700">{tr('intervals')}</h3>
 
                   {/* Auto-detect toggle */}
                   <button
                     type="button"
                     onClick={handleToggleAutoDetect}
-                    title={autoDetectEnabled ? 'Auto-classify is ON — click to disable' : 'Auto-classify is OFF — click to enable'}
+                    title={autoDetectEnabled ? tr('form.classOn') : tr('form.classOff')}
                     className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-lg font-semibold transition-colors ${
                       autoDetectEnabled
                         ? 'bg-primary/10 text-primary hover:bg-primary/20'
@@ -1685,7 +1541,7 @@ const TrainingForm = ({
                     <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3l1.5 1.5M12 3v2M19 3l-1.5 1.5M3 12h2M19 12h2M5 21l1.5-1.5M12 19v2M19 21l-1.5-1.5M9 9l6 6" />
                     </svg>
-                    Auto
+                    {tr('form.auto')}
                     {/* On/off dot */}
                     <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${autoDetectEnabled ? 'bg-primary' : 'bg-gray-300'}`} />
                   </button>
@@ -1695,10 +1551,10 @@ const TrainingForm = ({
                     <button
                       type="button"
                       onClick={handleAutoDetect}
-                      title="Re-run auto-detection (resets all manual overrides)"
+                      title={tr('form.redetect')}
                       className="text-[11px] px-2 py-1 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors font-medium"
                     >
-                      Re-detect
+                      {tr('form.redetectBtn')}
                     </button>
                   )}
                 </div>
@@ -1711,7 +1567,7 @@ const TrainingForm = ({
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                   </svg>
-                  Add interval
+                  {tr('form.addInterval')}
                 </button>
               </div>
 
@@ -1730,7 +1586,7 @@ const TrainingForm = ({
                       onMouseDown={e => { e.preventDefault(); e.stopPropagation(); setTypePickerOpenIdx(isPickerOpen ? null : index); }}
                       className={`text-[10px] px-2 py-0.5 rounded-lg font-semibold transition-colors ${tc.bg} ${tc.text}`}
                     >
-                      {tc.icon} {tc.shortLabel} ▾
+                      {tc.icon} {tr(`form.short.${tc.id}`)} ▾
                     </button>
                     {isPickerOpen && (
                       <div className="absolute right-0 bottom-full mb-1 z-50 bg-white rounded-xl shadow-xl border border-gray-100 p-1 flex flex-col gap-0.5 min-w-[120px]">
@@ -1742,7 +1598,7 @@ const TrainingForm = ({
                             className={`text-left text-[11px] px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition-colors ${itype === t.id ? `${t.bg} ${t.text}` : 'text-gray-600 hover:bg-gray-50'}`}
                           >
                             <span>{t.icon}</span>
-                            <span>{t.label}</span>
+                            <span>{tr(`form.type.${t.id}`)}</span>
                             {itype === t.id && <span className="ml-auto opacity-50 text-[9px]">✓</span>}
                           </button>
                         ))}
@@ -1775,7 +1631,7 @@ const TrainingForm = ({
                       <div className="flex items-center flex-wrap gap-x-2 gap-y-1.5 px-3 py-1.5">
                         <span className={`text-xs shrink-0 ${tc.text}`}>{tc.icon}</span>
                         <span className={`text-[11px] font-medium shrink-0 ${tc.text}`}>
-                          {tc.label} {index + 1}
+                          {tr(`form.type.${tc.id}`)} {index + 1}
                         </span>
                         {/* Duration — same smart parser as the full Work card;
                             a number that looks like a distance (km/m suffix,
@@ -1783,7 +1639,7 @@ const TrainingForm = ({
                             distanceMeters and switches durationType to
                             'distance'. */}
                         <div className="flex items-center gap-1 bg-gray-100 rounded px-1.5 py-0.5">
-                          <span className="text-[9px] text-gray-400 uppercase leading-none shrink-0">dur</span>
+                          <span className="text-[9px] text-gray-400 uppercase leading-none shrink-0">{tr('form.durTag')}</span>
                           <input
                             type="text" inputMode="decimal" placeholder="MM:SS"
                             value={interval.durationType === 'distance' && parseIntervalDurSec(interval) <= 0 && interval.distanceMeters
@@ -1831,7 +1687,7 @@ const TrainingForm = ({
                         </div>
                         {/* HR */}
                         <div className="flex items-center gap-1 bg-gray-100 rounded px-1.5 py-0.5">
-                          <span className="text-[9px] text-gray-400 uppercase leading-none shrink-0">hr</span>
+                          <span className="text-[9px] text-gray-400 uppercase leading-none shrink-0">{tr('form.hrTag')}</span>
                           <input
                             type="number" inputMode="numeric" placeholder="—"
                             value={interval.heartRate || ''}
@@ -1841,7 +1697,7 @@ const TrainingForm = ({
                         </div>
                         {/* Lactate — shown even on compact (non-work) rows so values are always visible */}
                         <div className="flex items-center gap-1 bg-primary/10 rounded px-1.5 py-0.5">
-                          <span className="text-[9px] text-primary uppercase leading-none shrink-0">la</span>
+                          <span className="text-[9px] text-primary uppercase leading-none shrink-0">{tr('form.laTag')}</span>
                           <input
                             id={`training-form-lactate-compact-${index}`}
                             type="text" inputMode="decimal" placeholder="—"
@@ -1869,7 +1725,7 @@ const TrainingForm = ({
                         {/* ── Full work card ── */}
                         <div className="flex items-center gap-2 px-3 py-2 border-b border-gray-100">
                           <span className="flex-1 text-xs font-semibold text-gray-700">
-                            Interval {index + 1}
+                            {tr('tc.intervalN', { n: index + 1 })}
                             {parseIntervalDurSec(interval) > 0 && (
                               <span className="text-gray-400 font-normal ml-1.5">{fmtDur(parseIntervalDurSec(interval))}</span>
                             )}
@@ -1891,7 +1747,7 @@ const TrainingForm = ({
                         <div className="grid gap-px bg-gray-100 rounded-b-xl overflow-hidden grid-cols-2 sm:grid-cols-3">
                           {/* Power / Pace */}
                           <div className="bg-white px-3 py-2.5">
-                            <label className={labelBase}>{formData.sport === "bike" ? "Power W" : formData.sport === "swim" ? "Pace /100m" : "Pace /km"}</label>
+                            <label className={labelBase}>{formData.sport === "bike" ? tr('form.powerW') : formData.sport === "swim" ? tr('form.pace100') : tr('form.paceKm')}</label>
                             {formData.sport === "bike" ? (
                               <input type="number" inputMode="numeric" placeholder="—" value={interval.power}
                                 onChange={(e) => { const r=[...formData.results]; r[index].power=e.target.value; setFormData(p=>({...p,results:r})); }}
@@ -1904,14 +1760,14 @@ const TrainingForm = ({
                           </div>
                           {/* HR */}
                           <div className="bg-white px-3 py-2.5">
-                            <label className={labelBase}>HR bpm</label>
+                            <label className={labelBase}>{tr('form.hrBpm')}</label>
                             <input type="number" inputMode="numeric" placeholder="—" value={interval.heartRate}
                               onChange={(e) => { const r=[...formData.results]; r[index].heartRate=e.target.value; setFormData(p=>({...p,results:r})); }}
                               className="w-full text-sm text-gray-900 bg-transparent outline-none placeholder-gray-300 min-h-[36px]" />
                           </div>
                           {/* Lactate */}
                           <div className="px-3 py-2.5 bg-primary/5 border-l-2 border-primary">
-                            <label className={`${labelBase} text-primary`}>Lactate</label>
+                            <label className={`${labelBase} text-primary`}>{tr('lactate')}</label>
                             <input id={`training-form-lactate-${index}`} type="text" inputMode="decimal" placeholder="—" value={interval.lactate}
                               onChange={(e) => { const r=[...formData.results]; r[index].lactate=sanitizeLactateInput(e.target.value); setFormData(p=>({...p,results:r})); }}
                               className="w-full text-sm bg-transparent outline-none placeholder-gray-300 min-h-[36px] font-semibold text-primary" />
@@ -1927,7 +1783,7 @@ const TrainingForm = ({
                               distance ("3km", "3.03", "997") and routes it into
                               distanceMeters instead. */}
                           <div className="bg-white px-3 py-2.5">
-                            <label className={labelBase}>Duration</label>
+                            <label className={labelBase}>{tr('duration')}</label>
                             <input type="text" inputMode="decimal" placeholder="MM:SS"
                               value={interval.durationType === 'distance' && parseIntervalDurSec(interval) <= 0
                                 ? ''
@@ -1980,8 +1836,8 @@ const TrainingForm = ({
                           </div>
                           {/* Distance — accepts "3", "3km", "3.03", "3,03", "997", "1005"… */}
                           <div className="bg-white px-3 py-2.5">
-                            <label className={labelBase}>{formData.sport === "swim" ? "Dist m" : "Dist"}</label>
-                            <input type="text" inputMode="decimal" placeholder={formData.sport === "swim" ? "e.g. 400" : "e.g. 1km"}
+                            <label className={labelBase}>{formData.sport === "swim" ? tr('form.distM') : tr('dist')}</label>
+                            <input type="text" inputMode="decimal" placeholder={formData.sport === "swim" ? tr('form.eg400') : tr('form.eg1km')}
                               // Display priority: explicit distanceMeters → duration when
                               // durationType is 'distance' (legacy storage). Always shown
                               // as the human-friendly form ("1 km", "997 m", "3 km").
@@ -2064,7 +1920,7 @@ const TrainingForm = ({
 
               {formData.results.length === 0 && (
                 <div className="text-center py-8 text-sm text-gray-400">
-                  No intervals yet. Tap &ldquo;Add interval&rdquo; to get started.
+                  {tr('form.noIntervals')}
                 </div>
               )}
             </div>
@@ -2094,7 +1950,7 @@ const TrainingForm = ({
           className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-50 transition-colors min-h-[44px]"
           style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
         >
-          Cancel
+          {tr('cancel')}
         </button>
         <button
           type="submit"
@@ -2103,7 +1959,7 @@ const TrainingForm = ({
           className="flex-1 px-4 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition-colors min-h-[44px]"
           style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
         >
-          {isLoading ? "Saving…" : isEditing ? "Update" : "Save Training"}
+          {isLoading ? tr('savingDots') : isEditing ? tr('form.update') : tr('form.save')}
         </button>
       </div>
 
@@ -2116,8 +1972,8 @@ const TrainingForm = ({
               <div className="h-1 w-10 rounded-full bg-gray-300" />
             </div>
             <div className="px-5 pt-4 pb-4">
-              <h3 className="text-base font-semibold text-gray-900 mb-4">Repeat count</h3>
-              <label className={labelBase}>Number of repetitions</label>
+              <h3 className="text-base font-semibold text-gray-900 mb-4">{tr('form.repeat')}</h3>
+              <label className={labelBase}>{tr('form.repeatN')}</label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -2138,7 +1994,7 @@ const TrainingForm = ({
                 className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 min-h-[44px]"
                 style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
               >
-                Cancel
+                {tr('cancel')}
               </button>
               <button
                 type="button"
@@ -2146,7 +2002,7 @@ const TrainingForm = ({
                 className="flex-1 px-4 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 min-h-[44px]"
                 style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
               >
-                Save
+                {tr('common:actions.save')}
               </button>
             </div>
           </div>

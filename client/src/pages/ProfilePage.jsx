@@ -36,6 +36,14 @@ import { formatProfileFullName } from '../utils/profileName';
 import { fmtViewerPaceBare, viewerPaceSuffix } from '../utils/viewerUnits';
 import { mapExternalActivitiesToCalendar } from '../utils/mapExternalActivityToCalendar';
 import { dedupeMergedCalendarActivities } from '../utils/dedupeMergedCalendarActivities';
+import { useTranslation, getLanguage } from '../i18n';
+import Trans from '../i18n/Trans';
+import { getLocale } from '../i18n/format';
+
+// These dates used the browser's own locale; English keeps doing so.
+const browserOrAppLocale = () => (getLanguage() === 'en' ? undefined : getLocale());
+
+const KNOWN_SPORT_VALUES = ['triathlon', 'cycling', 'running', 'swimming'];
 
 const MAX_PROFILE_CALENDAR_ACTIVITIES = 2000;
 
@@ -53,6 +61,8 @@ function sortAndLimitCalendarActivities(combined) {
 const COACH_LIKE_ROLES = ['coach', 'tester', 'testing', 'admin'];
 
 const ProfilePage = () => {
+  // `tr`, not `t`: this component is full of `.map(t => …)` over trainings.
+  const { t: tr } = useTranslation('profile');
   const navigate = useNavigate();
   const { user } = useAuth();
   // Whose profile this is. A coach lands here with an athlete selected in the
@@ -178,6 +188,15 @@ const [selectedTitle, setSelectedTitle] = useState(null);
     } catch (error) {
       return 'Not set';
     }
+  };
+
+  // 'Not set', 'Coach' and the sport value are kept in state as they are (the
+  // page compares against them); only what is printed is translated.
+  const displayValue = (value) => {
+    if (value === 'Not set') return tr('notSet');
+    if (value === 'Coach' && userInfo?.role === 'coach') return tr('common:people.coach');
+    if (KNOWN_SPORT_VALUES.includes(value)) return tr(`sportLower.${value}`);
+    return value;
   };
 
   // Stored per km / per 100 m; printed in the viewer's unit.
@@ -375,7 +394,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
           ...t,
           type: 'fit',
           date: t.timestamp,
-          title: t.titleManual || t.titleAuto || t.originalFileName || 'Untitled Training',
+          title: t.titleManual || t.titleAuto || t.originalFileName || tr('untitledTraining'),
           sport: t.sport,
           avgPower: t.avgPower,
           maxPower: t.maxPower,
@@ -393,7 +412,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
             id: `regular-${t._id}`,
             type: 'regular',
             date: t.date || t.timestamp,
-            title: t.title || 'Untitled Training',
+            title: t.title || tr('untitledTraining'),
             sport: t.sport,
             category: t.category || null,
             distance: t.totalDistance || t.distance,
@@ -407,8 +426,11 @@ const [selectedTitle, setSelectedTitle] = useState(null);
         // old inline mapping here gave every one of them the id
         // `strava-undefined` and the calendar's dedupe collapsed them into a
         // single activity. The dashboard's mapper keys each source by its own
-        // id — share it rather than keeping a second, strava-only copy.
-        ...mapExternalActivitiesToCalendar(stravaData, regTrainings),
+        // id — share it rather than keeping a second, strava-only copy; only
+        // the untitled fallback is ours, because the mapper writes English.
+        ...mapExternalActivitiesToCalendar(stravaData, regTrainings).map(a => (
+          a.title === 'Untitled Activity' ? { ...a, title: tr('untitledActivity') } : a
+        )),
       ];
 
       const limitedForView = sortAndLimitCalendarActivities(combined);
@@ -433,7 +455,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
     } finally {
       setCalendarLoading(false);
     }
-  }, []);
+  }, [tr]);
 
   const loadProfilePlannedWorkouts = useCallback(async (athleteId) => {
     if (!athleteId) return;
@@ -479,13 +501,13 @@ const [selectedTitle, setSelectedTitle] = useState(null);
   }, [planModal, viewedAthleteId]);
 
   const handleProfilePlanDelete = useCallback(async (pw) => {
-    if (!window.confirm('Delete this planned workout?')) return;
+    if (!window.confirm(tr('confirmDeletePlan'))) return;
     try {
       await deletePlannedWorkout(pw._id);
       setPlannedWorkouts(prev => prev.filter(p => p._id !== pw._id));
       setPlanModal(null);
     } catch (_) {}
-  }, []);
+  }, [tr]);
 
   const handleProfileCopyPlan = useCallback(async (pw, newDateStr) => {
     try {
@@ -576,11 +598,11 @@ const [selectedTitle, setSelectedTitle] = useState(null);
 
     } catch (error) {
       console.error('Error loading profile data:', error);
-      setError(error.message || 'Failed to load profile data');
+      setError(error.message || tr('loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [viewedAthleteId, loadCalendarData, loadProfilePlannedWorkouts]);
+  }, [viewedAthleteId, loadCalendarData, loadProfilePlannedWorkouts, tr]);
 
   useEffect(() => {
     loadProfileData();
@@ -700,7 +722,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
       animate={{ opacity: 1 }}
       className="p-6 text-gray-600"
     >
-      No user data available
+      {tr('noUserData')}
     </motion.div>
   );
 
@@ -727,7 +749,11 @@ const [selectedTitle, setSelectedTitle] = useState(null);
       {isViewingAthlete && (
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-violet-50 border border-violet-100">
           <p className="text-sm text-violet-900">
-            Viewing <strong className="font-semibold">{formatProfileFullName(userInfo, 'this athlete')}</strong> — changes you make here are theirs.
+            <Trans
+              i18nKey="profile:viewing.banner"
+              values={{ name: formatProfileFullName(userInfo, tr('thisAthlete')) }}
+              components={{ b: <strong className="font-semibold" /> }}
+            />
           </p>
           {/* Going back means dropping the selection too — the page reads it,
               so /profile alone would land right back on the athlete. */}
@@ -736,7 +762,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
             onClick={() => { setSelectedAthleteId(user?._id || null); navigate('/profile'); }}
             className="text-xs font-semibold text-violet-700 hover:text-violet-900 whitespace-nowrap"
           >
-            Back to my profile →
+            {tr('viewing.back')}
           </button>
         </div>
       )}
@@ -758,14 +784,14 @@ const [selectedTitle, setSelectedTitle] = useState(null);
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/80 backdrop-blur-sm text-xs font-medium text-gray-700 hover:bg-white shadow-sm transition-all"
           >
             <PencilIcon className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Edit</span>
+            <span className="hidden sm:inline">{tr('common:actions.edit')}</span>
           </button>
           {/* Nobody else's password is yours to change. */}
           {!isViewingAthlete && (
             <button
               onClick={() => setIsPasswordModalOpen(true)}
               className="p-1.5 rounded-lg bg-white/80 backdrop-blur-sm text-gray-700 hover:bg-white shadow-sm transition-all"
-              title="Change password"
+              title={tr('password.tooltip')}
             >
               <KeyIcon className="w-4 h-4" />
             </button>
@@ -776,13 +802,13 @@ const [selectedTitle, setSelectedTitle] = useState(null);
           {/* Avatar + name row */}
           <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4 -mt-8 sm:-mt-10 mb-4">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-white shadow-md overflow-hidden bg-white shrink-0">
-              <img src={userInfo.avatar} alt="Profile" className="w-full h-full object-cover" />
+              <img src={userInfo.avatar} alt={tr('profileAlt')} className="w-full h-full object-cover" />
             </div>
             <div className="min-w-0">
               <h1 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">
-                {formatProfileFullName(userInfo, 'N/A')}
+                {formatProfileFullName(userInfo, tr('notAvailable'))}
               </h1>
-              <p className="text-sm text-gray-500">{userInfo.title !== 'Not set' ? userInfo.title : userInfo.sport}</p>
+              <p className="text-sm text-gray-500">{displayValue(userInfo.title !== 'Not set' ? userInfo.title : userInfo.sport)}</p>
             </div>
           </div>
 
@@ -803,13 +829,13 @@ const [selectedTitle, setSelectedTitle] = useState(null);
             {userInfo.sport && userInfo.sport !== 'Not set' && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-100 text-xs font-medium text-violet-700">
                 <TrophyIcon className="w-3.5 h-3.5" />
-                {userInfo.sport}
+                {displayValue(userInfo.sport)}
               </span>
             )}
             {userInfo.dateOfBirthRaw && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 text-xs font-medium text-gray-700">
                 <CalendarIcon className="w-3.5 h-3.5 text-gray-400" />
-                {formatDate(userInfo.dateOfBirthRaw)}
+                {displayValue(formatDate(userInfo.dateOfBirthRaw))}
               </span>
             )}
           </div>
@@ -817,11 +843,11 @@ const [selectedTitle, setSelectedTitle] = useState(null);
           {/* Personal info grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {[
-              { icon: EnvelopeIcon, label: 'Email', value: userInfo.email, breakAll: true },
-              { icon: PhoneIcon, label: 'Phone', value: userInfo.phone },
-              { icon: AcademicCapIcon, label: 'Specialization', value: userInfo.specialization },
-              { icon: MapPinIcon, label: 'Address', value: userInfo.address },
-              { icon: InformationCircleIcon, label: 'Bio', value: userInfo.bio, fullWidth: true },
+              { icon: EnvelopeIcon, label: tr('common:people.email'), value: userInfo.email, breakAll: true },
+              { icon: PhoneIcon, label: tr('fields.phone'), value: userInfo.phone },
+              { icon: AcademicCapIcon, label: tr('fields.specialization'), value: userInfo.specialization },
+              { icon: MapPinIcon, label: tr('fields.address'), value: userInfo.address },
+              { icon: InformationCircleIcon, label: tr('fields.bio'), value: userInfo.bio, fullWidth: true },
             ].filter(({ value }) => value && value !== 'Not set').map(({ icon: Icon, label, value, breakAll, fullWidth }) => (
               <div
                 key={label}
@@ -852,15 +878,15 @@ const [selectedTitle, setSelectedTitle] = useState(null);
           <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-white/20 bg-white/20 rounded-t-2xl sm:rounded-t-3xl backdrop-blur">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h4 className="text-base sm:text-lg font-semibold text-gray-900 drop-shadow-[0_1px_8px_rgba(0,0,30,0.10)]">
-                Training Zones
+                {tr('zones.title')}
               </h4>
               <div className="flex items-center gap-2 flex-wrap">
                 {/* Sport tabs */}
                 <div className="flex gap-1.5">
                   {[
-                    { id: 'cycling',  label: 'Bike', icon: '/icon/bike.svg' },
-                    { id: 'running',  label: 'Run',  icon: '/icon/run.svg'  },
-                    { id: 'swimming', label: 'Swim', icon: '/icon/swim.svg' },
+                    { id: 'cycling',  label: tr('sportTabs.cycling'), icon: '/icon/bike.svg' },
+                    { id: 'running',  label: tr('sportTabs.running'),  icon: '/icon/run.svg'  },
+                    { id: 'swimming', label: tr('sportTabs.swimming'), icon: '/icon/swim.svg' },
                   ].filter(s => hasConfiguredZonesForSport(s.id)).map((s) => (
                     <button
                       key={s.id}
@@ -885,7 +911,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
                   onClick={() => setIsZonesModalOpen(true)}
                   className="px-3 py-1.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-all shadow-sm text-xs font-medium"
                 >
-                  Edit
+                  {tr('common:actions.edit')}
                 </button>
               </div>
             </div>
@@ -894,13 +920,13 @@ const [selectedTitle, setSelectedTitle] = useState(null);
           {availableZoneSports.length === 0 && (
             <div className="px-3 sm:px-6 pb-4">
               <p className="text-sm text-gray-500">
-                No training zones yet{isViewingAthlete ? ' for this athlete' : ''}. Set them here, or let a lactate test fill them in.
+                {isViewingAthlete ? tr('zones.emptyAthlete') : tr('zones.emptyOwn')}
               </p>
               <button
                 onClick={() => setIsZonesModalOpen(true)}
                 className="mt-3 px-3 py-1.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-all shadow-sm text-xs font-medium"
               >
-                Set training zones
+                {tr('zones.set')}
               </button>
             </div>
           )}
@@ -918,7 +944,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
               'bg-[#ef4444]/60',
               'bg-[#8b5cf6]/60',
             ];
-            const zoneNames = ['Recovery / Easy', 'Aerobic Base', 'Tempo / Steady', 'Threshold', 'VO₂max / Sprint'];
+            const zoneNames = [tr('zoneNames.z1'), tr('zoneNames.z2'), tr('zoneNames.z3'), tr('zoneNames.z4'), tr('zoneNames.z5')];
             const fmtMain = (val) => {
               if (val == null || val === '' || val === Infinity) return '∞';
               if (sport === 'cycling') return `${val}W`;
@@ -953,16 +979,16 @@ const [selectedTitle, setSelectedTitle] = useState(null);
                     <table className="w-full min-w-[300px] sm:min-w-full select-text">
                       <thead className="bg-white/10">
                         <tr>
-                          <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-white/20">Zone</th>
-                          <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-white/20 hidden sm:table-cell">Description</th>
+                          <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-white/20">{tr('common:metrics.zone')}</th>
+                          <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-white/20 hidden sm:table-cell">{tr('common:people.description')}</th>
                           <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-white/20">
                             {/* The cells print the viewer's unit, so the header
                                 has to follow them — it said "/km" over a column
                                 of "/mi" figures. */}
-                            {sport === 'cycling' ? 'Power (W)' : `Pace ${getPaceUnit(sport)}`}
+                            {sport === 'cycling' ? tr('zones.powerW') : tr('zones.paceUnit', { unit: getPaceUnit(sport) })}
                           </th>
-                          <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-white/20">HR</th>
-                          <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Lactate</th>
+                          <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-white/20">{tr('common:metrics.hr')}</th>
+                          <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">{tr('common:metrics.lactate')}</th>
                         </tr>
                       </thead>
                       <tbody className="bg-white/30 divide-y divide-white/30 rounded-b-3xl">
@@ -1015,12 +1041,12 @@ const [selectedTitle, setSelectedTitle] = useState(null);
                 </div>
 
                 {zones.lastUpdated && (
-                  <p className="text-[10px] text-gray-400 px-3 sm:px-6 pb-1">Updated: {new Date(zones.lastUpdated).toLocaleDateString()}</p>
+                  <p className="text-[10px] text-gray-400 px-3 sm:px-6 pb-1">{tr('zones.updated', { date: new Date(zones.lastUpdated).toLocaleDateString(browserOrAppLocale()) })}</p>
                 )}
 
                 {(!zones.zone1 || !zones.zone1.min) && !lt1 && !lt2 && (
                   <div className="mx-3 sm:mx-6 p-3 bg-amber-50 rounded-xl border border-amber-100">
-                    <p className="text-xs text-amber-700">No {sport} zones configured. Click Edit to set zones.</p>
+                    <p className="text-xs text-amber-700">{tr('zones.noneConfigured', { sport: tr(`sportLower.${sport}`) })}</p>
                   </div>
                 )}
               </React.Fragment>
@@ -1030,10 +1056,10 @@ const [selectedTitle, setSelectedTitle] = useState(null);
           {/* History compare */}
           {selectedZoneHistory.length > 1 && (
             <div className="mx-3 sm:mx-6 pt-3 border-t border-white/30">
-              <h3 className="text-xs font-semibold text-gray-700 mb-2">Compare snapshots</h3>
+              <h3 className="text-xs font-semibold text-gray-700 mb-2">{tr('compare.title')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
                 <label className="text-[11px] text-gray-500">
-                  Snapshot A
+                  {tr('compare.snapshotA')}
                   <select
                     value={compareHistoryAKey}
                     onChange={(e) => setCompareHistoryAKey(e.target.value)}
@@ -1041,13 +1067,13 @@ const [selectedTitle, setSelectedTitle] = useState(null);
                   >
                     {selectedZoneHistory.map((item) => (
                       <option key={`a-${item.key}`} value={item.key}>
-                        {item.createdAt ? new Date(item.createdAt).toLocaleString() : 'Unknown date'}
+                        {item.createdAt ? new Date(item.createdAt).toLocaleString(browserOrAppLocale()) : tr('unknownDate')}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="text-[11px] text-gray-500">
-                  Snapshot B
+                  {tr('compare.snapshotB')}
                   <select
                     value={compareHistoryBKey}
                     onChange={(e) => setCompareHistoryBKey(e.target.value)}
@@ -1055,7 +1081,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
                   >
                     {selectedZoneHistory.map((item) => (
                       <option key={`b-${item.key}`} value={item.key}>
-                        {item.createdAt ? new Date(item.createdAt).toLocaleString() : 'Unknown date'}
+                        {item.createdAt ? new Date(item.createdAt).toLocaleString(browserOrAppLocale()) : tr('unknownDate')}
                       </option>
                     ))}
                   </select>
@@ -1066,10 +1092,10 @@ const [selectedTitle, setSelectedTitle] = useState(null);
                   <table className="w-full min-w-[420px] text-xs">
                     <thead>
                       <tr className="bg-white/20 border-b border-white/20">
-                        <th className="text-left py-2 px-3 font-semibold text-gray-600">Zone</th>
-                        <th className="text-left py-2 px-3 font-semibold text-gray-600">Power/Pace (A vs B)</th>
-                        <th className="text-left py-2 px-3 font-semibold text-gray-600">HR (A vs B)</th>
-                        <th className="text-left py-2 px-3 font-semibold text-gray-600">Lactate (A vs B)</th>
+                        <th className="text-left py-2 px-3 font-semibold text-gray-600">{tr('common:metrics.zone')}</th>
+                        <th className="text-left py-2 px-3 font-semibold text-gray-600">{tr('compare.powerPace')}</th>
+                        <th className="text-left py-2 px-3 font-semibold text-gray-600">{tr('compare.hr')}</th>
+                        <th className="text-left py-2 px-3 font-semibold text-gray-600">{tr('compare.lactate')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1094,19 +1120,19 @@ const [selectedTitle, setSelectedTitle] = useState(null);
                             <td className="py-2 px-3 font-bold text-gray-700">Z{zoneNum}</td>
                             <td className="py-2 px-3 text-gray-700">
                               <span className="font-mono">{formatPowerOrPaceRange(aPz, selectedZoneSport)}</span>
-                              <span className="text-gray-400 mx-1">vs</span>
+                              <span className="text-gray-400 mx-1">{tr('compare.vs')}</span>
                               <span className="font-mono">{formatPowerOrPaceRange(bPz, selectedZoneSport)}</span>
                               <span className="ml-1.5 text-primary font-bold">({deltaMain})</span>
                             </td>
                             <td className="py-2 px-3 text-gray-700">
                               <span className="font-mono">{formatHeartRateRange(aHz)}</span>
-                              <span className="text-gray-400 mx-1">vs</span>
+                              <span className="text-gray-400 mx-1">{tr('compare.vs')}</span>
                               <span className="font-mono">{formatHeartRateRange(bHz)}</span>
                               <span className="ml-1.5 text-primary font-bold">({deltaHr})</span>
                             </td>
                             <td className="py-2 px-3 text-gray-700">
                               <span className="font-mono">{formatLactateRange(aPz?.lactate)}</span>
-                              <span className="text-gray-400 mx-1">vs</span>
+                              <span className="text-gray-400 mx-1">{tr('compare.vs')}</span>
                               <span className="font-mono">{formatLactateRange(bPz?.lactate)}</span>
                               <span className="ml-1.5 text-primary font-bold">({deltaLac})</span>
                             </td>
@@ -1210,7 +1236,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
           onDayPlanDelete={handleDayPlanDelete}
           periods={periods}
           onPlanWorkout={(date) => {
-            if (!isPremium) { gate('Workout Planning', 'pro'); return; }
+            if (!isPremium) { gate(tr('workoutPlanning'), 'pro'); return; }
             setPlanModal({ date, workout: null });
           }}
           // Opening a plan is free (see DashboardPage); creating one stays Pro.

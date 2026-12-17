@@ -30,9 +30,15 @@ import TestSection from './TestSection';
 import TrainingGlossary from '../DashboardPage/TrainingGlossary';
 import { useAuth } from '../../context/AuthProvider';
 import { getEffectiveLactateInputMode, getLactateDisplayMode } from '../../utils/lactateTestInputMode';
+import { shortenedLastLevel, shortenedLevelNote, withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
 import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
+import { parseLtInput, paceSecondsToDisplaySeconds, displaySecondsToPaceSeconds } from './ltOverrideInput';
 import UpgradeModal from '../UpgradeModal';
 import { usePremium } from '../../hooks/usePremium';
+import i18n, { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 ChartJS.register(
     CategoryScale,
@@ -66,8 +72,8 @@ const colorMap = {
 
  
   const baseLegendItems = [
-    { color: 'border border-black border-solid bg-zinc-50', label: 'Data points', dsLabel: 'Measured data' },
-    { color: 'bg-blue-600', label: 'Polynomial Fit', dsLabel: 'Polynomial Fit' },
+    { color: 'border border-black border-solid bg-zinc-50', label: 'Data points', labelKey: 'calculator.legend.dataPoints', dsLabel: 'Measured data' },
+    { color: 'bg-blue-600', label: 'Polynomial Fit', labelKey: 'calculator.legend.polynomialFit', dsLabel: 'Polynomial Fit' },
     { color: 'bg-zinc-700', label: 'Log-log', dsLabel: 'Log-log' },
     { color: 'bg-blue-500', label: 'IAT', dsLabel: 'IAT' },  // Přidáno
     { color: 'bg-green-300', label: 'OBLA 2.0', dsLabel: 'OBLA 2.0' },
@@ -81,6 +87,7 @@ const colorMap = {
     { color: 'bg-red-600', label: 'LTP2', dsLabel: 'LTP2' }
   ];
   const Legend = ({ chartRef, zonesVisible, setZonesVisible, ltpLinesVisibleRef, getLegendItems }) => {
+    const { t } = useTranslation('testAnalysis');
     const [hiddenDatasets, setHiddenDatasets] = useState({});
     const [hideAllActive, setHideAllActive] = useState(false);
     const [previousHiddenState, setPreviousHiddenState] = useState({});
@@ -253,11 +260,11 @@ const colorMap = {
             hideAllActive ? 'line-through text-gray-400' : ''
           }`}
           onClick={handleHideAll}
-          title="Hide all except measured data and polynomial fit"
+          title={t('calculator.legend.hideAllTitle')}
         >
           <div className="flex items-center gap-2 min-w-[100px]">
             <div className="flex-shrink-0 w-2.5 h-2.5 rounded-full bg-gray-400" />
-            <div className="whitespace-nowrap">Hide all</div>
+            <div className="whitespace-nowrap">{t('calculator.legend.hideAll')}</div>
           </div>
         </div>
         <div
@@ -265,11 +272,11 @@ const colorMap = {
             !zonesVisible ? 'line-through text-gray-400' : ''
           }`}
           onClick={handleToggleZones}
-          title="Hide/show training zones"
+          title={t('calculator.legend.toggleZonesTitle')}
         >
           <div className="flex items-center gap-2 min-w-[100px]">
             <div className="flex-shrink-0 w-2.5 h-2.5 rounded-full bg-gradient-to-r from-green-400 via-blue-400 via-yellow-400 via-red-400 to-purple-400" />
-            <div className="whitespace-nowrap">Hide zones</div>
+            <div className="whitespace-nowrap">{t('calculator.legend.hideZones')}</div>
           </div>
         </div>
         {(getLegendItems ? getLegendItems() : baseLegendItems).map((item, index) => (
@@ -281,11 +288,11 @@ const colorMap = {
             onClick={() => handleToggle(item.dsLabel)}
             onMouseEnter={() => handleMouseEnter(item.dsLabel)}
             onMouseLeave={handleMouseLeave}
-            title="Click to toggle"
+            title={t('calculator.legend.clickToToggle')}
           >
             <div className="flex items-center gap-2 min-w-[100px]">
               <div className={`flex-shrink-0 w-2.5 h-2.5 rounded-full ${item.color}`} />
-              <div className="whitespace-nowrap">{item.label}</div>
+              <div className="whitespace-nowrap">{item.labelKey ? t(item.labelKey) : item.label}</div>
             </div>
           </div>
         ))}
@@ -295,6 +302,7 @@ const colorMap = {
 
   // Legend component for HR view
   const HRLegend = ({ chartRef }) => {
+    const { t } = useTranslation('testAnalysis');
     const [hiddenDatasets, setHiddenDatasets] = useState({});
     const [hideAllActive, setHideAllActive] = useState(false);
     const [previousHiddenState, setPreviousHiddenState] = useState({});
@@ -365,8 +373,8 @@ const colorMap = {
     };
   
     const hrLegendItems = [
-      { color: 'border border-red-600 border-solid bg-red-50', label: 'Data points', dsLabel: 'Measured data' },
-      { color: 'bg-red-600', label: 'Polynomial Fit', dsLabel: 'Polynomial Fit' },
+      { color: 'border border-red-600 border-solid bg-red-50', label: 'Data points', labelKey: 'calculator.legend.dataPoints', dsLabel: 'Measured data' },
+      { color: 'bg-red-600', label: 'Polynomial Fit', labelKey: 'calculator.legend.polynomialFit', dsLabel: 'Polynomial Fit' },
       { color: 'bg-green-600', label: 'LTP1', dsLabel: 'LTP1' },
       { color: 'bg-red-600', label: 'LTP2', dsLabel: 'LTP2' },
       { color: 'bg-blue-500', label: 'IAT', dsLabel: 'IAT' },
@@ -380,11 +388,11 @@ const colorMap = {
             hideAllActive ? 'line-through text-gray-400' : ''
           }`}
           onClick={handleHideAll}
-          title="Hide all except measured data and polynomial fit"
+          title={t('calculator.legend.hideAllTitle')}
         >
           <div className="flex items-center gap-2 min-w-[100px]">
             <div className="flex-shrink-0 w-2.5 h-2.5 rounded-full bg-gray-400" />
-            <div className="whitespace-nowrap">Hide all</div>
+            <div className="whitespace-nowrap">{t('calculator.legend.hideAll')}</div>
           </div>
         </div>
         {hrLegendItems.map((item, index) => (
@@ -394,11 +402,11 @@ const colorMap = {
               hiddenDatasets[item.dsLabel] ? 'line-through text-gray-400' : ''
             }`}
             onClick={() => handleToggle(item.dsLabel)}
-            title="Click to toggle"
+            title={t('calculator.legend.clickToToggle')}
           >
             <div className="flex items-center gap-2 min-w-[100px]">
               <div className={`flex-shrink-0 w-2.5 h-2.5 rounded-full ${item.color}`} />
-              <div className="whitespace-nowrap">{item.label}</div>
+              <div className="whitespace-nowrap">{item.labelKey ? t(item.labelKey) : item.label}</div>
             </div>
           </div>
         ))}
@@ -415,8 +423,6 @@ const formatSecondsToMMSS = (seconds) => {
   return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
-const M_PER_YARD = 0.9144;
-const KM_PER_MILE = 1.609344;
 
 /** True when this test's run intervals were stored as seconds per mile (see TestingForm / API). */
 function testRunPaceStoredPerMile(mockData, sportKey) {
@@ -432,27 +438,6 @@ function testRunPaceStoredPerMile(mockData, sportKey) {
   );
 }
 
-/**
- * Seconds suitable for MM:SS labels on the chart / tooltips.
- * - Swim imperial: canonical sec/100m → sec/100yd.
- * - Run: `unitSystem` is resolved display (user + test); `testRunPerMileStorage` is how `power` was saved.
- *   When display is imperial but test stored sec/km → multiply. When display metric but test stored sec/mile → divide.
- */
-const paceSecondsToDisplaySeconds = (
-  seconds,
-  { isSwimming, unitSystem, testRunPerMileStorage = false }
-) => {
-  if (seconds == null || !Number.isFinite(Number(seconds))) return seconds;
-  const s = Number(seconds);
-  const displayImperial = unitSystem === 'imperial';
-  if (isSwimming) {
-    if (!displayImperial) return s;
-    return s * M_PER_YARD;
-  }
-  if (displayImperial && !testRunPerMileStorage) return s * KM_PER_MILE;
-  if (!displayImperial && testRunPerMileStorage) return s / KM_PER_MILE;
-  return s;
-};
 
 const convertPaceToSpeed = (seconds, unitSystem = 'metric', isSwimming = false) => {
   if (!seconds || !Number.isFinite(Number(seconds))) return 0;
@@ -644,15 +629,15 @@ const lactateZoneLtpOverlayPlugin = {
         let lactateText = '';
 
         if (isHRView) {
-          lactateText = `Lactate: ${Number(point.x).toFixed(2)} mmol/L`;
-          valueText = `HR: ${Math.round(Number(point.y))} bpm`;
+          lactateText = i18n.t('testAnalysis:calculator.chart.lactateValue', { value: Number(point.x).toFixed(2) });
+          valueText = i18n.t('testAnalysis:calculator.chart.hrValue', { value: Math.round(Number(point.y)) });
         } else {
           const isBikeSport = sportKey === 'bike';
           const useSpeedLabel = isPaceSport && inputMode === 'speed';
 
           if (isPaceSport && useSpeedLabel) {
             const unit = unitSystem === 'imperial' ? ' mph' : ' km/h';
-            valueText = `Speed: ${Number(point.x).toFixed(1)}${unit}`;
+            valueText = i18n.t('testAnalysis:calculator.chart.speedValue', { value: `${Number(point.x).toFixed(1)}${unit}` });
           } else if (isPaceSport) {
             const displaySec = paceSecondsToDisplaySeconds(point.x, {
               isSwimming,
@@ -667,13 +652,13 @@ const lactateZoneLtpOverlayPlugin = {
               : unitSystem === 'imperial'
                 ? '/mile'
                 : '/km';
-            valueText = `Pace: ${paceStr}${unit}`;
+            valueText = i18n.t('testAnalysis:calculator.chart.paceValue', { value: `${paceStr}${unit}` });
           } else if (isBikeSport || (!isPaceSport && point.x >= 20 && point.x <= 1000)) {
-            valueText = `Power: ${Math.round(point.x)}W`;
+            valueText = i18n.t('testAnalysis:calculator.chart.powerValue', { value: `${Math.round(point.x)}W` });
           } else {
-            valueText = `Power: ${Math.round(point.x)}W`;
+            valueText = i18n.t('testAnalysis:calculator.chart.powerValue', { value: `${Math.round(point.x)}W` });
           }
-          lactateText = `Lactate: ${Number(point.y).toFixed(2)} mmol/L`;
+          lactateText = i18n.t('testAnalysis:calculator.chart.lactateValue', { value: Number(point.y).toFixed(2) });
         }
 
         labels.push({
@@ -710,8 +695,8 @@ const lactateZoneLtpOverlayPlugin = {
 
           const ltTitleFor = (label) =>
             label === 'LT1'
-              ? 'LT1 · Aerobic threshold'
-              : 'LT2 · Anaerobic threshold';
+              ? i18n.t('testAnalysis:calculator.chart.lt1Title')
+              : i18n.t('testAnalysis:calculator.chart.lt2Title');
 
           const drawTooltip = (labelData, bx, by) => {
             const line1 = ltTitleFor(labelData.label);
@@ -866,9 +851,10 @@ ChartJS.register(lactateZoneLtpOverlayPlugin);
  * so the visitor knows what the door opens onto.
  */
 function DemoThresholds({ rows, onUnlock }) {
+  const { t } = useTranslation('testAnalysis');
   return (
     <div className="flex flex-col rounded-2xl bg-slate-50/70 ring-1 ring-slate-200/70">
-      <div className="px-4 pt-3.5 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Your thresholds</div>
+      <div className="px-4 pt-3.5 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{t('calculator.demo.title')}</div>
       <div className="space-y-2 px-4">
         {rows.map((r) => (
           <div key={r.key} className="rounded-xl bg-white px-3.5 py-3 ring-1 ring-slate-200/70">
@@ -885,9 +871,7 @@ function DemoThresholds({ rows, onUnlock }) {
       </div>
       <div className="mt-3 border-t border-slate-200/70 px-4 py-3.5">
         <p className="text-[12px] leading-snug text-slate-600">
-          <span className="font-semibold text-slate-800">With a free account:</span> OBLA, IAT, log-log and
-          baseline methods side by side, threshold confidence, your training zones — and the test saved to
-          track over time.
+          <Trans i18nKey="testAnalysis:calculator.demo.pitch" components={{ b: <span className="font-semibold text-slate-800" /> }} />
         </p>
         {onUnlock && (
           <button
@@ -895,7 +879,7 @@ function DemoThresholds({ rows, onUnlock }) {
             onClick={onUnlock}
             className="mt-3 w-full rounded-xl bg-gradient-to-r from-primary to-violet-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:opacity-90"
           >
-            Unlock zones &amp; methods for free →
+            {t('calculator.demo.unlock')}
           </button>
         )}
       </div>
@@ -916,8 +900,13 @@ const LactateCurveCalculator = ({
    *  through TestingPage and PreviousTestingComponent buys nothing when the
    *  URL already says it. */
   autoOpenPdfPreview = null,
+  /** Called with (testId, thresholdOverrides) once a pinned LT1/LT2 is saved,
+   *  so the page's own copy of the test carries it. Without it, switching
+   *  tests and back, or saving Test details, brought the old values back. */
+  onThresholdOverridesSaved = null,
 }) => {
   const { user } = useAuth();
+  const { t: tr } = useTranslation('testAnalysis');
   const effectiveAthleteId = athleteIdProp || mockData?.athleteId || user?._id || user?.id || null;
   const { isPremium, gate, UpgradeModalProps } = usePremium();
   const chartRef = useRef(null);
@@ -1080,19 +1069,6 @@ const LactateCurveCalculator = ({
     return { ...mockData, thresholdOverrides: ltOverrides };
   }, [mockData, ltOverrides]);
 
-  // Sync ltOverrides from server data when test/overrides change
-  useEffect(() => {
-    setLtOverrides({ LTP1: serverOverrideLt1, LTP2: serverOverrideLt2, LTP1_lactate: serverOverrideLt1Lactate, LTP2_lactate: serverOverrideLt2Lactate });
-    setLtEditValues({
-      LTP1: serverOverrideLt1 != null ? String(serverOverrideLt1) : '',
-      LTP2: serverOverrideLt2 != null ? String(serverOverrideLt2) : '',
-    });
-    setLtEditLactates({
-      LTP1: serverOverrideLt1Lactate != null ? String(serverOverrideLt1Lactate) : '',
-      LTP2: serverOverrideLt2Lactate != null ? String(serverOverrideLt2Lactate) : '',
-    });
-  }, [mockData?._id, serverOverrideLt1, serverOverrideLt2, serverOverrideLt1Lactate, serverOverrideLt2Lactate]);
-
   // Get unit system and input mode from user profile, mockData, or default to metric/pace
   const unitSystem = resolveDistanceUnitSystem(user, mockData?.unitSystem || 'metric');
   /** How run pace was saved on this test (sec/mile vs sec/km) — independent of user display override. */
@@ -1102,12 +1078,45 @@ const LactateCurveCalculator = ({
   const displayMode = getLactateDisplayMode({ ...mockData, sport: sportKey }, user);
   const chartXOpts = { dataIsSpeed, displayIsSpeed: displayMode === 'speed', unitSystem, isSwimming };
   const inputMode = displayMode;
+
+  // A threshold as the panel's input shows it: mm:ss in the athlete's units
+  // for pace, km/h or mph for speed, whole watts otherwise. Stored values are
+  // sec/km (or sec/mile) and sec/100m, so they are converted both ways. A
+  // typed mm:ss is always a pace, even while the test reads in speed.
+  const paceInput = isPaceSport && inputMode === 'pace';
+  const speedInput = isPaceSport && inputMode === 'speed';
+  const speedUnit = unitSystem === 'imperial' ? 'mph' : 'km/h';
+  const paceOpts = { isSwimming, unitSystem, testRunPerMileStorage };
+  const ltStoredToInput = (v) => {
+    if (v == null || !Number.isFinite(Number(v))) return '';
+    if (speedInput) return storedXToChartX(Number(v), chartXOpts).toFixed(1);
+    return paceInput ? formatSecondsToMMSS(paceSecondsToDisplaySeconds(Number(v), paceOpts)) : String(Math.round(Number(v)));
+  };
+  const ltInputToStored = (raw) => {
+    const x = parseLtInput(raw);
+    if (x == null) return null;
+    if (speedInput && !String(raw).includes(':')) return chartXToStoredX(x, chartXOpts);
+    return isPaceSport ? displaySecondsToPaceSeconds(x, paceOpts) : x;
+  };
+
+  // Sync ltOverrides from server data when test/overrides change
+  useEffect(() => {
+    setLtOverrides({ LTP1: serverOverrideLt1, LTP2: serverOverrideLt2, LTP1_lactate: serverOverrideLt1Lactate, LTP2_lactate: serverOverrideLt2Lactate });
+    setLtEditValues({ LTP1: ltStoredToInput(serverOverrideLt1), LTP2: ltStoredToInput(serverOverrideLt2) });
+    setLtEditLactates({
+      LTP1: serverOverrideLt1Lactate != null ? String(serverOverrideLt1Lactate) : '',
+      LTP2: serverOverrideLt2Lactate != null ? String(serverOverrideLt2Lactate) : '',
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mockData?._id, serverOverrideLt1, serverOverrideLt2, serverOverrideLt1Lactate, serverOverrideLt2Lactate]);
+
   const rpeScale = mockData?.rpeScale || 'rpe'; // Default to RPE scale if not set
 
   // Popisek přepínače: bike = Power, běh/plavání podle inputMode (pace vs speed)
   const chartPrimaryIntensityLabel =
     sportKey === 'bike' ? 'Power' : inputMode === 'speed' ? 'Speed' : 'Pace';
-  const chartPrimaryVsLactateLabel = `${chartPrimaryIntensityLabel} vs lactate`;
+  const chartPrimaryVsLactateLabel =
+    chartPrimaryIntensityLabel === 'Power' ? tr('calculator.toolbar.powerVsLactate') : chartPrimaryIntensityLabel === 'Speed' ? tr('calculator.toolbar.speedVsLactate') : tr('calculator.toolbar.paceVsLactate');
   
   // Determine if axis should be reversed (for pace mode in pace sports)
   // Must be defined early because it's used in zoneDatasets calculation
@@ -1116,7 +1125,7 @@ const LactateCurveCalculator = ({
   const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('cs-CZ', {
+    return date.toLocaleDateString(getLocale('en-GB'), {
       day: '2-digit',
       month: '2-digit',
       year: '2-digit'
@@ -1176,7 +1185,7 @@ const LactateCurveCalculator = ({
   const handleSendEmail = async () => {
     const testId = mockData?._id;
     if (!testId) {
-      setEmailStatus({ type: 'error', message: 'Missing test id.' });
+      setEmailStatus({ type: 'error', message: tr('calculator.status.missingTestId') });
       return;
     }
 
@@ -1192,15 +1201,15 @@ const LactateCurveCalculator = ({
         toEmail: emailTo?.trim() ? emailTo.trim() : null,
         overrides
       });
-      setEmailStatus({ type: 'success', message: 'Email sent.' });
+      setEmailStatus({ type: 'success', message: tr('calculator.status.emailSent') });
       setShowEmailModal(false);
     } catch (e) {
       const reason = e?.response?.data?.reason;
       const msg =
-        reason === 'email_not_configured' ? 'Email is not configured on server.' :
-        reason === 'forbidden' ? 'You do not have access to send this report.' :
-        reason === 'test_not_found' ? 'Test not found.' :
-        (e?.response?.data?.error || 'Failed to send email.');
+        reason === 'email_not_configured' ? tr('calculator.status.emailNotConfigured') :
+        reason === 'forbidden' ? tr('calculator.status.forbidden') :
+        reason === 'test_not_found' ? tr('calculator.status.testNotFound') :
+        (e?.response?.data?.error || tr('calculator.status.emailFailed'));
       setEmailStatus({ type: 'error', message: msg });
     } finally {
       setSendingEmail(false);
@@ -1208,23 +1217,22 @@ const LactateCurveCalculator = ({
   };
 
   // ── Save manual LT1/LT2 overrides to server ─────────────────────────────────
-  // Parse pace (mm:ss → seconds) or watts
-  const parseLtInput = (v) => {
-    const s = String(v || '').trim();
-    if (!s) return null;
-    const mmssParts = s.match(/^(\d+):(\d{1,2})$/);
-    if (mmssParts) return Number(mmssParts[1]) * 60 + Number(mmssParts[2]);
-    const n = Number(s);
-    return Number.isFinite(n) && n > 0 ? n : null;
+  // Every write of the pinned thresholds goes through here, so the page that
+  // holds the test hears about it too.
+  const persistLtOverrides = async (overrides) => {
+    const testId = mockData?._id;
+    await api.put(`/test/${testId}`, { thresholdOverrides: overrides });
+    setLtOverrides(overrides);
+    if (typeof onThresholdOverridesSaved === 'function') onThresholdOverridesSaved(testId, overrides);
   };
 
   const handleSaveLtOverrides = async () => {
     const testId = mockData?._id;
     if (!testId) return;
-    const lt1 = parseLtInput(ltEditValues.LTP1);
-    const lt2 = parseLtInput(ltEditValues.LTP2);
-    const la1 = ltEditLactates.LTP1 !== '' ? Number(ltEditLactates.LTP1) || null : null;
-    const la2 = ltEditLactates.LTP2 !== '' ? Number(ltEditLactates.LTP2) || null : null;
+    const lt1 = ltInputToStored(ltEditValues.LTP1);
+    const lt2 = ltInputToStored(ltEditValues.LTP2);
+    const la1 = ltEditLactates.LTP1 !== '' ? Number(String(ltEditLactates.LTP1).replace(',', '.')) || null : null;
+    const la2 = ltEditLactates.LTP2 !== '' ? Number(String(ltEditLactates.LTP2).replace(',', '.')) || null : null;
     const overrides = {
       LTP1: lt1, LTP2: lt2,
       LTP1_lactate: la1, LTP2_lactate: la2,
@@ -1232,12 +1240,11 @@ const LactateCurveCalculator = ({
     try {
       setSavingLtOverride(true);
       setLtOverrideStatus(null);
-      await api.put(`/test/${testId}`, { thresholdOverrides: overrides });
-      setLtOverrides(overrides);
-      setLtOverrideStatus({ type: 'success', msg: 'Saved' });
+      await persistLtOverrides(overrides);
+      setLtOverrideStatus({ type: 'success', msg: tr('common:status.saved') });
       setTimeout(() => setLtOverrideStatus(null), 3000);
     } catch (e) {
-      setLtOverrideStatus({ type: 'error', msg: e?.response?.data?.error || 'Save failed' });
+      setLtOverrideStatus({ type: 'error', msg: e?.response?.data?.error || tr('calculator.status.saveFailed') });
     } finally {
       setSavingLtOverride(false);
     }
@@ -1248,14 +1255,13 @@ const LactateCurveCalculator = ({
     if (!testId) return;
     try {
       setSavingLtOverride(true);
-      await api.put(`/test/${testId}`, { thresholdOverrides: { LTP1: null, LTP2: null, LTP1_lactate: null, LTP2_lactate: null } });
-      setLtOverrides({ LTP1: null, LTP2: null, LTP1_lactate: null, LTP2_lactate: null });
+      await persistLtOverrides({ LTP1: null, LTP2: null, LTP1_lactate: null, LTP2_lactate: null });
       setLtEditValues({ LTP1: '', LTP2: '' });
       setLtEditLactates({ LTP1: '', LTP2: '' });
-      setLtOverrideStatus({ type: 'success', msg: 'Overrides cleared' });
+      setLtOverrideStatus({ type: 'success', msg: tr('calculator.status.overridesCleared') });
       setTimeout(() => setLtOverrideStatus(null), 3000);
     } catch (e) {
-      setLtOverrideStatus({ type: 'error', msg: 'Clear failed' });
+      setLtOverrideStatus({ type: 'error', msg: tr('calculator.status.clearFailed') });
     } finally {
       setSavingLtOverride(false);
     }
@@ -1304,7 +1310,7 @@ const LactateCurveCalculator = ({
   // Open preview modal — generates blob URL for iframe
   const handleDownloadPdf = async () => {
     if (!gate('PDF Report Export', 'pro')) return;
-    if (!mockData) { setPdfStatus({ type: 'error', message: 'Missing test data.' }); return; }
+    if (!mockData) { setPdfStatus({ type: 'error', message: tr('calculator.status.missingTestData') }); return; }
     try {
       setPdfPreviewLoading(true);
       setPdfStatus(null);
@@ -1316,7 +1322,7 @@ const LactateCurveCalculator = ({
       setShowPdfPreview(true);
     } catch (e) {
       console.error('[handleDownloadPdf]', e);
-      setPdfStatus({ type: 'error', message: e?.message || 'Failed to generate PDF.' });
+      setPdfStatus({ type: 'error', message: e?.message || tr('calculator.status.pdfFailed') });
     } finally {
       setPdfPreviewLoading(false);
     }
@@ -1343,10 +1349,10 @@ const LactateCurveCalculator = ({
     try {
       setDownloadingPdf(true);
       await downloadLactateReportPdf(buildPdfParams());
-      setPdfStatus({ type: 'success', message: 'PDF downloaded.' });
+      setPdfStatus({ type: 'success', message: tr('calculator.status.pdfDownloaded') });
       setShowPdfPreview(false);
     } catch (e) {
-      setPdfStatus({ type: 'error', message: e?.message || 'Failed to generate PDF.' });
+      setPdfStatus({ type: 'error', message: e?.message || tr('calculator.status.pdfFailed') });
     } finally {
       setDownloadingPdf(false);
     }
@@ -1357,30 +1363,30 @@ const LactateCurveCalculator = ({
   // pressing "Update Preview" still reaches the athlete — same rule as Download.
   const handleEmailPdf = async () => {
     const testId = mockData?._id;
-    if (!testId) { setPdfStatus({ type: 'error', message: 'Missing test id.' }); return; }
+    if (!testId) { setPdfStatus({ type: 'error', message: tr('calculator.status.missingTestId') }); return; }
     try {
       setEmailingPdf(true);
       setPdfStatus(null);
       const blob = await generatePdfBlob(buildPdfParams());
       const pdfBase64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Could not read the generated PDF.'));
+        reader.onerror = () => reject(new Error(tr('calculator.status.pdfUnreadable')));
         reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
         reader.readAsDataURL(blob);
       });
       const { data } = await api.post(`/test/${testId}/email-pdf`, { pdfBase64 });
       const to = data?.recipients?.[0];
-      setPdfStatus({ type: 'success', message: to ? `Report sent to ${to}.` : 'Report sent.' });
+      setPdfStatus({ type: 'success', message: to ? tr('calculator.status.reportSentTo', { email: to }) : tr('calculator.status.reportSent') });
       setShowPdfPreview(false);
     } catch (e) {
       const reason = e?.response?.data?.reason;
       const msg =
-        reason === 'email_not_configured' ? 'Email is not configured on the server.' :
-        reason === 'email_notifications_disabled' ? 'This athlete has turned email notifications off.' :
-        reason === 'no_recipient_email' ? 'This athlete has no email address on file.' :
-        reason === 'forbidden' ? 'You do not have access to send this report.' :
-        reason === 'pdf_too_large' ? 'The PDF is too large to email.' :
-        (e?.response?.data?.error || e?.message || 'Failed to send the report.');
+        reason === 'email_not_configured' ? tr('calculator.status.emailNotConfiguredServer') :
+        reason === 'email_notifications_disabled' ? tr('calculator.status.notificationsOff') :
+        reason === 'no_recipient_email' ? tr('calculator.status.noRecipient') :
+        reason === 'forbidden' ? tr('calculator.status.forbidden') :
+        reason === 'pdf_too_large' ? tr('calculator.status.pdfTooLarge') :
+        (e?.response?.data?.error || e?.message || tr('calculator.status.reportFailed'));
       setPdfStatus({ type: 'error', message: msg });
     } finally {
       setEmailingPdf(false);
@@ -1405,14 +1411,14 @@ const LactateCurveCalculator = ({
     } catch (e) {
       if (e?.name === 'AbortError') return; // user dismissed the sheet
       console.error('[LactateCurveCalculator] Failed to open PDF:', e);
-      setPdfStatus({ type: 'error', message: e?.message || 'Could not open the PDF on this device.' });
+      setPdfStatus({ type: 'error', message: e?.message || tr('calculator.status.pdfOpenFailed') });
     }
   };
 
   // In the app the button opens the iOS sheet (Books, Files, Mail), not a tab.
   const openPdfLabel = canShareFiles(makePdfFile(new Blob([], { type: 'application/pdf' })))
-    ? 'Open full PDF'
-    : 'Open full PDF in browser';
+    ? tr('calculator.pdf.openFull')
+    : tr('calculator.pdf.openFullBrowser');
 
   const thresholds = calculateThresholds(mockDataWithOverrides);
   if (isThresholdDebugEnabled()) {
@@ -1423,7 +1429,9 @@ const LactateCurveCalculator = ({
       LTP2_La: thresholds.lactates?.['LTP2'],
     });
   }
-  const results = mockData.results;
+  // A last level stopped early is plotted where calculateThresholds reads it.
+  const results = withShortenedLastLevel(mockData);
+  const shortenedLevel = shortenedLastLevel(mockData);
 
   // Calculate training zones for visualization
   const zones = calculateZonesFromTest(mockDataWithOverrides);
@@ -1432,8 +1440,10 @@ const LactateCurveCalculator = ({
   // Sources, in priority order:
   //   1. Test-level `stageDurationSec` / `stageDistance` from the Protocol section
   //   2. Median of explicit per-row `duration` / `distanceMeters` values
-  // Cutoff = 60 % of the reference. Rows shorter than cutoff are excluded from
-  // the curve fit / LT1 / LT2 — same behaviour as recovery rows.
+  // Cutoff = 60 % of the reference. Rows shorter than cutoff are left off the
+  // chart and its curve fit; LT1/LT2 still read them, because the engine takes
+  // every stage measured. A last level stopped early is the exception: it stays,
+  // at its proportional load (see shortenedLastLevel in lactateThresholdEngine).
   //
   // CRITICAL fallback: if neither test-level setting nor per-row values are
   // present, both cutoffs stay at 0 and the row is ALWAYS kept. So tests
@@ -1474,12 +1484,13 @@ const LactateCurveCalculator = ({
     // AND distance independently because a swim might log only distance.
     // When the row's value is not set OR no reference exists, this is a
     // no-op (the row is kept).
+    const stoppedEarly = r.targetPower != null;
     const rowDur = Number(r.duration);
-    if (Number.isFinite(rowDur) && rowDur > 0 && shortStageCutoffSec > 0 && rowDur < shortStageCutoffSec) {
+    if (!stoppedEarly && Number.isFinite(rowDur) && rowDur > 0 && shortStageCutoffSec > 0 && rowDur < shortStageCutoffSec) {
       return false;
     }
     const rowDist = Number(r.distanceMeters);
-    if (Number.isFinite(rowDist) && rowDist > 0 && shortStageCutoffDist > 0 && rowDist < shortStageCutoffDist) {
+    if (!stoppedEarly && Number.isFinite(rowDist) && rowDist > 0 && shortStageCutoffDist > 0 && rowDist < shortStageCutoffDist) {
       return false;
     }
     const powerStr = r.power?.toString().trim();
@@ -1599,11 +1610,11 @@ const LactateCurveCalculator = ({
   if (validResults.length < 2) {
     console.warn('[LactateCurveCalculator] Not enough valid results:', validResults.length);
     return (
-      <TestSection id="lactate-curve" icon={PresentationChartLineIcon} tint="primary" title="Threshold analysis" meta={formatDate(mockData.date)}>
+      <TestSection id="lactate-curve" icon={PresentationChartLineIcon} tint="primary" title={tr('calculator.title')} meta={formatDate(mockData.date)}>
         <div className="text-center py-8">
-          <div className="text-slate-500">Not enough valid data points to display the curve</div>
+          <div className="text-slate-500">{tr('calculator.empty.title')}</div>
           <div className="text-sm text-slate-400 mt-2">
-            Need at least 2 valid measurements with both power/pace and lactate values
+            {tr('calculator.empty.hint')}
           </div>
         </div>
       </TestSection>
@@ -2064,11 +2075,11 @@ const LactateCurveCalculator = ({
     };
     
     const zoneNames = {
-      zone1: 'Zone 1 - Recovery',
-      zone2: 'Zone 2 - Aerobic',
-      zone3: 'Zone 3 - Tempo',
-      zone4: 'Zone 4 - Threshold',
-      zone5: 'Zone 5 - VO2max',
+      zone1: tr('calculator.zoneNames.zone1'),
+      zone2: tr('calculator.zoneNames.zone2'),
+      zone3: tr('calculator.zoneNames.zone3'),
+      zone4: tr('calculator.zoneNames.zone4'),
+      zone5: tr('calculator.zoneNames.zone5'),
     };
     
     const zoneDatasets = [];
@@ -2415,11 +2426,11 @@ const LactateCurveCalculator = ({
             return {
               key: zoneKey,
               name: {
-                zone1: 'Zone 1 - Recovery',
-                zone2: 'Zone 2 - Aerobic',
-                zone3: 'Zone 3 - Tempo',
-                zone4: 'Zone 4 - Threshold',
-                zone5: 'Zone 5 - VO2max',
+                zone1: tr('calculator.zoneNames.zone1'),
+                zone2: tr('calculator.zoneNames.zone2'),
+                zone3: tr('calculator.zoneNames.zone3'),
+                zone4: tr('calculator.zoneNames.zone4'),
+                zone5: tr('calculator.zoneNames.zone5'),
               }[zoneKey],
               power: zone,
               heartRate: zones.heartRate?.[zoneKey] || null,
@@ -2450,11 +2461,11 @@ const LactateCurveCalculator = ({
             return {
               key: zoneKey,
               name: {
-                zone1: 'Zone 1 - Recovery',
-                zone2: 'Zone 2 - Aerobic',
-                zone3: 'Zone 3 - Tempo',
-                zone4: 'Zone 4 - Threshold',
-                zone5: 'Zone 5 - VO2max',
+                zone1: tr('calculator.zoneNames.zone1'),
+                zone2: tr('calculator.zoneNames.zone2'),
+                zone3: tr('calculator.zoneNames.zone3'),
+                zone4: tr('calculator.zoneNames.zone4'),
+                zone5: tr('calculator.zoneNames.zone5'),
               }[zoneKey],
               power: {
                 min: minValue.toFixed(1),
@@ -2476,11 +2487,11 @@ const LactateCurveCalculator = ({
           return {
             key: zoneKey,
             name: {
-              zone1: 'Zone 1 - Recovery',
-              zone2: 'Zone 2 - Aerobic',
-              zone3: 'Zone 3 - Tempo',
-              zone4: 'Zone 4 - Threshold',
-              zone5: 'Zone 5 - VO2max',
+              zone1: tr('calculator.zoneNames.zone1'),
+              zone2: tr('calculator.zoneNames.zone2'),
+              zone3: tr('calculator.zoneNames.zone3'),
+              zone4: tr('calculator.zoneNames.zone4'),
+              zone5: tr('calculator.zoneNames.zone5'),
             }[zoneKey],
             power: zone,
             heartRate: zones.heartRate?.[zoneKey] || null,
@@ -2541,12 +2552,12 @@ const LactateCurveCalculator = ({
           text: isPaceSport ? 
             (inputMode === 'pace' ? 
               (isSwimming ? 
-                (unitSystem === 'imperial' ? 'Pace (min/100yd)' : 'Pace (min/100m)') :
-                (unitSystem === 'imperial' ? 'Pace (min/mile)' : 'Pace (min/km)')
+                (unitSystem === 'imperial' ? tr('calculator.axis.pace100yd') : tr('calculator.axis.pace100m')) :
+                (unitSystem === 'imperial' ? tr('calculator.axis.paceMile') : tr('calculator.axis.paceKm'))
               ) :
-              (unitSystem === 'imperial' ? 'Speed (mph)' : 'Speed (km/h)')
+              (unitSystem === 'imperial' ? tr('calculator.axis.speedMph') : tr('calculator.axis.speedKmh'))
             ) : 
-            'Power (W)' 
+            tr('calculator.axis.power') 
         },
         border: { dash: [6, 6] },
         grid: {
@@ -2590,7 +2601,7 @@ const LactateCurveCalculator = ({
               Math.abs(value - baseLactatePoint.x) < 0.01 &&
               !zonesVisible
             ) {
-              return 'Base Lactate';
+              return tr('calculator.chart.baseLactate');
             }
             if (isPaceSport) {
               if (inputMode === 'pace') {
@@ -2620,7 +2631,7 @@ const LactateCurveCalculator = ({
         type: 'linear',
         min: 0,
         max: maxYValue, // Use pre-calculated max from valid data points
-        title: { display: true, text: 'Lactate (mmol/L)' },
+        title: { display: true, text: tr('calculator.axis.lactate') },
         border: { dash: [6, 6] },
         grid: {
           color: "rgba(0, 0, 0, 0.15)",
@@ -2698,20 +2709,20 @@ const LactateCurveCalculator = ({
                   const minPace = formatZoneBoundaryPace(zone.power.min);
                   const maxPace = formatZoneBoundaryPace(zone.power.max);
                   const unit = isSwimming ? (unitSystem === 'imperial' ? '/100yd' : '/100m') : (unitSystem === 'imperial' ? '/mile' : '/km');
-                  labels.push(`Pace: ${minPace}${unit} - ${maxPace}${unit}`);
+                  labels.push(tr('calculator.chart.paceRange', { min: `${minPace}${unit}`, max: `${maxPace}${unit}` }));
                 } else {
                   // Speed mode: zone.power already contains converted speed values (min = slower, max = faster)
                   const minSpeed = typeof zone.power.min === 'string' ? zone.power.min : parseFloat(zone.power.min).toFixed(1);
                   const maxSpeed = typeof zone.power.max === 'string' ? zone.power.max : parseFloat(zone.power.max).toFixed(1);
                   const unit = unitSystem === 'imperial' ? ' mph' : ' km/h';
-                  labels.push(`Speed: ${minSpeed}${unit} - ${maxSpeed}${unit}`);
+                  labels.push(tr('calculator.chart.speedRange', { min: `${minSpeed}${unit}`, max: `${maxSpeed}${unit}` }));
                 }
               } else {
-                labels.push(`Power: ${zone.power.min}W - ${zone.power.max}W`);
+                labels.push(tr('calculator.chart.powerRange', { min: `${zone.power.min}W`, max: `${zone.power.max}W` }));
               }
               
               if (zone.heartRate) {
-                labels.push(`HR: ${zone.heartRate.min} - ${zone.heartRate.max} bpm`);
+                labels.push(tr('calculator.chart.hrRange', { min: zone.heartRate.min, max: zone.heartRate.max }));
               }
               
               return labels;
@@ -2722,7 +2733,7 @@ const LactateCurveCalculator = ({
             // Check if this is the base lactate point
             if (point && point.label === 'Base Lactate') {
               // For base lactate, show only the lactate value, not power/pace
-              return `Base Lactate: ${yVal.toFixed(2)} mmol/L`;
+              return tr('calculator.chart.baseLactateValue', { value: yVal.toFixed(2) });
             }
             
             // Enhanced display for LTP1 and LTP2 – same unit as X-axis (speed/pace/power)
@@ -2749,16 +2760,16 @@ const LactateCurveCalculator = ({
             // Add RPE/Borg and HR to tooltip if available
             let additionalInfo = [];
             if (point && point.rpe !== null && point.rpe !== undefined) {
-              const rpeLabel = rpeScale === 'borg' ? 'Borg' : 'RPE';
+              const rpeLabel = rpeScale === 'borg' ? 'Borg' : tr('common:metrics.rpe');
               additionalInfo.push(`${rpeLabel}: ${point.rpe}`);
             }
             if (point && point.heartRate !== null && point.heartRate !== undefined) {
-              additionalInfo.push(`HR: ${Math.round(point.heartRate)} bpm`);
+              additionalInfo.push(tr('calculator.chart.hrValue', { value: Math.round(point.heartRate) }));
             }
             
             // For LTP1/LTP2 thresholds
             if (isLTP1 || isLTP2) {
-              const thresholdLabel = isLTP1 ? 'LT1 (Aerobic Threshold)' : 'LT2 (Anaerobic Threshold)';
+              const thresholdLabel = isLTP1 ? tr('calculator.chart.lt1Full') : tr('calculator.chart.lt2Full');
               const mainLabel = `${thresholdLabel}: ${formattedValue} | ${yVal.toFixed(2)} mmol/L`;
               return additionalInfo.length > 0 
                 ? `${mainLabel} | ${additionalInfo.join(' | ')}`
@@ -2788,13 +2799,13 @@ const LactateCurveCalculator = ({
                 // Show zone info below the main tooltip
                 return [
                   '',
-                  `Zone: ${zone.name}`,
+                  tr('calculator.chart.zoneLine', { name: zone.name }),
                   isPaceSport 
                     ? (inputMode === 'pace' 
-                        ? `Pace: ${formatZoneBoundaryPace(zone.power.min)} - ${formatZoneBoundaryPace(zone.power.max)}`
-                        : `Speed: ${typeof zone.power.min === 'string' ? zone.power.min : parseFloat(zone.power.min).toFixed(1)} - ${typeof zone.power.max === 'string' ? zone.power.max : parseFloat(zone.power.max).toFixed(1)} ${unitSystem === 'imperial' ? 'mph' : 'km/h'}`)
-                    : `Power: ${zone.power.min}W - ${zone.power.max}W`,
-                  zone.heartRate ? `HR: ${zone.heartRate.min} - ${zone.heartRate.max} bpm` : null,
+                        ? tr('calculator.chart.paceRange', { min: formatZoneBoundaryPace(zone.power.min), max: formatZoneBoundaryPace(zone.power.max) })
+                        : tr('calculator.chart.speedRange', { min: typeof zone.power.min === 'string' ? zone.power.min : parseFloat(zone.power.min).toFixed(1), max: `${typeof zone.power.max === 'string' ? zone.power.max : parseFloat(zone.power.max).toFixed(1)} ${unitSystem === 'imperial' ? 'mph' : 'km/h'}` }))
+                    : tr('calculator.chart.powerRange', { min: `${zone.power.min}W`, max: `${zone.power.max}W` }),
+                  zone.heartRate ? tr('calculator.chart.hrRange', { min: zone.heartRate.min, max: zone.heartRate.max }) : null,
                 ].filter(Boolean);
               }
             }
@@ -2902,7 +2913,7 @@ const LactateCurveCalculator = ({
         type: 'linear',
         min: Math.max(0, hrMinX - hrXPadding),
         max: hrMaxX + hrXPadding,
-        title: { display: true, text: 'Lactate (mmol/L)' },
+        title: { display: true, text: tr('calculator.axis.lactate') },
         border: { dash: [6, 6] },
         grid: { color: 'rgba(0, 0, 0, 0.15)', borderDash: [4, 4], drawTicks: true },
       },
@@ -2910,7 +2921,7 @@ const LactateCurveCalculator = ({
         type: 'linear',
         min: Math.max(0, hrMinY - hrYPadding),
         max: Math.min(250, hrMaxY + hrYPadding),
-        title: { display: true, text: 'Heart rate (bpm) / Tepy' },
+        title: { display: true, text: tr('calculator.axis.heartRate') },
         border: { dash: [6, 6] },
         grid: { color: 'rgba(0, 0, 0, 0.15)', borderDash: [4, 4], drawTicks: true },
         ticks: { callback: (value) => `${Math.round(value)}` }
@@ -2941,8 +2952,8 @@ const LactateCurveCalculator = ({
             const x = ctx.parsed.x;
             const y = ctx.parsed.y;
             return ctx.dataset.label === 'Measured data'
-              ? `Lactate: ${x.toFixed(2)} mmol/L | HR: ${Math.round(y)} bpm`
-              : `${ctx.dataset.label}: Lactate ${x.toFixed(2)} mmol/L | HR ${Math.round(y)} bpm`;
+              ? tr('calculator.chart.hrPointMeasured', { lactate: x.toFixed(2), hr: Math.round(y) })
+              : tr('calculator.chart.hrPointMethod', { label: ctx.dataset.label === 'Polynomial Fit' ? tr('calculator.legend.polynomialFit') : ctx.dataset.label, lactate: x.toFixed(2), hr: Math.round(y) });
           },
         },
       },
@@ -2973,8 +2984,8 @@ const LactateCurveCalculator = ({
       <button
         onClick={() => setShowGlossary(true)}
         className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 touch-manipulation"
-        aria-label="Show glossary"
-        title="Training glossary"
+        aria-label={tr('calculator.header.showGlossary')}
+        title={tr('calculator.header.glossary')}
       >
         <InformationCircleIcon className="w-4 h-4" />
       </button>
@@ -2982,8 +2993,8 @@ const LactateCurveCalculator = ({
         <button
           onClick={() => setShowDataTable(!showDataTable)}
           className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 touch-manipulation"
-          aria-label={showDataTable ? "Expand curve" : "Show table"}
-          title={showDataTable ? "Expand curve to full width" : "Show data table"}
+          aria-label={showDataTable ? tr('calculator.header.expandCurve') : tr('calculator.header.showTable')}
+          title={showDataTable ? tr('calculator.header.expandCurveTitle') : tr('calculator.header.showTableTitle')}
         >
           {showDataTable ? <ArrowsPointingOutIcon className="w-4 h-4" /> : <ArrowsPointingInIcon className="w-4 h-4" />}
         </button>
@@ -2996,15 +3007,18 @@ const LactateCurveCalculator = ({
     if (v == null || !Number.isFinite(Number(v))) return '—';
     const n = Number(v);
     if (!isPaceSport) return `${Math.round(n)} W`;
-    if (dataIsSpeed) return `${n.toFixed(1)} ${unitSystem === 'imperial' ? 'mph' : 'km/h'}`;
+    if (speedInput) return `${storedXToChartX(n, chartXOpts).toFixed(1)} ${speedUnit}`;
     const unit = isSwimming
       ? (unitSystem === 'imperial' ? '/100yd' : '/100m')
       : (unitSystem === 'imperial' ? '/mi' : '/km');
     return `${formatZoneBoundaryPace(n)}${unit}`;
   };
+  const fmtLevelLoad = (v) => (isPaceSport && inputMode === 'speed'
+    ? `${convertPaceToSpeed(v, unitSystem, isSwimming).toFixed(1)} ${unitSystem === 'imperial' ? 'mph' : 'km/h'}`
+    : fmtThresholdX(Math.round(v)).replace(/^0/, ''));
   const demoRows = demoMode ? [
-    { key: 'LTP1', label: 'LT1', gloss: 'Aerobic threshold' },
-    { key: 'LTP2', label: 'LT2', gloss: 'Anaerobic threshold' },
+    { key: 'LTP1', label: 'LT1', gloss: tr('common:metrics.aerobicThreshold') },
+    { key: 'LTP2', label: 'LT2', gloss: tr('common:metrics.anaerobicThreshold') },
   ].map((r) => ({
     ...r,
     x: fmtThresholdX(thresholds?.[r.key]),
@@ -3028,19 +3042,19 @@ const LactateCurveCalculator = ({
           type="button"
           onClick={() => setChartView('hr')}
           className={`px-2.5 py-1.5 border-l border-slate-200 transition-colors touch-manipulation ${chartView === 'hr' ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-50'}`}
-          title="Heart rate vs lactate"
+          title={tr('calculator.toolbar.hrVsLactateTitle')}
         >
-          HR vs La
+          {tr('calculator.toolbar.hrVsLa')}
         </button>
       </div>
 
       <div className="flex items-center gap-1.5 text-[11px] text-slate-500 whitespace-nowrap">
-        <span className="uppercase tracking-wide font-semibold text-[10px] text-slate-400">Base</span>
+        <span className="uppercase tracking-wide font-semibold text-[10px] text-slate-400">{tr('calculator.toolbar.base')}</span>
         <span className={`font-semibold tabular-nums ${baseMissing ? 'text-rose-600' : 'text-slate-800'}`}>
           {mockData.baseLactate || 0} mmol/L
         </span>
         {baseMissing && (
-          <span className="px-1.5 py-0.5 text-[10px] bg-rose-100 text-rose-700 rounded font-semibold">Missing</span>
+          <span className="px-1.5 py-0.5 text-[10px] bg-rose-100 text-rose-700 rounded font-semibold">{tr('calculator.toolbar.missing')}</span>
         )}
       </div>
 
@@ -3049,10 +3063,10 @@ const LactateCurveCalculator = ({
           <button
             onClick={() => setShowLtOverridePanel(v => !v)}
             className={`${toolBtn} ${ltPinned ? 'bg-violet-50 border-violet-300 text-violet-800' : toolBtnIdle}`}
-            title="Manually pin LT1/LT2 threshold values"
+            title={tr('calculator.toolbar.pinTitle')}
           >
             <PencilSquareIcon className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>{ltPinned ? 'LT1/LT2 pinned' : 'Set LT1/LT2'}</span>
+            <span>{ltPinned ? tr('calculator.toolbar.pinned') : tr('calculator.toolbar.setLt')}</span>
           </button>
           <div data-tour="tour-lactate-share" className="flex items-center gap-2">
             <div className="flex flex-col gap-0.5">
@@ -3063,10 +3077,10 @@ const LactateCurveCalculator = ({
                 }}
                 disabled={sendingEmail}
                 className={`${toolBtn} ${sendingEmail ? toolBtnBusy : toolBtnIdle} ${!isPremium ? 'opacity-60' : ''}`}
-                title="Send report to email"
+                title={tr('calculator.toolbar.emailTitle')}
               >
                 <EnvelopeIcon className="w-4 h-4 flex-shrink-0" />
-                <span className="hidden sm:inline">{sendingEmail ? 'Sending…' : 'Email'}</span>
+                <span className="hidden sm:inline">{sendingEmail ? tr('calculator.toolbar.sending') : tr('common:people.email')}</span>
               </button>
               {emailStatus?.message && (
                 <div className={`text-[11px] ${emailStatus.type === 'success' ? 'text-emerald-600' : 'text-rose-600'}`}>
@@ -3079,10 +3093,10 @@ const LactateCurveCalculator = ({
                 onClick={handleDownloadPdf}
                 disabled={pdfPreviewLoading || downloadingPdf}
                 className={`${toolBtn} ${(pdfPreviewLoading || downloadingPdf) ? toolBtnBusy : toolBtnIdle}`}
-                title="Preview and download full report as PDF"
+                title={tr('calculator.toolbar.pdfTitle')}
               >
                 <DocumentArrowDownIcon className="w-4 h-4 flex-shrink-0" />
-                <span className="hidden sm:inline">{pdfPreviewLoading ? 'Preparing…' : 'PDF'}</span>
+                <span className="hidden sm:inline">{pdfPreviewLoading ? tr('calculator.toolbar.preparing') : 'PDF'}</span>
               </button>
               {pdfStatus?.message && (
                 <div className={`text-[11px] ${pdfStatus.type === 'success' ? 'text-emerald-600' : 'text-rose-600'}`}>
@@ -3101,11 +3115,11 @@ const LactateCurveCalculator = ({
       id="lactate-curve"
       icon={PresentationChartLineIcon}
       tint="primary"
-      title="Threshold analysis"
+      title={tr('calculator.title')}
       meta={[trainingTitle, formatDate(mockData.date)].filter(Boolean).join(' · ')}
       subtitle={demoMode
-        ? "LT1 where lactate first leaves baseline, LT2 where it runs away."
-        : "LT1 where lactate first leaves baseline, LT2 where it runs away — every method side by side."}
+        ? tr('calculator.subtitleDemo')
+        : tr('calculator.subtitle')}
       actions={headerActions}
       toolbar={toolbar}
       collapsible
@@ -3139,20 +3153,16 @@ const LactateCurveCalculator = ({
                   const overrides = { LTP1, LTP2, LTP1_lactate, LTP2_lactate };
                   try {
                     setSavingLtOverride(true);
-                    await api.put(`/test/${testId}`, { thresholdOverrides: overrides });
-                    setLtOverrides(overrides);
-                    setLtEditValues({
-                      LTP1: LTP1 != null ? String(Math.round(LTP1)) : '',
-                      LTP2: LTP2 != null ? String(Math.round(LTP2)) : '',
-                    });
+                    await persistLtOverrides(overrides);
+                    setLtEditValues({ LTP1: ltStoredToInput(LTP1), LTP2: ltStoredToInput(LTP2) });
                     setLtEditLactates({
                       LTP1: LTP1_lactate != null ? LTP1_lactate.toFixed(2) : '',
                       LTP2: LTP2_lactate != null ? LTP2_lactate.toFixed(2) : '',
                     });
-                    setLtOverrideStatus({ type: 'success', msg: 'Pinned to method' });
+                    setLtOverrideStatus({ type: 'success', msg: tr('calculator.status.pinnedToMethod') });
                     setTimeout(() => setLtOverrideStatus(null), 3000);
                   } catch (e) {
-                    setLtOverrideStatus({ type: 'error', msg: e?.response?.data?.error || 'Save failed' });
+                    setLtOverrideStatus({ type: 'error', msg: e?.response?.data?.error || tr('calculator.status.saveFailed') });
                   } finally {
                     setSavingLtOverride(false);
                   }
@@ -3171,7 +3181,7 @@ const LactateCurveCalculator = ({
                 <svg className={`w-3 h-3 transition-transform ${showPreTest ? '' : '-rotate-90'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
                   <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
-                Pre-test training
+                {tr('calculator.chips.preTest')}
               </button>
               <button
                 type="button"
@@ -3185,7 +3195,7 @@ const LactateCurveCalculator = ({
                 <svg className={`w-3 h-3 transition-transform ${showCoach ? '' : '-rotate-90'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
                   <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
-                Test coach
+                {tr('calculator.chips.testCoach')}
               </button>
             </div>
 
@@ -3241,7 +3251,7 @@ const LactateCurveCalculator = ({
 
           // Given user's typed input → internal units → look up lactate on the poly curve
           const lookupLactate = (rawInput) => {
-            const x = parseLtInput(rawInput);
+            const x = ltInputToStored(rawInput);
             if (x == null) return null;
             const la = interpY(x, polyPointsRaw);
             return la != null ? Math.max(0, la) : null;
@@ -3263,15 +3273,15 @@ const LactateCurveCalculator = ({
           return (
             <div className="mx-0 mb-3 p-3 rounded-xl border border-violet-200 bg-violet-50 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-violet-900">Manual threshold override</p>
-                <p className="text-xs text-violet-500">{isPaceSport ? 'Pace mm:ss · lactate mmol/L' : 'Watts · lactate mmol/L'}</p>
+                <p className="text-xs font-semibold text-violet-900">{tr('calculator.override.title')}</p>
+                <p className="text-xs text-violet-500">{speedInput ? tr('calculator.override.unitsSpeed', { unit: speedUnit }) : isPaceSport ? tr('calculator.override.unitsPace') : tr('calculator.override.unitsWatts')}</p>
               </div>
 
               {/* Auto reference row — clickable to restore auto values */}
               <div className="flex gap-3 text-xs">
                 {[
-                  { key: 'LTP1', label: 'Auto LT1', accent: 'green' },
-                  { key: 'LTP2', label: 'Auto LT2', accent: 'red' },
+                  { key: 'LTP1', label: tr('calculator.override.autoLt1'), accent: 'green' },
+                  { key: 'LTP2', label: tr('calculator.override.autoLt2'), accent: 'red' },
                 ].map(({ key, label, accent }) => {
                   const autoX = rawThresholds?.[key] ?? thresholds[key];
                   const autoLa = rawThresholds?.lactates?.[key];
@@ -3279,7 +3289,7 @@ const LactateCurveCalculator = ({
                   const autoXStr = autoX != null
                     ? (isPaceSport && inputMode === 'pace'
                         ? formatSecondsToMMSS(paceSecondsToDisplaySeconds(autoX, { isSwimming, unitSystem, testRunPerMileStorage }))
-                        : `${Math.round(autoX)} W`)
+                        : fmtThresholdX(autoX))
                     : null;
                   const isActive = ltOverrides[key] != null;
                   const borderC = accent === 'green' ? 'border-green-200 hover:border-green-400' : 'border-red-200 hover:border-red-400';
@@ -3288,11 +3298,10 @@ const LactateCurveCalculator = ({
                     <button
                       key={key}
                       type="button"
-                      title="Click to use this auto value"
+                      title={tr('calculator.override.useAutoTitle')}
                       onClick={() => {
                         if (autoX == null) return;
-                        const displayStr = autoXStr;
-                        setLtEditValues(prev => ({ ...prev, [key]: isPaceSport && inputMode === 'pace' ? displayStr : String(Math.round(autoX)) }));
+                        setLtEditValues(prev => ({ ...prev, [key]: ltStoredToInput(autoX) }));
                         setLtEditLactates(prev => ({ ...prev, [key]: autoLa != null ? autoLa.toFixed(2) : '' }));
                       }}
                       className={`flex-1 text-left px-2 py-1.5 rounded-lg border bg-white transition-colors ${isActive ? 'opacity-60' : ''} ${borderC}`}
@@ -3303,7 +3312,7 @@ const LactateCurveCalculator = ({
                         {autoLa != null ? <span className="text-violet-500"> · {autoLa.toFixed(2)} mmol/L</span> : ''}
                         {autoHR != null ? <span className="text-violet-400"> · {Math.round(autoHR)} bpm</span> : ''}
                       </div>
-                      <div className="text-[9px] text-violet-400 mt-0.5">click to use</div>
+                      <div className="text-[9px] text-violet-400 mt-0.5">{tr('calculator.override.clickToUse')}</div>
                     </button>
                   );
                 })}
@@ -3312,8 +3321,8 @@ const LactateCurveCalculator = ({
               {/* Input columns */}
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { key: 'LTP1', label: 'LT1 (Aerobic)', accent: 'green' },
-                  { key: 'LTP2', label: 'LT2 (Anaerobic)', accent: 'red' },
+                  { key: 'LTP1', label: tr('calculator.override.lt1Aerobic'), accent: 'green' },
+                  { key: 'LTP2', label: tr('calculator.override.lt2Anaerobic'), accent: 'red' },
                 ].map(({ key, label, accent }) => {
                   const la = effectiveLactate(key);
                   const hr = lookupHR(la);
@@ -3327,7 +3336,7 @@ const LactateCurveCalculator = ({
                       {/* Pace / Watts */}
                       <div>
                         <label className="text-[10px] text-violet-600 font-medium uppercase tracking-wide mb-0.5 block">
-                          {isPaceSport ? 'Pace' : 'Power (W)'}
+                          {speedInput ? tr('calculator.override.speedLabel', { unit: speedUnit }) : isPaceSport ? tr('common:metrics.pace') : tr('calculator.axis.power')}
                         </label>
                         <input
                           type="text"
@@ -3343,7 +3352,7 @@ const LactateCurveCalculator = ({
                               setLtEditLactates(prev => ({ ...prev, [key]: '' }));
                             }
                           }}
-                          placeholder={isPaceSport ? 'e.g. 4:15' : 'e.g. 280'}
+                          placeholder={tr('calculator.override.example', { value: speedInput ? '12.5' : isPaceSport ? '4:15' : '280' })}
                           className={`w-full px-2 py-1.5 text-sm border ${borderAccent} rounded-lg bg-white focus:outline-none focus:ring-2`}
                         />
                       </div>
@@ -3351,7 +3360,7 @@ const LactateCurveCalculator = ({
                       {/* Lactate — editable, auto-filled from curve */}
                       <div>
                         <label className="text-[10px] text-violet-600 font-medium uppercase tracking-wide mb-0.5 block">
-                          Lactate (mmol/L)
+                          {tr('calculator.axis.lactate')}
                         </label>
                         <input
                           type="number"
@@ -3359,7 +3368,7 @@ const LactateCurveCalculator = ({
                           min="0"
                           value={ltEditLactates[key]}
                           onChange={e => setLtEditLactates(prev => ({ ...prev, [key]: e.target.value }))}
-                          placeholder="auto"
+                          placeholder={tr('calculator.override.auto')}
                           className="w-full px-2 py-1.5 text-sm border border-violet-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-violet-400"
                         />
                       </div>
@@ -3371,16 +3380,16 @@ const LactateCurveCalculator = ({
                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                           </svg>
                           <span className="font-semibold">{Math.round(hr)} bpm</span>
-                          <span className="text-violet-400">from curve</span>
+                          <span className="text-violet-400">{tr('calculator.override.fromCurve')}</span>
                         </div>
                       )}
 
                       {/* Pinned badge */}
                       {ltOverrides[key] != null && (
                         <span className="text-[10px] text-violet-600 bg-violet-100 rounded px-1.5 py-0.5 self-start">
-                          Pinned: {isPaceSport && inputMode === 'pace'
+                          {tr('calculator.override.pinnedValue', { value: isPaceSport && inputMode === 'pace'
                             ? formatSecondsToMMSS(paceSecondsToDisplaySeconds(ltOverrides[key], { isSwimming, unitSystem, testRunPerMileStorage }))
-                            : `${Math.round(ltOverrides[key])} W`}
+                            : fmtThresholdX(ltOverrides[key]) })}
                         </span>
                       )}
                     </div>
@@ -3394,7 +3403,7 @@ const LactateCurveCalculator = ({
                   disabled={savingLtOverride}
                   className="px-3 py-1.5 text-xs font-semibold bg-violet-700 text-white rounded-lg hover:bg-violet-800 disabled:opacity-50 transition-colors"
                 >
-                  {savingLtOverride ? 'Saving…' : 'Save & apply'}
+                  {savingLtOverride ? tr('common:actions.saving') : tr('calculator.override.saveApply')}
                 </button>
                 {(ltOverrides.LTP1 != null || ltOverrides.LTP2 != null) && (
                   <button
@@ -3402,7 +3411,7 @@ const LactateCurveCalculator = ({
                     disabled={savingLtOverride}
                     className="px-3 py-1.5 text-xs font-semibold bg-white border border-violet-300 text-violet-700 rounded-lg hover:bg-violet-50 disabled:opacity-50 transition-colors"
                   >
-                    Reset to auto
+                    {tr('calculator.override.resetAuto')}
                   </button>
                 )}
                 {ltOverrideStatus && (
@@ -3412,12 +3421,18 @@ const LactateCurveCalculator = ({
                 )}
               </div>
               <p className="text-[10px] text-violet-500 leading-relaxed">
-                Lactate is auto-filled from the curve — you can override it manually. HR is always derived from the curve.
+                {tr('calculator.override.hint')}
               </p>
             </div>
           );
         })()}
-        
+
+        {shortenedLevel && (
+          <p className="mb-2 text-[11px] text-gray-500 leading-snug">
+            {shortenedLevelNote(shortenedLevel, fmtLevelLoad, tc)}
+          </p>
+        )}
+
         <div className="flex flex-col lg:flex-row gap-4">
           <div
             className={(showDataTable || demoMode) ? "flex-1 min-w-0" : "w-full"}
@@ -3432,8 +3447,8 @@ const LactateCurveCalculator = ({
             {showHRViewPlaceholder ? (
               <div className="h-full flex items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-center p-6">
                 <div>
-                  <p className="text-gray-600 font-medium">No heart rate data for this test</p>
-                  <p className="text-sm text-gray-500 mt-1">Add heart rate (bpm) to at least 2 steps to see Heart rate vs lactate.</p>
+                  <p className="text-gray-600 font-medium">{tr('calculator.hrEmpty.title')}</p>
+                  <p className="text-sm text-gray-500 mt-1">{tr('calculator.hrEmpty.hint')}</p>
                 </div>
               </div>
             ) : (
@@ -3478,14 +3493,14 @@ const LactateCurveCalculator = ({
                 <DataTable mockData={mockDataWithOverrides} />
                 {Number.isFinite(thresholds?.confidence) && (
                   <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-100 bg-white/60 text-xs text-gray-600">
-                    <span className="font-medium text-gray-700">Threshold confidence:</span>
+                    <span className="font-medium text-gray-700">{tr('calculator.confidence.label')}</span>
                     <span
                       className="relative group inline-flex items-center justify-center w-4 h-4 rounded-full bg-gray-200 text-gray-500 cursor-help text-[10px] font-bold flex-shrink-0"
                       tabIndex={0}
                     >
                       ?
                       <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 rounded-xl bg-gray-900 px-3 py-2 text-white text-[11px] leading-snug opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity z-50 shadow-xl">
-                        Score 0–100: how closely OBLA 4.0, modified D-max and IAT agreed on LT2, how many stages the test had, whether it reached 4 mmol/L, how clean the readings were, and whether LT2/LT1 is a ratio a human produces. Higher = more reliable thresholds.
+                        {tr('calculator.confidence.help')}
                         <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
                       </span>
                     </span>
@@ -3512,43 +3527,48 @@ const LactateCurveCalculator = ({
                     {thresholds.engine.notes.map((note) => <li key={note}>· {note}</li>)}
                   </ul>
                 )}
+                {zones?.heartRateNote && (
+                  <p className="mt-1.5 px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 text-[11px] text-amber-900 leading-snug">
+                    {zones.heartRateNote}
+                  </p>
+                )}
               </div>
             </>
           )}
 
           {thresholds?.testAnalysis && (
             <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 sm:p-4 text-sm space-y-3">
-              <div className="font-semibold text-indigo-900 text-base">Test quality &amp; protocol analysis</div>
+              <div className="font-semibold text-indigo-900 text-base">{tr('calculator.analysis.title')}</div>
               <p className="text-xs text-indigo-800/90">
-                Heuristic model (breakpoint + baseline rules). Shown alongside classic LTP1/LTP2 in the table — use both for context.
+                {tr('calculator.analysis.intro')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {thresholds.testAnalysis.flags?.highBaselineLactate && (
-                  <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-medium">High baseline La</span>
+                  <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-medium">{tr('calculator.analysis.flagHighBaseline')}</span>
                 )}
                 {thresholds.testAnalysis.flags?.sharpRise && (
-                  <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 text-xs font-medium">Sharp lactate rise</span>
+                  <span className="px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 text-xs font-medium">{tr('calculator.analysis.flagSharpRise')}</span>
                 )}
                 {thresholds.testAnalysis.flags?.poorLt1Detectability && (
-                  <span className="px-2 py-0.5 rounded-md bg-gray-200 text-gray-800 text-xs font-medium">Low LT1 detectability</span>
+                  <span className="px-2 py-0.5 rounded-md bg-gray-200 text-gray-800 text-xs font-medium">{tr('calculator.analysis.flagLowLt1')}</span>
                 )}
                 {!thresholds.testAnalysis.loadMonotonicOk && (
-                  <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-900 text-xs font-medium">Non-monotonic load</span>
+                  <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-900 text-xs font-medium">{tr('calculator.analysis.flagNonMonotonic')}</span>
                 )}
                 {!thresholds.testAnalysis.hrMonotonicOk && (
-                  <span className="px-2 py-0.5 rounded-md bg-orange-100 text-orange-900 text-xs font-medium">HR not steadily rising</span>
+                  <span className="px-2 py-0.5 rounded-md bg-orange-100 text-orange-900 text-xs font-medium">{tr('calculator.analysis.flagHrNotRising')}</span>
                 )}
               </div>
               <div className="text-xs text-gray-700 space-y-1">
                 <div>
-                  Baseline (analysis): <span className="font-medium">{Number(thresholds.testAnalysis.baselineLactate).toFixed(2)}</span> mmol/L
+                  <Trans i18nKey="testAnalysis:calculator.analysis.baseline" values={{ value: Number(thresholds.testAnalysis.baselineLactate).toFixed(2) }} components={{ b: <span className="font-medium" /> }} />
                   {thresholds.testAnalysis.baselineLevel && (
-                    <span className="text-gray-500"> — {thresholds.testAnalysis.baselineLevel}</span>
+                    <span className="text-gray-500"> — {tr(`calculator.baselineLevel.${thresholds.testAnalysis.baselineLevel}`, { defaultValue: thresholds.testAnalysis.baselineLevel })}</span>
                   )}
                 </div>
                 {thresholds.testAnalysis.lt1 && (
                   <div>
-                    LT1 (analysis):{' '}
+                    {tr('calculator.analysis.lt1Label')}{' '}
                     <span className="font-medium">
                       {isPaceSport && inputMode === 'pace'
                         ? formatSecondsToMMSS(
@@ -3559,23 +3579,23 @@ const LactateCurveCalculator = ({
                             })
                           )
                         : isPaceSport && inputMode === 'speed'
-                          ? `${Number(thresholds.testAnalysis.lt1.power).toFixed(1)} ${unitSystem === 'imperial' ? 'mph' : 'km/h'}`
+                          ? fmtThresholdX(thresholds.testAnalysis.lt1.power)
                           : `${Math.round(thresholds.testAnalysis.lt1.power)} W`}
                     </span>
                     {thresholds.testAnalysis.lt1.hr != null && (
-                      <span className="text-gray-600"> · HR {Math.round(thresholds.testAnalysis.lt1.hr)} · La {Number(thresholds.testAnalysis.lt1.lactate).toFixed(2)}</span>
+                      <span className="text-gray-600">{' '}{tr('calculator.analysis.hrLa', { hr: Math.round(thresholds.testAnalysis.lt1.hr), lactate: Number(thresholds.testAnalysis.lt1.lactate).toFixed(2) })}</span>
                     )}
                     <span className={` ml-1 text-xs font-semibold ${
                       thresholds.testAnalysis.lt1.confidence === 'high' ? 'text-emerald-700' :
                       thresholds.testAnalysis.lt1.confidence === 'medium' ? 'text-amber-700' : 'text-red-700'
                     }`}>
-                      ({thresholds.testAnalysis.lt1.confidence})
+                      ({tr(`calculator.confidence.${thresholds.testAnalysis.lt1.confidence}`, { defaultValue: thresholds.testAnalysis.lt1.confidence })})
                     </span>
                   </div>
                 )}
                 {thresholds.testAnalysis.lt2 && (
                   <div>
-                    LT2 (analysis @ 4.0 mmol):{' '}
+                    {tr('calculator.analysis.lt2Label')}{' '}
                     <span className="font-medium">
                       {isPaceSport && inputMode === 'pace'
                         ? formatSecondsToMMSS(
@@ -3586,17 +3606,17 @@ const LactateCurveCalculator = ({
                             })
                           )
                         : isPaceSport && inputMode === 'speed'
-                          ? `${Number(thresholds.testAnalysis.lt2.power).toFixed(1)} ${unitSystem === 'imperial' ? 'mph' : 'km/h'}`
+                          ? fmtThresholdX(thresholds.testAnalysis.lt2.power)
                           : `${Math.round(thresholds.testAnalysis.lt2.power)} W`}
                     </span>
                     {thresholds.testAnalysis.lt2.hr != null && (
-                      <span className="text-gray-600"> · HR {Math.round(thresholds.testAnalysis.lt2.hr)}</span>
+                      <span className="text-gray-600">{' '}{tr('calculator.analysis.hrOnly', { hr: Math.round(thresholds.testAnalysis.lt2.hr) })}</span>
                     )}
                     <span className={` ml-1 text-xs font-semibold ${
                       thresholds.testAnalysis.lt2.confidence === 'high' ? 'text-emerald-700' :
                       thresholds.testAnalysis.lt2.confidence === 'medium' ? 'text-amber-700' : 'text-red-700'
                     }`}>
-                      ({thresholds.testAnalysis.lt2.confidence})
+                      ({tr(`calculator.confidence.${thresholds.testAnalysis.lt2.confidence}`, { defaultValue: thresholds.testAnalysis.lt2.confidence })})
                     </span>
                   </div>
                 )}
@@ -3642,34 +3662,34 @@ const LactateCurveCalculator = ({
           <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
             <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-sm sm:text-base font-semibold text-gray-900">Send report to email</div>
+                <div className="text-sm sm:text-base font-semibold text-gray-900">{tr('calculator.toolbar.emailTitle')}</div>
                 <div className="text-xs text-gray-500 truncate">
-                  {mockData?.title ? mockData.title : 'Lactate test'} • {formatDate(mockData?.date)}
+                  {mockData?.title ? mockData.title : tr('calculator.email.defaultTitle')} • {formatDate(mockData?.date)}
                 </div>
               </div>
               <button
                 onClick={() => setShowEmailModal(false)}
                 className="px-3 py-2 text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-200 transition-colors"
               >
-                Close
+                {tr('common:actions.close')}
               </button>
             </div>
 
             <div className="p-4 sm:p-5 space-y-4 max-h-[75vh] overflow-auto">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Recipient email (optional)</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">{tr('calculator.email.recipient')}</label>
                 <input
                   value={emailTo}
                   onChange={(e) => setEmailTo(e.target.value)}
-                  placeholder="Leave empty to use your account email"
+                  placeholder={tr('calculator.email.recipientPlaceholder')}
                   className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
 
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
-                <div className="text-sm font-semibold text-gray-900 mb-2">Zones (editable)</div>
+                <div className="text-sm font-semibold text-gray-900 mb-2">{tr('calculator.email.zonesEditable')}</div>
                 {!zoneOverride ? (
-                  <div className="text-sm text-gray-600">Zones could not be calculated for this test.</div>
+                  <div className="text-sm text-gray-600">{tr('calculator.email.noZones')}</div>
                 ) : (
                   <div className="space-y-3">
                     {['zone1','zone2','zone3','zone4','zone5'].map((zKey) => {
@@ -3677,7 +3697,7 @@ const LactateCurveCalculator = ({
                       const main = sportKey === 'bike' ? zoneOverride.power?.[zKey] : zoneOverride.pace?.[zKey];
                       const hr = zoneOverride.heartRate?.[zKey];
                       const lactate = zoneOverride.lactate?.[zKey];
-                      const mainLabel = chartPrimaryIntensityLabel;
+                      const mainLabel = chartPrimaryIntensityLabel === 'Power' ? tr('common:metrics.power') : chartPrimaryIntensityLabel === 'Speed' ? tr('common:metrics.speed') : tr('common:metrics.pace');
 
                       const setMain = (field, val) => {
                         setZoneOverride((prev) => {
@@ -3728,47 +3748,47 @@ const LactateCurveCalculator = ({
                                 value={main?.min ?? ''}
                                 onChange={(e) => setMain('min', e.target.value)}
                                 className="px-3 py-2 rounded-lg border border-gray-200 text-sm"
-                                placeholder="min"
+                                placeholder={tr('calculator.zonesEdit.min')}
                               />
                               <input
                                 value={main?.max ?? ''}
                                 onChange={(e) => setMain('max', e.target.value)}
                                 className="px-3 py-2 rounded-lg border border-gray-200 text-sm"
-                                placeholder="max"
+                                placeholder={tr('calculator.zonesEdit.max')}
                               />
                             </div>
                           </div>
                           <div className="sm:col-span-3">
-                            <div className="text-[11px] font-semibold text-gray-600 mb-1">HR</div>
+                            <div className="text-[11px] font-semibold text-gray-600 mb-1">{tr('common:metrics.hr')}</div>
                             <div className="grid grid-cols-2 gap-2">
                               <input
                                 value={hr?.min ?? ''}
                                 onChange={(e) => setHr('min', e.target.value)}
                                 className="px-3 py-2 rounded-lg border border-gray-200 text-sm"
-                                placeholder="min"
+                                placeholder={tr('calculator.zonesEdit.min')}
                               />
                               <input
                                 value={hr?.max ?? ''}
                                 onChange={(e) => setHr('max', e.target.value)}
                                 className="px-3 py-2 rounded-lg border border-gray-200 text-sm"
-                                placeholder="max"
+                                placeholder={tr('calculator.zonesEdit.max')}
                               />
                             </div>
                           </div>
                           <div className="sm:col-span-3">
-                            <div className="text-[11px] font-semibold text-gray-600 mb-1">Lactate</div>
+                            <div className="text-[11px] font-semibold text-gray-600 mb-1">{tr('common:metrics.lactate')}</div>
                             <div className="grid grid-cols-2 gap-2">
                               <input
                                 value={lactate?.min ?? ''}
                                 onChange={(e) => setLactate('min', e.target.value)}
                                 className="px-3 py-2 rounded-lg border border-gray-200 text-sm"
-                                placeholder="min"
+                                placeholder={tr('calculator.zonesEdit.min')}
                               />
                               <input
                                 value={lactate?.max ?? ''}
                                 onChange={(e) => setLactate('max', e.target.value)}
                                 className="px-3 py-2 rounded-lg border border-gray-200 text-sm"
-                                placeholder="max"
+                                placeholder={tr('calculator.zonesEdit.max')}
                               />
                             </div>
                           </div>
@@ -3791,7 +3811,7 @@ const LactateCurveCalculator = ({
                 onClick={() => setShowEmailModal(false)}
                 className="px-3 py-2 text-xs sm:text-sm bg-white hover:bg-gray-50 rounded-lg border border-gray-200 transition-colors"
               >
-                Cancel
+                {tr('common:actions.cancel')}
               </button>
               <button
                 onClick={handleSendEmail}
@@ -3802,7 +3822,7 @@ const LactateCurveCalculator = ({
                     : 'bg-primary text-white border-primary hover:opacity-90'
                 }`}
               >
-                {sendingEmail ? 'Sending…' : 'Send email'}
+                {sendingEmail ? tr('calculator.toolbar.sending') : tr('calculator.email.send')}
               </button>
             </div>
           </div>
@@ -3823,13 +3843,13 @@ const LactateCurveCalculator = ({
             <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-gray-100 flex-shrink-0 bg-white z-10"
               style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
               <div className="min-w-0">
-                <div className="text-sm sm:text-base font-semibold text-gray-900">PDF Preview</div>
-                <div className="text-xs text-gray-400 truncate">{mockData?.title || 'Lactate Report'} · {formatDate(mockData?.date)}</div>
+                <div className="text-sm sm:text-base font-semibold text-gray-900">{tr('calculator.pdf.preview')}</div>
+                <div className="text-xs text-gray-400 truncate">{mockData?.title || tr('calculator.pdf.defaultTitle')} · {formatDate(mockData?.date)}</div>
               </div>
               <button
                 onClick={() => setShowPdfPreview(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 transition-colors text-gray-600 touch-manipulation flex-shrink-0"
-                aria-label="Close PDF preview"
+                aria-label={tr('calculator.pdf.closePreview')}
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
@@ -3846,7 +3866,7 @@ const LactateCurveCalculator = ({
                   <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
                     <div className="flex flex-col items-center gap-2">
                       <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                      <span className="text-sm text-gray-500">Generating preview…</span>
+                      <span className="text-sm text-gray-500">{tr('calculator.pdf.generating')}</span>
                     </div>
                   </div>
                 )}
@@ -3863,7 +3883,7 @@ const LactateCurveCalculator = ({
                         >
                           <div className="flex flex-col items-center justify-center h-full gap-3 p-6 text-center">
                             <svg className="w-12 h-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                            <p className="text-sm text-gray-500">PDF preview not supported in this browser.</p>
+                            <p className="text-sm text-gray-500">{tr('calculator.pdf.notSupported')}</p>
                           </div>
                         </object>
                       </div>
@@ -3883,7 +3903,7 @@ const LactateCurveCalculator = ({
                         which can leave the embedded viewer with nothing to scroll. */}
                     <iframe
                       src={pdfPreviewUrl}
-                      title="PDF Preview"
+                      title={tr('calculator.pdf.preview')}
                       className="hidden md:block absolute inset-0 w-full h-full border-0"
                     />
                   </>
@@ -3896,26 +3916,26 @@ const LactateCurveCalculator = ({
 
                   {/* Custom analysis (overrides the auto-generated paragraph) */}
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Analysis (override)</label>
-                    <p className="text-xs text-gray-400 mb-2">Leave blank for auto-generated text. Filled text replaces the Analysis paragraph in the PDF.</p>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">{tr('calculator.pdf.analysisLabel')}</label>
+                    <p className="text-xs text-gray-400 mb-2">{tr('calculator.pdf.analysisHint')}</p>
                     <textarea
                       value={pdfCustomAnalysis}
                       onChange={(e) => setPdfCustomAnalysis(e.target.value)}
                       rows={5}
-                      placeholder="Write your own analysis to replace the default text…"
+                      placeholder={tr('calculator.pdf.analysisPlaceholder')}
                       className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
 
                   {/* Custom note (appended after analysis) */}
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Coach / Athlete Notes</label>
-                    <p className="text-xs text-gray-400 mb-2">Appended after the Analysis paragraph.</p>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">{tr('calculator.pdf.notesLabel')}</label>
+                    <p className="text-xs text-gray-400 mb-2">{tr('calculator.pdf.notesHint')}</p>
                     <textarea
                       value={pdfCustomNote}
                       onChange={(e) => setPdfCustomNote(e.target.value)}
                       rows={4}
-                      placeholder="Add notes, observations, training recommendations…"
+                      placeholder={tr('calculator.pdf.notesPlaceholder')}
                       className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </div>
@@ -3923,8 +3943,8 @@ const LactateCurveCalculator = ({
                   {/* Previous test comparison selector */}
                   {allPrevTests.length > 0 && (
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">Compare with previous tests</label>
-                      <p className="text-xs text-gray-400 mb-2">Select up to 2 tests to compare in the report.</p>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">{tr('calculator.pdf.compareLabel')}</label>
+                      <p className="text-xs text-gray-400 mb-2">{tr('calculator.pdf.compareHint')}</p>
                       <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
                         {allPrevTests.map((t) => {
                           const isSelected = selectedCompareIds.includes(t._id);
@@ -3961,7 +3981,7 @@ const LactateCurveCalculator = ({
                   {/* Zone overrides */}
                   {zoneOverride && (
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-2">Training Zones</label>
+                      <label className="block text-xs font-semibold text-gray-700 mb-2">{tr('calculator.pdf.zonesLabel')}</label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2">
                         {['zone1','zone2','zone3','zone4','zone5'].map((zKey, zi) => {
                           const zNum = zKey.replace('zone','');
@@ -3995,14 +4015,14 @@ const LactateCurveCalculator = ({
                               </div>
                               <div className="grid grid-cols-2 gap-1">
                                 <input value={main?.min ?? ''} onChange={e => setMain('min', e.target.value)}
-                                  className="px-2 py-1.5 text-xs border border-gray-200 rounded" placeholder="min" />
+                                  className="px-2 py-1.5 text-xs border border-gray-200 rounded" placeholder={tr('calculator.zonesEdit.min')} />
                                 <input value={main?.max ?? ''} onChange={e => setMain('max', e.target.value)}
-                                  className="px-2 py-1.5 text-xs border border-gray-200 rounded" placeholder="max" />
+                                  className="px-2 py-1.5 text-xs border border-gray-200 rounded" placeholder={tr('calculator.zonesEdit.max')} />
                                 {hr != null && <>
                                   <input value={hr?.min ?? ''} onChange={e => setHr('min', e.target.value)}
-                                    className="px-2 py-1.5 text-xs border border-gray-100 rounded text-gray-400" placeholder="HR min" />
+                                    className="px-2 py-1.5 text-xs border border-gray-100 rounded text-gray-400" placeholder={tr('calculator.zonesEdit.hrMin')} />
                                   <input value={hr?.max ?? ''} onChange={e => setHr('max', e.target.value)}
-                                    className="px-2 py-1.5 text-xs border border-gray-100 rounded text-gray-400" placeholder="HR max" />
+                                    className="px-2 py-1.5 text-xs border border-gray-100 rounded text-gray-400" placeholder={tr('calculator.zonesEdit.hrMax')} />
                                 </>}
                               </div>
                             </div>
@@ -4022,16 +4042,16 @@ const LactateCurveCalculator = ({
                     className="flex-1 md:flex-none min-h-[44px] px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 transition-colors touch-manipulation flex items-center justify-center gap-2"
                   >
                     <ArrowPathIcon className={`w-4 h-4 flex-shrink-0 ${pdfPreviewLoading ? 'animate-spin' : ''}`} />
-                    {pdfPreviewLoading ? 'Updating…' : 'Update Preview'}
+                    {pdfPreviewLoading ? tr('calculator.pdf.updating') : tr('calculator.pdf.updatePreview')}
                   </button>
                   <button
                     onClick={handleEmailPdf}
                     disabled={emailingPdf || downloadingPdf || pdfPreviewLoading}
-                    title={athleteProfile?.email ? `Send this PDF to ${athleteProfile.email}` : 'Send this PDF to the athlete'}
+                    title={athleteProfile?.email ? tr('calculator.pdf.sendTo', { email: athleteProfile.email }) : tr('calculator.pdf.sendToAthlete')}
                     className="flex-1 md:flex-none min-h-[44px] px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 transition-colors touch-manipulation flex items-center justify-center gap-2"
                   >
                     <EnvelopeIcon className={`w-4 h-4 flex-shrink-0 ${emailingPdf ? 'animate-pulse' : ''}`} />
-                    {emailingPdf ? 'Sending…' : 'Email to athlete'}
+                    {emailingPdf ? tr('calculator.toolbar.sending') : tr('calculator.pdf.emailToAthlete')}
                   </button>
                   <button
                     onClick={handleFinalDownload}
@@ -4039,18 +4059,18 @@ const LactateCurveCalculator = ({
                     className="flex-1 md:flex-none min-h-[44px] px-3 py-2 text-sm rounded-lg border border-primary bg-primary text-white hover:opacity-90 active:opacity-80 disabled:opacity-50 transition-colors font-medium touch-manipulation flex items-center justify-center gap-2"
                   >
                     <ArrowDownTrayIcon className="w-4 h-4 flex-shrink-0" />
-                    {downloadingPdf ? 'Downloading…' : 'Download PDF'}
+                    {downloadingPdf ? tr('calculator.pdf.downloading') : tr('calculator.pdf.download')}
                   </button>
                   <button
                     onClick={handleOpenInBrowser}
                     className="hidden md:flex items-center justify-center gap-2 min-h-[36px] px-3 py-1.5 text-xs rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
                   >
                     <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                    Open in new tab
+                    {tr('calculator.pdf.openNewTab')}
                   </button>
                   {athleteProfile?.email && (
                     <div className="hidden md:block text-[11px] text-gray-400 text-center leading-snug px-1">
-                      Email goes to<br /><span className="text-gray-500 break-all">{athleteProfile.email}</span>
+                      <Trans i18nKey="testAnalysis:calculator.pdf.emailGoesTo" values={{ email: athleteProfile.email }} components={{ br: <br />, b: <span className="text-gray-500 break-all" /> }} />
                     </div>
                   )}
                 </div>

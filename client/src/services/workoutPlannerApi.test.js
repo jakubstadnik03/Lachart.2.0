@@ -10,15 +10,19 @@
 
 jest.mock('./api', () => {
   const get = jest.fn(() => Promise.resolve({ data: [] }));
-  return { __esModule: true, default: { get }, clearGetCacheMatching: jest.fn() };
+  const post = jest.fn(() => Promise.resolve({ data: { ok: true } }));
+  return { __esModule: true, default: { get, post }, clearGetCacheMatching: jest.fn() };
 });
 
-import api from './api';
-import { getPlannedWorkouts } from './workoutPlannerApi';
+import api, { clearGetCacheMatching } from './api';
+import { getPlannedWorkouts, completePlannedWorkout } from './workoutPlannerApi';
 
 beforeEach(() => {
+  // CRA's jest runs with resetMocks, so every implementation has to be put
+  // back here — a mock left to the factory alone returns undefined.
   api.get.mockClear();
   api.get.mockImplementation(() => Promise.resolve({ data: [{ _id: 'fresh' }] }));
+  api.post.mockImplementation(() => Promise.resolve({ data: { ok: true } }));
 });
 
 describe('getPlannedWorkouts', () => {
@@ -50,5 +54,25 @@ describe('getPlannedWorkouts', () => {
     const second = await getPlannedWorkouts({ athleteId: 'a4' });
     expect(api.get).not.toHaveBeenCalled();
     expect(second).toEqual([{ _id: 'fresh' }]);
+  });
+});
+
+/**
+ * Finishing a live workout was the one mutation here that left the caches
+ * alone, so they kept answering `status: 'planned'` — and WorkoutExecutionPage
+ * navigates straight to the planner, which read it back from exactly there.
+ */
+describe('completePlannedWorkout', () => {
+  it('drops the caches, like every other mutation in this file', async () => {
+    await getPlannedWorkouts({ athleteId: 'done1' });
+    api.get.mockClear();
+    clearGetCacheMatching.mockClear();
+
+    await completePlannedWorkout('pw1', { executionData: {} });
+
+    expect(clearGetCacheMatching).toHaveBeenCalledWith('/api/workout-planner/planned');
+    // ...and this module's own 60 s map, which the next read must miss.
+    await getPlannedWorkouts({ athleteId: 'done1' });
+    expect(api.get).toHaveBeenCalledTimes(1);
   });
 });

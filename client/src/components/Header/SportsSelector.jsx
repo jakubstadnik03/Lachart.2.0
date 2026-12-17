@@ -1,15 +1,17 @@
 "use client";
 import React from 'react';
+import { useTranslation } from '../../i18n';
 
-const SPORT_LABELS = {
-  all: 'All',
-  run: 'Running',
-  bike: 'Cycling',
-  swim: 'Swimming',
+const SPORT_LABEL_KEYS = {
+  all: 'nav:sportsSelector.all',
+  run: 'common:sports.run',
+  bike: 'common:sports.bike',
+  swim: 'common:sports.swim',
 };
 
 function SportButton({ sport, isSelected, onClick }) {
-  const label = SPORT_LABELS[sport] || sport;
+  const { t } = useTranslation('nav');
+  const label = SPORT_LABEL_KEYS[sport] ? t(SPORT_LABEL_KEYS[sport]) : sport;
   return (
     <button
       type="button"

@@ -30,7 +30,12 @@ import { toWeek } from './weeklySummaryToWeek';
 import SharePaletteProvider from './SharePaletteProvider';
 import { shareCanvasColor } from './shareTheme';
 import { activityCanvasColor } from './templates/activityShareChrome';
+import { buildLapShareEntries, isEasyLap, resolveLapSport } from './lapsShareModel';
 import { getStravaActivityDetail } from '../../services/api';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('sharing');
 
 // Templates internally use a 1080×1920 viewBox (IG Story native) but we
 // rasterise to 720×1280. Why: on iOS the Capacitor JS↔Native bridge
@@ -44,6 +49,7 @@ const TEMPLATE_W = 720;
 const TEMPLATE_H = 1280;
 const PREVIEW_W = 252;
 const PREVIEW_H = 448;
+const LAP_DEFAULTS = { style: 'bars', metric: 'main', values: true, lactate: true, elevation: true, workOnly: false, tall: false };
 
 // ── Capture helpers ────────────────────────────────────────────────────────
 
@@ -132,14 +138,32 @@ export default function ActivityShareSheet({
   accent = '#FC4C02',
   summary = null, // { title, subtitle, sport, kpis, totals, workouts } → daily/weekly summary card
 }) {
+  const { language } = useTranslation('sharing');
   const [heroMetric, setHeroMetric] = useState('distance');
   const [heroSecondary, setHeroSecondary] = useState({ time: true, tss: true, fitness: true, form: false });
   const [shareTheme, setShareTheme] = useState('dark');
   const [topMetric, setTopMetric] = useState('tss');
+  const [lapOpts, setLapOpts] = useState(LAP_DEFAULTS);
+  const toggleLap = (key) => setLapOpts((prev) => ({ ...prev, [key]: !prev[key] }));
+  // What this activity can offer: a choice that would change nothing is not shown.
+  const lapCan = useMemo(() => {
+    const entries = buildLapShareEntries(laps || [], activity?.sport);
+    const easy = entries.filter(isEasyLap).length;
+    const { isSwim, isBike } = resolveLapSport(activity?.sport);
+    const main = entries.find((e) => !e.isPause && e.value > 0)?.metric;
+    const alts = (Array.isArray(records) ? records : []).map((r) => Number(r?.altitude ?? r?.elevation ?? r?.alt)).filter(Number.isFinite);
+    return {
+      hr: main !== 'hr' && entries.filter((e) => e.hr > 0).length >= 2,
+      mainLabel: isBike ? 'Power' : 'Pace',
+      lactate: entries.some((e) => e.lactate != null),
+      workOnly: easy > 0 && entries.length - easy >= 2,
+      elevation: !isSwim && alts.length >= 8 && alts.reduce((m, a) => Math.max(m, a), -Infinity) - alts.reduce((m, a) => Math.min(m, a), Infinity) > 5,
+    };
+  }, [laps, records, activity]);
   const [topShowMap, setTopShowMap] = useState(false);
   const [topGpsPoints, setTopGpsPoints] = useState(null);
 
-  const weekData = useMemo(() => (summary ? toWeek(summary) : null), [summary]);
+  const weekData = useMemo(() => (summary ? toWeek(summary) : null), [summary, language]); // eslint-disable-line react-hooks/exhaustive-deps -- dates follow the language
 
   const topCanMap = useMemo(() => {
     if (!weekData?.top) return false;
@@ -176,7 +200,7 @@ export default function ActivityShareSheet({
         .filter((s) => !s.requires || s.requires(week))
         .forEach((s) => out.push({
           id: s.id,
-          label: s.label,
+          label: tc(s.label),
           Comp: s.Comp,
           props: {
             week,
@@ -193,23 +217,30 @@ export default function ActivityShareSheet({
       return out;
     }
     if (test) {
-      out.push({ id: 'lactate', label: 'Lactate curve', Comp: LactateCurveTemplate, props: { test, thresholds, accent } });
+      out.push({ id: 'lactate', label: tr('s.curve'), Comp: LactateCurveTemplate, props: { test, thresholds, accent } });
       return out;
     }
     if (Array.isArray(gpsPoints) && gpsPoints.length > 1) {
-      out.push({ id: 'route', label: 'Route + stats', Comp: RouteStatsTemplate, props: { activity: activity || {}, gpsPoints, accent } });
+      out.push({ id: 'route', label: tr('s.route'), Comp: RouteStatsTemplate, props: { activity: activity || {}, gpsPoints, accent, theme: shareTheme } });
     }
-    out.push({ id: 'stats', label: 'Stats', Comp: StatsOnlyTemplate, props: { activity: activity || {}, accent } });
+    out.push({ id: 'stats', label: tr('s.stats'), Comp: StatsOnlyTemplate, props: { activity: activity || {}, accent, theme: shareTheme } });
     if (Array.isArray(laps) && laps.length >= 2) {
-      out.push({ id: 'laps', label: 'Laps + elevation + lactate', Comp: LapsElevationLactateTemplate, props: { activity: activity || {}, laps, records, accent } });
+      out.push({ id: 'laps', label: tr('s.laps'), Comp: LapsElevationLactateTemplate, props: { activity: activity || {}, laps, records, accent, theme: shareTheme, options: lapOpts } });
     }
     return out;
-  }, [activity, gpsPoints, laps, records, test, thresholds, accent, summary, heroMetric, heroSecondary, shareTheme, topMetric, topShowMap, topGpsPoints, topCanMap, weekData]);
+  }, [activity, gpsPoints, laps, records, test, thresholds, accent, summary, heroMetric, heroSecondary, shareTheme, topMetric, topShowMap, topGpsPoints, topCanMap, weekData, lapOpts, language]); // eslint-disable-line react-hooks/exhaustive-deps -- labels follow the language
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
   const [transparentBg, setTransparentBg] = useState(false); // export PNG with alpha (no dark fill)
+  // Activity cards are cached per look, transparent one included, so the
+  // preview is always the picture that gets shared.
+  const cacheKey = (tmpl) => {
+    if (!tmpl || summary) return tmpl?.id;
+    return [tmpl.id, shareTheme, transparentBg, tmpl.id === 'laps' ? JSON.stringify(lapOpts) : ''].join('|');
+  };
+  const activeKey = cacheKey(templates[activeIdx]);
   // Cached PNG data URLs per template idx — built once via offscreen SVG
   // render. After this the SVG can be unmounted; the preview shows the
   // PNG and share/save/copy reuse it. Keeping a live 1080×1920 SVG in
@@ -261,6 +292,7 @@ export default function ActivityShareSheet({
       setHeroMetric('distance');
       setHeroSecondary({ time: true, tss: true, fitness: true, form: false });
       setShareTheme('dark');
+      setLapOpts(LAP_DEFAULTS);
       setTopMetric('tss');
       setTopShowMap(false);
       setTopGpsPoints(null);
@@ -353,34 +385,37 @@ export default function ActivityShareSheet({
     if (!open) return;
     const tmpl = templates[activeIdx];
     if (!tmpl) return;
-    if (pngCacheRef.current[tmpl.id]) return; // already done
+    const key = cacheKey(tmpl);
+    if (pngCacheRef.current[key]) return; // already done
+    const alpha = !summary && transparentBg;
     let cancelled = false;
     const id = setTimeout(async () => {
       try {
         console.log('[share] rendering template to markup:', tmpl.id);
         let markup;
         try {
-          markup = renderTemplateMarkup(tmpl.Comp, tmpl.props);
+          markup = renderTemplateMarkup(tmpl.Comp, { ...tmpl.props, transparent: alpha });
         } catch (renderErr) {
           throw new Error(renderErr?.message || String(renderErr) || 'SVG render failed');
         }
         console.log('[share] markup ready, converting to PNG');
         const png = await svgMarkupToPng(markup, {
+          transparent: alpha,
           theme: tmpl.props.theme || shareTheme,
           activityStyle: !summary,
         });
         if (cancelled) return;
-        setPngCache(prev => ({ ...prev, [tmpl.id]: png }));
+        setPngCache(prev => ({ ...prev, [key]: png }));
         console.log('[share] cached template', tmpl.id);
       } catch (e) {
         const msg = e?.message || (typeof e === 'string' ? e : JSON.stringify(e)) || 'unknown';
         console.error('[share] capture failed for', tmpl.id, msg, e);
-        if (!cancelled) showToast(`Render failed (${tmpl.label}): ${msg}`);
+        if (!cancelled) showToast(tr('s.renderFailed', { label: tmpl.label, error: msg }));
       }
     }, 20);
     return () => { cancelled = true; clearTimeout(id); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, activeIdx, templates]);
+  }, [open, activeIdx, templates, activeKey]);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -412,9 +447,9 @@ export default function ActivityShareSheet({
   const captureActive = async () => {
     const tmpl = templates[activeIdx];
     if (!tmpl) throw new Error('No active template');
-    // Transparent export isn't cached (the cache holds the opaque variant) —
+    // A transparent weekly card isn't cached (the cache holds the opaque one) —
     // render it fresh on demand so the PNG keeps its alpha channel.
-    if (transparentBg) {
+    if (transparentBg && summary) {
       // Re-render the template WITH transparent so it omits its own dark
       // background, then keep the canvas alpha too.
       const markup = renderTemplateMarkup(tmpl.Comp, { ...tmpl.props, transparent: true });
@@ -424,12 +459,12 @@ export default function ActivityShareSheet({
         activityStyle: !summary,
       });
     }
-    const cached = pngCacheRef.current[tmpl.id];
+    const cached = pngCacheRef.current[activeKey];
     if (cached) return cached;
     // Poll the ref so we see fresh values as the offscreen render finishes
     for (let i = 0; i < 80; i++) {
       await new Promise(r => setTimeout(r, 100));
-      const c = pngCacheRef.current[tmpl.id];
+      const c = pngCacheRef.current[activeKey];
       if (c) return c;
     }
     throw new Error('Render took too long');
@@ -453,7 +488,7 @@ export default function ActivityShareSheet({
       const written = await Filesystem.writeFile({
         path: fileName, data: dataUrlToBase64(dataUrl), directory: Directory.Cache, recursive: true,
       });
-      await Share.share({ title: 'LaChart', text: 'My activity', files: [written.uri], dialogTitle: 'Share activity' });
+      await Share.share({ title: 'LaChart', text: tr('s.myAct'), files: [written.uri], dialogTitle: tr('s.title') });
       return 'shared';
     }
     // 3) Plain Web Share (no files) or <a download> on desktop web.
@@ -477,14 +512,14 @@ export default function ActivityShareSheet({
       const fileName = `lachart-${Date.now()}.png`;
       try {
         const res = await shareBlob(blob, dataUrl, fileName);
-        if (res === 'downloaded') showToast('Downloaded');
+        if (res === 'downloaded') showToast(tr('s.downloaded'));
       } catch (e) {
         if (String(e?.name) === 'AbortError') return; // user cancelled the sheet
         throw e;
       }
     } catch (e) {
       console.error('[share] failed:', e);
-      showToast(`Share failed: ${e?.message || 'unknown'}`);
+      showToast(tr('s.shareFailed', { error: e?.message || 'unknown' }));
     } finally {
       inflightRef.current = false;
       setBusy(false);
@@ -503,13 +538,13 @@ export default function ActivityShareSheet({
         await Filesystem.writeFile({
           path: fileName, data: dataUrlToBase64(dataUrl), directory: Directory.Documents, recursive: true,
         });
-        showToast('Saved to Files');
+        showToast(tr('s.files'));
       } else if (Capacitor.isNativePlatform()) {
         // No Filesystem plugin on iOS → route through the native share sheet,
         // where the user can tap "Save Image" to store it in Photos.
         try {
           const res = await shareBlob(blob, dataUrl, fileName);
-          if (res === 'downloaded') showToast('Download started');
+          if (res === 'downloaded') showToast(tr('s.download'));
         } catch (e) {
           if (String(e?.name) === 'AbortError') return;
           throw e;
@@ -518,11 +553,11 @@ export default function ActivityShareSheet({
         const link = document.createElement('a');
         link.href = dataUrl; link.download = fileName;
         document.body.appendChild(link); link.click(); link.remove();
-        showToast('Download started');
+        showToast(tr('s.download'));
       }
     } catch (e) {
       console.error('[save] failed:', e);
-      showToast(`Save failed: ${e?.message || 'unknown'}`);
+      showToast(tr('s.saveFailed', { error: e?.message || 'unknown' }));
     } finally {
       inflightRef.current = false;
       setBusy(false);
@@ -550,7 +585,7 @@ export default function ActivityShareSheet({
           capturePromise = captureActive();
           const blobPromise = capturePromise.then((r) => r.blob);
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
-          showToast('Copied to clipboard');
+          showToast(tr('s.copied'));
           return;
         } catch (err) {
           // Genuinely unsupported (older iOS, permissions) — fall through to
@@ -564,14 +599,14 @@ export default function ActivityShareSheet({
       const fileName = `lachart-${Date.now()}.png`;
       try {
         const res = await shareBlob(blob, dataUrl, fileName);
-        if (res === 'downloaded') showToast('Downloaded');
+        if (res === 'downloaded') showToast(tr('s.downloaded'));
       } catch (e) {
         if (String(e?.name) === 'AbortError') return;
         throw e;
       }
     } catch (e) {
       console.error('[copy] failed:', e);
-      showToast(`Copy failed: ${e?.message || 'unknown'}`);
+      showToast(tr('s.copyFailed', { error: e?.message || 'unknown' }));
     } finally {
       inflightRef.current = false;
       setBusy(false);
@@ -579,6 +614,27 @@ export default function ActivityShareSheet({
   };
 
   if (!open || templates.length === 0) return null;
+
+  const checker = !summary && shareTheme === 'light' ? ['#d5dae3', '#eef1f6'] : ['#4a4a4a', '#2a2a2a'];
+  const themePills = [
+    { id: 'dark', label: tr('s.dark') },
+    { id: 'light', label: tr('s.light') },
+  ].map((opt) => (
+    <button key={opt.id} type="button" onClick={() => setShareTheme(opt.id)} style={pillBtn(shareTheme === opt.id)}>
+      {opt.label}
+    </button>
+  ));
+  const lapPills = [
+    { on: lapOpts.style === 'bars', label: tr('laps.bars'), set: () => setLapOpts((p) => ({ ...p, style: 'bars' })) },
+    { on: lapOpts.style === 'list', label: tr('laps.list'), set: () => setLapOpts((p) => ({ ...p, style: 'list' })) },
+    lapCan.hr && { on: lapOpts.metric !== 'hr', label: tc(lapCan.mainLabel), set: () => setLapOpts((p) => ({ ...p, metric: 'main' })), start: true },
+    lapCan.hr && { on: lapOpts.metric === 'hr', label: tc('Heart rate'), set: () => setLapOpts((p) => ({ ...p, metric: 'hr' })) },
+    lapOpts.style === 'bars' && { on: lapOpts.values, label: tr('laps.values'), set: () => toggleLap('values'), start: true },
+    lapCan.lactate && { on: lapOpts.lactate, label: tc('Lactate'), set: () => toggleLap('lactate') },
+    lapCan.elevation && lapOpts.style === 'bars' && { on: lapOpts.elevation, label: tc('Elevation'), set: () => toggleLap('elevation') },
+    lapCan.workOnly && { on: lapOpts.workOnly, label: tr('laps.workOnly'), set: () => toggleLap('workOnly') },
+    lapOpts.style === 'bars' && { on: lapOpts.tall, label: tr('laps.tall'), set: () => toggleLap('tall') },
+  ].filter(Boolean);
 
   return ReactDOM.createPortal(
     <div
@@ -612,7 +668,7 @@ export default function ActivityShareSheet({
           // the WebView ever sees them — which is exactly why Copy/Save/Share
           // looked unresponsive.
           padding: '12px 0 calc(32px + env(safe-area-inset-bottom, 0px))',
-          maxHeight: '92vh', display: 'flex', flexDirection: 'column',
+          maxHeight: '92vh', overflowY: 'auto', display: 'flex', flexDirection: 'column',
           // Slide in once, then follow the finger when dragging; spring back
           // when released below the dismiss threshold.
           transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
@@ -648,8 +704,8 @@ export default function ActivityShareSheet({
           <button onClick={onClose} style={{
             background: 'transparent', border: 'none', fontFamily: 'inherit',
             fontSize: 16, fontWeight: 600, color: '#0A0E1A', cursor: 'pointer', padding: 4,
-          }}>Close</button>
-          <span style={{ fontSize: 16, fontWeight: 800, color: '#0A0E1A' }}>Share activity</span>
+          }}>{tr('common:actions.close')}</button>
+          <span style={{ fontSize: 16, fontWeight: 800, color: '#0A0E1A' }}>{tr('s.title')}</span>
           <span style={{ width: 56 }} />
         </div>
 
@@ -674,16 +730,19 @@ export default function ActivityShareSheet({
           <div
             key={activeIdx}
             style={{
-              width: PREVIEW_W, height: PREVIEW_H,
+              // Gives way to the options below it on a short phone.
+              height: summary ? PREVIEW_H : `clamp(260px, calc(92vh - 410px), ${PREVIEW_H}px)`,
+              width: summary ? PREVIEW_W : undefined,
+              aspectRatio: `${PREVIEW_W} / ${PREVIEW_H}`,
               borderRadius: 16, overflow: 'hidden',
               background: `
-                linear-gradient(45deg, #4a4a4a 25%, transparent 25%),
-                linear-gradient(-45deg, #4a4a4a 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #4a4a4a 75%),
-                linear-gradient(-45deg, transparent 75%, #4a4a4a 75%)`,
+                linear-gradient(45deg, ${checker[0]} 25%, transparent 25%),
+                linear-gradient(-45deg, ${checker[0]} 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, ${checker[0]} 75%),
+                linear-gradient(-45deg, transparent 75%, ${checker[0]} 75%)`,
               backgroundSize: '24px 24px',
               backgroundPosition: '0 0, 0 12px, 12px -12px, -12px 0px',
-              backgroundColor: '#2a2a2a',
+              backgroundColor: checker[1],
               boxShadow: '0 12px 32px -8px rgba(0,0,0,.35)',
               position: 'relative',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -694,9 +753,9 @@ export default function ActivityShareSheet({
               @keyframes shareFade { from { opacity: 0; } to { opacity: 1; } }
               @keyframes shareSpin { to { transform: rotate(360deg); } }
             `}</style>
-            {pngCache[templates[activeIdx]?.id] ? (
+            {pngCache[activeKey] ? (
               <img
-                src={pngCache[templates[activeIdx]?.id].objectUrl || pngCache[templates[activeIdx]?.id].dataUrl}
+                src={pngCache[activeKey].objectUrl || pngCache[activeKey].dataUrl}
                 alt={templates[activeIdx]?.label}
                 style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
               />
@@ -712,14 +771,14 @@ export default function ActivityShareSheet({
 
           {/* Prev / Next chevrons */}
           {templates.length > 1 && activeIdx > 0 && (
-            <button onClick={goPrev} aria-label="Previous template" style={chevronStyle('left')}>
+            <button onClick={goPrev} aria-label={tr('s.prev')} style={chevronStyle('left')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="15 18 9 12 15 6" />
               </svg>
             </button>
           )}
           {templates.length > 1 && activeIdx < templates.length - 1 && (
-            <button onClick={goNext} aria-label="Next template" style={chevronStyle('right')}>
+            <button onClick={goNext} aria-label={tr('s.next')} style={chevronStyle('right')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="9 18 15 12 9 6" />
               </svg>
@@ -754,10 +813,10 @@ export default function ActivityShareSheet({
           <>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', padding: '0 16px', marginBottom: 8 }}>
               {[
-                { id: 'distance', label: 'Distance' },
+                { id: 'distance', label: tc('Distance') },
                 { id: 'tss', label: 'TSS' },
-                { id: 'time', label: 'Time' },
-                { id: 'activities', label: 'Sessions' },
+                { id: 'time', label: tc('Time') },
+                { id: 'activities', label: tr('sessions') },
               ].map((opt) => (
                 <button key={opt.id} type="button" onClick={() => setHeroMetric(opt.id)} style={pillBtn(heroMetric === opt.id)}>
                   {opt.label}
@@ -766,10 +825,10 @@ export default function ActivityShareSheet({
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', padding: '0 16px', marginBottom: 10 }}>
               {[
-                { id: 'time', label: 'Time' },
+                { id: 'time', label: tc('Time') },
                 { id: 'tss', label: 'TSS' },
-                { id: 'fitness', label: 'Fitness' },
-                { id: 'form', label: 'Form' },
+                { id: 'fitness', label: tr('s.fitness') },
+                { id: 'form', label: tr('s.form') },
               ].map((opt) => (
                 <button
                   key={opt.id}
@@ -790,9 +849,9 @@ export default function ActivityShareSheet({
             <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap' }}>
               {[
                 { id: 'tss', label: 'TSS' },
-                { id: 'distance', label: 'Distance' },
-                { id: 'time', label: 'Time' },
-                { id: 'speed', label: 'Speed' },
+                { id: 'distance', label: tc('Distance') },
+                { id: 'time', label: tc('Time') },
+                { id: 'speed', label: tc('Speed') },
               ].map((opt) => (
                 <button key={opt.id} type="button" onClick={() => setTopMetric(opt.id)} style={pillBtn(topMetric === opt.id)}>
                   {opt.label}
@@ -806,29 +865,36 @@ export default function ActivityShareSheet({
                   onClick={() => setTopShowMap((v) => !v)}
                   style={pillBtn(topShowMap)}
                 >
-                  {topShowMap ? 'Map ON' : 'Show map'}
+                  {topShowMap ? tr('s.mapOn') : tr('s.showMap')}
                 </button>
               </div>
             )}
           </div>
         )}
 
+        {/* Laps card options: one row that scrolls sideways */}
+        {templates[activeIdx]?.id === 'laps' && (
+          <div style={{ overflowX: 'auto', flexShrink: 0, marginBottom: 10, WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+            <div style={{ display: 'flex', gap: 6, padding: '0 16px', width: 'max-content', margin: '0 auto' }}>
+              {lapPills.map((opt) => (
+                <button key={opt.label} type="button" aria-pressed={opt.on} onClick={opt.set} style={{ ...pillBtn(opt.on), whiteSpace: 'nowrap', marginLeft: opt.start ? 10 : 0 }}>
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Light / dark theme (weekly summary) */}
         {summary && (
           <div style={{ display: 'flex', justifyContent: 'center', gap: 6, padding: '0 16px', marginBottom: 10 }}>
-            {[
-              { id: 'dark', label: 'Dark' },
-              { id: 'light', label: 'Light' },
-            ].map((opt) => (
-              <button key={opt.id} type="button" onClick={() => setShareTheme(opt.id)} style={pillBtn(shareTheme === opt.id)}>
-                {opt.label}
-              </button>
-            ))}
+            {themePills}
           </div>
         )}
 
         {/* Transparent-background toggle */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12, padding: '0 16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 12, padding: '0 16px' }}>
+          {!summary && !test && themePills}
           <button
             type="button"
             onClick={() => setTransparentBg(v => !v)}
@@ -847,16 +913,16 @@ export default function ActivityShareSheet({
               backgroundImage: 'linear-gradient(45deg,#cbd5e1 25%,transparent 25%),linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cbd5e1 75%),linear-gradient(-45deg,transparent 75%,#cbd5e1 75%)',
               backgroundSize: '8px 8px', backgroundPosition: '0 0,0 4px,4px -4px,-4px 0', backgroundColor: '#fff',
             }} />
-            <span style={{ whiteSpace: 'nowrap' }}>Transparent</span>
-            <span style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{transparentBg ? 'ON' : 'OFF'}</span>
+            <span style={{ whiteSpace: 'nowrap' }}>{tr('s.transparent')}</span>
+            <span style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{transparentBg ? tr('s.on') : tr('s.off')}</span>
           </button>
         </div>
 
         {/* Action buttons */}
         <div style={{ padding: '0 16px', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-          <ActionButton icon="copy" label="Copy"  onClick={handleCopy} disabled={busy} />
-          <ActionButton icon="save" label="Save"  onClick={handleSave} disabled={busy} />
-          <ActionButton icon="share" label={busy ? 'Working…' : 'Share'} onClick={handleShare} disabled={busy} primary />
+          <ActionButton icon="copy" label={tr('s.copy')}  onClick={handleCopy} disabled={busy} />
+          <ActionButton icon="save" label={tr('s.save')}  onClick={handleSave} disabled={busy} />
+          <ActionButton icon="share" label={busy ? tr('s.working') : tr('s.share')} onClick={handleShare} disabled={busy} primary />
         </div>
 
         {toast && (

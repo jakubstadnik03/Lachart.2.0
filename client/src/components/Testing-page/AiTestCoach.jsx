@@ -19,6 +19,8 @@
  */
 import React, { useEffect, useState, useMemo } from 'react';
 import api from '../../services/api';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 // ── Format helpers ──
 function fmtIntensity(v, isPace) {
@@ -34,23 +36,25 @@ function fmtIntensity(v, isPace) {
 
 // Short human-readable label for the anchor source. Used in the
 // collapsed header summary AND above the protocol table.
-function describeAnchor(source) {
-  return {
-    'measured':    'measured LT2 from this test',
-    'prior-test':  'previous test',
-    'best-20min':  'best 20-min effort in last 30 days',
-    'profile-ftp': 'FTP in athlete profile',
-    'best-10k':    'best 10 km in last 30 days',
-    'none':        'no usable data',
-  }[source] || source || 'unknown';
+function describeAnchor(source, t) {
+  const key = {
+    'measured':    'aiCoach.anchor.measured',
+    'prior-test':  'aiCoach.anchor.priorTest',
+    'best-20min':  'aiCoach.anchor.best20min',
+    'profile-ftp': 'aiCoach.anchor.profileFtp',
+    'best-10k':    'aiCoach.anchor.best10k',
+    'none':        'aiCoach.anchor.none',
+  }[source];
+  return key ? t(key) : (source || t('aiCoach.anchor.unknown'));
 }
 
 function ConfidencePill({ confidence }) {
+  const { t } = useTranslation('testAnalysis');
   if (!confidence || confidence === 'none') return null;
   const map = {
-    high:   { label: 'High confidence',   cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-    medium: { label: 'Medium confidence', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-    low:    { label: 'Low confidence',    cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+    high:   { label: t('aiCoach.confidence.high'), cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+    medium: { label: t('aiCoach.confidence.medium'), cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+    low:    { label: t('aiCoach.confidence.low'), cls: 'bg-rose-50 text-rose-700 border-rose-200' },
   };
   const m = map[confidence] || map.low;
   return (
@@ -65,6 +69,7 @@ function ConfidencePill({ confidence }) {
  * predicted curve (purple, dashed) + LT1/LT2 reference horizontal lines.
  */
 function CurveOverlay({ measured, predicted, isPace }) {
+  const { t } = useTranslation('testAnalysis');
   const { paths, xLabels, yLabels } = useMemo(() => {
     if (!predicted?.stages?.length && !measured?.length) {
       return { paths: null, xLabels: [], yLabels: [] };
@@ -141,7 +146,7 @@ function CurveOverlay({ measured, predicted, isPace }) {
   }, [measured, predicted, isPace]);
 
   if (!paths) {
-    return <div className="text-xs text-gray-400 italic py-4">No data to plot yet.</div>;
+    return <div className="text-xs text-gray-400 italic py-4">{t('aiCoach.curve.noData')}</div>;
   }
 
   const { W, H, measuredPath, predictedPath, measuredPts, predictedPts, xMin, xMax, y2, y4 } = paths;
@@ -183,10 +188,10 @@ function CurveOverlay({ measured, predicted, isPace }) {
       {/* Legend */}
       <div className="absolute top-1 right-1 flex items-center gap-3 text-[9px] font-semibold pointer-events-none">
         <span className="flex items-center gap-1.5 text-blue-700">
-          <span className="inline-block w-4 h-0.5 bg-blue-700" />Measured
+          <span className="inline-block w-4 h-0.5 bg-blue-700" />{t('aiCoach.curve.measured')}
         </span>
         <span className="flex items-center gap-1.5 text-violet-700">
-          <span className="inline-block w-4 h-0.5" style={{ background: 'repeating-linear-gradient(90deg,#7c3aed 0 3px,transparent 3px 6px)' }} />Predicted
+          <span className="inline-block w-4 h-0.5" style={{ background: 'repeating-linear-gradient(90deg,#7c3aed 0 3px,transparent 3px 6px)' }} />{t('aiCoach.curve.predicted')}
         </span>
       </div>
     </div>
@@ -259,27 +264,28 @@ function generateClientProtocol(lt2, lt1, sport, baseLac) {
 // ─── Protocol table ───────────────────────────────────────────────────────────
 
 function ProtocolTable({ stages, stageDurationS, isPace }) {
+  const { t } = useTranslation('testAnalysis');
   if (!stages?.length) return null;
   const totalMin = Math.round(stages.length * stageDurationS / 60);
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
         <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">
-          Suggested next test protocol
+          {t('aiCoach.protocol.title')}
         </div>
         <span className="text-[10px] text-gray-500 font-semibold whitespace-nowrap">
-          {stages.length} × {Math.round(stageDurationS / 60)} min · {totalMin} min total
+          {t('aiCoach.protocol.summary', { n: stages.length, min: Math.round(stageDurationS / 60), total: totalMin })}
         </span>
       </div>
       <div className="overflow-x-auto rounded-lg border border-gray-100">
         <table className="w-full text-xs">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200">
-              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">Stage</th>
-              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">Target</th>
-              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">Est. lactate</th>
-              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">RPE</th>
-              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">Duration</th>
+              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">{t('common:metrics.stage')}</th>
+              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">{t('aiCoach.protocol.target')}</th>
+              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">{t('aiCoach.protocol.estLactate')}</th>
+              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">{t('common:metrics.rpe')}</th>
+              <th className="text-left py-1.5 px-2 text-[10px] font-bold text-gray-500 uppercase">{t('common:metrics.duration')}</th>
             </tr>
           </thead>
           <tbody>
@@ -310,13 +316,14 @@ function ProtocolTable({ stages, stageDurationS, isPace }) {
 // ─── Training tiles ───────────────────────────────────────────────────────────
 
 function TrainingTiles({ training }) {
+  const { t } = useTranslation('testAnalysis');
   if (!training) return null;
   const tiles = [
-    { label: 'Sessions (30d)', value: training.sessions ?? '—' },
-    { label: 'Hours',          value: training.totalHours ?? '—' },
+    { label: t('aiCoach.tiles.sessions'), value: training.sessions ?? '—' },
+    { label: t('aiCoach.tiles.hours'), value: training.totalHours ?? '—' },
     { label: 'TSS',            value: training.totalTss ?? '—' },
     {
-      label: 'Avg HR % max',
+      label: t('aiCoach.tiles.avgHrMax'),
       value: training.avgHrFractionOfMax != null
         ? `${Math.round(training.avgHrFractionOfMax * 100)}%`
         : '—',
@@ -348,6 +355,7 @@ export default function AiTestCoach({
   results,
   baseLactate,
 }) {
+  const { t } = useTranslation('testAnalysis');
   const [data, setData]       = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState(null);
@@ -410,17 +418,17 @@ export default function AiTestCoach({
   const lt2Predicted = data?.protocol?.summary?.lt2Estimate;
   let headline;
   if (loading) {
-    headline = 'Analysing training data…';
+    headline = t('aiCoach.headline.analysing');
   } else if (data?.narrative?.headline) {
     headline = data.narrative.headline;
   } else if (serverHasProtocol && lt2Predicted) {
-    headline = `Next test: LT2 ≈ ${fmtIntensity(lt2Predicted, isPace)} · based on ${describeAnchor(data?.anchor?.source)}`;
+    headline = t('aiCoach.headline.nextTest', { value: fmtIntensity(lt2Predicted, isPace), source: describeAnchor(data?.anchor?.source, t) });
   } else if (usingClientFallback) {
-    headline = `Next test protocol · based on measured LT2 (${fmtIntensity(measuredLt2, isPace)})`;
+    headline = t('aiCoach.headline.fromMeasured', { value: fmtIntensity(measuredLt2, isPace) });
   } else if (serverAnchorNone && !clientProtocol) {
-    headline = 'No FTP / LT2 reference — set profile zones or connect Strava';
+    headline = t('aiCoach.headline.noReference');
   } else {
-    headline = 'Test coach';
+    headline = t('aiCoach.title');
   }
 
   return (
@@ -434,11 +442,11 @@ export default function AiTestCoach({
       >
         <div className="min-w-0 flex-1">
           <div className="text-sm font-bold text-gray-900 flex items-center gap-2 flex-wrap">
-            <span>Test coach</span>
+            <span>{t('aiCoach.title')}</span>
             {!loading && data?.anchor && <ConfidencePill confidence={data.anchor.confidence} />}
             {usingClientFallback && (
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-                From this test
+                {t('aiCoach.fromThisTest')}
               </span>
             )}
           </div>
@@ -475,7 +483,7 @@ export default function AiTestCoach({
 
           {!loading && error && error !== 'hidden' && (
             <div className="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">
-              {error}
+              {error === 'Failed to load' ? t('aiCoach.loadFailed') : error}
             </div>
           )}
 
@@ -502,7 +510,7 @@ export default function AiTestCoach({
               {data?.protocol && (
                 <div className="bg-gray-50 rounded-xl p-3">
                   <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-2">
-                    Measured vs predicted lactate curve
+                    {t('aiCoach.curve.title')}
                   </div>
                   <CurveOverlay
                     measured={measuredPoints}
@@ -517,15 +525,16 @@ export default function AiTestCoach({
                 <>
                   {usingClientFallback && (
                     <div className="text-[11px] text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
-                      <span className="font-semibold">Protocol based on this test's measured LT2</span>
-                      {' '}({fmtIntensity(measuredLt2, isPace)}).
-                      Connect Strava or set profile zones to get a server-computed protocol with training load context.
+                      <Trans i18nKey="testAnalysis:aiCoach.fallbackNotice" values={{ value: fmtIntensity(measuredLt2, isPace) }} components={{ b: <span className="font-semibold" /> }} />
                     </div>
                   )}
                   {serverHasProtocol && data?.anchor?.value && (
                     <div className="text-[11px] text-gray-600">
-                      Anchor: <span className="font-semibold">{describeAnchor(data.anchor.source)}</span>
-                      {' '}→ LT2 ≈ <span className="font-bold tabular-nums">{fmtIntensity(data.anchor.value, isPace)}</span>
+                      <Trans
+                        i18nKey="testAnalysis:aiCoach.anchorLine"
+                        values={{ source: describeAnchor(data.anchor.source, t), value: fmtIntensity(data.anchor.value, isPace) }}
+                        components={{ b: <span className="font-semibold" />, v: <span className="font-bold tabular-nums" /> }}
+                      />
                     </div>
                   )}
                   <ProtocolTable
@@ -539,19 +548,18 @@ export default function AiTestCoach({
               {/* No data at all */}
               {!effectiveProtocol?.stages && serverAnchorNone && !usingClientFallback && (
                 <div className="text-xs text-gray-500 bg-gray-50 rounded-xl px-4 py-3 leading-relaxed">
-                  <div className="font-semibold text-gray-700 mb-1">No protocol reference found</div>
-                  To generate a personalised test protocol, do one of:
+                  <div className="font-semibold text-gray-700 mb-1">{t('aiCoach.noProtocol.title')}</div>
+                  {t('aiCoach.noProtocol.intro')}
                   <ul className="mt-1.5 space-y-0.5 list-disc list-inside text-gray-500">
-                    <li>Set your FTP / threshold pace in <strong>Profile → Zones</strong></li>
-                    <li>Connect Strava — best 20-min power effort is used automatically</li>
-                    <li>Complete at least one previous lactate test for the same sport</li>
+                    <li><Trans i18nKey="testAnalysis:aiCoach.noProtocol.setFtp" components={{ b: <strong /> }} /></li>
+                    <li>{t('aiCoach.noProtocol.connectStrava')}</li>
+                    <li>{t('aiCoach.noProtocol.priorTest')}</li>
                   </ul>
                 </div>
               )}
 
               <div className="text-[10px] text-gray-400 leading-relaxed">
-                Protocol anchored on a single reference point (priority: measured LT2 → prior test → best 20-min → profile FTP).
-                Estimated lactate uses a piecewise model: flat below LT1, quadratic LT1→LT2, exponential above LT2.
+                {t('aiCoach.footnote')}
               </div>
             </>
           )}

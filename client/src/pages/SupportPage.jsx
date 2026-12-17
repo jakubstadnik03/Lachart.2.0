@@ -9,6 +9,11 @@ import {
 import { isCapacitorNative } from '../utils/isNativeApp';
 import { ATHLETE_PLAN_PRICE_LABEL, COACH_PLAN_PRICE_LABEL } from '../constants/planPricing';
 import { FREE_FEATURES, PLAN_FEATURES, trackLabel } from '../constants/planFeatures';
+import { getFixedT, useTranslation } from '../i18n';
+import tc from '../i18n/content';
+import Trans from '../i18n/Trans';
+
+const tr = getFixedT('support');
 
 /* ── FAQ accordion item ─────────────────────────────────────────────────────── */
 const FAQItem = ({ question, answer, isOpen, onClick }) => (
@@ -49,6 +54,7 @@ const HelpCard = ({ icon: Icon, title, description, color, onClick }) => (
 
 /* ── Main component ──────────────────────────────────────────────────────────── */
 const SupportPage = () => {
+  useTranslation('support'); // re-render on a language change
   const [openQuestions, setOpenQuestions] = useState(new Set([0]));
   const [activeCategory, setActiveCategory] = useState('getting-started');
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -81,82 +87,82 @@ const SupportPage = () => {
   const faqCategories = [
     {
       id: 'getting-started',
-      label: 'Getting Started',
+      label: tr('c.start'),
       icon: RocketLaunchIcon,
       items: [
         {
-          question: "What is LaChart?",
+          question: tr('q.what'),
           answer: (
             <div className="space-y-2">
-              <p>LaChart is a comprehensive platform for endurance athletes and coaches focused on <strong>lactate threshold testing and analysis</strong>. It provides tools for:</p>
+              <p><Trans i18nKey="support:a.what" components={{ 0: <strong /> }} /></p>
               <ul className="list-disc pl-5 space-y-1 text-gray-600">
-                <li>Generating lactate curves from your test data</li>
-                <li>Calculating training zones — LT1, LT2, LTP1, LTP2, OBLA, IAT, Log-log and more</li>
-                <li>Tracking progress across tests over time</li>
-                <li>Analyzing training data imported from Strava and FIT files</li>
-                <li>Comparing workouts side-by-side to see real improvement</li>
+                <li>{tr('a.what1')}</li>
+                <li>{tr('a.what2')}</li>
+                <li>{tr('a.what3')}</li>
+                <li>{tr('a.what4')}</li>
+                <li>{tr('a.what5')}</li>
               </ul>
-              <p className="text-gray-500 text-xs mt-2">A Free plan is available. Pro and Coach plans unlock advanced features.</p>
+              <p className="text-gray-500 text-xs mt-2">{tr('a.what6')}</p>
             </div>
           ),
         },
         {
-          question: "How do I set up my account?",
+          question: tr('q.account'),
           answer: (
             <div className="space-y-2">
-              <p>Getting started takes under 2 minutes:</p>
+              <p>{tr('a.acc0')}</p>
               <ol className="list-decimal pl-5 space-y-1 text-gray-600">
-                <li>Sign up with email, Google, or Strava</li>
-                <li>Choose your role — <strong>Athlete</strong> or <strong>Coach</strong></li>
-                <li>Go to <strong>Settings → Profile</strong> to fill in your info</li>
-                <li>Optionally connect Strava or upload a FIT file to import training data</li>
-                <li>Create your first lactate test or log a workout from the dashboard</li>
+                <li>{tr('a.acc1')}</li>
+                <li><Trans i18nKey="support:a.acc2" components={{ 0: <strong />, 1: <strong /> }} /></li>
+                <li><Trans i18nKey="support:a.acc3" components={{ 0: <strong /> }} /></li>
+                <li>{tr('a.acc4')}</li>
+                <li>{tr('a.acc5')}</li>
               </ol>
             </div>
           ),
         },
         {
-          question: "What sports are supported?",
-          answer: "LaChart fully supports running, cycling, and swimming — covering all core endurance disciplines. Power, pace, heart rate, cadence, and lactate values can be recorded for any of these sports. Additional sports can be logged in the training calendar.",
+          question: tr('q.sports'),
+          answer: tr('a.sports'),
         },
         {
-          question: "Can I use LaChart without a subscription?",
-          answer: "Yes — the Free plan gives you access to core lactate testing and curve generation, limited to 5 tests per month. You can also use the public Lactate Calculator without any account at all. Upgrading to Athlete unlocks unlimited tests, PDF export, advanced analytics, and priority support.",
+          question: tr('q.free'),
+          answer: tr('a.free'),
         },
       ],
     },
     {
       id: 'lactate',
-      label: 'Lactate Testing',
+      label: tr('c.lactate'),
       icon: BeakerIcon,
       items: [
         {
-          question: "How do I perform a lactate test in LaChart?",
+          question: tr('q.test'),
           answer: (
             <div className="space-y-2">
-              <p>Navigate to <strong>Lactate Tests → New Test</strong> and enter your test steps:</p>
+              <p><Trans i18nKey="support:a.test0" components={{ 0: <strong /> }} /></p>
               <ul className="list-disc pl-5 space-y-1 text-gray-600">
-                <li><strong>Power / Pace</strong> — intensity at each step</li>
-                <li><strong>Heart rate</strong> — average HR at that step</li>
-                <li><strong>Lactate</strong> — blood lactate value (mmol/L)</li>
+                <li><Trans i18nKey="support:a.test1" components={{ 0: <strong /> }} /></li>
+                <li><Trans i18nKey="support:a.test2" components={{ 0: <strong /> }} /></li>
+                <li><Trans i18nKey="support:a.test3" components={{ 0: <strong /> }} /></li>
               </ul>
-              <p>LaChart automatically fits the curve and calculates all threshold markers. You can then export the result as a PDF or compare it with previous tests.</p>
+              <p>{tr('a.test4')}</p>
             </div>
           ),
         },
         {
-          question: "Which threshold methods does LaChart calculate?",
+          question: tr('q.methods'),
           answer: (
             <div className="space-y-2">
-              <p>LaChart calculates a full suite of lactate thresholds from your data:</p>
+              <p>{tr('a.m0')}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 mt-1">
                 {[
-                  ["LT1 & LT2", "First and second lactate thresholds"],
-                  ["LTP1 & LTP2", "Lactate turning points (power/pace at thresholds)"],
-                  ["OBLA 2.0 – 3.5", "Onset of blood lactate accumulation"],
-                  ["IAT", "Individual Anaerobic Threshold"],
-                  ["Log-log", "Mathematical precision threshold"],
-                  ["Bsln +0.5 / +1.0 / +1.5", "Resting-lactate-based thresholds"],
+                  ["LT1 & LT2", tr('a.m1')],
+                  ["LTP1 & LTP2", tr('a.m2')],
+                  ["OBLA 2.0 – 3.5", tr('a.m3')],
+                  ["IAT", tr('a.m4')],
+                  ["Log-log", tr('a.m5')],
+                  ["Bsln +0.5 / +1.0 / +1.5", tr('a.m6')],
                 ].map(([term, def]) => (
                   <div key={term} className="flex gap-2 items-start py-0.5">
                     <CheckCircleIcon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
@@ -168,87 +174,87 @@ const SupportPage = () => {
           ),
         },
         {
-          question: "How are training zones calculated?",
-          answer: "LaChart automatically calculates 5 training zones (Active Recovery, Endurance, Tempo, Lactate Threshold, VO2 Max) from your LT1 and LT2 thresholds. Zones are sport-specific and update automatically every time you complete a new lactate test. You can view them in your Profile and reference them throughout the training log.",
+          question: tr('q.zones'),
+          answer: tr('a.zones'),
         },
         {
-          question: "Can I compare tests over time?",
-          answer: "Yes — the Test History view lets you overlay multiple lactate curves on one chart. You can see how your threshold power/pace has shifted and track fitness progression. The dashboard Training History widget also shows per-workout interval trends across repeated sessions.",
+          question: tr('q.compare'),
+          answer: tr('a.compare'),
         },
       ],
     },
     {
       id: 'training',
-      label: 'Training Log',
+      label: tr('c.training'),
       icon: ChartBarIcon,
       items: [
         {
-          question: "How does the training log work?",
+          question: tr('q.log'),
           answer: (
             <div className="space-y-2">
-              <p>The Training Calendar shows all your workouts — imported from Strava, uploaded as FIT files, or entered manually. Each session displays:</p>
+              <p>{tr('a.log0')}</p>
               <ul className="list-disc pl-5 space-y-1 text-gray-600">
-                <li>Interval breakdown with power, pace, heart rate, and lactate per lap</li>
-                <li>Auto-detected interval types (warm-up, work, recovery, cool-down)</li>
-                <li>TSS (Training Stress Score), distance, duration</li>
-                <li>Comparison to the same workout done previously</li>
+                <li>{tr('a.log1')}</li>
+                <li>{tr('a.log2')}</li>
+                <li>{tr('a.log3')}</li>
+                <li>{tr('a.log4')}</li>
               </ul>
             </div>
           ),
         },
         {
-          question: "How do I attach lactate values to training intervals?",
-          answer: "Open any training session and click on an interval. You can manually enter a lactate value that was measured during that rep. LaChart will then color-code that interval on the chart and include it in comparisons. This lets you track lactate at a specific pace or power across multiple sessions.",
+          question: tr('q.attach'),
+          answer: tr('a.attach'),
         },
         {
-          question: "What does the Training History widget show?",
-          answer: "The Training History widget on the dashboard groups sessions by workout title. It shows a bar chart where each column is one session and each bar within it is one interval — colored by intensity. The Progress section below compares your most recent two sessions of that type side-by-side (avg power or pace, improvement arrow).",
+          question: tr('q.history'),
+          answer: tr('a.history'),
         },
         {
-          question: "How does interval auto-detection work?",
-          answer: "When you open a training session from a FIT file or Strava, LaChart automatically classifies each interval as warm-up, work, recovery, or cool-down based on distance, duration, and intensity relative to the session average. You can also manually override these labels — or disable auto-detection entirely using the toggle in the training form.",
+          question: tr('q.detect'),
+          answer: tr('a.detect'),
         },
       ],
     },
     {
       id: 'integrations',
-      label: 'Integrations',
+      label: tr('c.integrations'),
       icon: ArrowPathIcon,
       items: [
         {
-          question: "How do I connect Strava?",
-          answer: "Go to Settings → Integrations and click Connect Strava. You'll be redirected to Strava's authorization page. Once authorized, LaChart will import your recent activities. Enable Auto-sync to automatically pull new activities as you complete them. You can also update your profile picture from Strava.",
+          question: tr('q.strava'),
+          answer: tr('a.strava'),
         },
         {
-          question: "How do I upload a FIT file?",
-          answer: "You can upload a .fit file directly from Settings → Integrations or from the Training Calendar using the Upload button. LaChart parses lap data, calculates interval metrics, and makes the session available in your log. FIT files from Garmin, Wahoo, Polar, Coros, and most other devices are supported.",
+          question: tr('q.fit'),
+          answer: tr('a.fit'),
         },
         {
-          question: "Does Strava auto-sync work in real time?",
-          answer: "Yes — when Auto-sync is enabled, LaChart registers a Strava webhook. Each time you upload an activity to Strava, it's automatically synced to LaChart within a few minutes. No manual import needed.",
+          question: tr('q.sync'),
+          answer: tr('a.sync'),
         },
         {
-          question: "Is Garmin Connect supported?",
-          answer: "Garmin Connect integration is available in Settings → Integrations. Once connected, activities sync automatically similar to Strava. You can enable or disable Garmin Auto-sync independently from Strava.",
+          question: tr('q.garmin'),
+          answer: tr('a.garmin'),
         },
       ],
     },
     {
       id: 'coaches',
-      label: 'Coaches',
+      label: tr('c.coaches'),
       icon: UserGroupIcon,
       items: [
         {
-          question: "How does the Coach plan work?",
-          answer: "Coach accounts get a dedicated dashboard where you can manage multiple athletes. You can view each athlete's lactate test history, training calendar, workout comparisons, and zone data — all in one place. Switch between athletes from the sidebar. Athletes receive an email invitation and must accept before you can view their data.",
+          question: tr('q.coach'),
+          answer: tr('a.coach'),
         },
         {
-          question: "How do I add an athlete?",
-          answer: "Go to Settings → Coach and enter your athlete's email address. They'll receive an invitation email. Once they accept, their data becomes visible on your coach dashboard. Athletes can also invite you directly from their Settings → Profile page.",
+          question: tr('q.add'),
+          answer: tr('a.add'),
         },
         {
-          question: "Can athletes see their coach's data?",
-          answer: "No — the coach–athlete relationship is one-directional. Coaches can view athlete data, but athletes cannot see the coach's personal training or tests. An athlete can have multiple coaches, and each coach only sees data the athlete has made available.",
+          question: tr('q.see'),
+          answer: tr('a.see'),
         },
       ],
     },
@@ -259,11 +265,11 @@ const SupportPage = () => {
     // Apple's IAP, which is permitted.
     ...(onNativeIos ? [] : [{
       id: 'pricing',
-      label: 'Plans & Pricing',
+      label: tr('c.pricing'),
       icon: CreditCardIcon,
       items: [
         {
-          question: "What are the available plans?",
+          question: tr('q.plans'),
           answer: (
             <div className="space-y-3">
               {/* Feature copy comes from constants/planFeatures.js. This answer
@@ -272,8 +278,8 @@ const SupportPage = () => {
                   athletes, neither of which was ever true of the shipped plans. */}
               {[
                 { name: "Free", price: "€0", groups: [{ track: null, items: FREE_FEATURES }] },
-                { name: "Athlete", price: `${ATHLETE_PLAN_PRICE_LABEL}/mo`, ...PLAN_FEATURES.pro },
-                { name: "Coach", price: `${COACH_PLAN_PRICE_LABEL}/mo`, ...PLAN_FEATURES.coach },
+                { name: "Athlete", price: tr('perMo', { price: ATHLETE_PLAN_PRICE_LABEL }), ...PLAN_FEATURES.pro },
+                { name: "Coach", price: tr('perMo', { price: COACH_PLAN_PRICE_LABEL }), ...PLAN_FEATURES.coach },
               ].map(plan => (
                 <div key={plan.name} className="p-3 rounded-lg bg-gray-50 border border-gray-100">
                   <div className="flex items-baseline gap-2 mb-1.5">
@@ -283,7 +289,7 @@ const SupportPage = () => {
                   {plan.valueLines && (
                     <div className="mb-2 space-y-1">
                       {plan.valueLines.map(line => (
-                        <p key={line.track} className="text-xs leading-snug text-gray-700">{line.text}</p>
+                        <p key={line.track} className="text-xs leading-snug text-gray-700">{tc(line.text)}</p>
                       ))}
                     </div>
                   )}
@@ -292,13 +298,13 @@ const SupportPage = () => {
                       <div key={group.track ?? gi}>
                         {group.track && (
                           <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-0.5">
-                            {trackLabel(group.track)}
+                            {tc(trackLabel(group.track))}
                           </p>
                         )}
                         <ul className="space-y-0.5">
                           {group.items.map(f => (
                             <li key={f} className="flex items-center gap-2 text-xs text-gray-600">
-                              <CheckCircleIcon className="w-3.5 h-3.5 text-green-500 shrink-0" />{f}
+                              <CheckCircleIcon className="w-3.5 h-3.5 text-green-500 shrink-0" />{tc(f)}
                             </li>
                           ))}
                         </ul>
@@ -311,12 +317,12 @@ const SupportPage = () => {
           ),
         },
         {
-          question: "Is there a free trial for paid plans?",
-          answer: "Yes — every paid plan includes a 14-day (2 weeks) free trial. You won't be charged until the trial ends, and you can cancel anytime before that at no cost. After the trial, billing starts automatically. You can manage your subscription in Settings → Subscription.",
+          question: tr('q.trial'),
+          answer: tr('a.trial'),
         },
         {
-          question: "How do I cancel or change my plan?",
-          answer: "Go to Settings → Subscription. From there you can upgrade, downgrade, or cancel your plan at any time. Cancellations take effect at the end of your current billing period — you keep access to paid features until then.",
+          question: tr('q.cancel'),
+          answer: tr('a.cancel'),
         },
       ],
     }]),
@@ -325,13 +331,13 @@ const SupportPage = () => {
   const activeCat = faqCategories.find(c => c.id === activeCategory);
 
   const quickLinks = [
-    { icon: RocketLaunchIcon, title: "Getting Started", description: "Set up your account and first test", color: "bg-violet-50 text-violet-600", cat: "getting-started" },
-    { icon: BeakerIcon, title: "Lactate Tests", description: "How to run and interpret tests", color: "bg-amber-50 text-amber-600", cat: "lactate" },
-    { icon: ChartBarIcon, title: "Training Log", description: "Import and analyze workouts", color: "bg-sky-50 text-sky-600", cat: "training" },
-    { icon: ArrowPathIcon, title: "Integrations", description: "Strava, Garmin & FIT files", color: "bg-green-50 text-green-600", cat: "integrations" },
-    { icon: UserGroupIcon, title: "For Coaches", description: "Manage athletes & dashboards", color: "bg-rose-50 text-rose-600", cat: "coaches" },
+    { icon: RocketLaunchIcon, title: tr('c.start'), description: tr('l.start'), color: "bg-violet-50 text-violet-600", cat: "getting-started" },
+    { icon: BeakerIcon, title: tr('l.tests'), description: tr('l.testsD'), color: "bg-amber-50 text-amber-600", cat: "lactate" },
+    { icon: ChartBarIcon, title: tr('c.training'), description: tr('l.trainD'), color: "bg-sky-50 text-sky-600", cat: "training" },
+    { icon: ArrowPathIcon, title: tr('c.integrations'), description: tr('l.intD'), color: "bg-green-50 text-green-600", cat: "integrations" },
+    { icon: UserGroupIcon, title: tr('l.coach'), description: tr('l.coachD'), color: "bg-rose-50 text-rose-600", cat: "coaches" },
     // Plans & Pricing tile hidden on iOS — see faqCategories comment above.
-    ...(onNativeIos ? [] : [{ icon: CreditCardIcon, title: "Plans & Pricing", description: "Free, Pro and Coach plans", color: "bg-indigo-50 text-indigo-600", cat: "pricing" }]),
+    ...(onNativeIos ? [] : [{ icon: CreditCardIcon, title: tr('c.pricing'), description: tr('l.priceD'), color: "bg-indigo-50 text-indigo-600", cat: "pricing" }]),
   ];
 
   return (
@@ -344,20 +350,20 @@ const SupportPage = () => {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 bg-white/15 rounded-full px-3 py-1 text-xs font-medium mb-4">
               <QuestionMarkCircleIcon className="w-3.5 h-3.5" />
-              Help Center
+              {tr('help')}
             </div>
             <h1 className="text-2xl sm:text-4xl font-bold mb-3 leading-tight">
-              How can we help you?
+              {tr('h1')}
             </h1>
             <p className="text-white/80 text-sm sm:text-base max-w-xl leading-relaxed">
-              Find answers to common questions about lactate testing, training analysis, integrations, and your account. Can't find what you need? Contact us directly.
+              {tr('sub')}
             </p>
             <a
               href="mailto:lachart@lachart.net"
               className="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-white text-primary font-semibold rounded-xl text-sm hover:bg-gray-50 transition-colors shadow-lg shadow-black/10"
             >
               <EnvelopeIcon className="w-4 h-4" />
-              Email support
+              {tr('emailUs')}
             </a>
           </div>
         </div>
@@ -366,7 +372,7 @@ const SupportPage = () => {
 
           {/* ── Quick links ── */}
           <div className="mb-10">
-            <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">Browse by topic</h2>
+            <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">{tr('browse')}</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {quickLinks.map(q => (
                 <HelpCard
@@ -386,7 +392,7 @@ const SupportPage = () => {
 
             {/* Sidebar nav */}
             <aside className="sm:w-52 shrink-0">
-              <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3 px-1">Categories</h2>
+              <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3 px-1">{tr('cats')}</h2>
               <nav className="flex flex-row flex-wrap sm:flex-col gap-1">
                 {faqCategories.map(cat => {
                   const Icon = cat.icon;
@@ -414,7 +420,7 @@ const SupportPage = () => {
               <div className="flex items-center gap-2 mb-5">
                 {activeCat && <activeCat.icon className="w-5 h-5 text-primary" />}
                 <h2 className="text-lg font-bold text-gray-900">{activeCat?.label}</h2>
-                <span className="ml-auto text-xs text-gray-400">{activeCat?.items.length} questions</span>
+                <span className="ml-auto text-xs text-gray-400">{tr('nq', { n: activeCat?.items.length })}</span>
               </div>
               <div className="space-y-3">
                 {activeCat?.items.map((faq, index) => (
@@ -437,8 +443,8 @@ const SupportPage = () => {
                 <WrenchScrewdriverIcon className="w-5 h-5 text-gray-600" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Still need help?</h3>
-                <p className="text-sm text-gray-500 mt-0.5">Our team usually responds within 24 hours on business days.</p>
+                <h3 className="font-semibold text-gray-900">{tr('still')}</h3>
+                <p className="text-sm text-gray-500 mt-0.5">{tr('respond')}</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -447,7 +453,7 @@ const SupportPage = () => {
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white font-semibold rounded-xl text-sm hover:bg-primary/90 transition-colors shadow-sm"
               >
                 <EnvelopeIcon className="w-4 h-4" />
-                Contact support
+                {tr('contact')}
               </a>
               <a
                 href="https://lachart.net"
@@ -456,7 +462,7 @@ const SupportPage = () => {
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 font-semibold rounded-xl text-sm border border-gray-200 hover:bg-gray-50 transition-colors"
               >
                 <BookOpenIcon className="w-4 h-4" />
-                Visit website
+                {tr('visit')}
               </a>
             </div>
           </div>

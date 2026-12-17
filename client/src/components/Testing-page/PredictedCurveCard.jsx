@@ -38,27 +38,30 @@ import { sportKind, testLactateCurve, thresholdToDemand } from '../../utils/hrPo
 import { estimateAnchorFromTraining } from '../../utils/estimateAnchorFromTraining';
 import { ltZoneBounds } from '../../utils/trainingZoneBounds';
 import { axisTick, demandUnitLabel, fmtDemand } from '../../utils/thresholdFormat';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 const CURVE_COLOR = '#7c3aed';
 const LT1_COLOR = '#0ea5e9';
 const LT2_COLOR = '#f97316';
 
 const CONFIDENCE = {
-  high: { label: 'strong evidence', cls: 'bg-emerald-100 text-emerald-700' },
-  medium: { label: 'fair evidence', cls: 'bg-sky-100 text-sky-700' },
-  low: { label: 'a rough estimate', cls: 'bg-amber-100 text-amber-700' },
+  high: { labelKey: 'predictedCurve.confidence.high', cls: 'bg-emerald-100 text-emerald-700' },
+  medium: { labelKey: 'predictedCurve.confidence.medium', cls: 'bg-sky-100 text-sky-700' },
+  low: { labelKey: 'predictedCurve.confidence.low', cls: 'bg-amber-100 text-amber-700' },
 };
 
 /** Same palette as the time-in-zones bar, so a zone is one colour everywhere. */
 const ZONES = [
-  { key: 'z1', label: 'Z1', name: 'Recovery', color: '#60A5FA' },
-  { key: 'z2', label: 'Z2', name: 'Aerobic', color: '#34D399' },
-  { key: 'z3', label: 'Z3', name: 'Tempo', color: '#FBBF24' },
-  { key: 'z4', label: 'Z4', name: 'Threshold', color: '#F97316' },
-  { key: 'z5', label: 'Z5', name: 'VO₂max', color: '#F43F5E' },
+  { key: 'z1', label: 'Z1', nameKey: 'predictedCurve.zones.z1', color: '#60A5FA' },
+  { key: 'z2', label: 'Z2', nameKey: 'predictedCurve.zones.z2', color: '#34D399' },
+  { key: 'z3', label: 'Z3', nameKey: 'predictedCurve.zones.z3', color: '#FBBF24' },
+  { key: 'z4', label: 'Z4', nameKey: 'predictedCurve.zones.z4', color: '#F97316' },
+  { key: 'z5', label: 'Z5', nameKey: 'predictedCurve.zones.z5', color: '#F43F5E' },
 ];
 
 function ThresholdTile({ label, name, value, hr, lactate, color, kind, storageMode, derived, hrPopulation }) {
+  const { t } = useTranslation('testAnalysis');
   if (!(value > 0)) return null;
   return (
     <div className="rounded-xl border p-3" style={{ borderColor: `${color}33`, background: `${color}0F` }}>
@@ -66,7 +69,7 @@ function ThresholdTile({ label, name, value, hr, lactate, color, kind, storageMo
         <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color }}>{label}</span>
         {derived && (
           <span className="rounded-full bg-white/70 px-1.5 py-px text-[9px] font-semibold text-gray-500">
-            derived
+            {t('predictedCurve.tile.derived')}
           </span>
         )}
       </div>
@@ -78,7 +81,7 @@ function ThresholdTile({ label, name, value, hr, lactate, color, kind, storageMo
         {hr > 0 && (
           <span>
             <strong className="text-gray-700">{Math.round(hr)}</strong> bpm
-            {hrPopulation && <span className="text-gray-400"> (typical)</span>}
+            {hrPopulation && <span className="text-gray-400"> {t('predictedCurve.tile.typical')}</span>}
           </span>
         )}
         {lactate > 0 && <span style={{ color }}>≈{Number(lactate).toFixed(1)} mmol</span>}
@@ -89,6 +92,7 @@ function ThresholdTile({ label, name, value, hr, lactate, color, kind, storageMo
 
 /** Five zone rows off the estimate, in the unit the sport is trained in. */
 function ZoneStrip({ anchor, kind, storageMode }) {
+  const { t } = useTranslation('testAnalysis');
   const hrCaveat = anchor.hrIsPopulation;
   const rows = useMemo(() => {
     const ascending = kind === 'bike';
@@ -112,10 +116,10 @@ function ZoneStrip({ anchor, kind, storageMode }) {
   return (
     <div className="mt-4">
       <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="text-[13px] font-bold text-gray-900">The zones this would give you</h4>
+        <h4 className="text-[13px] font-bold text-gray-900">{t('predictedCurve.zoneStrip.title')}</h4>
         {hrCaveat && (
           <span className="text-[10.5px] text-gray-400">
-            heart rates from a typical %HRmax, not measured on you
+            {t('predictedCurve.zoneStrip.hrCaveat')}
           </span>
         )}
       </div>
@@ -125,7 +129,7 @@ function ZoneStrip({ anchor, kind, storageMode }) {
             className="flex items-center gap-3 border-b border-gray-100 px-3 py-1.5 last:border-b-0">
             <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: z.color }} />
             <span className="w-6 shrink-0 text-[11px] font-bold text-gray-700">{z.label}</span>
-            <span className="w-[70px] shrink-0 text-[11px] text-gray-400">{z.name}</span>
+            <span className="w-[70px] shrink-0 text-[11px] text-gray-400">{t(z.nameKey)}</span>
             <span className="flex-1 text-right text-[11.5px] font-semibold tabular-nums text-gray-800">
               {show(z.from)} – {show(z.to)}
             </span>
@@ -159,6 +163,7 @@ export default function PredictedCurveCard({
   sport, hrTestPlan = null, profile = null, powerMetrics = null, activities = [],
   loading = false, onAddTest = null, className = '',
 }) {
+  const { t } = useTranslation('testAnalysis');
   const kind = sportKind(sport);
   const [showSources, setShowSources] = useState(false);
 
@@ -196,18 +201,16 @@ export default function PredictedCurveCard({
         <div className="flex items-center gap-2">
           <BeakerIcon className="h-4 w-4 text-gray-400" />
           <h3 className="text-[15px] font-bold text-gray-900">
-            No {kind === 'bike' ? 'cycling' : 'running'} test yet
+            {kind === 'bike' ? t('predictedCurve.empty.titleBike') : t('predictedCurve.empty.titleRun')}
           </h3>
         </div>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-gray-500">
-          There is not enough training on file to estimate where your thresholds sit either. Connect
-          Strava or Garmin, or set your {kind === 'bike' ? 'FTP' : 'threshold pace'} in your profile,
-          and this page will draw the curve your training implies while you decide whether to test.
+          {kind === 'bike' ? t('predictedCurve.empty.bodyBike') : t('predictedCurve.empty.bodyRun')}
         </p>
         {onAddTest && (
           <button type="button" onClick={onAddTest}
             className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white hover:bg-primary-dark">
-            <PlusIcon className="h-4 w-4" /> Add a lactate test
+            <PlusIcon className="h-4 w-4" /> {t('predictedCurve.empty.addTest')}
           </button>
         )}
       </div>
@@ -226,35 +229,32 @@ export default function PredictedCurveCard({
         <div className="flex items-center gap-2">
           <SparklesIcon className="h-4 w-4 text-primary" />
           <h3 className="text-[15px] font-bold text-gray-900">
-            Your estimated {kind === 'bike' ? 'cycling' : 'running'} curve
+            {kind === 'bike' ? t('predictedCurve.titleBike') : t('predictedCurve.titleRun')}
           </h3>
-          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${conf.cls}`}>{conf.label}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${conf.cls}`}>{t(conf.labelKey)}</span>
         </div>
         {anchor.activityCount > 0 && (
           <span className="text-[11px] text-gray-400">
-            {anchor.activityCount} {kind === 'bike' ? 'rides' : 'runs'} on file from the last 6 months
+            {kind === 'bike' ? t('predictedCurve.ridesOnFile', { count: anchor.activityCount }) : t('predictedCurve.runsOnFile', { count: anchor.activityCount })}
           </span>
         )}
       </div>
 
       <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-gray-500">
-        You have not entered a lactate test yet, so this is the curve your training implies. The
-        thresholds come from {lt2Source ? lt2Source.label : 'what the app knows about you'}
-        {anchor.hrIsPopulation
-          ? ', and the heart rates from a typical percentage of your maximum rather than from you'
-          : ', and the heart rates are read off your own sessions'}. The lactate values are the
-        population shape anchored at 4&nbsp;mmol, not your blood — which is why the line is dashed.
+        {t(anchor.hrIsPopulation ? 'predictedCurve.introHrPopulation' : 'predictedCurve.introHrOwn', {
+          source: lt2Source ? lt2Source.label : t('predictedCurve.sourceFallback'),
+        })}
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <ThresholdTile
-          label="LT1" name="Top of your easy pace" color={LT1_COLOR}
+          label="LT1" name={t('predictedCurve.tile.lt1Name')} color={LT1_COLOR}
           value={anchor.lt1} hr={anchor.lt1Hr} lactate={anchor.lt1Lac}
           kind={kind} storageMode={storageMode} derived={anchor.lt1Derived}
           hrPopulation={anchor.hrIsPopulation}
         />
         <ThresholdTile
-          label="LT2" name="Hardest effort you can hold steady" color={LT2_COLOR}
+          label="LT2" name={t('predictedCurve.tile.lt2Name')} color={LT2_COLOR}
           value={anchor.lt2} hr={anchor.lt2Hr} lactate={anchor.lt2Lac}
           kind={kind} storageMode={storageMode}
           hrPopulation={anchor.hrIsPopulation}
@@ -288,7 +288,7 @@ export default function PredictedCurveCard({
             />
             <Tooltip
               contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e2e8f0' }}
-              formatter={(v) => [`≈${Number(v).toFixed(1)} mmol/L`, 'Estimated']}
+              formatter={(v) => [`≈${Number(v).toFixed(1)} mmol/L`, t('predictedCurve.estimated')]}
               labelFormatter={(v) => `${axisTick(v, kind, storageMode)}${kind === 'bike' ? ' W' : ''}`}
             />
             <ReferenceArea
@@ -315,7 +315,7 @@ export default function PredictedCurveCard({
         className="mt-2 flex items-center gap-1 text-[11.5px] font-semibold text-gray-500 hover:text-gray-700"
       >
         <ChevronDownIcon className={`h-3.5 w-3.5 transition-transform ${showSources ? '' : '-rotate-90'}`} />
-        Where these numbers come from
+        {t('predictedCurve.sources.toggle')}
       </button>
       {showSources && (
         <ul className="mt-1.5 space-y-1.5 rounded-xl bg-gray-50 p-3">
@@ -327,13 +327,11 @@ export default function PredictedCurveCard({
           ))}
           {anchor.lt2HrLabel && (
             <li className="text-[12px] leading-relaxed text-gray-600">
-              <strong className="text-gray-900">LT2 heart rate</strong> — {anchor.lt2HrLabel}
+              <strong className="text-gray-900">{t('predictedCurve.sources.lt2Hr')}</strong> — {anchor.lt2HrLabel}
             </li>
           )}
           <li className="text-[12px] leading-relaxed text-gray-500">
-            <strong className="text-gray-900">Lactate</strong> — modelled, not measured. The shape is the
-            one most ramp tests draw, placed so LT2 falls on 4 mmol. Only a real test can tell you where
-            yours actually sits, and for some athletes it is a long way from here.
+            <Trans i18nKey="testAnalysis:predictedCurve.sources.lactate" components={{ b: <strong className="text-gray-900" /> }} />
           </li>
         </ul>
       )}
@@ -342,15 +340,12 @@ export default function PredictedCurveCard({
 
       <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-3">
         <p className="text-[12.5px] leading-relaxed text-gray-700">
-          <strong className="text-gray-900">Do the test and this stops being a guess.</strong> A real
-          curve pins your thresholds to blood rather than to a population average, and from then on
-          every session you train is read against it — so you can see the curve move without testing
-          again.
+          <Trans i18nKey="testAnalysis:predictedCurve.cta.body" components={{ b: <strong className="text-gray-900" /> }} />
         </p>
         {onAddTest && (
           <button type="button" onClick={onAddTest}
             className="mt-2.5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary-dark">
-            <PlusIcon className="h-4 w-4" /> Enter your lactate test
+            <PlusIcon className="h-4 w-4" /> {t('predictedCurve.cta.button')}
           </button>
         )}
       </div>

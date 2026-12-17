@@ -1,5 +1,8 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { fmtViewerPace, viewerIsImperial } from '../../utils/viewerUnits';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 /**
  * LapsBarChart — Garmin Connect–style laps bar chart.
@@ -12,6 +15,7 @@ import { fmtViewerPace, viewerIsImperial } from '../../utils/viewerUnits';
  *        pace / purple for power / red for HR.
  */
 export default function LapsBarChart({ laps = [], selectedLapNumber = null, onSelect, sport = '', disableZoom = false }) {
+  useTranslation('training'); // re-render on a language change
   const sportLower = (sport || '').toLowerCase();
   const isRun  = sportLower.includes('run') || sportLower === 'walk' || sportLower === 'hike';
   const isSwim = sportLower.includes('swim');
@@ -707,20 +711,20 @@ export default function LapsBarChart({ laps = [], selectedLapNumber = null, onSe
         <div className="flex items-center gap-2">
           {entries.some(e => e.lactate != null) && (
             <span className="text-[10px] text-violet-500 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-violet-500 inline-block" /> lactate
+              <span className="w-1.5 h-1.5 rounded-full bg-violet-500 inline-block" /> {tr('log.lactateTag')}
             </span>
           )}
           {isSwim && activeEntries.length > 12 && (
-            <span className="text-[10px] text-gray-400">scroll ← →</span>
+            <span className="text-[10px] text-gray-400">{tr('bar.scroll')}</span>
           )}
           {isZoomed && (
             <>
-              <span className="text-[10px] text-gray-400">scroll ← →</span>
+              <span className="text-[10px] text-gray-400">{tr('bar.scroll')}</span>
               <button
                 type="button"
                 onClick={() => onSelect && onSelect(null)}
                 className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 hover:bg-gray-200 font-semibold leading-none"
-              >✕ reset</button>
+              >{tr('bar.reset')}</button>
             </>
           )}
         </div>

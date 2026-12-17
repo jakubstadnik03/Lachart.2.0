@@ -17,12 +17,14 @@ import {
   ExclamationTriangleIcon,
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const SEVERITY = {
-  high: { accent: '#B91C1C', bg: '#FEF2F2', border: '#FECACA', cta: 'Move it anyway' },
-  medium: { accent: '#B45309', bg: '#FFFBEB', border: '#FDE68A', cta: 'Move it' },
-  low: { accent: '#475569', bg: '#F8FAFC', border: '#E2E8F0', cta: 'Move it' },
-  none: { accent: '#047857', bg: '#ECFDF5', border: '#A7F3D0', cta: 'Move it' },
+  high: { accent: '#B91C1C', bg: '#FEF2F2', border: '#FECACA', ctaKey: 'moveCost.moveAnyway' },
+  medium: { accent: '#B45309', bg: '#FFFBEB', border: '#FDE68A', ctaKey: 'moveCost.move' },
+  low: { accent: '#475569', bg: '#F8FAFC', border: '#E2E8F0', ctaKey: 'moveCost.move' },
+  none: { accent: '#047857', bg: '#ECFDF5', border: '#A7F3D0', ctaKey: 'moveCost.move' },
 };
 
 const DOT = { high: '#DC2626', medium: '#F59E0B', low: '#94A3B8' };
@@ -38,7 +40,7 @@ export function shouldConfirm(assessment) {
 function formatDay(key) {
   const d = new Date(`${key}T12:00:00`);
   if (Number.isNaN(d.getTime())) return key;
-  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(getLocale('en-GB'), { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 /**
@@ -48,6 +50,7 @@ function formatDay(key) {
  * worth rendering in tests and in the design preview.
  */
 export function MoveCostPanel({ assessment, onConfirm, onCancel }) {
+  const { t } = useTranslation('calendar');
   if (!assessment) return null;
   const tone = SEVERITY[assessment.severity] || SEVERITY.low;
 
@@ -94,7 +97,7 @@ export function MoveCostPanel({ assessment, onConfirm, onCancel }) {
             </div>
           ))}
           {!assessment.costs.length && !assessment.neutral.length ? (
-            <p className="text-sm text-gray-500">Nothing else on those days.</p>
+            <p className="text-sm text-gray-500">{t('moveCost.nothingElse')}</p>
           ) : null}
         </div>
 
@@ -104,7 +107,7 @@ export function MoveCostPanel({ assessment, onConfirm, onCancel }) {
             onClick={onCancel}
             className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50"
           >
-            Keep it where it is
+            {t('moveCost.keep')}
           </button>
           <button
             type="button"
@@ -112,7 +115,7 @@ export function MoveCostPanel({ assessment, onConfirm, onCancel }) {
             className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white"
             style={{ background: tone.accent }}
           >
-            {tone.cta}
+            {t(tone.ctaKey)}
           </button>
         </div>
       </motion.div>

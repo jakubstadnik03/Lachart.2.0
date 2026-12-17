@@ -2,6 +2,11 @@
  * Row formatting shared by the Apple Health / Strava / Garmin activity lists in
  * Settings, so the same session reads identically whichever source it came from.
  */
+import i18n from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+/** English keeps the device's own date format, as before translations. */
+const uiLocale = () => (i18n.language === 'en' ? undefined : getLocale());
 
 /** "Today 07:12" / "Yesterday 18:42" / "9 Aug 17:59" (year only when it isn't this one). */
 export function fmtWhen(iso) {
@@ -12,11 +17,11 @@ export function fmtWhen(iso) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diffDays = Math.round((today - day) / 86400000);
-  const time = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  if (diffDays === 0) return `Today ${time}`;
-  if (diffDays === 1) return `Yesterday ${time}`;
+  const time = d.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' });
+  if (diffDays === 0) return i18n.t('settings:activityRow.todayAt', { time });
+  if (diffDays === 1) return i18n.t('settings:activityRow.yesterdayAt', { time });
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  const date = d.toLocaleDateString(undefined, {
+  const date = d.toLocaleDateString(uiLocale(), {
     day: 'numeric',
     month: 'short',
     ...(sameYear ? {} : { year: 'numeric' }),

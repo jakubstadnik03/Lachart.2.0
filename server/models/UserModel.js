@@ -338,6 +338,9 @@ const userSchema = new mongoose.Schema({
     coachUseCase: { type: String, enum: ['testing', 'coaching', null], default: null },
     iosLaunchDone: { type: Boolean, default: false }
   },
+  // App language picked in the client (Settings → Language). null = follow
+  // the device (pushes then use mobileApp.language); emails are still English.
+  language: { type: String, enum: ['en', 'pt-BR', 'de', 'es', 'cs', null], default: null },
   // User preferences for units
   units: {
     distance: {
@@ -439,6 +442,18 @@ const userSchema = new mongoose.Schema({
     weeklyReportsLastSentWeekStart: { type: Date, default: null }
   },
   /**
+   * How often this athlete is asked for the daily wellness check-in
+   * (models/WellnessCheckIn.js). Set by the coach per athlete; an athlete with
+   * no coach may set their own. Off by default, so nobody is asked until
+   * someone decides it is worth asking.
+   */
+  wellnessCheckIn: {
+    mode: { type: String, enum: ['off', 'daily', 'interval'], default: 'off' },
+    everyDays: { type: Number, min: 2, max: 14, default: 2 },
+    setBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    updatedAt: { type: Date, default: null },
+  },
+  /**
    * "Your threshold has moved" notices, per sport.
    *
    * Keyed by sport because an athlete's bike and run drift independently, and
@@ -503,6 +518,10 @@ const userSchema = new mongoose.Schema({
      *  Mongoose Map keys must not contain "." or "$" — issue ids are limited to
      *  [A-Za-z0-9_-] (see productUpdateCampaignService.isValidIssueId). */
     productUpdates:          { type: Map, of: Date, default: undefined },
+    /** Failed sends per issue, issueId → count. Enough of them and the recipient
+     *  leaves that issue's queue. Counts rather than dates, because any date in
+     *  retentionEmails reads to utils/marketingThrottle as a marketing send. */
+    productUpdateFailures:   { type: Map, of: Number, default: undefined },
     /** Automated web-only re-engagement drip (app → Strava → planning). */
     appReengagementStep1Sent: { type: Date, default: null },
     appReengagementStep2Sent: { type: Date, default: null },
@@ -521,6 +540,16 @@ const userSchema = new mongoose.Schema({
      *  scheduler would mail the same people on every tick. */
     cancelFeedbackSent:       { type: Date, default: null },
     cancelFeedbackSegment:    { type: String, default: null },
+    /** The recurring premium letter — the only campaign here that comes back.
+     *  Three sends, two months apart, then never again, so it needs a count
+     *  as well as a date. Declared for the same reason the two keys above say
+     *  they are: this subdocument is strict, and an undeclared path is dropped
+     *  from writes as silently as from queries — the send would mark nobody
+     *  and the scheduler would mail the same people on every tick. */
+    premiumPitch: {
+      count:  { type: Number, default: 0 },
+      lastAt: { type: Date,   default: null },
+    },
     /** One-time "zones ready — connect Strava/Garmin/Apple Health" email for
      *  athletes who have ≥1 test but no tracker. Sent once ever. */
     trackerConnectSent:       { type: Date, default: null },
@@ -632,6 +661,8 @@ const userSchema = new mongoose.Schema({
     appVersion: { type: String, default: null },
     firstSeenAt: { type: Date, default: null },
     lastSeenAt: { type: Date, default: null },
+    // What the app is showing right now, for someone on "Automatic".
+    language: { type: String, enum: ['en', 'pt-BR', 'de', 'es', 'cs', null], default: null },
   },
   // Subscription reference (populated when needed)
   subscriptionId: {

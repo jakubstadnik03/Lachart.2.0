@@ -14,6 +14,33 @@ export const ACTIVITY_BG = {
   light: { top: '#E8ECF5', bottom: '#F4F6FB', glow: 'rgba(94,101,144,0.12)' },
 };
 
+/**
+ * Text on a share card. Without a background the card ends up on somebody's
+ * photo, so there the text is solid and carries an outline in the opposite tone.
+ */
+export function shareText(theme = 'dark', transparent = false, quiet = false) {
+  const isLight = theme === 'light';
+  const strong = isLight ? '#0F172A' : '#FFFFFF';
+  if (!transparent) return { fill: quiet ? (isLight ? '#475569' : '#C3CBDD') : strong };
+  return {
+    fill: strong,
+    stroke: isLight ? 'rgba(255,255,255,0.9)' : 'rgba(10,14,26,0.75)',
+    strokeWidth: 7,
+    strokeLinejoin: 'round',
+    paintOrder: 'stroke',
+  };
+}
+
+/** Fill for a panel that has to keep text readable over anything behind it. */
+export function sharePanel(theme = 'dark', transparent = false) {
+  const isLight = theme === 'light';
+  if (transparent) return { fill: isLight ? 'rgba(255,255,255,0.82)' : 'rgba(10,14,26,0.66)', stroke: 'none' };
+  return {
+    fill: isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)',
+    stroke: isLight ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.18)',
+  };
+}
+
 export function activityCanvasColor(theme = 'dark') {
   return ACTIVITY_BG[theme]?.bottom || ACTIVITY_BG.dark.bottom;
 }
@@ -39,13 +66,12 @@ export function ActivityShareBackground({ transparent, theme = 'dark' }) {
   );
 }
 
-export function ActivityShareHeader({ accent, title, theme = 'dark' }) {
+export function ActivityShareHeader({ accent, title, theme = 'dark', transparent = false }) {
   const isLight = theme === 'light';
   const logoH = 58;
   const logoW = Math.round(logoH * (600 / 418));
   const accentY = 198;
   const titleY = title ? 280 : 0;
-  const titleFill = isLight ? 'rgba(15,23,42,0.88)' : 'rgba(255,255,255,0.88)';
 
   return (
     <g>
@@ -68,7 +94,8 @@ export function ActivityShareHeader({ accent, title, theme = 'dark' }) {
                 fontSize: wordSize,
                 fontWeight: 800,
                 letterSpacing: '-0.02em',
-                fill: isLight ? '#5E6590' : '#fff',
+                ...shareText(theme, transparent),
+                ...(isLight ? { fill: '#5E6590' } : {}),
               }}
             >
               LaChart
@@ -82,7 +109,7 @@ export function ActivityShareHeader({ accent, title, theme = 'dark' }) {
           x={ACT_W / 2}
           y={titleY}
           textAnchor="middle"
-          style={{ fontFamily: ACT_FONT, fontSize: 44, fontWeight: 700, fill: titleFill }}
+          style={{ fontFamily: ACT_FONT, fontSize: 44, fontWeight: 700, ...shareText(theme, transparent) }}
         >
           {String(title).slice(0, 28)}
         </text>
@@ -92,12 +119,11 @@ export function ActivityShareHeader({ accent, title, theme = 'dark' }) {
 }
 
 export function ActivityStatTile({
-  x, y, w = 440, h = 300, label, value, theme = 'dark',
+  x, y, w = 440, h = 300, label, value, theme = 'dark', transparent = false,
 }) {
   const isLight = theme === 'light';
-  const fill = isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)';
-  const stroke = isLight ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.18)';
-  const labelFill = isLight ? 'rgba(15,23,42,0.45)' : 'rgba(255,255,255,0.55)';
+  const { fill, stroke } = sharePanel(theme, transparent);
+  const labelFill = shareText(theme, false, true).fill;
   const valueFill = isLight ? '#0F172A' : '#FFFFFF';
 
   return (

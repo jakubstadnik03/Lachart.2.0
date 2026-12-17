@@ -1,0 +1,506 @@
+{
+  "moveCost": {
+    "moveAnyway": "Přesto přesunout",
+    "move": "Přesunout",
+    "nothingElse": "V těch dnech nic dalšího není.",
+    "keep": "Nechat, kde je",
+    "headline": {
+      "none": "Nic vás to nestojí",
+      "low": "Malá změna",
+      "medium": "Něco vás to bude stát",
+      "high": "Rozbije to stavbu tréninku"
+    },
+    "collisionOne": "V ten den už je {{title}}, absolvovali byste obojí (celkem {{tss}} TSS).",
+    "collisionMany": "Tréninky, které už v ten den jsou: {{n}}. Za jediný den by to bylo {{tss}} TSS.",
+    "hardSession": "těžký trénink",
+    "twoSame": "2× {{name}}",
+    "and": "{{list}} a {{last}}",
+    "threeInARow": "Byly by to tři těžké dny po sobě, hned vedle je: {{names}}.",
+    "backToBack": "Dva těžké dny po sobě, hned vedle je: {{names}}.",
+    "spacingOk": "Před ním i po něm zůstane lehký den.",
+    "spacingImproved": "Rozestupy jsou lepší než teď.",
+    "lastRestDay": "Byl to jediný volný den v týdnu, po přesunu byste trénovali sedm dní v kuse.",
+    "weekForward": "Přesune {{tss}} TSS do dalšího týdne: ten bude mít {{to}} TSS, tento klesne na {{from}} TSS.",
+    "weekBack": "Přesune {{tss}} TSS do dřívějšího týdne: ten bude mít {{to}} TSS, pozdější klesne na {{from}} TSS.",
+    "yourRace": "Váš závod",
+    "raceSameDay": "{{race}} je ve stejný den. Takhle blízko těžký trénink narušuje ladění formy.",
+    "raceLater_one": "{{race}} je o {{count}} den později. Takhle blízko těžký trénink narušuje ladění formy.",
+    "raceLater_few": "{{race}} je o {{count}} dny později. Takhle blízko těžký trénink narušuje ladění formy.",
+    "raceLater_many": "{{race}} je o {{count}} dne později. Takhle blízko těžký trénink narušuje ladění formy.",
+    "raceLater_other": "{{race}} je o {{count}} dní později. Takhle blízko těžký trénink narušuje ladění formy.",
+    "race": "závod",
+    "raceWeek": "Připadne na závodní týden ({{race}}, dnů do startu: {{n}}).",
+    "past": "Ten den už uplynul. Pokud trénink nedokončíte, bude vedený jako vynechaný.",
+    "session": "Trénink",
+    "noConflicts": "Bez kolizí."
+  },
+  "race": {
+    "feeling": {
+      "great": "Skvěle",
+      "good": "Dobře",
+      "ok": "Ušlo to",
+      "tough": "Těžké",
+      "rough": "Špatně"
+    },
+    "formStatus": {
+      "overloading": "Přetížení",
+      "fatigued": "Únava",
+      "building": "Budování",
+      "fresh": "Čerstvý"
+    },
+    "sports": {
+      "run": "běh",
+      "bike": "kolo",
+      "swim": "plavání",
+      "triathlon": "triatlon",
+      "hyrox": "hyrox",
+      "other": "jiné"
+    },
+    "priorityBadge": "Závod {{priority}}",
+    "raceDay": "den závodu",
+    "daysToGo_one": "den do závodu",
+    "daysToGo_few": "dny do závodu",
+    "daysToGo_many": "dne do závodu",
+    "daysToGo_other": "dní do závodu",
+    "metrics": {
+      "formNow": "Forma teď",
+      "formRaceDay": "Forma v den závodu",
+      "fitnessNow": "Kondice teď",
+      "targetCtl": "Cílové CTL",
+      "projShort": "odhad {{value}}",
+      "fitnessRace": "Kondice na závod"
+    },
+    "activities": "Aktivity ze závodu",
+    "activityFallback": "Aktivita",
+    "reflection": {
+      "title": "Ohlédnutí za závodem",
+      "rpeValue": "RPE {{value}}/10",
+      "distanceKm": "Vzdálenost km",
+      "result": "Výsledek",
+      "resultPlaceholder": "3. v kategorii",
+      "swimKm": "🏊 Plavání km",
+      "bikeKm": "🚴 Kolo km",
+      "runKm": "🏃 Běh km",
+      "notePlaceholder": "Poznámka pro vás nebo trenéra…",
+      "save": "Uložit ohlédnutí",
+      "empty": "Zatím bez ohlédnutí — jak to šlo?"
+    },
+    "chart": {
+      "raceLabel": "Závod",
+      "notEnoughData": "Zatím málo tréninkových dat — dokončete pár tréninků a uvidíte křivku formy.",
+      "intro": "Jak by se vaše forma (čerstvost) měla podle plánu vyvíjet do dne závodu",
+      "form": "Forma",
+      "formPlanned": "Forma (plán)",
+      "fitness": "Kondice",
+      "fitnessPlanned": "Kondice (plán)",
+      "targetCtl": "Cíl {{value}} CTL",
+      "legendForm": "Forma (TSB)",
+      "legendFitness": "Kondice (CTL)",
+      "legendProjection": "Plánovaný výhled",
+      "taperHint": "Období ladění před závodem A — forma má růst, jak klesá únava. Zkontrolujte plánovaný objem v kalendáři."
+    },
+    "edit": {
+      "title": "Upravit závod",
+      "namePlaceholder": "Název závodu",
+      "priorityA": "A — hlavní závod",
+      "priorityB": "Závod B",
+      "priorityC": "Závod C",
+      "locationPlaceholder": "Místo (nepovinné)",
+      "notesPlaceholder": "Poznámky (nepovinné)"
+    },
+    "delete": {
+      "confirm": "Klepněte znovu pro potvrzení",
+      "button": "Smazat závod"
+    }
+  },
+  "trainingLog": {
+    "title": "Tréninkový deník",
+    "count_one": "{{count}} trénink",
+    "count_few": "{{count}} tréninky",
+    "count_many": "{{count}} tréninku",
+    "count_other": "{{count}} tréninků",
+    "stravaImported_one": "Strava: importována {{count}} nová aktivita",
+    "stravaImported_few": "Strava: importovány {{count}} nové aktivity",
+    "stravaImported_many": "Strava: importováno {{count}} nové aktivity",
+    "stravaImported_other": "Strava: importováno {{count}} nových aktivit",
+    "untitled": "Trénink bez názvu",
+    "added": "Trénink byl úspěšně přidán!",
+    "uncategorized": "Bez kategorie",
+    "categories": "Kategorie",
+    "allCategories": "Všechny kategorie",
+    "addTraining": "Přidat trénink",
+    "adding": "Přidávám…",
+    "dismiss": "Zavřít",
+    "loadingComparison": "Načítám porovnání…",
+    "loadingLapComparison": "Načítám porovnání úseků…",
+    "addingLactate": "Přidáváte <b>{{value}} mmol/L</b> — zapište hodnotu níže do buňky Laktát u správného úseku.",
+    "sports": {
+      "bike": "Kolo",
+      "run": "Běh",
+      "swim": "Plavání"
+    },
+    "errors": {
+      "noStravaId": "U této aktivity chybí Strava ID.",
+      "noIntervals": "V této aktivitě nejsou žádné intervaly.",
+      "openLactateForm": "Formulář laktátu se nepodařilo otevřít",
+      "saveFailed": "Uložení se nezdařilo",
+      "trainingNotFound": "Trénink nenalezen",
+      "notAuthenticated": "Uživatel není přihlášen",
+      "addFailed": "Trénink se nepodařilo přidat",
+      "addFailedDetail": "Trénink se nepodařilo přidat: {{message}}",
+      "updateFailed": "Trénink se nepodařilo upravit"
+    },
+    "locked": {
+      "availableOn": "Dostupné v tarifu Athlete",
+      "upgrade": "Přejít na Pro",
+      "banner": "Tréninková zátěž, trend LT2, historie tréninků a export jsou v tarifu Free zamčené.",
+      "analytics": "Analýza tréninku",
+      "loadTrend": "Tréninková zátěž a trend LT2",
+      "history": "Historie tréninků a export",
+      "comparison": "Porovnání tréninků",
+      "lapComparison": "Porovnání úseků"
+    }
+  },
+  "compliance": {
+    "onTarget": "Splněno",
+    "good": "Dobré",
+    "short": "Krátké",
+    "missed": "Nesplněno"
+  },
+  "monthPicker": {
+    "prevYear": "Předchozí rok",
+    "nextYear": "Další rok"
+  },
+  "hover": {
+    "sessionFallback": "Trénink",
+    "raceInDays_one": " · za {{count}} den",
+    "raceInDays_few": " · za {{count}} dny",
+    "raceInDays_many": " · za {{count}} dne",
+    "raceInDays_other": " · za {{count}} dní",
+    "raceToday": " · dnes",
+    "raceDaysAgo_one": " · před {{count}} dnem",
+    "raceDaysAgo_few": " · před {{count}} dny",
+    "raceDaysAgo_many": " · před {{count}} dne",
+    "raceDaysAgo_other": " · před {{count}} dny",
+    "raceClick": "Kliknutím zobrazíte graf formy kolem závodu",
+    "seasonPlan": "plán sezóny",
+    "periodClick": "Kliknutím otevřete roční plán"
+  },
+  "pair": {
+    "withSession": "Spárovat s tréninkem",
+    "pair": "Spárovat",
+    "unpair": "Zrušit spárování",
+    "pairWith": "Spárovat s…",
+    "unpairTitle": "Tento trénink k tomuto plánu nepatří"
+  },
+  "activityFallback": "Aktivita",
+  "backArrow": "← Zpět",
+  "plannedCard": {
+    "repeatWeeks": "Opakovat N týdnů",
+    "fallbackTitle": "Plánovaný trénink",
+    "skipped": "vynecháno",
+    "steps_one": "{{count}} krok",
+    "steps_few": "{{count}} kroky",
+    "steps_many": "{{count}} kroku",
+    "steps_other": "{{count}} kroků",
+    "viewResults": "Zobrazit výsledky",
+    "dragHint": "Přetažením na jiný den přesunete · puštěním na jiný trénink změníte pořadí"
+  },
+  "commentCount_one": "{{count}} komentář",
+  "commentCount_few": "{{count}} komentáře",
+  "commentCount_many": "{{count}} komentáře",
+  "commentCount_other": "{{count}} komentářů",
+  "addLactate": "Přidat laktát",
+  "addLaShort": "+ La",
+  "lapChart": {
+    "lapN": "Úsek {{n}}",
+    "lapsPace": "Úseky · tempo {{unit}}",
+    "lapsPower": "Úseky · výkon",
+    "deselect": "zrušit výběr"
+  },
+  "category": {
+    "set": "Nastavit kategorii",
+    "none": "Bez kategorie",
+    "categories": "Kategorie",
+    "all": "Všechny kategorie",
+    "setup": "Nastavit kategorie",
+    "label": "Kategorie",
+    "uncategorized": "Bez kategorie"
+  },
+  "compare": {
+    "noLaps": "Žádné úseky",
+    "thisCol": "Tento",
+    "workLapsTitle": "Pracovní úseky vedle sebe",
+    "workLapsSubWatts": "watty · rozdíl oproti tomuto · bpm",
+    "workLapsSubPace": "tempo · rozdíl oproti tomuto · bpm",
+    "showFewerLaps": "Zobrazit méně úseků",
+    "showMoreLaps_one": "Zobrazit {{count}} další úsek",
+    "showMoreLaps_few": "Zobrazit {{count}} další úseky",
+    "showMoreLaps_many": "Zobrazit {{count}} dalšího úseku",
+    "showMoreLaps_other": "Zobrazit {{count}} dalších úseků",
+    "match": {
+      "strong": "Silná shoda",
+      "good": "Dobrá shoda",
+      "similar": "Podobné",
+      "weak": "Slabá shoda"
+    },
+    "failed": "Nepodařilo se",
+    "filters": {
+      "sameName": "Stejný název",
+      "structure": "Podobná struktura",
+      "category": "Stejná kategorie",
+      "lactate": "Podobný laktát"
+    },
+    "lacShort": "Lak",
+    "workOnly": "Jen pracovní",
+    "empty": "Žádné podobné tréninky.",
+    "emptyHint": "Zkuste zapnout <b>Podobná struktura</b> u jízd s obecným názvem.",
+    "thisSession": "Tento trénink",
+    "noLapsAvailable": "Úseky nejsou k dispozici",
+    "hide": "skrýt",
+    "lapsToggle": "úseky"
+  },
+  "cols": {
+    "dist": "Vzd.",
+    "pwr": "Výk.",
+    "la": "La"
+  },
+  "lapTypes": {
+    "warmup": "Zahřátí",
+    "work": "Práce",
+    "recovery": "Regenerace",
+    "cooldown": "Zklidnění",
+    "rest": "Pauza"
+  },
+  "mam": {
+    "heartRate": "Tepová frekvence"
+  },
+  "activity": {
+    "deleteFailed": "Aktivitu se nepodařilo smazat: {{error}}",
+    "unknownError": "neznámá chyba",
+    "detailError": {
+      "status": "Server odpověděl {{status}}.",
+      "noConnection": "Bez připojení.",
+      "generic": "Nepodařilo se načíst.",
+      "title": "Chybí úseky, mapa a grafy:"
+    },
+    "laps": {
+      "saveUnsupportedGarmin": "Ukládání úseků zatím není u aktivit z Garminu podporováno.",
+      "saveUnsupported": "Ukládání úseků zatím není u této aktivity podporováno."
+    },
+    "switchTo": "Přepnout na {{label}}",
+    "rename": {
+      "title": "Přejmenovat aktivitu podle struktury intervalů",
+      "to": "Přejmenovat na",
+      "dismiss": "Zavřít navržený název"
+    },
+    "plannedDescription": "Popis plánu",
+    "completedNotes": "Poznámky k tréninku",
+    "share": "Sdílet aktivitu",
+    "tabs": {
+      "summary": "Souhrn",
+      "mapGraph": "Mapa/Graf",
+      "peaks": "Maxima"
+    },
+    "basedOnDuration": "Podle délky",
+    "workoutMetrics": "Metriky tréninku",
+    "addPlanned": "+ Přidat plánovaný trénink",
+    "addLactatePlus": "+ Laktát",
+    "peakAt": "Maximum: <b>{{label}}</b>",
+    "dismiss": "Zavřít",
+    "reloadStreams": "Načíst data znovu",
+    "noGraphData": "Data pro graf nejsou k dispozici",
+    "entireWorkout": "Celý trénink",
+    "editDetails": "Upravit detaily aktivity",
+    "openFull": "Otevřít celou aktivitu",
+    "plannedVsCompleted": "Plán vs. skutečnost",
+    "trainingOverview": "Přehled tréninku",
+    "loadingStrava": "Načítám data ze Stravy…",
+    "loadStrava": "Načíst podrobná data ze Stravy",
+    "compareWithPast": "Porovnat s dřívějšími tréninky"
+  },
+  "editor": {
+    "errors": {
+      "duration": "Neplatná délka — použijte 1:30:00, 1:30, 90m nebo 2h30m",
+      "distance": "Neplatná vzdálenost — použijte {{unit}}, např. {{example}}",
+      "dateTime": "Neplatné datum nebo čas",
+      "unknownType": "Nepodařilo se určit typ aktivity pro uložení",
+      "saveFailed": "Uložení se nezdařilo"
+    },
+    "title": "Upravit aktivitu",
+    "titlePlaceholder": "Název aktivity",
+    "commentCard": "Komentář · karta v kalendáři",
+    "commentPlaceholder": "Krátká poznámka zobrazená v kalendáři…",
+    "plannedPlaceholder": "Plán tréninku, intervaly, pokyny trenéra…",
+    "notesPlaceholder": "Jak to šlo?",
+    "saveChanges": "Uložit změny",
+    "deleteConfirm": "Klepněte znovu pro potvrzení",
+    "delete": "Smazat aktivitu z LaChart",
+    "deleteHint": "Odebere trénink jen z LaChart — na Stravě zůstane.",
+    "plannedDuration": "Plánovaná délka",
+    "completedDuration": "Skutečná délka"
+  },
+  "stats": {
+    "avgSpeed": "Prům. rychlost",
+    "avgPace": "Prům. tempo",
+    "totalTime": "Celkový čas",
+    "elGain": "Převýšení",
+    "nPower": "Norm. výkon",
+    "avgPower": "Prům. výkon",
+    "work": "Práce",
+    "elLoss": "Klesání",
+    "wAvg": "W prům.",
+    "maxLower": "max",
+    "avgLower": "prům.",
+    "elev": "Přev.",
+    "cad": "Kad.",
+    "paceUnit": "Tempo {{unit}}",
+    "avgHr": "Prům. TF",
+    "strokesMin": "Záběry/min"
+  },
+  "laps": {
+    "autoCount_one": "{{count}} automatický úsek",
+    "autoCount_few": "{{count}} automatické úseky",
+    "autoCount_many": "{{count}} automatického úseku",
+    "autoCount_other": "{{count}} automatických úseků",
+    "smart": "Chytře",
+    "saveFailed": "Úseky se nepodařilo uložit.",
+    "save": "Uložit úseky",
+    "saved": "✓ Uloženo",
+    "saveLa": "Uložit {{count}} La",
+    "autoLabel": "Automatické úseky:",
+    "smartDetect": "Chytrá detekce",
+    "addLactateForLap": "Přidat laktát k úseku {{n}}"
+  },
+  "popup": {
+    "openActivity": "Otevřít aktivitu",
+    "editPlanned": "Upravit plánovaný trénink",
+    "addLactateTest": "+ Přidat laktátový test"
+  },
+  "addSheet": {
+    "uploadFailed": "Nahrání se nezdařilo",
+    "plan": {
+      "title": "Naplánovat trénink",
+      "sub": "Vytvořit položku tréninkového plánu"
+    },
+    "log": {
+      "title": "Zapsat dokončený trénink",
+      "sub": "Nahrát FIT nebo zadat ručně"
+    },
+    "race": {
+      "title": "Naplánovat závod",
+      "sub": "Přidat k tomuto dni závod / cílovou akci",
+      "priorityA": "A — hlavní",
+      "targetCtl": "Cílové CTL (nepovinné)",
+      "add": "Přidat závod"
+    },
+    "theme": {
+      "title": "Téma dne",
+      "sub": "Označit tento den (LT2, Regenerace, …)"
+    },
+    "period": {
+      "title": "Období",
+      "sub": "Dovolená, soustředění, pracovní cesta…"
+    },
+    "fit": {
+      "title": "Nahrát soubor FIT",
+      "sub": "Import z Garminu, Wahoo apod.",
+      "choose": "Vybrat soubor"
+    },
+    "manual": {
+      "title": "Přidat ručně",
+      "sub": "Zadejte vzdálenost, čas, TSS…",
+      "heading": "Ruční trénink",
+      "titleLabel": "Název (nepovinné)",
+      "titlePlaceholder": "Trénink – {{sport}}",
+      "durationPlaceholder": "h:mm:ss",
+      "distance": "Vzdálenost ({{unit}})",
+      "elevation": "Převýšení (m)",
+      "avgHr": "Průměrná tepová frekvence (bpm)",
+      "notesPlaceholder": "Jaký jste měli pocit?",
+      "save": "Uložit trénink"
+    },
+    "uploading": "Nahrávám…"
+  },
+  "weekReview": {
+    "title": "Hodnocení týdne",
+    "addNote": "Přidat poznámku",
+    "placeholder": "Jaký byl týden? Únava, spánek, cokoli, co by měl trenér vědět…",
+    "empty": "K tomuto týdnu zatím není poznámka."
+  },
+  "dayPlan": {
+    "saveFailed": "Téma dne se nepodařilo uložit",
+    "deleteFailed": "Téma dne se nepodařilo smazat",
+    "theme": "Téma",
+    "themePlaceholder": "např. LT2, Práh, Volná jízda, Dlouhý běh",
+    "notesPlaceholder": "Zaměření, záměr, pokyny trenéra…",
+    "repeatWeekly": "Opakovat týdně",
+    "repeatNo": "Ne",
+    "repeatWks_one": "{{count}} týd.",
+    "repeatWks_few": "{{count}} týd.",
+    "repeatWks_many": "{{count}} týd.",
+    "repeatWks_other": "{{count}} týd.",
+    "repeatHint_one": "Použije se i na stejný den ({{weekday}}) v příštím týdnu.",
+    "repeatHint_few": "Použije se i na stejný den ({{weekday}}) v příštích {{count}} týdnech.",
+    "repeatHint_many": "Použije se i na stejný den ({{weekday}}) v příštích {{count}} týdne.",
+    "repeatHint_other": "Použije se i na stejný den ({{weekday}}) v příštích {{count}} týdnech.",
+    "remove": "Odebrat téma dne"
+  },
+  "period": {
+    "pickDates": "Vyberte datum začátku a konce.",
+    "saveFailed": "Období se nepodařilo uložit",
+    "deleteFailed": "Období se nepodařilo smazat",
+    "edit": "Upravit období",
+    "add": "Přidat období",
+    "notesPlaceholder": "např. soustředění v Sierra Nevadě, návštěva klienta…",
+    "remove": "Odebrat období"
+  },
+  "wellness": {
+    "stripTitle": "Apple Health — spánek · klidová TF · HRV. Klepnutím zobrazíte trendy."
+  },
+  "grid": {
+    "addDayTheme": "Přidat téma dne",
+    "addThemeShort": "+ téma",
+    "summary": "Souhrn",
+    "move": "Přesunout",
+    "copyHere": "Kopírovat sem",
+    "moveHere": "Přesunout sem",
+    "showMore_one": "Zobrazit {{count}} další",
+    "showMore_few": "Zobrazit {{count}} další",
+    "showMore_many": "Zobrazit {{count}} dalšího",
+    "showMore_other": "Zobrazit {{count}} dalších"
+  },
+  "toolbar": {
+    "previous": "Předchozí",
+    "periodTitle": "Přidat vícedenní období (dovolená, soustředění, …)",
+    "period": "+ Období",
+    "injuryTitle": "Zapsat zranění nebo nemoc",
+    "injury": "+ Zranění",
+    "metricsTitle": "Zapsat váhu, spánek, kroky a jak se cítíte",
+    "metrics": "+ Metriky",
+    "raceTitle": "Naplánovat závod / cílovou akci",
+    "race": "+ Závod",
+    "exitFullscreen": "Ukončit celou obrazovku",
+    "fullscreen": "Celá obrazovka"
+  },
+  "mobile": {
+    "tabs": {
+      "calendar": "Kalendář",
+      "charts": "Grafy",
+      "planner": "Plánovač"
+    },
+    "hideCalendar": "Skrýt kalendář",
+    "showCalendar": "Zobrazit kalendář",
+    "charts": {
+      "volume": "Objem",
+      "sports": "Sporty",
+      "weeklyVolume": "Týdenní objem (hodiny)",
+      "weeklyTss": "Týdenní TSS",
+      "sportDistribution": "Rozdělení podle sportu (hodiny)"
+    },
+    "addToDay": "Přidat k tomuto dni",
+    "restDay": "Volný den",
+    "weekSummary": "Souhrn týdne",
+    "donePlan": "hotovo / plán"
+  }
+}

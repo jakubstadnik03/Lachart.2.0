@@ -17,6 +17,11 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { saveCheckIn, todayKey } from '../../services/healthApi';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+import ht from './healthText';
+
+const tr = getFixedT('health');
 
 const SHEET_KEYFRAMES = `
 @keyframes ndSheetIn  { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -60,6 +65,7 @@ export default function NativeCheckInSheet({
   functionalTests = {},
   trigger = 'daily',
 }) {
+  useTranslation('health'); // re-render on a language change
   const isIllness = catalogEntry?.kind === 'illness';
   const hallmark = catalogEntry?.hallmark;
 
@@ -211,7 +217,7 @@ export default function NativeCheckInSheet({
       onSaved?.(result);
       triggerClose();
     } catch (e) {
-      setError(e?.response?.data?.error || e.message || 'Could not save');
+      setError(e?.response?.data?.error || e.message || tr('saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -306,14 +312,14 @@ export default function NativeCheckInSheet({
               letterSpacing: '0.06em', textTransform: 'uppercase',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>
-              {catalogEntry.shortLabel || catalogEntry.label}
-              {episode.side && episode.side !== 'n/a' ? ` · ${episode.side}` : ''}
+              {ht(catalogEntry.shortLabel || catalogEntry.label)}
+              {episode.side && episode.side !== 'n/a' ? ` · ${tc(episode.side)}` : ''}
             </div>
             <div style={{
               fontSize: 17, fontWeight: 800, color: '#0A0E1A',
               letterSpacing: '-0.02em', marginTop: 1,
             }}>
-              Check-in
+              {tr('checkInTitle')}
             </div>
             <label
               onTouchStart={(e) => e.stopPropagation()}
@@ -336,7 +342,7 @@ export default function NativeCheckInSheet({
                   fontSize: 10.5, fontWeight: 700, color: '#92400E',
                   background: '#FEF3C7', borderRadius: 999, padding: '3px 8px', whiteSpace: 'nowrap',
                 }}>
-                  Past day
+                  {tr('pastDay')}
                 </span>
               )}
             </label>
@@ -352,7 +358,7 @@ export default function NativeCheckInSheet({
               color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
               WebkitTapHighlightColor: 'transparent',
             }}
-            aria-label="Close"
+            aria-label={tr('common:actions.close')}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
@@ -377,7 +383,7 @@ export default function NativeCheckInSheet({
           {/* The one question that matters for this tissue. */}
           {hallmark && (
             <div>
-              <div style={sx.question}>{hallmark.prompt}</div>
+              <div style={sx.question}>{ht(hallmark.prompt)}</div>
               {hallmark.kind === 'scale' ? (
                 <PainScale value={hallmarkValue} onChange={setHallmarkValue} />
               ) : (
@@ -393,20 +399,20 @@ export default function NativeCheckInSheet({
           {isIllness && (
             <>
               <div>
-                <div style={sx.question}>What have you got?</div>
-                <div style={sx.groupLabel}>Above the neck</div>
+                <div style={sx.question}>{tr('whatGot')}</div>
+                <div style={sx.groupLabel}>{tr('aboveNeck')}</div>
                 <div style={sx.stack}>
                   {SYMPTOMS_ABOVE_NECK.map((s) => (
                     <Toggle
                       key={s.id}
                       checked={symptoms.includes(s.id)}
                       onChange={() => toggleSymptom(s.id)}
-                      label={s.label}
+                      label={tc(s.label)}
                     />
                   ))}
                 </div>
                 <div style={{ ...sx.groupLabel, marginTop: 14 }}>
-                  Below the neck - these mean no training
+                  {tr('belowNeck')}
                 </div>
                 <div style={sx.stack}>
                   {SYMPTOMS_BELOW_NECK.map((s) => (
@@ -414,7 +420,7 @@ export default function NativeCheckInSheet({
                       key={s.id}
                       checked={symptoms.includes(s.id)}
                       onChange={() => toggleSymptom(s.id)}
-                      label={s.label}
+                      label={tc(s.label)}
                       danger
                     />
                   ))}
@@ -422,7 +428,7 @@ export default function NativeCheckInSheet({
               </div>
 
               <div>
-                <div style={sx.question}>Temperature (°C, optional)</div>
+                <div style={sx.question}>{tr('tempOpt')}</div>
                 <input
                   type="number"
                   step="0.1"
@@ -437,16 +443,13 @@ export default function NativeCheckInSheet({
               {(belowNeck || feverish) && (
                 <div style={sx.warnRed}>
                   {feverish
-                    ? 'Fever means no training at all, not even easy. Wait until you have been '
-                      + 'fever-free for 24-48 h without medication, then add one to two easy days '
-                      + 'for every day you had it.'
-                    : 'Symptoms below the neck mean no training until they clear.'}
+                    ? tr('fever')
+                    : tr('belowWarn')}
                 </div>
               )}
               {symptoms.length > 0 && !belowNeck && !feverish && (
                 <div style={sx.warnGreen}>
-                  Above the neck with no fever - easy training is usually fine at about half your
-                  normal volume, zone 1-2 only. Stop if it moves into your chest.
+                  {tr('aboveOk')}
                 </div>
               )}
             </>
@@ -455,18 +458,18 @@ export default function NativeCheckInSheet({
           {/* Always visible: these decide whether the answer is "train less" or
               "stop using this app and see someone". */}
           <div>
-            <div style={sx.question}>Any of these today?</div>
+            <div style={sx.question}>{tr('anyToday')}</div>
             <div style={sx.stack}>
-              <Toggle checked={limping} onChange={setLimping} label="I'm limping or moving differently" danger />
-              <Toggle checked={nightPain} onChange={setNightPain} label="It woke me at night" danger />
-              <Toggle checked={painAtRest} onChange={setPainAtRest} label="It hurts even at rest" danger />
-              <Toggle checked={swelling} onChange={setSwelling} label="It's swollen" />
+              <Toggle checked={limping} onChange={setLimping} label={tr('limping')} danger />
+              <Toggle checked={nightPain} onChange={setNightPain} label={tr('nightPain')} danger />
+              <Toggle checked={painAtRest} onChange={setPainAtRest} label={tr('restPain')} danger />
+              <Toggle checked={swelling} onChange={setSwelling} label={tr('swollen')} />
               {(catalogEntry.redFlags || []).map((flag) => (
                 <Toggle
                   key={flag.id}
                   checked={redFlags.includes(flag.id)}
                   onChange={() => toggleRedFlag(flag.id)}
-                  label={flag.label}
+                  label={ht(flag.label)}
                   danger
                 />
               ))}
@@ -476,7 +479,7 @@ export default function NativeCheckInSheet({
           {gateTests.length > 0 && (
             <div>
               <div style={sx.question}>
-                Field test <span style={{ fontWeight: 600, color: '#6B7280' }}>- unlocks the next stage</span>
+                {tr('fieldTest')} <span style={{ fontWeight: 600, color: '#6B7280' }}>{tr('unlocks')}</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {gateTests.map((t) => (
@@ -510,24 +513,24 @@ export default function NativeCheckInSheet({
             >
               <polyline points="6 9 12 15 18 9" />
             </svg>
-            {expanded ? 'Less detail' : 'More detail'}
+            {expanded ? tr('less') : tr('more')}
           </button>
 
           {expanded && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <PainScale value={painNow} onChange={setPainNow} label="Pain right now" />
+              <PainScale value={painNow} onChange={setPainNow} label={tr('painNow')} />
               <PainScale
                 value={painDuringSession}
                 onChange={setPainDuringSession}
-                label="Worst pain during today's session"
+                label={tr('painWorst')}
               />
               <PainScale
                 value={painNextMorning}
                 onChange={setPainNextMorning}
-                label="Pain this morning (the 24 h response to yesterday)"
+                label={tr('painMorning')}
               />
               <div>
-                <div style={sx.question}>How confident do you feel using it?</div>
+                <div style={sx.question}>{tr('confident')}</div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
@@ -551,12 +554,12 @@ export default function NativeCheckInSheet({
                 </div>
               </div>
               <div>
-                <div style={sx.question}>Note</div>
+                <div style={sx.question}>{tr('note')}</div>
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={3}
-                  placeholder="Anything worth remembering"
+                  placeholder={tr('notePh')}
                   style={{ ...sx.input, resize: 'none' }}
                 />
               </div>
@@ -585,12 +588,12 @@ export default function NativeCheckInSheet({
               transition: 'opacity .2s ease, background .2s ease',
             }}
           >
-            {saving ? 'Saving…' : 'Save check-in'}
+            {saving ? tr('common:actions.saving') : tr('saveCheckIn')}
           </button>
 
           {!canSave && (
             <div style={{ fontSize: 11.5, color: '#9CA3AF', textAlign: 'center', marginTop: -12 }}>
-              Answer at least one question to save.
+              {tr('answerOne')}
             </div>
           )}
         </div>
@@ -643,7 +646,7 @@ function PainScale({ value, onChange, label }) {
       </div>
       {value != null && (
         <div style={{ fontSize: 11.5, fontWeight: 700, marginTop: 7, color: bandFor(value).color }}>
-          {bandFor(value).label}
+          {tc(bandFor(value).label)}
         </div>
       )}
     </div>
@@ -673,7 +676,7 @@ function OptionPicker({ options, value, onChange }) {
               transition: 'background .15s ease, color .15s ease',
             }}
           >
-            {opt.label}
+            {ht(opt.label)}
           </button>
         );
       })}
@@ -728,14 +731,14 @@ function TestRow({ test, value, onChange }) {
       border: '1px solid rgba(118,126,181,.18)', borderRadius: 14,
       background: 'rgba(255,255,255,.55)', padding: '12px 12px',
     }}>
-      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0A0E1A' }}>{test.label}</div>
+      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0A0E1A' }}>{ht(test.label)}</div>
       <div style={{ fontSize: 11.5, color: '#6B7280', marginTop: 3, marginBottom: 10, lineHeight: 1.4 }}>
-        {test.instructions}
+        {ht(test.instructions)}
       </div>
       {test.bilateral ? (
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
           <label style={{ flex: 1, display: 'block' }}>
-            <span style={sx.fieldLabel}>Left ({test.unit})</span>
+            <span style={sx.fieldLabel}>{tr('leftUnit', { unit: tr(`unit.${test.unit}`) })}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -745,7 +748,7 @@ function TestRow({ test, value, onChange }) {
             />
           </label>
           <label style={{ flex: 1, display: 'block' }}>
-            <span style={sx.fieldLabel}>Right ({test.unit})</span>
+            <span style={sx.fieldLabel}>{tr('rightUnit', { unit: tr(`unit.${test.unit}`) })}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -755,7 +758,7 @@ function TestRow({ test, value, onChange }) {
             />
           </label>
           <div style={{ width: 62, textAlign: 'center', paddingBottom: 8 }}>
-            <span style={sx.fieldLabel}>Symmetry</span>
+            <span style={sx.fieldLabel}>{tr('symmetry')}</span>
             <div style={{
               fontSize: 14, fontWeight: 800, fontVariantNumeric: 'tabular-nums',
               color: symmetry == null ? '#9CA3AF' : symmetry >= 90 ? '#16A34A' : '#EA580C',
@@ -768,7 +771,7 @@ function TestRow({ test, value, onChange }) {
         <PainScale
           value={value?.painDuring ?? null}
           onChange={(v) => onChange({ ...value, test: test.id, painDuring: v })}
-          label="Pain during the test"
+          label={tr('testPain')}
         />
       ) : (
         /* One-sided numeric test (minutes walked, reps on the affected side).
@@ -776,8 +779,8 @@ function TestRow({ test, value, onChange }) {
            left/right to compare and a pain score is not what it asks for. */
         <label style={{ display: 'block' }}>
           <span style={sx.fieldLabel}>
-            {test.unit === 'minutes' ? 'Minutes' : test.unit === 'cm' ? 'Centimetres' : 'Reps'}
-            {test.defaultTarget?.minValue != null ? ` (target ${test.defaultTarget.minValue})` : ''}
+            {test.unit === 'minutes' ? tr('minutes') : test.unit === 'cm' ? tr('cm') : tr('reps')}
+            {test.defaultTarget?.minValue != null ? ` ${tr('target', { n: test.defaultTarget.minValue })}` : ''}
           </span>
           <input
             type="number"

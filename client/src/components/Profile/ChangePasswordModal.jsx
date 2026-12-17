@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import Modal from '../Modal';
 import { API_ENDPOINTS } from '../../config/api.config';
 import { useNotification } from '../../context/NotificationContext';
+import { useTranslation } from '../../i18n';
 
 const ChangePasswordModal = ({ isOpen, onClose }) => {
+  const { t } = useTranslation('profile');
   const [formData, setFormData] = useState({
     currentPassword: '',
     newPassword: '',
@@ -20,14 +22,14 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
 
     // Validate passwords match
     if (formData.newPassword !== formData.confirmPassword) {
-      setError('New passwords do not match');
+      setError(t('password.mismatch'));
       setIsLoading(false);
       return;
     }
 
     // Validate password length
     if (formData.newPassword.length < 6) {
-      setError('New password must be at least 6 characters long');
+      setError(t('password.tooShort'));
       setIsLoading(false);
       return;
     }
@@ -48,7 +50,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
       const data = await response.json();
 
       if (response.ok) {
-        addNotification('Password changed successfully', 'success');
+        addNotification(t('password.changed'), 'success');
         setFormData({
           currentPassword: '',
           newPassword: '',
@@ -56,10 +58,10 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
         });
         onClose();
       } else {
-        setError(data.error || 'Failed to change password');
+        setError(data.error || t('password.failed'));
       }
     } catch (err) {
-      setError('Failed to change password. Please try again.');
+      setError(t('password.failedRetry'));
       console.error('Password change error:', err);
     } finally {
       setIsLoading(false);
@@ -67,7 +69,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Change Password">
+    <Modal isOpen={isOpen} onClose={onClose} title={t('password.title')}>
       <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
         {error && (
           <div className="rounded-lg bg-red-50 p-3 text-xs text-red-600 sm:text-sm">
@@ -76,7 +78,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
         )}
 
         <div className="min-w-0">
-          <label className="block text-sm font-medium text-gray-700">Current Password</label>
+          <label className="block text-sm font-medium text-gray-700">{t('password.current')}</label>
           <input
             type="password"
             value={formData.currentPassword}
@@ -87,7 +89,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
         </div>
 
         <div className="min-w-0">
-          <label className="block text-sm font-medium text-gray-700">New Password</label>
+          <label className="block text-sm font-medium text-gray-700">{t('password.new')}</label>
           <input
             type="password"
             value={formData.newPassword}
@@ -99,7 +101,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
         </div>
 
         <div className="min-w-0">
-          <label className="block text-sm font-medium text-gray-700">Confirm New Password</label>
+          <label className="block text-sm font-medium text-gray-700">{t('password.confirm')}</label>
           <input
             type="password"
             value={formData.confirmPassword}
@@ -117,14 +119,14 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
             className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto"
             disabled={isLoading}
           >
-            Cancel
+            {t('common:actions.cancel')}
           </button>
           <button
             type="submit"
             className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-dark disabled:opacity-50 sm:w-auto"
             disabled={isLoading}
           >
-            {isLoading ? 'Changing...' : 'Change Password'}
+            {isLoading ? t('password.changing') : t('password.title')}
           </button>
         </div>
       </form>

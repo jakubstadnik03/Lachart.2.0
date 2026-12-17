@@ -1,0 +1,162 @@
+{
+  "age": {
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "months_one": "{{count}} mês",
+    "months_other": "{{count}} meses"
+  },
+  "near": "{{blocks}} leituras em {{minutes}} min perto de {{lt}}",
+  "now": {
+    "holdTitle": "{{lt}} se mantém em {{from}}",
+    "holdBodyAge": "Desde o teste: {{age}}. Seu treino fica a {{pct}} dos {{from}} medidos, sem mudança real em nenhum sentido.",
+    "holdBody": "Seu treino fica a {{pct}} dos {{from}} medidos, sem mudança real em nenhum sentido.",
+    "holdMeaning": "É assim que a manutenção aparece, e está certo num polimento ou bloco de recuperação. Num bloco de construção, significa que o estímulo ainda não foi suficiente.",
+    "upTitle": "{{lt}} está em {{to}}, {{delta}} acima do seu teste",
+    "downTitle": "{{lt}} está em {{to}}, {{delta}} abaixo do seu teste",
+    "upBody1": "Nas intensidades do seu teste, sua frequência cardíaca agora está mais baixa do que na curva dele.",
+    "upLt1Age": "Segundo essa curva, o LT1, o limite do seu ritmo leve, onde o lactato começa a subir, passou de {{from}} para cerca de {{to}}. Desde o teste: {{age}}.",
+    "upLt1": "Segundo essa curva, o LT1, o limite do seu ritmo leve, onde o lactato começa a subir, passou de {{from}} para cerca de {{to}}.",
+    "upLt2Age": "Segundo essa curva, o LT2, o maior esforço que você consegue manter estável, passou de {{from}} para cerca de {{to}}. Desde o teste: {{age}}.",
+    "upLt2": "Segundo essa curva, o LT2, o maior esforço que você consegue manter estável, passou de {{from}} para cerca de {{to}}.",
+    "upStrong": "É uma grande mudança para um só bloco; um novo teste confirmaria e ajustaria bem suas zonas.",
+    "upSmall": "É pouco, mas está no caminho certo.",
+    "downBody1": "Na mesma intensidade, sua frequência cardíaca está acima da curva do teste, o que põe o {{lt}} mais perto de {{to}} do que dos {{from}} salvos.",
+    "downBody2": "Calor, fadiga, doença e um bloco pesado aparecem do mesmo jeito: não é necessariamente perda de forma.",
+    "downStrong": "Antes de mudar algo, compare uma queda desse tamanho com como você realmente se sente.",
+    "downSmall": "Fique de olho, sem agir ainda."
+  },
+  "dir": {
+    "flatTitle": "Sem mudança, semanas analisadas: {{weeks}}",
+    "flatNone": "De uma semana para outra a estimativa não mudou. A linha está plana, não ruidosa: o treino foi constante e a resposta estagnou.",
+    "flatIn": "De uma semana para outra a estimativa ficou dentro de {{pct}}. A linha está plana, não ruidosa: o treino foi constante e a resposta estagnou.",
+    "plateau": "Um platô costuma ser o sinal para mudar algo: mais volume ou dias mais fortes, mas não os dois.",
+    "weekly": "{{n}} estimativas semanais",
+    "upTitle": "Em alta, semanas analisadas: {{weeks}}",
+    "downTitle": "Em queda, semanas analisadas: {{weeks}}",
+    "body": "Toda semana reestimamos o {{lt}} com o treino feito até ali: ele passou de {{from}} para {{to}} ({{delta}}, {{pct}}).",
+    "up": "Uma tendência de várias semanas vale mais do que qualquer sessão isolada.",
+    "down": "Antes de ver isso como perda de forma, veja se o bloco foi pesado de propósito ou se o clima mudou: os dois elevam a FC na mesma intensidade."
+  },
+  "split": {
+    "fwdTitle": "A curva inteira se moveu junta",
+    "backTitle": "A curva inteira recuou junta",
+    "fwd": "LT1 e LT2 se deslocaram quase o mesmo ({{a}} e {{b}}), os dois para a frente. A curva se moveu sem mudar de forma.",
+    "back": "LT1 e LT2 se deslocaram quase o mesmo ({{a}} e {{b}}), os dois para trás. A curva se moveu sem mudar de forma.",
+    "fwdMeaning": "Base aeróbica e limiar avançando juntos é o progresso mais limpo; costuma vir de volume constante e dias fortes de verdade.",
+    "backMeaning": "Uma queda uniforme raramente é um limiar falhando: o corpo todo trabalha com FC mais alta, como com fadiga acumulada, um mês quente, doença ou bloco pesado. Veja se os dias leves foram mesmo leves antes de ler isso como perda de forma.",
+    "lt1Title": "Seu limiar aeróbico se moveu mais que o LT2",
+    "lt2Title": "Seu LT2 se moveu mais que o limiar aeróbico",
+    "lt1": "LT1 está em {{a}} e LT2 em {{b}}. A parte de baixo da curva foi para a direita e a de cima quase não mudou, típico de um bloco de base. Você sustenta mais intensidade aeróbica do que no dia do teste, mas o teto é o mesmo. Se há uma prova chegando, é agora que o treino de limiar começa a render.",
+    "lt2": "LT2 está em {{b}} e LT1 em {{a}}. A parte de cima da curva se moveu e a de baixo não: é afiar, não construir. Funciona, mas se esgota: sem base aeróbica, um LT2 mais alto é mais difícil de manter e mais rápido de perder. Proteja o volume leve no próximo bloco.",
+    "conf": "Confiabilidade: LT1 {{a}}, LT2 {{b}}"
+  },
+  "conf": {
+    "low": "baixa",
+    "medium": "média",
+    "high": "alta"
+  },
+  "drove": {
+    "title": "Baseado em {{n}} sessões e {{minutes}} minutos perto dos seus limiares",
+    "body": "Cada sessão com frequência cardíaca é um teste parcial: intensidade e FC conhecidas, por horas.",
+    "perWeek": "Em média, {{n}} sessões aproveitáveis por semana.",
+    "longest": "A maior contribuição foi {{title}}, {{date}} ({{minutes}} min).",
+    "session": "uma sessão",
+    "thin": "São tão poucos dados que a estimativa é mais uma pista do que um número; mais algumas sessões estáveis vão firmá-la.",
+    "median": "Nenhuma sessão decide sozinha: a estimativa é uma mediana ponderada, então um dia ruim a move, mas não a define."
+  },
+  "mix": {
+    "title": "Desde o teste: {{easy}}% leve, {{tempo}}% tempo, {{hard}}% forte",
+    "noHard": "Quase nada do seu tempo foi no limiar ou acima. Isso constrói a base e move o LT1, mas o LT2 responde ao trabalho perto do LT2: se o objetivo é o teto, este bloco não pediu isso.",
+    "lowTitle": "Só {{easy}}% do seu treino foi realmente leve",
+    "lowEasy": "A zona do meio é a mais cara: forte o bastante para exigir recuperação, mas não para gerar adaptação. A maioria dos estudos aponta 75–80% leve e o resto forte de verdade. Deixar os dias leves mais leves costuma destravar os fortes.",
+    "good": "Uma distribuição próxima do que a maioria dos estudos apoia: quase tudo aeróbico, uma parte forte de verdade e pouco no meio.",
+    "across": "{{time}} em {{n}} sessões",
+    "vs": "Em relação ao bloco antes do teste: {{volume}}, {{hard}}.",
+    "volMore": "{{n}}% mais volume",
+    "volLess": "{{n}}% menos volume",
+    "volSame": "volume parecido",
+    "hardSame": "e uma quantidade parecida de treino forte",
+    "hardMore": "e {{n}} pontos a mais de tempo no limiar ou acima",
+    "hardLess": "e {{n}} pontos a menos de tempo no limiar ou acima",
+    "before": "antes do teste: {{time}}, {{easy}}% leve",
+    "easyUp": "A parte leve subiu {{n}} pontos.",
+    "easyDown": "A parte leve caiu {{n}} pontos."
+  },
+  "hist": {
+    "upTitle": "Em {{tests}} testes, o {{lt}} vem subindo {{pct}} por mês",
+    "downTitle": "Em {{tests}} testes, o {{lt}} vem caindo {{pct}} por mês",
+    "body": "Traçamos uma reta pelos seus testes salvos (período em meses: {{months}}) e a estendemos até hoje ({{reach}} após o último): o {{lt}} estaria em cerca de {{to}}.",
+    "agree": "Seu treino desde o último teste aponta na mesma direção, a leitura mais sólida que o app pode dar sem furar o dedo: duas estimativas independentes, {{hr}} pela FC e {{to}} pela linha de testes.",
+    "disagree": "Seu treino desde o último teste aponta para o outro lado: dá {{hr}}. O histórico descreve uma temporada e a FC as últimas semanas, então um bloco recente pesado que derrube a FC os separa. Quando discordarem, faça um teste.",
+    "evidence": "{{tests}} testes · r² {{r2}} · projeção: {{reach}}"
+  },
+  "re": {
+    "title": "Vale repetir o teste",
+    "upAge": "Em {{n}} sessões recentes, seu limiar está {{pct}} acima do teste salvo. Idade do teste: {{age}}.",
+    "up": "Em {{n}} sessões recentes, seu limiar está {{pct}} acima do teste salvo.",
+    "downAge": "Em {{n}} sessões recentes, seu limiar está {{pct}} abaixo do teste salvo. Idade do teste: {{age}}.",
+    "down": "Em {{n}} sessões recentes, seu limiar está {{pct}} abaixo do teste salvo.",
+    "zonesEasy": "Suas zonas provavelmente estão fáceis demais: cada sessão baseada nelas mira uma forma que você não tem mais. Agora um novo teste vale a pena.",
+    "zonesHard": "Suas zonas provavelmente estão fortes demais: cada sessão baseada nelas mira uma forma que você não tem mais. Agora um novo teste vale a pena.",
+    "evidence": "{{n}} sessões nas últimas 3 semanas",
+    "old_bike": "Seu teste de ciclismo tem {{age}}",
+    "old_run": "Seu teste de corrida tem {{age}}",
+    "old_swim": "Seu teste de natação tem {{age}}",
+    "old_any": "Seu teste tem {{age}}",
+    "oldBody": "Nada no seu treino indica que os limiares se moveram, e é útil saber disso. Mas um teste tão antigo está descrevendo uma temporada que não viu. Tudo nesta página é medido por ele, então refazê-lo afina tudo de uma vez."
+  },
+  "cov": {
+    "noneTitle": "Nenhum treino desde o teste pôde ser comparado com ele",
+    "noneBody": "As sessões estão aqui, mas para compará-las com sua curva é preciso um registro segundo a segundo de FC junto com potência ou ritmo, e nenhuma tem. Sessões sincronizadas só como resumo ou gravadas sem cinta cardíaca não podem ser comparadas.",
+    "syncTitle": "Nenhum treino sincronizado desde este teste",
+    "syncBody": "Conecte Strava ou Garmin e cada sessão estável vira um teste parcial, com intensidade e FC conhecidas. É com isso que esta página mostra para onde seus limiares foram, sem você refazer o teste.",
+    "unreadTitle": "Nenhuma das suas {{n}} sessões desde o teste pôde ser lida",
+    "unreadBody": "Para comparar uma sessão com o teste é preciso FC junto com potência ou ritmo. Sessões sem FC ou sem dados segundo a segundo não podem ser comparadas. Usar uma cinta cardíaca nas sessões estáveis já basta para ativar esta página.",
+    "someTitle": "{{a}} de {{b}} sessões puderam ser comparadas com seu teste",
+    "lowBody": "O resto não tinha FC ou dados segundo a segundo, ou nunca manteve uma intensidade coberta pelo teste. Intervalos e giros leves são a maior parte da semana e quase nenhum pode ser lido: é normal, a estimativa se apoia nas sessões estáveis.",
+    "okBody": "É suficiente para indicar a direção, mas não para cravar um número. Mais algumas sessões estáveis de resistência com FC vão afinar."
+  },
+  "why": {
+    "fit-failed": "cálculo falhou",
+    "no-usable-stream": "sem registro útil",
+    "no-lt2": "falta LT2",
+    "no-lt2-hr": "falta a FC no LT2",
+    "no-test": "sem teste",
+    "sport-unsupported": "esporte não aceito",
+    "swim-unsupported": "natação não aceita"
+  },
+  "zones": {
+    "title": "Suas zonas estão desatualizadas",
+    "up": "Suas zonas estão abaixo do que você treina.",
+    "down": "Suas zonas estão acima do que você treina.",
+    "both": "Com {{n}} sessões e {{hours}} horas de dados, levar o LT1 a {{lt1}} e o LT2 a {{lt2}} as ajustaria ao que você realmente treina.",
+    "one": "Com {{n}} sessões e {{hours}} horas de dados, levar o {{lt}} a {{to}} as ajustaria ao que você realmente treina.",
+    "age": "O teste de origem tem {{age}}.",
+    "offer": "Isso muda o que cada sessão futura vai exigir, por isso sugerimos em vez de aplicar.",
+    "above": "{{pct}} acima do valor do teste",
+    "below": "{{pct}} abaixo do valor do teste"
+  },
+  "pre": {
+    "title": "Antes do teste: {{time}} em {{window}}",
+    "weeks": "semanas anteriores",
+    "body": "{{n}} sessões, {{easy}}% do tempo leve e {{hard}}% no limiar ou acima. Foi esse bloco que a curva de {{date}} mediu: um teste não descreve seu potencial, e sim o que o treino anterior construiu."
+  },
+  "sum": {
+    "failTitle": "Não foi possível ler seu treino agora",
+    "failBody": "A comparação com seu teste não carregou. O teste em si está certo.",
+    "fewTitle": "Ainda não há treinos aproveitáveis suficientes",
+    "fewBody": "{{n}} sessões desde o teste, nenhuma estável o bastante e com FC para comparar com a curva.",
+    "syncBody": "Conecte Strava ou Garmin para ver para onde seus limiares foram desde o teste.",
+    "up": "{{lt}} está em {{to}}, {{delta}} acima do seu teste",
+    "down": "{{lt}} está em {{to}}, {{delta}} abaixo do seu teste",
+    "hold": "{{lt}} se mantém em {{from}}",
+    "fromAge": "A partir de {{blocks}} leituras em {{minutes}} min de treino. Desde o teste: {{age}}.",
+    "from": "A partir de {{blocks}} leituras em {{minutes}} min de treino."
+  },
+  "axis": {
+    "watts": "Watts",
+    "pace": "Ritmo ({{unit}})"
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "store": {
+    "renews": "{{price}}/Monat, verlängert sich automatisch bis zur Kündigung.",
+    "renewsAfterTrial": "{{price}}/Monat, verlängert sich automatisch bis zur Kündigung. Abbuchung nach der {{days}}-tägigen kostenlosen Testphase.",
+    "restore": "Käufe wiederherstellen",
+    "restoring": "Wird wiederhergestellt…",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutz",
+    "perMonth": " / Monat",
+    "trialFirst": "Zuerst {{days}} Tage kostenlos testen · jederzeit kündbar",
+    "openingStore": "App Store wird geöffnet…",
+    "confirming": "Wird bestätigt…",
+    "subscribe": "Abonnieren"
+  },
+  "iosLaunch": {
+    "badge": "Neu",
+    "title": "LaChart ist im App Store",
+    "intro": "Deine iPhone-App ist da. Das heutige Training, Widget für Form / Fitness / Ermüdung, Apple Health-Sync und Push-Mitteilungen — kostenlos, gleiches Konto.",
+    "introNamed": "{{name}}, deine iPhone-App ist da. Das heutige Training, Widget für Form / Fitness / Ermüdung, Apple Health-Sync und Push-Mitteilungen — kostenlos, gleiches Konto.",
+    "imageAlt": "LaChart-Dashboard auf iOS",
+    "features": {
+      "widget": "Widget für Form / Fitness / Ermüdung auf dem Home-Bildschirm",
+      "today": "Geplante und absolvierte Einheiten von heute auf einen Blick",
+      "health": "Apple Health-Sync — HF, Distanz, Trainingsbelastung",
+      "push": "Push-Erinnerungen an deinen nächsten Laktattest"
+    },
+    "download": "Im App Store laden",
+    "later": "Vielleicht später",
+    "footnote": "Erfordert iOS 16+ · Kostenlos · Melde dich mit deinem bestehenden LaChart-Konto an."
+  },
+  "paywall": {
+    "title": "Willkommen bei LaChart!",
+    "titleNamed": "Willkommen bei LaChart, {{name}}!",
+    "lead": "Wähle einen Plan und leg los. Teste Athlet oder Trainer <b>2 Wochen kostenlos</b> — heute keine Abbuchung, jederzeit kündbar.",
+    "plans": {
+      "athleteName": "Athlete",
+      "athleteTagline": "Für ambitionierte Athleten",
+      "coachName": "Coach",
+      "coachTagline": "Für Trainer & Teams"
+    },
+    "mostPopular": "Am beliebtesten",
+    "free": "Kostenlos",
+    "forTwoWeeks": "für 2 Wochen",
+    "thenPrice": "danach {{price}} / Monat",
+    "redirecting": "Weiterleitung…",
+    "tryPlan": "{{plan}} 2 Wochen kostenlos testen",
+    "checkoutError": "Der Bezahlvorgang konnte nicht gestartet werden",
+    "continueFree": "Mit dem kostenlosen Plan weitermachen",
+    "upgradeHint": "Ein Upgrade ist jederzeit unter Einstellungen → Abo möglich."
+  },
+  "welcome": {
+    "title": "Willkommen bei LaChart",
+    "by": "von Jakub Stádník",
+    "introLong": "Hallo! Ich bin Jakub Stádník. Das hier ist mein kleines Herzensprojekt: Es hilft Athleten, ihre Laktatkurve auszuwerten und Testwerte übersichtlich im Diagramm zu sehen. Die App wird noch aktiv weiterentwickelt, deshalb ist manches vielleicht noch nicht perfekt.",
+    "introShort": "Hallo! Ich bin Jakub Stádník. Diese App hilft Athleten, ihre Laktatkurve auszuwerten. Sie ist noch in Entwicklung, manches ist vielleicht noch nicht perfekt.",
+    "feedbackLong": "Wenn etwas nicht wie erwartet funktioniert oder du eine Idee hast, die LaChart besser macht, freue ich mich über deine Nachricht. Dein Feedback hilft mir sehr, die richtigen Prioritäten zu setzen.",
+    "feedbackShort": "Wenn etwas nicht funktioniert oder du Ideen hast, schreib mir gern.",
+    "support": "<b>Gefällt dir LaChart?</b> Wenn dir die App hilft, kannst du die Entwicklung unterstützen:",
+    "supportCta": "Auf Buy Me a Coffee unterstützen",
+    "thanks": "Danke, dass du LaChart ausprobierst — viel Spaß beim Erkunden deiner Daten!",
+    "nameLabel": "Name (optional)",
+    "namePlaceholder": "Dein Name",
+    "emailLabel": "E-Mail (optional)",
+    "emailPlaceholder": "E-Mail für die Antwort (optional)",
+    "messageLabel": "Nachricht *",
+    "messagePlaceholder": "Dein Feedback...",
+    "sending": "Wird gesendet…",
+    "sent": "Feedback gesendet! Danke",
+    "sendFailed": "Feedback konnte nicht gesendet werden. Versuch es später oder schreib eine E-Mail."
+  },
+  "coachUseCase": {
+    "title": "Wofür nutzt du LaChart?",
+    "lead": "Das bestimmt nur, wo du zuerst landest — über das Menü erreichst du in jedem Fall alles.",
+    "testing": {
+      "title": "Ich teste Leute",
+      "body": "Stufentests für Kunden — Kurve, Schwellen und ein PDF zum Mitgeben.",
+      "aside": "Kein Gerät zu verbinden. Der Test ist der Job."
+    },
+    "coaching": {
+      "title": "Ich trainiere Athleten",
+      "body": "Plane ihre Wochen und verfolge, was sie wirklich gemacht haben.",
+      "aside": "Ihr Strava oder Garmin synchronisiert sich von selbst."
+    },
+    "later": "Ich entscheide später"
+  },
+  "stravaModal": {
+    "title": "Strava verbinden",
+    "heading": "Verbinde dein Strava-Konto",
+    "lead": "Synchronisiere deine Aktivitäten aus Strava, damit LaChart deine Trainingsdaten automatisch erfasst.",
+    "unlock": "Das bekommst du dazu:",
+    "features": {
+      "import": "<b>Aktivitäten automatisch importieren:</b> Alle Läufe, Radfahrten und Schwimmeinheiten werden automatisch synchronisiert",
+      "recommendations": "<b>Passende Testempfehlungen:</b> Laktattest-Protokolle, abgestimmt auf deine Strava-Daten",
+      "progress": "<b>Fortschritt verfolgen:</b> Sieh, wie sich deine Leistung über die Zeit entwickelt",
+      "load": "<b>Trainingsbelastung:</b> TSS, Form und Fitness automatisch im Blick",
+      "profile": "<b>Profil-Sync:</b> Dein Profilbild wird automatisch aus Strava übernommen"
+    },
+    "tip": "<b>💡 Tipp:</b> Strava zu verbinden dauert nur 30 Sekunden und macht deine Trainingsanalyse deutlich umfassender!",
+    "skip": "Vorerst überspringen",
+    "connecting": "Verbinde...",
+    "connect": "Strava verbinden",
+    "connectFailed": "Die Strava-Verbindung konnte nicht gestartet werden"
+  },
+  "tourNav": {
+    "skip": "Tour überspringen"
+  },
+  "coachTour": {
+    "welcome": {
+      "title": "Willkommen, Coach",
+      "body": "Das ist dein kompletter Ablauf: Athleten einladen, damit sie ihr Konto und Strava verknüpfen, ihr gesamtes Training sehen, Einheiten im Kalender planen, Laktattests durchführen und eigene PDF-Berichte mit deinem Branding teilen. Klicke auf Weiter oder überspringe die Tour jederzeit."
+    },
+    "addAthlete": {
+      "title": "Athleten hinzufügen",
+      "body": "Lege mit „Neuen Athleten hinzufügen“ ein Profil an oder lade einen bestehenden Athleten per E-Mail ein. Sobald er die Anfrage annimmt und Strava verbindet, landen alle Trainings und Tests direkt bei dir."
+    },
+    "selectAthlete": {
+      "title": "Athleten auswählen",
+      "bodyMobile": "Öffne das Menü (☰ oben links) und tippe auf einen Athleten, um sein Dashboard, Training und seine Tests zu laden. Sobald er Strava in seinen eigenen Einstellungen → Integrationen verbindet, erscheint jede seiner Aktivitäten hier bei dir.",
+      "body": "Klicke auf einen Athleten, um sein Dashboard, Training und seine Tests zu laden. Sobald er Strava in seinen eigenen Einstellungen → Integrationen verbindet, erscheint jede seiner Aktivitäten hier bei dir."
+    },
+    "newTesting": {
+      "title": "Neuer Test",
+      "body": "Schalte das ein (oder klicke auf Weiter), um den Arbeitsbereich für einen neuen Test zu öffnen. Dort trägst du für jede Stufe Leistung oder Pace, HF und Laktat ein und speicherst dann."
+    },
+    "createTest": {
+      "title": "Test anlegen",
+      "body": "Links: Laktatkurve in Echtzeit. Rechts: Formular und Messwerttabelle. Fülle zuerst die Details aus und füge dann pro Stufe des Protokolls eine Zeile hinzu."
+    },
+    "liveCurve": {
+      "title": "Live-Kurve",
+      "body": "Die Kurve aktualisiert sich, sobald du gültige Zeilen einträgst (Leistung oder Pace + Laktat). So erkennst du Ausreißer schon vor dem Speichern."
+    },
+    "testDetails": {
+      "title": "Testdetails",
+      "body": "Lege Titel, Sportart, Basislaktat (Pflichtfeld), Datum und Gewicht fest. Bei Laufen/Schwimmen kannst du hier zwischen Pace und Geschwindigkeit sowie die Einheiten umschalten."
+    },
+    "rows": {
+      "title": "Messzeilen",
+      "body": "Jede Zeile ist eine Stufe nach dem Warm-up: Leistung oder Pace, Herzfrequenz, Laktat (und optional RPE, Glukose, VO₂, wenn du die Spalten einblendest)."
+    },
+    "addInterval": {
+      "title": "Intervall hinzufügen",
+      "body": "Füge für jede neue Belastungsstufe eine Zeile hinzu. Fehler entfernst du mit dem Papierkorb in der letzten Spalte."
+    },
+    "saveTest": {
+      "title": "Test speichern",
+      "body": "Ist das Protokoll vollständig, speichere. Der Test erscheint unter den bisherigen Tests; öffne ihn, um die Schwellen zu sehen, den Bericht per E-Mail zu senden oder das PDF herunterzuladen."
+    },
+    "testList": {
+      "title": "Bisherige Tests",
+      "body": "Öffne einen gespeicherten Test, um Laktatkurve und Schwellen zu sehen."
+    },
+    "share": {
+      "title": "Mit deinem Athleten teilen",
+      "body": "Sende in der Kurvenansicht die Ergebnisse per E-Mail oder lade das PDF herunter, damit dein Athlet den Bericht bekommt. Das kannst du mit jedem gespeicherten Test ausprobieren."
+    },
+    "emailPdf": {
+      "title": "E-Mail & PDF",
+      "body": "Diese Aktionen verwenden die Kurve, die gerade angezeigt wird. Siehst du sie nicht, öffne zuerst einen Test aus der Liste und starte diesen Schritt dann in den Einstellungen neu."
+    },
+    "branding": {
+      "title": "PDF-Berichte mit deinem Branding",
+      "body": "Lade unter Einstellungen → Branding dein Logo hoch und lege Studioname / Berichtstitel und Markenfarbe fest. Jedes exportierte Test-PDF geht dann als dein eigener Bericht an den Athleten."
+    },
+    "plan": {
+      "title": "Einheiten im Kalender planen",
+      "body": "Baue im Workout-Planer strukturierte Einheiten (Warm-up, Intervalle mit Zielzonen, Cool-down) und lege sie im Trainingskalender auf einen beliebigen Tag — dann vergleichst du für jeden Athleten geplant und absolviert."
+    },
+    "analyze": {
+      "title": "Jede Einheit auswerten",
+      "body": "Öffne Training, um jede Einheit anzusehen: synchronisierte Leistung, Herzfrequenz, Pace und Höhenmeter, automatisch erkannte Intervalle, das Leistungsprofil des Athleten und Durchschnittswerte für Abschnitte, die du im Diagramm markierst."
+    },
+    "form": {
+      "title": "Form & Fitness verfolgen",
+      "body": "Das Dashboard zeigt CTL, ATL und TSB (Fitness, Ermüdung, Form) aus jeder erfassten Einheit. So siehst du, wann ein Athlet in Topform ist oder rausnehmen sollte."
+    },
+    "done": {
+      "title": "Du bist startklar",
+      "body": "Das war der komplette Ablauf. Du kannst die Tour jederzeit unter Einstellungen → Profil → App-Tour erneut starten."
+    }
+  },
+  "athleteTour": {
+    "welcome": {
+      "title": "Willkommen bei LaChart",
+      "body": "Wir verbinden Strava (optional, aber empfohlen), sehen uns dann unter Tests eine Demo oder einen neuen Test an und zeigen, wie du Ergebnisse teilst. Folge den Markierungen und klicke dort, wo es angezeigt wird, auf die echten Buttons."
+    },
+    "strava": {
+      "title": "Strava verbinden",
+      "body": "Klicke auf Verbinden, um LaChart zu autorisieren. Aktiviere Auto-Sync, wenn neue Aktivitäten importiert werden sollen. Mit Weiter kannst du das vorerst überspringen."
+    },
+    "newTesting": {
+      "title": "Neuer Test",
+      "body": "Schalte das ein (oder klicke auf Weiter), um einen Laktat-Stufentest anzulegen. Du kannst das auch überspringen und später einen älteren Test aus der Liste unten öffnen."
+    },
+    "createTest": {
+      "title": "Test anlegen",
+      "body": "Links: Vorschau der Kurve in Echtzeit. Rechts: Formular und Tabelle. Arbeite von oben nach unten: Details → Zeilen → Test speichern."
+    },
+    "liveCurve": {
+      "title": "Live-Kurve",
+      "body": "Die Kurve entsteht, während du Stufen mit Leistung (oder Pace) und Laktatwerten einträgst."
+    },
+    "testDetails": {
+      "title": "Testdetails",
+      "body": "Titel, Sportart und Basislaktat sind Pflicht. Datum und Gewicht ergänzt du für deine Unterlagen."
+    },
+    "rows": {
+      "title": "Stufentabelle",
+      "body": "Trage pro Stufe eine Zeile ein: Intensität (W oder Pace), HF, Blutlaktat. Optional: Spalten für RPE, Glukose, VO₂."
+    },
+    "addInterval": {
+      "title": "Intervall hinzufügen",
+      "body": "Tippe hier für jede neue Stufe. Mit dem Papierkorb löschst du eine Zeile, wenn du das Protokoll korrigieren musst."
+    },
+    "saveTest": {
+      "title": "Test speichern",
+      "body": "Speichert den Test in deinem Konto und führt ihn unten in der Liste auf. Danach kannst du ihn in der Kurvenansicht per E-Mail oder als PDF teilen."
+    },
+    "testList": {
+      "title": "Bisherige Tests",
+      "body": "Wähle hier einen Test aus, um Laktatkurve, Zonen und Exportoptionen zu öffnen."
+    },
+    "share": {
+      "title": "Ergebnisse teilen",
+      "body": "Ist ein Test geöffnet, sendest du die Ergebnisse auf der Kurvenkarte per E-Mail oder lädst das PDF herunter. So archivierst und teilst du oder dein Trainer den Bericht."
+    },
+    "emailPdf": {
+      "title": "E-Mail & PDF",
+      "body": "Probiere das aus, wenn ein Test angezeigt wird. Ist dieser Schritt leer, öffne einen Test aus der Liste oben oder klicke auf Weiter, um abzuschließen."
+    },
+    "analyze": {
+      "title": "Strava verbinden & auswerten",
+      "body": "Verbinde Strava (Einstellungen → Integrationen) oder lade eine FIT-Datei hoch, um Aktivitäten automatisch zu importieren. Unter Training siehst du Leistung, HF, Pace, dein Leistungsprofil und Durchschnittswerte für Abschnitte, die du im Diagramm markierst."
+    },
+    "plan": {
+      "title": "Einheiten planen & absolvieren",
+      "body": "Baue Einheiten im Workout-Planer, lege sie in den Trainingskalender und absolviere sie live mit Schritt-für-Schritt-Ansagen und Zielzonen — auf dem Handy oder im Browser."
+    },
+    "form": {
+      "title": "Form & Fitness verfolgen",
+      "body": "Dein Dashboard zeigt Fitness, Ermüdung und Form (CTL / ATL / TSB) aus jeder Einheit. So triffst du deine Bestform zum richtigen Zeitpunkt und vermeidest Übertraining."
+    },
+    "done": {
+      "title": "Fertig",
+      "body": "Das war die Tour. Du kannst sie jederzeit unter Einstellungen → Profil → App-Tour erneut starten."
+    }
+  },
+  "steps": {
+    "profile": "Profil",
+    "units": "Einheiten",
+    "connect": "Daten verbinden",
+    "zones": "Trainingszonen",
+    "athletes": "Athleten",
+    "test": "Erster Test",
+    "optional": "Optional"
+  },
+  "setupSteps": {
+    "profile": "Dein Profil",
+    "preferences": "Präferenzen",
+    "zones": "Trainingszonen",
+    "connect": "Daten verbinden"
+  },
+  "setup": {
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "stepOfLabel": "Schritt {{current}} von {{total}} · {{label}}",
+    "skip": "Überspringen",
+    "kicker": "Einrichtung",
+    "welcome": "Willkommen bei LaChart 👋",
+    "skipSetup": "Einrichtung überspringen",
+    "continueArrow": "Weiter →",
+    "nameRequired": "Bitte gib einen Namen ein"
+  },
+  "profile": {
+    "title": "Erzähl uns von dir",
+    "lead": "Mit ein paar Angaben passen wir LaChart an dich an",
+    "iAm": "Ich bin",
+    "athlete": "Athlet",
+    "coach": "Trainer",
+    "firstName": "Vorname *",
+    "firstNamePlaceholder": "Max",
+    "lastName": "Nachname",
+    "lastNamePlaceholder": "Mustermann",
+    "dateOfBirth": "Geburtsdatum",
+    "gender": "Geschlecht",
+    "genderOther": "Divers",
+    "height": "Größe (cm)",
+    "weight": "Gewicht (kg)",
+    "sport": "Hauptsportart",
+    "selectSport": "Sportart wählen…",
+    "save": "Profil speichern →"
+  },
+  "sports": {
+    "cycling": "Radfahren",
+    "running": "Laufen",
+    "swimming": "Schwimmen",
+    "triathlon": "Triathlon",
+    "rowing": "Rudern",
+    "other": "Sonstiges"
+  },
+  "units": {
+    "title": "Präferenzen",
+    "lead": "Einheiten und wie du dein Training messen möchtest",
+    "distance": "Distanz",
+    "metric": "Metrisch",
+    "metricSub": "km, Meter",
+    "imperial": "Imperial",
+    "imperialSub": "Meilen, Fuß",
+    "weight": "Gewicht",
+    "kilograms": "Kilogramm",
+    "pounds": "Pfund",
+    "pace": "Lauf-Pace",
+    "paceMinKmSub": "z. B. 4:30 /km",
+    "paceKmhSub": "z. B. 13,3 km/h",
+    "exertion": "Belastungsempfinden",
+    "rpe": "RPE 1–10",
+    "rpeSub": "Einfache Skala",
+    "borg": "Borg 6–20",
+    "borgSub": "Wissenschaftlich",
+    "zonesBasedOn": "Zonen basieren auf",
+    "lactate": "Laktat LT1/LT2",
+    "lactateSub": "Empfohlen",
+    "hrmax": "% der max. HF",
+    "hrmaxSub": "Klassisch",
+    "ftp": "FTP / Leistung",
+    "saveContinue": "Speichern & weiter →"
+  },
+  "connect": {
+    "title": "Verbinde deine Trainingsdaten",
+    "lead": "Synchronisiere deine Aktivitäten automatisch",
+    "connectedTitle": "Strava ist bereits verbunden ✓",
+    "connectedBody": "Deine Aktivitäten werden automatisch synchronisiert",
+    "cardTitle": "Strava oder Garmin",
+    "cardBody": "Importiere Einheiten, Runden und Herzfrequenzdaten automatisch aus deinem Konto",
+    "redirecting": "Weiterleitung…",
+    "strava": "Mit Strava verbinden",
+    "garmin": "Mit Garmin verbinden",
+    "skip": "Vorerst überspringen"
+  },
+  "zones": {
+    "invalid": "Gib gültige Werte für LT1 und LT2 ein (LT1 muss kleiner als LT2 sein)",
+    "title": "Trainingszonen berechnen",
+    "lead": "Gib LT1 & LT2 ein, die Zonen werden automatisch berechnet",
+    "thresholds": "Schwellen ({{unit}})",
+    "hrOptional": "HF (bpm) — optional",
+    "max": "Max",
+    "powerZones": "Leistungszonen ({{unit}})",
+    "recalculate": "Neu berechnen",
+    "hrZones": "HF-Zonen (bpm)",
+    "confirmSave": "Bestätigen & speichern",
+    "generate": "Zonen berechnen",
+    "skipLater": "Überspringen — Zonen lege ich später fest"
+  },
+  "athletes": {
+    "addFailed": "Der Athlet konnte nicht hinzugefügt werden",
+    "addedTitle": "Athlet hinzugefügt!",
+    "addedBody": "Weitere Athleten kannst du auf der Seite Athleten hinzufügen.",
+    "addMore": "Weitere Athleten hinzufügen",
+    "title": "Füge deinen ersten Athleten hinzu",
+    "lead": "Lade Athleten in dein Team ein",
+    "email": "E-Mail (für die Einladung)",
+    "emailPlaceholder": "athlet@email.de",
+    "inviteHint": "Die Einladung in dein Team kommt per E-Mail",
+    "add": "Athleten hinzufügen →",
+    "skipLater": "Überspringen — Athleten füge ich später hinzu"
+  },
+  "firstTest": {
+    "title": "Leg deinen ersten Test an",
+    "leadCoach": "Mach einen Laktattest mit deinem Athleten und erhalte genaue Trainingszonen",
+    "leadAthlete": "Ein Laktattest liefert dir präzise, persönliche Trainingszonen",
+    "cardTitle": "Laktatschwellentest",
+    "cardSub": "Geführtes Protokoll, Schritt für Schritt",
+    "powerZones": "Leistungszonen",
+    "hrZones": "HF-Zonen",
+    "start": "Ersten Test starten",
+    "later": "Das mache ich später"
+  },
+  "visual": {
+    "lactateCurve": "Laktatkurve",
+    "lt1Power": "Leistung LT1",
+    "lt2Power": "Leistung LT2",
+    "zoneNames": {
+      "recovery": "Aktive Erholung",
+      "aerobicBase": "Grundlage",
+      "endurance": "Grundlage",
+      "tempo": "Tempo",
+      "threshold": "Schwelle",
+      "vo2max": "VO2max"
+    },
+    "stepTest": "Stufentest",
+    "stepCount_one": "{{count}} Stufe",
+    "stepCount_other": "{{count}} Stufen",
+    "watts": "Watt",
+    "rideName": "Schwellenfahrt",
+    "avgPower": "Ø Leistung",
+    "avgHr": "Ø HF",
+    "segment": "Abschnitt",
+    "formFitness": "Form & Fitness",
+    "reportTitle": "Laktattest-Bericht",
+    "sendReport": "PDF-Bericht an Athleten senden",
+    "yourAthletes": "Deine Athleten",
+    "activeCount": "{{count}} aktiv"
+  },
+  "slides": {
+    "welcome": {
+      "label": "Willkommen",
+      "title": "Die Wissenschaft der\nAusdauerleistung",
+      "subtitle": "Professionelle Laktatdiagnostik für Trainer und Athleten — mit der Präzision eines Sportlabors, in deiner Tasche."
+    },
+    "stepTesting": {
+      "label": "Stufentest",
+      "title": "Ein Stufentest\nin wenigen Minuten",
+      "subtitle": "Trage pro Stufe Leistung, Laktat und Herzfrequenz ein. LaChart legt die Kurve an und erkennt LT1 & LT2 automatisch."
+    },
+    "zones": {
+      "label": "Trainingszonen",
+      "title": "Zonen aus echten\nLaktatwerten",
+      "subtitle": "Vergiss pauschale HF-Formeln. Deine Leistungs-, Pace- und HF-Zonen ergeben sich direkt aus LT1 und LT2 — ganz individuell."
+    },
+    "importAnalyze": {
+      "label": "Importieren & auswerten",
+      "title": "Jede Einheit importieren\n& auswerten",
+      "subtitle": "Synchronisiere Strava oder lade eine FIT-Datei hoch. Sieh dir Leistung, HF, Pace und dein Leistungsprofil an und markiere im Diagramm jeden beliebigen Abschnitt."
+    },
+    "planTrack": {
+      "label": "Planen & verfolgen",
+      "title": "Einheiten planen,\nForm verfolgen",
+      "subtitle": "Baue Einheiten im Planer, absolviere sie live und sieh zu, wie Fitness, Ermüdung und Form (CTL/ATL/TSB) mit jeder Einheit wachsen."
+    },
+    "reports": {
+      "label": "PDF-Berichte",
+      "title": "Professionelle\nPDF-Berichte",
+      "subtitle": "Erstelle einen vollständigen Bericht mit Laktatkurve, Schwellen und Zonen — und sende ihn direkt an deinen Athleten."
+    },
+    "coach": {
+      "label": "Trainer",
+      "title": "Dein ganzes Team\nim Griff",
+      "subtitle": "Verfolge den Fortschritt jedes Athleten, vergleiche Tests über die Zeit und behalte die Fitness in einem einzigen Trainer-Dashboard im Blick."
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
+import tc from '../../i18n/content';
 
 const SPORT_LABELS = {
   bike: 'Bike',
@@ -16,7 +17,7 @@ function SportPill({ sport }) {
   };
   return (
     <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${colors[sport] || 'bg-gray-100 text-gray-600'}`}>
-      {SPORT_LABELS[sport] || sport}
+      {tc(SPORT_LABELS[sport]) || sport}
     </span>
   );
 }

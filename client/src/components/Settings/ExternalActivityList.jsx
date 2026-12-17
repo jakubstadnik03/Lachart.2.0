@@ -11,6 +11,7 @@ import {
 } from '../../services/api';
 import { SettingsSection, SettingsRow, DoneCheck, RowButton } from './HealthSettingsRows';
 import { fmtDistance, fmtDuration, fmtWhen } from './activityRowFormat';
+import { useTranslation } from '../../i18n';
 
 const WINDOW_DAYS = 90;
 /** Enough rows to spot a gap without turning Settings into an activity feed. */
@@ -53,6 +54,7 @@ export default function ExternalActivityList({
   onImported,
   onSyncAll,
 }) {
+  const { t } = useTranslation('settings');
   const cfg = SOURCES[source];
   const [activities, setActivities] = useState([]);
   const [counts, setCounts] = useState(null);
@@ -120,13 +122,13 @@ export default function ExternalActivityList({
           e?.response?.data?.message
             || e?.response?.data?.error
             || e?.message
-            || `Could not read the activity list from ${cfg?.label || source}.`
+            || t('externalActivities.readFailed', { source: cfg?.label || source })
         );
       }
     } finally {
       if (mountedRef.current) setLoading(false);
     }
-  }, [cfg, connected, source]);
+  }, [cfg, connected, source, t]);
 
   // Paint from the server's cache only; a live provider call needs a tap.
   useEffect(() => {
@@ -142,8 +144,8 @@ export default function ExternalActivityList({
   // Count the lockout down so the button re-enables itself.
   useEffect(() => {
     if (lockedForSec <= 0) return undefined;
-    const t = setTimeout(() => setLockedForSec((s) => Math.max(0, s - 1)), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setLockedForSec((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(timer);
   }, [lockedForSec]);
 
   const afterImport = (count) => {
@@ -175,7 +177,7 @@ export default function ExternalActivityList({
       afterImport(imported || 1);
     } catch (e) {
       if (mountedRef.current) {
-        setError(e?.response?.data?.message || e?.response?.data?.error || e?.message || 'Import failed');
+        setError(e?.response?.data?.message || e?.response?.data?.error || e?.message || t('shared.importFailed'));
       }
     } finally {
       if (mountedRef.current) {
@@ -206,7 +208,7 @@ export default function ExternalActivityList({
       await load();
     } catch (e) {
       if (mountedRef.current) {
-        setError(e?.response?.data?.message || e?.response?.data?.error || e?.message || 'Sync failed');
+        setError(e?.response?.data?.message || e?.response?.data?.error || e?.message || t('shared.syncFailed'));
       }
     } finally {
       if (mountedRef.current) setSyncingAll(false);
@@ -225,20 +227,20 @@ export default function ExternalActivityList({
   return (
     <SettingsSection
       isMobile={isMobile}
-      title={`Activities in the last ${WINDOW_DAYS} days`}
+      title={t('externalActivities.title', { days: WINDOW_DAYS })}
       trailing={loading ? '…' : (checked ? (counts?.total ?? 0) : '—')}
     >
       {!connected && (
         <div className={`${isMobile ? 'px-2.5 py-3 text-[10px]' : 'px-4 py-4 text-sm'} text-gray-500`}>
-          Connect {cfg.label} to see which activities are in LaChart.
+          {t('externalActivities.connectToSee', { source: cfg.label })}
         </div>
       )}
 
       {connected && lockedForSec > 0 && (
         <SettingsRow
           isMobile={isMobile}
-          title={`${cfg.label} quota is exhausted`}
-          subtitle={`${cfg.label} limits how often LaChart may read your activities. Retry in ${lockedLabel}.`}
+          title={t('externalActivities.quotaTitle', { source: cfg.label })}
+          subtitle={t('externalActivities.quotaBody', { source: cfg.label, time: lockedLabel })}
           trailing={(
             <RowButton isMobile={isMobile} variant="ghost" disabled>
               {lockedLabel}
@@ -252,11 +254,11 @@ export default function ExternalActivityList({
       {connected && lockedForSec === 0 && !checked && (
         <SettingsRow
           isMobile={isMobile}
-          title={`Check what ${cfg.label} has`}
-          subtitle={`Compares the last ${WINDOW_DAYS} days on ${cfg.label} with what LaChart imported.`}
+          title={t('externalActivities.checkTitle', { source: cfg.label })}
+          subtitle={t('externalActivities.checkBody', { days: WINDOW_DAYS, source: cfg.label })}
           trailing={(
             <RowButton isMobile={isMobile} onClick={() => load()} disabled={busy}>
-              {loading ? 'Checking…' : 'Check'}
+              {loading ? t('shared.checking') : t('externalActivities.check')}
             </RowButton>
           )}
         />
@@ -264,7 +266,7 @@ export default function ExternalActivityList({
 
       {connected && checked && !meta.pullSupported && (
         <div className={`${isMobile ? 'px-2.5 py-3 text-[10px]' : 'px-4 py-4 text-sm'} text-gray-500`}>
-          {meta.message || `${cfg.label} does not let apps list your activities — they are delivered here automatically.`}
+          {meta.message || t('externalActivities.noPull', { source: cfg.label })}
         </div>
       )}
 
@@ -278,12 +280,12 @@ export default function ExternalActivityList({
         <SettingsRow
           isMobile={isMobile}
           title={importable.length > 0
-            ? `${importable.length} activit${importable.length === 1 ? 'y' : 'ies'} not in LaChart`
-            : 'Everything is imported'}
-          subtitle={`${counts.imported} of ${counts.total} imported${meta.truncated ? ' · only the most recent 200 are checked' : ''}`}
+            ? t('externalActivities.missing', { count: importable.length })
+            : t('externalActivities.allImported')}
+          subtitle={t(meta.truncated ? 'externalActivities.importedOfTruncated' : 'externalActivities.importedOf', { imported: counts.imported, total: counts.total })}
           trailing={importable.length > 0 ? (
             <RowButton isMobile={isMobile} onClick={syncAll} disabled={busy}>
-              {syncingAll ? 'Importing…' : 'Import all'}
+              {syncingAll ? t('shared.importing') : t('shared.importAll')}
             </RowButton>
           ) : (
             <RowButton isMobile={isMobile} variant="ghost" onClick={() => load()} disabled={busy}>
@@ -301,13 +303,13 @@ export default function ExternalActivityList({
 
       {connected && loading && activities.length === 0 && !error && (
         <div className={`${isMobile ? 'px-2.5 py-3 text-[10px]' : 'px-4 py-4 text-sm'} text-gray-500`}>
-          Reading your {cfg.label} activities…
+          {t('externalActivities.reading', { source: cfg.label })}
         </div>
       )}
 
       {connected && checked && !loading && meta.pullSupported && activities.length === 0 && !error && (
         <div className={`${isMobile ? 'px-2.5 py-3 text-[10px]' : 'px-4 py-4 text-sm'} text-gray-500`}>
-          No {cfg.label} activities in the last {WINDOW_DAYS} days.
+          {t('externalActivities.empty', { source: cfg.label, days: WINDOW_DAYS })}
         </div>
       )}
 
@@ -326,9 +328,9 @@ export default function ExternalActivityList({
             icon={<SportIcon sport={a.sport} className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} />}
             title={a.name}
             subtitle={metaLine}
-            trailing={a.state === 'imported' ? <DoneCheck isMobile={isMobile} label="Imported" /> : (
+            trailing={a.state === 'imported' ? <DoneCheck isMobile={isMobile} label={t('shared.imported')} /> : (
               <RowButton isMobile={isMobile} onClick={() => importOne(a)} disabled={isImporting || syncingAll}>
-                {isImporting ? '…' : 'Import'}
+                {isImporting ? '…' : t('common:actions.import')}
               </RowButton>
             )}
           />
@@ -339,7 +341,7 @@ export default function ExternalActivityList({
         <SettingsRow
           isMobile={isMobile}
           onClick={() => setExpanded((v) => !v)}
-          title={expanded ? 'Show less' : `Show all ${activities.length} activities`}
+          title={expanded ? t('common:actions.showLess') : t('externalActivities.showAll', { count: activities.length })}
         />
       )}
     </SettingsSection>

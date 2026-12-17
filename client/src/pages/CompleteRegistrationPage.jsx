@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import i18n, { useTranslation } from '../i18n';
 
 const CompleteRegistrationPage = () => {
   const { token } = useParams();
@@ -17,6 +18,7 @@ const CompleteRegistrationPage = () => {
   const [formError, setFormError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation('auth');
 
   useEffect(() => {
     const verifyToken = async () => {
@@ -24,7 +26,7 @@ const CompleteRegistrationPage = () => {
         await api.get(`/user/verify-registration-token/${token}`);
         setLoading(false);
       } catch {
-        setTokenError('This registration link is invalid or has expired.');
+        setTokenError(i18n.t('auth:complete.invalidLink'));
         setLoading(false);
       }
     };
@@ -43,11 +45,11 @@ const CompleteRegistrationPage = () => {
     setFormError(null);
 
     if (formData.password !== formData.confirmPassword) {
-      setFormError("Passwords do not match");
+      setFormError(t('complete.mismatch'));
       return;
     }
     if (formData.password.length < 8) {
-      setFormError("Password must be at least 8 characters");
+      setFormError(t('complete.tooShort'));
       return;
     }
 
@@ -58,11 +60,11 @@ const CompleteRegistrationPage = () => {
       });
       navigate('/login', {
         state: {
-          message: 'Registration completed successfully. You can now log in.'
+          message: t('complete.loginState')
         }
       });
     } catch (err) {
-      setFormError(err.response?.data?.message || 'Error completing registration. Please try again.');
+      setFormError(err.response?.data?.message || t('complete.error'));
     } finally {
       setIsSubmitting(false);
     }
@@ -73,7 +75,7 @@ const CompleteRegistrationPage = () => {
       <div className="min-h-screen flex items-center justify-center bg-[#EEF2FF]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <p className="mt-4 text-gray-600">{t('shared.loading')}</p>
         </div>
       </div>
     );
@@ -84,9 +86,9 @@ const CompleteRegistrationPage = () => {
       <div className="min-h-screen flex items-center justify-center bg-[#EEF2FF]">
         <div className="text-center max-w-sm px-6">
           <div className="text-red-600 text-lg font-medium mb-3">{tokenError}</div>
-          <p className="text-sm text-gray-500 mb-5">Ask your coach to resend the registration email.</p>
+          <p className="text-sm text-gray-500 mb-5">{t('complete.askCoach')}</p>
           <a href="/login" className="text-primary hover:text-primary-dark text-sm font-medium">
-            Go to login →
+            {t('complete.goToLogin')}
           </a>
         </div>
       </div>
@@ -108,15 +110,15 @@ const CompleteRegistrationPage = () => {
             <img
                 className="h-12 w-auto"
               src="/images/LaChart.png"
-              alt="LaChart Logo"
+              alt={t('shared.logoAlt')}
             />
               <h1 className='text-2xl font-bold text-primary'>LaChart</h1>
             </div>
             <h2 className="mt-6 text-center text-3xl font-bold text-gray-900">
-              Complete Registration
+              {t('complete.title')}
             </h2>
             <p className="mt-2 text-center text-sm text-gray-600">
-              Set your password to complete registration
+              {t('complete.subtitle')}
             </p>
           </div>
 
@@ -129,7 +131,7 @@ const CompleteRegistrationPage = () => {
                   type={showPassword ? "text" : "password"}
                   required
                   className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary focus:border-primary"
-                  placeholder="Password"
+                  placeholder={t('common:people.password')}
                   value={formData.password}
                   onChange={handleChange('password')}
                 />
@@ -163,7 +165,7 @@ const CompleteRegistrationPage = () => {
                   type={showConfirmPassword ? "text" : "password"}
                   required
                   className="appearance-none rounded-lg relative block w-full pl-10 pr-10 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary focus:border-primary"
-                  placeholder="Confirm password"
+                  placeholder={t('complete.confirmPassword')}
                   value={formData.confirmPassword}
                   onChange={handleChange('confirmPassword')}
                 />
@@ -192,7 +194,7 @@ const CompleteRegistrationPage = () => {
             </div>
 
             <p className="text-xs text-gray-500">
-              Password must be at least 8 characters long
+              {t('complete.hint')}
             </p>
 
             {formError && (
@@ -210,7 +212,7 @@ const CompleteRegistrationPage = () => {
                 disabled={isSubmitting}
                 className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {isSubmitting ? 'Setting password…' : 'Complete Registration'}
+                {isSubmitting ? t('complete.setting') : t('complete.title')}
               </button>
             </div>
           </form>

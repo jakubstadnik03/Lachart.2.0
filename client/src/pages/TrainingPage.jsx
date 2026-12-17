@@ -24,6 +24,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useCategories } from '../context/CategoryContext';
 import { useAthleteSelection } from '../context/AthleteSelectionContext';
 import { mirrorLactateToSource } from '../utils/mirrorLactateToSource';
+import { useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
+import tc from '../i18n/content';
 
 const TrainingComparison = lazy(() => import('../components/Training-log/TrainingComparison'));
 const LapComparison = lazy(() => import('../components/Training-log/LapComparison'));
@@ -35,12 +38,17 @@ export default function TrainingPage() {
   const location = useLocation();
   const { user, isAuthenticated } = useAuth();
   const { addNotification } = useNotification();
+  // `tr`, not `t`: this component has many locals named `t` (trainings, timers).
+  const { t: tr } = useTranslation('calendar');
   const coachLike = COACH_LIKE_ROLES.includes(String(user?.role || '').toLowerCase());
   // ── Single source of truth for athlete selection ─────────────────────────────
   const { selectedAthleteId: _globalAthleteId, setSelectedAthleteId: _setGlobalAthleteId } = useAthleteSelection();
   const selectedAthleteId = coachLike ? (_globalAthleteId || user?._id || null) : (user?._id || null);
   const setSelectedAthleteId = _setGlobalAthleteId;
   const [trainings, setTrainings] = useState([]);
+  // False until the list has arrived once (from cache or network), so an
+  // empty list can be told apart from one still on its way.
+  const [trainingsLoaded, setTrainingsLoaded] = useState(false);
   // Initialize selectedSport with localStorage or default to 'all'
   const [selectedSport, setSelectedSport] = useState(() => {
     const saved = localStorage.getItem('trainingStats_selectedSport');
@@ -226,6 +234,7 @@ export default function TrainingPage() {
           });
           if (Array.isArray(parsed) && parsed.length > 0) {
             setTrainings(parsed);
+            setTrainingsLoaded(true);
             // Default-select newest-with-results from cache so widgets aren't blank
             const newest = pickDefault(parsed);
             if (newest) {
@@ -302,6 +311,7 @@ export default function TrainingPage() {
       const allTrainings = dedupeTrainingRows(rawTrainings);
 
       setTrainings(allTrainings);
+      setTrainingsLoaded(true);
 
       // Nastavení výchozího vybraného tréninku — preferuj nejnovější s intervaly,
       // jinak prostě nejnovější (TrainingGraph by jinak vyrenderoval prázdný stav).
@@ -327,6 +337,7 @@ export default function TrainingPage() {
     } catch (err) {
       console.error('Error loading trainings:', err);
       //  setError('Failed to load trainings');
+      setTrainingsLoaded(true);
     }
   }, [selectedSport]);
 
@@ -359,7 +370,7 @@ export default function TrainingPage() {
         sessionStorage.setItem(syncKey, now.toString());
         if (result.imported > 0) {
           maybeNotifyStravaActivitiesImported(result.imported, user?.notifications, result.latestActivityId);
-          addNotification(`Strava: ${result.imported} new ${result.imported === 1 ? 'activity' : 'activities'} imported`, 'success');
+          addNotification(tr('trainingLog.stravaImported', { count: Number(result.imported) }), 'success');
           const targetId = selectedAthleteId || user._id;
           loadTrainings(targetId);
           setFieldLactatePanelKey(k => k + 1);
@@ -368,7 +379,7 @@ export default function TrainingPage() {
     };
     const t = setTimeout(performAutoSync, 2000);
     return () => clearTimeout(t);
-  }, [user?._id, user?.strava?.autoSync, user?.notifications, selectedAthleteId, loadTrainings, addNotification]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?._id, user?.strava?.autoSync, user?.notifications, selectedAthleteId, loadTrainings, addNotification, tr]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (location.hash !== '#field-lactate') return;
@@ -399,7 +410,7 @@ export default function TrainingPage() {
     async (activity) => {
       const stravaNumericId = String(activity.stravaId || '');
       if (!stravaNumericId) {
-        setStravaLactateFormError('No Strava ID found for this activity.');
+        setStravaLactateFormError(tr('trainingLog.errors.noStravaId'));
         return;
       }
       setStravaLactateFormError(null);
@@ -410,7 +421,7 @@ export default function TrainingPage() {
         const detail = data.detail || {};
         const laps = data.laps || [];
         if (!laps.length) {
-          setStravaLactateFormError('No intervals found for this activity.');
+          setStravaLactateFormError(tr('trainingLog.errors.noIntervals'));
           return;
         }
         // Build form data the same way as FitAnalysisPage's performExportToTraining
@@ -475,7 +486,7 @@ export default function TrainingPage() {
           sport,
           type: 'interval',
           category: data.category || '',
-          title: data.titleManual || detail.name || 'Untitled Training',
+          title: data.titleManual || detail.name || tr('trainingLog.untitled'),
           customTitle: '',
           description: data.description || detail.description || '',
           date: dateStr,
@@ -490,13 +501,13 @@ export default function TrainingPage() {
           err.response?.data?.message ||
             err.response?.data?.error ||
             err.message ||
-            'Could not open lactate form'
+            tr('trainingLog.errors.openLactateForm')
         );
       } finally {
         setLactateActivityLoadingId(null);
       }
     },
-    [integrationAthleteId]
+    [integrationAthleteId, tr]
   );
 
   // Bridge from FieldLactateTrainingPanel → AssignLactateModal → "Chart"
@@ -632,13 +643,13 @@ export default function TrainingPage() {
           err.response?.data?.message ||
             err.response?.data?.error ||
             err.message ||
-            'Save failed'
+            tr('trainingLog.errors.saveFailed')
         );
       } finally {
         setStravaLactateSubmitting(false);
       }
     },
-    [selectedAthleteId, user, loadTrainings, closeStravaLactateModal, pendingFieldLactate]
+    [selectedAthleteId, user, loadTrainings, closeStravaLactateModal, pendingFieldLactate, tr]
   );
 
   const showFieldLactatePanel = ['coach', 'athlete', 'tester', 'testing'].includes(
@@ -664,7 +675,7 @@ export default function TrainingPage() {
       return;
     }
     const training = trainings.find(t => t._id === trainingId);
-    if (!training) throw new Error('Training not found');
+    if (!training) throw new Error(tr('trainingLog.errors.trainingNotFound'));
 
     const updatedResults = [...(training.results || [])];
 
@@ -699,7 +710,7 @@ export default function TrainingPage() {
     });
 
     await loadTrainings(targetId);
-  }, [selectedAthleteId, user, trainings, loadTrainings]);
+  }, [selectedAthleteId, user, trainings, loadTrainings, tr]);
 
   // Funkce pro přidání nového tréninku
   const handleAddTraining = useCallback(async (formData) => {
@@ -709,7 +720,7 @@ export default function TrainingPage() {
       
       if (!user?._id) {
         console.log('User ID missing, full user object:', user);
-        throw new Error('User not authenticated');
+        throw new Error(tr('trainingLog.errors.notAuthenticated'));
       }
 
       setError(null);
@@ -737,7 +748,7 @@ export default function TrainingPage() {
       // Show success notification
       const notification = document.createElement('div');
       notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform transition-all duration-500 ease-in-out';
-      notification.textContent = 'Training successfully added!';
+      notification.textContent = tr('trainingLog.added');
       document.body.appendChild(notification);
       
       setTimeout(() => {
@@ -748,12 +759,12 @@ export default function TrainingPage() {
     } catch (err) {
       console.error('Error adding training:', err);
       console.log('Full error object:', err);
-      setError(err.response?.data?.message || 'Failed to add training');
+      setError(err.response?.data?.message || tr('trainingLog.errors.addFailed'));
       
       // Show error notification
       const notification = document.createElement('div');
       notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg transform transition-all duration-500 ease-in-out';
-      notification.textContent = `Failed to add training: ${err.response?.data?.message || err.message}`;
+      notification.textContent = tr('trainingLog.errors.addFailedDetail', { message: err.response?.data?.message || err.message });
       document.body.appendChild(notification);
       
       setTimeout(() => {
@@ -763,7 +774,7 @@ export default function TrainingPage() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [selectedAthleteId, user, loadTrainings]);
+  }, [selectedAthleteId, user, loadTrainings, tr]);
 
 
   // Open TrainingForm pre-filled for editing an existing training
@@ -784,14 +795,14 @@ export default function TrainingPage() {
         setIsFormOpen(false);
         setEditingTraining(null);
       } catch (err) {
-        setError(err.response?.data?.message || 'Failed to update training');
+        setError(err.response?.data?.message || tr('trainingLog.errors.updateFailed'));
       } finally {
         setIsSubmitting(false);
       }
     } else {
       await handleAddTraining(formData);
     }
-  }, [selectedAthleteId, user, loadTrainings, handleAddTraining]);
+  }, [selectedAthleteId, user, loadTrainings, handleAddTraining, tr]);
 
   // Apply sport & category filters for all visual components.
   const logEligibleTrainings = useMemo(() => (trainings || []).filter(t => {
@@ -848,6 +859,11 @@ export default function TrainingPage() {
     return data;
   }, [logEligibleTrainings, selectedSport, selectedCategory]);
 
+  // Label for a stored sport value; unknown sports keep their capitalised raw name.
+  const sportLabel = (sport) => (['bike', 'run', 'swim'].includes(sport)
+    ? tr(`trainingLog.sports.${sport}`)
+    : sport.charAt(0).toUpperCase() + sport.slice(1));
+
   // ── Locked feature overlay wrapper ───────────────────────────────────────
   const LockedFeatureOverlay = useCallback(({ feature, children, minHeight = 220 }) => (
     <div className="relative overflow-hidden rounded-2xl" style={{ minHeight }}>
@@ -870,19 +886,19 @@ export default function TrainingPage() {
           </div>
           <div>
             <p className="text-sm font-bold text-gray-900">{feature}</p>
-            <p className="text-xs text-gray-500 mt-0.5">Available on Athlete plan</p>
+            <p className="text-xs text-gray-500 mt-0.5">{tr('trainingLog.locked.availableOn')}</p>
           </div>
           <button
             className="flex items-center gap-1.5 px-4 py-2 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary/90 transition-colors shadow-sm"
             onClick={(e) => { e.stopPropagation(); openUpgradeModal(feature); }}
           >
             <SparklesIcon className="w-3.5 h-3.5" />
-            Upgrade to Pro
+            {tr('trainingLog.locked.upgrade')}
           </button>
         </div>
       </div>
     </div>
-  ), [openUpgradeModal]);
+  ), [openUpgradeModal, tr]);
 
   if (error) return (
     <motion.div
@@ -902,6 +918,7 @@ export default function TrainingPage() {
       <NativeTrainingPage
         user={user}
         trainings={trainings}
+        trainingsLoaded={trainingsLoaded}
         athleteId={selectedAthleteId || user?._id}
         // Re-fetch the trainings list after a save. Without this the
         // user's just-saved edits stay only in the form's local state —
@@ -929,11 +946,11 @@ export default function TrainingPage() {
         <div className="min-w-0 flex items-baseline gap-2">
           <h1 className="text-lg font-bold text-gray-900 flex items-center gap-1.5 whitespace-nowrap">
             <ListBulletIcon className="w-5 h-5 text-primary flex-shrink-0" />
-            Training Log
+            {tr('trainingLog.title')}
           </h1>
           {filteredTrainings.length > 0 && (
             <span className="text-xs text-gray-400 hidden sm:inline">
-              {filteredTrainings.length} trainings
+              {tr('trainingLog.count', { count: filteredTrainings.length })}
             </span>
           )}
         </div>
@@ -964,8 +981,8 @@ export default function TrainingPage() {
                       <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: sportColor }} />
                     )}
                     {activeSport
-                      ? activeSport.charAt(0).toUpperCase() + activeSport.slice(1)
-                      : 'Sport'}
+                      ? sportLabel(activeSport)
+                      : tr('common:people.sport')}
                     <ChevronDownIcon className={`w-3 h-3 transition-transform ${sportDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
                 );
@@ -978,7 +995,7 @@ export default function TrainingPage() {
                       onClick={() => { setSelectedSport('all'); setSportDropdownOpen(false); }}
                       className="w-full text-left flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                     >
-                      <span>All sports</span>
+                      <span>{tr('common:sports.all')}</span>
                       <span className="flex items-center gap-2">
                         <span className="text-[10px] font-medium text-gray-400 tabular-nums">{logEligibleTrainings.length}</span>
                         {selectedSport === 'all' && <CheckIcon className="w-3.5 h-3.5 text-primary flex-shrink-0" />}
@@ -997,7 +1014,7 @@ export default function TrainingPage() {
                         >
                           <span className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
-                            {sport.charAt(0).toUpperCase() + sport.slice(1)}
+                            {sportLabel(sport)}
                           </span>
                           <span className="flex items-center gap-2">
                             <span className="text-[10px] font-medium text-gray-400 tabular-nums">{count}</span>
@@ -1035,7 +1052,7 @@ export default function TrainingPage() {
                   }
                 >
                   {activeCat && <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: activeCat.color }} />}
-                  {activeCat ? activeCat.label : isUncat ? 'Uncategorized' : 'Categories'}
+                  {activeCat ? activeCat.label : isUncat ? tr('trainingLog.uncategorized') : tr('trainingLog.categories')}
                   <ChevronDownIcon className={`w-3 h-3 transition-transform ${categoryDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
               );
@@ -1062,7 +1079,7 @@ export default function TrainingPage() {
                       onClick={() => { setSelectedCategory('all'); setCategoryDropdownOpen(false); }}
                       className="w-full text-left flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                     >
-                      <span>All categories</span>
+                      <span>{tr('trainingLog.allCategories')}</span>
                       <span className="flex items-center gap-2">
                         <span className="text-[10px] font-medium text-gray-400 tabular-nums">{sportScoped.length}</span>
                         {selectedCategory === 'all' && <CheckIcon className="w-3.5 h-3.5 text-primary flex-shrink-0" />}
@@ -1083,7 +1100,7 @@ export default function TrainingPage() {
                         >
                           <span className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: cat.color }} />
-                            {cat.label}
+                            {tc(cat.label)}
                           </span>
                           <span className="flex items-center gap-2">
                             <span className="text-[10px] font-medium text-gray-400 tabular-nums">{n}</span>
@@ -1101,7 +1118,7 @@ export default function TrainingPage() {
                         >
                           <span className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full border border-gray-300 flex-shrink-0" />
-                            Uncategorized
+                            {tr('trainingLog.uncategorized')}
                           </span>
                           <span className="flex items-center gap-2">
                             <span className="text-[10px] font-medium text-gray-400 tabular-nums">{uncatCount}</span>
@@ -1129,13 +1146,13 @@ export default function TrainingPage() {
             onClick={() => setIsFormOpen(true)}
             className="flex items-center gap-1 h-8 px-2.5 bg-primary text-white text-xs font-semibold rounded-lg hover:opacity-90 transition-all shadow-sm disabled:opacity-60"
             disabled={isSubmitting}
-            title="Add Training"
+            title={tr('trainingLog.addTraining')}
           >
             {isSubmitting
               ? <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white" />
               : <PlusIcon className="w-4 h-4 flex-shrink-0" />
             }
-            <span className="hidden xs:inline sm:inline">{isSubmitting ? 'Adding…' : 'Add Training'}</span>
+            <span className="hidden xs:inline sm:inline">{isSubmitting ? tr('trainingLog.adding') : tr('trainingLog.addTraining')}</span>
           </motion.button>
         </div>
       </motion.div>
@@ -1149,14 +1166,14 @@ export default function TrainingPage() {
         >
           <span className="flex items-center gap-2 text-xs font-medium">
             <LockClosedIcon className="w-4 h-4 text-amber-500 flex-shrink-0" />
-            Training Load, LT2 Trend, Training History, and export are locked on the Free plan.
+            {tr('trainingLog.locked.banner')}
           </span>
           <button
-            onClick={() => openUpgradeModal('Training Analytics')}
+            onClick={() => openUpgradeModal(tr('trainingLog.locked.analytics'))}
             className="shrink-0 flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition-colors"
           >
             <SparklesIcon className="w-3.5 h-3.5" />
-            Upgrade to Pro
+            {tr('trainingLog.locked.upgrade')}
           </button>
         </motion.div>
       )}
@@ -1170,7 +1187,7 @@ export default function TrainingPage() {
             onClick={() => setStravaLactateFormError(null)}
             className="shrink-0 rounded-lg border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
           >
-            Dismiss
+            {tr('trainingLog.dismiss')}
           </button>
         </div>
       )}
@@ -1217,7 +1234,7 @@ export default function TrainingPage() {
               className="lg:col-span-3 md:col-span-2 min-w-0 flex flex-col"
             >
               {isFreePlan ? (
-                <LockedFeatureOverlay feature="Training Load & LT2 Trend" minHeight={260}>
+                <LockedFeatureOverlay feature={tr('trainingLog.locked.loadTrend')} minHeight={260}>
                   <TrainingStats
                     trainings={chartEligibleTrainings}
                     categoryCatalog={trainings}
@@ -1252,7 +1269,7 @@ export default function TrainingPage() {
             className="lg:col-span-5 md:col-span-2 min-w-0"
           >
             {isFreePlan ? (
-              <LockedFeatureOverlay feature="Training Load & LT2 Trend" minHeight={260}>
+              <LockedFeatureOverlay feature={tr('trainingLog.locked.loadTrend')} minHeight={260}>
                 <TrainingStats
                   trainings={chartEligibleTrainings}
                   categoryCatalog={trainings}
@@ -1285,7 +1302,7 @@ export default function TrainingPage() {
           className="lg:col-span-5 md:col-span-2 min-w-0"
         >
           {isFreePlan ? (
-            <LockedFeatureOverlay feature="Training History & Export" minHeight={300}>
+            <LockedFeatureOverlay feature={tr('trainingLog.locked.history')} minHeight={300}>
               <UserTrainingsTable trainings={filteredTrainings} onTrainingUpdate={() => loadTrainings(selectedAthleteId || user._id)} />
             </LockedFeatureOverlay>
           ) : (
@@ -1301,15 +1318,15 @@ export default function TrainingPage() {
           className="lg:col-span-5 md:col-span-2 min-w-0"
         >
           {isFreePlan ? (
-            <LockedFeatureOverlay feature="Training Comparison" minHeight={240}>
-              <Suspense fallback={<div className="rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center py-12"><p className="text-sm text-gray-400">Loading…</p></div>}>
+            <LockedFeatureOverlay feature={tr('trainingLog.locked.comparison')} minHeight={240}>
+              <Suspense fallback={<div className="rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center py-12"><p className="text-sm text-gray-400">{tr('common:status.loading')}</p></div>}>
                 <TrainingComparison trainings={filteredTrainings} />
               </Suspense>
             </LockedFeatureOverlay>
           ) : (
             <Suspense fallback={
               <div className="rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center py-12">
-                <p className="text-sm text-gray-400">Loading comparison…</p>
+                <p className="text-sm text-gray-400">{tr('trainingLog.loadingComparison')}</p>
               </div>
             }>
               <TrainingComparison trainings={filteredTrainings} />
@@ -1325,15 +1342,15 @@ export default function TrainingPage() {
           className="lg:col-span-5 md:col-span-2 min-w-0"
         >
           {isFreePlan ? (
-            <LockedFeatureOverlay feature="Lap Comparison" minHeight={240}>
-              <Suspense fallback={<div className="rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center py-12"><p className="text-sm text-gray-400">Loading…</p></div>}>
+            <LockedFeatureOverlay feature={tr('trainingLog.locked.lapComparison')} minHeight={240}>
+              <Suspense fallback={<div className="rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center py-12"><p className="text-sm text-gray-400">{tr('common:status.loading')}</p></div>}>
                 <LapComparison trainings={filteredTrainings} selectedTitle={selectedTitle} setSelectedTitle={setSelectedTitle} onEditTraining={handleOpenEditTraining} />
               </Suspense>
             </LockedFeatureOverlay>
           ) : (
             <Suspense fallback={
               <div className="rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center py-12">
-                <p className="text-sm text-gray-400">Loading lap comparison…</p>
+                <p className="text-sm text-gray-400">{tr('trainingLog.loadingLapComparison')}</p>
               </div>
             }>
               <LapComparison
@@ -1360,10 +1377,16 @@ export default function TrainingPage() {
 
 
       {/* Portal modals — rendered into #app-modal-root (inside NativeLayout's fixed
-          container, above bottom tab bar) so they cover the bottom navigation. */}
-      <AnimatePresence>
-        {isFormOpen && ReactDOM.createPortal(
+          container, above bottom tab bar) so they cover the bottom navigation.
+          The portal must wrap AnimatePresence, never the other way round:
+          AnimatePresence keeps only real elements (isValidElement) and a
+          portal is not one, so a portal placed inside it is silently dropped
+          and the modal never mounts. */}
+      {ReactDOM.createPortal(
+        <AnimatePresence>
+          {isFormOpen && (
           <motion.div
+            key="training-form"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1388,13 +1411,13 @@ export default function TrainingPage() {
                 initialData={editingTraining}
               />
             </motion.div>
-          </motion.div>,
-          document.getElementById('app-modal-root') || document.body
-        )}
-      </AnimatePresence>
+          </motion.div>
+          )}
+        </AnimatePresence>,
+        document.getElementById('app-modal-root') || document.body
+      )}
 
-      <AnimatePresence>
-        {showRecordLactate && ReactDOM.createPortal(
+      {showRecordLactate && ReactDOM.createPortal(
           <div style={{ position: 'fixed', inset: 0, zIndex: 200, pointerEvents: 'auto' }}>
             <RecordLactateModal
               onClose={() => setShowRecordLactate(false)}
@@ -1409,8 +1432,7 @@ export default function TrainingPage() {
             />
           </div>,
           document.getElementById('app-modal-root') || document.body
-        )}
-      </AnimatePresence>
+      )}
 
       {/* Upgrade modal for subscription-gated features */}
       <UpgradeModal
@@ -1420,9 +1442,11 @@ export default function TrainingPage() {
         requiredPlan="pro"
       />
 
-      <AnimatePresence>
-        {stravaLactateModal.isOpen && stravaLactateModal.initialData && ReactDOM.createPortal(
+      {ReactDOM.createPortal(
+        <AnimatePresence>
+          {stravaLactateModal.isOpen && stravaLactateModal.initialData && (
           <motion.div
+            key="strava-lactate-form"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1450,7 +1474,7 @@ export default function TrainingPage() {
                     <path d="M9 3h6M10 3v6.5L4.5 19a2 2 0 001.7 3h11.6a2 2 0 001.7-3L14 9.5V3" />
                   </svg>
                   <span style={{ flex: 1 }}>
-                    Adding <b>{Number(pendingFieldLactate.value).toFixed(1)} mmol/L</b> — type it into the Lactate cell of the right lap below.
+                    <Trans i18nKey="calendar:trainingLog.addingLactate" values={{ value: Number(pendingFieldLactate.value).toFixed(1) }} components={{ b: <b /> }} />
                   </span>
                 </div>
               )}
@@ -1466,10 +1490,11 @@ export default function TrainingPage() {
                 isLoading={stravaLactateSubmitting}
               />
             </motion.div>
-          </motion.div>,
-          document.getElementById('app-modal-root') || document.body
-        )}
-      </AnimatePresence>
+          </motion.div>
+          )}
+        </AnimatePresence>,
+        document.getElementById('app-modal-root') || document.body
+      )}
     </motion.div>
   );
 }

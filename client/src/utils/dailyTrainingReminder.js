@@ -1,4 +1,5 @@
 import { withLocalNotificationsPermission } from './localNotificationsHelper';
+import { notificationText } from './notificationCopy';
 
 const REMINDER_ID = 940001;
 
@@ -68,8 +69,8 @@ export async function syncDailyTrainingReminder(plannedWorkouts = [], userNotifi
       notifications: [
         {
           id: REMINDER_ID,
-          title: "Today's training",
-          body: `On your plan: ${title}. Open LaChart.`,
+          title: notificationText("Today's training"),
+          body: notificationText(`On your plan: ${title}. Open LaChart.`),
           schedule: { at, allowWhileIdle: true },
           extra: { type: 'daily_training_reminder' },
         },

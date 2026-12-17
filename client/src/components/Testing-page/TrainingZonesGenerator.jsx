@@ -9,11 +9,59 @@ import TestSection from './TestSection';
 import TrainingGlossary from '../DashboardPage/TrainingGlossary';
 import { useAuth } from '../../context/AuthProvider';
 import { getEffectiveLactateInputMode, getLactateDisplayMode } from '../../utils/lactateTestInputMode';
-import { ltZoneBounds, zonesFromBounds, measuredMaxHr } from '../../utils/trainingZoneBounds';
+import { ltZoneBounds, TOP_FACTOR } from '../../utils/trainingZoneBounds';
+import { heartRateZonesForTest } from './zoneCalculator';
 import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
+import i18n, { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale } from '../../i18n/format';
+
+/**
+ * The default zone descriptions are stored with the zones (test overrides,
+ * profile), so they stay English in state; only the label shown is translated.
+ * A description the athlete typed themselves is shown as it is.
+ */
+const ZONE_DESCRIPTION_KEYS = {
+  'Polarized Base (< LT1)': 'zonesGenerator.desc.seilerBase',
+  'Tempo / Threshold (LT1–LT2)': 'zonesGenerator.desc.seilerTempo',
+  'High Intensity (> LT2)': 'zonesGenerator.desc.seilerHigh',
+  '< 80% LT1 (recovery / easy)': 'zonesGenerator.desc.z1',
+  '80%–100% LT1': 'zonesGenerator.desc.z2',
+  'LT1 – LT2 (tempo)': 'zonesGenerator.desc.z3',
+  'LT2 ± 3% (threshold)': 'zonesGenerator.desc.z4',
+  '> LT2 + 3% (VO₂max+ / sprint)': 'zonesGenerator.desc.z5',
+};
+const ZONE_HELP_TAGS = {
+  b: <span className="font-medium text-gray-900" />,
+  r: <span className="hidden sm:inline text-gray-500" />,
+  m: <b />,
+};
+
+/**
+ * Top of zone 1 lactate. When LT1 sits barely above the resting value
+ * (base 1.3, LT1 1.41 mmol/L) the old floor of "base + 0.2" put Z1's top above
+ * LT1, so Z2 collapsed to "1.5–1.5 mmol/L" and Z3 started below Z2. Then the
+ * base→LT1 span is shared between Z1 and Z2 instead.
+ */
+export function zone1TopLactate(zone1Bottom, lt1Lactate, headroom) {
+  const wanted = Math.max(zone1Bottom + 0.2, lt1Lactate - headroom);
+  if (wanted < lt1Lactate) return wanted;
+  return zone1Bottom + Math.max(0, lt1Lactate - zone1Bottom) / 2;
+}
+
+/** "1.3–1.4" — or "1.36–1.41" when one decimal would print the same number twice. */
+export function fmtLactateRange(min, max) {
+  if (min == null || max == null || min === '' || max === '') return '-';
+  const a = Number(min), b = Number(max);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return '-';
+  const d = a.toFixed(1) === b.toFixed(1) ? 2 : 1;
+  return `${a.toFixed(d)}–${b.toFixed(d)}`;
+}
+
 
 const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
   const { user } = useAuth();
+  const { t } = useTranslation('testAnalysis');
   const [zones, setZones] = useState(null);
   const [selectedSport, setSelectedSport] = useState('bike');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -399,14 +447,26 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
     // HR is optional - if not available, we'll show zones without HR
     const hasHR = hr1 && hr2;
 
-    // One HR zone set for every branch below. Edges are shared (no gap between
-    // Z3 and Z4), and Z5 stops at the heart rate actually recorded in the test
-    // instead of 1.30x LT2 HR, which used to run well past the athlete's max.
-    const hrZones = hasHR
-      ? zonesFromBounds(ltZoneBounds({
-          lt1: hr1, lt2: hr2, ascending: true, floorFactor: 0.50, top: measuredMaxHr(mockData),
-        }))
-      : null;
+    // The same zone shape as the profile, the report e-mail and the app
+    // (utils/trainingZoneBounds). This table used its own — Z1 from 0.50x
+    // LT1, Z5 to 1.20x LT2 — so the zones on this page and the zones saved
+    // to the profile were different numbers for the same test.
+    const isPaceSportNow = sport === 'run' || sport === 'swim';
+    const intensityAscending = !isPaceSportNow || storageMode === 'speed';
+    const zoneBoundsFor = (round) => ltZoneBounds({
+      lt1: lt1_value, lt2: lt2_value, ascending: intensityAscending,
+      topFactor: isPaceSportNow ? TOP_FACTOR.pace : TOP_FACTOR.power, round,
+    });
+    // HR zones are the HR this athlete had at each of those edges in the test
+    // — see heartRateZoneBoundsFromTest — or nothing, with the reason, when
+    // HR barely moved between the thresholds.
+    const hrResult = heartRateZonesForTest({
+      anchors: { lt1_value, lt2_value, sport, hr1, hr2, hrCurve: thresholds.engine?.heartRateCurve },
+      intensityBounds: zoneBoundsFor(false),
+      testData: mockData,
+    });
+    const hrZones = hrResult.zones;
+    const heartRateNote = hrResult.note;
     const hrRange = (z) => {
       const zone = hrZones?.[`zone${z}`];
       return zone ? `${zone.min}\u2013${zone.max} BPM` : 'N/A';
@@ -457,7 +517,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
               description: 'Tempo / Threshold (LT1–LT2)',
               hr: hasHR ? `${Math.round(hr1 * 1.00)}–${Math.round(hr2 * 1.00)} BPM` : 'N/A',
               percent: 'LT1–LT2',
-              lactate: (lt1_lactate && lt2_lactate) ? `${Number(lt1_lactate).toFixed(1)}–${Number(lt2_lactate).toFixed(1)}` : '-',
+              lactate: (lt1_lactate && lt2_lactate) ? fmtLactateRange(Number(lt1_lactate), Number(lt2_lactate)) : '-',
             },
             zone3: {
               min: toDisplaySpeed(lt2_value * 1.00),
@@ -489,7 +549,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             description: 'Tempo / Threshold (LT1–LT2)',
             hr: hasHR ? `${Math.round(hr1 * 1.00)}–${Math.round(hr2 * 1.00)} BPM` : 'N/A',
             percent: 'LT1–LT2',
-            lactate: (lt1_lactate && lt2_lactate) ? `${Number(lt1_lactate).toFixed(1)}–${Number(lt2_lactate).toFixed(1)}` : '-',
+            lactate: (lt1_lactate && lt2_lactate) ? fmtLactateRange(Number(lt1_lactate), Number(lt2_lactate)) : '-',
           },
           zone3: {
             min: fmt(lt2_value / 1.00),
@@ -522,7 +582,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             description: 'Tempo / Threshold (LT1–LT2)',
             hr: hasHR ? `${Math.round(hr1 * 1.00)}–${Math.round(hr2 * 1.00)} BPM` : 'N/A',
             percent: 'LT1–LT2',
-            lactate: (lt1_lactate && lt2_lactate) ? `${Number(lt1_lactate).toFixed(1)}–${Number(lt2_lactate).toFixed(1)}` : '-',
+            lactate: (lt1_lactate && lt2_lactate) ? fmtLactateRange(Number(lt1_lactate), Number(lt2_lactate)) : '-',
           },
           zone3: {
             min: Math.round(lt2_value * 1.00),
@@ -556,7 +616,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
       // Z1: intenzita pod 90 % LT1 (spodní hranice ~50 % LT1 pro tabulku)
       // Shared zone edges: the end of one zone is the start of the next, so no
       // intensity falls between Z3 and Z4 (or Z4 and Z5) as it used to.
-      const powerB = ltZoneBounds({ lt1: lt1_watts, lt2: lt2_watts, ascending: true, floorFactor: 0.50, topFactor: 1.20 }) || [0, 0, 0, 0, 0, 0];
+      const powerB = zoneBoundsFor(true) || [0, 0, 0, 0, 0, 0];
       const zone1_min_power = powerB[0];
       const zone1_max_power = powerB[1];
       const zone2_min_power = powerB[1];
@@ -582,7 +642,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
 
       // Zone 1: base -> clearly below LT1
       const zone1_min_lactate = Math.max(0.7, baseLactate);
-      const zone1_max_lactate = Math.max(zone1_min_lactate + 0.2, lt1_lactate_value - z2Headroom);
+      const zone1_max_lactate = zone1TopLactate(zone1_min_lactate, lt1_lactate_value, z2Headroom);
       
       // Zone 2: broad aerobic range up to LT1
       const zone2_min_lactate = zone1_max_lactate;
@@ -627,18 +687,18 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
           zone1: {
             min: zone1_min_power,
             max: zone1_max_power,
-            description: '< 90% LT1 (recovery / easy)',
+            description: '< 80% LT1 (recovery / easy)',
             hr: hasHR ? hrRange(1) : 'N/A',
-            percent: '< 90% LT1',
-            lactate: `${finalZone1.min.toFixed(1)}–${finalZone1.max.toFixed(1)}`,
+            percent: '< 80% LT1',
+            lactate: fmtLactateRange(finalZone1.min, finalZone1.max),
           },
           zone2: {
             min: zone2_min_power,
             max: zone2_max_power,
-            description: '90%–100% LT1',
+            description: '80%–100% LT1',
             hr: hasHR ? hrRange(2) : 'N/A',
-            percent: '90–100% LT1',
-            lactate: `${finalZone2.min.toFixed(1)}–${finalZone2.max.toFixed(1)}`,
+            percent: '80–100% LT1',
+            lactate: fmtLactateRange(finalZone2.min, finalZone2.max),
           },
           zone3: {
             min: zone3_min_power,
@@ -646,28 +706,29 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             description: 'LT1 – LT2 (tempo)',
             hr: hasHR ? hrRange(3) : 'N/A',
             percent: 'LT1 – LT2',
-            lactate: `${finalZone3.min.toFixed(1)}–${finalZone3.max.toFixed(1)}`,
+            lactate: fmtLactateRange(finalZone3.min, finalZone3.max),
           },
           zone4: {
             min: zone4_min_power,
             max: zone4_max_power,
-            description: 'LT2 – 104% LT2 (threshold)',
+            description: 'LT2 ± 3% (threshold)',
             hr: hasHR ? hrRange(4) : 'N/A',
-            percent: 'LT2 – 104% LT2',
+            percent: 'LT2 ± 3%',
             // Use the calculated range for this specific test (no hardcoded 4.0 anchor)
-            lactate: `${finalZone4.min.toFixed(1)}–${finalZone4.max.toFixed(1)}`,
+            lactate: fmtLactateRange(finalZone4.min, finalZone4.max),
           },
           zone5: {
             min: zone5_min_power,
             max: zone5_max_power,
-            description: '> 104% LT2 (VO₂max+ / sprint)',
+            description: '> LT2 + 3% (VO₂max+ / sprint)',
             hr: hasHR ? hrRange(5) : 'N/A',
-            percent: '> 104% LT2',
+            percent: '> LT2 + 3%',
             // Use the calculated range for this specific test (no hardcoded 4.0 anchor)
-            lactate: `${finalZone5.min.toFixed(1)}–${finalZone5.max.toFixed(1)}`,
+            lactate: fmtLactateRange(finalZone5.min, finalZone5.max),
           },
         },
-        heartRate: hrZones
+        heartRate: hrZones,
+        heartRateNote,
       };
       setZones(applyTestZoneOverrides(calculated, sport));
     } else if (storageMode === 'speed') {
@@ -678,7 +739,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
 
       // Shared zone edges: the end of one zone is the start of the next, so no
       // intensity falls between Z3 and Z4 (or Z4 and Z5) as it used to.
-      const speedB = ltZoneBounds({ lt1: lt1_kmh, lt2: lt2_kmh, ascending: true, floorFactor: 0.50, topFactor: 1.30 }) || [0, 0, 0, 0, 0, 0];
+      const speedB = zoneBoundsFor(true) || [0, 0, 0, 0, 0, 0];
       const zone1_min_speed = speedB[0];
       const zone1_max_speed = speedB[1];
       const zone2_min_speed = speedB[1];
@@ -697,7 +758,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
       const z2HeadroomSpeed = Math.max(0.5, Math.min(1.2, ltGapSpeed * 0.45));
 
       const zone1_min_lactate_speed = Math.max(0.7, baseLactate);
-      const zone1_max_lactate_speed = Math.max(zone1_min_lactate_speed + 0.2, lt1_lactate_value_speed - z2HeadroomSpeed);
+      const zone1_max_lactate_speed = zone1TopLactate(zone1_min_lactate_speed, lt1_lactate_value_speed, z2HeadroomSpeed);
       const zone2_min_lactate_speed = zone1_max_lactate_speed;
       const zone2_max_lactate_speed = lt1_lactate_value_speed;
       const zone3_min_lactate_speed = lt1_lactate_value_speed;
@@ -733,18 +794,18 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
           zone1: {
             min: toDisplaySpeed(zone1_min_speed),
             max: toDisplaySpeed(zone1_max_speed),
-            description: '< 90% LT1 (recovery / easy)',
+            description: '< 80% LT1 (recovery / easy)',
             hr: hasHR ? hrRange(1) : 'N/A',
-            percent: '< 90% LT1',
-            lactate: `${finalZone1Speed.min.toFixed(1)}–${finalZone1Speed.max.toFixed(1)}`,
+            percent: '< 80% LT1',
+            lactate: fmtLactateRange(finalZone1Speed.min, finalZone1Speed.max),
           },
           zone2: {
             min: toDisplaySpeed(zone2_min_speed),
             max: toDisplaySpeed(zone2_max_speed),
-            description: '90%–100% LT1',
+            description: '80%–100% LT1',
             hr: hasHR ? hrRange(2) : 'N/A',
-            percent: '90–100% LT1',
-            lactate: `${finalZone2Speed.min.toFixed(1)}–${finalZone2Speed.max.toFixed(1)}`,
+            percent: '80–100% LT1',
+            lactate: fmtLactateRange(finalZone2Speed.min, finalZone2Speed.max),
           },
           zone3: {
             min: toDisplaySpeed(zone3_min_speed),
@@ -752,26 +813,27 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             description: 'LT1 – LT2 (tempo)',
             hr: hasHR ? hrRange(3) : 'N/A',
             percent: 'LT1 – LT2',
-            lactate: `${finalZone3Speed.min.toFixed(1)}–${finalZone3Speed.max.toFixed(1)}`,
+            lactate: fmtLactateRange(finalZone3Speed.min, finalZone3Speed.max),
           },
           zone4: {
             min: toDisplaySpeed(zone4_min_speed),
             max: toDisplaySpeed(zone4_max_speed),
-            description: 'LT2 – 104% LT2 (threshold)',
+            description: 'LT2 ± 3% (threshold)',
             hr: hasHR ? hrRange(4) : 'N/A',
-            percent: 'LT2 – 104% LT2',
-            lactate: `${finalZone4Speed.min.toFixed(1)}–${finalZone4Speed.max.toFixed(1)}`,
+            percent: 'LT2 ± 3%',
+            lactate: fmtLactateRange(finalZone4Speed.min, finalZone4Speed.max),
           },
           zone5: {
             min: toDisplaySpeed(zone5_min_speed),
             max: toDisplaySpeed(zone5_max_speed),
-            description: '> 104% LT2 (VO₂max+ / sprint)',
+            description: '> LT2 + 3% (VO₂max+ / sprint)',
             hr: hasHR ? hrRange(5) : 'N/A',
-            percent: '> 104% LT2',
-            lactate: `${finalZone5Speed.min.toFixed(1)}–${finalZone5Speed.max.toFixed(1)}`,
+            percent: '> LT2 + 3%',
+            lactate: fmtLactateRange(finalZone5Speed.min, finalZone5Speed.max),
           },
         },
         heartRate: hrZones,
+        heartRateNote,
       };
       setZones(applyTestZoneOverrides(calculated, sport));
     } else {
@@ -787,7 +849,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
       // Shared zone edges: the end of one zone is the start of the next, so no
       // intensity falls between Z3 and Z4 (or Z4 and Z5) as it used to.
       // Pace seconds run backwards, so the edges descend (ascending: false).
-      const pace_secB = ltZoneBounds({ lt1: lt1_sec, lt2: lt2_sec, ascending: false, floorFactor: 0.50, topFactor: 1.30 }) || [0, 0, 0, 0, 0, 0];
+      const pace_secB = zoneBoundsFor(true) || [0, 0, 0, 0, 0, 0];
       const zone1_min_pace_sec = pace_secB[0];
       const zone1_max_pace_sec = pace_secB[1];
       const zone2_min_pace_sec = pace_secB[1];
@@ -809,7 +871,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
       const z2HeadroomPace = Math.max(0.5, Math.min(1.2, ltGapPace * 0.45));
 
       const zone1_min_lactate_pace = Math.max(0.7, baseLactate);
-      const zone1_max_lactate_pace = Math.max(zone1_min_lactate_pace + 0.2, lt1_lactate_value_pace - z2HeadroomPace);
+      const zone1_max_lactate_pace = zone1TopLactate(zone1_min_lactate_pace, lt1_lactate_value_pace, z2HeadroomPace);
       
       const zone2_min_lactate_pace = zone1_max_lactate_pace;
       const zone2_max_lactate_pace = lt1_lactate_value_pace;
@@ -850,18 +912,18 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
         zone1: {
             min: fmt(zone1_min_pace_sec), // pomalejší (více sekund)
             max: fmt(zone1_max_pace_sec), // rychlejší (méně sekund)
-          description: '< 90% LT1 (recovery / easy)',
+          description: '< 80% LT1 (recovery / easy)',
           hr: hrRange(1),
-          percent: '< 90% LT1',
-          lactate: `${finalZone1Pace.min.toFixed(1)}–${finalZone1Pace.max.toFixed(1)}`,
+          percent: '< 80% LT1',
+          lactate: fmtLactateRange(finalZone1Pace.min, finalZone1Pace.max),
         },
         zone2: {
             min: fmt(zone2_min_pace_sec), // pomalejší
             max: fmt(zone2_max_pace_sec), // rychlejší
-          description: '90%–100% LT1',
+          description: '80%–100% LT1',
           hr: hrRange(2),
-          percent: '90–100% LT1',
-          lactate: `${finalZone2Pace.min.toFixed(1)}–${finalZone2Pace.max.toFixed(1)}`,
+          percent: '80–100% LT1',
+          lactate: fmtLactateRange(finalZone2Pace.min, finalZone2Pace.max),
         },
         zone3: {
             min: fmt(zone3_min_pace_sec), // pomalejší
@@ -869,28 +931,29 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
           description: 'LT1 – LT2 (tempo)',
           hr: hrRange(3),
           percent: 'LT1 – LT2',
-          lactate: `${finalZone3Pace.min.toFixed(1)}–${finalZone3Pace.max.toFixed(1)}`,
+          lactate: fmtLactateRange(finalZone3Pace.min, finalZone3Pace.max),
         },
         zone4: {
             min: fmt(zone4_min_pace_sec), // pomalejší
             max: fmt(zone4_max_pace_sec), // rychlejší
-          description: 'LT2 – 104% LT2 (threshold)',
+          description: 'LT2 ± 3% (threshold)',
           hr: hrRange(4),
-          percent: 'LT2 – 104% LT2',
+          percent: 'LT2 ± 3%',
           // Use the calculated range for this specific test (no hardcoded 4.0 anchor)
-          lactate: `${finalZone4Pace.min.toFixed(1)}–${finalZone4Pace.max.toFixed(1)}`,
+          lactate: fmtLactateRange(finalZone4Pace.min, finalZone4Pace.max),
         },
         zone5: {
             min: fmt(zone5_min_pace_sec), // pomalejší
             max: fmt(zone5_max_pace_sec), // rychlejší
-          description: '> 104% LT2 (VO₂max+ / sprint)',
+          description: '> LT2 + 3% (VO₂max+ / sprint)',
           hr: hrRange(5),
-          percent: '> 104% LT2',
+          percent: '> LT2 + 3%',
           // Use the calculated range for this specific test (no hardcoded 4.0 anchor)
-          lactate: `${finalZone5Pace.min.toFixed(1)}–${finalZone5Pace.max.toFixed(1)}`,
+          lactate: fmtLactateRange(finalZone5Pace.min, finalZone5Pace.max),
         },
       },
-      heartRate: hrZones
+      heartRate: hrZones,
+      heartRateNote,
     };
     setZones(applyTestZoneOverrides(calculated, sport));
     }
@@ -935,12 +998,12 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
   if (!zones) {
     return (
       <div className="text-center py-8">
-        <div className="text-gray-500">No valid test data available for zone calculation</div>
+        <div className="text-gray-500">{t('zonesGenerator.noData')}</div>
         {!hasBaseLactate && (
           <div className="mt-4 px-4 py-2 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm max-w-full">
             <div className="space-y-1">
-              <p>⚠️ <strong>Base lactate is missing or zero.</strong></p>
-              <p>Please edit the test and add base lactate value for accurate zone calculations.</p>
+              <p>⚠️ <strong>{t('zonesGenerator.baseMissing')}</strong></p>
+              <p>{t('zonesGenerator.baseMissingZones')}</p>
             </div>
           </div>
         )}
@@ -953,8 +1016,8 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
       <button
         onClick={() => setShowGlossary(true)}
         className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-        aria-label="Show glossary"
-        title="Training glossary"
+        aria-label={t('zonesGenerator.showGlossary')}
+        title={t('zonesGenerator.glossary')}
       >
         <InformationCircleIcon className="w-4 h-4" />
       </button>
@@ -962,16 +1025,16 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
         <button
           onClick={() => setZoneModel('5zone')}
           className={`px-2.5 py-1.5 transition-colors ${zoneModel === '5zone' ? 'bg-primary text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
-          title="Classic 5-zone LT-based model"
+          title={t('zonesGenerator.model.fiveZoneTitle')}
         >
-          5-Zone
+          {t('zonesGenerator.model.fiveZone')}
         </button>
         <button
           onClick={() => setZoneModel('seiler')}
           className={`px-2.5 py-1.5 border-l border-slate-200 transition-colors ${zoneModel === 'seiler' ? 'bg-primary text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
-          title="Seiler polarized 3-zone model"
+          title={t('zonesGenerator.model.seilerTitle')}
         >
-          Seiler 3
+          {t('zonesGenerator.model.seiler')}
         </button>
       </div>
       {!demoMode && (
@@ -979,7 +1042,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
           onClick={() => setIsEditModalOpen(true)}
           className="px-3 py-1.5 rounded-lg bg-primary text-white text-[11px] font-semibold hover:opacity-90"
         >
-          Set zones
+          {t('zonesGenerator.setZones')}
         </button>
       )}
     </>
@@ -990,9 +1053,9 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
       id="training-zones"
       icon={Squares2X2Icon}
       tint="emerald"
-      title="Training zones"
-      subtitle={zoneModel === 'seiler' ? 'Three polarized zones from this test' : 'Five zones from this test — power, pace, heart rate and lactate'}
-      meta={selectedTestDate ? new Date(selectedTestDate).toLocaleDateString() : null}
+      title={t('zonesGenerator.title')}
+      subtitle={zoneModel === 'seiler' ? t('zonesGenerator.subtitleSeiler') : t('zonesGenerator.subtitleFive')}
+      meta={selectedTestDate ? new Date(selectedTestDate).toLocaleDateString(i18n.language === 'en' ? undefined : getLocale()) : null}
       actions={zoneActions}
       collapsible
       flush
@@ -1003,10 +1066,15 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             <div className="flex items-start gap-2">
               <span className="text-red-600 font-bold flex-shrink-0 mt-0.5">⚠️</span>
               <div className="text-sm text-red-700 break-words space-y-1">
-                <p><strong>Base lactate is missing or zero.</strong></p>
-                <p>Please edit the test and add base lactate value for accurate threshold and zone calculations.</p>
+                <p><strong>{t('zonesGenerator.baseMissing')}</strong></p>
+                <p>{t('zonesGenerator.baseMissingThresholds')}</p>
               </div>
             </div>
+          </div>
+        )}
+        {zones?.heartRateNote && (
+          <div className="mx-4 mt-4 px-3 sm:px-4 py-2 bg-amber-50 border-l-4 border-amber-400 rounded-lg max-w-full">
+            <p className="text-sm text-amber-900 break-words">{zones.heartRateNote}</p>
           </div>
         )}
         <div className="overflow-x-auto max-w-full">
@@ -1014,24 +1082,24 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             <table className="w-full min-w-[300px] sm:min-w-full md:min-w-full select-text">
             <thead className="bg-slate-50">
               <tr>
-                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">Zone</th>
-                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100 hidden sm:table-cell">Description</th>
+                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">{t('common:metrics.zone')}</th>
+                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100 hidden sm:table-cell">{t('common:people.description')}</th>
                 {selectedSport === 'bike' && (
-                    <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">Power (W)</th>
+                    <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">{t('zonesGenerator.col.power')}</th>
                 )}
                 {(selectedSport === 'run' || selectedSport === 'swim') && (
                     <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">
                     {displayMode === 'pace' ? 
                       (selectedSport === 'swim' ? 
-                        (unitSystem === 'imperial' ? 'Pace /100yd' : 'Pace /100m') :
-                        (unitSystem === 'imperial' ? 'Pace /mile' : 'Pace /km')
+                        (unitSystem === 'imperial' ? t('zonesGenerator.col.pace100yd') : t('zonesGenerator.col.pace100m')) :
+                        (unitSystem === 'imperial' ? t('zonesGenerator.col.paceMile') : t('zonesGenerator.col.paceKm'))
                       ) :
-                      (unitSystem === 'imperial' ? 'Speed (mph)' : 'Speed (km/h)')
+                      (unitSystem === 'imperial' ? t('zonesGenerator.col.speedMph') : t('zonesGenerator.col.speedKmh'))
                     }
                   </th>
                 )}
-                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">HR</th>
-                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">Lactate</th>
+                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">{t('common:metrics.hr')}</th>
+                  <th className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wider border-r border-slate-100">{t('common:metrics.lactate')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -1080,7 +1148,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
                     </td>
                     {/* DESCRIPTION */}
                     <td className="px-1 sm:px-3 md:px-6 py-2 sm:py-3 md:py-4 border-r border-slate-100 hidden sm:table-cell">
-                      <span className="text-xs sm:text-sm font-normal text-gray-700">{zone.description}</span>
+                      <span className="text-xs sm:text-sm font-normal text-gray-700">{ZONE_DESCRIPTION_KEYS[zone.description] ? t(ZONE_DESCRIPTION_KEYS[zone.description]) : zone.description}</span>
                     </td>
                     {/* POWER/PASTE/SPEED column */}
                     {selectedSport === 'bike' && powerZone && (
@@ -1138,26 +1206,26 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
         </div>
         {/* Mobile description tooltip */}
         <div className="sm:hidden px-3 py-2 text-xs text-slate-600 bg-slate-50 rounded-lg mx-3 mb-3">
-          <p className="font-medium mb-1">Tip:</p>
-          <p>Scroll horizontally to see all columns. Tap zone numbers to see descriptions.</p>
+          <p className="font-medium mb-1">{t('zonesGenerator.tip')}</p>
+          <p>{t('zonesGenerator.tipText')}</p>
         </div>
       </div>
       {/* What each zone is for */}
       <div className="border-t border-slate-100 px-4 sm:px-5 py-3 text-slate-700">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">What each zone is for</h4>
+        <h4 className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">{t('zonesGenerator.help.title')}</h4>
         {zoneModel === 'seiler' ? (
           <ul className="text-xs sm:text-sm space-y-1.5 sm:space-y-1">
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-blue-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 1 (Polarized Base):</span> <span className="hidden sm:inline text-gray-500">&lt; LT1 · </span>Easy aerobic — bulk of training volume (≥80%)</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-amber-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 2 (Tempo):</span> <span className="hidden sm:inline text-gray-500">LT1–LT2 · </span>Threshold work — use sparingly (~5%)</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 3 (High Intensity):</span> <span className="hidden sm:inline text-gray-500">&gt; LT2 · </span>VO₂max intervals — targeted quality (~15%)</span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-blue-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.seiler1" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-amber-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.seiler2" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.seiler3" components={ZONE_HELP_TAGS} /></span></li>
           </ul>
         ) : (
           <ul className="text-xs sm:text-sm space-y-1.5 sm:space-y-1">
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-blue-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 1 (Recovery/Easy):</span> <span className="hidden sm:inline text-gray-500">&lt;90% LT1 · </span>Long easy runs &amp; recovery</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-green-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 2 (Base):</span> <span className="hidden sm:inline text-gray-500">90–100% LT1 · </span>Aerobic base building</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-yellow-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 3 (Tempo):</span> <span className="hidden sm:inline text-gray-500">LT1–LT2 · </span>Marathon / sweet spot</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-orange-400/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 4 (Threshold):</span> <span className="hidden sm:inline text-gray-500">~LT2 · </span>Threshold / interval, high aerobic</span></li>
-            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500/70 border border-white/70 shadow flex-shrink-0" /><span><span className="font-medium text-gray-900">Zone 5 (VO2max+):</span> <span className="hidden sm:inline text-gray-500">&gt;105% LT2 · </span>Fast repeats, <b>max</b> zone</span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-blue-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone1" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-green-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone2" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-yellow-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone3" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-orange-400/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone4" components={ZONE_HELP_TAGS} /></span></li>
+            <li className="flex items-start gap-2"><span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500/70 border border-white/70 shadow flex-shrink-0" /><span><Trans i18nKey="testAnalysis:zonesGenerator.help.zone5" components={ZONE_HELP_TAGS} /></span></li>
           </ul>
         )}
       </div>
@@ -1198,7 +1266,7 @@ const TrainingZonesGenerator = ({ mockData, demoMode = false }) => {
             setUserProfile(profileResponse.data);
           } catch (error) {
             console.error('Error updating profile:', error);
-            alert('Error updating profile');
+            alert(t('zonesGenerator.profileError'));
           }
         }}
         userData={getProfileDataWithZones()}

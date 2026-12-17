@@ -23,6 +23,7 @@ import {
   voiceForDay,
   voiceSeed,
 } from '../constants/coachingStyles';
+import tc, { tcFn } from '../i18n/content';
 
 const SPORT_LABEL = {
   run: 'Run', bike: 'Ride', mtbike: 'MTB', swim: 'Swim', strength: 'Strength',
@@ -55,7 +56,7 @@ function planDateKey(pw) {
 }
 
 function sportLabel(sport) {
-  return SPORT_LABEL[String(sport || '').toLowerCase()] || 'Session';
+  return tc(SPORT_LABEL[String(sport || '').toLowerCase()] || 'Session');
 }
 
 function formatDuration(seconds) {
@@ -195,20 +196,20 @@ function phraseReasons(reasons = []) {
   const list = reasons.filter(Boolean);
   if (!list.length) return '';
   if (list.length === 1) return list[0];
-  if (list.length === 2) return `${list[0]} and ${list[1]}`;
-  return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+  if (list.length === 2) return tc('{{first}} and {{last}}', { first: list[0], last: list[1] });
+  return tc('{{first}} and {{last}}', { first: list.slice(0, -1).join(', '), last: list[list.length - 1] });
 }
 
 function capitalize(text) {
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
 }
 
-function buildDirective({ state, todayPlanned, yesterday, style, load, recovery }) {
+function buildDirective({ state, todayPlanned, todayCompleted = [], yesterday, style, load, recovery }) {
   const test = todayPlanned.find((p) => p.isLactateTest);
   if (test) {
     return {
       kind: 'test',
-      text: `Lactate test today — ${test.title}. Same warm-up, same steps, same conditions as last time, or the comparison is worthless.`,
+      text: tc('Lactate test today — {{title}}. Same warm-up, same steps, same conditions as last time, or the comparison is worthless.', { title: test.title }),
     };
   }
 
@@ -218,7 +219,7 @@ function buildDirective({ state, todayPlanned, yesterday, style, load, recovery 
   if (recovery && recovery.level === 'high') {
     return {
       kind: 'body-override',
-      text: style.bodySays.high(capitalize(phraseReasons(recovery.reasons))),
+      text: tcFn(style.bodySays.high, 'reasons', capitalize(phraseReasons(recovery.reasons))),
     };
   }
 
@@ -229,7 +230,7 @@ function buildDirective({ state, todayPlanned, yesterday, style, load, recovery 
   if (recovery && recovery.level === 'watch' && hard) {
     return {
       kind: 'body-watch',
-      text: style.bodySays.watch(capitalize(phraseReasons(recovery.reasons)), hard.title),
+      text: tcFn(style.bodySays.watch, ['reasons', 'title'], capitalize(phraseReasons(recovery.reasons)), hard.title),
     };
   }
 
@@ -238,37 +239,48 @@ function buildDirective({ state, todayPlanned, yesterday, style, load, recovery 
     // a single fixed sentence here made the tone slider look broken.
     return {
       kind: 'hard-on-tired',
-      text: style.hardOnTired[state](hard.title),
+      text: tcFn(style.hardOnTired[state], 'title', hard.title),
     };
   }
 
   if (hard) {
     return {
       kind: 'hard',
-      text: `${hard.title} today. ${style.frame[state]}`,
+      text: `${tc('{{title}} today.', { title: hard.title })} ${tc(style.frame[state])}`,
     };
   }
 
   if (todayPlanned.length) {
-    return { kind: 'planned', text: style.frame[state] };
+    return { kind: 'planned', text: tc(style.frame[state]) };
+  }
+
+  // Nothing was planned but the athlete already trained today. The card said
+  // "Nothing planned. Rest well" next to the swim they had just finished.
+  if (todayCompleted.length) {
+    const titles = todayCompleted.map((c) => c.title).filter(Boolean);
+    const what = titles.length > 1
+      ? tc('{{n}} sessions', { n: titles.length })
+      : (titles[0] || tc('Today’s session'));
+    // Not style.restLine: every variant of it announces a rest day.
+    return { kind: 'done-today', text: tc('{{what}} done today — the rest of the day is recovery.', { what }) };
   }
 
   if (yesterday && yesterday.tss >= 90) {
     const detail = yesterday.detail ? ` (${yesterday.detail})` : '';
     return {
       kind: 'rest-after-hard',
-      text: `Nothing planned after yesterday’s ${yesterday.title}${detail}. ${style.restLine}`,
+      text: `${tc('Nothing planned after yesterday’s {{title}}.', { title: `${yesterday.title}${detail}` })} ${tc(style.restLine)}`,
     };
   }
 
   if (load.sessions7 === 0) {
     return {
       kind: 'idle',
-      text: 'No sessions logged in the last seven days. Getting one in beats planning the perfect one.',
+      text: tc('No sessions logged in the last seven days. Getting one in beats planning the perfect one.'),
     };
   }
 
-  return { kind: 'rest', text: style.restLine };
+  return { kind: 'rest', text: tc(style.restLine) };
 }
 
 /**
@@ -370,7 +382,7 @@ export function buildDailyCard({
     ? assessReadiness(wellness, { tsb: form })
     : null;
 
-  const directive = buildDirective({ state, todayPlanned, yesterday, style, load, recovery });
+  const directive = buildDirective({ state, todayPlanned, todayCompleted, yesterday, style, load, recovery });
   const lesson = getDailyLesson(now, String(user?._id || userProfile?._id || ''));
 
   const hour = now.getHours();
@@ -385,18 +397,20 @@ export function buildDailyCard({
   return {
     dateKey: todayKey,
     styleId: style.id,
-    styleLabel: style.label,
+    styleLabel: tc(style.label),
 
-    greeting: style.greeting(nameFirst),
+    greeting: nameFirst
+      ? tcFn(style.greeting, 'name', nameFirst)
+      : tc(style.greeting('')),
     partOfDay: greetingFor(hour),
-    headline: style.headline[headlineState],
+    headline: tc(style.headline[headlineState]),
     directive: directive.text,
     directiveKind: directive.kind,
 
     readiness: {
       state,
-      label: meta.label,
-      fact: meta.fact,
+      label: tc(meta.label),
+      fact: tc(meta.fact),
       color: meta.color,
       bg: meta.bg,
       border: meta.border,
@@ -443,18 +457,20 @@ export function buildDailyCard({
     /** A finished session with no RPE — the one moment an athlete will actually rate it. */
     needsRpe: !!(yesterdayRaw && !(Number(yesterdayRaw.rpe ?? yesterdayRaw.RPE) > 0)),
     weather: weather || null,
-    lesson,
+    lesson: lesson && {
+      ...lesson, tag: tc(lesson.tag), title: tc(lesson.title), body: tc(lesson.body),
+    },
 
     /** Single-line body for a push notification — same facts, no layout. */
     pushBody: [
-      todayPlanned.length ? todayPlanned.map((p) => p.title).join(' + ') : 'Rest day',
-      `Form ${form > 0 ? '+' : ''}${form}`,
+      todayPlanned.length ? todayPlanned.map((p) => p.title).join(' + ') : tc('Rest day'),
+      tc('Form {{form}}', { form: `${form > 0 ? '+' : ''}${form}` }),
     ].join(' · '),
   };
 }
 
 /** Push/notification title, kept in one place so app and server agree. */
 export function dailyCardPushTitle(card) {
-  if (!card) return 'Your day';
-  return card.headline || 'Your day';
+  if (!card) return tc('Your day');
+  return card.headline || tc('Your day');
 }

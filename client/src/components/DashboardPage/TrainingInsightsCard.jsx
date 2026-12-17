@@ -11,11 +11,12 @@ import {
   computeWeeklyOverview,
   toLocalDateStr,
 } from '../../utils/trainingInsights';
+import { useTranslation } from '../../i18n';
 
 const SEVERITY = {
-  ok: { bg: '#F8FAFC', border: '#E2E8F0', accent: '#047857', dot: '#22c55e', label: 'OK' },
-  watch: { bg: '#FFFBEB', border: '#FDE68A', accent: '#B45309', dot: '#f59e0b', label: 'Watch' },
-  warning: { bg: '#FEF2F2', border: '#FECACA', accent: '#B91C1C', dot: '#ef4444', label: 'Recovery' },
+  ok: { bg: '#F8FAFC', border: '#E2E8F0', accent: '#047857', dot: '#22c55e', labelKey: 'insights.severityOk' },
+  watch: { bg: '#FFFBEB', border: '#FDE68A', accent: '#B45309', dot: '#f59e0b', labelKey: 'insights.severityWatch' },
+  warning: { bg: '#FEF2F2', border: '#FECACA', accent: '#B91C1C', dot: '#ef4444', labelKey: 'insights.severityRecovery' },
 };
 
 function dismissKey(athleteId) {
@@ -35,6 +36,7 @@ export default function TrainingInsightsCard({
   loading = false,
   compact = false,
 }) {
+  const { t } = useTranslation('dashboardCharts');
   const [fetchedRace, setFetchedRace] = useState(null);
   const [wellnessDays, setWellnessDays] = useState(wellnessProp || []);
   const [expanded, setExpanded] = useState(false);
@@ -107,7 +109,7 @@ export default function TrainingInsightsCard({
   if (loading) {
     return (
       <div style={teaserShell(compact)}>
-        <span style={{ fontSize: 11, color: '#9CA3AF' }}>Loading insight…</span>
+        <span style={{ fontSize: 11, color: '#9CA3AF' }}>{t('insights.loading')}</span>
       </div>
     );
   }
@@ -136,7 +138,7 @@ export default function TrainingInsightsCard({
           aria-hidden
         />
         <span className="flex-shrink-0 text-[9px] font-bold uppercase tracking-wide text-gray-400">
-          Today
+          {t('common:time.today')}
         </span>
         <span className="flex-1 min-w-0 text-[12px] font-semibold text-gray-800 truncate leading-tight">
           {insight.headline}
@@ -145,7 +147,7 @@ export default function TrainingInsightsCard({
           className="flex-shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full"
           style={{ color: style.accent, background: '#fff', border: `1px solid ${style.border}` }}
         >
-          {style.label}
+          {t(style.labelKey)}
         </span>
         <svg className="flex-shrink-0 text-gray-400" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -155,7 +157,7 @@ export default function TrainingInsightsCard({
         type="button"
         onClick={handleDismiss}
         className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-white/80"
-        aria-label="Dismiss insight"
+        aria-label={t('insights.dismissAria')}
       >
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
           <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" />
@@ -186,6 +188,7 @@ export default function TrainingInsightsCard({
 }
 
 function InsightSheet({ insight, weekly, style, onClose, onDismiss }) {
+  const { t } = useTranslation('dashboardCharts');
   const dragControls = useDragControls();
   const scrollRef = useRef(null);
   const pullRef = useRef({ startY: 0, active: false });
@@ -274,13 +277,13 @@ function InsightSheet({ insight, weekly, style, onClose, onDismiss }) {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: style.dot }} />
             <h2 id="insight-sheet-title" className="text-sm font-bold text-gray-900">
-              Today&apos;s insight
+              {t('insights.todaysInsight')}
             </h2>
             <span
               className="text-[10px] font-bold px-2 py-0.5 rounded-full"
               style={{ color: style.accent, background: style.bg, border: `1px solid ${style.border}` }}
             >
-              {style.label}
+              {t(style.labelKey)}
             </span>
           </div>
           <div className="flex items-center gap-1">
@@ -289,13 +292,13 @@ function InsightSheet({ insight, weekly, style, onClose, onDismiss }) {
               onClick={onDismiss}
               className="text-[11px] font-medium text-gray-400 px-2 py-1 rounded-lg hover:bg-gray-100"
             >
-              Dismiss
+              {t('insights.dismiss')}
             </button>
             <button
               type="button"
               onClick={onClose}
               className="w-8 h-8 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-100"
-              aria-label="Close"
+              aria-label={t('common:actions.close')}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" />
@@ -320,7 +323,7 @@ function InsightSheet({ insight, weekly, style, onClose, onDismiss }) {
           {weekly.stats.length > 0 && (
             <div className="mt-4">
               <h3 className="text-[10px] font-bold uppercase tracking-wide text-gray-400 mb-2">
-                This week
+                {t('common:time.thisWeek')}
               </h3>
               <div className="grid grid-cols-3 gap-2">
                 {weekly.stats.map((s) => (
@@ -339,7 +342,7 @@ function InsightSheet({ insight, weekly, style, onClose, onDismiss }) {
           {weekly.insights.length > 1 && (
             <div className="mt-4">
               <h3 className="text-[10px] font-bold uppercase tracking-wide text-gray-400 mb-2">
-                Weekly signals
+                {t('insights.weeklySignals')}
               </h3>
               <ul className="space-y-2">
                 {weekly.insights.map((item) => {
@@ -407,6 +410,7 @@ function RsIcon({ name, size = 16, className = '', style }) {
  * the reader's own baseline, and ends with the action.
  */
 function ReadinessSignal({ item }) {
+  const { t } = useTranslation('dashboardCharts');
   const m = item.metrics || {};
   const rhr = Number.isFinite(m.rhrPct) ? m.rhrPct : null;   // + = worse
   const hrv = Number.isFinite(m.hrvPct) ? m.hrvPct : null;   // − = worse
@@ -420,14 +424,14 @@ function ReadinessSignal({ item }) {
     return { pct, bad, fill: Math.min(100, Math.max(6, Math.abs(off) * 4)) };
   };
   const rows = [
-    { key: 'rhr', icon: 'heart', label: 'Resting heart rate',
+    { key: 'rhr', icon: 'heart', label: t('insights.restingHr'),
       now: m.rhrNow != null ? `${Math.round(m.rhrNow)} bpm` : null,
       base: m.rhrBase != null ? `${Math.round(m.rhrBase)} bpm` : null,
-      meter: bar(rhr, false), hint: 'up = working harder at rest' },
-    { key: 'hrv', icon: 'pulse', label: 'Heart rate variability',
+      meter: bar(rhr, false), hint: t('insights.restingHrHint') },
+    { key: 'hrv', icon: 'pulse', label: t('insights.hrv'),
       now: m.hrvNow != null ? `${Math.round(m.hrvNow)} ms` : null,
       base: m.hrvBase != null ? `${Math.round(m.hrvBase)} ms` : null,
-      meter: bar(hrv, true), hint: 'down = less recovered' },
+      meter: bar(hrv, true), hint: t('insights.hrvHint') },
   ].filter((r) => r.meter);
 
   return (
@@ -438,11 +442,10 @@ function ReadinessSignal({ item }) {
         </span>
         <div className="min-w-0">
           <div className="text-[17px] font-extrabold text-gray-900 leading-tight">
-            Take today easy
+            {t('insights.takeEasy')}
           </div>
           <div className="text-[13px] text-gray-700 mt-1 leading-snug">
-            Your recovery numbers are off your own normal. That usually means yesterday&apos;s
-            training isn&apos;t absorbed yet — training hard on top of it adds fatigue without fitness.
+            {t('insights.takeEasyBody')}
           </div>
         </div>
       </div>
@@ -468,7 +471,7 @@ function ReadinessSignal({ item }) {
               </div>
               <div className="flex items-center justify-between text-[11px] text-gray-500 mt-0.5">
                 <span>{r.hint}</span>
-                {r.now && r.base && <span className="tabular-nums">{r.now} · normal {r.base}</span>}
+                {r.now && r.base && <span className="tabular-nums">{t('insights.nowVsNormal', { now: r.now, base: r.base })}</span>}
               </div>
             </div>
           ))}
@@ -476,12 +479,12 @@ function ReadinessSignal({ item }) {
       )}
 
       <div className="mt-3.5 rounded-xl bg-white/70 border border-red-100 px-3 py-2.5">
-        <div className="text-[11px] font-bold uppercase tracking-wide text-red-700 mb-1">What to do today</div>
+        <div className="text-[11px] font-bold uppercase tracking-wide text-red-700 mb-1">{t('insights.whatToDo')}</div>
         <ul className="text-[12.5px] text-gray-700 leading-relaxed space-y-1.5">
           {[
-            ['trendDown', 'Easy Z1–Z2 only, or a full rest day'],
-            ['moon', 'Sleep is the fastest lever — protect tonight'],
-            ['refresh', 'Re-check tomorrow; one off day is normal, three in a row is not'],
+            ['trendDown', t('insights.tipEasy')],
+            ['moon', t('insights.tipSleep')],
+            ['refresh', t('insights.tipRecheck')],
           ].map(([icon, text]) => (
             <li key={icon} className="flex items-start gap-2">
               <RsIcon name={icon} size={14} className="mt-0.5 flex-shrink-0" style={{ color: '#B91C1C' }} />

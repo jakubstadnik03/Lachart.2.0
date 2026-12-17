@@ -22,13 +22,15 @@ import TrainingComments from '../TrainingComments';
 import SportIcon from '../shared/SportIcon';
 import { submitRaceFeedback } from '../../services/api';
 import { completedSecs } from '../../utils/completedSessionStats';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const FEELING_OPTIONS = [
-  { id: 'great', label: 'Great', emoji: '🔥' },
-  { id: 'good', label: 'Good', emoji: '👍' },
-  { id: 'ok', label: 'OK', emoji: '😐' },
-  { id: 'tough', label: 'Tough', emoji: '😓' },
-  { id: 'rough', label: 'Bad', emoji: '😞' },
+  { id: 'great', labelKey: 'race.feeling.great', emoji: '🔥' },
+  { id: 'good', labelKey: 'race.feeling.good', emoji: '👍' },
+  { id: 'ok', labelKey: 'race.feeling.ok', emoji: '😐' },
+  { id: 'tough', labelKey: 'race.feeling.tough', emoji: '😓' },
+  { id: 'rough', labelKey: 'race.feeling.rough', emoji: '😞' },
 ];
 
 const PRIORITY_COLOR = { A: '#dc2626', B: '#ea580c', C: '#d97706' };
@@ -36,7 +38,7 @@ const SPORTS = ['run', 'bike', 'swim', 'triathlon', 'hyrox', 'other'];
 
 function fmtDate(dateStr) {
   const d = new Date(`${String(dateStr).slice(0, 10)}T12:00:00`);
-  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(getLocale('en-GB'), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function fmtForm(v) {
@@ -48,13 +50,14 @@ function fmtForm(v) {
 function formStatus(form) {
   const n = Number(form);
   if (Number.isNaN(n)) return null;
-  if (n <= -30) return { label: 'Overloading', color: '#dc2626' };
-  if (n <= -10) return { label: 'Fatigued', color: '#ea580c' };
-  if (n < 10) return { label: 'Building', color: '#6b7280' };
-  return { label: 'Fresh', color: '#16a34a' };
+  if (n <= -30) return { labelKey: 'race.formStatus.overloading', color: '#dc2626' };
+  if (n <= -10) return { labelKey: 'race.formStatus.fatigued', color: '#ea580c' };
+  if (n < 10) return { labelKey: 'race.formStatus.building', color: '#6b7280' };
+  return { labelKey: 'race.formStatus.fresh', color: '#16a34a' };
 }
 
 function RaceDayChartLabel({ viewBox, fill = '#dc2626' }) {
+  const { t } = useTranslation('calendar');
   if (!viewBox) return null;
   const x = viewBox.x ?? 0;
   // Clamp so the label never renders above the chart's top edge (where it would
@@ -68,7 +71,7 @@ function RaceDayChartLabel({ viewBox, fill = '#dc2626' }) {
         style={{ color: fill }}
       >
         <FlagIcon className="w-3 h-3 shrink-0" aria-hidden />
-        <span>Race</span>
+        <span>{t('race.chart.raceLabel')}</span>
       </div>
     </foreignObject>
   );
@@ -93,6 +96,7 @@ export default function RaceDetailModal({
   /** Called with the updated race after the reflection is saved/edited. */
   onFeedbackSaved = null,
 }) {
+  const { t } = useTranslation('calendar');
   const [editing, setEditing] = useState(false);
 
   // ── Post-race reflection: local override + inline edit form ──────────────
@@ -388,10 +392,10 @@ export default function RaceDetailModal({
                   className="text-[10px] font-extrabold uppercase text-white px-2 py-0.5 rounded-md"
                   style={{ background: priorityColor }}
                 >
-                  {race?.priority || 'A'} race
+                  {t('race.priorityBadge', { priority: race?.priority || 'A' })}
                 </span>
                 {race?.sport && (
-                  <span className="text-[11px] font-semibold text-gray-400 capitalize">{race.sport}</span>
+                  <span className="text-[11px] font-semibold text-gray-400 capitalize">{t(`race.sports.${race.sport}`, { defaultValue: race.sport })}</span>
                 )}
               </div>
               <h2 className="text-xl font-bold text-gray-900 truncate">{race?.name}</h2>
@@ -409,7 +413,7 @@ export default function RaceDetailModal({
               onPointerDown={(e) => e.stopPropagation()}
               className="p-2 rounded-xl text-gray-400 hover:bg-gray-100 shrink-0"
               style={{ touchAction: 'manipulation' }}
-              aria-label="Close"
+              aria-label={t('common:actions.close')}
             >
               <XMarkIcon className="w-5 h-5" />
             </button>
@@ -430,39 +434,39 @@ export default function RaceDetailModal({
                 {Math.max(0, daysUntil)}
               </span>
               <span className="text-sm font-semibold text-gray-500">
-                {daysUntil === 0 ? 'race day' : 'days to go'}
+                {daysUntil === 0 ? t('race.raceDay') : t('race.daysToGo', { count: daysUntil })}
               </span>
             </div>
           )}
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
             <MetricBox
-              label="Form now"
+              label={t('race.metrics.formNow')}
               value={fmtForm(metrics?.currentForm)}
-              sub={currentStatus?.label}
+              sub={currentStatus ? t(currentStatus.labelKey) : undefined}
               subColor={currentStatus?.color}
             />
             <MetricBox
-              label={isFuture ? 'Form on race day' : 'Form on race day'}
+              label={t('race.metrics.formRaceDay')}
               value={fmtForm(metrics?.raceForm)}
-              sub={raceStatus?.label}
+              sub={raceStatus ? t(raceStatus.labelKey) : undefined}
               subColor={raceStatus?.color}
               projected={metrics?.hasProjection}
             />
             <MetricBox
-              label="Fitness now"
+              label={t('race.metrics.fitnessNow')}
               value={metrics?.currentCtl != null ? Math.round(metrics.currentCtl) : '—'}
               sub="CTL"
             />
             {race?.targetCTL != null ? (
               <MetricBox
-                label="Target CTL"
+                label={t('race.metrics.targetCtl')}
                 value={Math.round(race.targetCTL)}
-                sub={metrics?.raceCtl != null ? `proj. ${Math.round(metrics.raceCtl)}` : null}
+                sub={metrics?.raceCtl != null ? t('race.metrics.projShort', { value: Math.round(metrics.raceCtl) }) : null}
               />
             ) : (
               <MetricBox
-                label="Fitness on race"
+                label={t('race.metrics.fitnessRace')}
                 value={metrics?.raceCtl != null ? Math.round(metrics.raceCtl) : '—'}
                 sub="CTL"
                 projected={metrics?.hasProjection}
@@ -485,7 +489,7 @@ export default function RaceDetailModal({
           {/* Completed race: the actual race sessions — tap to open */}
           {!isFuture && raceDayActs.length > 0 && (
             <div className="mb-4">
-              <div className="text-[10px] font-bold uppercase tracking-wide text-gray-400 mb-1.5">Race activities</div>
+              <div className="text-[10px] font-bold uppercase tracking-wide text-gray-400 mb-1.5">{t('race.activities')}</div>
               <div className="space-y-1.5">
                 {raceDayActs.map((act, i) => {
                   const secs = completedSecs(act);
@@ -503,7 +507,7 @@ export default function RaceDetailModal({
                     >
                       <SportIcon sport={act.sport || act.type} className="w-4 h-4 shrink-0" />
                       <span className="text-sm font-semibold text-gray-900 truncate flex-1">
-                        {act.title || act.titleManual || act.name || 'Activity'}
+                        {act.title || act.titleManual || act.name || t('race.activityFallback')}
                       </span>
                       <span className="text-xs text-gray-500 tabular-nums shrink-0">
                         {[durStr, distStr].filter(Boolean).join(' · ')}
@@ -519,14 +523,14 @@ export default function RaceDetailModal({
           {!isFuture && !editing && (
             <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
               <div className="flex items-center justify-between mb-1">
-                <div className="text-[10px] font-bold uppercase tracking-wide text-amber-700">Race reflection</div>
+                <div className="text-[10px] font-bold uppercase tracking-wide text-amber-700">{t('race.reflection.title')}</div>
                 {isOwnRace && !fbEditing && (
                   <button
                     type="button"
                     onClick={startFbEdit}
                     className="text-[11px] font-bold text-amber-700 underline underline-offset-2 active:opacity-70"
                   >
-                    {hasFb ? 'Edit' : 'Add'}
+                    {hasFb ? t('common:actions.edit') : t('common:actions.add')}
                   </button>
                 )}
               </div>
@@ -544,12 +548,12 @@ export default function RaceDetailModal({
                             : 'bg-white text-amber-900 border-amber-300'
                         }`}
                       >
-                        {f.emoji} {f.label}
+                        {f.emoji} {t(f.labelKey)}
                       </button>
                     ))}
                   </div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-semibold text-amber-900 shrink-0">RPE {fbForm.rpe}/10</span>
+                    <span className="text-xs font-semibold text-amber-900 shrink-0">{t('race.reflection.rpeValue', { value: fbForm.rpe })}</span>
                     <input
                       type="range" min="1" max="10" step="1"
                       value={fbForm.rpe}
@@ -559,7 +563,7 @@ export default function RaceDetailModal({
                   </div>
                   <div className={`grid ${isTriRace ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 mb-2`}>
                     <div>
-                      <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">Time</div>
+                      <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">{t('common:metrics.time')}</div>
                       <input
                         type="text"
                         inputMode="numeric"
@@ -571,7 +575,7 @@ export default function RaceDetailModal({
                     </div>
                     {!isTriRace && (
                       <div>
-                        <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">Distance km</div>
+                        <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">{t('race.reflection.distanceKm')}</div>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -583,10 +587,10 @@ export default function RaceDetailModal({
                       </div>
                     )}
                     <div>
-                      <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">Result</div>
+                      <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">{t('race.reflection.result')}</div>
                       <input
                         type="text"
-                        placeholder="3rd AG"
+                        placeholder={t('race.reflection.resultPlaceholder')}
                         value={fbForm.result}
                         onChange={(e) => setFbForm((p) => ({ ...p, result: e.target.value }))}
                         className="w-full rounded-lg border border-amber-200 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
@@ -596,7 +600,7 @@ export default function RaceDetailModal({
                   {isTriRace && (
                     <div className="grid grid-cols-3 gap-1.5 mb-2">
                       <div>
-                        <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">🏊 Swim km</div>
+                        <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">{t('race.reflection.swimKm')}</div>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -607,7 +611,7 @@ export default function RaceDetailModal({
                         />
                       </div>
                       <div>
-                        <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">🚴 Bike km</div>
+                        <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">{t('race.reflection.bikeKm')}</div>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -618,7 +622,7 @@ export default function RaceDetailModal({
                         />
                       </div>
                       <div>
-                        <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">🏃 Run km</div>
+                        <div className="text-[9px] font-bold uppercase text-amber-700 mb-0.5">{t('race.reflection.runKm')}</div>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -633,7 +637,7 @@ export default function RaceDetailModal({
                   <textarea
                     value={fbForm.notes}
                     onChange={(e) => setFbForm((p) => ({ ...p, notes: e.target.value }))}
-                    placeholder="Note for yourself or your coach…"
+                    placeholder={t('race.reflection.notePlaceholder')}
                     rows={2}
                     className="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
                   />
@@ -644,14 +648,14 @@ export default function RaceDetailModal({
                       disabled={fbSaving}
                       className="flex-1 rounded-lg bg-amber-600 py-1.5 text-sm font-bold text-white active:bg-amber-700 disabled:opacity-60"
                     >
-                      {fbSaving ? 'Saving…' : 'Save reflection'}
+                      {fbSaving ? t('common:actions.saving') : t('race.reflection.save')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setFbEditing(false)}
                       className="rounded-lg border border-amber-300 px-3 py-1.5 text-sm font-semibold text-amber-800"
                     >
-                      Cancel
+                      {t('common:actions.cancel')}
                     </button>
                   </div>
                 </div>
@@ -666,29 +670,29 @@ export default function RaceDetailModal({
                     {effectiveFb.feeling && (
                       <span>
                         {(FEELING_OPTIONS.find((f) => f.id === effectiveFb.feeling) || {}).emoji}{' '}
-                        {(FEELING_OPTIONS.find((f) => f.id === effectiveFb.feeling) || { label: effectiveFb.feeling }).label}
+                        {FEELING_OPTIONS.some((f) => f.id === effectiveFb.feeling) ? t(FEELING_OPTIONS.find((f) => f.id === effectiveFb.feeling).labelKey) : effectiveFb.feeling}
                       </span>
                     )}
-                    {effectiveFb.rpe != null && <span>RPE {effectiveFb.rpe}/10</span>}
+                    {effectiveFb.rpe != null && <span>{t('race.reflection.rpeValue', { value: effectiveFb.rpe })}</span>}
                   </div>
                   {effectiveFb.notes && (
                     <p className="text-xs text-amber-800 italic mt-1 whitespace-pre-wrap">“{effectiveFb.notes}”</p>
                   )}
                 </>
               ) : (
-                <p className="text-xs text-amber-700">No reflection yet — how did it go?</p>
+                <p className="text-xs text-amber-700">{t('race.reflection.empty')}</p>
               )}
             </div>
           )}
 
           {isFuture && (chartData.length < 2 ? (
             <div className="text-sm text-gray-400 text-center py-12">
-              Not enough training data yet — complete a few workouts to see your Form curve.
+              {t('race.chart.notEnoughData')}
             </div>
           ) : (
             <>
               <p className="text-xs text-gray-500 mb-3 text-center">
-                {'How your Form (freshness) should build toward race day based on your plan'}
+                {t('race.chart.intro')}
               </p>
               <div className="h-[280px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -723,7 +727,7 @@ export default function RaceDetailModal({
                     <Tooltip
                       contentStyle={{ fontSize: 12, borderRadius: 10, border: '1px solid #e5e7eb' }}
                       formatter={(val, name) => {
-                        if (name === 'Form' || name === 'Form (planned)') return [fmtForm(val), name];
+                        if (name === t('race.chart.form') || name === t('race.chart.formPlanned')) return [fmtForm(val), name];
                         return [val, name];
                       }}
                     />
@@ -742,7 +746,7 @@ export default function RaceDetailModal({
                         x={todayLabel}
                         stroke="#94a3b8"
                         strokeDasharray="4 3"
-                        label={{ value: 'Today', position: 'insideTopLeft', fontSize: 10, fill: '#64748b' }}
+                        label={{ value: t('common:time.today'), position: 'insideTopLeft', fontSize: 10, fill: '#64748b' }}
                       />
                     )}
                     {raceDateLabel && (
@@ -759,7 +763,7 @@ export default function RaceDetailModal({
                       yAxisId="tsb"
                       type="monotone"
                       dataKey="Form"
-                      name="Form"
+                      name={t('race.chart.form')}
                       stroke={PMC_COLORS.form}
                       fill="url(#raceFormGrad)"
                       strokeWidth={2.5}
@@ -770,7 +774,7 @@ export default function RaceDetailModal({
                         yAxisId="tsb"
                         type="monotone"
                         dataKey="FormProj"
-                        name="Form (planned)"
+                        name={t('race.chart.formPlanned')}
                         stroke={PMC_COLORS.form}
                         strokeDasharray="5 4"
                         strokeWidth={2}
@@ -782,7 +786,7 @@ export default function RaceDetailModal({
                       yAxisId="tss"
                       type="monotone"
                       dataKey="Fitness"
-                      name="Fitness"
+                      name={t('race.chart.fitness')}
                       stroke={PMC_COLORS.fitness}
                       strokeWidth={1.5}
                       dot={false}
@@ -794,7 +798,7 @@ export default function RaceDetailModal({
                         yAxisId="tss"
                         type="monotone"
                         dataKey="FitnessProj"
-                        name="Fitness (planned)"
+                        name={t('race.chart.fitnessPlanned')}
                         stroke={PMC_COLORS.fitness}
                         strokeDasharray="4 3"
                         strokeWidth={1.5}
@@ -810,7 +814,7 @@ export default function RaceDetailModal({
                         stroke="#767EB5"
                         strokeDasharray="6 4"
                         label={{
-                          value: `Target ${Math.round(race.targetCTL)} CTL`,
+                          value: t('race.chart.targetCtl', { value: Math.round(race.targetCTL) }),
                           position: 'insideBottomRight',
                           fontSize: 10,
                           fill: '#767EB5',
@@ -821,15 +825,15 @@ export default function RaceDetailModal({
                 </ResponsiveContainer>
               </div>
               <div className="flex flex-wrap justify-center gap-4 mt-3">
-                <LegendDot color={PMC_COLORS.form} label="Form (TSB)" />
-                <LegendDot color={PMC_COLORS.fitness} label="Fitness (CTL)" dashed={false} />
+                <LegendDot color={PMC_COLORS.form} label={t('race.chart.legendForm')} />
+                <LegendDot color={PMC_COLORS.fitness} label={t('race.chart.legendFitness')} dashed={false} />
                 {metrics?.hasProjection && (
-                  <LegendDot color={PMC_COLORS.form} label="Planned projection" dashed />
+                  <LegendDot color={PMC_COLORS.form} label={t('race.chart.legendProjection')} dashed />
                 )}
               </div>
               {isFuture && daysUntil <= 21 && race?.priority === 'A' && (
                 <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 mt-3 text-center">
-                  A-race taper window — Form should rise as fatigue drops. Check your planned volume in the calendar.
+                  {t('race.chart.taperHint')}
                 </p>
               )}
             </>
@@ -845,10 +849,10 @@ export default function RaceDetailModal({
 
         {editing && editable && (
           <div className="px-5 py-4 border-t border-gray-100 bg-gray-50/80 space-y-3 shrink-0">
-            <div className="text-xs font-bold uppercase tracking-wide text-gray-500">Edit race</div>
+            <div className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('race.edit.title')}</div>
             <input
               className="w-full text-sm px-3 py-2 rounded-xl border border-gray-200"
-              placeholder="Race name"
+              placeholder={t('race.edit.namePlaceholder')}
               value={editForm.name}
               onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
             />
@@ -864,7 +868,7 @@ export default function RaceDetailModal({
                 value={editForm.sport}
                 onChange={(e) => setEditForm((f) => ({ ...f, sport: e.target.value }))}
               >
-                {SPORTS.map((s) => <option key={s} value={s}>{s}</option>)}
+                {SPORTS.map((s) => <option key={s} value={s}>{t(`race.sports.${s}`)}</option>)}
               </select>
             </div>
             <div className="flex gap-2 flex-wrap">
@@ -873,27 +877,27 @@ export default function RaceDetailModal({
                 value={editForm.priority}
                 onChange={(e) => setEditForm((f) => ({ ...f, priority: e.target.value }))}
               >
-                <option value="A">A — goal race</option>
-                <option value="B">B race</option>
-                <option value="C">C race</option>
+                <option value="A">{t('race.edit.priorityA')}</option>
+                <option value="B">{t('race.edit.priorityB')}</option>
+                <option value="C">{t('race.edit.priorityC')}</option>
               </select>
               <input
                 type="number"
                 className="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-200"
-                placeholder="Target CTL"
+                placeholder={t('race.metrics.targetCtl')}
                 value={editForm.targetCTL}
                 onChange={(e) => setEditForm((f) => ({ ...f, targetCTL: e.target.value }))}
               />
             </div>
             <input
               className="w-full text-sm px-3 py-2 rounded-xl border border-gray-200"
-              placeholder="Location (optional)"
+              placeholder={t('race.edit.locationPlaceholder')}
               value={editForm.location}
               onChange={(e) => setEditForm((f) => ({ ...f, location: e.target.value }))}
             />
             <textarea
               className="w-full text-sm px-3 py-2 rounded-xl border border-gray-200 min-h-[72px] resize-y"
-              placeholder="Notes (optional)"
+              placeholder={t('race.edit.notesPlaceholder')}
               value={editForm.notes}
               onChange={(e) => setEditForm((f) => ({ ...f, notes: e.target.value }))}
             />
@@ -909,7 +913,7 @@ export default function RaceDetailModal({
               className="w-full py-2.5 rounded-xl border border-gray-200 text-gray-700 text-sm font-semibold flex items-center justify-center gap-2"
               style={{ touchAction: 'manipulation' }}
             >
-              <PencilIcon className="w-4 h-4" /> Edit race
+              <PencilIcon className="w-4 h-4" /> {t('race.edit.title')}
             </button>
           )}
           {editing ? (
@@ -921,7 +925,7 @@ export default function RaceDetailModal({
                 className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold"
                 style={{ touchAction: 'manipulation' }}
               >
-                Cancel
+                {t('common:actions.cancel')}
               </button>
               <button
                 type="button"
@@ -931,7 +935,7 @@ export default function RaceDetailModal({
                 className="flex-[1.4] py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold disabled:opacity-50"
                 style={{ touchAction: 'manipulation' }}
               >
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? t('common:actions.saving') : t('common:actions.save')}
               </button>
             </div>
           ) : (
@@ -942,7 +946,7 @@ export default function RaceDetailModal({
               className="w-full py-3 rounded-xl bg-gray-900 text-white text-sm font-semibold"
               style={{ touchAction: 'manipulation' }}
             >
-              Close
+              {t('common:actions.close')}
             </button>
           )}
           {editable && onDelete && !editing && (
@@ -959,7 +963,7 @@ export default function RaceDetailModal({
               style={{ touchAction: 'manipulation' }}
             >
               <TrashIcon className="w-4 h-4" />
-              {deleting ? 'Deleting…' : confirmDelete ? 'Tap again to confirm delete' : 'Delete race'}
+              {deleting ? t('common:actions.deleting') : confirmDelete ? t('race.delete.confirm') : t('race.delete.button')}
             </button>
           )}
         </div>

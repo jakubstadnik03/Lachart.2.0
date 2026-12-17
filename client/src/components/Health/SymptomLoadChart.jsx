@@ -10,6 +10,10 @@ import React, { useMemo } from 'react';
 import {
   ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceDot,
 } from 'recharts';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('health');
 
 const COLORS = {
   hallmark: '#2563EB',
@@ -19,10 +23,11 @@ const COLORS = {
 
 function fmtDay(dateKey) {
   const d = new Date(`${dateKey}T00:00:00`);
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
 }
 
 export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
+  useTranslation('health'); // re-render on a language change
   const hallmark = catalogEntry?.hallmark;
 
   const data = useMemo(() => {
@@ -56,15 +61,15 @@ export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <div className="text-xs font-semibold text-gray-700">Symptom trend</div>
+        <div className="text-xs font-semibold text-gray-700">{tr('s.trend')}</div>
         <div className="flex items-center gap-3 text-[10px] text-gray-500">
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-0.5 rounded" style={{ background: COLORS.hallmark }} />
-            {hallmark?.kind === 'minutes' ? 'Minutes' : 'Score'}
+            {hallmark?.kind === 'minutes' ? tr('minutes') : tr('s.score')}
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2.5 h-0.5 rounded" style={{ background: COLORS.painDuring }} />
-            Pain in session
+            {tr('s.pain')}
           </span>
         </div>
       </div>
@@ -108,7 +113,7 @@ export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
               yAxisId={hallmarkOnRightAxis ? 'hallmark' : 'pain'}
               type="monotone"
               dataKey="hallmarkValue"
-              name={hallmark?.kind === 'minutes' ? 'Minutes' : 'Score'}
+              name={hallmark?.kind === 'minutes' ? tr('minutes') : tr('s.score')}
               stroke={COLORS.hallmark}
               strokeWidth={2}
               dot={{ r: 2.5 }}
@@ -118,7 +123,7 @@ export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
               yAxisId="pain"
               type="monotone"
               dataKey="painDuring"
-              name="Pain in session"
+              name={tr('s.pain')}
               stroke={COLORS.painDuring}
               strokeWidth={1.5}
               strokeDasharray="4 3"
@@ -143,7 +148,7 @@ export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
       {flagged.length > 0 && (
         <div className="text-[10px] text-gray-500 mt-1">
           <span className="inline-block w-2 h-2 rounded-full align-middle mr-1" style={{ background: COLORS.flag }} />
-          {flagged.length} day{flagged.length > 1 ? 's' : ''} with a limp, night pain or a red flag
+          {tr('s.flagged', { count: flagged.length })}
         </div>
       )}
     </div>

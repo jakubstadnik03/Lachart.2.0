@@ -13,6 +13,11 @@ import { updateEpisode, todayKey, findCatalogEntry } from '../../services/health
 import EpisodeCard from './EpisodeCard';
 import SymptomLoadChart from './SymptomLoadChart';
 import { EpisodeProgressPanel } from './ReturnProgressChart';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+import ht from './healthText';
+
+const tr = getFixedT('health');
 
 const HISTORY_PREVIEW = 6;
 
@@ -32,7 +37,7 @@ function ResolveButton({ episodeId, onChanged }) {
       await updateEpisode(episodeId, { status: 'resolved', endDate: todayKey() });
       onChanged?.();
     } catch (e) {
-      setError(e?.response?.data?.error || 'Could not close this episode');
+      setError(e?.response?.data?.error || tr('c.closeFailed'));
       setBusy(false);
     }
   };
@@ -45,7 +50,7 @@ function ResolveButton({ episodeId, onChanged }) {
         disabled={busy}
         className="mt-2 w-full py-2 rounded-lg border border-gray-200 bg-white text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-50"
       >
-        Mark as fully resolved
+        {tr('resolved')}
       </button>
       {error && <div className="mt-1 text-xs text-red-600">{error}</div>}
     </>
@@ -61,18 +66,18 @@ function HistoryRow({ episode, catalogEntry }) {
     <div className="px-4 py-3 flex items-center justify-between gap-3">
       <div className="min-w-0">
         <div className="text-sm font-medium text-gray-900 truncate">
-          {catalogEntry?.shortLabel || catalogEntry?.label || episode.catalogId}
-          {episode.side && episode.side !== 'n/a' ? ` · ${episode.side}` : ''}
+          {ht(catalogEntry?.shortLabel || catalogEntry?.label || episode.catalogId)}
+          {episode.side && episode.side !== 'n/a' ? ` · ${tc(episode.side)}` : ''}
         </div>
         <div className="text-xs text-gray-500">
           {episode.startDate}
           {episode.endDate ? ` → ${episode.endDate}` : ''}
-          {days != null ? ` · ${days} days` : ''}
-          {episode.stepBackCount > 0 ? ` · ${episode.stepBackCount} step-backs` : ''}
+          {days != null ? ` · ${tr('c.days', { n: days })}` : ''}
+          {episode.stepBackCount > 0 ? ` · ${tr('c.stepBacks', { n: episode.stepBackCount })}` : ''}
         </div>
       </div>
       <span className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600 flex-shrink-0">
-        {episode.status}
+        {tc(episode.status)}
       </span>
     </div>
   );
@@ -86,6 +91,7 @@ export default function HealthCalendarPanels({
   onCheckIn,
   onChanged,
 }) {
+  useTranslation('health'); // re-render on a language change
   const [historyOpen, setHistoryOpen] = useState(false);
 
   const open = (items || []).filter((it) => it?.episode?._id && it?.catalogEntry);
@@ -102,12 +108,12 @@ export default function HealthCalendarPanels({
   return (
     <div className="mt-6">
       <div className="flex items-center justify-between gap-3 mb-2">
-        <h2 className="text-sm font-semibold text-gray-800">Health</h2>
+        <h2 className="text-sm font-semibold text-gray-800">{tr('title')}</h2>
         {/* The nav entry is gone, so this is the only way back to the full page.
             It cannot hang off the history block, which an athlete on their first
             injury does not have. */}
         <Link to="/health" className="text-xs font-medium text-blue-600 hover:text-blue-700">
-          Full health history
+          {tr('c.full')}
         </Link>
       </div>
 
@@ -154,9 +160,9 @@ export default function HealthCalendarPanels({
             <ChevronDownIcon
               className={`w-4 h-4 text-gray-400 transition-transform ${historyOpen ? '' : '-rotate-90'}`}
             />
-            <span className="text-sm font-semibold text-gray-700">History</span>
+            <span className="text-sm font-semibold text-gray-700">{tr('history')}</span>
             <span className="text-xs text-gray-400">
-              {closed.length} dealt with
+              {tr('c.dealt', { n: closed.length })}
             </span>
           </button>
 
@@ -170,7 +176,7 @@ export default function HealthCalendarPanels({
                   to="/health"
                   className="block px-4 py-2.5 text-xs font-medium text-blue-600 hover:bg-gray-50"
                 >
-                  {closed.length - HISTORY_PREVIEW} older on the health page
+                  {tr('c.older', { n: closed.length - HISTORY_PREVIEW })}
                 </Link>
               )}
             </div>

@@ -11,11 +11,13 @@
  */
 import React, { useEffect } from 'react';
 import ReactDOM from 'react-dom';
+import { useTranslation } from '../i18n';
 
 export const APP_STORE_URL = 'https://apps.apple.com/cz/app/lachart/id6764768876?l=cs';
 export const iosLaunchSeenKey = (uid) => `iosLaunch2026Jun_seen_${uid}`;
 
 export default function IOSLaunchModal({ open, onClose, userName }) {
+  const { t } = useTranslation('onboarding');
   // Lock background scroll while the modal is open. On iOS Safari, opening
   // a fixed-position overlay without this lets the page underneath scroll
   // through the touch events.
@@ -80,7 +82,7 @@ export default function IOSLaunchModal({ open, onClose, userName }) {
               background: '#fff',
               boxShadow: '0 0 0 4px rgba(255,255,255,0.25)',
             }} />
-            Just launched
+            {t('iosLaunch.badge')}
           </span>
           <h2
             id="ios-launch-title"
@@ -90,17 +92,15 @@ export default function IOSLaunchModal({ open, onClose, userName }) {
               lineHeight: 1.15,
             }}
           >
-            LaChart is on the App Store
+            {t('iosLaunch.title')}
           </h2>
           <p style={{ margin: 0, fontSize: 14.5, color: 'rgba(255,255,255,0.85)', lineHeight: 1.5 }}>
-            {userName ? `${userName}, your ` : 'Your '}
-            iPhone app is live. Today's training, Form / Fitness / Fatigue widget,
-            Apple Health sync and push notifications — free, same account.
+            {userName ? t('iosLaunch.introNamed', { name: userName }) : t('iosLaunch.intro')}
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
             <img
               src="/images/ios-launch/iphone-dashboard.png"
-              alt="LaChart iOS dashboard"
+              alt={t('iosLaunch.imageAlt')}
               loading="eager"
               style={{
                 width: 175,
@@ -116,10 +116,10 @@ export default function IOSLaunchModal({ open, onClose, userName }) {
         <div style={{ padding: '38px 24px 22px' }}>
           <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px', display: 'grid', gap: 10 }}>
             {[
-              { icon: '📊', text: "Form / Fitness / Fatigue widget on your home screen" },
-              { icon: '🏃', text: "Today's planned + completed workouts at a glance" },
-              { icon: '❤️', text: 'Apple Health sync — HR, distance, training load' },
-              { icon: '🔔', text: 'Push notifications for lactate-test reminders' },
+              { icon: '📊', text: t('iosLaunch.features.widget') },
+              { icon: '🏃', text: t('iosLaunch.features.today') },
+              { icon: '❤️', text: t('iosLaunch.features.health') },
+              { icon: '🔔', text: t('iosLaunch.features.push') },
             ].map((f) => (
               <li key={f.text} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, color: '#0A0E1A' }}>
                 <span style={{ fontSize: 16, lineHeight: 1.2 }}>{f.icon}</span>
@@ -145,7 +145,7 @@ export default function IOSLaunchModal({ open, onClose, userName }) {
               }}
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.04c-.03-2.8 2.29-4.15 2.4-4.21-1.31-1.92-3.35-2.18-4.07-2.21-1.73-.17-3.38 1.02-4.26 1.02-.89 0-2.24-1-3.69-.97-1.9.03-3.65 1.1-4.62 2.8-1.97 3.42-.5 8.47 1.41 11.24.94 1.36 2.04 2.88 3.48 2.83 1.41-.06 1.94-.91 3.64-.91 1.69 0 2.18.91 3.65.88 1.51-.02 2.46-1.37 3.38-2.74 1.07-1.57 1.51-3.09 1.53-3.17-.03-.01-2.93-1.12-2.95-4.46zM14.4 4.34c.78-.95 1.31-2.28 1.17-3.59-1.13.05-2.49.75-3.29 1.7-.72.84-1.36 2.18-1.19 3.48 1.26.1 2.54-.64 3.31-1.59z"/></svg>
-              Download from the App Store
+              {t('iosLaunch.download')}
             </a>
             <button
               type="button"
@@ -157,12 +157,12 @@ export default function IOSLaunchModal({ open, onClose, userName }) {
                 borderRadius: 10,
               }}
             >
-              Maybe later
+              {t('iosLaunch.later')}
             </button>
           </div>
 
           <p style={{ margin: '12px 0 0', textAlign: 'center', fontSize: 11.5, color: '#9CA3AF' }}>
-            Requires iOS 16+ · Free · Sign in with your existing LaChart account.
+            {t('iosLaunch.footnote')}
           </p>
         </div>
       </div>

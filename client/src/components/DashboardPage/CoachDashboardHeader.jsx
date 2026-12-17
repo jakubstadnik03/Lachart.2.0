@@ -4,6 +4,8 @@ import { UserPlusIcon, BeakerIcon } from '@heroicons/react/24/outline';
 import { Bike, Activity, Waves, Medal } from 'lucide-react';
 import api from '../../services/api';
 import { getAthleteAvatar, onAvatarError } from '../../utils/avatarUtils';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 const SPORT_ICONS = { cycling: Bike, running: Activity, swimming: Waves, triathlon: Medal };
 function SportIcon({ sport, size = 14 }) {
@@ -22,22 +24,22 @@ function getStatus(lastTestDate) {
   return 'red';
 }
 
-function fmtRelative(dateStr) {
+function fmtRelative(dateStr, t) {
   if (!dateStr) return null;
   const diff = Date.now() - new Date(dateStr).getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  if (days === 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 7) return `${days}d ago`;
+  if (days === 0) return t('coach.relative.today');
+  if (days === 1) return t('coach.relative.yesterday');
+  if (days < 7) return t('coach.relative.daysAgo', { n: days });
   const weeks = Math.floor(days / 7);
-  if (weeks < 8) return `${weeks}w ago`;
-  return `${Math.floor(weeks / 4)}mo ago`;
+  if (weeks < 8) return t('coach.relative.weeksAgo', { n: weeks });
+  return t('coach.relative.monthsAgo', { n: Math.floor(weeks / 4) });
 }
 
 const STATUS_COLORS = {
-  green: { dot: 'bg-green-400', ring: 'ring-green-300', badge: 'bg-green-100 text-green-700', label: 'Active' },
-  yellow: { dot: 'bg-yellow-400', ring: 'ring-yellow-300', badge: 'bg-yellow-100 text-yellow-700', label: 'Due soon' },
-  red: { dot: 'bg-red-400', ring: 'ring-red-200', badge: 'bg-red-50 text-red-600', label: 'Overdue' },
+  green: { dot: 'bg-green-400', ring: 'ring-green-300', badge: 'bg-green-100 text-green-700', labelKey: 'coach.status.active' },
+  yellow: { dot: 'bg-yellow-400', ring: 'ring-yellow-300', badge: 'bg-yellow-100 text-yellow-700', labelKey: 'coach.status.dueSoon' },
+  red: { dot: 'bg-red-400', ring: 'ring-red-200', badge: 'bg-red-50 text-red-600', labelKey: 'coach.status.overdue' },
 };
 
 
@@ -55,6 +57,7 @@ const STATUS_COLORS = {
  */
 export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlete, user }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('dashboard');
   const [athletes, setAthletes] = useState([]);
   const [statuses, setStatuses] = useState({}); // athleteId → { lastTestDate, status }
   const [loading, setLoading] = useState(true);
@@ -69,7 +72,8 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
       // Load test dates for all athletes in background
       if (list.length > 0) {
         Promise.allSettled(
-          list.slice(0, 20).map(a =>
+          // An athlete who has not accepted the invitation shares no tests yet.
+          list.filter(a => a.coachLinkStatus !== 'pending').slice(0, 20).map(a =>
             api.get(`/test/list/${a._id}`).then(r => ({ id: a._id, tests: r.data || [] }))
           )
         ).then(results => {
@@ -135,15 +139,15 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
     return (
       <div className="mb-5 flex items-center justify-between bg-white rounded-2xl border border-dashed border-gray-200 px-5 py-4">
         <div>
-          <p className="text-sm font-semibold text-gray-700">No athletes yet</p>
-          <p className="text-xs text-gray-400 mt-0.5">Add athletes to start coaching</p>
+          <p className="text-sm font-semibold text-gray-700">{t('coach.empty.title')}</p>
+          <p className="text-xs text-gray-400 mt-0.5">{t('coach.empty.body')}</p>
         </div>
         <button
           onClick={() => navigate('/athletes')}
           className="flex items-center gap-1.5 px-3 py-2 bg-primary text-white text-xs font-medium rounded-xl shadow-sm hover:bg-primary-dark transition-colors"
         >
           <UserPlusIcon className="w-4 h-4" />
-          Add Athlete
+          {t('coach.empty.cta')}
         </button>
       </div>
     );
@@ -155,25 +159,25 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
       <div className="flex items-center gap-3 flex-wrap">
         {/* Stat chips */}
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-xs text-gray-600">
-          <span className="font-semibold text-gray-800">{activeAthletes.length}</span> athletes
+          <Trans i18nKey="dashboard:coach.athletesCount" count={activeAthletes.length} components={{ b: <span className="font-semibold text-gray-800" /> }} />
         </div>
         {needsTestingCount > 0 && (
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 text-xs text-red-600 font-medium">
             <span className="w-2 h-2 rounded-full bg-red-400" />
-            {needsTestingCount} need{needsTestingCount === 1 ? 's' : ''} testing
+            {t('coach.needsTesting', { count: needsTestingCount })}
           </div>
         )}
         {pendingAthletes.length > 0 && (
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-xs text-amber-600 font-medium">
             <span className="w-2 h-2 rounded-full bg-amber-400" />
-            {pendingAthletes.length} pending
+            {t('coach.pending', { count: pendingAthletes.length })}
           </div>
         )}
         <button
           onClick={() => navigate('/athletes')}
           className="ml-auto text-xs text-gray-400 hover:text-primary transition-colors"
         >
-          Manage →
+          {t('coach.manage')}
         </button>
       </div>
 
@@ -182,7 +186,7 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
         {/* "View own dashboard" chip */}
         <button
           onClick={() => onSelectAthlete(user?._id)}
-          title="My overview"
+          title={t('coach.myOverview')}
           className={`flex-shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all ${
             isViewingSelf
               ? 'bg-primary/10 ring-2 ring-primary/30'
@@ -192,13 +196,13 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
           <div className="relative">
             <img
               src={user?.profileImage || '/images/triathlete-avatar.jpg'}
-              alt="Me"
+              alt={t('coach.me')}
               className="w-9 h-9 rounded-full object-cover"
             />
-            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-primary border-2 border-white text-[6px] flex items-center justify-center text-white font-bold">me</span>
+            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-primary border-2 border-white text-[6px] flex items-center justify-center text-white font-bold">{t('coach.meBadge')}</span>
           </div>
           <span className={`text-[9px] font-medium truncate max-w-[3rem] ${isViewingSelf ? 'text-primary' : 'text-gray-500'}`}>
-            Me
+            {t('coach.me')}
           </span>
         </button>
 
@@ -214,7 +218,9 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
             <button
               key={athlete._id}
               onClick={() => onSelectAthlete(athlete._id)}
-              title={`${athlete.name} ${athlete.surname}${st?.lastTestDate ? ` · Last test: ${fmtRelative(st.lastTestDate)}` : ' · No test data'}`}
+              title={st?.lastTestDate
+                ? t('coach.chipTitleTested', { name: `${athlete.name} ${athlete.surname}`, when: fmtRelative(st.lastTestDate, t) })
+                : t('coach.chipTitleNoTest', { name: `${athlete.name} ${athlete.surname}` })}
               className={`flex-shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all ${
                 isSelected
                   ? `bg-violet-50 ring-2 ${colors.ring}`
@@ -242,13 +248,13 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
         {/* Add athlete button */}
         <button
           onClick={() => navigate('/athletes')}
-          title="Add athlete"
+          title={t('coach.addAthlete')}
           className="flex-shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl hover:bg-gray-50 transition-colors"
         >
           <div className="w-9 h-9 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-primary hover:text-primary transition-colors">
             <UserPlusIcon className="w-4 h-4" />
           </div>
-          <span className="text-[9px] text-gray-400">Add</span>
+          <span className="text-[9px] text-gray-400">{t('common:actions.add')}</span>
         </button>
       </div>
 
@@ -272,7 +278,7 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
               )}
               {selectedStatus && (
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${STATUS_COLORS[selectedStatus.status].badge}`}>
-                  {STATUS_COLORS[selectedStatus.status].label}
+                  {t(STATUS_COLORS[selectedStatus.status].labelKey)}
                 </span>
               )}
             </div>
@@ -280,10 +286,10 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
               {selectedStatus?.lastTestDate ? (
                 <span className="flex items-center gap-1 text-xs text-gray-400">
                   <BeakerIcon className="w-3 h-3" />
-                  Last test: {fmtRelative(selectedStatus.lastTestDate)}
+                  {t('coach.lastTest', { when: fmtRelative(selectedStatus.lastTestDate, t) })}
                 </span>
               ) : (
-                <span className="text-xs text-gray-400">No test data yet</span>
+                <span className="text-xs text-gray-400">{t('coach.noTestYet')}</span>
               )}
             </div>
           </div>
@@ -293,13 +299,13 @@ export default function CoachDashboardHeader({ selectedAthleteId, onSelectAthlet
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"
             >
               <BeakerIcon className="w-3.5 h-3.5" />
-              Tests
+              {t('coach.tests')}
             </button>
             <button
               onClick={() => navigate(`/athlete/${selectedAthlete._id}`)}
               className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors"
             >
-              Profile →
+              {t('coach.profile')}
             </button>
           </div>
         </div>

@@ -7,6 +7,9 @@ import { computePmcFromActivities } from '../../utils/formFitnessFromActivities'
 import { mergeProfileZones } from '../../utils/inferThresholdsFromActivities';
 import { pmcAxisDomainsFromPoints, PMC_COLORS, PMC_MAX_VIEW_DAYS, tssAxisTicks, tsbAxisTicks, NATIVE_FORM_RANGES, nativeFormRangeDays } from '../../utils/pmcChartAxes';
 import { useAuth } from '../../context/AuthProvider';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 function DeltaPill({ value }) {
   if (value === undefined || value === null) return null;
@@ -62,6 +65,7 @@ export default function StatusHeroCard({
   loading = false,
 }) {
   const { user } = useAuth() || {};
+  const { t: tr } = useTranslation('nativeDashboard');
   const profile = useMemo(
     () => mergeProfileZones(userProfile, user) || userProfile || user,
     [userProfile, user],
@@ -268,7 +272,7 @@ export default function StatusHeroCard({
             <button
               onClick={() => { if (canGoBack) { setDayOffset(o => o - 1); setAnimTick(t => t + 1); } }}
               disabled={!canGoBack}
-              aria-label="Previous day"
+              aria-label={tr('insights.prevDay')}
               style={{ ...dateNavBtn, opacity: canGoBack ? 1 : 0.35, cursor: canGoBack ? 'pointer' : 'not-allowed' }}
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
@@ -276,12 +280,12 @@ export default function StatusHeroCard({
               </svg>
             </button>
             <span style={{ ...styles.eyebrow, whiteSpace: 'nowrap' }}>
-              {isToday ? 'Today' : dayOffset === -1 ? 'Yesterday' : selectedDate.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}
+              {isToday ? tr('common:time.today') : dayOffset === -1 ? tr('common:time.yesterday') : selectedDate.toLocaleDateString(getLocale('en'), { weekday: 'short', month: 'short', day: 'numeric' })}
             </span>
             <button
               onClick={() => { if (canGoForward) { setDayOffset(o => o + 1); setAnimTick(t => t + 1); } }}
               disabled={!canGoForward}
-              aria-label="Next day"
+              aria-label={tr('insights.nextDay')}
               style={{ ...dateNavBtn, opacity: canGoForward ? 1 : 0.35, cursor: canGoForward ? 'pointer' : 'not-allowed' }}
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
@@ -299,18 +303,18 @@ export default function StatusHeroCard({
                   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
                 }}
               >
-                Today
+                {tr('common:time.today')}
               </button>
             )}
           </div>
         ) : (
-          <span style={styles.eyebrow}>Form · last {formRange}</span>
+          <span style={styles.eyebrow}>{tr('hero.formLast', { range: formRange })}</span>
         )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            aria-label="What do Fitness, Fatigue and Form mean?"
+            aria-label={tr('hero.helpAria')}
             style={infoBtn}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -323,7 +327,7 @@ export default function StatusHeroCard({
             {['status', 'form'].map(v => (
               <button key={v} style={{ ...styles.segBtn, ...(heroView === v ? styles.segBtnOn : {}) }}
                 onClick={() => setHeroView(v)}>
-                {v === 'status' ? 'Status' : 'Form chart'}
+                {v === 'status' ? tr('hero.viewStatus') : tr('hero.viewFormChart')}
               </button>
             ))}
           </div>
@@ -377,15 +381,15 @@ export default function StatusHeroCard({
                 }}
               >
                 <span style={{ width: 5, height: 5, borderRadius: '50%', background: status.color, display: 'inline-block' }} />
-                <span style={{ fontSize: 11, fontWeight: 700, color: status.color }}>{status.label}</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: status.color }}>{tc(status.label)}</span>
               </div>
 
               {/* Fitness / Fatigue / Form — one row */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px' }}>
                 {[
-                  { key: 'fitness', label: 'Fitness', val: fitness, delta: fitnessDelta, color: '#3b82f6' },
-                  { key: 'fatigue', label: 'Fatigue', val: fatigue, delta: fatigueDelta, color: PMC_COLORS.fatigue },
-                  { key: 'form', label: 'Form', val: form >= 0 ? `+${form}` : form, delta: formDelta, color: status.color, isForm: true },
+                  { key: 'fitness', label: tr('common:metrics.fitness'), val: fitness, delta: fitnessDelta, color: '#3b82f6' },
+                  { key: 'fatigue', label: tr('common:metrics.fatigue'), val: fatigue, delta: fatigueDelta, color: PMC_COLORS.fatigue },
+                  { key: 'form', label: tr('common:metrics.form'), val: form >= 0 ? `+${form}` : form, delta: formDelta, color: status.color, isForm: true },
                 ].map(({ key, label, val, delta, color, isForm }) => {
                   const on = statusMetric === key;
                   return (
@@ -594,13 +598,13 @@ export default function StatusHeroCard({
             </>
           ) : (
             <div style={{ height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: 12, color: '#9CA3AF', fontWeight: 600 }}>No data yet</span>
+              <span style={{ fontSize: 12, color: '#9CA3AF', fontWeight: 600 }}>{tr('hero.noData')}</span>
             </div>
           )}
 
           {/* Legend */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6, alignItems: 'center' }}>
-            {[['#2563eb', 'CTL (Fitness)', false], [PMC_COLORS.fatigue, 'ATL (Fatigue)', false], [PMC_COLORS.form, 'TSB (Form)', false]].map(([c, l, dashed]) => (
+            {[['#2563eb', tr('hero.legendCtl'), false], [PMC_COLORS.fatigue, tr('hero.legendAtl'), false], [PMC_COLORS.form, tr('hero.legendTsb'), false]].map(([c, l, dashed]) => (
               <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: '#6B7280', fontWeight: 600 }}>
                 <span style={{
                   display: 'inline-block', width: 12, height: 2, borderRadius: 1,
@@ -618,7 +622,7 @@ export default function StatusHeroCard({
                 fontSize: 10, fontWeight: 700, color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
-              Learn more
+              {tr('common:actions.learnMore')}
             </button>
           </div>
         </>

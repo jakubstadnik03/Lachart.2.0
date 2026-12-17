@@ -1,0 +1,525 @@
+{
+  "formFitness": {
+    "deltaYesterday": "od včerejška",
+    "delta7d": "za 7 dní",
+    "delta28d": "za 28 dní",
+    "deltaTimeframe": "za {{days}} dní",
+    "status": {
+      "productive": "Produktivní trénink",
+      "detraining": "Ztráta kondice",
+      "maintaining": "Udržování",
+      "overloading": "Přetížení",
+      "fatigued": "Únava",
+      "normal": "Normální",
+      "fresh": "Svěží",
+      "buildingFatigue": "Únava roste",
+      "sheddingFatigue": "Únava klesá",
+      "maintainingFatigue": "Únava stabilní"
+    },
+    "zonesEstimated": "Zóny jsou odhadnuté z vašich tréninků — pro přesný TSS nastavte FTP/LT2.",
+    "setZones": "Nastavte tréninkové zóny a z vašich tréninků se zpřístupní Forma a kondice.",
+    "setUpZones": "Nastavit zóny",
+    "ranges": {
+      "d30": "Posledních 30 dní",
+      "d60": "Posledních 60 dní",
+      "d90": "Posledních 90 dní",
+      "d180": "Posledních 6 měsíců",
+      "d365": "Poslední rok",
+      "d730": "Poslední 2 roky"
+    },
+    "delta": "Změna",
+    "deltaOptTimeframe": "Za celé období",
+    "deltaOptYesterday": "Od včerejška",
+    "deltaOpt7d": "Za 7 dní",
+    "deltaOpt28d": "Za 28 dní",
+    "projectionHint": "Z plánovaného TSS odhaduje kondici, formu a únavu až 8 týdnů dopředu.",
+    "recoveryOverlay": "Vrstva regenerace",
+    "showRecovery": "Zobrazit klidovou TF a HRV",
+    "recoveryHint": "Přidá klidovou tepovou frekvenci a HRV z Apple Health, abyste včas viděli rostoucí únavu / přetrénování.",
+    "noZoom": "Přiblížení není aktivní",
+    "resetZoom": "Zrušit přiblížení",
+    "axisForm": "Forma (TSB)",
+    "plannedDate": "{{date}} · Plánováno",
+    "raceTarget": "Cíl {{ctl}} CTL · {{name}}"
+  },
+  "glossary": {
+    "title": "TRÉNINKOVÝ SLOVNÍČEK",
+    "term": "Pojem",
+    "calculation": "Výpočet:",
+    "definitions": "Definice:",
+    "statusTypes": "Typy stavu:",
+    "noContent": "K tomuto pojmu není žádný obsah.",
+    "categories": {
+      "training": "Trénink",
+      "power": "Výkon a výkonnost",
+      "lactate": "Laktát",
+      "other": "Ostatní"
+    }
+  },
+  "sportShort": {
+    "other": "Ostatní",
+    "bike": "Kolo",
+    "run": "Běh",
+    "swim": "Plavání",
+    "hike": "Turistika",
+    "walk": "Chůze",
+    "ski": "Lyže",
+    "gym": "Posilovna",
+    "elliptical": "Eliptický trenažér"
+  },
+  "heatmap": {
+    "title": "Tréninková zátěž",
+    "lastWeeks": "Posledních {{weeks}} týdnů",
+    "lastWeeksShort": "posl. {{weeks}} týd.",
+    "less": "Méně",
+    "more": "Více",
+    "trainings": "Tréninky",
+    "hours": "Hodiny",
+    "trainingsSub": "tréninky",
+    "streak": "Série",
+    "streakDays_one": "den",
+    "streakDays_few": "dny",
+    "streakDays_many": "dne",
+    "streakDays_other": "dní",
+    "clickToOpen": "Kliknutím otevřete",
+    "clickToChoose": "Kliknutím vyberete aktivitu"
+  },
+  "insights": {
+    "severityOk": "OK",
+    "severityWatch": "Pozor",
+    "severityRecovery": "Regenerace",
+    "loading": "Načítání tipu…",
+    "dismissAria": "Skrýt tip",
+    "todaysInsight": "Dnešní tip",
+    "dismiss": "Skrýt",
+    "weeklySignals": "Signály týdne",
+    "restingHr": "Klidová tepová frekvence",
+    "restingHrHint": "vyšší = tělo v klidu pracuje víc",
+    "hrv": "Variabilita tepové frekvence",
+    "hrvHint": "nižší = horší regenerace",
+    "takeEasy": "Dnes to vezměte zlehka",
+    "takeEasyBody": "Vaše regenerační hodnoty jsou mimo váš normál. Většinou to znamená, že tělo ještě nevstřebalo včerejší trénink — tvrdý trénink navrch přidá únavu, ne kondici.",
+    "nowVsNormal": "{{now}} · normál {{base}}",
+    "whatToDo": "Co dnes dělat",
+    "tipEasy": "Jen lehce v Z1–Z2, nebo úplné volno",
+    "tipSleep": "Nejrychleji pomůže spánek — dnes v noci si ho pohlídejte",
+    "tipRecheck": "Zítra zkontrolujte znovu; jeden horší den je normální, tři po sobě už ne"
+  },
+  "filters": {
+    "allSports": "Všechny sporty",
+    "timeFrame": "Období",
+    "pastMonths_one": "Poslední měsíc",
+    "pastMonths_few": "Poslední {{count}} měsíce",
+    "pastMonths_many": "Posledního {{count}} měsíce",
+    "pastMonths_other": "Posledních {{count}} měsíců",
+    "openGlossary": "Otevřít slovníček",
+    "all": "Vše",
+    "category": "Kategorie",
+    "allCategories": "Všechny kategorie"
+  },
+  "weeklyLoad": {
+    "title": "Týdenní tréninková zátěž",
+    "trainingLoad": "Tréninková zátěž",
+    "optimalLoad": "Optimální zátěž",
+    "planned": "Plánováno (odhad)",
+    "openSettings": "Otevřít nastavení",
+    "settings": "Nastavení",
+    "closeSettings": "Zavřít nastavení",
+    "showExplanation": "Zobrazit vysvětlení",
+    "glossary": "Slovníček",
+    "projection": "Odhad",
+    "projectForward": "Promítnout plánované tréninky",
+    "projectionHint": "Přidá nadcházející naplánované týdny (a zbývající tréninky tohoto týdne) jako odhad."
+  },
+  "intensity": {
+    "hoursPerWeek": "{{h}} h {{m}} min / týd.",
+    "axisPower": "Výkon (W)",
+    "axisPace": "Tempo ({{unit}}), od pomalého po rychlé",
+    "axisTimeShare": "Podíl času (%)",
+    "noLtHintPower": "Nastavte LT1/LT2 (W) v Profil → Zóny a zobrazí se referenční čáry.",
+    "noLtHintPace": "Nastavte LT1/LT2 (tempo) v Profil → Zóny a zobrazí se referenční čáry.",
+    "emptyPowerTitle": "Zatím žádná data o výkonu",
+    "emptyPaceTitle": "Zatím žádná data o tempu",
+    "emptyPowerBody": "Propojte Stravu nebo Garmin a synchronizujte jízdy s wattmetrem, nebo k ručním záznamům doplňte průměrný výkon.",
+    "emptyPaceBody": "Propojte Stravu nebo Garmin pro běhy s GPS/tempem, nebo ověřte, že aktivity mají průměrnou rychlost.",
+    "trainingVolume": "Tréninkový objem",
+    "titlePower": "Intenzita (výkon)",
+    "titlePace": "Intenzita (tempo)",
+    "presetName": {
+      "classic": "Klasické",
+      "stacked": "Navazující",
+      "seasonal": "Sezónní",
+      "short": "Krátké"
+    },
+    "presetDesc": {
+      "classic": "2 týd. · odstup ~7 týd. · před 6–12 měs.",
+      "stacked": "Hned po sobě: 2 týd. · +4 týd. · +8 týd.",
+      "seasonal": "4 týd. · ~3 měs. · zbytek roku",
+      "short": "1 týd. · 5 týd. · před 6–12 měs."
+    },
+    "ltNotSet": "LT1/LT2 nejsou nastavené.",
+    "actShort": "akt.",
+    "selectAthlete": "Vyberte sportovce a načte se historie."
+  },
+  "lt2Trend": {
+    "title": "Trend LT2",
+    "empty": "Přidejte další testy a uvidíte trend LT2",
+    "deltaOver": "{{delta}} za {{months}} měs."
+  },
+  "radar": {
+    "noCycling": "Nenalezeny žádné cyklistické aktivity. Propojte Stravu nebo nahrajte soubor FIT.",
+    "ridesNoPower_one": "Nalezena {{count}} jízda, bez záznamu výkonu.",
+    "ridesNoPower_few": "Nalezeny {{count}} jízdy, žádná se záznamem výkonu.",
+    "ridesNoPower_many": "Nalezeno {{count}} jízdy, žádná se záznamem výkonu.",
+    "ridesNoPower_other": "Nalezeno {{count}} jízd, žádná se záznamem výkonu.",
+    "ridesNoTraces_one": "{{count}} jízda má výkon, ale její sekundové záznamy ještě nejsou uložené. Doplňují se na pozadí — zkuste to za chvíli.",
+    "ridesNoTraces_few": "{{count}} jízdy mají výkon, ale jejich sekundové záznamy ještě nejsou uložené. Doplňují se na pozadí — zkuste to za chvíli.",
+    "ridesNoTraces_many": "{{count}} jízdy má výkon, ale sekundové záznamy ještě nejsou uložené. Doplňují se na pozadí — zkuste to za chvíli.",
+    "ridesNoTraces_other": "{{count}} jízd má výkon, ale jejich sekundové záznamy ještě nejsou uložené. Doplňují se na pozadí — zkuste to za chvíli.",
+    "athleteNotFound": "Sportovec nenalezen",
+    "accessDenied": "Přístup odepřen",
+    "axes": {
+      "sprint5s": "Sprint",
+      "attack1min": "Nástup",
+      "vo2max5min": "VO₂max",
+      "threshold20min": "Práh",
+      "endurance60min": "Vytrvalost",
+      "run400m": "Sprint",
+      "run1km": "1 km",
+      "run5km": "5 km",
+      "run10km": "10 km",
+      "runHalf": "Vytrvalost"
+    },
+    "halfPlus": "Půl+",
+    "allTimeSeries": "Historicky",
+    "allTime": "Historicky",
+    "pctOfAllTime": "{{pct}} % historického maxima",
+    "period30d": "30 d",
+    "period90d": "90 d",
+    "monthly": "Měsíčně",
+    "titlePower": "Radar výkonu",
+    "titlePace": "Radar tempa",
+    "subtitlePower": "Maximální výkon pro různé doby",
+    "subtitlePace": "Nejlepší tempo na různých vzdálenostech",
+    "forceRefresh": "Vynutit obnovení — vymaže mezipaměť a znovu načte všechna maxima",
+    "monthsCompared": "Porovnávané měsíce",
+    "noMonthlyData": "Žádná měsíční data",
+    "fromMonth": "Od měsíce",
+    "to": "do",
+    "toMonth": "Do měsíce",
+    "lastN": "Posledních {{n}}",
+    "emptyPower": "Nahrajte cyklistické aktivity s daty o výkonu a uvidíte svůj radar.",
+    "emptyPace": "Zapisujte běžecké tréninky s daty intervalů a uvidíte svůj radar tempa.",
+    "compareEmptyPower": "Za posledních {{days}} dní nic s výkonem — zobrazují se vaše historická maxima.",
+    "compareEmptyPace": "Za posledních {{days}} dní nic s tempem — zobrazují se vaše historická maxima.",
+    "selectMonths": "Vyberte měsíce k zobrazení",
+    "powerBests": "Maxima výkonu",
+    "paceBests": "Nejlepší tempa",
+    "faster": "o {{value}} rychleji"
+  },
+  "graph": {
+    "title": "Graf tréninku",
+    "subtitle": "Výkon · Tepová frekvence po intervalech",
+    "heartRate": "Tepová frekvence",
+    "intervalN": "Interval {{n}}",
+    "selectTraining": "Vyberte trénink",
+    "selectDate": "Vyberte datum",
+    "selectTrainingEllipsis": "Vyberte trénink…",
+    "selectDateEllipsis": "Vyberte datum…",
+    "noData": "Žádná tréninková data",
+    "noDataFor": "Žádná tréninková data pro sport: {{sport}}",
+    "lactateTrainings": "Tréninky s laktátem ({{n}})",
+    "noIntervalData": "Tento trénink nemá data intervalů",
+    "selectToView": "Vyberte trénink a zobrazí se data",
+    "condition": "Podmínky",
+    "weather": "Počasí"
+  },
+  "zoneNames": {
+    "z1": "Regenerace",
+    "z2": "Aerobní",
+    "z3": "Tempo",
+    "z4": "Práh",
+    "z5": "VO2max"
+  },
+  "timeline": {
+    "title": "Časová osa tréninku",
+    "windows": {
+      "w2": "2 týd.",
+      "w6": "6 týd.",
+      "m3": "3 měs."
+    },
+    "viewLabel": {
+      "flow": "Průběh",
+      "balance": "Rozložení",
+      "plan": "vs. plán"
+    },
+    "viewHint": {
+      "flow": "Denní zátěž a součet za 7 dní, který si nesete",
+      "balance": "Kam šel čas, podle tepových zón",
+      "plan": "Plán proti skutečnosti"
+    },
+    "noHrData": "Bez dat TF",
+    "didMore": "Víc než v plánu",
+    "didLess": "Méně",
+    "dailyTss": "Denní TSS",
+    "rolling7": "Klouzavých 7 dní",
+    "todayAxis": "dnes",
+    "plannedValue": "{{value}} v plánu",
+    "noSession": "Bez tréninku",
+    "carrying7": "Nesete si {{tss}} TSS za 7 dní",
+    "noZones": "Váš profil zatím nemá tepové zóny. Nastavte je v Nastavení — nebo udělejte laktátový test, který je doplní — a tento pohled bude fungovat z vašich stávajících tréninků.",
+    "noSessions": "V tomto období nejsou žádné tréninky.",
+    "noHrRecorded": "Žádný trénink v tomto období nemá záznam tepové frekvence.",
+    "easy": "lehce (Z1–2)",
+    "grey": "šedá zóna (Z3)",
+    "hard": "tvrdě (Z4–5)",
+    "zeroHardNote": "Těch 0 % tvrdě je dané odhadem, ne vaším tréninkem: průměr tréninku nikdy nepadne do Z4–5, ať byly intervaly jakkoli tvrdé.",
+    "estimatedNote": "{{pct}} % z toho je zatím odhad z průměrů tréninků, který každý interval zploští do jedné zóny.",
+    "backfillRemaining": "Skutečné záznamy se stahují postupně — zbývá {{remaining}}. Otevřete to znovu a zpřesní se to.",
+    "backfillFetched": "Právě staženo {{fetched}} — otevřete to znovu a uvidíte je.",
+    "backfillWaiting": "Čeká se na záznamy ze Stravy; při každém otevření se to zkusí znovu.",
+    "basedOn": "Vychází z {{pct}} % zaznamenaného času — zbytek neměl data o tepové frekvenci.",
+    "nothingPlanned": "V tomto období není nic naplánováno.",
+    "compliance": "Splněno <b>{{pct}} %</b> plánované zátěže<muted> ({{actual}} z {{planned}} TSS)</muted>",
+    "missed": "{{days}} vynecháno",
+    "unplanned": "{{days}} mimo plán",
+    "carryingLast7": "Nesete si <b>{{tss}} TSS</b> za posledních 7 dní",
+    "vsWeekAgo": "({{change}} % proti minulému týdnu)",
+    "exitFullScreen": "Ukončit celou obrazovku",
+    "fullScreen": "Celá obrazovka",
+    "powerPace": "Výkon / Tempo",
+    "overlayPlan": "Zobrazit plán"
+  },
+  "table": {
+    "sports": {
+      "mountainBikeRide": "Horské kolo",
+      "virtualRide": "Virtuální jízda",
+      "gravelRide": "Gravel",
+      "eBikeRide": "Elektrokolo"
+    },
+    "avgPace": "Prům. tempo",
+    "watts": "Watty",
+    "untitledTraining": "Trénink bez názvu",
+    "untitledActivity": "Aktivita bez názvu",
+    "untitled": "Bez názvu",
+    "titleAll": "Poslední tréninky podle kategorií",
+    "titleCategory": "Poslední tréninky v kategorii {{category}}",
+    "viewMore": "Zobrazit více",
+    "numberOfTrainings": "Počet tréninků",
+    "nTrainings_one": "{{count}} trénink",
+    "nTrainings_few": "{{count}} tréninky",
+    "nTrainings_many": "{{count}} tréninku",
+    "nTrainings_other": "{{count}} tréninků",
+    "empty": "Žádné tréninky. Propojte Stravu nebo nahrajte soubory FIT a uvidíte svá tréninková data."
+  },
+  "sportInline": {
+    "bike": "kolo",
+    "run": "běh",
+    "swim": "plavání"
+  },
+  "zoneDist": {
+    "title": "Rozložení zón",
+    "periods": {
+      "wk": "Týd.",
+      "lastWk": "Min. týd.",
+      "m1": "1 měs.",
+      "m3": "3 měs.",
+      "m6": "6 měs.",
+      "m12": "12 měs."
+    },
+    "polarized": "Polarizovaný",
+    "zone2Focus": "Důraz na zónu 2",
+    "pyramidal": "Pyramidový",
+    "thresholdHeavy": "Hodně prahu",
+    "noSessions": "V tomto období nejsou žádné tréninky.",
+    "noHrZones": "Pro sport {{sport}} nejsou nastavené tepové zóny — nastaví je laktátový test.",
+    "noPowerZones": "Pro sport {{sport}} nejsou nastavené zóny výkonu nebo tempa — nastaví je laktátový test.",
+    "noHrZonesAll": "Pro tyto sporty nejsou nastavené tepové zóny — nastaví je laktátový test.",
+    "noPowerZonesAll": "Pro tyto sporty nejsou nastavené zóny výkonu nebo tempa — nastaví je laktátový test.",
+    "nothingPlaceable": "V tomto období není zaznamenáno nic, co by šlo zařadit do zóny.",
+    "time": "Čas: {{value}}",
+    "share": "Podíl: {{value}} %",
+    "sessShort": "{{n}} trén.",
+    "estimatedHint": "Tyto tréninky nemají uložená kola, takže se každý počítá celý podle průměru — tvrdý trénink padne do jedné zóny místo do několika.",
+    "estimated": "odhad",
+    "fromLapsHint": "Načteno z kol jednotlivých tréninků. Sekundové záznamy dají jemnější rozdělení; ještě se stahují ze Stravy.",
+    "fromLaps": "z kol",
+    "tracesHint": "Strava jich při každém načtení stránky pošle jen pár, takže se to zpřesní při každém návratu.",
+    "tracesLoading": "ještě se načítá {{n}} záznamů",
+    "noData": "Pro toto období nejsou data o zónách",
+    "uploadFit": "Nahrajte soubory FIT s daty o výkonu.",
+    "recordHr": "Zaznamenávejte tréninky s daty TF.",
+    "avgMetric": "Prům. {{metric}}:",
+    "updating": "Aktualizuje se…"
+  },
+  "glossaryTerms": {
+    "formFitness": {
+      "title": "Forma a kondice",
+      "description": "Graf Forma a kondice v LaChart pomáhá sledovat a odhadovat vaši kondici, únavu a formu napříč všemi sporty (kolo, běh, plavání). Hodnoty se počítají z Training Stress Score (TSS) všech vašich aktivit.",
+      "calculation": "Kondice, únava a forma se počítají z klouzavých průměrů denního TSS (Training Stress Score). Výpočet začíná u vaší nejstarší aktivity v databázi, aby se hodnoty načítaly správně.",
+      "fitnessTerm": "Kondice",
+      "fitnessDef": "Kondice vyjadřuje dlouhodobě nastřádanou výkonnost. Počítá se jako klouzavý průměr denního TSS za posledních 42 dní (včetně dnů volna s 0 TSS). Roste pozvolna při pravidelném tréninku a ukazuje celkovou tréninkovou kapacitu. Když delší dobu netrénujete, pomalu klesá. Vysoká kondice = velká vytrvalostní kapacita.",
+      "fatigueTerm": "Únava",
+      "fatigueDef": "Únava vyjadřuje krátkodobou únavu z posledních tréninků. Počítá se jako klouzavý průměr denního TSS za posledních 7 dní (včetně dnů volna s 0 TSS). Po těžkých trénincích rychle roste a v náročných obdobích se sčítá. Po pár dnech lehčího tréninku nebo odpočinku zase rychle klesá. Únava reaguje mnohem rychleji než kondice. Vysoká únava zhoršuje výkon, i když je kondice vysoká.",
+      "formTerm": "Forma",
+      "formDef": "Forma ukazuje, jak jste právě připraveni podat výkon. Počítá se: Forma = Kondice - Únava. Kladná forma (+20 až +40) znamená vrchol formy (připraveni na závod). Mírně kladná forma (+5 až +15) znamená svěžest a připravenost na kvalitní trénink. Kolem nuly (0 až -10) je běžný tréninkový stav. Záporná forma (-10 až -30) značí těžké tréninkové období. Velmi záporná forma (< -30) upozorňuje na riziko přetížení. Před závodem chcete formu kladnou. Během tréninku bývá často záporná."
+    },
+    "trainingLoad": {
+      "title": "Tréninková zátěž",
+      "description": "Tréninková zátěž je součet Training Stress Score (TSS) ze všech aktivit v daném týdnu. Ukazuje, jak tvrdě jste každý týden trénovali ve všech sportech (kolo, běh, plavání).",
+      "calculation": "Týdenní tréninková zátěž je součet TSS všech aktivit v týdnu (pondělí až neděle). TSS se počítá z dat o výkonu/tempu a z vašich osobních zón v profilu (FTP na kole, prahové tempo u běhu/plavání).",
+      "additional": "LaChart pro každý týden počítá optimální rozsah zátěže podle vašeho předchozího tréninku (průměr posledních 4 týdnů). Trénink v optimálním rozsahu (80-120 % průměru) pomáhá kondici udržet a zlepšovat. Zátěž můžete filtrovat podle sportu (vše, kolo, běh, plavání)."
+    },
+    "trainingStatus": {
+      "title": "Tréninkový stav",
+      "description": "Tréninkový stav hodnotí váš týdenní tréninkový pokrok a ukazuje, jak přínosný trénink byl. Porovnává skutečnou zátěž (týdenní TSS) v aktuálním týdnu s optimálním rozsahem zátěže, který vychází z posledních 4 týdnů tréninku.",
+      "calculation": "Optimální rozsah zátěže je 80-120 % průměrného týdenního TSS za poslední 4 týdny (bez aktuálního týdne). TSS aktuálního týdne se s tímto rozsahem porovná a podle toho se určí tréninkový stav.",
+      "overreachingName": "Přetížení",
+      "overreachingDesc": "Tréninková zátěž je příliš vysoká a tělo potřebuje regeneraci. Zařaďte lehčí, regenerační aktivity.",
+      "productiveName": "Produktivní",
+      "productiveDesc": "Trénink měl pozitivní efekt a zvýšil vaši kondici.",
+      "maintainingName": "Udržování",
+      "maintainingDesc": "Zátěž stačí na udržení kondice.",
+      "recoveryName": "Regenerace",
+      "recoveryDesc": "Nižší zátěž po období intenzivnějšího tréninku.",
+      "detrainingName": "Ztráta kondice",
+      "detrainingDesc": "Tréninková zátěž je příliš nízká a kondice klesá."
+    },
+    "np": {
+      "title": "Normalized Power® (NP)",
+      "description": "Normalized Power (NP) je vážený průměrný výkon, který lépe než průměrný výkon vystihuje fyziologickou náročnost proměnlivé jízdy. Zohledňuje, že tělo reaguje jinak na rovnoměrnou zátěž a jinak na zátěž kolísavou.",
+      "calculation": "NP se počítá z 30sekundového klouzavého průměru, který se umocní na čtvrtou, zprůměruje a nakonec se z něj udělá čtvrtá odmocnina. Větší váhu tak dostávají úseky s vysokým výkonem, které tělo zatěžují víc."
+    },
+    "maxPower": {
+      "title": "Maximální výkon",
+      "description": "Maximální výkon je nejvyšší výkon, kterého jste během tréninku nebo aktivity dosáhli. Vyjadřuje váš špičkový výkon pro danou dobu.",
+      "calculation": "Maximální výkon je jednoduše nejvyšší zaznamenaná hodnota výkonu ze všech datových bodů aktivity."
+    },
+    "ftp": {
+      "title": "Functional Threshold Power (FTP)",
+      "description": "Functional Threshold Power (FTP) je nejvyšší výkon, který dokážete udržet přibližně hodinu. Je to klíčová hodnota pro určení tréninkových zón a sledování zlepšení.",
+      "calculation": "FTP se obvykle určuje 20minutovou nebo 60minutovou časovkou, případně se odhaduje z vašich výkonových zón a tréninkové historie."
+    },
+    "tss": {
+      "title": "Training Stress Score® (TSS)",
+      "description": "Training Stress Score (TSS) měří celkovou tréninkovou zátěž (stres pro tělo) jednoho tréninku. Zohledňuje intenzitu i délku aktivity. 100 bodů TSS odpovídá hodině tréninku na prahové intenzitě (FTP na kole, prahové tempo u běhu/plavání).",
+      "calculation": "TSS se pro každý sport počítá jinak:\n• Kolo: TSS = (sekundy × NP²) / (FTP² × 3600) × 100\n• Běh: TSS = (sekundy × (prahové tempo/průměrné tempo)²) / 3600 × 100\n• Plavání: TSS = (sekundy × (prahové tempo/průměrné tempo)²) / 3600 × 100\n\nLaChart pro přesný výpočet TSS používá vaše osobní zóny z profilu (FTP, prahové tempo). Když zóny chybí, použije náhradní hodnoty.",
+      "additional": "TSS pomáhá odhadnout, kolik regenerace je po aktivitě potřeba:\n• 0 - 150: Nízká zátěž, do druhého dne obvykle zregenerováno\n• 150 - 300: Střední zátěž, druhý den možná únava, třetí den pryč\n• 300 - 450: Vysoká zátěž, únava i po dvou dnech\n• 450+: Velmi vysoká zátěž, únava nejspíš několik dní"
+    },
+    "intensityFactor": {
+      "title": "Intensity Factor® (IF)",
+      "description": "Intensity Factor (IF) udává, jak intenzivní jízda byla vzhledem k vašemu Functional Threshold Power (FTP).",
+      "calculation": "IF = Normalized Power / FTP. IF 1,0 znamená, že jste celou jízdu jeli na úrovni FTP. Hodnoty nad 1,0 značí velmi intenzivní jízdu, hodnoty pod 1,0 mírnější úsilí."
+    },
+    "variabilityIndex": {
+      "title": "Index variability",
+      "description": "Index variability (VI) měří, jak moc váš výkon během jízdy kolísal. Porovnává Normalized Power s průměrným výkonem.",
+      "calculation": "VI = Normalized Power / průměrný výkon. VI 1,0 znamená rovnoměrný výkon. Vyšší hodnoty značí kolísavější výkon, který při stejném průměru obvykle znamená větší fyziologickou zátěž."
+    },
+    "efficiencyFactor": {
+      "title": "Faktor efektivity",
+      "description": "Faktor efektivity (EF) je poměr Normalized Power a průměrné tepové frekvence. Ukazuje, jak efektivně vytváříte výkon vzhledem k tepové frekvenci.",
+      "calculation": "EF = Normalized Power / průměrná tepová frekvence. Vyšší hodnoty znamenají lepší efektivitu, tedy vyšší výkon při stejné tepové frekvenci."
+    },
+    "aerobicDecoupling": {
+      "title": "Aerobní decoupling",
+      "description": "Aerobní decoupling měří, jak moc při rovnoměrné zátěži tepová frekvence vůči výkonu postupně stoupá. Vypovídá o aerobní kondici a vytrvalostní kapacitě.",
+      "calculation": "Aerobní decoupling = (TF ve druhé polovině / TF v první polovině) - 1. Hodnoty blízko 0 značí dobrou aerobní kondici, vyšší hodnoty únavu nebo slabší aerobní základ."
+    },
+    "hrTss": {
+      "title": "Heart Rate Stress Score (hrTSS)",
+      "description": "Heart Rate Stress Score (hrTSS) je obdoba TSS, jen se počítá z tepové frekvence místo výkonu. Měří tréninkovou zátěž podle tepových zón.",
+      "calculation": "hrTSS počítá skóre zátěže z vašich tepových zón a času stráveného v každé z nich. Je to náhrada výkonového TSS pro aktivity bez dat o výkonu."
+    },
+    "trimp": {
+      "title": "Training Impulse (TRIMP)",
+      "description": "Training Impulse (TRIMP) je způsob, jak vyčíslit tréninkovou zátěž podle tepové frekvence. Zohledňuje délku i intenzitu zátěže.",
+      "calculation": "TRIMP = doba × průměrná tepová frekvence × tepová rezerva. Výsledkem je jedno číslo, které vyjadřuje celkovou zátěž tréninku."
+    },
+    "powerToWeight": {
+      "title": "Poměr výkonu a hmotnosti",
+      "description": "Poměr výkonu a hmotnosti je váš výkon vydělený tělesnou hmotností. Je klíčový pro výkon ve stoupáních i pro cyklistickou výkonnost celkově.",
+      "calculation": "Poměr výkonu a hmotnosti = výkon (watty) / hmotnost (kg). Vyšší hodnoty znamenají lepší výkonnost, hlavně ve stoupáních a při zrychlení."
+    },
+    "powerProfile": {
+      "title": "Výkonový profil",
+      "description": "Výkonový profil ukazuje vaše nejlepší výkony pro různě dlouhé úseky (např. 5 sekund, 1 minuta, 5 minut, 20 minut, 1 hodina). Pomáhá odhalit silné a slabé stránky.",
+      "calculation": "Výkonový profil vzniká rozborem všech vašich aktivit, ve kterých se pro každou dobu najde nejvyšší výkon."
+    },
+    "powerCurveRecency": {
+      "title": "Aktuálnost výkonové křivky",
+      "description": "Aktuálnost výkonové křivky ukazuje, jak si vaše současné výkony stojí proti vašim historickým maximům. Pomáhá sledovat aktuální trend výkonnosti.",
+      "calculation": "Porovnává nejlepší výkony z nedávného období (např. posledních 30 dní) s vašimi historickými maximy pro stejné doby."
+    },
+    "lactateThreshold": {
+      "title": "Laktátový práh",
+      "description": "Laktátový práh (LT) je intenzita zátěže, od které se laktát v krvi začíná rychle hromadit. Představuje přechod z aerobního do anaerobního metabolismu.",
+      "calculation": "Laktátový práh se obvykle určuje jako bod, kde laktát výrazně stoupne nad klidovou hodnotu, většinou kolem 2-4 mmol/L podle jedince."
+    },
+    "lt1": {
+      "title": "Laktátový práh 1 (LT1)",
+      "description": "Laktátový práh 1 (LT1), známý také jako aerobní práh, je první výrazný vzestup laktátu v krvi nad klidovou hodnotu. Je to horní hranice čistě aerobního metabolismu.",
+      "calculation": "LT1 se obvykle určuje jako bod, kde laktát stoupne přibližně o 2,0 mmol/L nad klidovou hodnotu nebo se od ní zřetelně odchýlí."
+    },
+    "lt2": {
+      "title": "Laktátový práh 2 (LT2)",
+      "description": "Laktátový práh 2 (LT2), známý také jako anaerobní práh nebo maximální laktátový setrvalý stav (MLSS), je nejvyšší intenzita, při které jsou tvorba a odbourávání laktátu v rovnováze.",
+      "calculation": "LT2 se obvykle určuje jako bod, kde laktát dosáhne přibližně 4,0 mmol/L nebo kde se hromadění laktátu podruhé výrazně zrychlí."
+    },
+    "obla": {
+      "title": "OBLA (Onset of Blood Lactate Accumulation)",
+      "description": "OBLA je intenzita zátěže, při které laktát v krvi dosáhne stanovené hodnoty (obvykle 2,0, 2,5, 3,0 nebo 3,5 mmol/L). Používá se k určení tréninkových zón a hodnocení kondice.",
+      "calculation": "OBLA se určuje jako výkon nebo tempo, při kterém laktát během stupňovaného testu dosáhne stanovené koncentrace."
+    },
+    "baselineLactate": {
+      "title": "Klidový laktát",
+      "description": "Klidový laktát je koncentrace laktátu v krvi v klidu, měřená před zátěží. Slouží jako výchozí bod pro hodnocení nárůstu laktátu při zátěži.",
+      "calculation": "Klidový laktát se měří v klidu, před začátkem zátěže. Běžné klidové hodnoty bývají mezi 0,5 a 2,0 mmol/L."
+    },
+    "lactateCurve": {
+      "title": "Laktátová křivka",
+      "description": "Laktátová křivka je graf koncentrace laktátu v krvi v závislosti na intenzitě zátěže (výkon nebo tempo). Pomáhá určit prahy a tréninkové zóny.",
+      "calculation": "Laktátová křivka vzniká vynesením hodnot laktátu z několika intenzit zátěže. K vyhlazení křivky a nalezení klíčových bodů zlomu se často používá polynomická regrese."
+    },
+    "lactateTesting": {
+      "title": "Laktátové testování",
+      "description": "Laktátové testování hodnotí kondici měřením laktátu v krvi při různých intenzitách zátěže. Pomáhá určit tréninkové zóny a sledovat zlepšení.",
+      "calculation": "Při laktátovém testu sportovec absolvuje stupně s rostoucí intenzitou (např. intervaly po 3-5 minutách). Po každém stupni se změří laktát v krvi a z hodnot vznikne laktátová křivka."
+    },
+    "trainingZones": {
+      "title": "Tréninkové zóny",
+      "description": "Tréninkové zóny jsou rozsahy intenzity, podle kterých se staví trénink. Obvykle vycházejí z laktátových prahů, tepové frekvence nebo výkonu/tempa. Díky zónám trénujete v intenzitě, která vede k požadované adaptaci.",
+      "calculation": "Tréninkové zóny se počítají z laktátových prahů (LT1 a LT2). Zóna 1 je pod LT1, zóna 2 na úrovni LT1, zóna 3 mezi LT1 a LT2, zóna 4 na úrovni LT2 a zóna 5 nad LT2."
+    }
+  },
+  "stats": {
+    "intervalNumber": "Interval č. {{n}}",
+    "work": "Zátěž",
+    "allSessions": "Všechny tréninky",
+    "lactateTested": "S měřením laktátu",
+    "uncategorized": "Bez kategorie",
+    "sessions": "Tréninky",
+    "selectSessions": "Vybrat tréninky",
+    "searchSessions": "Hledat tréninky…",
+    "inCategory": "V kategorii: {{n}}",
+    "selected": "Vybráno: {{n}}",
+    "noSessionsInCategory": "V této kategorii nejsou žádné tréninky",
+    "selectAllClose": "Vybrat vše a zavřít",
+    "title": "Historie tréninků",
+    "visible": "Viditelné",
+    "hideWarmCool": "Skrýt zahřátí a zklidnění",
+    "selectInPicker": "Vyberte nahoře jeden nebo více tréninků",
+    "intervalsShown": "{{shown}}/{{total}} intervalů",
+    "scrollChart": "posuňte graf →",
+    "progress": "Vývoj",
+    "rangeOf": "{{from}}–{{to}} z {{total}}",
+    "nTrainings_one": "{{count}} trénink",
+    "nTrainings_few": "{{count}} tréninky",
+    "nTrainings_many": "{{count}} tréninku",
+    "nTrainings_other": "{{count}} tréninků",
+    "intervalsCount_one": "{{count}} interval",
+    "intervalsCount_few": "{{count}} intervaly",
+    "intervalsCount_many": "{{count}} intervalu",
+    "intervalsCount_other": "{{count}} intervalů"
+  }
+}

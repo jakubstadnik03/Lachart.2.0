@@ -1,0 +1,427 @@
+{
+  "appleHealth": {
+    "connectHint": "Verbinde Apple Health in den Einstellungen, um Ruhepuls, Schlaf und HRV zu sehen.",
+    "lowHr": "Tiefster Puls"
+  },
+  "formTeaser": {
+    "empty": "Sobald dein Training aus Strava, Garmin oder Apple Health synchronisiert ist, berechnet LaChart jeden Tag, wie frisch du bist."
+  },
+  "healthEpisode": {
+    "noRunning": "Kein Laufen",
+    "title": "Gesundheit",
+    "more": "+{{count}} weitere",
+    "medical": "Lass das vor deiner nächsten Einheit abklären.",
+    "volumePct": "{{pct}} % des Umfangs vor der Verletzung",
+    "weeklyCeiling": "Wochenlimit",
+    "speedCap": "Tempolimit {{pct}} %",
+    "sessionsPerWeek": "Einheiten / Woche",
+    "checkIn": "Check-in"
+  },
+  "newTest": {
+    "selectAthlete": "Wähle zuerst einen Athleten – Tester-Konten können keine Tests für sich selbst speichern.",
+    "noAthlete": "Der Athlet für diesen Test konnte nicht ermittelt werden.",
+    "saveFailed": "Test konnte nicht gespeichert werden",
+    "eyebrow": "Labortest",
+    "title": "Neuer Test",
+    "saving": "Test wird gespeichert…"
+  },
+  "dismiss": "Schließen",
+  "checklist": {
+    "title": "Erste Schritte",
+    "connect": {
+      "label": "Datenquelle verbinden",
+      "desc": "Strava, Garmin oder Apple Health"
+    },
+    "zones": {
+      "label": "Trainingszonen festlegen",
+      "desc": "LT1, LT2 und max. HF – aus einem Test oder von Hand",
+      "cta": "Zonen festlegen"
+    },
+    "plan": {
+      "label": "Einheit planen",
+      "desc": "Plane deine Woche im Planer",
+      "cta": "Planen"
+    },
+    "athlete": {
+      "label": "Athleten einladen",
+      "desc": "Betreue und verfolge deine Athleten",
+      "cta": "Einladen"
+    }
+  },
+  "trialOffer": {
+    "headlineTest": "Deine Zonen messen dein Training. Sieh dir den Rest an.",
+    "headlineNoTest": "Dein Training ist da. Jetzt plane es.",
+    "bulletHistory": "Deine gesamte Testhistorie, nicht nur der letzte Test",
+    "bulletCalendar": "Plane deine Woche im Kalender",
+    "bulletForm": "Form, Fitness und Ermüdung nach jeder Einheit im Blick",
+    "bulletWatch": "Strukturierte Einheiten direkt auf deine Uhr",
+    "bulletAthletes": "Unbegrenzt viele Athleten in einem Kader",
+    "start": "{{days}} Tage kostenlos starten",
+    "terms": "{{days}} Tage kostenlos, danach {{price}} pro Monat. Kündige jederzeit vor Ablauf und es wird nichts berechnet. Die Testphase startet auf lachart.net in deinem Browser."
+  },
+  "connectModal": {
+    "appleHealthError": "Apple Health konnte nicht gelesen werden. Aktiviere in Health → Profil → Apps → LaChart Schlaf, Ruhepuls und HRV und versuche es erneut.",
+    "title": "Verbinde deine Daten",
+    "subtitle": "Synchronisiere Aktivitäten und Trainingshistorie aus Strava oder Garmin – Runden, Pace, Herzfrequenz und mehr.",
+    "subtitleAppleHealth": "Füge Apple Health für Schlaf, Ruhepuls und HRV-Erholung hinzu.",
+    "openingStrava": "Strava wird geöffnet…",
+    "connectStrava": "Mit Strava verbinden",
+    "openingGarmin": "Garmin wird geöffnet…",
+    "connectGarmin": "Mit Garmin verbinden",
+    "readingAppleHealth": "Apple Health wird gelesen…",
+    "connectAppleHealth": "Apple Health verbinden",
+    "later": "Vielleicht später"
+  },
+  "insights": {
+    "plannedDay": "{{date}} · geplant",
+    "title": "Leistungsübersicht",
+    "prevDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag",
+    "basedOnPlanned": "Basierend auf {{tss}} geplanten TSS",
+    "needZones": "Lege FTP / LT2 und Herzfrequenzzonen fest, um Form & Fitness aus deinen Einheiten freizuschalten.",
+    "setUpZones": "Zonen einrichten"
+  },
+  "weekStrip": {
+    "prevWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "raceDay": "Wettkampftag"
+  },
+  "hero": {
+    "formLast": "Form · letzte {{range}}",
+    "helpAria": "Was bedeuten Fitness, Ermüdung und Form?",
+    "viewStatus": "Status",
+    "viewFormChart": "Formkurve",
+    "noData": "Noch keine Daten",
+    "legendCtl": "CTL (Fitness)",
+    "legendAtl": "ATL (Ermüdung)",
+    "legendTsb": "TSB (Form)"
+  },
+  "zoneDist": {
+    "polarized": "Polarisiert",
+    "zone2Focus": "Fokus Zone 2",
+    "thresholdHeavy": "Schwellenlastig",
+    "pyramidal": "Pyramidal",
+    "all": "Alle",
+    "title": "Zeit in Zonen",
+    "rangeWeek": "Woche",
+    "rangeLastWeek": "Vorwoche",
+    "rangeMonth": "Monat",
+    "rangeLastMonth": "Vormonat",
+    "empty": {
+      "title": "Keine Zonendaten",
+      "power": "Lade FIT-Dateien mit Leistungsdaten hoch, um Leistungszonen zu sehen",
+      "all": "Lade FIT-Dateien hoch oder mach einen Laktattest, um Zonen zu verfolgen",
+      "sport": "Keine Zonendaten ({{sport}}) für diesen Zeitraum"
+    },
+    "time": "Zeit",
+    "share": "Anteil"
+  },
+  "zones": {
+    "z1": {
+      "name": "Erholung",
+      "desc": "Sehr lockere Belastung. Fördert Durchblutung und aktive Erholung und baut die aerobe Basis bei minimaler Ermüdung auf."
+    },
+    "z2": {
+      "name": "Grundlage",
+      "desc": "Angenehmes aerobes Tempo. Das Fundament der Ausdauerentwicklung – Fettstoffwechsel, Mitochondriendichte."
+    },
+    "z3": {
+      "name": "Tempo",
+      "desc": "Mittel bis hart. Entwickelt Laktatschwelle und Kraftausdauer. Sparsam neben Z2-Training einsetzen."
+    },
+    "z4": {
+      "name": "Schwelle",
+      "desc": "Harte Belastung um LT2. Hebt die anaerobe Schwelle und verbessert die Fähigkeit, hohe Leistung/Pace zu halten."
+    },
+    "z5": {
+      "name": "VO2max",
+      "desc": "Maximale Belastung. Steigert VO₂max und neuromuskuläre Leistung. Nur kurze Intervalle – sehr hoher Erholungsbedarf."
+    }
+  },
+  "weekly": {
+    "shareLabel": "Wochenübersicht",
+    "shareAria": "Diese Woche teilen",
+    "time": "Zeit",
+    "dist": "Dist.",
+    "sessions": "Einheiten",
+    "balance": "Trainingsbilanz",
+    "helpAria": "Was bedeuten Form, Fitness und Ermüdung?",
+    "whatIsThis": "Was ist das?",
+    "status": {
+      "achieved": "Erreicht",
+      "onTarget": "Im Plan",
+      "building": "Im Aufbau",
+      "below": "Unter Plan",
+      "notStarted": "Nicht begonnen"
+    },
+    "dailyTss": "TSS pro Tag",
+    "dailyTime": "Zeit pro Tag",
+    "dailyDistance": "Distanz pro Tag"
+  },
+  "sport": {
+    "bike": "Rad",
+    "run": "Lauf",
+    "swim": "Schwimmen"
+  },
+  "carousel": {
+    "vsLastWeek": "— vs. Vorwoche",
+    "ofPlanned": "von {{planned}}",
+    "backToThisWeek": "Zurück zu dieser Woche",
+    "shareAria": "Wochenübersicht teilen",
+    "activities": "Aktivitäten",
+    "bySport": "{{week}} · nach Sportart",
+    "load": "{{week}} · Belastung",
+    "avgPerDay": "Ø/Tag",
+    "cardAria": "Karte {{n}}"
+  },
+  "lastTest": {
+    "notEnoughData": "Zu wenig Daten",
+    "noCurve": "Keine Kurvendaten",
+    "emptyTitle": "Letzter Labortest",
+    "empty": "Noch keine Tests erfasst",
+    "trendTitle": "Schwellentrend",
+    "trendSubtitle": "LT1 & LT2 im Zeitverlauf",
+    "thresholdCaps": "SCHWELLE",
+    "aerobicCaps": "AEROB",
+    "nowTitle": "Wo du jetzt stehst",
+    "measuredTitle": "Letzter Laktattest",
+    "estimatedFrom_one": "Geschätzt aus {{count}} Einheit seit {{date}}",
+    "estimatedFrom_other": "Geschätzt aus {{count}} Einheiten seit {{date}}",
+    "stages_one": "{{count}} Stufe",
+    "stages_other": "{{count}} Stufen",
+    "viewNow": "Jetzt",
+    "viewTested": "Getestet",
+    "reviewed": "Geprüft",
+    "baseLa": "Basis-LA",
+    "peakLa": "Max. LA",
+    "zonesHeader": "Zonen · {{metric}} · HF",
+    "openFull": "Ganzen Test öffnen",
+    "trendFooter_one": "Letzter {{count}} Test · <b>{{pct}}</b> LT2 in 90 Tagen",
+    "trendFooter_other": "Letzte {{count}} Tests · <b>{{pct}}</b> LT2 in 90 Tagen"
+  },
+  "editor": {
+    "plannedAvgSpeed": "Geplante Ø-Geschw.",
+    "plannedAvgPace": "Geplante Ø-Pace",
+    "errDuration": "Gib ein, wie lange es gedauert hat.",
+    "errTss": "Gib einen TSS ein – ohne Leistung oder HF lässt er sich nicht berechnen.",
+    "errSave": "Speichern nicht möglich.",
+    "errPairing": "Verknüpfung konnte nicht geändert werden.",
+    "errSaveFailed": "Speichern fehlgeschlagen",
+    "errDeleteFailed": "Löschen fehlgeschlagen",
+    "eyebrowLinked": "Geplant · verknüpft",
+    "eyebrow": "Geplante Einheit",
+    "untitled": "Ohne Titel",
+    "editInPlanner": "Im Planer bearbeiten",
+    "enterDone": "+ Eintragen, was du wirklich gemacht hast",
+    "saveCompleted": "Als erledigt speichern",
+    "openCompleted": "Absolvierte Aktivität öffnen",
+    "pairedSession": "Verknüpfte Einheit",
+    "pairWith": "Mit einer Einheit verknüpfen",
+    "activity": "Aktivität",
+    "unpair": "Trennen",
+    "pairDifferent": "Mit einer anderen Einheit verknüpfen",
+    "pair": "Verknüpfen",
+    "structure": "Aufbau der Einheit",
+    "titlePlaceholder": "z. B. Schwelle 4×8'",
+    "category": "Kategorie",
+    "noCategory": "Keine Kategorie",
+    "commentLabel": "Kommentar · erscheint auf der Kalenderkarte",
+    "commentPlaceholder": "z. B. 3×30 LT1",
+    "descLabel": "Beschreibung / Trainernotizen",
+    "descPlaceholder": "Fokus, Kontext, Gefühl…",
+    "editSteps": "Schritte & Vorlagen bearbeiten",
+    "buildSession": "Einheit aufbauen – Schritte, Vorlagen",
+    "exportZwo": "ZWO exportieren",
+    "exportTcx": "TCX exportieren",
+    "exportFailed": "Export fehlgeschlagen",
+    "exportFailedMsg": "Export fehlgeschlagen: {{msg}}",
+    "startWorkout": "Einheit starten",
+    "confirmDelete": "Bestätigen?",
+    "autosaveHint": "Änderungen werden automatisch gespeichert"
+  },
+  "teasers": {
+    "freeTests": "Gratis-Tests",
+    "yourLt2Value": "Dein LT2: {{value}}",
+    "allUsed": "Alle Gratis-Tests sind aufgebraucht",
+    "limitHintBike": "Aus deinem Radtest vom {{date}}. Erst der nächste Test zeigt, ob er sich verschoben hat.",
+    "limitHintRun": "Aus deinem Lauftest vom {{date}}. Erst der nächste Test zeigt, ob er sich verschoben hat.",
+    "limitHintSwim": "Aus deinem Schwimmtest vom {{date}}. Erst der nächste Test zeigt, ob er sich verschoben hat.",
+    "limitHintNone": "Deine Tests bleiben so oder so hier. Für den nächsten brauchst du Premium.",
+    "daysAgoLabel_one": "Tag her",
+    "daysAgoLabel_other": "Tage her",
+    "lt2OnTestDay": "LT2 am Testtag: {{value}}",
+    "yourLastTest": "Dein letzter Test",
+    "sinceMoved": "Dein Training seitdem hat ihn wahrscheinlich verschoben.",
+    "sinceFresh": "Jede Einheit, die du ab jetzt synchronisierst, wird an diesem Test gemessen.",
+    "benchEmptyBike": "Füge einen Radtest mit klaren Schwellen hinzu und LaChart ordnet ihn unter den echten Laktattests anderer Athleten ein.",
+    "benchEmptyRun": "Füge einen Lauftest mit klaren Schwellen hinzu und LaChart ordnet ihn unter den echten Laktattests anderer Athleten ein.",
+    "benchEmptySwim": "Füge einen Schwimmtest mit klaren Schwellen hinzu und LaChart ordnet ihn unter den echten Laktattests anderer Athleten ein.",
+    "yourLt2": "Dein LT2",
+    "benchHintBike": "Aus deinem letzten Radtest. Wo liegst du damit unter den anderen LaChart-Athleten?",
+    "benchHintRun": "Aus deinem letzten Lauftest. Wo liegst du damit unter den anderen LaChart-Athleten?",
+    "benchHintSwim": "Aus deinem letzten Schwimmtest. Wo liegst du damit unter den anderen LaChart-Athleten?",
+    "profileEmpty": "Sobald deine Radfahrten und Läufe synchronisiert sind, erstellt LaChart daraus dein Leistungs- oder Pace-Profil.",
+    "bestAvgPace": "Beste Ø-Pace",
+    "bestAvg": "Bester Ø",
+    "runs": "Läufe",
+    "rides": "Fahrten",
+    "runsInView_one": "{{count}} Lauf in dieser Ansicht",
+    "runsInView_other": "{{count}} Läufe in dieser Ansicht",
+    "ridesInView_one": "{{count}} Fahrt in dieser Ansicht",
+    "ridesInView_other": "{{count}} Fahrten in dieser Ansicht",
+    "bestHintRide": "Dein bester Einheiten-Durchschnitt.",
+    "bestHintRideDate": "Dein bester Einheiten-Durchschnitt, {{date}}.",
+    "bestHintRun": "Dein bester Einheiten-Durchschnitt über 3 km+.",
+    "bestHintRunDate": "Dein bester Einheiten-Durchschnitt über 3 km+, {{date}}.",
+    "profileEnough": "Genug, um dein Profil zu zeichnen."
+  },
+  "trackerPrompt": {
+    "caption": "Aus dem gerade gespeicherten Test",
+    "lt1": "LT1 · aerob",
+    "lt2": "LT2 · anaerob"
+  },
+  "verdict": {
+    "title": "Fazit",
+    "latest": "Zuletzt",
+    "hide": "Details ausblenden",
+    "more": "Bestwert, Effizienz & Prognose",
+    "vsLast": "vs. letzte",
+    "bestEver": "Bestwert",
+    "efficiency": "Effizienz",
+    "needsPowerHr": "braucht Leistung + HF",
+    "nextSession": "Nächste Einheit",
+    "needsSessions": "braucht 3+ Einheiten"
+  },
+  "benchmark": {
+    "top": "Top {{pct}} %",
+    "betterThan": "Besser als {{pct}} %",
+    "median": "Median {{value}}",
+    "title": "Community-Vergleich",
+    "all": "Alle",
+    "subtitle": "{{sport}} · echte Laktattests aus der LaChart-Community",
+    "loading": "Community-Daten werden geladen…",
+    "notEnough": "Noch zu wenige Athleten",
+    "pending": "Community-Daten werden geladen – schau bald wieder vorbei.",
+    "lt2Title": "LT2 · Anaerobe Schwelle",
+    "lt1Title": "LT1 · Aerobe Schwelle",
+    "ratioTitle": "Intensitätsverhältnis LT1 / LT2",
+    "saveTest": "Speichere einen Laktattest mit 4+ Stufen, um deine Position zu sehen.",
+    "subtitleCount_one": "{{sport}} · neuester Laktattest von {{count}} Athlet",
+    "subtitleCount_other": "{{sport}} · neuester Laktattest von {{count}} Athleten",
+    "insufficientBike_one": "Bisher {{count}} Rad-Athlet – der Vergleich startet ab {{min}}. Probier den Filter „Alle“ oder schau bald wieder vorbei.",
+    "insufficientBike_other": "Bisher {{count}} Rad-Athleten – der Vergleich startet ab {{min}}. Probier den Filter „Alle“ oder schau bald wieder vorbei.",
+    "insufficientRun_one": "Bisher {{count}} Lauf-Athlet – der Vergleich startet ab {{min}}. Probier den Filter „Alle“ oder schau bald wieder vorbei.",
+    "insufficientRun_other": "Bisher {{count}} Lauf-Athleten – der Vergleich startet ab {{min}}. Probier den Filter „Alle“ oder schau bald wieder vorbei.",
+    "insufficientSwim_one": "Bisher {{count}} Schwimm-Athlet – der Vergleich startet ab {{min}}. Probier den Filter „Alle“ oder schau bald wieder vorbei.",
+    "insufficientSwim_other": "Bisher {{count}} Schwimm-Athleten – der Vergleich startet ab {{min}}. Probier den Filter „Alle“ oder schau bald wieder vorbei."
+  },
+  "predicted": {
+    "confidence": {
+      "high": "gut belegt",
+      "medium": "ordentlich belegt",
+      "low": "grobe Schätzung"
+    },
+    "zones": {
+      "z1": "Erholung",
+      "z2": "Aerob",
+      "z3": "Tempo",
+      "z4": "Schwelle",
+      "z5": "VO₂max"
+    },
+    "derived": "abgeleitet",
+    "typical": "(typisch)",
+    "noTestBike": "Noch kein Radtest",
+    "noTestRun": "Noch kein Lauftest",
+    "emptyBike": "Auch für eine Schätzung deiner Schwellen reicht es noch nicht. Trag deine FTP im Profil ein oder füge einen Laktattest hinzu – dann wird das deine Kurve.",
+    "emptyRun": "Auch für eine Schätzung deiner Schwellen reicht es noch nicht. Trag deine Schwellen-Pace im Profil ein oder füge einen Laktattest hinzu – dann wird das deine Kurve.",
+    "addLactateTest": "Laktattest hinzufügen",
+    "title": "Deine geschätzte Kurve",
+    "explainSourceHr": "Du hast noch keinen Laktattest eingetragen – das ist die Kurve, die dein Training nahelegt. Die Schwellen stammen aus {{source}}, die Herzfrequenzen aus einem typischen Prozentsatz deines Maximums. Die Laktatwerte folgen der Populationskurve mit Anker bei 4 mmol – nicht deinem Blut, deshalb ist die Linie gestrichelt.",
+    "explainSource": "Du hast noch keinen Laktattest eingetragen – das ist die Kurve, die dein Training nahelegt. Die Schwellen stammen aus {{source}}. Die Laktatwerte folgen der Populationskurve mit Anker bei 4 mmol – nicht deinem Blut, deshalb ist die Linie gestrichelt.",
+    "explainHr": "Du hast noch keinen Laktattest eingetragen – das ist die Kurve, die dein Training nahelegt. Die Herzfrequenzen stammen aus einem typischen Prozentsatz deines Maximums. Die Laktatwerte folgen der Populationskurve mit Anker bei 4 mmol – nicht deinem Blut, deshalb ist die Linie gestrichelt.",
+    "explain": "Du hast noch keinen Laktattest eingetragen – das ist die Kurve, die dein Training nahelegt. Die Laktatwerte folgen der Populationskurve mit Anker bei 4 mmol – nicht deinem Blut, deshalb ist die Linie gestrichelt.",
+    "doTheTest": "<b>Mach den Test, dann ist es keine Schätzung mehr.</b> Eine echte Kurve macht deine Schwellen am Blut fest, und von da an wird jede Einheit daran gemessen – du siehst, wie sich die Kurve bewegt, ohne erneut zu testen.",
+    "addTest": "Test hinzufügen",
+    "refine": "Im Web verfeinern"
+  },
+  "sinceTest": {
+    "modeTraining": "Training",
+    "modeHistory": "Testhistorie",
+    "modeBoth": "Beides",
+    "modeTest": "Nur Test",
+    "legendTestDay": "— — Testtag",
+    "legendTraining": "— aus dem Training",
+    "legendHistory": "— aus der Testhistorie",
+    "title": "Seit deinem Test",
+    "sessionsRead": "{{read}}/{{total}} Einheiten ausgewertet",
+    "readAgainstBike": "Gemessen an deinem letzten Radtest ({{date}}) – nur das Training danach kann zeigen, wo du jetzt stehst.",
+    "readAgainstRun": "Gemessen an deinem letzten Lauftest ({{date}}) – nur das Training danach kann zeigen, wo du jetzt stehst.",
+    "measured": "gemessen",
+    "fromTraining": "aus dem Training",
+    "fromHistory": "aus der Testhistorie",
+    "openFull": "Ganze Auswertung öffnen"
+  },
+  "day": {
+    "comments_one": "{{count}} Kommentar",
+    "comments_other": "{{count}} Kommentare",
+    "feeling": {
+      "great": "Super",
+      "good": "Gut",
+      "ok": "Okay",
+      "tough": "Hart",
+      "rough": "Schlecht"
+    },
+    "planAria": "Einheit für diesen Tag planen",
+    "plan": "Plan",
+    "rpe": "· RPE {{rpe}}/10",
+    "noReflection": "Noch kein Wettkampf-Rückblick – füge ihn über die Dashboard-Karte hinzu.",
+    "training": "Training",
+    "plannedWorkout": "Geplante Einheit",
+    "done": "Erledigt",
+    "planDur": "Plan: {{dur}}",
+    "restDay": "Ruhetag"
+  },
+  "page": {
+    "lapsError": "Strava-Runden konnten nicht automatisch geladen werden – du kannst Zeilen von Hand hinzufügen.",
+    "saveFailed": "Speichern fehlgeschlagen",
+    "backHomeAria": "Zurück zur Startseite",
+    "home": "Start",
+    "overview": "Trainingsübersicht",
+    "overviewHint": "Wochenbelastung, Zeit in Zonen, Wettkämpfe, Zeitleiste",
+    "yourForm": "Deine Form",
+    "yourZones": "Deine Zonen",
+    "noTest": {
+      "title": "Noch kein Laktattest",
+      "body": "Füge deinen ersten Test hinzu und LaChart berechnet LT1, LT2 und Trainingszonen.",
+      "cta": "Test hinzufügen →"
+    },
+    "trackerPrompt": {
+      "title": "Deine Zonen warten",
+      "subtitle": "Du hast Schwellen aus einem Laktattest, aber nichts wird daran gemessen. Verbinde deine Uhr, dann wird es jede Einheit.",
+      "caption": "Aus deinem letzten Test"
+    }
+  },
+  "locks": {
+    "week": {
+      "title": "Deine Woche in Zahlen",
+      "u1": "Geplant vs. absolviert, für jede Woche",
+      "u2": "Belastung nach Sportart und Trainingsstress",
+      "u3": "Eine Wochen-Story zum Teilen"
+    },
+    "races": {
+      "title": "Wettkampf-Countdown",
+      "u1": "Fitness am Wettkampftag vs. heute",
+      "u2": "Ein Tapering, mit einem Tipp in deinen Plan eingebaut"
+    },
+    "daily": {
+      "title": "Täglicher Trainingsstress",
+      "u1": "Trainingsstress für jeden Wochentag, im Vergleich zu deinem Plan"
+    },
+    "form": {
+      "title": "Form & Fitness",
+      "u1": "Fitness und Ermüdung, nach jeder Einheit aktualisiert",
+      "u2": "Dein 90-Tage-Trend, damit du einen Peak kommen siehst",
+      "u3": "Jeder vergangene Tag, um Blöcke zu vergleichen"
+    }
+  }
+}

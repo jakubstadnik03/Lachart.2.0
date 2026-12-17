@@ -10,6 +10,7 @@
 import React from 'react';
 import { MiniWorkoutChart, PlannerSportIcon, plannerSportColor, stepTotalSecs, fmtDuration } from './WorkoutPlanModal';
 import { stepsToLines } from '../../utils/workoutStepsText';
+import { useTranslation } from '../../i18n';
 
 export { stepsToLines, fmtStepSize } from '../../utils/workoutStepsText';
 
@@ -17,13 +18,14 @@ const DOT = { warmup: '#fbbf24', work: '#767EB5', recovery: '#34d399', cooldown:
 
 /** Hover-card body: the bar and the lines. */
 export function WorkoutStepsSummary({ title, sport, steps, note = null }) {
+  const { t } = useTranslation('planner');
   const lines = stepsToLines(steps);
   const total = stepTotalSecs(steps);
   if (!lines.length) {
     return (
       <div>
         {title && <div className="text-xs font-bold text-slate-800 mb-1 truncate">{title}</div>}
-        <div className="text-[11px] text-slate-400">No structured steps — {note || 'a duration or distance only'}.</div>
+        <div className="text-[11px] text-slate-400">{t('stepsPreview.noSteps', { note: note || t('stepsPreview.durationOnly') })}</div>
       </div>
     );
   }

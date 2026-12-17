@@ -4,9 +4,14 @@ import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
 import { resolveLtAnchorsFromTest } from './zoneCalculator';
 import { ScaleIcon } from '@heroicons/react/24/outline';
 import TestSection from './TestSection';
+import { useTranslation, getLanguage } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSport = 'all' }) => {
   const { user } = useAuth();
+  const { t } = useTranslation('testing');
+  // Stored sport ids stay as they are; only the word shown for them is translated.
+  const sportWord = (s) => (s === 'run' ? t('sportLower.run') : s === 'bike' ? t('sportLower.bike') : s === 'swim' ? t('sportLower.swim') : s);
   const [localSportFilter, setLocalSportFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [expanded, setExpanded] = useState(false);
@@ -137,7 +142,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
           onTestSelect(newSelection);
         } else {
           console.log('Cannot add test - different sport');
-          alert('You can only compare tests of the same sport type');
+          alert(t('selector.sameSportOnly'));
         }
       }
     } catch (error) {
@@ -160,7 +165,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
-              All
+              {t('selector.filterAll')}
             </button>
             <button
               onClick={() => {
@@ -174,7 +179,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
-              Run
+              {t('selector.filterRun')}
             </button>
             <button
               onClick={() => {
@@ -188,7 +193,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
-              Bike
+              {t('selector.filterBike')}
             </button>
             <button
               onClick={() => {
@@ -202,7 +207,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
-              Swim
+              {t('selector.filterSwim')}
             </button>
           </div>
   );
@@ -212,15 +217,15 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
       id="compare-tests"
       icon={ScaleIcon}
       tint="sky"
-      title="Compare tests"
-      subtitle="Pick two or more tests to lay their curves over each other."
-      meta={selectedTests.length > 0 ? `${selectedTests.length} selected${selectedTests[0]?.sport ? ` · ${selectedTests[0].sport}` : ''}` : null}
+      title={t('selector.title')}
+      subtitle={t('selector.subtitle')}
+      meta={selectedTests.length > 0 ? (selectedTests[0]?.sport ? t('selector.selectedSport', { count: selectedTests.length, sport: sportWord(selectedTests[0].sport) }) : t('selector.selected', { count: selectedTests.length })) : null}
       actions={sportFilter}
       collapsible
     >
       {sortedTests.length === 0 ? (
         <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500 text-center ${isMobile ? 'py-2' : 'py-4'}`}>
-          No tests found for {localSportFilter === 'all' ? 'any sport' : localSportFilter}
+          {localSportFilter === 'all' ? t('selector.noTestsAny') : t('selector.noTestsSport', { sport: sportWord(localSportFilter) })}
         </p>
       ) : (
         <>
@@ -265,7 +270,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                       </p>
                     )}
                     <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500 ${(test.title || test.description) ? 'mt-0.5' : ''}`}>
-                      {test.sport} • {new Date(test.date).toLocaleDateString()}
+                      {sportWord(test.sport)} • {new Date(test.date).toLocaleDateString(getLanguage() === 'en' ? undefined : getLocale())}
                     </p>
                   </div>
                 </div>
@@ -281,7 +286,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                         : 'N/A'}
                     </p>
                     <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500`}>
-                      {isMobile ? 'Base:' : 'Base Lactate:'} {test.baseLactate || 'N/A'}
+                      {t(isMobile ? 'selector.baseShort' : 'selector.baseLong', { value: test.baseLactate || 'N/A' })}
                     </p>
                   </div>
                   <div className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} rounded-full border-2 transition-colors flex-shrink-0
@@ -310,7 +315,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                 onClick={() => setExpanded(true)}
                 className={`${isMobile ? 'px-3 py-1.5 text-xs w-full' : 'px-4 py-2 text-sm'} font-medium text-primary hover:text-primary-dark hover:bg-primary/10 ${isMobile ? 'rounded-md' : 'rounded-lg'} transition-all`}
               >
-                Show All ({sortedTests.length} tests)
+                {t('selector.showAll', { count: sortedTests.length })}
               </button>
               {totalPages > 1 && (
                 <div className={`flex items-center ${isMobile ? 'justify-between w-full' : 'gap-2'}`}>
@@ -319,17 +324,17 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                     disabled={currentPage === 1}
                     className={`${isMobile ? 'px-2.5 py-1 text-xs flex-1' : 'px-3 py-1.5 text-sm'} font-medium text-gray-700 bg-gray-100 ${isMobile ? 'rounded-md' : 'rounded-lg'} hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
                   >
-                    Previous
+                    {t('selector.previous')}
                   </button>
                   <span className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-600 ${isMobile ? 'px-2' : ''}`}>
-                    Page {currentPage} of {totalPages}
+                    {t('selector.pageOf', { page: currentPage, total: totalPages })}
                   </span>
                   <button
                     onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                     disabled={currentPage === totalPages}
                     className={`${isMobile ? 'px-2.5 py-1 text-xs flex-1' : 'px-3 py-1.5 text-sm'} font-medium text-gray-700 bg-gray-100 ${isMobile ? 'rounded-md' : 'rounded-lg'} hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
                   >
-                    Next
+                    {t('common:actions.next')}
                   </button>
                 </div>
               )}
@@ -341,7 +346,7 @@ const TestSelector = ({ tests = [], selectedTests = [], onTestSelect, selectedSp
                 onClick={() => setExpanded(false)}
                 className={`${isMobile ? 'px-3 py-1.5 text-xs w-full' : 'px-4 py-2 text-sm'} font-medium text-primary hover:text-primary-dark hover:bg-primary/10 ${isMobile ? 'rounded-md' : 'rounded-lg'} transition-all`}
               >
-                Show Less
+                {t('selector.showLess')}
               </button>
             </div>
           )}

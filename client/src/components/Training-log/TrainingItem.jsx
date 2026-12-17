@@ -15,6 +15,9 @@ import {
   paceUnitShort,
   parseLapDistanceToMeters,
 } from '../../utils/unitsConverter';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 const INTERVALS_PER_PAGE = 10;
 
@@ -46,6 +49,8 @@ const sportColor = (sport) => {
     return '#a855f7';
   return '#9ca3af';
 };
+
+const tr = getFixedT('training');
 
 const categoryLabel = (cat) => {
   if (!cat) return null;
@@ -155,8 +160,8 @@ const fmtIntervalDuration = (r) => {
   return sec > 0 ? fmtIntervalDurationSec(sec) : '—';
 };
 
-const fmtIntervalDistance = (r, unitSystem = 'metric') => {
-  const meters = parseLapDistanceMeters(r);
+const fmtIntervalDistance = (r, unitSystem = 'metric', sport) => {
+  const meters = parseLapDistanceMeters(r, sport);
   return meters > 0 ? fmtDistanceM(meters, unitSystem) : '—';
 };
 
@@ -223,17 +228,19 @@ const parseLapDurationSec = (r) => {
   return n;
 };
 
-const parseLapDistanceMeters = (r) => {
+const parseLapDistanceMeters = (r, sport) => {
+  // Swim laps are metres — a 25 m length is not 25 km (see parseLapDistanceToMeters).
+  const isSwim = String(sport || '').toLowerCase().includes('swim');
   // distanceMeters is canonical; fall back to .distance (which on Training
   // results may be km, on Strava laps is metres). When durationType === 'distance'
   // the `duration` field IS the distance — interpret it likewise.
   const dm = Number(r?.distanceMeters);
   if (Number.isFinite(dm) && dm > 0) return dm;
   const d = Number(r?.distance);
-  if (Number.isFinite(d) && d > 0) return parseLapDistanceToMeters(d);
+  if (Number.isFinite(d) && d > 0) return isSwim ? d : parseLapDistanceToMeters(d);
   if (r?.durationType === 'distance') {
     const raw = Number(r?.duration);
-    if (Number.isFinite(raw) && raw > 0) return parseLapDistanceToMeters(raw);
+    if (Number.isFinite(raw) && raw > 0) return isSwim ? raw : parseLapDistanceToMeters(raw);
   }
   return 0;
 };
@@ -263,7 +270,7 @@ function SkylineChart({ results, sport, width = 180, height = 52 }) {
   // Falls back to the other measure rather than drawing nothing, for the
   // sessions that only carry one of the two. A lap with neither is a thin
   // sliver, not a disqualification.
-  const distances = results.map(parseLapDistanceMeters);
+  const distances = results.map((r) => parseLapDistanceMeters(r, sport));
   const durations = results.map(r => parseLapDurationSec(r));
   const sum = (xs) => xs.reduce((a, b) => a + (b > 0 ? b : 0), 0);
   const preferDistance = isRunLikeSport(sport);
@@ -427,7 +434,7 @@ function IntervalTable({ results, sport, startIndex = 0, globalMax = null, unitS
   const isRun  = String(sport || '').toLowerCase().includes('run');
   const isSwim = String(sport || '').toLowerCase().includes('swim');
   const paceUnit = isSwim ? paceUnitShort(unitSystem, 'swim') : paceUnitShort(unitSystem, 'run');
-  const showDistance = results.some(r => parseLapDistanceMeters(r) > 0);
+  const showDistance = results.some(r => parseLapDistanceMeters(r, sport) > 0);
 
   // Use provided globalMax so zone colours are consistent across pages
   const maxV = globalMax ?? Math.max(...results.map(x => toPowerNum(x.power, sport)), 0.001);
@@ -438,12 +445,12 @@ function IntervalTable({ results, sport, startIndex = 0, globalMax = null, unitS
         <thead>
           <tr className="border-b border-gray-100 text-gray-400 text-xs uppercase tracking-wide">
             <th className="py-2 text-left w-6">#</th>
-            <th className="py-2 text-center">{isRun || isSwim ? `Pace ${paceUnit}` : 'Power (W)'}</th>
-            <th className="py-2 text-center">HR</th>
+            <th className="py-2 text-center">{isRun || isSwim ? tr('log.paceUnit', { unit: paceUnit }) : tr('log.powerW')}</th>
+            <th className="py-2 text-center">{tr('hr')}</th>
             <th className="py-2 text-center">RPE</th>
-            <th className="py-2 text-center">Lactate</th>
-            {showDistance && <th className="py-2 text-right">Distance</th>}
-            <th className="py-2 text-right">Duration</th>
+            <th className="py-2 text-center">{tr('lactate')}</th>
+            {showDistance && <th className="py-2 text-right">{tr('distance')}</th>}
+            <th className="py-2 text-right">{tr('duration')}</th>
           </tr>
         </thead>
         <tbody>
@@ -483,7 +490,7 @@ function IntervalTable({ results, sport, startIndex = 0, globalMax = null, unitS
                 </td>
                 {showDistance && (
                   <td className="py-1.5 text-right text-gray-500">
-                    {fmtIntervalDistance(r, unitSystem)}
+                    {fmtIntervalDistance(r, unitSystem, sport)}
                   </td>
                 )}
                 <td className="py-1.5 text-right text-gray-500">
@@ -576,7 +583,7 @@ function InlineComparison({ currResults, prevResults, prevTraining, sport, accen
   const METRICS = [
     {
       key: 'power',
-      label: isBike ? 'Avg power' : 'Avg pace',
+      label: isBike ? tr('log.avgPowerLc') : tr('log.avgPaceLc'),
       // For pace, raw value = sec/km (lower = faster). isGoodWhenPositive:
       //   bike: +watts = better (true)
       //   run/swim: −pace = faster = better (false = lower is better)
@@ -590,14 +597,14 @@ function InlineComparison({ currResults, prevResults, prevTraining, sport, accen
     },
     {
       key: 'heartRate',
-      label: 'Avg HR',
+      label: tr('avgHr'),
       goodWhenPositive: false,
       format: (v) => `${Math.round(v)} bpm`,
       fmtDelta: (d) => `${d > 0 ? '+' : ''}${Math.round(d)} bpm`,
     },
     {
       key: 'lactate',
-      label: 'Lactate',
+      label: tr('lactate'),
       goodWhenPositive: false,
       format: (v) => `${Number(v).toFixed(1)} mmol`,
       fmtDelta: (d) => `${d > 0 ? '+' : ''}${Number(d).toFixed(1)}`,
@@ -626,12 +633,12 @@ function InlineComparison({ currResults, prevResults, prevTraining, sport, accen
         <svg className="w-3 h-3 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">vs. previous same workout</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">{tr('log.vsPrevious')}</span>
         {prevDateStr && (
           <>
             <span className="text-xs text-gray-300">·</span>
             <span className="text-xs text-gray-500 font-medium">
-              {new Date(prevDateStr).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+              {new Date(prevDateStr).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: 'short', year: 'numeric' })}
             </span>
             <span className="text-xs text-gray-400">({relDate(prevDateStr)})</span>
           </>
@@ -674,11 +681,11 @@ function InlineComparison({ currResults, prevResults, prevTraining, sport, accen
             <div className="flex items-center gap-3 mt-1.5">
               <span className="flex items-center gap-1 text-[11px] text-gray-500">
                 <span className="inline-block w-2 h-2 rounded-sm flex-shrink-0" style={{ backgroundColor: accentColor }} />
-                Now
+                {tr('log.now')}
               </span>
               <span className="flex items-center gap-1 text-[11px] text-gray-500">
                 <span className="inline-block w-2 h-2 rounded-sm bg-gray-300 flex-shrink-0" />
-                Prev
+                {tr('log.prev')}
               </span>
             </div>
           </div>
@@ -718,7 +725,7 @@ function InlineComparison({ currResults, prevResults, prevTraining, sport, accen
                   )}
                 </div>
                 {pVal != null && (
-                  <span className="text-[11px] text-gray-400">was {m.format(pVal)}</span>
+                  <span className="text-[11px] text-gray-400">{tr('list.was', { value: m.format(pVal) })}</span>
                 )}
               </div>
             );
@@ -731,6 +738,7 @@ function InlineComparison({ currResults, prevResults, prevTraining, sport, accen
 
 /* ─── TrainingItem ──────────────────────────────────────────────────────────── */
 const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = null }) => {
+  useTranslation('training'); // re-render on a language change
   const { getCategory } = useCategories();
   const { user } = useAuth();
   const unitSystem = resolveDistanceUnitSystem(user, 'metric');
@@ -837,16 +845,16 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
 
     // Avg HR — Strava: averageHeartRate  |  FIT: avgHeartRate
     const hr = merged.averageHeartRate || merged.avgHeartRate || merged.average_heartrate;
-    if (hr) stats.push({ label: 'Avg HR', value: `${Math.round(hr)} bpm` });
+    if (hr) stats.push({ label: tr('avgHr'), value: `${Math.round(hr)} bpm` });
 
     // Avg Power — Strava: weightedAveragePower / averagePower  |  FIT: avgPower
     const pwr = merged.weightedAveragePower || merged.averagePower
               || merged.average_watts || merged.avgPower;
-    if (pwr && isBike) stats.push({ label: 'Avg Power', value: `${Math.round(pwr)} W` });
+    if (pwr && isBike) stats.push({ label: tr('avgPower'), value: `${Math.round(pwr)} W` });
 
     // Avg Pace/Speed — Strava: averageSpeed  |  FIT: avgSpeed
     const spd = merged.averageSpeed || merged.avgSpeed || merged.average_speed;
-    if (spd && !isBike) stats.push({ label: 'Avg Pace', value: fmtSpeedAsPace(spd, isSwim, unitSystem) });
+    if (spd && !isBike) stats.push({ label: tr('avgPace'), value: fmtSpeedAsPace(spd, isSwim, unitSystem) });
 
     return stats;
   })();
@@ -866,23 +874,23 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
           <img src={getSportIcon(sport)} alt={sport} className="w-8 h-8 flex-shrink-0" />
           <div className="min-w-0">
             <div className="text-sm font-semibold text-gray-900 truncate leading-tight">
-              {title || <span className="text-gray-300 italic">Untitled</span>}
+              {title || <span className="text-gray-300 italic">{tr('untitled')}</span>}
             </div>
             <div className="text-[13px] text-gray-400 mt-0.5">{date}</div>
             <div className="flex flex-wrap gap-1 mt-1">
               {category && (
                 <span className="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: catColor }}>
-                  {(getCategory(category)?.label) || categoryLabel(category)}
+                  {tc(getCategory(category)?.label) || categoryLabel(category)}
                 </span>
               )}
               {hasLactate && (
                 <span className="inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold bg-orange-50 text-orange-600 border border-orange-200">
-                  lactate
+                  {tr('log.lactateTag')}
                 </span>
               )}
               {safeResults.length > 0 && (
                 <span className="inline-block px-1.5 py-0.5 rounded text-[11px] text-gray-400 bg-gray-50">
-                  {safeResults.length} {safeResults[0]?._fromLaps ? 'laps' : 'int.'}
+                  {safeResults[0]?._fromLaps ? tr('log.nLaps', { n: safeResults.length }) : tr('log.nInt', { n: safeResults.length })}
                 </span>
               )}
               {/* Activity-level summary pills (distance / time / elev) */}
@@ -912,7 +920,7 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
                 formatVal={isBike ? (v => Math.round(v)) : (v => fmtPaceSec(v, unitSystem, sport))}
               />
             ) : (() => {
-              const stat = activityStats.find(s => s.label === 'Avg Power' || s.label === 'Avg Pace');
+              const stat = activityStats.find(s => s.label === tr('avgPower') || s.label === tr('avgPace'));
               return stat
                 ? <div className="h-9 flex flex-col items-center justify-center"><span className="text-[13px] font-semibold text-gray-500">{stat.value}</span></div>
                 : <div className="h-9 flex items-center text-xs text-gray-200">—</div>;
@@ -921,7 +929,7 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
 
           {/* Heart Rate */}
           <div className="flex flex-col items-center gap-0.5" style={{ flex: '1 1 0', minWidth: 0 }}>
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-300 mb-0.5">HR</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-300 mb-0.5">{tr('hr')}</span>
             {hrVals.length > 0 ? (
               <MetricCol
                 values={hrVals}
@@ -940,7 +948,7 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
 
           {/* Lactate — always rendered to keep Skyline column aligned */}
           <div className="flex flex-col items-center gap-0.5" style={{ flex: '1 1 0', minWidth: 0 }}>
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-300 mb-0.5">Lactate</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-300 mb-0.5">{tr('lactate')}</span>
             {lactateVals.length > 0 ? (
               <MetricCol
                 values={lactateVals}
@@ -955,7 +963,7 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
 
         {/* ── Skyline ── */}
         <div className="flex-shrink-0 flex flex-col items-center gap-0.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-300 mb-0.5 hidden md:block">Skyline</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-300 mb-0.5 hidden md:block">{tr('log.skyline')}</span>
           {safeResults.length > 0 ? (
             <SkylineChart results={safeResults} sport={sport} />
           ) : detailLoading ? (
@@ -967,7 +975,7 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
             </div>
           ) : (
             <div className="w-[180px] h-[52px] rounded bg-gray-50 flex items-center justify-center text-xs text-gray-300">
-              No intervals
+              {tr('log.noIntervals')}
             </div>
           )}
         </div>
@@ -992,17 +1000,17 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
               </svg>
-              Loading lap data…
+              {tr('list.loadingLapData')}
             </div>
           )}
           {/* Zone legend + action buttons */}
           <div className="flex items-center gap-3 flex-wrap">
             {[
-              { label: 'Z1 Recovery',  fill: '#a0aec0' },
-              { label: 'Z2 Aerobic',   fill: '#4299e1' },
-              { label: 'Z3 Tempo',     fill: '#48bb78' },
-              { label: 'Z4 Threshold', fill: '#f97316' },
-              { label: 'Z5 Max',       fill: '#e53e3e' },
+              { label: tr('log.z1'),  fill: '#a0aec0' },
+              { label: tr('log.z2'),   fill: '#4299e1' },
+              { label: tr('log.z3'),     fill: '#48bb78' },
+              { label: tr('log.z4'), fill: '#f97316' },
+              { label: tr('log.z5'),       fill: '#e53e3e' },
             ].map(z => (
               <span key={z.label} className="flex items-center gap-1 text-xs text-gray-500">
                 <span className="inline-block w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ backgroundColor: z.fill }} />
@@ -1027,7 +1035,7 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                   </svg>
-                  Compare same
+                  {tr('log.compareSame')}
                 </button>
               )}
               <button
@@ -1035,7 +1043,7 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
                 className="px-3 py-1.5 text-xs font-medium text-white rounded-lg transition-colors"
                 style={{ backgroundColor: accentColor }}
               >
-                View in calendar →
+                {tr('log.viewCalendar')}
               </button>
             </div>
           </div>
@@ -1060,7 +1068,7 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
                 {totalPages > 1 && (
                   <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-50">
                     <span className="text-xs text-gray-400">
-                      Intervals {pageStart + 1}–{Math.min(pageStart + INTERVALS_PER_PAGE, safeResults.length)} of {safeResults.length}
+                      {tr('log.intervalsRange', { start: pageStart + 1, end: Math.min(pageStart + INTERVALS_PER_PAGE, safeResults.length), total: safeResults.length })}
                     </span>
                     <div className="flex items-center gap-1">
                       <button
@@ -1137,14 +1145,14 @@ const TrainingItem = ({ training, isExpanded, onToggleExpand, prevTraining = nul
           {(safeSpec.specific || safeSpec.weather || comments || description || training.description) && (
             <div className="flex flex-wrap gap-4 text-xs text-gray-500 pt-2 border-t border-gray-50">
               {safeSpec.specific && (
-                <span><span className="font-medium text-gray-700">Terrain:</span> {safeSpec.specific}</span>
+                <span><span className="font-medium text-gray-700">{tr('log.terrain')}</span> {safeSpec.specific}</span>
               )}
               {safeSpec.weather && (
-                <span><span className="font-medium text-gray-700">Weather:</span> {safeSpec.weather}</span>
+                <span><span className="font-medium text-gray-700">{tr('log.weather')}</span> {safeSpec.weather}</span>
               )}
               {(comments || training.description || description) && (
                 <span className="w-full">
-                  <span className="font-medium text-gray-700">Notes:</span>{' '}
+                  <span className="font-medium text-gray-700">{tr('log.notes')}</span>{' '}
                   {comments || training.description || description}
                 </span>
               )}

@@ -21,11 +21,13 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import TestComparison from './TestComparison';
 import { calculateThresholds } from './DataTable';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 function fmtDate(d) {
   if (!d) return '';
   try {
-    return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    return new Date(d).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
   } catch { return String(d); }
 }
 
@@ -47,10 +49,24 @@ function fmtPowerOrPace(value, sport) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function fmtChange(delta, sport, isPercent = false) {
-  if (delta == null || !Number.isFinite(Number(delta)) || Math.abs(delta) < 0.05) return '0';
-  const sign = delta > 0 ? '+' : '−';
+/**
+ * The change between two tests, in the unit of the row. Every row used to go
+ * through the power/pace branch, so a lactate drop of 1.90 → 1.41 mmol/L read
+ * "↓ −0 s" and a heart-rate shift was printed in seconds.
+ */
+export function fmtChange(delta, sport, kind = 'power_or_pace', isPercent = false) {
+  if (delta == null || !Number.isFinite(Number(delta))) return '0';
   const abs = Math.abs(Number(delta));
+  const sign = delta > 0 ? '+' : '−';
+  if (kind === 'lactate') {
+    if (abs < 0.005) return '0';
+    return `${sign}${abs.toFixed(2)} mmol/L`;
+  }
+  if (kind === 'hr') {
+    if (abs < 0.5) return '0';
+    return `${sign}${Math.round(abs)} bpm`;
+  }
+  if (abs < 0.05) return '0';
   if (isPercent) return `${sign}${abs.toFixed(1)} %`;
   if (sport === 'bike') return `${sign}${Math.round(abs)} W`;
   // pace: lower is better; the caller decides sign convention. We show MM:SS abs.
@@ -139,8 +155,10 @@ function computeDelta({ prev, curr, sport, kind }) {
     else isImprove = delta < 0;
   }
   const percent = (prev !== 0 && Number.isFinite(delta)) ? (delta / Math.abs(prev)) * 100 : null;
+  // "No change" means below what the row can show: 0.005 mmol/L, half a beat.
+  const noChangeBelow = kind === 'lactate' ? 0.005 : kind === 'hr' ? 0.5 : 0.05;
   const arrow = (kind === 'power_or_pace' || kind === 'lactate' || kind === 'hr')
-    ? (Math.abs(delta) < 0.05 ? '−' : (delta > 0 ? '↑' : '↓'))
+    ? (Math.abs(delta) < noChangeBelow ? '−' : (delta > 0 ? '↑' : '↓'))
     : '—';
   let color = 'gray';
   if (isImprove === true) color = 'green';
@@ -163,7 +181,7 @@ function changeCell({ prev, curr, sport, kind, label }) {
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap ${bgClass}`} title={label}>
       <span>{c.arrow}</span>
-      <span className="tabular-nums">{fmtChange(absDelta, sport)}</span>
+      <span className="tabular-nums">{fmtChange(absDelta, sport, kind)}</span>
       {c.percent != null && (
         <span className="tabular-nums opacity-80">({c.percent > 0 ? '+' : ''}{c.percent.toFixed(1)} %)</span>
       )}
@@ -176,6 +194,7 @@ export default function TestComparisonPanel({
   allPrevTests = [],
   initialSelected = [],
 }) {
+  const { t: tr } = useTranslation('testAnalysis');
   // Selected previous test IDs (max 2). Default to the most recent.
   const [selected, setSelected] = useState(() => {
     if (initialSelected.length > 0) return initialSelected;
@@ -222,11 +241,9 @@ export default function TestComparisonPanel({
   if (allPrevTests.length === 0) {
     return (
       <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <h3 className="text-sm font-bold text-gray-900 mb-1">Test-to-test comparison</h3>
+        <h3 className="text-sm font-bold text-gray-900 mb-1">{tr('comparisonPanel.first.title')}</h3>
         <p className="text-[11px] text-gray-500">
-          This is the first {sport} test on file for this athlete. After the next test,
-          this panel will show a side-by-side comparison of LT1/LT2 power, HR and lactate
-          across tests, plus an overlay of the curves.
+          {tr(`comparisonPanel.first.${sport}`)}
         </p>
       </div>
     );
@@ -236,9 +253,9 @@ export default function TestComparisonPanel({
     <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
-          <h3 className="text-sm font-bold text-gray-900">Compare with previous tests</h3>
+          <h3 className="text-sm font-bold text-gray-900">{tr('comparisonPanel.title')}</h3>
           <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">
-            Select up to 2 previous {sport} tests to overlay against this one. Δ shows the change from the previous test to this one.
+            {tr(`comparisonPanel.select.${sport}`)}
           </p>
         </div>
       </div>
@@ -272,7 +289,7 @@ export default function TestComparisonPanel({
         })}
         {allPrevTests.length > 10 && (
           <span className="text-[10px] text-gray-400 self-center px-1">
-            +{allPrevTests.length - 10} older tests
+            {tr('comparisonPanel.olderTests', { count: allPrevTests.length - 10 })}
           </span>
         )}
       </div>
@@ -283,7 +300,7 @@ export default function TestComparisonPanel({
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="text-left py-2 pr-3 font-bold text-gray-700">Threshold</th>
+                <th className="text-left py-2 pr-3 font-bold text-gray-700">{tr('common:metrics.threshold')}</th>
                 {testThresholds.map(({ test }, i) => (
                   <th key={test._id} className="text-left py-2 px-2 font-bold text-gray-700 whitespace-nowrap">
                     {i === testThresholds.length - 1 ? (
@@ -293,18 +310,18 @@ export default function TestComparisonPanel({
                     )}
                   </th>
                 ))}
-                <th className="text-left py-2 pl-2 font-bold text-gray-700">Δ vs previous</th>
+                <th className="text-left py-2 pl-2 font-bold text-gray-700">{tr('comparisonPanel.deltaVsPrevious')}</th>
               </tr>
             </thead>
             <tbody>
               {/* LT1 rows */}
               {[
-                { key: 'lt1.power', label: 'LT1 power/pace', getter: (th) => th?.lt1.power, kind: 'power_or_pace', fmt: (v) => fmtPowerOrPace(v, sport) },
-                { key: 'lt1.lactate', label: 'LT1 lactate', getter: (th) => th?.lt1.lactate, kind: 'lactate', fmt: fmtLactate },
-                { key: 'lt1.hr', label: 'LT1 HR', getter: (th) => th?.lt1.hr, kind: 'hr', fmt: fmtHr },
-                { key: 'lt2.power', label: 'LT2 power/pace', getter: (th) => th?.lt2.power, kind: 'power_or_pace', fmt: (v) => fmtPowerOrPace(v, sport) },
-                { key: 'lt2.lactate', label: 'LT2 lactate', getter: (th) => th?.lt2.lactate, kind: 'lactate', fmt: fmtLactate },
-                { key: 'lt2.hr', label: 'LT2 HR', getter: (th) => th?.lt2.hr, kind: 'hr', fmt: fmtHr },
+                { key: 'lt1.power', label: tr('comparisonPanel.rows.lt1Power'), getter: (th) => th?.lt1.power, kind: 'power_or_pace', fmt: (v) => fmtPowerOrPace(v, sport) },
+                { key: 'lt1.lactate', label: tr('comparisonPanel.rows.lt1Lactate'), getter: (th) => th?.lt1.lactate, kind: 'lactate', fmt: fmtLactate },
+                { key: 'lt1.hr', label: tr('comparisonPanel.rows.lt1Hr'), getter: (th) => th?.lt1.hr, kind: 'hr', fmt: fmtHr },
+                { key: 'lt2.power', label: tr('comparisonPanel.rows.lt2Power'), getter: (th) => th?.lt2.power, kind: 'power_or_pace', fmt: (v) => fmtPowerOrPace(v, sport) },
+                { key: 'lt2.lactate', label: tr('comparisonPanel.rows.lt2Lactate'), getter: (th) => th?.lt2.lactate, kind: 'lactate', fmt: fmtLactate },
+                { key: 'lt2.hr', label: tr('comparisonPanel.rows.lt2Hr'), getter: (th) => th?.lt2.hr, kind: 'hr', fmt: fmtHr },
               ].map((row) => {
                 const prevVal = testThresholds.length >= 2 ? row.getter(testThresholds[testThresholds.length - 2].th) : null;
                 const currVal = row.getter(testThresholds[testThresholds.length - 1].th);
@@ -343,7 +360,7 @@ export default function TestComparisonPanel({
 
       {selectedTests.length < 2 && (
         <p className="text-[11px] text-gray-400 italic mt-2">
-          Tap a previous test above to overlay it on the current one.
+          {tr('comparisonPanel.tapHint')}
         </p>
       )}
     </div>

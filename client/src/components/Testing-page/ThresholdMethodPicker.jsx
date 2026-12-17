@@ -16,69 +16,72 @@
  * sport scientist can verify the implementation against the literature.
  */
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 // ── Reference card content for each method (citations + plain English) ──
 const METHOD_INFO = {
   baseline: {
-    title: 'Baseline + delta (Mader)',
-    summary: 'LT1 is the power/pace at which blood lactate first rises by a fixed delta above the resting baseline — most commonly +1.0 mmol/L. Conservative aerobic threshold; insensitive to individual baseline drift across tests.',
-    formula: 'LT1 = power where lactate(P) = baseline + 1.0 mmol/L',
+    titleKey: 'methodPicker.info.baselineTitle',
+    summaryKey: 'methodPicker.info.baselineSummary',
+    formulaKey: 'methodPicker.info.baselineFormula',
     citation: 'Mader A, Heck H. A theory of the metabolic origin of "anaerobic threshold". Int J Sports Med. 1986; 7 Suppl 1: 45-65.',
   },
   obla: {
-    title: 'OBLA (Onset of Blood Lactate Accumulation)',
-    summary: 'A fixed-lactate threshold. OBLA 2.0 mmol/L is a common LT1 proxy; OBLA 4.0 is the classical LT2 / anaerobic threshold. Lab-standard but ignores individual variation in baseline.',
-    formula: 'Threshold = power where lactate(P) = target (2.0 or 4.0 mmol/L), via linear interpolation between stages.',
+    titleKey: 'methodPicker.info.oblaTitle',
+    summaryKey: 'methodPicker.info.oblaSummary',
+    formulaKey: 'methodPicker.info.oblaFormula',
     citation: 'Sjödin B, Jacobs I. Onset of blood lactate accumulation and marathon running performance. Int J Sports Med. 1981; 2(1): 23-26.',
   },
   loglog: {
-    title: 'Log-log breakpoint',
-    summary: 'Two-segment linear regression in log-log space (log power vs log lactate). The breakpoint between segments is taken as LT2. Less affected by absolute lactate magnitude than D-max.',
-    formula: 'breakpoint of two-segment linear regression on (log P, log La)',
+    titleKey: 'methodPicker.info.loglogTitle',
+    summaryKey: 'methodPicker.info.loglogSummary',
+    formulaKey: 'methodPicker.info.loglogFormula',
     citation: 'Beaver WL, Wasserman K, Whipp BJ. Improved detection of lactate threshold during exercise using a log-log transformation. J Appl Physiol. 1985; 59(6): 1936-1940.',
   },
   iat: {
-    title: 'Individual Anaerobic Threshold (Dickhuth)',
-    summary: 'LT2 = the power at which lactate equals lactate(LT1) + 1.5 mmol/L. Individualised because it starts from the athlete\'s own LT1 instead of a fixed lactate value.',
-    formula: 'LT2 = power where lactate(P) = lactate(LT1) + 1.5 mmol/L',
+    titleKey: 'methodPicker.info.iatTitle',
+    summaryKey: 'methodPicker.info.iatSummary',
+    formulaKey: 'methodPicker.info.iatFormula',
     citation: 'Dickhuth HH, Yin L, Niess A, et al. Ventilatory, lactate-derived and catecholamine thresholds during incremental treadmill running. Int J Sports Med. 1999; 20(2).',
   },
   modifiedDmax: {
-    title: 'Modified D-max',
-    summary: 'Reference chord drawn from LT1 (or the lactate minimum) to the last data point; LT2 = point on the polynomial fit with maximum perpendicular distance from the chord.',
-    formula: 'LT2 = argmax_P |fit(P) − chord(P)| / √(1 + slope²)',
+    titleKey: 'methodPicker.info.modifiedDmaxTitle',
+    summaryKey: 'methodPicker.info.modifiedDmaxSummary',
+    formulaKey: 'methodPicker.info.modifiedDmaxFormula',
     citation: 'Cheng B, Kuipers H, Snyder AC, et al. A new approach for the determination of ventilatory and lactate thresholds. Int J Sports Med. 1992; 13(7): 518-522.',
   },
   classicDmax: {
-    title: 'Classic D-max',
-    summary: 'Reference chord drawn from the FIRST data point to the LAST; LT2 = point of maximum perpendicular distance. Original D-max definition — does NOT skip the lactate minimum / dip.',
-    formula: 'LT2 = argmax_P |fit(P) − chord_classic(P)| / √(1 + slope²)',
+    titleKey: 'methodPicker.info.classicDmaxTitle',
+    summaryKey: 'methodPicker.info.classicDmaxSummary',
+    formulaKey: 'methodPicker.info.classicDmaxFormula',
     citation: 'Cheng B, Kuipers H, Snyder AC, et al. Int J Sports Med. 1992; 13(7): 518-522.',
   },
   ensemble: {
-    title: 'Ensemble (LaChart default)',
-    summary: 'Weighted median of the methods below. Robust against single-method pathologies on noisy data — recommended for routine reporting. The individual methods are shown here so you can audit.',
-    formula: 'median(method values), with outlier rejection for "first-50% lactate dip" and "explosive finish" curves.',
-    citation: 'Composite — see individual method citations above.',
+    titleKey: 'methodPicker.info.ensembleTitle',
+    summaryKey: 'methodPicker.info.ensembleSummary',
+    formulaKey: 'methodPicker.info.ensembleFormula',
+    citationKey: 'methodPicker.info.ensembleCitation',
   },
 };
 
 function MethodInfoPopover({ method, onClose }) {
+  const { t } = useTranslation('testAnalysis');
   const info = METHOD_INFO[method] || METHOD_INFO.ensemble;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={onClose}>
       <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 mb-3">
-          <h3 className="text-base font-bold text-gray-900">{info.title}</h3>
+          <h3 className="text-base font-bold text-gray-900">{t(info.titleKey)}</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-700 -mt-1 -mr-1 text-2xl leading-none">×</button>
         </div>
-        <p className="text-sm text-gray-700 leading-relaxed mb-3">{info.summary}</p>
+        <p className="text-sm text-gray-700 leading-relaxed mb-3">{t(info.summaryKey)}</p>
         <div className="bg-gray-50 rounded-lg px-3 py-2 mb-3">
-          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-1">Formula</div>
-          <div className="text-xs font-mono text-gray-800 leading-relaxed">{info.formula}</div>
+          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-1">{t('methodPicker.formula')}</div>
+          <div className="text-xs font-mono text-gray-800 leading-relaxed">{t(info.formulaKey)}</div>
         </div>
         <div className="text-[11px] text-gray-500 leading-relaxed">
-          <span className="font-bold text-gray-700">Reference: </span>{info.citation}
+          <span className="font-bold text-gray-700">{t('methodPicker.reference')} </span>{info.citationKey ? t(info.citationKey) : info.citation}
         </div>
       </div>
     </div>
@@ -237,6 +240,7 @@ export default function ThresholdMethodPicker({
   // view so the row of toggles takes one line instead of three.
   compact = false,
 }) {
+  const { t: tr } = useTranslation('testAnalysis');
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [infoMethod, setInfoMethod] = useState(null);
 
@@ -298,7 +302,7 @@ export default function ThresholdMethodPicker({
     const out = [
       {
         key: 'ensemble',
-        label: 'Ensemble (default)',
+        label: tr('methodPicker.ensembleDefault'),
         lt1: ensemble,
         lt2: ensembleLt2,
         lt1MethodKey: 'ensemble',
@@ -323,7 +327,7 @@ export default function ThresholdMethodPicker({
       { key: 'bsln05-bsln15',  label: 'Bsln + 0.5  /  Bsln + 1.5',       lt1: lt1Candidates['Bsln + 0.5'], lt2: lt2Candidates['Bsln + 1.5'], lt1MethodKey: 'baseline', lt2MethodKey: 'baseline' },
     ];
     return out;
-  }, [thresholds, results, isPace, baseLactate]);
+  }, [thresholds, results, isPace, baseLactate, tr]);
 
   // No data → render a quiet placeholder so the panel doesn't disappear
   // (and so users learn the feature exists).
@@ -387,7 +391,7 @@ export default function ThresholdMethodPicker({
   // Header summary string for the collapsed state. Shows the currently
   // active row's name so the user knows which method is in effect
   // without expanding the panel.
-  const activeLabel = activeRow ? activeRow.label : 'Ensemble (default)';
+  const activeLabel = activeRow ? activeRow.label : tr('methodPicker.ensembleDefault');
 
   return (
     <div className={
@@ -409,12 +413,12 @@ export default function ThresholdMethodPicker({
               ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
               : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
           }`}
-          title={`Active method: ${activeLabel}`}
+          title={tr('methodPicker.activeMethod', { method: activeLabel })}
         >
           <svg className={`w-3 h-3 transition-transform ${expanded ? '' : '-rotate-90'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
             <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          Threshold methods
+          {tr('methodPicker.title')}
         </button>
       ) : (
         /* Original fat header — always visible. Tap to expand. */
@@ -425,13 +429,13 @@ export default function ThresholdMethodPicker({
         >
           <div className="min-w-0">
             <div className="text-sm font-bold text-gray-900">
-              Threshold methods
+              {tr('methodPicker.title')}
               <span className="ml-2 text-[11px] font-medium text-gray-500">
-                · active: <span className="font-semibold text-gray-700">{activeLabel}</span>
+                <Trans i18nKey="testAnalysis:methodPicker.activeInline" values={{ method: activeLabel }} components={{ b: <span className="font-semibold text-gray-700" /> }} />
               </span>
             </div>
             <div className="text-[11px] text-gray-500 mt-0.5 leading-snug">
-              All candidates LaChart computes from this test. Tap to compare and optionally pin one.
+              {tr('methodPicker.subtitle')}
             </div>
           </div>
           <svg className={`w-4 h-4 text-gray-400 flex-shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -452,16 +456,16 @@ export default function ThresholdMethodPicker({
         }>
           {compact && (
             <div className="text-[11px] text-gray-500 mb-3 leading-snug">
-              All candidates LaChart computes from this test · active: <strong className="text-gray-700">{activeLabel}</strong>. Tap a row to compare and optionally pin one.
+              <Trans i18nKey="testAnalysis:methodPicker.subtitleCompact" values={{ method: activeLabel }} components={{ b: <strong className="text-gray-700" /> }} />
             </div>
           )}
           {/* Header row */}
           <div className="hidden sm:grid grid-cols-12 gap-2 text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2 mb-1 mt-2">
-            <div className="col-span-1">Pick</div>
-            <div className="col-span-5">Method</div>
+            <div className="col-span-1">{tr('methodPicker.colPick')}</div>
+            <div className="col-span-5">{tr('methodPicker.colMethod')}</div>
             <div className="col-span-3">LT1</div>
             <div className="col-span-2">LT2</div>
-            <div className="col-span-1 text-right">Info</div>
+            <div className="col-span-1 text-right">{tr('methodPicker.colInfo')}</div>
           </div>
 
           <div className="space-y-1.5">
@@ -487,7 +491,7 @@ export default function ThresholdMethodPicker({
                   </div>
                   <div className="sm:col-span-5 text-xs font-semibold text-gray-800 leading-tight">
                     {row.label}
-                    {row.isDefault && <span className="ml-1 text-[9px] font-bold uppercase text-emerald-700">default</span>}
+                    {row.isDefault && <span className="ml-1 text-[9px] font-bold uppercase text-emerald-700">{tr('methodPicker.defaultBadge')}</span>}
                   </div>
 
                   <div className="sm:col-span-3 text-xs">
@@ -526,7 +530,7 @@ export default function ThresholdMethodPicker({
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setInfoMethod(row.lt1MethodKey); }}
                         className="w-5 h-5 rounded-full border border-gray-300 text-[9px] font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-                        title="LT1 method info"
+                        title={tr('methodPicker.lt1Info')}
                       >
                         i
                       </button>
@@ -536,7 +540,7 @@ export default function ThresholdMethodPicker({
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setInfoMethod(row.lt2MethodKey); }}
                         className="w-5 h-5 rounded-full border border-gray-300 text-[9px] font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-                        title="LT2 method info"
+                        title={tr('methodPicker.lt2Info')}
                       >
                         i
                       </button>
@@ -546,7 +550,7 @@ export default function ThresholdMethodPicker({
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setInfoMethod('ensemble'); }}
                         className="w-5 h-5 rounded-full border border-gray-300 text-[9px] font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-                        title="How is the ensemble computed?"
+                        title={tr('methodPicker.ensembleInfo')}
                       >
                         i
                       </button>
@@ -559,9 +563,9 @@ export default function ThresholdMethodPicker({
 
           {/* Footer: methodology references */}
           <div className="mt-3 pt-3 border-t border-gray-100 text-[10px] text-gray-500 leading-relaxed">
-            <span className="font-semibold text-gray-600">Methodology refs:</span>
+            <span className="font-semibold text-gray-600">{tr('methodPicker.refs')}</span>
             {' '}Cheng 1992 (Dmax) · Mader 1986 (baseline) · Sjödin 1981 (OBLA) · Beaver 1985 (log-log) · Dickhuth 1999 (IAT).
-            {' '}Pin a method to override the ensemble default for this test only.
+            {' '}{tr('methodPicker.pinHint')}
           </div>
         </div>
       )}

@@ -21,6 +21,8 @@ import CalendarFeedCard from '../components/Settings/CalendarFeedCard';
 import CategoryManager from '../components/Settings/CategoryManager';
 import ExternalActivityList from '../components/Settings/ExternalActivityList';
 import { RowButton, SettingsRow, SettingsSection, ToggleRow } from '../components/Settings/HealthSettingsRows';
+import { trackEvent } from '../utils/analytics';
+import CancelReasonPicker from '../components/Settings/CancelReasonPicker';
 import { getIntegrationStatus, invalidateCache, listExternalActivities, uploadFitFile, getStravaAuthUrl, startGarminAuth, syncStravaActivities, backfillStravaHistory, autoSyncStravaActivities, updateAvatarFromStrava, syncGarminActivities, syncGarminHistory, autoSyncGarminActivities, fetchGdprExportJson, getCurrentSubscription, createCheckoutSession, getSubscriptionPortalUrl, cancelSubscription, reactivateSubscription, resetStravaBudget, updateUserProfile, syncSubscriptionFromStripe, fetchUserProfile, fetchStravaStatus, fetchGarminStatus, startWatchAuth, syncWatchActivities, setWatchAutoSync, disconnectWatch, fetchWatchStatus } from '../services/api';
 import { saveUserToStorage } from '../utils/userStorage';
 import { isCapacitorNative } from '../utils/isNativeApp';
@@ -36,6 +38,14 @@ import { cancelScheduledLactateTestNotifications } from '../utils/lactateTestLoc
 import { cancelRaceLocalNotifications } from '../utils/raceLocalNotifications';
 import { cancelDailyTrainingReminder } from '../utils/dailyTrainingReminder';
 import { clearFormFitnessCache, notifyTssDisplayModeChanged } from '../utils/uiPrefs';
+import LanguageSelect from '../components/Settings/LanguageSelect';
+import i18n, { useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
+import { getLocale } from '../i18n/format';
+import tc from '../i18n/content';
+
+/** English keeps the device's own date format, as before translations. */
+const uiLocale = () => (i18n.language === 'en' ? undefined : getLocale());
 
 const DEFAULT_NOTIFICATION_PREFS = {
   emailNotifications: true,
@@ -55,12 +65,12 @@ const DEFAULT_NOTIFICATION_PREFS = {
   pushProductUpdates: true,
 };
 
-const SIGNUP_METHOD_LABELS = {
-  email: 'Email and password',
-  google: 'Google',
-  facebook: 'Facebook',
-  coach_invite: 'Coach invitation',
-  unknown: 'Unknown'
+const SIGNUP_METHOD_LABEL_KEYS = {
+  email: 'signupMethods.email',
+  google: 'signupMethods.google',
+  facebook: 'signupMethods.facebook',
+  coach_invite: 'signupMethods.coachInvite',
+  unknown: 'signupMethods.unknown'
 };
 
 function formatAccountCreatedAt(iso) {
@@ -68,7 +78,7 @@ function formatAccountCreatedAt(iso) {
   try {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return null;
-    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    return d.toLocaleDateString(getLocale('en-GB'), { year: 'numeric', month: 'long', day: 'numeric' });
   } catch {
     return null;
   }
@@ -84,7 +94,7 @@ function formatRegistrationLocationLine(loc) {
     try {
       const r = new Date(loc.resolvedAt);
       if (!Number.isNaN(r.getTime())) {
-        extras.push(`recorded ${r.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`);
+        extras.push(i18n.t('settings:profile.recordedOn', { date: r.toLocaleDateString(getLocale('en-GB'), { year: 'numeric', month: 'short', day: 'numeric' }) }));
       }
     } catch {
       // ignore
@@ -99,15 +109,15 @@ function getStoredAuthToken() {
 }
 
 function formatRelativeSyncTime(iso) {
-  if (!iso) return 'Never';
+  if (!iso) return i18n.t('settings:relativeSync.never');
   const ts = new Date(iso).getTime();
-  if (!Number.isFinite(ts)) return 'Unknown';
+  if (!Number.isFinite(ts)) return i18n.t('settings:relativeSync.unknown');
   const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return i18n.t('settings:relativeSync.justNow');
+  if (mins < 60) return i18n.t('settings:relativeSync.minutesAgo', { n: mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
+  if (hrs < 24) return i18n.t('settings:relativeSync.hoursAgo', { n: hrs });
+  return i18n.t('settings:relativeSync.daysAgo', { n: Math.floor(hrs / 24) });
 }
 
 function getStravaSyncHealth(status) {
@@ -115,33 +125,28 @@ function getStravaSyncHealth(status) {
   if (subscriptionState === 'dead' || subscriptionState === 'error') {
     return {
       tone: 'red',
-      label: 'Real-time webhook needs attention',
-      description: status?.webhookSubscription?.message || 'Webhook bootstrap failed. New activities will rely on polling fallback.',
+      label: i18n.t('settings:stravaHealth.attention.label'),
+      description: status?.webhookSubscription?.message || i18n.t('settings:stravaHealth.attention.description'),
     };
   }
   if (status?.webhookHealthy) {
     return {
       tone: 'green',
-      label: 'Real-time sync active',
-      description: 'Strava is pushing new activities to LaChart within seconds of upload.',
+      label: i18n.t('settings:stravaHealth.active.label'),
+      description: i18n.t('settings:stravaHealth.active.description'),
     };
   }
   if (subscriptionState === 'active') {
     return {
       tone: 'amber',
-      label: 'Webhook ready — waiting for your next upload',
-      description:
-        'The server is registered with Strava, but no activity event has arrived yet. ' +
-        'That is normal until you save a new workout on Strava after connecting. ' +
-        'Until then, background sync runs about every 5 minutes (or when you open the app). ' +
-        'Use Sync now for an immediate pull.',
+      label: i18n.t('settings:stravaHealth.waiting.label'),
+      description: i18n.t('settings:stravaHealth.waiting.description'),
     };
   }
   return {
     tone: 'amber',
-    label: 'Polling fallback active',
-    description:
-      'Real-time webhook could not be confirmed. New activities are checked in the background every ~5 minutes, or when you open the app. Use Sync now if you need them immediately.',
+    label: i18n.t('settings:stravaHealth.polling.label'),
+    description: i18n.t('settings:stravaHealth.polling.description'),
   };
 }
 
@@ -154,21 +159,24 @@ function getStravaSyncHealth(status) {
  * was a gap in their calendar they blamed on LaChart.
  */
 function IntegrationReconnectBanner({ alert, provider, isMobile, onReconnect }) {
+  const { t } = useTranslation('settings');
   if (!alert?.needsReconnect) return null;
   const label = { garmin: 'Garmin', polar: 'Polar', coros: 'COROS' }[provider] || 'Strava';
-  const cause = alert.reason === 'revoked'
-    ? `${label} access was revoked`
+  const causeKey = alert.reason === 'revoked'
+    ? (alert.since ? 'settings:reconnect.revokedSince' : 'settings:reconnect.revoked')
     : alert.reason === 'unauthorized'
-      ? `${label} no longer accepts our connection`
-      : `the ${label} connection expired`;
+      ? (alert.since ? 'settings:reconnect.unauthorizedSince' : 'settings:reconnect.unauthorized')
+      : (alert.since ? 'settings:reconnect.expiredSince' : 'settings:reconnect.expired');
   return (
     <div className={`mb-2 rounded border border-red-200 bg-red-50 ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}`}>
       <p className={`flex gap-1.5 items-start ${isMobile ? 'text-[9px]' : 'text-xs'} text-red-700`}>
         <AlertTriangle className="shrink-0 mt-0.5" size={13} aria-hidden />
         <span>
-          <strong>Not syncing.</strong> {cause.charAt(0).toUpperCase() + cause.slice(1)}, so new
-          activities have stopped arriving{alert.since ? ` (since ${new Date(alert.since).toLocaleDateString()})` : ''}.
-          Reconnect to resume — everything already imported stays where it is.
+          <Trans
+            i18nKey={causeKey}
+            values={{ provider: label, date: alert.since ? new Date(alert.since).toLocaleDateString(uiLocale()) : '' }}
+            components={{ b: <strong /> }}
+          />
         </span>
       </p>
       <button
@@ -176,17 +184,18 @@ function IntegrationReconnectBanner({ alert, provider, isMobile, onReconnect }) 
         onClick={onReconnect}
         className={`mt-1.5 ${isMobile ? 'px-2.5 py-1 text-[10px] w-full' : 'px-3 py-1.5 text-xs'} bg-red-600 text-white rounded hover:bg-red-700`}
       >
-        Reconnect {label}
+        {t('reconnect.button', { provider: label })}
       </button>
     </div>
   );
 }
 
 const SettingsPage = () => {
+  const { t } = useTranslation('settings');
   const { user, logout, login } = useAuth();
   const location = useLocation();
   const { addNotification } = useNotification();
-  const { isPremium, gate, UpgradeModalProps: fitUpgradeModalProps } = usePremium();
+  const { isPremium, coachedBy, canViewAnalytics, gate, UpgradeModalProps: fitUpgradeModalProps } = usePremium();
   const [activeTab, setActiveTab] = useState('profile');
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   
@@ -334,6 +343,9 @@ const SettingsPage = () => {
   // show the user exactly what cancelling does (access until period end,
   // reactivate any time, etc.) before we actually hit the Stripe API.
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+  /** Optional answer to "why are you leaving" — never required to cancel. */
+  const [cancelReason, setCancelReason] = useState(null);
+  const [cancelNote, setCancelNote] = useState('');
 
   // Coach branding state
   const [coachBranding, setCoachBranding] = useState({
@@ -355,14 +367,15 @@ const SettingsPage = () => {
   // App Store guideline 3.1.1: native iOS builds must not surface external
   // subscription / payment flows. Subscription management stays on the web.
   const tabs = [
-    { id: 'profile', name: 'Profile', icon: User },
-    { id: 'training', name: 'Preferences', icon: Activity },
-    { id: 'notifications', name: 'Notifications', icon: Bell },
-    ...(isCapacitorNative() ? [] : [{ id: 'subscription', name: 'Subscription', icon: CreditCard }]),
-    ...(['coach', 'tester', 'testing'].includes(user?.role) ? [{ id: 'branding', name: 'Branding', icon: Sparkles }] : []),
-    { id: 'coach', name: 'Coach', icon: Users },
-    { id: 'integrations', name: 'Integrations', icon: LinkIcon },
-    { id: 'categories', name: 'Categories', icon: Tag },
+    { id: 'profile', name: t('tabs.profile'), icon: User },
+    { id: 'language', name: t('common:language'), icon: Globe },
+    { id: 'training', name: t('tabs.preferences'), icon: Activity },
+    { id: 'notifications', name: t('tabs.notifications'), icon: Bell },
+    ...(isCapacitorNative() ? [] : [{ id: 'subscription', name: t('tabs.subscription'), icon: CreditCard }]),
+    ...(['coach', 'tester', 'testing'].includes(user?.role) ? [{ id: 'branding', name: t('tabs.branding'), icon: Sparkles }] : []),
+    { id: 'coach', name: t('tabs.coach'), icon: Users },
+    { id: 'integrations', name: t('tabs.integrations'), icon: LinkIcon },
+    { id: 'categories', name: t('tabs.categories'), icon: Tag },
   ];
 
   const togglePasswordVisibility = (field) => {
@@ -386,14 +399,14 @@ const SettingsPage = () => {
         webhookLastEventAt: null,
         webhookSubscription: {
           state: 'error',
-          message: 'Could not load Strava sync health from the server.',
+          message: t('stravaHealth.loadFailed'),
         },
       });
       return status;
     } finally {
       setStravaWebhookStatusLoading(false);
     }
-  }, [stravaConnected]);
+  }, [stravaConnected, t]);
 
   // If sync is hours stale, pull immediately when the user opens Integrations
   // (server also queues sync on GET /strava/status — this gives instant UI feedback).
@@ -415,7 +428,7 @@ const SettingsPage = () => {
         if (cancelled) return;
         if (res?.imported > 0 || res?.updated > 0) {
           addNotification(
-            `Strava: ${res.imported} new, ${res.updated} updated`,
+            t('notify.stravaNewUpdated', { imported: res.imported, updated: res.updated }),
             'success',
           );
         } else if (res?.error) {
@@ -427,7 +440,7 @@ const SettingsPage = () => {
       }
     })();
     return () => { cancelled = true; };
-  }, [activeTab, stravaConnected, stravaAutoSync, refreshStravaWebhookStatus, addNotification]);
+  }, [activeTab, stravaConnected, stravaAutoSync, refreshStravaWebhookStatus, addNotification, t]);
 
   // Ask both providers whether they have dropped us, whenever Integrations is
   // opened. Deliberately not gated on `*Connected`: a revoked Strava connection
@@ -514,10 +527,11 @@ const SettingsPage = () => {
       if (tab === 'categories') setActiveTab('categories');
       if (tab === 'training' || tab === 'preferences') setActiveTab('training');
       if (tab === 'profile') setActiveTab('profile');
+      if (tab === 'language') setActiveTab('language');
       if (tab === 'notifications') setActiveTab('notifications');
       // Stripe redirect feedback
       if (tab === 'subscription' && q.get('success') === '1') {
-        addNotification('Payment successful! Your subscription is now active.', 'success');
+        addNotification(t('notify.paymentSuccess'), 'success');
         // Fire the purchase conversion once per checkout (guard against
         // double-count on refresh — the ?success=1 URL persists).
         try {
@@ -530,7 +544,7 @@ const SettingsPage = () => {
         } catch { /* ignore */ }
       }
       if (tab === 'subscription' && q.get('canceled') === '1') {
-        addNotification('Checkout was canceled. No charges were made.', 'info');
+        addNotification(t('notify.checkoutCanceled'), 'info');
       }
     } catch {
       // ignore
@@ -674,10 +688,10 @@ const SettingsPage = () => {
     const garminState = urlParams.get('garmin');
     if (garminState !== 'error') return;
 
-    addNotification(urlParams.get('message') || 'Garmin connection failed', 'error');
+    addNotification(urlParams.get('message') || t('notify.garminConnectFailed'), 'error');
     const cleanPath = `${window.location.pathname}?tab=integrations`;
     window.history.replaceState({}, document.title, cleanPath);
-  }, [addNotification]);
+  }, [addNotification, t]);
 
   // Load Strava auto-sync setting from user profile
   useEffect(() => {
@@ -711,7 +725,7 @@ const SettingsPage = () => {
       }
       const state = s.backfillState || null;
       const cursorDate = s.backfillCursorBefore
-        ? new Date(s.backfillCursorBefore * 1000).toLocaleDateString('cs', { year: 'numeric', month: 'short' })
+        ? new Date(s.backfillCursorBefore * 1000).toLocaleDateString(getLocale('en-GB'), { year: 'numeric', month: 'short' })
         : null;
       const next = state ? {
         state,
@@ -884,7 +898,7 @@ const SettingsPage = () => {
         const data = await getCurrentSubscription();
         if (!cancelled) setSubData(data);
       } catch (err) {
-        if (!cancelled) setSubError(err?.response?.data?.error || 'Failed to load subscription');
+        if (!cancelled) setSubError(err?.response?.data?.error || t('sub.loadFailed'));
       } finally {
         if (!cancelled) setSubLoading(false);
       }
@@ -920,7 +934,7 @@ const SettingsPage = () => {
       const { url } = await createCheckoutSession(planId);
       if (url) window.location.href = url;
     } catch (err) {
-      const msg = err?.response?.data?.message || err?.response?.data?.error || 'Checkout failed';
+      const msg = err?.response?.data?.message || err?.response?.data?.error || t('sub.checkoutFailed');
       setSubError(msg);
       addNotification(msg, 'error');
     } finally {
@@ -935,7 +949,7 @@ const SettingsPage = () => {
       const { url } = await getSubscriptionPortalUrl();
       if (url) window.location.href = url;
     } catch (err) {
-      const msg = err?.response?.data?.error || 'Could not open billing portal';
+      const msg = err?.response?.data?.error || t('sub.portalFailed');
       setSubError(msg);
       addNotification(msg, 'error');
     } finally {
@@ -952,6 +966,8 @@ const SettingsPage = () => {
    * clear explanation of what cancelling actually does before we touch Stripe.
    */
   const handleCancelSub = () => {
+    setCancelReason(null);
+    setCancelNote('');
     setCancelConfirmOpen(true);
   };
 
@@ -961,13 +977,21 @@ const SettingsPage = () => {
       // cancelSubscription() POSTs /api/subscription/cancel which calls
       // stripe.subscriptions.update(..., { cancel_at_period_end: true }).
       // The server-side handler also sends the cancellation email.
-      await cancelSubscription();
-      addNotification('Subscription will be canceled at the end of the billing period.', 'success');
+      // The reason rides along with the cancel so there is no second request
+      // that could fail and lose the answer — or worse, leave someone
+      // cancelled but stuck in a dialog.
+      await cancelSubscription({ reason: cancelReason, note: cancelNote.trim() || undefined });
+      trackEvent('subscription_cancelled', {
+        plan: subData?.subscription?.plan || null,
+        reason: cancelReason || 'skipped',
+        has_note: Boolean(cancelNote.trim()),
+      });
+      addNotification(t('sub.cancelScheduled'), 'success');
       const data = await getCurrentSubscription();
       setSubData(data);
       setCancelConfirmOpen(false);
     } catch (err) {
-      addNotification(err?.response?.data?.error || 'Cancel failed', 'error');
+      addNotification(err?.response?.data?.error || t('sub.cancelFailed'), 'error');
     } finally {
       setSubActionLoading(false);
     }
@@ -978,11 +1002,11 @@ const SettingsPage = () => {
     setSubActionLoading(true);
     try {
       await reactivateSubscription();
-      addNotification('Subscription reactivated!', 'success');
+      addNotification(t('sub.reactivated'), 'success');
       const data = await getCurrentSubscription();
       setSubData(data);
     } catch (err) {
-      addNotification(err?.response?.data?.error || 'Reactivate failed', 'error');
+      addNotification(err?.response?.data?.error || t('sub.reactivateFailed'), 'error');
     } finally {
       setSubActionLoading(false);
     }
@@ -1034,13 +1058,13 @@ const SettingsPage = () => {
         setTrainingPrefs(newPrefs);
         clearFormFitnessCache();
         notifyTssDisplayModeChanged(newPrefs.tssDisplayMode);
-        addNotification('Training preferences saved', 'success');
+        addNotification(t('notify.trainingPrefsSaved'), 'success');
       } else {
         throw new Error('Failed to save training preferences');
       }
     } catch (error) {
       console.error('Error saving training preferences:', error);
-      addNotification('Failed to save training preferences', 'error');
+      addNotification(t('notify.trainingPrefsFailed'), 'error');
     } finally {
       setSavingTrainingPrefs(false);
     }
@@ -1082,10 +1106,10 @@ const SettingsPage = () => {
       // Also save to localStorage as backup
       localStorage.setItem('userUnits', JSON.stringify(newUnits));
       setViewerUnitsFromUser({ units: newUnits });
-      addNotification('Units saved successfully', 'success');
+      addNotification(t('notify.unitsSaved'), 'success');
     } catch (error) {
       console.error('Error saving units:', error);
-      addNotification('Failed to save units', 'error');
+      addNotification(t('notify.unitsFailed'), 'error');
     }
   };
 
@@ -1105,10 +1129,10 @@ const SettingsPage = () => {
       await saveNotificationsToBackend(newNotifications);
       // Also save to localStorage as backup
       localStorage.setItem('userNotifications', JSON.stringify(newNotifications));
-      addNotification('Notification preferences saved', 'success');
+      addNotification(t('notify.notificationsSaved'), 'success');
     } catch (error) {
       console.error('Error saving notifications:', error);
-      addNotification('Failed to save notification preferences', 'error');
+      addNotification(t('notify.notificationsFailed'), 'error');
     }
   };
 
@@ -1126,10 +1150,10 @@ const SettingsPage = () => {
         await uploadFitFile(file);
       }
       setFiles([]);
-      addNotification('Trainings uploaded successfully!', 'success');
+      addNotification(t('notify.uploadSuccess'), 'success');
     } catch (error) {
       console.error('Upload error:', error);
-      addNotification('Error uploading file: ' + (error.response?.data?.message || error.message), 'error');
+      addNotification(t('notify.uploadError', { message: error.response?.data?.message || error.message }), 'error');
     } finally {
       setUploading(false);
     }
@@ -1157,13 +1181,13 @@ const SettingsPage = () => {
       // com.lachart.app://strava-connected which deep-links back to the app.
       if (isCapacitorNative()) {
         window.open(url, '_blank');
-        addNotification('Opening Strava in Safari… Authorize, then tap "Open in LaChart" to return.', 'info');
+        addNotification(t('notify.stravaOpening'), 'info');
       } else {
         window.location.href = url;
       }
     } catch (e) {
       console.error('Strava connect error:', e);
-      addNotification('Failed to start Strava connection', 'error');
+      addNotification(t('notify.connectStartFailed', { provider: 'Strava' }), 'error');
     }
   };
 
@@ -1179,20 +1203,20 @@ const SettingsPage = () => {
       const b = data?.before;
       addNotification(
         b
-          ? `Strava budget reset (was ${b.windowUsed}/${b.windowLimit} window, ${b.dayUsed}/${b.dayLimit} day). Try Sync now.`
-          : 'Strava budget reset. Try Sync now.',
+          ? t('notify.budgetResetWas', { windowUsed: b.windowUsed, windowLimit: b.windowLimit, dayUsed: b.dayUsed, dayLimit: b.dayLimit })
+          : t('notify.budgetReset'),
         'success',
       );
     } catch (e) {
-      const msg = e?.response?.data?.error || e?.message || 'reset failed';
-      addNotification(`Budget reset failed: ${msg}`, 'error');
+      const msg = e?.response?.data?.error || e?.message || t('notify.resetFailed');
+      addNotification(t('notify.budgetResetFailed', { message: msg }), 'error');
     }
   };
 
   const handleImportStravaHistory = async () => {
     if (isStartingBackfill || !stravaConnected) {
       if (!stravaConnected) {
-        addNotification('Connect Strava first, then import history.', 'warning');
+        addNotification(t('notify.connectStravaFirst'), 'warning');
       }
       return;
     }
@@ -1202,10 +1226,10 @@ const SettingsPage = () => {
       const r = await backfillStravaHistory({ fromNow: true, force: true });
       addNotification(
         r?.alreadyRunning
-          ? 'History import already running — see progress above.'
+          ? t('notify.historyAlreadyRunning')
           : r?.restarted
-            ? 'Restarting Strava history import from today…'
-            : 'Importing your last year of Strava history in the background…',
+            ? t('notify.historyRestarting')
+            : t('notify.historyImporting'),
         'success'
       );
       setBackfillPollNonce((n) => n + 1);
@@ -1214,11 +1238,11 @@ const SettingsPage = () => {
       setStravaBackfill(null);
       if (e?.response?.status === 400 && /not connected/i.test(e?.response?.data?.error || '')) {
         setStravaConnected(false);
-        addNotification('Strava is no longer connected — reconnect it below first.', 'warning');
+        addNotification(t('notify.stravaReconnectFirst'), 'warning');
       } else if (!e?.response && /network|failed to fetch/i.test(e?.message || '')) {
-        addNotification('Cannot reach the server. Check that the API is running and try again.', 'error');
+        addNotification(t('notify.serverUnreachable'), 'error');
       } else {
-        addNotification(e?.response?.data?.error || e?.message || 'Failed to start history import', 'error');
+        addNotification(e?.response?.data?.error || e?.message || t('notify.historyStartFailed'), 'error');
       }
     } finally {
       setIsStartingBackfill(false);
@@ -1240,10 +1264,10 @@ const SettingsPage = () => {
       const sinceParam = lastSync ? new Date(lastSync - overlapMs) : null;
       const res = await syncStravaActivities(sinceParam);
       if (res?.status === 'in_progress') {
-        addNotification('Strava sync is already running in background. Please wait a moment.', 'info');
+        addNotification(t('notify.stravaSyncRunning'), 'info');
         return;
       }
-      addNotification(`Strava sync: imported ${res.imported || 0}, updated ${res.updated || 0}`, 'success');
+      addNotification(t('notify.stravaSyncResult', { imported: res.imported || 0, updated: res.updated || 0 }), 'success');
       if ((res.imported || 0) > 0) {
         maybeNotifyStravaActivitiesImported(res.imported, user?.notifications, res.latestActivityId);
       }
@@ -1265,17 +1289,17 @@ const SettingsPage = () => {
         const minutes = retryAfter > 0 ? Math.max(1, Math.ceil(retryAfter / 60)) : null;
         addNotification(
           minutes
-            ? `Strava rate limit reached. Try again in about ${minutes} min.`
-            : 'Strava rate limit reached. Please try again later.',
+            ? t('notify.stravaRateLimitMinutes', { minutes })
+            : t('notify.stravaRateLimit'),
           'warning'
         );
       } else if (e?.response?.status === 400 && /not connected/i.test(e?.response?.data?.error || '')) {
         // The server has no valid Strava token (revoked / expired / never
         // finished). Reflect that in the UI and tell the user to reconnect.
         setStravaConnected(false);
-        addNotification('Strava is no longer connected — reconnect it below to sync.', 'warning');
+        addNotification(t('notify.stravaReconnectToSync'), 'warning');
       } else {
-        addNotification(e?.response?.data?.error || e?.response?.data?.message || 'Failed to sync Strava activities', 'error');
+        addNotification(e?.response?.data?.error || e?.response?.data?.message || t('notify.stravaSyncFailed'), 'error');
       }
     } finally {
       setIsSyncingStrava(false);
@@ -1285,11 +1309,11 @@ const SettingsPage = () => {
   const handleConnectWatch = async (provider) => {
     try {
       const url = await startWatchAuth(provider);
-      if (!url) throw new Error('No connect URL returned');
+      if (!url) throw new Error(t('notify.noConnectUrl'));
       window.location.href = url;
     } catch (e) {
       const label = provider === 'coros' ? 'COROS' : 'Polar';
-      addNotification(e.response?.data?.error || e.message || `Failed to start ${label} connection`, 'error');
+      addNotification(e.response?.data?.error || e.message || t('notify.connectStartFailed', { provider: label }), 'error');
     }
   };
 
@@ -1302,10 +1326,10 @@ const SettingsPage = () => {
       const res = await syncWatchActivities(provider, days);
       if (provider === 'coros') setCorosLastSync(new Date().toISOString());
       else setPolarLastSync(new Date().toISOString());
-      addNotification(`${label}: ${res.imported || 0} imported, ${res.updated || 0} updated`, 'success');
+      addNotification(t('notify.providerSyncResult', { provider: label, imported: res.imported || 0, updated: res.updated || 0 }), 'success');
       window.dispatchEvent(new CustomEvent('watchSyncComplete', { detail: { provider, ...res } }));
     } catch (e) {
-      addNotification(e.response?.data?.error || e.message || `${label} sync failed`, 'error');
+      addNotification(e.response?.data?.error || e.message || t('notify.providerSyncFailed', { provider: label }), 'error');
     } finally {
       setSyncing(false);
     }
@@ -1319,7 +1343,7 @@ const SettingsPage = () => {
     } catch (e) {
       if (provider === 'coros') setCorosAutoSync(!enabled);
       else setPolarAutoSync(!enabled);
-      addNotification(e.response?.data?.error || e.message || 'Could not update auto-sync', 'error');
+      addNotification(e.response?.data?.error || e.message || t('notify.autoSyncUpdateFailedShort'), 'error');
     }
   };
 
@@ -1334,14 +1358,14 @@ const SettingsPage = () => {
         setPolarConnected(false);
         setPolarAutoSync(false);
       }
-      addNotification(`${label} disconnected`, 'success');
+      addNotification(t('notify.providerDisconnected', { provider: label }), 'success');
       const updatedUser = await fetchUserProfile();
       if (updatedUser?._id) {
         saveUserToStorage(updatedUser);
         window.dispatchEvent(new CustomEvent('userUpdated', { detail: updatedUser }));
       }
     } catch (e) {
-      addNotification(e.response?.data?.error || e.message || `Failed to disconnect ${label}`, 'error');
+      addNotification(e.response?.data?.error || e.message || t('notify.disconnectFailed', { provider: label }), 'error');
     }
   };
 
@@ -1351,7 +1375,7 @@ const SettingsPage = () => {
       window.location.href = url;
     } catch (e) {
       console.error('Garmin connect error:', e);
-      addNotification(e.response?.data?.error || e.message || 'Failed to start Garmin connection', 'error');
+      addNotification(e.response?.data?.error || e.message || t('notify.connectStartFailed', { provider: 'Garmin' }), 'error');
     }
   };
 
@@ -1368,10 +1392,10 @@ const SettingsPage = () => {
       });
       const data = await resp.json();
       if (!resp.ok) {
-        const base = data.error || data.message || 'Login failed';
+        const base = data.error || data.message || t('notify.loginFailed');
         throw new Error(data.detail ? `${base} (Garmin: ${data.detail})` : base);
       }
-      addNotification('Garmin connected via credentials!', 'success');
+      addNotification(t('notify.garminConnectedCreds'), 'success');
       try { trackIntegrationConnected('garmin'); } catch { /* analytics only */ }
       setGarminConnected(true);
       setShowGarminLoginForm(false);
@@ -1393,7 +1417,7 @@ const SettingsPage = () => {
         })
         .catch(() => {});
     } catch (err) {
-      addNotification(`Garmin login failed: ${err.message}`, 'error');
+      addNotification(t('notify.garminLoginFailed', { message: err.message }), 'error');
     } finally {
       setIsConnectingGarminCreds(false);
     }
@@ -1406,7 +1430,7 @@ const SettingsPage = () => {
     if (serverMsg) return serverMsg;
     // Network or other error
     if (e?.message) return e.message;
-    return 'Garmin sync failed. Check the server logs for details.';
+    return t('notify.garminSyncFailed');
   };
 
   const handleSyncGarmin = async () => {
@@ -1420,17 +1444,17 @@ const SettingsPage = () => {
       // The server may return { error, message } with HTTP 200 in auto-sync, or 502/500 (which throws)
       if (res?.error) {
         const msg = res.message || res.error;
-        addNotification(`Garmin sync error: ${msg}`, 'error');
+        addNotification(t('notify.garminSyncError', { message: msg }), 'error');
         setGarminSyncError(msg);
         return;
       }
       if (res?.backfillPending || res?.status === 'backfill_pending') {
-        const msg = res.message || 'Garmin is importing your activities in the background. Check back in a few minutes.';
+        const msg = res.message || t('notify.garminBackfillPending');
         addNotification(msg, 'info');
         setGarminSyncError(null);
         return;
       }
-      addNotification(`Garmin sync: imported ${res.imported || 0}, updated ${res.updated || 0}`, 'success');
+      addNotification(t('notify.garminSyncResult', { imported: res.imported || 0, updated: res.updated || 0 }), 'success');
       setGarminLastSync(new Date().toISOString());
       await handleSyncComplete();
       window.dispatchEvent(new CustomEvent('garminSyncComplete', { detail: res }));
@@ -1451,7 +1475,7 @@ const SettingsPage = () => {
     // The server asks Garmin for two years and starts wherever Garmin lets the
     // app reach; the answer comes back in res.message. Activities arrive in the
     // background, so the confirm says that rather than promising a count.
-    const ok = window.confirm('Import your Garmin activity history? LaChart asks Garmin for the last two years; Garmin decides how far back it lets an app reach. Activities arrive in the background over the next minutes. Continue?');
+    const ok = window.confirm(t('garmin.confirmHistory'));
     if (!ok) return;
     let res;
     setGarminSyncError(null);
@@ -1461,12 +1485,12 @@ const SettingsPage = () => {
       console.log('[Garmin] history import response:', res);
       if (res?.error) {
         const msg = res.message || res.error;
-        addNotification(`Garmin import error: ${msg}`, 'error');
+        addNotification(t('notify.garminImportError', { message: msg }), 'error');
         setGarminSyncError(msg);
         return;
       }
       if (res?.historyDenied) {
-        const msg = res.message || 'Garmin refused the older history export.';
+        const msg = res.message || t('notify.garminHistoryDenied');
         addNotification(msg, 'error');
         setGarminSyncError(msg);
         if ((res.imported || 0) + (res.updated || 0) > 0) {
@@ -1477,7 +1501,7 @@ const SettingsPage = () => {
         return;
       }
       if (res?.backfillPending || res?.status === 'backfill_started') {
-        const msg = res.message || 'Garmin is importing your history. Activities usually arrive within a few minutes.';
+        const msg = res.message || t('notify.garminHistoryPending');
         addNotification(msg, 'info');
         setGarminSyncError(null);
         if ((res.imported || 0) + (res.updated || 0) > 0) {
@@ -1487,7 +1511,7 @@ const SettingsPage = () => {
         }
         return;
       }
-      addNotification(`History import: ${res.imported || 0} new, ${res.updated || 0} updated`, 'success');
+      addNotification(t('notify.historyImportResult', { imported: res.imported || 0, updated: res.updated || 0 }), 'success');
       setGarminLastSync(new Date().toISOString());
       await handleSyncComplete();
       window.dispatchEvent(new CustomEvent('garminSyncComplete', { detail: res }));
@@ -1534,7 +1558,7 @@ const SettingsPage = () => {
       if (response.ok) {
         const result = await response.json();
         setGarminAutoSync(result.autoSync);
-        addNotification(`Garmin auto-sync ${enabled ? 'enabled' : 'disabled'}`, 'success');
+        addNotification(enabled ? t('notify.garminAutoSyncEnabled') : t('notify.garminAutoSyncDisabled'), 'success');
 
         // Reload user profile
         const profileResponse = await fetch(`${API_BASE_URL}/user/profile`, {
@@ -1551,23 +1575,23 @@ const SettingsPage = () => {
           autoSyncGarminActivities()
             .then(r => {
               if ((r?.imported || 0) + (r?.updated || 0) > 0) {
-                addNotification(`Garmin: imported ${r.imported || 0}, updated ${r.updated || 0}`, 'success');
+                addNotification(t('notify.garminAutoResult', { imported: r.imported || 0, updated: r.updated || 0 }), 'success');
               }
             })
             .catch(() => {});
         }
       } else {
-        addNotification('Failed to update Garmin auto-sync setting', 'error');
+        addNotification(t('notify.garminAutoSyncFailed'), 'error');
       }
     } catch (e) {
       console.error('Error updating Garmin auto-sync:', e);
-      addNotification('Failed to update Garmin auto-sync setting', 'error');
+      addNotification(t('notify.garminAutoSyncFailed'), 'error');
     }
   };
 
   const handleDisconnectGarmin = async () => {
     try {
-      const ok = window.confirm('Disconnect your Garmin account? Auto-sync will be turned off.');
+      const ok = window.confirm(t('garmin.confirmDisconnect'));
       if (!ok) return;
 
       const token = getStoredAuthToken();
@@ -1592,7 +1616,7 @@ const SettingsPage = () => {
         const data = await resp.json().catch(() => ({}));
         // Revert UI on failure
         setGarminConnected(true);
-        throw new Error(data.error || 'Failed to disconnect Garmin');
+        throw new Error(data.error || t('notify.disconnectFailed', { provider: 'Garmin' }));
       }
 
       // Reload profile so AuthProvider and userUpdated listeners reflect the change
@@ -1605,10 +1629,10 @@ const SettingsPage = () => {
         window.dispatchEvent(new CustomEvent('userUpdated', { detail: updatedUser }));
       }
 
-      addNotification('Garmin disconnected successfully', 'success');
+      addNotification(t('notify.garminDisconnected'), 'success');
     } catch (e) {
       console.error('Disconnect Garmin error:', e);
-      addNotification(e.message || 'Failed to disconnect Garmin', 'error');
+      addNotification(e.message || t('notify.disconnectFailed', { provider: 'Garmin' }), 'error');
     }
   };
 
@@ -1616,7 +1640,7 @@ const SettingsPage = () => {
     if (isTogglingStravaAutoSync) return;
     const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     if (!token) {
-      addNotification('Missing auth token, please log in again', 'error');
+      addNotification(t('notify.missingToken'), 'error');
       return;
     }
 
@@ -1634,7 +1658,7 @@ const SettingsPage = () => {
       if (response.ok) {
         await response.json();
         setStravaAutoSync(enabled);
-        addNotification(`Auto-sync ${enabled ? 'enabled' : 'disabled'}`, 'success');
+        addNotification(enabled ? t('notify.autoSyncEnabled') : t('notify.autoSyncDisabled'), 'success');
         
         // Update user object in localStorage and AuthProvider
         try {
@@ -1662,7 +1686,7 @@ const SettingsPage = () => {
           try {
             const syncRes = await autoSyncStravaActivities({ force: true });
             if (syncRes.imported > 0 || syncRes.updated > 0) {
-              addNotification(`Auto-sync: ${syncRes.imported || 0} imported, ${syncRes.updated || 0} updated`, 'success');
+              addNotification(t('notify.autoSyncResult', { imported: syncRes.imported || 0, updated: syncRes.updated || 0 }), 'success');
             }
             await handleSyncComplete();
           } catch (e) {
@@ -1673,11 +1697,11 @@ const SettingsPage = () => {
       } else {
         const errorData = await response.json().catch(() => ({}));
         console.error('Failed to update auto-sync:', errorData);
-        addNotification(errorData.error || 'Failed to update auto-sync setting', 'error');
+        addNotification(errorData.error || t('notify.autoSyncFailed'), 'error');
       }
     } catch (error) {
       console.error('Error updating auto-sync:', error);
-      addNotification('Failed to update auto-sync setting', 'error');
+      addNotification(t('notify.autoSyncFailed'), 'error');
     } finally {
       setIsTogglingStravaAutoSync(false);
     }
@@ -1688,7 +1712,7 @@ const SettingsPage = () => {
       setIsLoading(true);
       const result = await updateAvatarFromStrava();
       if (result.success) {
-        addNotification('Profile picture updated from Strava', 'success');
+        addNotification(t('notify.avatarUpdated'), 'success');
         // Reload user profile to get updated avatar
         try {
           const profileResponse = await fetch(API_ENDPOINTS.PROFILE, {
@@ -1710,11 +1734,11 @@ const SettingsPage = () => {
           console.error('Error reloading user profile:', e);
         }
       } else {
-        addNotification(result.error || 'Failed to update profile picture', 'error');
+        addNotification(result.error || t('notify.avatarFailed'), 'error');
       }
     } catch (error) {
       console.error('Error updating avatar:', error);
-      addNotification('Failed to update profile picture from Strava', 'error');
+      addNotification(t('notify.avatarStravaFailed'), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -1741,7 +1765,7 @@ const SettingsPage = () => {
         res = await updateUserProfile({ coachBranding: { ...coachBranding, logoUrl: '' } });
         setCoachBranding(prev => ({ ...prev, logoUrl: '' }));
         brandingPartialRef.current = true;
-        addNotification('Saved everything except the logo — that image was rejected. Try a smaller PNG.', 'warning');
+        addNotification(t('notify.brandingLogoRejected'), 'warning');
       }
       // Propagate updated user (with coachBranding) to AuthProvider + localStorage
       const updatedUser = res?.data ?? res;
@@ -1766,10 +1790,10 @@ const SettingsPage = () => {
           });
         }
       }
-      if (!brandingPartialRef.current) addNotification('Branding saved successfully', 'success');
+      if (!brandingPartialRef.current) addNotification(t('notify.brandingSaved'), 'success');
       brandingPartialRef.current = false;
     } catch (e) {
-      addNotification(`Failed to save branding: ${e?.response?.data?.message || e?.message || 'unknown error'}`, 'error');
+      addNotification(t('notify.brandingFailed', { message: e?.response?.data?.message || e?.message || t('notify.unknownError') }), 'error');
     } finally {
       setBrandingSaving(false);
       // Allow the user→coachBranding sync effect to run again after save
@@ -1790,14 +1814,14 @@ const SettingsPage = () => {
         const updated = await response.json();
         window.dispatchEvent(new CustomEvent('userUpdated', { detail: updated }));
         saveUserToStorage(updated);
-        addNotification('Name updated successfully', 'success');
+        addNotification(t('notify.nameUpdated'), 'success');
         setEditingName(false);
       } else {
-        addNotification('Failed to update name', 'error');
+        addNotification(t('notify.nameFailed'), 'error');
       }
     } catch (e) {
       console.error('Error updating name:', e);
-      addNotification('Failed to update name', 'error');
+      addNotification(t('notify.nameFailed'), 'error');
     }
   };
 
@@ -1814,14 +1838,14 @@ const SettingsPage = () => {
         const updated = await response.json();
         window.dispatchEvent(new CustomEvent('userUpdated', { detail: updated }));
         saveUserToStorage(updated);
-        addNotification('Role updated successfully', 'success');
+        addNotification(t('notify.roleUpdated'), 'success');
         setEditingRole(false);
       } else {
-        addNotification('Failed to update role', 'error');
+        addNotification(t('notify.roleFailed'), 'error');
       }
     } catch (e) {
       console.error('Error updating role:', e);
-      addNotification('Failed to update role', 'error');
+      addNotification(t('notify.roleFailed'), 'error');
     }
   };
 
@@ -1839,13 +1863,13 @@ const SettingsPage = () => {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      addNotification('Your data export has been downloaded.', 'success');
+      addNotification(t('notify.exportDownloaded'), 'success');
     } catch (error) {
       console.error('GDPR export error:', error);
       const msg =
         error?.response?.data?.error ||
         error?.message ||
-        'Failed to export data';
+        t('notify.exportFailed');
       addNotification(msg, 'error');
     } finally {
       setIsGdprExporting(false);
@@ -1853,14 +1877,14 @@ const SettingsPage = () => {
   };
 
   const handleDeleteProfile = async () => {
-    const confirmMessage = 'Are you sure you want to delete your profile? This action cannot be undone. All your data will be permanently deleted.';
+    const confirmMessage = t('account.confirmDelete');
     if (!window.confirm(confirmMessage)) {
       return;
     }
 
-    const doubleConfirm = window.prompt('Type "DELETE" to confirm account deletion:');
+    const doubleConfirm = window.prompt(t('account.typeDelete'));
     if (doubleConfirm !== 'DELETE') {
-      addNotification('Account deletion cancelled', 'info');
+      addNotification(t('account.deleteCancelled'), 'info');
       return;
     }
 
@@ -1878,7 +1902,7 @@ const SettingsPage = () => {
         localStorage.clear();
         sessionStorage.clear();
         
-        addNotification('Account deleted successfully', 'success');
+        addNotification(t('account.deleted'), 'success');
         logout();
         
         // Redirect to home page after a short delay
@@ -1887,11 +1911,11 @@ const SettingsPage = () => {
         }, 1000);
       } else {
         const data = await response.json();
-        addNotification(data.error || 'Failed to delete account', 'error');
+        addNotification(data.error || t('account.deleteFailed'), 'error');
       }
     } catch (error) {
       console.error('Error deleting account:', error);
-      addNotification('Failed to delete account', 'error');
+      addNotification(t('account.deleteFailed'), 'error');
     } finally {
       setIsDeleting(false);
     }
@@ -1899,8 +1923,8 @@ const SettingsPage = () => {
 
   const handleRemoveCoach = async (coachId = null) => {
     const msg = coachId
-      ? 'Remove this coach from your account?'
-      : 'Remove all coaches from your account?';
+      ? t('coach.confirmRemoveOne')
+      : t('coach.confirmRemoveAll');
     if (!window.confirm(msg)) {
       return;
     }
@@ -1919,14 +1943,14 @@ const SettingsPage = () => {
 
       if (response.ok) {
         await fetchMyCoaches();
-        addNotification('Coach successfully removed', 'success');
+        addNotification(t('coach.removed'), 'success');
       } else {
         const data = await response.json();
-        addNotification(data.error || 'Failed to remove coach', 'error');
+        addNotification(data.error || t('coach.removeFailed'), 'error');
       }
     } catch (error) {
       console.error('Error removing coach:', error);
-      addNotification('Failed to remove coach', 'error');
+      addNotification(t('coach.removeFailed'), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -1946,13 +1970,13 @@ const SettingsPage = () => {
 
       const authData = await authResult.json().catch(() => ({}));
       if (!authResult.ok) {
-        addNotification(authData.error || 'Google authentication failed', 'error');
+        addNotification(authData.error || t('notify.googleAuthFailed'), 'error');
         return;
       }
 
       const { token, user: googleUser } = authData;
       if (!token || !googleUser) {
-        addNotification('Google authentication failed', 'error');
+        addNotification(t('notify.googleAuthFailed'), 'error');
         return;
       }
 
@@ -1968,10 +1992,10 @@ const SettingsPage = () => {
 
       await login(null, null, token, merged);
       setLinkedAccounts(prevState => ({ ...prevState, google: !!merged.googleId }));
-      addNotification('Google account linked successfully', 'success');
+      addNotification(t('notify.googleLinked'), 'success');
     } catch (error) {
       console.error('Link Google error:', error);
-      addNotification('Failed to link Google account', 'error');
+      addNotification(t('notify.googleLinkFailed'), 'error');
     }
   };
 
@@ -1979,12 +2003,12 @@ const SettingsPage = () => {
     e.preventDefault();
     
     if (formData.newPassword !== formData.confirmPassword) {
-      addNotification('New passwords do not match', 'error');
+      addNotification(t('notify.passwordMismatch'), 'error');
       return;
     }
 
     if (formData.newPassword.length < 6) {
-      addNotification('New password must be at least 6 characters long', 'error');
+      addNotification(t('notify.passwordTooShort'), 'error');
       return;
     }
 
@@ -2004,14 +2028,14 @@ const SettingsPage = () => {
       const data = await response.json();
 
       if (response.ok) {
-        addNotification('Password changed successfully', 'success');
+        addNotification(t('notify.passwordChanged'), 'success');
         setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
       } else {
-        addNotification(data.error || 'Failed to change password', 'error');
+        addNotification(data.error || t('notify.passwordFailed'), 'error');
       }
     } catch (error) {
       console.error('Password change error:', error);
-      addNotification('Failed to change password', 'error');
+      addNotification(t('notify.passwordFailed'), 'error');
     }
   };
 
@@ -2030,14 +2054,14 @@ const SettingsPage = () => {
       });
 
       if (response.ok) {
-        addNotification('Email change request sent successfully', 'success');
+        addNotification(t('notify.emailChangeSent'), 'success');
         setFormData(prev => ({ ...prev, newEmail: '' }));
       } else {
-        addNotification('Failed to change email', 'error');
+        addNotification(t('notify.emailChangeFailed'), 'error');
       }
     } catch (error) {
       console.error('Email change error:', error);
-      addNotification('Failed to change email', 'error');
+      addNotification(t('notify.emailChangeFailed'), 'error');
     }
   };
 
@@ -2047,7 +2071,7 @@ const SettingsPage = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        throw new Error('No authentication token found');
+        throw new Error(t('notify.noAuthToken'));
       }
 
       const response = await fetch(`${API_ENDPOINTS.AUTH}/athlete/invite-coach`, {
@@ -2063,16 +2087,16 @@ const SettingsPage = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to invite coach');
+        throw new Error(errorData.error || t('coach.inviteFailed'));
       }
 
       await response.json();
-      addNotification('Coach invitation sent successfully', 'success');
+      addNotification(t('coach.inviteSent'), 'success');
       setFormData(prev => ({ ...prev, newCoachEmail: '' }));
       fetchMyCoaches();
     } catch (error) {
       console.error('Error inviting coach:', error);
-      addNotification(error.message || 'Failed to invite coach', 'error');
+      addNotification(error.message || t('coach.inviteFailed'), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -2084,10 +2108,10 @@ const SettingsPage = () => {
   return (
           <div className={`${isMobile ? 'space-y-3' : 'space-y-6'}`}>
             <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
-              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-4'}`}>Profile Information</h3>
+              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-4'}`}>{t('profile.title')}</h3>
               <div className={`${isMobile ? 'space-y-1.5' : 'space-y-4'}`}>
                 <div>
-                  <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>Photo</label>
+                  <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>{t('profile.photo')}</label>
                   <ProfilePhotoPicker
                     user={user}
                     isMobile={isMobile}
@@ -2095,30 +2119,30 @@ const SettingsPage = () => {
                       const next = updated && updated._id ? updated : { ...user, avatar };
                       saveUserToStorage(next);
                       window.dispatchEvent(new CustomEvent('userUpdated', { detail: next }));
-                      addNotification(avatar ? 'Profile photo updated' : 'Profile photo removed', 'success');
+                      addNotification(avatar ? t('profile.photoUpdated') : t('profile.photoRemoved'), 'success');
                     }}
                     onError={(msg) => addNotification(msg, 'error')}
                   />
                   {stravaConnected && (
-                    <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mt-1`}>Or take it from Strava in Integrations.</p>
+                    <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mt-1`}>{t('profile.photoFromStrava')}</p>
                   )}
                 </div>
                 <div>
-                  <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>Name</label>
+                  <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>{t('common:people.name')}</label>
                   {editingName ? (
                     <div className="flex flex-col sm:flex-row gap-2">
                       <input
                         type="text"
                         value={nameForm.name}
                         onChange={(e) => setNameForm(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder="First name"
+                        placeholder={t('common:people.firstName')}
                         className={`${isMobile ? 'text-xs px-2 py-1' : 'text-sm px-3 py-2'} border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary flex-1`}
                       />
                       <input
                         type="text"
                         value={nameForm.surname}
                         onChange={(e) => setNameForm(prev => ({ ...prev, surname: e.target.value }))}
-                        placeholder="Last name"
+                        placeholder={t('common:people.lastName')}
                         className={`${isMobile ? 'text-xs px-2 py-1' : 'text-sm px-3 py-2'} border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary flex-1`}
                       />
                       <div className="flex gap-1.5">
@@ -2126,20 +2150,20 @@ const SettingsPage = () => {
                           onClick={handleSaveName}
                           className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-3 py-2 text-sm'} bg-primary text-white rounded-lg hover:bg-primary-dark`}
                         >
-                          Save
+                          {t('common:actions.save')}
                         </button>
                         <button
                           onClick={() => setEditingName(false)}
                           className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-3 py-2 text-sm'} bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200`}
                         >
-                          Cancel
+                          {t('common:actions.cancel')}
                         </button>
                       </div>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
                       <p className={`${isMobile ? 'text-xs' : 'text-base'} text-gray-900 break-words`}>
-                        {user?.name}{user?.surname ? ` ${user.surname}` : ''} {!user?.name && 'N/A'}
+                        {user?.name}{user?.surname ? ` ${user.surname}` : ''} {!user?.name && t('profile.na')}
                       </p>
                       <button
                         onClick={() => {
@@ -2156,21 +2180,21 @@ const SettingsPage = () => {
                   )}
                 </div>
                 <div>
-                  <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>Email</label>
-                  <p className={`${isMobile ? 'text-xs' : 'text-base'} text-gray-900 break-words`}>{user?.email || 'N/A'}</p>
+                  <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>{t('common:people.email')}</label>
+                  <p className={`${isMobile ? 'text-xs' : 'text-base'} text-gray-900 break-words`}>{user?.email || t('profile.na')}</p>
                 </div>
                 <div>
-                  <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>Role</label>
+                  <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>{t('profile.role')}</label>
                   {!editingRole ? (
                     <div className="flex items-center gap-2">
-                      <p className={`${isMobile ? 'text-xs' : 'text-base'} text-gray-900 capitalize`}>{user?.role || 'N/A'}</p>
+                      <p className={`${isMobile ? 'text-xs' : 'text-base'} text-gray-900 capitalize`}>{user?.role ? t(`roles.${user.role}`, { defaultValue: user.role }) : t('profile.na')}</p>
                       <button
                         onClick={() => {
                           setRoleForm(user?.role || 'athlete');
                           setEditingRole(true);
                         }}
                         className={`${isMobile ? 'p-0.5' : 'p-1'} text-gray-400 hover:text-primary transition-colors`}
-                        aria-label="Edit role"
+                        aria-label={t('profile.editRole')}
                       >
                         <svg className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -2188,7 +2212,7 @@ const SettingsPage = () => {
                             checked={roleForm === 'athlete'}
                             onChange={() => setRoleForm('athlete')}
                           />
-                          Athlete
+                          {t('common:people.athlete')}
                         </label>
                         <label className="flex items-center gap-2 text-sm text-gray-900">
                           <input
@@ -2198,7 +2222,7 @@ const SettingsPage = () => {
                             checked={roleForm === 'coach'}
                             onChange={() => setRoleForm('coach')}
                           />
-                          Coach
+                          {t('common:people.coach')}
                         </label>
                       </div>
                       <div className="flex gap-2">
@@ -2206,7 +2230,7 @@ const SettingsPage = () => {
                           onClick={handleSaveRole}
                           className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-3 py-2 text-sm'} bg-primary text-white rounded-lg hover:bg-primary-dark`}
                         >
-                          Save
+                          {t('common:actions.save')}
                         </button>
                         <button
                           onClick={() => {
@@ -2215,7 +2239,7 @@ const SettingsPage = () => {
                           }}
                           className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-3 py-2 text-sm'} bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200`}
                         >
-                          Cancel
+                          {t('common:actions.cancel')}
                         </button>
                       </div>
                     </div>
@@ -2230,21 +2254,21 @@ const SettingsPage = () => {
                   <Globe className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
-                  <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>Account origin</h3>
+                  <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>{t('profile.origin')}</h3>
                   <div className={`${isMobile ? 'text-[10px] space-y-1' : 'text-sm space-y-1.5'} text-gray-700`}>
                     <p>
-                      <span className="font-medium text-gray-800">Sign-up: </span>
-                      {SIGNUP_METHOD_LABELS[user?.signupMethod] || SIGNUP_METHOD_LABELS.unknown}
+                      <span className="font-medium text-gray-800">{t('profile.signup')} </span>
+                      {t(SIGNUP_METHOD_LABEL_KEYS[user?.signupMethod] || SIGNUP_METHOD_LABEL_KEYS.unknown)}
                       {user?.signupMethodSource === 'inferred' && (
-                        <span className="text-gray-500"> — estimated from your login method (not stored for some older accounts)</span>
+                        <span className="text-gray-500"> {t('profile.signupInferred')}</span>
                       )}
                       {user?.signupMethodSource === 'unknown' && (
-                        <span className="text-gray-500"> — not enough information on file</span>
+                        <span className="text-gray-500"> {t('profile.signupUnknown')}</span>
                       )}
                     </p>
                     {formatAccountCreatedAt(user?.createdAt) && (
                       <p>
-                        <span className="font-medium text-gray-800">Account created: </span>
+                        <span className="font-medium text-gray-800">{t('profile.created')} </span>
                         {formatAccountCreatedAt(user.createdAt)}
                       </p>
                     )}
@@ -2253,14 +2277,14 @@ const SettingsPage = () => {
                       if (!locLine) return null;
                       return (
                         <p>
-                          <span className="font-medium text-gray-800">Approximate location when recorded: </span>
+                          <span className="font-medium text-gray-800">{t('profile.location')} </span>
                           {locLine}
                         </p>
                       );
                     })()}
                     {!user?.registrationLocation && user?.signupMethodSource !== 'unknown' && (
                       <p className="text-gray-500">
-                        Registration location is only saved for newer sign-ups; older accounts may not show a place.
+                        {t('profile.locationNote')}
                       </p>
                     )}
                   </div>
@@ -2275,9 +2299,9 @@ const SettingsPage = () => {
                     <Compass className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} aria-hidden />
                   </div>
                   <div>
-                    <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>App walkthrough</h3>
+                    <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>{t('profile.walkthrough.title')}</h3>
                     <p className={`${isMobile ? 'text-[10px] mt-0.5' : 'text-sm mt-1'} text-gray-600`}>
-                      Interactive tour: Strava, Testing, lactate tests, email/PDF — tailored for athletes and coaches.
+                      {t('profile.walkthrough.body')}
                     </p>
                   </div>
                 </div>
@@ -2293,7 +2317,7 @@ const SettingsPage = () => {
                     <svg viewBox="0 0 24 24" className={isMobile ? 'w-3 h-3' : 'w-4 h-4'} fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M5 3l14 9-14 9V3z" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
-                    Intro Tutorial
+                    {t('profile.walkthrough.intro')}
                   </button>
                   <button
                     type="button"
@@ -2302,7 +2326,7 @@ const SettingsPage = () => {
                     }}
                     className={`shrink-0 ${isMobile ? 'w-full' : ''} inline-flex items-center justify-center gap-2 font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${isMobile ? 'px-3 py-2 text-xs' : 'px-4 py-2.5 text-sm'}`}
                   >
-                    App Walkthrough
+                    {t('profile.walkthrough.open')}
                   </button>
                 </div>
               </div>
@@ -2315,30 +2339,28 @@ const SettingsPage = () => {
                 </div>
                 <div className="min-w-0 flex-1 space-y-3">
                   <div>
-                    <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>Export all data (GDPR)</h3>
+                    <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>{t('profile.gdpr.title')}</h3>
                     <p className={`${isMobile ? 'text-[10px]' : 'text-sm'} text-gray-600 ${isMobile ? 'mt-0.5' : 'mt-1'}`}>
-                      Download a complete copy of your LaChart data as JSON (machine-readable).
+                      {t('profile.gdpr.body')}
                     </p>
                   </div>
                   <div className={`rounded-lg border border-emerald-100 bg-emerald-50/60 ${isMobile ? 'p-2 text-[10px]' : 'p-4 text-sm'} text-gray-800 space-y-2`}>
                     <p>
-                      Includes your profile (zones, preferences), training log entries, imported activities (Strava / Garmin metadata and laps),
-                      lactate tests, FIT-derived summaries (per-second streams omitted), lactate sessions, protocol templates linked to you,
-                      subscription summary, audit-style events, and comments on your tests.
+                      {t('profile.gdpr.includes')}
                     </p>
                     <ul className={`${isMobile ? 'space-y-0.5' : 'space-y-1'} list-none`}>
                       <li className="flex gap-2">
                         <span className="text-emerald-600 shrink-0">✓</span>
-                        <span>Structured JSON for spreadsheets or archival</span>
+                        <span>{t('profile.gdpr.pointJson')}</span>
                       </li>
                       <li className="flex gap-2">
                         <span className="text-emerald-600 shrink-0">✓</span>
-                        <span>Aligned with data removed when you delete your account</span>
+                        <span>{t('profile.gdpr.pointAligned')}</span>
                       </li>
                     </ul>
                     <p className={`flex gap-2 ${isMobile ? 'text-[9px]' : 'text-xs'} text-sky-800`}>
                       <Info className="shrink-0 mt-0.5" size={13} aria-hidden />
-                      <span>FIT per-second <code className="rounded bg-white/80 px-0.5">records</code> and bulky third-party <code className="rounded bg-white/80 px-0.5">raw</code> payloads are excluded for size; contact support if you need originals.</span>
+                      <span><Trans i18nKey="settings:profile.gdpr.excluded" components={{ c: <code className="rounded bg-white/80 px-0.5" /> }} /></span>
                     </p>
                   </div>
                   <button
@@ -2348,17 +2370,17 @@ const SettingsPage = () => {
                     className={`inline-flex items-center justify-center gap-2 font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${isMobile ? 'px-3 py-2 text-xs w-full' : 'px-4 py-2.5 text-sm'}`}
                   >
                     <Database className={isMobile ? 'h-3.5 w-3.5' : 'h-4 w-4'} aria-hidden />
-                    {isGdprExporting ? 'Preparing export…' : 'Export all data'}
+                    {isGdprExporting ? t('profile.gdpr.preparing') : t('profile.gdpr.export')}
                   </button>
                 </div>
               </div>
             </div>
 
             <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
-              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>Change Password</h3>
+              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>{t('profile.changePassword')}</h3>
                 <form onSubmit={handlePasswordChange} className={`${isMobile ? 'space-y-1.5' : 'space-y-4'}`}>
                   <div className="relative">
-                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700`}>Current Password</label>
+                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700`}>{t('profile.currentPassword')}</label>
                     <input
                       type={showPasswords.current ? "text" : "password"}
                       value={formData.currentPassword}
@@ -2373,13 +2395,13 @@ const SettingsPage = () => {
                     >
                       <img
                         src={showPasswords.current ? "/icon/eye-on.svg" : "/icon/eye-off.svg"}
-                        alt={showPasswords.current ? "Hide password" : "Show password"}
+                        alt={showPasswords.current ? t('profile.hidePassword') : t('profile.showPassword')}
                         className={isMobile ? 'h-3.5 w-3.5' : 'h-5 w-5 text-gray-400'}
                       />
                     </button>
                   </div>
                   <div className="relative">
-                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700`}>New Password</label>
+                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700`}>{t('profile.newPassword')}</label>
                     <input
                       type={showPasswords.new ? "text" : "password"}
                       value={formData.newPassword}
@@ -2394,13 +2416,13 @@ const SettingsPage = () => {
                     >
                       <img
                         src={showPasswords.new ? "/icon/eye-on.svg" : "/icon/eye-off.svg"}
-                        alt={showPasswords.new ? "Hide password" : "Show password"}
+                        alt={showPasswords.new ? t('profile.hidePassword') : t('profile.showPassword')}
                         className={isMobile ? 'h-3.5 w-3.5' : 'h-5 w-5 text-gray-400'}
                       />
                     </button>
                   </div>
                   <div className="relative">
-                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700`}>Confirm New Password</label>
+                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700`}>{t('profile.confirmPassword')}</label>
                     <input
                       type={showPasswords.confirm ? "text" : "password"}
                       value={formData.confirmPassword}
@@ -2415,7 +2437,7 @@ const SettingsPage = () => {
                     >
                       <img
                         src={showPasswords.confirm ? "/icon/eye-on.svg" : "/icon/eye-off.svg"}
-                        alt={showPasswords.confirm ? "Hide password" : "Show password"}
+                        alt={showPasswords.confirm ? t('profile.hidePassword') : t('profile.showPassword')}
                         className={isMobile ? 'h-3.5 w-3.5' : 'h-5 w-5 text-gray-400'}
                       />
                     </button>
@@ -2424,16 +2446,16 @@ const SettingsPage = () => {
                     type="submit"
                     className={`w-full flex justify-center ${isMobile ? 'py-1.5 px-2.5 text-[10px]' : 'py-2 px-4 text-sm'} border border-transparent ${isMobile ? 'rounded-md' : 'rounded-md'} shadow-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary`}
                   >
-                    Change Password
+                    {t('profile.changePassword')}
                   </button>
                 </form>
               </div>
 
             <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
-              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>Change Email</h3>
+              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>{t('profile.changeEmail')}</h3>
                 <form onSubmit={handleEmailChange} className={`${isMobile ? 'space-y-1.5' : 'space-y-4'}`}>
                   <div>
-                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700`}>New Email</label>
+                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700`}>{t('profile.newEmail')}</label>
                     <input
                       type="email"
                       value={formData.newEmail}
@@ -2446,29 +2468,29 @@ const SettingsPage = () => {
                     type="submit"
                     className={`w-full flex justify-center ${isMobile ? 'py-1.5 px-2.5 text-[10px]' : 'py-2 px-4 text-sm'} border border-transparent ${isMobile ? 'rounded-md' : 'rounded-md'} shadow-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary`}
                   >
-                    Change Email
+                    {t('profile.changeEmail')}
                   </button>
                 </form>
               </div>
 
             <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
-              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>Linked Social Accounts</h3>
+              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>{t('profile.linkedAccounts')}</h3>
                 <div className={`flex ${isMobile ? 'flex-col' : 'items-center justify-between'} ${isMobile ? 'gap-2' : ''}`}>
                   <div className="flex items-center">
                     <img src="/icon/google.svg" alt="Google" className={isMobile ? 'h-4 w-4 mr-1' : 'h-6 w-6 mr-2'} />
                     <span className={isMobile ? 'text-xs' : ''}>Google</span>
                   </div>
                   {linkedAccounts.google ? (
-                    <span className={`${isMobile ? 'text-xs' : ''} text-green-500`}>Connected</span>
+                    <span className={`${isMobile ? 'text-xs' : ''} text-green-500`}>{t('common:status.connected')}</span>
                   ) : isCapacitorNative() ? (
                     <span className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500`}>
-                      Link Google on lachart.net in a browser
+                      {t('profile.linkGoogleWeb')}
                     </span>
                   ) : (
                     <div className={isMobile ? 'w-full' : ''}>
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
-                      onError={() => addNotification('Google authentication failed', 'error')}
+                      onError={() => addNotification(t('notify.googleAuthFailed'), 'error')}
                       useOneTap={false}
                         width={isMobile ? "100%" : "200"}
                       theme="outline"
@@ -2482,12 +2504,12 @@ const SettingsPage = () => {
               </div>
 
             <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
-              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-4'}`}>Danger Zone</h3>
+              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-4'}`}>{t('account.dangerZone')}</h3>
               <div className={`border border-red-200 ${isMobile ? 'rounded-md p-2' : 'rounded-lg p-4'} bg-red-50`}>
                 <div className={`flex ${isMobile ? 'flex-col' : 'items-center justify-between'} ${isMobile ? 'gap-2' : ''}`}>
                   <div className={isMobile ? 'mb-2' : ''}>
-                    <h4 className={`${isMobile ? 'text-xs' : 'text-base'} font-medium text-red-900`}>Delete Account</h4>
-                    <p className={`${isMobile ? 'text-[10px]' : 'text-sm'} text-red-700 ${isMobile ? 'mt-0.5' : 'mt-1'}`}>Once you delete your account, there is no going back. Please be certain.</p>
+                    <h4 className={`${isMobile ? 'text-xs' : 'text-base'} font-medium text-red-900`}>{t('account.delete')}</h4>
+                    <p className={`${isMobile ? 'text-[10px]' : 'text-sm'} text-red-700 ${isMobile ? 'mt-0.5' : 'mt-1'}`}>{t('account.deleteWarning')}</p>
                   </div>
                   <button
                     onClick={handleDeleteProfile}
@@ -2495,11 +2517,20 @@ const SettingsPage = () => {
                     className={`flex items-center ${isMobile ? 'justify-center w-full' : 'gap-2'} ${isMobile ? 'px-2.5 py-1.5 text-[10px]' : 'px-4 py-2'} bg-red-600 text-white ${isMobile ? 'rounded-md' : 'rounded-lg'} hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
                     <Trash2 className={isMobile ? 'h-3 w-3' : 'h-5 w-5'} />
-                    {isDeleting ? 'Deleting...' : 'Delete Account'}
+                    {isDeleting ? t('account.deleting') : t('account.delete')}
                   </button>
                 </div>
               </div>
             </div>
+          </div>
+        );
+
+      case 'language':
+        return (
+          <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-3' : 'p-6'}`}>
+            <label htmlFor="language-select" className={`block ${isMobile ? 'text-sm mb-2' : 'text-xl mb-4'} font-bold text-gray-900`}>{t('common:language')}</label>
+            <LanguageSelect />
+            <p className="text-xs text-gray-500 mt-2">{t('common:languageHint')}</p>
           </div>
         );
 
@@ -2508,17 +2539,17 @@ const SettingsPage = () => {
       case 'training':
         return (
           <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
-            <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>Preferences</h3>
+            <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>{t('tabs.preferences')}</h3>
             <div className={`${isMobile ? 'space-y-4' : 'space-y-8'}`}>
 
               {/* ── Units ───────────────────────────────────────────────────── */}
               <div>
-                <p className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-gray-800 ${isMobile ? 'mb-2' : 'mb-4'}`}>Units</p>
+                <p className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-gray-800 ${isMobile ? 'mb-2' : 'mb-4'}`}>{t('prefs.units')}</p>
                 <div className={`${isMobile ? 'space-y-2.5' : 'space-y-4'}`}>
                   <div>
-                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-1' : 'mb-1.5'}`}>Distance</label>
+                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-1' : 'mb-1.5'}`}>{t('common:metrics.distance')}</label>
                     <div className={`flex ${isMobile ? 'flex-col gap-1.5' : 'gap-4'}`}>
-                      {[{ value: 'metric', label: 'Metric (km, m)' }, { value: 'imperial', label: 'Imperial (miles, feet)' }].map(opt => (
+                      {[{ value: 'metric', label: t('prefs.metric') }, { value: 'imperial', label: t('prefs.imperial') }].map(opt => (
                         <label key={opt.value} className={`flex items-center gap-2 cursor-pointer ${isMobile ? 'text-xs' : 'text-sm'}`}>
                           <input type="radio" name="distance" value={opt.value} checked={units.distance === opt.value} onChange={e => saveUnits({ ...units, distance: e.target.value })} className="accent-primary" />
                           <span className="text-gray-700">{opt.label}</span>
@@ -2527,9 +2558,9 @@ const SettingsPage = () => {
                     </div>
                   </div>
                   <div>
-                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-1' : 'mb-1.5'}`}>Weight</label>
+                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-1' : 'mb-1.5'}`}>{t('common:metrics.weight')}</label>
                     <div className={`flex ${isMobile ? 'flex-col gap-1.5' : 'gap-4'}`}>
-                      {[{ value: 'kg', label: 'Kilograms (kg)' }, { value: 'lbs', label: 'Pounds (lbs)' }].map(opt => (
+                      {[{ value: 'kg', label: t('prefs.kilograms') }, { value: 'lbs', label: t('prefs.pounds') }].map(opt => (
                         <label key={opt.value} className={`flex items-center gap-2 cursor-pointer ${isMobile ? 'text-xs' : 'text-sm'}`}>
                           <input type="radio" name="weight" value={opt.value} checked={units.weight === opt.value} onChange={e => saveUnits({ ...units, weight: e.target.value })} className="accent-primary" />
                           <span className="text-gray-700">{opt.label}</span>
@@ -2538,9 +2569,9 @@ const SettingsPage = () => {
                     </div>
                   </div>
                   <div>
-                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-1' : 'mb-1.5'}`}>Temperature</label>
+                    <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-1' : 'mb-1.5'}`}>{t('common:metrics.temperature')}</label>
                     <div className={`flex ${isMobile ? 'flex-col gap-1.5' : 'gap-4'}`}>
-                      {[{ value: 'celsius', label: 'Celsius (°C)' }, { value: 'fahrenheit', label: 'Fahrenheit (°F)' }].map(opt => (
+                      {[{ value: 'celsius', label: t('prefs.celsius') }, { value: 'fahrenheit', label: t('prefs.fahrenheit') }].map(opt => (
                         <label key={opt.value} className={`flex items-center gap-2 cursor-pointer ${isMobile ? 'text-xs' : 'text-sm'}`}>
                           <input type="radio" name="temperature" value={opt.value} checked={units.temperature === opt.value} onChange={e => saveUnits({ ...units, temperature: e.target.value })} className="accent-primary" />
                           <span className="text-gray-700">{opt.label}</span>
@@ -2556,17 +2587,17 @@ const SettingsPage = () => {
 
               {/* ── Training Preferences heading ────────────────────────────── */}
               <div className={`${isMobile ? '-mt-2' : '-mt-4'}`}>
-                <p className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-gray-800 ${isMobile ? 'mb-2' : 'mb-4'}`}>Training Preferences</p>
+                <p className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-gray-800 ${isMobile ? 'mb-2' : 'mb-4'}`}>{t('prefs.training')}</p>
               </div>
 
               {/* RPE / Borg Scale */}
               <div>
-                <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 mb-1`}>Perceived Exertion Scale</label>
-                <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>Choose how you rate effort during training sessions.</p>
+                <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 mb-1`}>{t('prefs.rpe.title')}</label>
+                <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>{t('prefs.rpe.hint')}</p>
                 <div className={`flex ${isMobile ? 'flex-col gap-2' : 'gap-4'}`}>
                   {[
-                    { value: 'rpe', label: 'RPE', sub: 'Rating of Perceived Exertion (1–10)', example: 'Easy = 3, Hard = 8, Max = 10' },
-                    { value: 'borg', label: 'Borg Scale', sub: 'Borg CR10 / RPE (6–20)', example: 'Easy = 10, Hard = 15, Max = 20' },
+                    { value: 'rpe', label: t('common:metrics.rpe'), sub: t('prefs.rpe.rpeSub'), example: t('prefs.rpe.rpeExample') },
+                    { value: 'borg', label: t('prefs.rpe.borg'), sub: t('prefs.rpe.borgSub'), example: t('prefs.rpe.borgExample') },
                   ].map(opt => (
                     <button
                       key={opt.value}
@@ -2583,12 +2614,12 @@ const SettingsPage = () => {
 
               {/* Pace Display */}
               <div>
-                <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 mb-1`}>Running Pace Display</label>
-                <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>How running speed is shown in training logs and test results.</p>
+                <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 mb-1`}>{t('prefs.pace.title')}</label>
+                <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>{t('prefs.pace.hint')}</p>
                 <div className={`flex ${isMobile ? 'flex-col gap-2' : 'gap-4'}`}>
                   {[
-                    { value: 'minpkm', label: 'min/km', sub: 'Pace format', example: 'e.g. 4:30 min/km' },
-                    { value: 'kmh', label: 'km/h', sub: 'Speed format', example: 'e.g. 13.3 km/h' },
+                    { value: 'minpkm', label: 'min/km', sub: t('prefs.pace.paceFormat'), example: t('prefs.pace.paceExample') },
+                    { value: 'kmh', label: 'km/h', sub: t('prefs.pace.speedFormat'), example: t('prefs.pace.speedExample') },
                   ].map(opt => (
                     <button
                       key={opt.value}
@@ -2605,15 +2636,15 @@ const SettingsPage = () => {
 
               {/* Preferred TSS by sport */}
               <div>
-                <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 mb-1`}>Preferred TSS by sport</label>
+                <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 mb-1`}>{t('prefs.tss.title')}</label>
                 <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>
-                  Default for newly imported workouts. Tap TSS on an individual activity to override for that session only.
+                  {t('prefs.tss.hint')}
                 </p>
                 <div className={`flex flex-col ${isMobile ? 'gap-3' : 'gap-4'}`}>
                   {[
-                    { key: 'cycling', label: 'Cycling', power: 'Power TSS', hr: 'hrTSS' },
-                    { key: 'running', label: 'Running', power: 'Pace TSS', hr: 'hrTSS' },
-                    { key: 'swimming', label: 'Swimming', power: 'Pace TSS', hr: 'hrTSS' },
+                    { key: 'cycling', label: t('common:sports.bike'), power: t('prefs.tss.power'), hr: 'hrTSS' },
+                    { key: 'running', label: t('common:sports.run'), power: t('prefs.tss.pace'), hr: 'hrTSS' },
+                    { key: 'swimming', label: t('common:sports.swim'), power: t('prefs.tss.pace'), hr: 'hrTSS' },
                   ].map((sport) => {
                     const current = trainingPrefs.tssDisplayModeBySport?.[sport.key] || 'power';
                     return (
@@ -2649,13 +2680,13 @@ const SettingsPage = () => {
 
               {/* Zones Method */}
               <div>
-                <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 mb-1`}>Zones Calculation Method</label>
-                <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>How your training zones are calculated.</p>
+                <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 mb-1`}>{t('prefs.zones.title')}</label>
+                <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>{t('prefs.zones.hint')}</p>
                 <div className={`flex ${isMobile ? 'flex-col gap-2' : 'gap-3'}`}>
                   {[
-                    { value: 'lactate', label: 'Lactate Thresholds', sub: 'Zones based on LT1 & LT2 from your lactate tests', recommended: true },
-                    { value: 'hrmax', label: 'Max Heart Rate %', sub: 'Zones based on percentage of your maximum HR' },
-                    { value: 'ftp', label: 'FTP / Critical Power', sub: 'Zones based on percentage of your FTP (cycling)' },
+                    { value: 'lactate', label: t('prefs.zones.lactate'), sub: t('prefs.zones.lactateSub'), recommended: true },
+                    { value: 'hrmax', label: t('prefs.zones.hrmax'), sub: t('prefs.zones.hrmaxSub') },
+                    { value: 'ftp', label: t('prefs.zones.ftp'), sub: t('prefs.zones.ftpSub') },
                   ].map(opt => (
                     <button
                       key={opt.value}
@@ -2664,7 +2695,7 @@ const SettingsPage = () => {
                     >
                       <div className="flex items-center gap-2">
                         <span className={`font-semibold ${isMobile ? 'text-xs' : 'text-sm'} ${trainingPrefs.zonesMethod === opt.value ? 'text-primary' : 'text-gray-800'}`}>{opt.label}</span>
-                        {opt.recommended && <span className="text-[10px] bg-green-100 text-green-700 font-medium px-2 py-0.5 rounded-full">Recommended</span>}
+                        {opt.recommended && <span className="text-[10px] bg-green-100 text-green-700 font-medium px-2 py-0.5 rounded-full">{t('prefs.zones.recommended')}</span>}
                       </div>
                       <div className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 mt-0.5`}>{opt.sub}</div>
                     </button>
@@ -2675,9 +2706,9 @@ const SettingsPage = () => {
               {/* Custom Zone Labels & Boundaries */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700`}>Custom Zone Boundaries</label>
+                  <label className={`block ${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700`}>{t('prefs.custom.title')}</label>
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500`}>{trainingPrefs.customZones?.enabled ? 'Enabled' : 'Disabled'}</span>
+                    <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500`}>{trainingPrefs.customZones?.enabled ? t('prefs.custom.enabled') : t('prefs.custom.disabled')}</span>
                     <div
                       onClick={() => saveTrainingPrefs({ ...trainingPrefs, customZones: { ...trainingPrefs.customZones, enabled: !trainingPrefs.customZones?.enabled } })}
                       className={`relative w-10 h-5 rounded-full cursor-pointer transition-colors ${trainingPrefs.customZones?.enabled ? 'bg-primary' : 'bg-gray-300'}`}
@@ -2686,7 +2717,7 @@ const SettingsPage = () => {
                     </div>
                   </label>
                 </div>
-                <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>Override the default zone names and % boundaries. Used in all charts and reports.</p>
+                <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-3`}>{t('prefs.custom.hint')}</p>
                 {trainingPrefs.customZones?.enabled && (
                   <div className="space-y-2">
                     {[1,2,3,4,5].map(z => {
@@ -2703,7 +2734,7 @@ const SettingsPage = () => {
                               const updated = { ...trainingPrefs, customZones: { ...trainingPrefs.customZones, [key]: { ...zone, label: e.target.value } } };
                               saveTrainingPrefs(updated);
                             }}
-                            placeholder={`Zone ${z} name`}
+                            placeholder={t('prefs.custom.namePlaceholder', { n: z })}
                             className={`flex-1 border border-gray-200 rounded px-2 py-1 ${isMobile ? 'text-[10px]' : 'text-xs'} bg-white focus:outline-none focus:ring-1 focus:ring-primary`}
                           />
                           <input
@@ -2713,7 +2744,7 @@ const SettingsPage = () => {
                               const updated = { ...trainingPrefs, customZones: { ...trainingPrefs.customZones, [key]: { ...zone, min: Number(e.target.value) } } };
                               saveTrainingPrefs(updated);
                             }}
-                            placeholder="Min %"
+                            placeholder={t('prefs.custom.min')}
                             className={`w-14 border border-gray-200 rounded px-2 py-1 ${isMobile ? 'text-[10px]' : 'text-xs'} bg-white focus:outline-none focus:ring-1 focus:ring-primary`}
                           />
                           <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400`}>–</span>
@@ -2724,14 +2755,14 @@ const SettingsPage = () => {
                               const updated = { ...trainingPrefs, customZones: { ...trainingPrefs.customZones, [key]: { ...zone, max: Number(e.target.value) } } };
                               saveTrainingPrefs(updated);
                             }}
-                            placeholder="Max %"
+                            placeholder={t('prefs.custom.max')}
                             className={`w-14 border border-gray-200 rounded px-2 py-1 ${isMobile ? 'text-[10px]' : 'text-xs'} bg-white focus:outline-none focus:ring-1 focus:ring-primary`}
                           />
                           <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400`}>%</span>
                         </div>
                       );
                     })}
-                    {savingTrainingPrefs && <p className="text-[11px] text-primary animate-pulse">Saving...</p>}
+                    {savingTrainingPrefs && <p className="text-[11px] text-primary animate-pulse">{t('prefs.saving')}</p>}
                   </div>
                 )}
               </div>
@@ -2740,7 +2771,7 @@ const SettingsPage = () => {
 
             {/* ── Strava Connection ─────────────────────────────────────────── */}
             <div className={`${isMobile ? 'mt-4 pt-4' : 'mt-8 pt-8'} border-t border-gray-100`}>
-              <h4 className={`${isMobile ? 'text-xs' : 'text-sm'} font-bold text-gray-700 ${isMobile ? 'mb-2' : 'mb-4'} uppercase tracking-wider`}>Connect Strava</h4>
+              <h4 className={`${isMobile ? 'text-xs' : 'text-sm'} font-bold text-gray-700 ${isMobile ? 'mb-2' : 'mb-4'} uppercase tracking-wider`}>{t('prefs.connectStrava')}</h4>
               <div className={`flex items-center justify-between rounded-xl border-2 ${stravaConnected ? 'border-orange-200 bg-orange-50' : 'border-gray-200 bg-gray-50'} ${isMobile ? 'px-3 py-2.5' : 'px-5 py-4'}`}>
                 <div className="flex items-center gap-3 min-w-0">
                   {!stravaLogoError ? (
@@ -2751,7 +2782,7 @@ const SettingsPage = () => {
                   <div className="min-w-0">
                     <p className={`${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-800`}>Strava</p>
                     <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${stravaConnected ? 'text-orange-600' : 'text-gray-400'}`}>
-                      {stravaConnected ? 'Connected — activities sync automatically' : 'Not connected'}
+                      {stravaConnected ? t('prefs.stravaConnected') : t('common:status.notConnected')}
                     </p>
                   </div>
                 </div>
@@ -2759,10 +2790,10 @@ const SettingsPage = () => {
                   {stravaConnected && (user?.admin || user?.role === 'admin') && (
                     <button
                       onClick={handleResetStravaBudget}
-                      title="Reset the server's Strava rate-limit estimator. Use when 'Sync now' bounces with 429 even though Strava itself is fine."
+                      title={t('strava.resetBudgetTitle')}
                       className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-3 py-1.5 text-xs'} rounded-lg bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 font-medium transition-colors`}
                     >
-                      Reset budget
+                      {t('strava.resetBudget')}
                     </button>
                   )}
                   {stravaConnected && (
@@ -2771,14 +2802,14 @@ const SettingsPage = () => {
                       disabled={isSyncingStrava}
                       className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-3 py-1.5 text-xs'} rounded-lg bg-white border border-orange-200 text-orange-600 hover:bg-orange-50 font-medium transition-colors disabled:opacity-50`}
                     >
-                      {isSyncingStrava ? 'Syncing…' : 'Sync now'}
+                      {isSyncingStrava ? t('shared.syncing') : t('shared.syncNow')}
                     </button>
                   )}
                   <button
                     onClick={handleConnectStrava}
                     className={`${isMobile ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1.5 text-xs'} rounded-lg font-semibold transition-colors ${stravaConnected ? 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100' : 'bg-primary text-white hover:bg-primary-dark'}`}
                   >
-                    {stravaConnected ? 'Reconnect' : 'Connect'}
+                    {stravaConnected ? t('shared.reconnect') : t('common:actions.connect')}
                   </button>
                 </div>
               </div>
@@ -2787,7 +2818,7 @@ const SettingsPage = () => {
             {/* ── Coach Connection ──────────────────────────────────────────── */}
             {user?.role === 'athlete' && (
               <div className={`${isMobile ? 'mt-4 pt-4' : 'mt-6 pt-6'} border-t border-gray-100`}>
-                <h4 className={`${isMobile ? 'text-xs' : 'text-sm'} font-bold text-gray-700 ${isMobile ? 'mb-2' : 'mb-4'} uppercase tracking-wider`}>Your Coach</h4>
+                <h4 className={`${isMobile ? 'text-xs' : 'text-sm'} font-bold text-gray-700 ${isMobile ? 'mb-2' : 'mb-4'} uppercase tracking-wider`}>{t('coach.yourCoach')}</h4>
 
                 {myCoaches.length > 0 ? (
                   <div className={`${isMobile ? 'space-y-2 mb-3' : 'space-y-2 mb-4'}`}>
@@ -2808,13 +2839,13 @@ const SettingsPage = () => {
                           className={`flex items-center gap-1 flex-shrink-0 ml-2 ${isMobile ? 'text-[10px] px-2 py-1' : 'text-xs px-2.5 py-1.5'} text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors`}
                         >
                           <UserMinus className={`${isMobile ? 'w-3 h-3' : 'w-3.5 h-3.5'}`} />
-                          Remove
+                          {t('common:actions.remove')}
                         </button>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 ${isMobile ? 'mb-2' : 'mb-3'}`}>No coach connected yet. Enter your coach's email to send an invitation.</p>
+                  <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 ${isMobile ? 'mb-2' : 'mb-3'}`}>{t('coach.noneYet')}</p>
                 )}
 
                 <form onSubmit={handleCoachChange} className="flex gap-2">
@@ -2832,7 +2863,7 @@ const SettingsPage = () => {
                     className={`flex items-center gap-1.5 ${isMobile ? 'px-2.5 py-1.5 text-[10px]' : 'px-3 py-2 text-xs'} font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors disabled:opacity-50 flex-shrink-0`}
                   >
                     <UserPlus className={`${isMobile ? 'w-3 h-3' : 'w-3.5 h-3.5'}`} />
-                    {isLoading ? 'Sending…' : 'Invite'}
+                    {isLoading ? t('coach.sending') : t('coach.invite')}
                   </button>
                 </form>
               </div>
@@ -2844,12 +2875,12 @@ const SettingsPage = () => {
       case 'notifications':
         return (
           <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
-            <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>Email Notifications</h3>
+            <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>{t('notif.emailTitle')}</h3>
             <div className={`${isMobile ? 'space-y-1.5' : 'space-y-4'}`}>
               <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                 <div className="flex-1 min-w-0 pr-2">
-                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Email Notifications</label>
-                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>Receive email notifications from LaChart</p>
+                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.emailTitle')}</label>
+                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.emailHint')}</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -2877,8 +2908,8 @@ const SettingsPage = () => {
 
               <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                 <div className="flex-1 min-w-0 pr-2">
-                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Training Reminders</label>
-                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>Get reminders for scheduled trainings</p>
+                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.reminders')}</label>
+                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.remindersHint')}</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -2898,8 +2929,8 @@ const SettingsPage = () => {
 
               <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                 <div className="flex-1 min-w-0 pr-2">
-                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Weekly Reports</label>
-                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>Receive weekly training summaries</p>
+                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.weeklyReports')}</label>
+                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.weeklyReportsHint')}</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -2919,8 +2950,8 @@ const SettingsPage = () => {
 
               <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                 <div className="flex-1 min-w-0 pr-2">
-                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Achievement Alerts</label>
-                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>Get notified about your achievements</p>
+                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.achievements')}</label>
+                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.achievementsHint')}</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -2940,8 +2971,8 @@ const SettingsPage = () => {
 
               <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-t mt-2 pt-2`}>
                 <div className="flex-1 min-w-0 pr-2">
-                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Training Comments</label>
-                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>Email me when coach or athlete comments on a training</p>
+                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.comments')}</label>
+                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.commentsHint')}</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -2961,8 +2992,8 @@ const SettingsPage = () => {
 
               <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-t`}>
                 <div className="flex-1 min-w-0 pr-2">
-                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Marketing & news</label>
-                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>Product updates and tips by email</p>
+                  <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.marketing')}</label>
+                  <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.marketingHint')}</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -2983,16 +3014,16 @@ const SettingsPage = () => {
 
             <div className={`${isMobile ? 'mt-4' : 'mt-8'} border-t ${isMobile ? 'pt-3' : 'pt-6'}`}>
               <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-4'}`}>
-                Push notifications
+                {t('notif.pushTitle')}
               </h3>
               <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500 ${isMobile ? 'mb-2' : 'mb-4'}`}>
-                iOS/Android app. Allow notifications when prompted; check iOS Settings → LaChart → Notifications if nothing appears.
+                {t('notif.pushHint')}
               </p>
               <div className={`${isMobile ? 'space-y-1.5' : 'space-y-4'}`}>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Strava imports</label>
-                    <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>When new activities sync from Strava</p>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.stravaImports')}</label>
+                    <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.stravaImportsHint')}</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -3008,9 +3039,9 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Coach updates</label>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.coachUpdates')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
-                      Plan changes for tomorrow, weekly review, comment push
+                      {t('notif.coachUpdatesHint')}
                     </p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -3027,8 +3058,8 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Coach & athlete comments</label>
-                    <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>When someone comments on your training</p>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.pushComments')}</label>
+                    <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.pushCommentsHint')}</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -3044,9 +3075,9 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Overreaching (serious only)</label>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.overreaching')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
-                      Push when Form &lt; −35 and HRV is suppressed
+                      {t('notif.overreachingHint')}
                     </p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -3063,9 +3094,9 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Daily training reminder</label>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.daily')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
-                      Local notification at 8:00 when a workout is planned
+                      {t('notif.dailyHint')}
                     </p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -3082,9 +3113,9 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Weekly digest (Sunday)</label>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.digest')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
-                      Push summary: TSS, Form, training status
+                      {t('notif.digestHint')}
                     </p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -3101,9 +3132,9 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Weekly digest email</label>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.digestEmail')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
-                      Same Sunday summary by email
+                      {t('notif.digestEmailHint')}
                     </p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -3125,8 +3156,8 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Product updates (push)</label>
-                    <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>New features and app news</p>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.productUpdates')}</label>
+                    <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.productUpdatesHint')}</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -3142,9 +3173,9 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Race reminders</label>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.race')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
-                      Countdown, taper hints, race-day and checklist (A/B/C priority)
+                      {t('notif.raceHint')}
                     </p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
@@ -3161,8 +3192,8 @@ const SettingsPage = () => {
                 </div>
                 <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'}`}>
                   <div className="flex-1 min-w-0 pr-2">
-                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>Lactate tests</label>
-                    <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>When you save a test and follow-up reminders</p>
+                    <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.lactate')}</label>
+                    <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.lactateHint')}</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
@@ -3181,7 +3212,7 @@ const SettingsPage = () => {
 
             {(user?.admin || user?.role === 'admin') && (
               <div className={`${isMobile ? 'mt-3' : 'mt-6'} border-t pt-4`}>
-                <h4 className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-semibold text-gray-900 ${isMobile ? 'mb-2' : 'mb-3'}`}>Admin Tools</h4>
+                <h4 className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-semibold text-gray-900 ${isMobile ? 'mb-2' : 'mb-3'}`}>{t('admin.tools')}</h4>
                 <button
                   onClick={async () => {
                     try {
@@ -3193,18 +3224,18 @@ const SettingsPage = () => {
                       });
                       const data = await response.json().catch(() => ({}));
                       if (!response.ok) {
-                        throw new Error(data.error || 'Failed to send weekly reports');
+                        throw new Error(data.error || t('admin.weeklyFailed'));
                       }
-                      addNotification(`Weekly reports sent: ${data?.result?.sent || 0}, skipped: ${data?.result?.skipped || 0}`, 'success');
+                      addNotification(t('admin.weeklySent', { sent: data?.result?.sent || 0, skipped: data?.result?.skipped || 0 }), 'success');
                     } catch (e) {
                       console.error('Admin weekly report send failed:', e);
-                      addNotification(e.message || 'Failed to send weekly reports', 'error');
+                      addNotification(e.message || t('admin.weeklyFailed'), 'error');
                     }
                   }}
                   className={`${isMobile ? 'px-3 py-2 text-[10px] w-full' : 'px-4 py-2 text-sm'} bg-primary text-white ${isMobile ? 'rounded-md' : 'rounded-lg'} hover:bg-primary-dark transition-colors`}
-                  title="Send last week's weekly report email to eligible users"
+                  title={t('admin.weeklyTitle')}
                 >
-                  Send mail for last week
+                  {t('admin.weeklySend')}
                 </button>
               </div>
             )}
@@ -3212,14 +3243,28 @@ const SettingsPage = () => {
         );
 
       case 'subscription': {
-        const currentPlan = subData?.subscription?.plan || 'free';
+        const storedPlan = subData?.subscription?.plan || 'free';
         const subStatus = subData?.subscription?.status;
         const isActive = subData?.subscription?.isActive;
         const cancelAtPeriodEnd = subData?.subscription?.cancelAtPeriodEnd;
         const periodEnd = subData?.subscription?.currentPeriodEnd;
+        // A cancelled plan whose period is over is history, not the current
+        // plan. The page went on saying "LaChart Pro · Canceled · Renews
+        // 28 August 2026" months after that date, marked the paid card as
+        // "Your current plan" and kept the upgrade button disabled — while the
+        // rest of the app had already gone back to Free and offered a trial.
+        const periodOver = periodEnd ? new Date(periodEnd).getTime() < Date.now() : false;
+        const lapsed = storedPlan !== 'free' && !isPremium
+          && (!isActive || ['canceled', 'incomplete_expired', 'unpaid'].includes(String(subStatus || '')) || periodOver);
+        const currentPlan = lapsed ? 'free' : storedPlan;
         const systemEnabled = subData?.subscription?.systemEnabled;
+        // Bought in the iPhone app: Apple bills it, and only Apple can cancel
+        // it. A cancel button here would say "cancelled" while Apple kept
+        // charging, so these subscribers get a pointer to their iPhone instead.
+        const storeProvider = subData?.subscription?.selfServe === false ? subData.subscription.provider : null;
+        const storeManageUrl = subData?.subscription?.manageUrl || 'https://apps.apple.com/account/subscriptions';
         const premiumSource = subData?.premiumSource || user?.premiumSource;
-        const isManualPremium = premiumSource === 'manual';
+        const isManualPremium = premiumSource === 'manual' && !lapsed;
         // User already used a trial if they have a trialStart date in their subscription
         const alreadyTrialed = !!subData?.subscription?.trialStart;
         const showTrial = !alreadyTrialed && currentPlan === 'free';
@@ -3236,30 +3281,30 @@ const SettingsPage = () => {
         const PLANS_UI = [
           {
             id: 'free',
-            name: 'Free',
+            name: t('common:status.free'),
             price: 0,
             priceLabel: '€0',
-            period: '/ month',
+            period: t('sub.perMonth'),
             highlight: false,
             features: FREE_FEATURES,
           },
           {
             id: 'pro',
-            name: 'Athlete',
+            name: t('common:people.athlete'),
             price: ATHLETE_PLAN_PRICE_EUR,
             priceLabel: ATHLETE_PLAN_PRICE_LABEL,
-            period: '/ month',
+            period: t('sub.perMonth'),
             highlight: true,
-            badge: 'Most popular',
+            badge: t('sub.mostPopular'),
             trial: true,
             ...PLAN_FEATURES.pro,
           },
           {
             id: 'coach',
-            name: 'Coach',
+            name: t('common:people.coach'),
             price: COACH_PLAN_PRICE_EUR,
             priceLabel: COACH_PLAN_PRICE_LABEL,
-            period: '/ month',
+            period: t('sub.perMonth'),
             highlight: false,
             trial: true,
             ...PLAN_FEATURES.coach,
@@ -3269,7 +3314,7 @@ const SettingsPage = () => {
         const formatPeriodEnd = (iso) => {
           if (!iso) return null;
           try {
-            return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+            return new Date(iso).toLocaleDateString(getLocale('en-GB'), { year: 'numeric', month: 'long', day: 'numeric' });
           } catch { return null; }
         };
 
@@ -3280,34 +3325,71 @@ const SettingsPage = () => {
             <div className={`bg-white border border-gray-200 rounded-2xl ${isMobile ? 'p-4' : 'p-6'} shadow-sm`}>
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
-                  <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Current plan</p>
+                  <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">{t('sub.currentPlan')}</p>
                   <h3 className={`${isMobile ? 'text-lg' : 'text-2xl'} font-bold text-gray-900`}>
-                    LaChart {currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1)}
+                    {/* The cards call the 'pro' plan "Athlete"; the banner said "Pro". */}
+                    LaChart {PLANS_UI.find((p) => p.id === currentPlan)?.name || (currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1))}
                   </h3>
-                  {subStatus ? (
+                  {lapsed && (
+                    <p className="mt-1 text-sm text-gray-500">
+                      {t(
+                        premiumSource === 'manual'
+                          ? (periodEnd ? 'sub.endedComplimentaryOn' : 'sub.endedComplimentary')
+                          : (periodEnd ? 'sub.endedOn' : 'sub.ended'),
+                        { plan: PLANS_UI.find((p) => p.id === storedPlan)?.name || storedPlan, date: periodEnd ? formatPeriodEnd(periodEnd) : '' },
+                      )}
+                    </p>
+                  )}
+                  {/* A complimentary plan is not billed; the status of an old,
+                      cancelled card subscription ("Canceled") only confused it. */}
+                  {subStatus && !lapsed && !isManualPremium ? (
                     <p className="mt-1 text-xs text-gray-500 capitalize">
-                      Billing status: {String(subStatus).replace(/_/g, ' ')}
+                      {t('sub.billingStatus', { status: t(`sub.statuses.${subStatus}`, { defaultValue: String(subStatus).replace(/_/g, ' ') }) })}
                     </p>
                   ) : null}
                   {isManualPremium && (
-                    <span className="inline-block mt-1 px-2 py-0.5 text-xs bg-purple-100 text-purple-700 rounded-full font-medium">Complimentary access</span>
+                    <span className="inline-block mt-1 px-2 py-0.5 text-xs bg-purple-100 text-purple-700 rounded-full font-medium">{t('sub.complimentary')}</span>
+                  )}
+                  {/* Their coach pays for the read-only side — say so, or a
+                      free label reads as "you are missing out". */}
+                  {currentPlan === 'free' && !isPremium && canViewAnalytics && (
+                    <p className="mt-2 max-w-md text-sm text-gray-600">
+                      {coachedBy ? t('sub.coachCoversNamed', { name: coachedBy }) : t('sub.coachCovers')}
+                    </p>
                   )}
                   {!isManualPremium && isActive && currentPlan !== 'free' && (
-                    <span className="inline-block mt-1 px-2 py-0.5 text-xs bg-green-100 text-green-700 rounded-full font-medium">Active</span>
+                    <span className="inline-block mt-1 px-2 py-0.5 text-xs bg-green-100 text-green-700 rounded-full font-medium">{t('common:status.active')}</span>
                   )}
                   {cancelAtPeriodEnd && periodEnd && (
                     <p className="mt-2 text-sm text-orange-600">
-                      Cancels on {formatPeriodEnd(periodEnd)} — you keep access until then.
+                      {t('sub.cancelsOn', { date: formatPeriodEnd(periodEnd) })}
                     </p>
                   )}
-                  {!cancelAtPeriodEnd && periodEnd && currentPlan !== 'free' && (
-                    <p className="mt-1 text-xs text-gray-400">Renews {formatPeriodEnd(periodEnd)}</p>
+                  {!cancelAtPeriodEnd && periodEnd && currentPlan !== 'free' && !periodOver && String(subStatus || '') !== 'canceled' && (
+                    <p className="mt-1 text-xs text-gray-400">{t('sub.renews', { date: formatPeriodEnd(periodEnd) })}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-2 items-end">
                   {/* Manage billing portal — web only. App Store 3.1.1
                       bans linking to Stripe customer portal from iOS apps. */}
-                  {!isManualPremium && currentPlan !== 'free' && systemEnabled && !isNativeIos && (
+                  {!isManualPremium && currentPlan !== 'free' && storeProvider && (
+                    <div className="max-w-xs text-right">
+                      <p className="text-xs text-gray-500">
+                        {storeProvider === 'google'
+                          ? t('sub.storeGoogle')
+                          : t('sub.storeApple')}
+                      </p>
+                      <a
+                        href={storeManageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-block text-xs font-medium text-primary hover:underline"
+                      >
+                        {storeProvider === 'google' ? t('sub.openPlayStore') : t('sub.openAppStore')}
+                      </a>
+                    </div>
+                  )}
+                  {!isManualPremium && currentPlan !== 'free' && systemEnabled && !isNativeIos && !storeProvider && (
                     <>
                       {cancelAtPeriodEnd ? (
                         <button
@@ -3315,7 +3397,7 @@ const SettingsPage = () => {
                           disabled={subActionLoading}
                           className="px-4 py-2 text-sm font-medium bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50"
                         >
-                          {subActionLoading ? 'Loading…' : 'Reactivate subscription'}
+                          {subActionLoading ? t('common:status.loading') : t('sub.reactivate')}
                         </button>
                       ) : (
                         <button
@@ -3323,7 +3405,7 @@ const SettingsPage = () => {
                           disabled={subActionLoading}
                           className="px-4 py-2 text-sm font-medium border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50"
                         >
-                          {subActionLoading ? 'Loading…' : 'Manage billing'}
+                          {subActionLoading ? t('common:status.loading') : t('sub.manageBilling')}
                         </button>
                       )}
                       {!cancelAtPeriodEnd && (
@@ -3332,14 +3414,14 @@ const SettingsPage = () => {
                           disabled={subActionLoading}
                           className="text-xs text-red-500 hover:text-red-700 transition-colors"
                         >
-                          Cancel subscription
+                          {t('sub.cancel')}
                         </button>
                       )}
                     </>
                   )}
-                  {isNativeIos && !isManualPremium && currentPlan !== 'free' && (
+                  {isNativeIos && !isManualPremium && currentPlan !== 'free' && !storeProvider && (
                     <p className="text-xs text-gray-500">
-                      Manage your subscription at lachart.net in a web browser. Apple billing isn't available in this app version.
+                      {t('sub.manageOnWeb')}
                     </p>
                   )}
                 </div>
@@ -3365,8 +3447,8 @@ const SettingsPage = () => {
               <div className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-4 flex items-center gap-3">
                 <span className="text-2xl">🎁</span>
                 <div>
-                  <p className="font-semibold text-gray-900 text-sm">2 weeks free — no charge today</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Start any paid plan with a 2-week free trial. Cancel anytime before it ends and you won't be billed.</p>
+                  <p className="font-semibold text-gray-900 text-sm">{t('sub.trialTitle')}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{t('sub.trialBody')}</p>
                 </div>
               </div>
             )}
@@ -3374,7 +3456,7 @@ const SettingsPage = () => {
             {/* Pricing cards */}
             <div>
               <h4 className={`${isMobile ? 'text-sm' : 'text-base'} font-semibold text-gray-900 mb-3`}>
-                {currentPlan === 'free' ? 'Choose a plan' : 'Available plans'}
+                {currentPlan === 'free' ? t('sub.choosePlan') : t('sub.availablePlans')}
               </h4>
               <div className={`grid ${isMobile ? 'grid-cols-1 gap-3' : 'grid-cols-3 gap-4'}`}>
                 {PLANS_UI.map((plan) => {
@@ -3399,7 +3481,7 @@ const SettingsPage = () => {
                       )}
                       {isCurrent && (
                         <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 text-[11px] font-semibold bg-gray-700 text-white rounded-full whitespace-nowrap">
-                          Current plan
+                          {t('sub.currentPlan')}
                         </span>
                       )}
 
@@ -3408,8 +3490,8 @@ const SettingsPage = () => {
                         <div className="mt-1 flex items-end gap-1">
                           {showTrialOnCard ? (
                             <>
-                              <span className={`${isMobile ? 'text-2xl' : 'text-3xl'} font-bold text-primary`}>Free</span>
-                              <span className="text-sm text-gray-400 mb-1">for 2 weeks</span>
+                              <span className={`${isMobile ? 'text-2xl' : 'text-3xl'} font-bold text-primary`}>{t('common:status.free')}</span>
+                              <span className="text-sm text-gray-400 mb-1">{t('sub.forTwoWeeks')}</span>
                             </>
                           ) : (
                             <>
@@ -3419,14 +3501,14 @@ const SettingsPage = () => {
                           )}
                         </div>
                         {showTrialOnCard && (
-                          <p className="text-xs text-gray-400 mt-0.5">then {plan.priceLabel}/month</p>
+                          <p className="text-xs text-gray-400 mt-0.5">{t('sub.thenPrice', { price: plan.priceLabel })}</p>
                         )}
                       </div>
 
                       {plan.valueLines && (
                         <div className="space-y-1.5">
                           {plan.valueLines.map((line) => (
-                            <p key={line.track} className="text-sm leading-snug text-gray-800">{line.text}</p>
+                            <p key={line.track} className="text-sm leading-snug text-gray-800">{tc(line.text)}</p>
                           ))}
                         </div>
                       )}
@@ -3436,14 +3518,14 @@ const SettingsPage = () => {
                           <div key={group.track ?? gi}>
                             {group.track && (
                               <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-1">
-                                {trackLabel(group.track)}
+                                {tc(trackLabel(group.track))}
                               </p>
                             )}
                             <ul className="space-y-1.5">
                               {group.items.map((f) => (
                                 <li key={f} className="flex items-start gap-2 text-sm text-gray-600">
                                   <span className="text-primary mt-0.5 shrink-0">✓</span>
-                                  <span>{f}</span>
+                                  <span>{tc(f)}</span>
                                 </li>
                               ))}
                             </ul>
@@ -3453,18 +3535,19 @@ const SettingsPage = () => {
 
                       <div className="mt-auto">
                         {isCurrent ? (
-                          <div className="text-center text-sm text-gray-400 font-medium py-2">Your current plan</div>
+                          <div className="text-center text-sm text-gray-400 font-medium py-2">{t('sub.yourCurrentPlan')}</div>
                         ) : plan.id === 'free' ? (
-                          <div className="text-center text-sm text-gray-400 py-2">Downgrade via cancel</div>
+                          <div className="text-center text-sm text-gray-400 py-2">{t('sub.downgradeViaCancel')}</div>
                         ) : isNativeIos ? (
                           // App Store 3.1.1: iOS apps may not advertise or
                           // link out to external payment for paid digital
                           // content. Show a status-only note instead of a
                           // checkout button.
                           <div className="text-center text-xs text-gray-500 py-2 border border-dashed border-gray-200 rounded-xl">
-                            Available at lachart.net
+                            {t('sub.availableOnWeb')}
                           </div>
                         ) : systemEnabled ? (
+                          <>
                           <button
                             onClick={() => handleUpgrade(plan.id)}
                             disabled={subActionLoading || isManualPremium}
@@ -3475,16 +3558,22 @@ const SettingsPage = () => {
                             }`}
                           >
                             {subActionLoading
-                              ? 'Loading…'
+                              ? t('common:status.loading')
                               : showTrialOnCard
-                              ? `Try ${plan.name} free for 2 weeks`
+                              ? t('sub.tryFree', { plan: plan.name })
                               : isUpgrade
-                              ? `Upgrade to ${plan.name}`
-                              : `Switch to ${plan.name}`}
+                              ? t('sub.upgradeTo', { plan: plan.name })
+                              : t('sub.switchTo', { plan: plan.name })}
                           </button>
+                          {isManualPremium && (
+                            <p className="mt-1.5 text-center text-[11px] text-gray-500">
+                              {t('sub.complimentaryNote')}
+                            </p>
+                          )}
+                          </>
                         ) : (
                           <div className="text-center text-xs text-gray-400 py-2 border border-dashed border-gray-200 rounded-xl">
-                            Billing not yet activated
+                            {t('sub.notActivated')}
                           </div>
                         )}
                       </div>
@@ -3495,9 +3584,9 @@ const SettingsPage = () => {
 
               {!systemEnabled && (
                 <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-800">
-                  <p className="font-semibold mb-1">Billing setup required</p>
+                  <p className="font-semibold mb-1">{t('sub.setupRequired')}</p>
                   <p className="text-xs text-blue-700">
-                    Add your Stripe keys to the server <code>.env</code> file and set <code>SUBSCRIPTION_ENABLED=true</code> to activate checkout.
+                    <Trans i18nKey="settings:sub.setupBody" components={{ c: <code /> }} />
                   </p>
                 </div>
               )}
@@ -3523,26 +3612,37 @@ const SettingsPage = () => {
                     </div>
                     <div>
                       <h3 className="text-lg font-bold text-gray-900">
-                        Cancel your subscription?
+                        {t('sub.cancelModal.title')}
                       </h3>
                       <p className="text-sm text-gray-500 mt-0.5">
-                        We're sorry to see you go.
+                        {t('sub.cancelModal.sorry')}
                       </p>
                     </div>
                   </div>
 
                   <div className="text-sm text-gray-700 space-y-2 mb-5">
                     <p>
-                      Your <strong>LaChart {currentPlan === 'coach' ? 'Coach' : 'Pro'}</strong> subscription will be canceled
-                      {periodEnd ? <> on <strong>{formatPeriodEnd(periodEnd)}</strong></> : ' at the end of your current billing period'}.
+                      <Trans
+                        i18nKey={periodEnd ? 'settings:sub.cancelModal.willCancelOn' : 'settings:sub.cancelModal.willCancelAtEnd'}
+                        values={{ plan: currentPlan === 'coach' ? 'Coach' : 'Pro', date: periodEnd ? formatPeriodEnd(periodEnd) : '' }}
+                        components={{ b: <strong /> }}
+                      />
                     </p>
                     <p>
-                      You'll keep <strong>full premium access until then</strong>. After that, your account drops back to the Free plan — no data is lost.
+                      <Trans i18nKey="settings:sub.cancelModal.keepAccess" components={{ b: <strong /> }} />
                     </p>
                     <p className="text-xs text-gray-500">
-                      You can reactivate any time before the period ends and continue uninterrupted.
+                      {t('sub.cancelModal.reactivateNote')}
                     </p>
                   </div>
+
+                  <CancelReasonPicker
+                    reason={cancelReason}
+                    onReason={setCancelReason}
+                    note={cancelNote}
+                    onNote={setCancelNote}
+                    disabled={subActionLoading}
+                  />
 
                   <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
                     <button
@@ -3550,14 +3650,14 @@ const SettingsPage = () => {
                       disabled={subActionLoading}
                       className="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-50"
                     >
-                      Keep subscription
+                      {t('sub.cancelModal.keep')}
                     </button>
                     <button
                       onClick={confirmCancelSub}
                       disabled={subActionLoading}
                       className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-wait"
                     >
-                      {subActionLoading ? 'Cancelling…' : 'Yes, cancel'}
+                      {subActionLoading ? t('sub.cancelModal.cancelling') : t('sub.cancelModal.confirm')}
                     </button>
                   </div>
                 </div>
@@ -3571,7 +3671,7 @@ const SettingsPage = () => {
         return (
           <div className={`${isMobile ? 'space-y-2.5' : 'space-y-6'}`}>
             <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
-              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>Integrations & Sync</h3>
+              <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>{t('integ.title')}</h3>
               <div className={`grid ${isMobile ? 'grid-cols-1 gap-2.5' : 'grid-cols-1 md:grid-cols-2 gap-4'}`}>
                 {/* Garmin sits above Strava: it is the only integration that
                     also carries a planned workout back out to the watch, and it
@@ -3596,7 +3696,7 @@ const SettingsPage = () => {
                     <h4 className={`${isMobile ? 'text-xs' : 'text-lg'} font-semibold`}>Garmin</h4>
                     </div>
                     <span className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium ${garminConnected ? 'text-green-600' : 'text-gray-500'}`}>
-                      {garminConnected ? 'Connected' : 'Not connected'}
+                      {garminConnected ? t('common:status.connected') : t('common:status.notConnected')}
                     </span>
                   </div>
                   
@@ -3608,11 +3708,11 @@ const SettingsPage = () => {
                   />
 
                   {garminConnected && (
-                    <SettingsSection title="Automation settings" isMobile={isMobile} className={isMobile ? 'mb-2.5' : 'mb-4'}>
+                    <SettingsSection title={t('integ.automation')} isMobile={isMobile} className={isMobile ? 'mb-2.5' : 'mb-4'}>
                       <ToggleRow
                         isMobile={isMobile}
-                        title="Auto-sync"
-                        subtitle="Automatically sync new activities when you open the app."
+                        title={t('integ.autoSync')}
+                        subtitle={t('garmin.autoSyncHint')}
                         checked={garminAutoSync}
                         onChange={handleToggleGarminAutoSync}
                       />
@@ -3634,15 +3734,12 @@ const SettingsPage = () => {
                   </div>
 
                   <p className={`${isMobile ? 'text-[9px] mb-2' : 'text-xs mb-3'} text-gray-500`}>
-                    Import workouts from Garmin Connect. You can connect both Strava and Garmin — overlapping activities are merged automatically.
-                    <strong> Sync now</strong> = recent activities.
-                    <strong> Import history</strong> = past workouts from roughly the last month —
-                    Garmin does not allow apps to retrieve activities older than that.
+                    <Trans i18nKey="settings:garmin.blurb" components={{ b: <strong /> }} />
                   </p>
 
                   {garminConnected && garminLastSync && (
                     <p className={`${isMobile ? 'text-[9px]' : 'text-xs'} text-gray-400 mb-2`}>
-                      Last sync: {new Date(garminLastSync).toLocaleString()}
+                      {t('shared.lastSync', { date: new Date(garminLastSync).toLocaleString(uiLocale()) })}
                     </p>
                   )}
 
@@ -3650,17 +3747,17 @@ const SettingsPage = () => {
                     <div className="mb-2 space-y-1.5">
                       <p className={`flex gap-1.5 items-start ${isMobile ? 'text-[9px]' : 'text-xs'} text-amber-600 bg-amber-50 border border-amber-200 rounded px-2 py-1.5`}>
                         <AlertTriangle className="shrink-0 mt-0.5" size={13} aria-hidden />
-                        <span>OAuth Connect requires <strong>Health API</strong> pull permissions in your Garmin developer account. If sync fails with a pull-token error, use <strong>Connect with credentials</strong> below — it works without partner API approval.</span>
+                        <span><Trans i18nKey="settings:garmin.oauthNote" components={{ b: <strong /> }} /></span>
                       </p>
                     </div>
                   )}
 
                   {showGarminLoginForm && !garminConnected && (
                     <form onSubmit={handleConnectGarminCredentials} className="mb-2 p-3 bg-gray-50 border border-gray-200 rounded space-y-2">
-                      <p className="text-xs text-gray-600 font-medium">Connect with Garmin Connect credentials:</p>
+                      <p className="text-xs text-gray-600 font-medium">{t('garmin.credsTitle')}</p>
                       <input
                         type="text"
-                        placeholder="Garmin email"
+                        placeholder={t('garmin.emailPlaceholder')}
                         value={garminLoginForm.username}
                         onChange={e => setGarminLoginForm(f => ({ ...f, username: e.target.value }))}
                         className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded"
@@ -3668,7 +3765,7 @@ const SettingsPage = () => {
                       />
                       <input
                         type="password"
-                        placeholder="Garmin password"
+                        placeholder={t('garmin.passwordPlaceholder')}
                         value={garminLoginForm.password}
                         onChange={e => setGarminLoginForm(f => ({ ...f, password: e.target.value }))}
                         className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded"
@@ -3676,10 +3773,10 @@ const SettingsPage = () => {
                       />
                       <div className="flex gap-2">
                         <button type="submit" disabled={isConnectingGarminCreds} className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-60">
-                          {isConnectingGarminCreds ? 'Connecting…' : 'Connect'}
+                          {isConnectingGarminCreds ? t('shared.connecting') : t('common:actions.connect')}
                         </button>
                         <button type="button" onClick={() => setShowGarminLoginForm(false)} className="px-3 py-1.5 text-xs bg-gray-200 text-gray-700 rounded hover:bg-gray-300">
-                          Cancel
+                          {t('common:actions.cancel')}
                         </button>
                       </div>
                     </form>
@@ -3690,14 +3787,14 @@ const SettingsPage = () => {
                       onClick={handleConnectGarmin}
                       className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-primary text-white ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-primary-dark`}
                     >
-                      {garminConnected ? 'Reconnect' : 'Connect'}
+                      {garminConnected ? t('shared.reconnect') : t('common:actions.connect')}
                     </button>
                     {!garminConnected && (
                       <button
                         onClick={() => setShowGarminLoginForm(v => !v)}
                         className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-gray-700 text-white ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-gray-900`}
                       >
-                        Connect with credentials
+                        {t('garmin.connectCreds')}
                       </button>
                     )}
                     {garminConnected && (
@@ -3706,27 +3803,27 @@ const SettingsPage = () => {
                         disabled={isSyncingGarmin || isSyncingGarminHistory}
                         className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-white border border-gray-200 text-gray-800 ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed`}
                       >
-                        {isSyncingGarmin ? 'Syncing...' : 'Sync Now'}
+                        {isSyncingGarmin ? t('shared.syncingDots') : t('shared.syncNowCaps')}
                       </button>
                     )}
                     {garminConnected && (
                       <button
                         onClick={handleSyncGarminHistory}
                         disabled={isSyncingGarminHistory || isSyncingGarmin}
-                        title="Import Garmin activity history (Garmin allows roughly the last month)"
+                        title={t('garmin.historyTitle')}
                         className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-white border border-gray-200 text-gray-800 ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed`}
                       >
-                        {isSyncingGarminHistory ? 'Importing...' : 'Import History'}
+                        {isSyncingGarminHistory ? t('garmin.importingDots') : t('garmin.importHistory')}
                       </button>
                     )}
                     {(user?.admin || user?.role === 'admin') && garminConnected && (
                       <button
                         onClick={handleTestGarminConnection}
                         disabled={isTestingGarmin || isSyncingGarmin || isSyncingGarminHistory}
-                        title="Test whether the Garmin API token is valid"
+                        title={t('garmin.testTitle')}
                         className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-white border border-gray-200 text-gray-800 ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed`}
                       >
-                        {isTestingGarmin ? 'Testing…' : 'Test Connection'}
+                        {isTestingGarmin ? t('garmin.testing') : t('garmin.test')}
                       </button>
                     )}
                     {garminConnected && (
@@ -3734,26 +3831,25 @@ const SettingsPage = () => {
                         onClick={handleDisconnectGarmin}
                         className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-red-600 text-white ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-red-700`}
                       >
-                        Disconnect
+                        {t('common:actions.disconnect')}
                       </button>
                     )}
                   </div>
 
                   {garminSyncError && (
                     <div className="mt-2 rounded-lg px-3 py-2 text-xs bg-red-50 text-red-700 border border-red-200 space-y-1">
-                      <div className="font-semibold">Sync error:</div>
+                      <div className="font-semibold">{t('garmin.syncError')}</div>
                       <div className="font-mono break-all">{garminSyncError}</div>
                       {garminSyncError.includes('InvalidPullTokenException') || garminSyncError.includes('InvalidOAuthTokenException') || garminSyncError.includes('pull permission') ? (
                         <div className="mt-1 text-red-600 font-medium flex gap-1.5 items-start">
                           <AlertTriangle className="shrink-0 mt-0.5" size={13} aria-hidden />
-                          <span>Your Garmin OAuth token doesn't have activity pull permissions.
-                          Fix: <strong>Disconnect</strong>, then use <strong>Connect with credentials</strong> (recommended), or reconnect OAuth and enable <strong>Activities</strong> + <strong>Historical Data</strong> on the Garmin consent screen.</span>
+                          <span><Trans i18nKey="settings:garmin.tokenFix" components={{ b: <strong /> }} /></span>
                         </div>
                       ) : null}
                       {garminSyncError.includes('401') || garminSyncError.includes('403') ? (
                         <div className="mt-1 text-red-600 font-medium flex gap-1.5 items-start">
                           <AlertTriangle className="shrink-0 mt-0.5" size={13} aria-hidden />
-                          <span>Access denied. Try disconnecting and reconnecting your Garmin account.</span>
+                          <span>{t('garmin.accessDenied')}</span>
                         </div>
                       ) : null}
                     </div>
@@ -3811,7 +3907,7 @@ const SettingsPage = () => {
                     <h4 className={`${isMobile ? 'text-xs' : 'text-lg'} font-semibold`}>Strava</h4>
                     </div>
                     <span className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium ${stravaConnected ? 'text-green-600' : 'text-gray-500'}`}>
-                      {stravaConnected ? 'Connected' : 'Not connected'}
+                      {stravaConnected ? t('common:status.connected') : t('common:status.notConnected')}
                     </span>
                   </div>
 
@@ -3871,13 +3967,13 @@ const SettingsPage = () => {
                                     disabled={stravaWebhookStatusLoading}
                                     className={`${isMobile ? 'px-2 py-1 text-[10px]' : 'px-2.5 py-1 text-xs'} rounded-lg bg-white/80 border border-current ${toneCls} disabled:opacity-60`}
                                   >
-                                    {stravaWebhookStatusLoading ? 'Checking…' : 'Check'}
+                                    {stravaWebhookStatusLoading ? t('shared.checking') : t('externalActivities.check')}
                                   </button>
                                 </div>
 
                                 {/* Regular users just need reassurance it's working — one friendly line. */}
                                 <div className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${toneCls}`}>
-                                  <span className="font-semibold">Last synced:</span> {formatRelativeSyncTime(stravaWebhookStatus.lastSyncDate)}
+                                  <span className="font-semibold">{t('strava.lastSynced')}</span> {formatRelativeSyncTime(stravaWebhookStatus.lastSyncDate)}
                                 </div>
 
                                 {/* Everything technical lives here, collapsed, admin-only. */}
@@ -3902,7 +3998,7 @@ const SettingsPage = () => {
                                         title="Reset the server's Strava rate-limit estimator. Use when webhooks fail with 'Strava local budget exhausted'."
                                         className={`mt-1.5 ${isMobile ? 'px-2 py-1 text-[10px]' : 'px-2.5 py-1 text-[11px]'} rounded-md bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 font-semibold transition-colors`}
                                       >
-                                        Reset budget
+                                        {t('strava.resetBudget')}
                                       </button>
                                     </div>
                                   </details>
@@ -3912,22 +4008,22 @@ const SettingsPage = () => {
                           })()}
                         </div>
                       )}
-                      <SettingsSection title="Automation settings" isMobile={isMobile} className={isMobile ? 'mb-2.5' : 'mb-4'}>
+                      <SettingsSection title={t('integ.automation')} isMobile={isMobile} className={isMobile ? 'mb-2.5' : 'mb-4'}>
                         <ToggleRow
                           isMobile={isMobile}
-                          title="Auto-sync"
-                          subtitle="Automatically sync new activities."
+                          title={t('integ.autoSync')}
+                          subtitle={t('strava.autoSyncHint')}
                           checked={stravaAutoSync}
                           disabled={isTogglingStravaAutoSync}
                           onChange={handleToggleAutoSync}
                         />
                         <SettingsRow
                           isMobile={isMobile}
-                          title="Profile picture"
-                          subtitle="Update your profile picture from Strava."
+                          title={t('strava.avatar')}
+                          subtitle={t('strava.avatarHint')}
                           trailing={(
                             <RowButton isMobile={isMobile} variant="ghost" onClick={handleUpdateAvatar} disabled={isLoading}>
-                              {isLoading ? 'Updating…' : 'Update'}
+                              {isLoading ? t('strava.updating') : t('common:actions.update')}
                             </RowButton>
                           )}
                         />
@@ -3956,31 +4052,29 @@ const SettingsPage = () => {
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                       </svg>
                       <span>
-                        <span className="font-semibold">Importing last year of Strava history…</span>
+                        <span className="font-semibold">{t('strava.backfill.running')}</span>
                         {stravaBackfill.cursorDate && (
-                          <span className="ml-1 text-orange-500">reached {stravaBackfill.cursorDate}</span>
+                          <span className="ml-1 text-orange-500">{t('strava.backfill.reached', { date: stravaBackfill.cursorDate })}</span>
                         )}
-                        <span className="block text-orange-400 mt-0.5">Running in background — new activities appear automatically.</span>
+                        <span className="block text-orange-400 mt-0.5">{t('strava.backfill.background')}</span>
                       </span>
                     </div>
                   )}
                   {stravaBackfill?.state === 'error' && (
                     <div className={`${isMobile ? 'mb-2 text-[10px]' : 'mb-3 text-xs'} flex flex-col gap-1 px-3 py-2 bg-red-50 border border-red-200 rounded-xl text-red-700`}>
-                      <span className="font-medium">History import stopped{stravaBackfill.lastError ? `: ${stravaBackfill.lastError}` : ''}</span>
-                      <span className="text-red-600">Tap <strong>Import history</strong> to try again.</span>
+                      <span className="font-medium">{stravaBackfill.lastError ? t('strava.backfill.stoppedWith', { error: stravaBackfill.lastError }) : t('strava.backfill.stopped')}</span>
+                      <span className="text-red-600"><Trans i18nKey="settings:strava.backfill.retry" components={{ b: <strong /> }} /></span>
                     </div>
                   )}
                   {stravaBackfill?.state === 'done' && (
                     <div className={`${isMobile ? 'mb-2 text-[10px]' : 'mb-3 text-xs'} flex flex-col gap-1 px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700`}>
-                      <span className="font-medium">✓ Strava history import finished{stravaBackfill.cursorDate ? ` (reached ${stravaBackfill.cursorDate})` : ''}</span>
-                      <span className="text-emerald-600">Missing older rides? Tap <strong>Import history</strong> again — import continues from where it stopped.</span>
+                      <span className="font-medium">{stravaBackfill.cursorDate ? t('strava.backfill.doneReached', { date: stravaBackfill.cursorDate }) : t('strava.backfill.done')}</span>
+                      <span className="text-emerald-600"><Trans i18nKey="settings:strava.backfill.more" components={{ b: <strong /> }} /></span>
                     </div>
                   )}
 
                   <p className={`${isMobile ? 'text-[9px] mb-2' : 'text-xs mb-3'} text-gray-500`}>
-                    On connect, LaChart automatically imports your last year of Strava history in the background.
-                    <strong> Sync now</strong> = only recent activities.
-                    <strong> Import history</strong> = resume or restart the background import.
+                    <Trans i18nKey="settings:strava.blurb" components={{ b: <strong /> }} />
                   </p>
 
                   <div className={`flex ${isMobile ? 'flex-col gap-1.5' : 'gap-2'}`}>
@@ -3988,36 +4082,36 @@ const SettingsPage = () => {
                       onClick={handleConnectStrava}
                       className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-primary text-white ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-primary-dark`}
                     >
-                      {stravaConnected ? 'Reconnect' : 'Connect'}
+                      {stravaConnected ? t('shared.reconnect') : t('common:actions.connect')}
                     </button>
                     <button
                       onClick={handleSyncStrava}
                       disabled={isSyncingStrava || stravaSecondsLeft > 0}
                       className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-white border border-gray-200 text-gray-800 ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed`}
-                      title={stravaSecondsLeft > 0 ? `Strava rate limit — retry in ${Math.ceil(stravaSecondsLeft / 60)} min` : undefined}
+                      title={stravaSecondsLeft > 0 ? t('strava.rateLimitTitle', { minutes: Math.ceil(stravaSecondsLeft / 60) }) : undefined}
                     >
                       {isSyncingStrava
-                        ? 'Syncing...'
+                        ? t('shared.syncingDots')
                         : stravaSecondsLeft > 0
-                          ? `Retry in ${Math.floor(stravaSecondsLeft / 60)}:${String(stravaSecondsLeft % 60).padStart(2, '0')}`
-                          : 'Sync Now'}
+                          ? t('strava.retryIn', { time: `${Math.floor(stravaSecondsLeft / 60)}:${String(stravaSecondsLeft % 60).padStart(2, '0')}` })
+                          : t('shared.syncNowCaps')}
                     </button>
                     <button
                       onClick={handleImportStravaHistory}
                       disabled={isStartingBackfill || !stravaConnected}
-                      title="Download your last year of Strava history (runs in the background)"
+                      title={t('strava.historyTitle')}
                       className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-white border border-gray-200 text-gray-800 ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed`}
                     >
                       {isStartingBackfill
-                        ? 'Starting…'
+                        ? t('strava.starting')
                         : stravaBackfill?.state === 'running'
-                          ? 'Restart import'
-                          : 'Import history'}
+                          ? t('strava.restartImport')
+                          : t('strava.importHistory')}
                     </button>
                     <button
                       onClick={async () => {
                         try {
-                          const ok = window.confirm('Disconnect your Strava account? Auto-sync will be turned off.');
+                          const ok = window.confirm(t('strava.confirmDisconnect'));
                           if (!ok) return;
 
                           const resp = await fetch(`${API_BASE_URL}/api/integrations/strava/disconnect`, {
@@ -4030,7 +4124,7 @@ const SettingsPage = () => {
 
                           if (!resp.ok) {
                             const data = await resp.json().catch(() => ({}));
-                            throw new Error(data.error || 'Failed to disconnect Strava');
+                            throw new Error(data.error || t('notify.disconnectFailed', { provider: 'Strava' }));
                           }
 
                           // Reload profile so UI reflects disconnected state
@@ -4048,15 +4142,15 @@ const SettingsPage = () => {
 
                           setStravaConnected(false);
                           setStravaAutoSync(false);
-                          addNotification('Strava disconnected successfully', 'success');
+                          addNotification(t('strava.disconnected'), 'success');
                         } catch (e) {
                           console.error('Disconnect Strava error:', e);
-                          addNotification(e.message || 'Failed to disconnect Strava', 'error');
+                          addNotification(e.message || t('notify.disconnectFailed', { provider: 'Strava' }), 'error');
                         }
                       }}
                       className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2'} bg-red-600 text-white ${isMobile ? 'rounded-md' : 'rounded'} hover:bg-red-700`}
                     >
-                      Disconnect Strava
+                      {t('strava.disconnect')}
                     </button>
                   </div>
                 </div>
@@ -4075,7 +4169,7 @@ const SettingsPage = () => {
                     autoSync: polarAutoSync,
                     lastSync: polarLastSync,
                     syncing: polarSyncing,
-                    blurb: 'Import workouts from Polar Flow. Polar shares sessions uploaded in the last 30 days. The same workout from Strava or Garmin is merged, not listed twice.',
+                    blurb: t('watch.polarBlurb'),
                   },
                   {
                     key: 'coros',
@@ -4086,7 +4180,7 @@ const SettingsPage = () => {
                     autoSync: corosAutoSync,
                     lastSync: corosLastSync,
                     syncing: corosSyncing,
-                    blurb: 'Import workouts from COROS. New sessions sync when you open the app. Overlaps with Strava or Garmin are merged automatically.',
+                    blurb: t('watch.corosBlurb'),
                   },
                 ].map((card) => (
                   <div key={card.key} className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} border border-gray-200 ${isMobile ? 'p-2.5' : 'p-6'}`}>
@@ -4098,7 +4192,7 @@ const SettingsPage = () => {
                         <h4 className={`${isMobile ? 'text-xs' : 'text-lg'} font-semibold`}>{card.label}</h4>
                       </div>
                       <span className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium ${card.connected ? 'text-green-600' : 'text-gray-500'}`}>
-                        {card.connected ? 'Connected' : 'Not connected'}
+                        {card.connected ? t('common:status.connected') : t('common:status.notConnected')}
                       </span>
                     </div>
                     <IntegrationReconnectBanner
@@ -4117,12 +4211,12 @@ const SettingsPage = () => {
                           checked={card.autoSync}
                           onChange={(e) => handleWatchAutoSync(card.key, e.target.checked)}
                         />
-                        Sync new workouts automatically
+                        {t('watch.autoSync')}
                       </label>
                     )}
                     {card.connected && card.lastSync && (
                       <p className={`${isMobile ? 'text-[9px]' : 'text-xs'} text-gray-500 mb-2`}>
-                        Last sync: {new Date(card.lastSync).toLocaleString()}
+                        {t('shared.lastSync', { date: new Date(card.lastSync).toLocaleString(uiLocale()) })}
                       </p>
                     )}
                     <div className={`flex ${isMobile ? 'flex-col gap-1.5' : 'gap-2'}`}>
@@ -4131,7 +4225,7 @@ const SettingsPage = () => {
                         onClick={() => handleConnectWatch(card.key)}
                         className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2 text-sm'} rounded font-semibold ${card.connected ? 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50' : 'bg-primary text-white hover:bg-primary-dark'}`}
                       >
-                        {card.connected ? 'Reconnect' : 'Connect'}
+                        {card.connected ? t('shared.reconnect') : t('common:actions.connect')}
                       </button>
                       {card.connected && (
                         <>
@@ -4141,14 +4235,14 @@ const SettingsPage = () => {
                             disabled={card.syncing}
                             className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2 text-sm'} bg-white border border-gray-200 rounded hover:bg-gray-50 disabled:opacity-60`}
                           >
-                            {card.syncing ? 'Syncing…' : 'Sync now'}
+                            {card.syncing ? t('shared.syncing') : t('shared.syncNow')}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDisconnectWatch(card.key)}
                             className={`${isMobile ? 'px-2.5 py-1.5 text-[10px] w-full' : 'px-3 py-2 text-sm'} bg-red-600 text-white rounded hover:bg-red-700`}
                           >
-                            Disconnect
+                            {t('common:actions.disconnect')}
                           </button>
                         </>
                       )}
@@ -4184,9 +4278,9 @@ const SettingsPage = () => {
                   <Sparkles className="w-7 h-7 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-1">PDF Report Branding</h3>
+                  <h3 className="text-lg font-bold text-gray-900 mb-1">{t('branding.title')}</h3>
                   <p className="text-sm text-gray-500 max-w-xs mx-auto">
-                    Customise your logo, colours and contact details on exported PDF reports. Available on the Coach plan.
+                    {t('branding.locked')}
                   </p>
                 </div>
                 <button
@@ -4194,7 +4288,7 @@ const SettingsPage = () => {
                   className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary/90 transition-colors shadow-sm"
                 >
                   <Sparkles className="w-4 h-4" />
-                  Upgrade to Coach
+                  {t('branding.upgrade')}
                 </button>
               </div>
             )}
@@ -4214,9 +4308,9 @@ const SettingsPage = () => {
                 <EmptyStateCTA
                   variant="banner"
                   emoji="🎨"
-                  title="Brand your PDF reports"
-                  body="Upload your logo and add your studio name, address, colour — every test PDF goes out as your handout."
-                  ctaLabel="Set up below"
+                  title={t('branding.empty.title')}
+                  body={t('branding.empty.body')}
+                  ctaLabel={t('branding.empty.cta')}
                   onClick={() => {
                     const el = document.getElementById('branding-form');
                     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4231,9 +4325,9 @@ const SettingsPage = () => {
                   <Sparkles className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>PDF Report Branding</h3>
+                  <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>{t('branding.title')}</h3>
                   <p className={`${isMobile ? 'text-[10px]' : 'text-sm'} text-gray-500`}>
-                    Customise the logo, title and trademark shown on exported PDF reports.
+                    {t('branding.subtitle')}
                   </p>
                 </div>
               </div>
@@ -4241,8 +4335,8 @@ const SettingsPage = () => {
               <div className="space-y-5">
                 {/* Logo — upload file OR paste URL */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Logo</label>
-                  <p className="text-xs text-gray-400 mb-2">Upload an image file or paste a direct URL (PNG/SVG, max 512×512 px recommended).</p>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">{t('branding.logo')}</label>
+                  <p className="text-xs text-gray-400 mb-2">{t('branding.logoHint')}</p>
 
                   {/* Upload button + preview */}
                   <div className="flex items-center gap-3 mb-2">
@@ -4263,24 +4357,24 @@ const SettingsPage = () => {
                         // nothing, and an oversized one produced a base64 string
                         // big enough to fail the save for the whole form.
                         if (!/^image\//.test(file.type)) {
-                          addNotification('That file is not an image — the rest of your branding is untouched.', 'error');
+                          addNotification(t('branding.notImage'), 'error');
                           return;
                         }
                         if (file.size > 5 * 1024 * 1024) {
-                          addNotification('Logo is over 5 MB. Pick a smaller image — nothing else was changed.', 'error');
+                          addNotification(t('branding.tooBig'), 'error');
                           return;
                         }
 
                         // SVG data URLs come through either percent-encoded or
                         // base64 depending on the browser; try both.
                         const atobSafe = (v) => { try { return atob(v); } catch { return null; } };
-                        const fail = (why) => addNotification(`Could not read that image (${why}). Your other branding fields are unchanged.`, 'error');
+                        const fail = (why) => addNotification(t('branding.readFailed', { reason: why }), 'error');
 
                         const reader = new FileReader();
-                        reader.onerror = () => fail('file unreadable');
+                        reader.onerror = () => fail(t('branding.reasons.unreadable'));
                         reader.onload = (ev) => {
                           const img = new Image();
-                          img.onerror = () => fail('not a valid image file');
+                          img.onerror = () => fail(t('branding.reasons.invalid'));
                           img.onload = () => {
                             try {
                               // An SVG that carries only a viewBox has no intrinsic
@@ -4294,7 +4388,7 @@ const SettingsPage = () => {
                                 if (vb) { iw = parseFloat(vb[1]); ih = parseFloat(vb[2]); }
                                 if (!iw || !ih) { iw = 256; ih = 256; }
                               }
-                              if (!iw || !ih) return fail('image has no dimensions');
+                              if (!iw || !ih) return fail(t('branding.reasons.noSize'));
                               const MAX = 256;
                               const scale = Math.min(MAX / iw, MAX / ih, 1);
                               const w = Math.max(1, Math.round(iw * scale));
@@ -4309,10 +4403,10 @@ const SettingsPage = () => {
                               // format in which a transparent logo survives end to end.
                               const outType = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
                               const dataUrl = canvas.toDataURL(outType, 0.9);
-                              if (!dataUrl || dataUrl.length < 32) return fail('conversion produced nothing');
+                              if (!dataUrl || dataUrl.length < 32) return fail(t('branding.reasons.empty'));
                               setCoachBranding(prev => ({ ...prev, logoUrl: dataUrl }));
                             } catch (err) {
-                              fail(err?.message || 'conversion failed');
+                              fail(err?.message || t('branding.reasons.conversion'));
                             }
                           };
                           img.src = ev.target.result;
@@ -4327,7 +4421,7 @@ const SettingsPage = () => {
                       <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
                       </svg>
-                      Upload image
+                      {t('branding.upload')}
                     </label>
 
                     {coachBranding.logoUrl ? (
@@ -4336,8 +4430,8 @@ const SettingsPage = () => {
                             logo and one with a white background look identical here. */}
                         <img
                           src={coachBranding.logoUrl}
-                          alt="Logo preview"
-                          title="Checkered squares show where the logo is transparent"
+                          alt={t('branding.logoPreview')}
+                          title={t('branding.checkerHint')}
                           className="h-12 w-12 object-contain rounded-lg border border-gray-200 p-1"
                           style={{
                             backgroundImage:
@@ -4354,17 +4448,17 @@ const SettingsPage = () => {
                           onClick={() => setCoachBranding(prev => ({ ...prev, logoUrl: '' }))}
                           className="text-xs text-red-400 hover:text-red-600 underline"
                         >
-                          Remove
+                          {t('common:actions.remove')}
                         </button>
                       </>
                     ) : (
-                      <span className="text-xs text-gray-400">No logo set</span>
+                      <span className="text-xs text-gray-400">{t('branding.noLogo')}</span>
                     )}
                   </div>
 
                   {/* Or paste a URL */}
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-400 whitespace-nowrap">or paste URL:</span>
+                    <span className="text-xs text-gray-400 whitespace-nowrap">{t('branding.orPaste')}</span>
                     <input
                       type="url"
                       value={coachBranding.logoUrl.startsWith('data:') ? '' : coachBranding.logoUrl}
@@ -4377,13 +4471,13 @@ const SettingsPage = () => {
 
                 {/* Title */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Organisation / Club Name</label>
-                  <p className="text-xs text-gray-400 mb-2">Large title shown in the PDF header (e.g. "Elite Triathlon Academy").</p>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">{t('branding.org')}</label>
+                  <p className="text-xs text-gray-400 mb-2">{t('branding.orgHint')}</p>
                   <input
                     type="text"
                     value={coachBranding.title}
                     onChange={(e) => setCoachBranding(prev => ({ ...prev, title: e.target.value }))}
-                    placeholder="e.g. Elite Triathlon Academy"
+                    placeholder={t('branding.orgPlaceholder')}
                     maxLength={60}
                     className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
@@ -4391,13 +4485,13 @@ const SettingsPage = () => {
 
                 {/* Subtitle */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Subtitle / Tagline</label>
-                  <p className="text-xs text-gray-400 mb-2">Small line below the title in the PDF header (e.g. "Lactate Testing Services").</p>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">{t('branding.tagline')}</label>
+                  <p className="text-xs text-gray-400 mb-2">{t('branding.taglineHint')}</p>
                   <input
                     type="text"
                     value={coachBranding.subtitle}
                     onChange={(e) => setCoachBranding(prev => ({ ...prev, subtitle: e.target.value }))}
-                    placeholder="e.g. Lactate Testing Services"
+                    placeholder={t('branding.taglinePlaceholder')}
                     maxLength={80}
                     className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
@@ -4405,8 +4499,8 @@ const SettingsPage = () => {
 
                 {/* Contact details row */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Contact Details</label>
-                  <p className="text-xs text-gray-400 mb-2">Shown in the PDF footer instead of LaChart contact info.</p>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">{t('branding.contact')}</label>
+                  <p className="text-xs text-gray-400 mb-2">{t('branding.contactHint')}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input
                       type="email"
@@ -4434,13 +4528,13 @@ const SettingsPage = () => {
 
                 {/* Trademark */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Copyright line</label>
-                  <p className="text-xs text-gray-400 mb-2">Optional copyright text in the footer (e.g. "© 2025 John Smith Coaching").</p>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">{t('branding.copyright')}</label>
+                  <p className="text-xs text-gray-400 mb-2">{t('branding.copyrightHint')}</p>
                   <input
                     type="text"
                     value={coachBranding.trademark}
                     onChange={(e) => setCoachBranding(prev => ({ ...prev, trademark: e.target.value }))}
-                    placeholder="e.g. © 2025 John Smith Coaching"
+                    placeholder={t('branding.copyrightPlaceholder')}
                     maxLength={80}
                     className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
@@ -4448,8 +4542,8 @@ const SettingsPage = () => {
 
                 {/* Accent color */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Accent / Header colour</label>
-                  <p className="text-xs text-gray-400 mb-2">Used for the PDF header bar, pill badges, table headers and section titles.</p>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">{t('branding.accent')}</label>
+                  <p className="text-xs text-gray-400 mb-2">{t('branding.accentHint')}</p>
                   <div className="flex items-center gap-3">
                     <input
                       type="color"
@@ -4470,14 +4564,14 @@ const SettingsPage = () => {
                       className="w-28 px-3 py-2 text-sm border border-gray-200 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                     <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-white text-xs font-bold" style={{ backgroundColor: coachBranding.primaryColor || '#767EB5' }}>
-                      Preview header
+                      {t('branding.previewHeader')}
                     </div>
                     <button
                       type="button"
                       onClick={() => setCoachBranding(prev => ({ ...prev, primaryColor: '#767EB5' }))}
                       className="text-xs text-gray-400 hover:text-gray-600 underline"
                     >
-                      Reset
+                      {t('common:actions.reset')}
                     </button>
                   </div>
                 </div>
@@ -4487,7 +4581,7 @@ const SettingsPage = () => {
                   disabled={brandingSaving}
                   className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-60"
                 >
-                  {brandingSaving ? 'Saving…' : 'Save Branding'}
+                  {brandingSaving ? t('common:actions.saving') : t('branding.save')}
                 </button>
               </div>
             </div>}
@@ -4504,9 +4598,9 @@ const SettingsPage = () => {
                   <Users className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>Coach Management</h3>
+                  <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900`}>{t('coach.title')}</h3>
                   <p className={`${isMobile ? 'text-[10px]' : 'text-sm'} text-gray-500`}>
-                    Connect with your coach to share test results and training zones.
+                    {t('coach.subtitle')}
                   </p>
                 </div>
               </div>
@@ -4515,7 +4609,7 @@ const SettingsPage = () => {
             {/* Connected coaches */}
             <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-xl'} shadow-md ${isMobile ? 'p-3' : 'p-6'}`}>
               <h4 className={`${isMobile ? 'text-xs' : 'text-base'} font-semibold text-gray-900 ${isMobile ? 'mb-2' : 'mb-4'}`}>
-                Connected Coaches
+                {t('coach.connected')}
               </h4>
 
               {myCoaches.length > 0 ? (
@@ -4543,7 +4637,7 @@ const SettingsPage = () => {
                         className={`flex items-center gap-1.5 ${isMobile ? 'text-[10px] px-2 py-1' : 'text-sm px-3 py-1.5'} text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors shrink-0 ml-2`}
                       >
                         <UserMinus className={isMobile ? 'w-3 h-3' : 'w-4 h-4'} />
-                        Remove
+                        {t('common:actions.remove')}
                       </button>
                     </div>
                   ))}
@@ -4554,7 +4648,7 @@ const SettingsPage = () => {
                       disabled={isLoading}
                       className={`${isMobile ? 'text-[10px]' : 'text-sm'} text-red-500 hover:text-red-700 underline mt-1`}
                     >
-                      Remove all coaches
+                      {t('coach.removeAll')}
                     </button>
                   )}
                 </div>
@@ -4562,10 +4656,10 @@ const SettingsPage = () => {
                 <div className={`${isMobile ? 'py-4' : 'py-8'} text-center`}>
                   <Users className={`${isMobile ? 'w-8 h-8' : 'w-12 h-12'} text-gray-300 mx-auto mb-3`} />
                   <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500`}>
-                    No coach connected yet.
+                    {t('coach.none')}
                   </p>
                   <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mt-1`}>
-                    Invite your coach below, or ask your coach to invite you from their dashboard.
+                    {t('coach.noneHint')}
                   </p>
                 </div>
               )}
@@ -4574,16 +4668,15 @@ const SettingsPage = () => {
             {/* Invite form */}
             <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-xl'} shadow-md ${isMobile ? 'p-3' : 'p-6'}`}>
               <h4 className={`${isMobile ? 'text-xs' : 'text-base'} font-semibold text-gray-900 ${isMobile ? 'mb-2' : 'mb-4'}`}>
-                Invite a Coach
+                {t('coach.inviteTitle')}
               </h4>
               <p className={`${isMobile ? 'text-[10px]' : 'text-sm'} text-gray-500 ${isMobile ? 'mb-2' : 'mb-4'}`}>
-                Enter your coach's email. They will receive an invitation to join your team on LaChart.
-                If they don't have an account yet, they'll be guided to create one.
+                {t('coach.inviteBody')}
               </p>
               <form onSubmit={handleCoachChange} className={`${isMobile ? 'space-y-2' : 'space-y-4'}`}>
                 <div>
                   <label className={`block ${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-700 ${isMobile ? 'mb-0.5' : 'mb-1'}`}>
-                    Coach email address
+                    {t('coach.emailLabel')}
                   </label>
                   <input
                     type="email"
@@ -4600,20 +4693,20 @@ const SettingsPage = () => {
                   className={`w-full flex items-center justify-center gap-2 ${isMobile ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-sm'} font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50`}
                 >
                   <UserPlus className={isMobile ? 'w-3.5 h-3.5' : 'w-5 h-5'} />
-                  {isLoading ? 'Sending invitation…' : 'Send Invitation'}
+                  {isLoading ? t('coach.sendingInvite') : t('coach.sendInvite')}
                 </button>
               </form>
             </div>
 
             {/* Info card */}
             <div className={`bg-primary/5 border border-primary/20 ${isMobile ? 'rounded-md p-3' : 'rounded-xl p-5'}`}>
-              <p className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-semibold text-primary mb-2`}>How it works</p>
+              <p className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-semibold text-primary mb-2`}>{t('coach.how.title')}</p>
               <ul className={`${isMobile ? 'text-[10px] space-y-1' : 'text-sm space-y-2'} text-gray-600 list-none`}>
                 {[
-                  { icon: BarChart2, text: 'Your coach sees all your lactate test results in real time' },
-                  { icon: Target, text: 'They can set personalised training zones based on your LT1 & LT2' },
-                  { icon: MessageCircle, text: 'Coaches can add notes and feedback on each test' },
-                  { icon: TrendingUp, text: 'Both of you track your LT2 progression over time' },
+                  { icon: BarChart2, text: t('coach.how.results') },
+                  { icon: Target, text: t('coach.how.zones') },
+                  { icon: MessageCircle, text: t('coach.how.notes') },
+                  { icon: TrendingUp, text: t('coach.how.progress') },
                 ].map(({ icon: Icon, text }) => (
                   <li key={text} className="flex items-start gap-2">
                     <Icon className="shrink-0 mt-0.5 text-primary" size={isMobile ? 12 : 15} aria-hidden />
@@ -4649,8 +4742,8 @@ const SettingsPage = () => {
       <div className="bg-white shadow-sm border-b">
         <div className={`${isMobile ? 'px-2' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}`}>
           <div className={`${isMobile ? 'py-2' : 'py-6'}`}>
-            <h1 className={`${isMobile ? 'text-base' : 'text-2xl sm:text-3xl'} font-bold text-gray-900`}>Settings</h1>
-            <p className={`${isMobile ? 'text-[10px]' : 'text-sm sm:text-base'} text-gray-600 ${isMobile ? 'mt-0.5' : 'mt-1'}`}>Manage your account settings and preferences</p>
+            <h1 className={`${isMobile ? 'text-base' : 'text-2xl sm:text-3xl'} font-bold text-gray-900`}>{t('page.title')}</h1>
+            <p className={`${isMobile ? 'text-[10px]' : 'text-sm sm:text-base'} text-gray-600 ${isMobile ? 'mt-0.5' : 'mt-1'}`}>{t('page.subtitle')}</p>
               </div>
               </div>
               </div>

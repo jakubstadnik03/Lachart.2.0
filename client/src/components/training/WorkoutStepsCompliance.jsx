@@ -23,6 +23,9 @@ import { paceToViewer, viewerPaceSuffix } from '../../utils/viewerUnits';
 import {
   expandSteps, resolveTargetWatts, resolveTargetPace, resolveTargetSwimPace,
 } from '../WorkoutPlanner/WorkoutBuilder';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 const STEP_META = {
   warmup: { label: 'Warm-up', color: '#16a34a', bg: '#dcfce7' },
@@ -160,6 +163,7 @@ function buildRows(steps) {
 }
 
 export default function WorkoutStepsCompliance({ steps, records, sport, context, className = '' }) {
+  useTranslation('training'); // re-render on a language change
   const kind = sportKind(sport);
   const rows = useMemo(() => (Array.isArray(steps) && steps.length ? buildRows(steps) : []), [steps]);
 
@@ -192,9 +196,9 @@ export default function WorkoutStepsCompliance({ steps, records, sport, context,
     if (!band || actual == null) return null;
     const under = band.lowerIsHarder ? actual > band.hi : actual < band.lo;
     const over = band.lowerIsHarder ? actual < band.lo : actual > band.hi;
-    if (under) return { key: 'under', label: 'under', color: '#0284c7' };
-    if (over) return { key: 'over', label: 'over', color: '#d97706' };
-    return { key: 'in', label: 'on target', color: '#16a34a' };
+    if (under) return { key: 'under', label: tr('steps.under'), color: '#0284c7' };
+    if (over) return { key: 'over', label: tr('steps.over'), color: '#d97706' };
+    return { key: 'in', label: tr('steps.onTarget'), color: '#16a34a' };
   };
 
   const renderStep = (step, windows, repeated) => {
@@ -212,7 +216,7 @@ export default function WorkoutStepsCompliance({ steps, records, sport, context,
           style={{ backgroundColor: meta.bg }}
         >
           <div className="text-[9px] font-bold uppercase tracking-wide leading-none" style={{ color: meta.color }}>
-            {meta.label}
+            {tr(`lapType.${STEP_META[step.stepType] ? step.stepType : 'work'}`)}
           </div>
           <div className="text-[11px] font-bold tabular-nums leading-tight mt-0.5" style={{ color: meta.color }}>
             {step.durationType === 'distance' && step.distanceMeters
@@ -225,7 +229,7 @@ export default function WorkoutStepsCompliance({ steps, records, sport, context,
           <div className="text-[11px] text-gray-500 tabular-nums truncate">
             {band
               ? `@ ${fmtValue(band.lo)}–${fmtValue(band.hi)} ${unit}`
-              : <span className="text-gray-300">no target</span>}
+              : <span className="text-gray-300">{tr('steps.noTarget')}</span>}
           </div>
           {actual != null && (
             <div className="flex items-baseline gap-1.5">
@@ -237,7 +241,7 @@ export default function WorkoutStepsCompliance({ steps, records, sport, context,
                   {v.label}
                 </span>
               )}
-              {repeated > 1 && <span className="text-[10px] text-gray-400">avg of {repeated}</span>}
+              {repeated > 1 && <span className="text-[10px] text-gray-400">{tr('steps.avgOf', { n: repeated })}</span>}
             </div>
           )}
         </div>
@@ -248,13 +252,13 @@ export default function WorkoutStepsCompliance({ steps, records, sport, context,
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between mb-2">
-        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Steps</span>
-        <span className="text-[11px] text-gray-400 tabular-nums">{fmtClock(totalPlanned)} planned</span>
+        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{tr('steps.title')}</span>
+        <span className="text-[11px] text-gray-400 tabular-nums">{tr('steps.planned', { time: fmtClock(totalPlanned) })}</span>
       </div>
 
       {!hasRecords && (
         <div className="text-[11px] text-gray-400 mb-2">
-          No trace for this session — targets only.
+          {tr('steps.noTrace')}
         </div>
       )}
 
@@ -263,7 +267,7 @@ export default function WorkoutStepsCompliance({ steps, records, sport, context,
           <div key={i} className="flex items-stretch gap-2 px-2 py-1">
             <div className="w-[38px] flex-shrink-0 flex items-center justify-center">
               <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide text-center leading-tight">
-                {row.kind === 'group' ? <>Reps<br />×{row.reps}</> : 'Step'}
+                {row.kind === 'group' ? <>{tr('steps.reps')}<br />×{row.reps}</> : tr('steps.step')}
               </span>
             </div>
             <div className="flex-1 min-w-0 divide-y divide-gray-50">
@@ -277,8 +281,7 @@ export default function WorkoutStepsCompliance({ steps, records, sport, context,
 
       {hasRecords && (
         <p className="text-[10px] text-gray-400 mt-2 leading-snug">
-          Each step is averaged over the window the plan puts it in, measured
-          from the start of the recording.
+          {tr('steps.footer')}
         </p>
       )}
     </div>

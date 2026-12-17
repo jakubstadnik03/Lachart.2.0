@@ -69,6 +69,57 @@ function guardUnreachable(transport) {
   return transport;
 }
 
+// nodemailer waits two minutes for a connection by default. Whoever pressed the
+// button has given up long before that.
+const FAIL_FAST = { connectionTimeout: 10_000, greetingTimeout: 10_000 };
+
+/**
+ * True when the provider never took the message, so sending it another way
+ * cannot deliver it twice: no connection, no login, or a refusal aimed at us
+ * ("Unusual sending activity") rather than at the recipient.
+ */
+function providerIsDown(err) {
+  if (!err || err.permanent) return false;
+  if (err.code === 'EAUTH' || err.code === 'EDNS' || err.command === 'CONN') return true;
+  return /5\.4\.6|unusual sending|sending limit|too many (emails|messages)/i.test(`${err.response || ''} ${err.message || ''}`);
+}
+
+const SKIP_PRIMARY_MS = 30 * 60 * 1000;
+let primaryDownUntil = 0;
+
+/**
+ * Transactional mail with a second way out.
+ *
+ * From early November 2026 nothing sent over Zoho went out, while the campaigns
+ * kept arriving over Brevo. Sign-up confirmations, password resets and coach
+ * invitations failed for weeks and only a log line knew. So when Zoho cannot
+ * take a message, it goes over the campaign provider: from the address that
+ * provider is authenticated for, with replies still going to the usual one.
+ */
+function withBackup(primary, backup) {
+  if (!primary || !backup) return primary;
+  const viaPrimary = primary.sendMail.bind(primary);
+  primary.sendMail = async (message = {}, ...rest) => {
+    if (Date.now() >= primaryDownUntil) {
+      try {
+        return await viaPrimary(message, ...rest);
+      } catch (err) {
+        if (!providerIsDown(err)) throw err;
+        primaryDownUntil = Date.now() + SKIP_PRIMARY_MS;
+        console.warn('[email] primary provider unavailable, using the campaign one:', err.code || '', err.command || '', err.responseCode || '');
+      }
+    }
+    const name = typeof message.from === 'object' ? message.from?.name : null;
+    const sender = campaignSender();
+    return backup.sendMail({
+      ...message,
+      from: { ...sender, name: name || sender.name },
+      replyTo: message.replyTo || message.from,
+    }, ...rest);
+  };
+  return primary;
+}
+
 function createEmailTransporter() {
   const user = sanitizeEnvValue(process.env.EMAIL_USER);
   const pass = sanitizeEnvValue(process.env.EMAIL_APP_PASSWORD);
@@ -117,6 +168,7 @@ function createEmailTransporter() {
       port: smtpPort,
       secure: Boolean(smtpSecure),
       auth: { user, pass },
+      ...FAIL_FAST,
     });
 
     // If host/port-based auth fails with Zoho, try the provider-level "service" transport once.
@@ -214,6 +266,7 @@ function createEmailTransporter() {
   return nodemailer.createTransport({
     service: smtpService,
     auth: { user, pass },
+    ...FAIL_FAST,
   });
 }
 
@@ -243,12 +296,17 @@ function createEmailTransporter() {
  * silence.
  */
 function createCampaignTransporter() {
+  return campaignTransport() || createEmailTransporter();
+}
+
+/** The campaign provider itself, or null when it is not configured. */
+function campaignTransport() {
   const user = sanitizeEnvValue(process.env.CAMPAIGN_EMAIL_USER);
   const pass = sanitizeEnvValue(process.env.CAMPAIGN_EMAIL_APP_PASSWORD);
   const host = sanitizeEnvValue(process.env.CAMPAIGN_SMTP_HOST);
   const portRaw = sanitizeEnvValue(process.env.CAMPAIGN_SMTP_PORT);
 
-  if (!user || !pass || !host || !portRaw) return createEmailTransporter();
+  if (!user || !pass || !host || !portRaw) return null;
 
   const port = Number(portRaw);
   const secureEnv = process.env.CAMPAIGN_SMTP_SECURE;
@@ -279,10 +337,12 @@ const _createEmailTransporter = createEmailTransporter;
 const _createCampaignTransporter = createCampaignTransporter;
 
 module.exports = {
-  createEmailTransporter: (...a) => guardUnreachable(_createEmailTransporter(...a)),
+  createEmailTransporter: (...a) => guardUnreachable(withBackup(_createEmailTransporter(...a), campaignTransport())),
   createCampaignTransporter: (...a) => guardUnreachable(_createCampaignTransporter(...a)),
   campaignSender,
   guardUnreachable,
+  withBackup,
+  providerIsDown,
 };
 
 

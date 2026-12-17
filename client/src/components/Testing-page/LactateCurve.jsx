@@ -17,6 +17,8 @@ import TestSection from './TestSection';
 import { useAuth } from '../../context/AuthProvider';
 import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
 import { getEffectiveLactateInputMode, getLactateDisplayMode } from '../../utils/lactateTestInputMode';
+import { withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
+import { useTranslation } from '../../i18n';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -110,7 +112,7 @@ const convertSecondsToSpeed = (seconds, unitSystem, sport) => {
 };
 
 
-const SPORT_NAME = { bike: 'Bike', run: 'Run', swim: 'Swim' };
+const SPORT_NAME_KEY = { bike: 'lactateCurve.sport.bike', run: 'lactateCurve.sport.run', swim: 'lactateCurve.sport.swim' };
 
 /**
  * The chart's card: same shell as every other block of the testing page,
@@ -119,19 +121,20 @@ const SPORT_NAME = { bike: 'Bike', run: 'Run', swim: 'Swim' };
  * never changes shape while a test is being typed in.
  */
 function CurveCard({ isMobile, meta, onGlossary, bodyClassName = '', children }) {
+  const { t } = useTranslation('testAnalysis');
   return (
     <TestSection
       id="test-curve"
       icon={PresentationChartLineIcon}
       tint="sky"
-      title="Lactate curve"
+      title={t('lactateCurve.title')}
       meta={meta}
       actions={onGlossary ? (
         <button
           onClick={onGlossary}
           className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-          aria-label="Show glossary"
-          title="Training glossary"
+          aria-label={t('lactateCurve.showGlossary')}
+          title={t('lactateCurve.glossary')}
         >
           <InformationCircleIcon className="w-4 h-4" />
         </button>
@@ -147,6 +150,8 @@ function CurveCard({ isMobile, meta, onGlossary, bodyClassName = '', children })
 
 const LactateCurve = ({ mockData, demoMode = false }) => {
   const { user } = useAuth();
+  const { t } = useTranslation('testAnalysis');
+  const sportName = SPORT_NAME_KEY[mockData?.sport] ? t(SPORT_NAME_KEY[mockData.sport]) : null;
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [showGlossary, setShowGlossary] = useState(false);
   const [showGlucose, setShowGlucose] = useState(true);
@@ -191,7 +196,8 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
   // Get unit system and input mode from user profile, mockData, or default
   // to metric/pace. User's live trainingPreferences.paceDisplay takes
   // priority for DISPLAY so switching the setting immediately updates every
-  // chart without re-saving each test.
+  // chart without re-saving each test, except a test typed as speed, which
+  // stays in speed (see getLactateDisplayMode).
   const unitSystem = resolveDistanceUnitSystem(user, mockData?.unitSystem || 'metric');
   const storageMode = getEffectiveLactateInputMode(mockData);
   const inputMode = getLactateDisplayMode(mockData, user);
@@ -229,15 +235,15 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
 
   if (!mockData || !mockData.results || mockData.results.length === 0) {
     return (
-      <CurveCard isMobile={isMobile} meta={SPORT_NAME[mockData?.sport] || null} bodyClassName={isMobile ? 'p-3' : 'p-6'}>
+      <CurveCard isMobile={isMobile} meta={sportName} bodyClassName={isMobile ? 'p-3' : 'p-6'}>
         <div className="flex flex-col items-center justify-center flex-1">
           <HelpCircle size={isMobile ? 32 : 48} className="text-gray-300 mb-4" />
           <p className={`text-gray-500 text-center ${isMobile ? 'text-sm' : ''}`}>
-            Add test results to see the lactate curve
+            {t('lactateCurve.empty.addResults')}
           </p>
           {demoMode && (
             <p className={`text-gray-400 ${isMobile ? 'text-xs' : 'text-sm'} text-center mt-2`}>
-              Fill in the test form above with your interval data
+              {t('lactateCurve.empty.fillForm')}
             </p>
           )}
         </div>
@@ -246,7 +252,7 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
   }
 
   // Filter out rows with empty or invalid values
-  const validResults = mockData.results.filter(result => {
+  const validResults = withShortenedLastLevel(mockData).filter(result => {
     if (!result || result.power === undefined || result.power === null || result.lactate === undefined || result.lactate === null) {
       console.log('Invalid result - missing power or lactate');
       return false;
@@ -296,21 +302,20 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
   if (validResults.length < 2) {
     console.log('Not enough valid results:', validResults.length);
     return (
-      <CurveCard isMobile={isMobile} meta={SPORT_NAME[mockData?.sport] || null} bodyClassName={isMobile ? 'p-3' : 'p-6'}>
+      <CurveCard isMobile={isMobile} meta={sportName} bodyClassName={isMobile ? 'p-3' : 'p-6'}>
         <div className="flex flex-col items-center justify-center flex-1">
           <Info size={isMobile ? 32 : 48} className="text-yellow-400 mb-4" />
           <p className={`text-gray-600 text-center ${isMobile ? 'text-sm' : ''}`}>
-            Need at least 2 valid data points to create the curve
+            {t('lactateCurve.empty.needTwo')}
           </p>
           <p className={`text-gray-400 ${isMobile ? 'text-xs' : 'text-sm'} text-center mt-2`}>
-            Make sure to enter both {mockData.sport === 'bike' ? 'power' : 'pace'} and lactate values
-            {mockData.sport !== 'bike' && ' in MM:SS format'}
+            {mockData.sport === 'bike' ? t('lactateCurve.empty.enterBothPower') : t('lactateCurve.empty.enterBothPace')}
           </p>
           <p className={`text-gray-400 ${isMobile ? 'text-[10px]' : 'text-xs'} text-center mt-2`}>
-            Current sport: {mockData.sport}
+            {t('lactateCurve.empty.currentSport', { sport: mockData.sport })}
           </p>
           <p className={`text-gray-400 ${isMobile ? 'text-[10px]' : 'text-xs'} text-center mt-2`}>
-            Number of results: {mockData.results?.length || 0}
+            {t('lactateCurve.empty.resultCount', { count: mockData.results?.length || 0 })}
           </p>
         </div>
       </CurveCard>
@@ -388,7 +393,8 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
 
     const datasets = [
       {
-        label: "Lactate (mmol/L)",
+        seriesId: 'lactate',
+        label: t('lactateCurve.series.lactate'),
         data: lactateData,
         borderColor: "#3F8CFE",
         backgroundColor: "#3F8CFE",
@@ -400,7 +406,8 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
         spanGaps: false,
       },
       {
-        label: "Heart Rate (BPM)",
+        seriesId: 'heartRate',
+        label: t('lactateCurve.series.heartRate'),
         data: heartRateData,
         borderColor: "#E7515A",
         backgroundColor: "#E7515A",
@@ -417,7 +424,8 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
     // Add Glucose dataset if data exists - uses same Y-axis as Lactate
     if (hasGlucoseData) {
       datasets.push({
-        label: "Glucose (mmol/L)",
+        seriesId: 'glucose',
+        label: t('lactateCurve.series.glucose'),
         data: glucoseData,
         borderColor: "#f59e0b",
         backgroundColor: "#f59e0b",
@@ -434,6 +442,7 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
     // Add VO2 dataset if data exists
     if (hasVO2Data) {
       datasets.push({
+        seriesId: 'vo2',
         label: "VO₂ (ml/kg/min)",
         data: vo2Data,
         borderColor: "#8b5cf6",
@@ -450,8 +459,9 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
 
     // Add RPE/Borg dataset if data exists
     if (hasRPEData) {
-      const rpeLabel = rpeScale === 'borg' ? 'Borg (6-20)' : 'RPE (1-10)';
+      const rpeLabel = rpeScale === 'borg' ? t('lactateCurve.series.borg') : t('lactateCurve.series.rpe');
       datasets.push({
+        seriesId: 'rpe',
         label: rpeLabel,
         data: rpeData,
         borderColor: "#10b981",
@@ -511,22 +521,22 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
               chart.hide(index);
               legendItem.hidden = true;
               // Update state for Glucose, VO2, and RPE
-              if (dataset.label === "Glucose (mmol/L)") {
+              if (dataset.seriesId === 'glucose') {
                 setShowGlucose(false);
-              } else if (dataset.label === "VO₂ (ml/kg/min)") {
+              } else if (dataset.seriesId === 'vo2') {
                 setShowVO2(false);
-              } else if (dataset.label.includes("RPE") || dataset.label.includes("Borg")) {
+              } else if (dataset.seriesId === 'rpe') {
                 setShowRPE(false);
               }
             } else {
               chart.show(index);
               legendItem.hidden = false;
               // Update state for Glucose, VO2, and RPE
-              if (dataset.label === "Glucose (mmol/L)") {
+              if (dataset.seriesId === 'glucose') {
                 setShowGlucose(true);
-              } else if (dataset.label === "VO₂ (ml/kg/min)") {
+              } else if (dataset.seriesId === 'vo2') {
                 setShowVO2(true);
-              } else if (dataset.label.includes("RPE") || dataset.label.includes("Borg")) {
+              } else if (dataset.seriesId === 'rpe') {
                 setShowRPE(true);
               }
             }
@@ -571,10 +581,10 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
                 valueStr = Math.round(value).toString();
               } else if (yAxisID === 'y' || !yAxisID) {
                 // Same axis as Lactate - determine unit from label
-                if (label.includes('Glucose')) {
+                if (context.dataset.seriesId === 'glucose') {
                   valueUnit = 'mmol/L';
                   valueStr = value.toFixed(2);
-                } else if (label.includes('RPE') || label.includes('Borg')) {
+                } else if (context.dataset.seriesId === 'rpe') {
                   valueUnit = rpeScale === 'borg' ? '6-20' : '1-10';
                   valueStr = Math.round(value).toString();
                 } else {
@@ -604,7 +614,7 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
       },
       scales: {
         y: {
-          title: { display: !isMobile, text: "Lactate (mmol/L)" },
+          title: { display: !isMobile, text: t('lactateCurve.series.lactate') },
           min: 0,
           max: (() => {
             // Glucose shares this axis (yAxisID: "y") and frequently runs
@@ -635,7 +645,7 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
           },
         },
         y1: {
-          title: { display: !isMobile, text: "Heart Rate (BPM)" },
+          title: { display: !isMobile, text: t('lactateCurve.series.heartRate') },
           // Start slightly below the minimum entered HR, but never below 0
           min: Math.max(0, Math.floor(minHeartRate - 10)),
           max: maxHeartRate > 0 ? Math.ceil(maxHeartRate + 10) : 200,
@@ -649,7 +659,7 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
         },
         ...(hasRPEData ? {
           y2: {
-            title: { display: !!showRPE, text: rpeScale === 'borg' ? "Borg (6-20)" : "RPE (1-10)" },
+            title: { display: !!showRPE, text: rpeScale === 'borg' ? t('lactateCurve.series.borg') : t('lactateCurve.series.rpe') },
             // Align axis height with lactate axis (starts at baseline).
             min: 0,
             max: rpeScale === 'borg' ? 20 : 10,
@@ -696,15 +706,15 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
         x: {
           title: {
             display: !isMobile,
-            text: mockData.sport === 'bike' ? "Power (W)" :
+            text: mockData.sport === 'bike' ? t('lactateCurve.axis.power') :
                   mockData.sport === 'swim' ? 
                     (inputMode === 'pace' ? 
-                      (unitSystem === 'imperial' ? "Pace (min/100yd)" : "Pace (min/100m)") :
-                      (unitSystem === 'imperial' ? "Speed (mph)" : "Speed (km/h)")
+                      (unitSystem === 'imperial' ? t('lactateCurve.axis.pace100yd') : t('lactateCurve.axis.pace100m')) :
+                      (unitSystem === 'imperial' ? t('lactateCurve.axis.speedMph') : t('lactateCurve.axis.speedKmh'))
                     ) : 
                     (inputMode === 'pace' ? 
-                      (unitSystem === 'imperial' ? "Pace (min/mile)" : "Pace (min/km)") :
-                      (unitSystem === 'imperial' ? "Speed (mph)" : "Speed (km/h)")
+                      (unitSystem === 'imperial' ? t('lactateCurve.axis.paceMile') : t('lactateCurve.axis.paceKm')) :
+                      (unitSystem === 'imperial' ? t('lactateCurve.axis.speedMph') : t('lactateCurve.axis.speedKmh'))
                     )
           },
           border: { dash: [6, 6] },
@@ -753,7 +763,7 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
       },
     };
 
-    const curveMeta = `${SPORT_NAME[mockData.sport] || mockData.sport || 'Test'} · ${validResults.length} stages`;
+    const curveMeta = t('lactateCurve.meta', { sport: sportName || mockData.sport || t('common:metrics.test'), count: validResults.length });
     return (
       <CurveCard
         isMobile={isMobile}
@@ -775,13 +785,13 @@ const LactateCurve = ({ mockData, demoMode = false }) => {
   } catch (error) {
     console.error('Error calculating lactate curve:', error);
     return (
-      <CurveCard isMobile={isMobile} meta={SPORT_NAME[mockData?.sport] || null} bodyClassName={isMobile ? 'p-3' : 'p-6'}>
+      <CurveCard isMobile={isMobile} meta={sportName} bodyClassName={isMobile ? 'p-3' : 'p-6'}>
         <div className="flex flex-col items-center justify-center flex-1">
           <div className={`text-red-500 mb-4 ${isMobile ? 'text-2xl' : 'text-4xl'}`}>⚠️</div>
-        <p className={`text-red-500 text-center ${isMobile ? 'text-sm' : ''}`}>Error calculating lactate curve</p>
+        <p className={`text-red-500 text-center ${isMobile ? 'text-sm' : ''}`}>{t('lactateCurve.error.title')}</p>
           {demoMode && (
             <p className={`text-gray-400 ${isMobile ? 'text-xs' : 'text-sm'} text-center mt-2`}>
-              Please check your input data and try again
+              {t('lactateCurve.error.hint')}
             </p>
           )}
         </div>

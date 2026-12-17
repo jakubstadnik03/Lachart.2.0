@@ -1,0 +1,536 @@
+{
+  "page": {
+    "allSports": "Alle Sportarten",
+    "notify": {
+      "duplicates": "Achtung: {{count}} doppelte(r) Test(s) gefunden. Es werden nur eindeutige Tests angezeigt.",
+      "loadFailed": "Tests konnten nicht geladen werden",
+      "loadFailedRefresh": "Tests konnten nicht geladen werden. Bitte lade die Seite neu.",
+      "athleteReset": "Athletendaten konnten nicht geladen werden. Zurück zu deinem Profil.",
+      "testNotFound": "Test nicht gefunden",
+      "noPermission": "Du hast keine Berechtigung, diesen Test anzusehen",
+      "loadTimeout": "Das Laden des Tests hat zu lange gedauert. Die Liste kann noch aus dem Cache geladen werden — versuch es gleich noch einmal.",
+      "testLoadFailed": "Test konnte nicht geladen werden",
+      "athleteDataFailed": "Athletendaten konnten nicht geladen werden. Bitte versuch es erneut.",
+      "selectAthleteFirst": "Wähle oben einen Athleten aus, bevor du einen Test speicherst (Tester-Konten können keinen Test für sich selbst speichern).",
+      "unknownAthlete": "Es ließ sich nicht feststellen, zu welchem Athleten dieser Test gehört.",
+      "zonesUpdated": "Trainingszonen aus diesem Test aktualisiert",
+      "confirmSendEmail": "Test erfolgreich erstellt! Möchtest du die Ergebnisse an {{email}} senden?",
+      "emailSent": "Test an die E-Mail des Athleten gesendet!",
+      "emailFailed": "Test erstellt, aber die E-Mail konnte nicht gesendet werden"
+    },
+    "pendingBanner": "Bestätigung des Athleten steht aus — Tests können hinzugefügt werden, Profildaten bleiben verborgen.",
+    "tabs": {
+      "tests": "Tests",
+      "history": "Verlauf"
+    },
+    "glossary": "Glossar",
+    "addAthleteTitle": "Athlet & Test hinzufügen",
+    "addAthlete": "Athlet hinzufügen",
+    "newTest": "Neuer Test",
+    "renderError": "Dieser Test konnte nicht dargestellt werden — wähle einen anderen aus der Liste.",
+    "empty": {
+      "title": "Noch keine Tests",
+      "body": "Füge deinen ersten Laktattest hinzu, um deinen Verlauf zu verfolgen.",
+      "cta": "Ersten Test hinzufügen"
+    },
+    "locked": {
+      "title": "Schwellenverlauf & Analysen",
+      "body": "Upgrade auf Pro, um deine LT1/LT2-Entwicklung, Testempfehlungen und Vergleichswerte zu sehen.",
+      "cta": "Auf Pro upgraden"
+    },
+    "benchmarkLabel": "Premium · sieh, wie dein LT1/LT2 im Vergleich zur Community liegt",
+    "pickSportInsights": "Wähle oben eine Sportart, um Protokollempfehlungen und Vergleichswerte zu sehen.",
+    "pickSportCp": "Wähle oben eine Sportart (Rad / Laufen / Schwimmen), um Critical-Power-Tests zu verwalten.",
+    "pickSportVlamax": "Wähle oben eine Sportart, um VLamax-Tests (Sprint) zu verwalten."
+  },
+  "sportLower": {
+    "run": "Laufen",
+    "bike": "Rad",
+    "swim": "Schwimmen"
+  },
+  "badge": {
+    "hide": "Test ausblenden",
+    "show": "Neuer Test"
+  },
+  "newTest": {
+    "previewPoints": "Kurven-Vorschau · {{count}} Pkt.",
+    "previewEmpty": "Kurven-Vorschau — leer"
+  },
+  "section": {
+    "collapse": "{{title}} einklappen",
+    "expand": "{{title}} ausklappen"
+  },
+  "retest": {
+    "plannedFor": "Folgetest geplant für {{date}}",
+    "inDays_one": "In {{count}} Tag",
+    "inDays_other": "In {{count}} Tagen",
+    "remindApp": "{{when}} · wir erinnern dich in der App",
+    "remindHere": "{{when}} · wir erinnern dich hier",
+    "change": "Ändern",
+    "dueTitle": "Dein Folgetest ist fällig",
+    "todayTitle": "Heute ist dein Folgetest",
+    "dueBody": "Speichere ihn und LaChart zeigt beide Kurven nebeneinander — was sich verschoben hat und wo.",
+    "addTest": "Test hinzufügen",
+    "pushBack": "Verschieben",
+    "notNow": "Nicht jetzt",
+    "askTitle": "Wann testest du wieder?",
+    "askBody": "Eine Schwelle sagt erst etwas aus, wenn sie sich bewegt. Wähle ein Datum und wir erinnern dich in der App — keine E-Mails.",
+    "dueOn": "Fällig am {{date}}",
+    "weeks_one": "{{count}} Woche",
+    "weeks_other": "{{count}} Wochen",
+    "nextTest": "Nächster Test",
+    "nativeDue": "Folgetest fällig",
+    "nativeToday": "Folgetest heute",
+    "nativeDueBody": "Speichere ihn und du siehst beide Kurven nebeneinander — was sich verschoben hat und wo.",
+    "nativePushBack": "Verschieben",
+    "nativeAskBody": "Eine Schwelle sagt erst etwas aus, wenn sie sich bewegt. Wähle ein Datum — wir erinnern dich hier, nicht per E-Mail."
+  },
+  "tracker": {
+    "postSave": {
+      "title": "Deine Zonen sind fertig",
+      "lead": "Dieser Test liefert dir die Intensitäten für dein Training. Verbinde deine Uhr und jede Einheit wird automatisch daran gemessen — Zeit in jeder Zone, Trainingsbelastung und ob sich deine Schwelle wirklich bewegt.",
+      "caption": "Aus dem Test, den du gerade gespeichert hast"
+    },
+    "standing": {
+      "title": "Deine Zonen warten",
+      "lead": "Du hast Schwellen aus einem Laktattest, aber nichts wird daran gemessen. Verbinde deine Uhr und jede Einheit wird es — Zeit in jeder Zone, Trainingsbelastung und ob sich deine Schwelle wirklich bewegt.",
+      "caption": "Aus deinem letzten Test"
+    },
+    "untested": {
+      "title": "Sieh deine Schwellen schon vor dem Test",
+      "lead": "Verbinde deine Uhr und LaChart liest dein Training aus, um deine Schwellen zu schätzen — deine Kurve, deine Zonen, ganz ohne Labor. Ein Laktattest schärft das später; damit kannst du schon loslegen."
+    },
+    "openFailStrava": "Strava konnte nicht geöffnet werden. Du kannst es unter Einstellungen → Integrationen verbinden.",
+    "openFailGarmin": "Garmin konnte nicht geöffnet werden. Du kannst es unter Einstellungen → Integrationen verbinden.",
+    "lt1Label": "LT1 · aerob",
+    "lt2Label": "LT2 · anaerob",
+    "notCompared": "Im Moment wird nichts damit verglichen.",
+    "openingStrava": "Strava wird geöffnet…",
+    "connectStrava": "Strava verbinden",
+    "openingGarmin": "Garmin wird geöffnet…",
+    "connectGarmin": "Garmin verbinden",
+    "notNow": "Nicht jetzt",
+    "laterHint": "Das geht auch später unter Einstellungen → Integrationen."
+  },
+  "strava": {
+    "startFailStrava": "Verbindung mit Strava konnte nicht gestartet werden",
+    "startFailGarmin": "Verbindung mit Garmin konnte nicht gestartet werden",
+    "appleConnected": "Apple Health verbunden",
+    "appleFail": "Apple Health konnte nicht gelesen werden. Aktiviere unter Health → Profil → Apps → LaChart Schlaf, Ruhe-HF und HRV und versuch es erneut.",
+    "titleAfter": "Deine Zonen sind fertig",
+    "titleLoad": "Strava verbinden für smarte Testempfehlungen",
+    "afterLead": "Verbinde Strava, Garmin oder Apple Health und jede Einheit wird an den LT1/LT2-Zonen aus diesem Test gemessen.",
+    "unlocks": "Was du damit freischaltest",
+    "unlockImport": "<b>Auto-Import:</b> Einheiten landen in deinem Kalender — kein Hochladen",
+    "unlockZone": "<b>Zeit in Zonen:</b> sieh, wie viel jeder Einheit bei LT1 / LT2 lag",
+    "unlockForm": "<b>Form / Fitness:</b> TSS aus deinen Schwellen statt pauschaler Schätzwerte",
+    "readingApple": "Apple Health wird gelesen…",
+    "connectApple": "Apple Health verbinden",
+    "preferOther": "Lieber eine andere Quelle? <link>Integrationen öffnen</link>",
+    "loadLead": "Wenn du dein Strava-Konto verbindest, kann LaChart deine Lauf- und Raddaten auswerten und dir für beide Sportarten persönliche Laktattest-Empfehlungen geben.",
+    "whatYouGet": "Das bekommst du:",
+    "getHr": "<b>HF-basierter Testplan:</b> empfohlenes Laktattest-Protokoll aus deinen letzten Strava-Aktivitäten (Laufen und Radfahren) mit Herzfrequenzdaten",
+    "getRun": "<b>Laufen:</b> Start-/End-Pace (min/km), Stufendauer und geschätzte Gesamtdauer — oder Strava-Läufe synchronisieren, um die Schwellen-Pace automatisch zu schätzen",
+    "getBike": "<b>Radfahren:</b> Start-/Endleistung (W), Stufenhöhe und Zielwerte pro Stufe aus deinem Profil oder deinen Strava-Leistungsdaten",
+    "getLt": "<b>LT1/LT2-Schätzungen:</b> Herzfrequenz- und Pace-/Leistungszonen aus deiner Trainingshistorie; vergleiche sie im Zeitverlauf mit deinen Testergebnissen",
+    "howTitle": "So funktioniert es:",
+    "how1": "Verbinde dein Strava-Konto (einmalige Einrichtung)",
+    "how2": "LaChart wertet deine letzten Läufe und Radfahrten aus (mit HF und beim Rad mit Leistung)",
+    "how3": "Erhalte Protokollempfehlungen: Laufen — Pace-Bereich und Dauer; Rad — Leistungsbereich und Stufen",
+    "how4": "Nutze das vorgeschlagene Protokoll bei deinem Laktattest",
+    "maybeLater": "Vielleicht später",
+    "connecting": "Verbinde..."
+  },
+  "selector": {
+    "sameSportOnly": "Du kannst nur Tests derselben Sportart vergleichen",
+    "filterAll": "Alle",
+    "filterRun": "Laufen",
+    "filterBike": "Rad",
+    "filterSwim": "Schwimmen",
+    "title": "Tests vergleichen",
+    "subtitle": "Wähle zwei oder mehr Tests, um ihre Kurven übereinanderzulegen.",
+    "selected": "{{count}} ausgewählt",
+    "selectedSport": "{{count}} ausgewählt · {{sport}}",
+    "noTestsAny": "Keine Tests gefunden, in keiner Sportart",
+    "noTestsSport": "Keine Tests gefunden für {{sport}}",
+    "baseShort": "Basis: {{value}}",
+    "baseLong": "Basislaktat: {{value}}",
+    "showAll": "Alle anzeigen ({{count}} Tests)",
+    "previous": "Zurück",
+    "pageOf": "Seite {{page}} von {{total}}",
+    "showLess": "Weniger anzeigen"
+  },
+  "comments": {
+    "roleTesting": "Tester",
+    "loadFailed": "Notizen konnten nicht geladen werden.",
+    "postFailed": "Notiz konnte nicht gespeichert werden.",
+    "deleteFailed": "Notiz konnte nicht gelöscht werden.",
+    "title": "Trainer-Notizen",
+    "count_one": "{{count}} Notiz",
+    "count_other": "{{count}} Notizen",
+    "emptyCoach": "Noch keine Notizen. Füge unten die erste hinzu.",
+    "emptyAthlete": "Dein Trainer hat noch keine Notizen hinzugefügt.",
+    "unknown": "Unbekannt",
+    "deleteTitle": "Notiz löschen",
+    "placeholder": "Schreib eine Notiz für deinen Athleten… (Strg+Enter zum Senden)",
+    "adding": "Wird hinzugefügt…",
+    "add": "Notiz hinzufügen"
+  },
+  "addAthlete": {
+    "nameRequired": "Vor- und Nachname sind erforderlich",
+    "created": "Athlet erfolgreich angelegt!",
+    "createFailed": "Athlet konnte nicht angelegt werden",
+    "title": "Neuen Athleten hinzufügen",
+    "info": "Nach dem Anlegen kannst du für den Athleten sofort einen Test über das normale Testformular erstellen.",
+    "name": "Vorname *",
+    "surname": "Nachname *",
+    "dob": "Geburtsdatum",
+    "phone": "Telefon",
+    "address": "Adresse",
+    "height": "Größe (cm)",
+    "weight": "Gewicht (kg)",
+    "selectSport": "Sportart wählen",
+    "gender": "Geschlecht",
+    "specialization": "Spezialisierung",
+    "specPlaceholder": "z. B. Langdistanz, Sprint...",
+    "creating": "Wird angelegt…",
+    "create": "Athlet anlegen"
+  },
+  "previous": {
+    "upgradeToPro": "Auf Pro upgraden",
+    "wall": {
+      "athleteTitle_one": "Dieser Athlet hat {{count}} Test",
+      "athleteTitle_other": "Dieser Athlet hat {{count}} Tests",
+      "ownTitle_one": "Du hast {{count}} Test gespeichert",
+      "ownTitle_other": "Du hast {{count}} Tests gespeichert",
+      "athleteBody": "Free deckt die ersten {{limit}} ab. Schalte den gesamten Verlauf frei, um zwischen allen {{total}} Tests des Athleten zu wechseln und seine Schwellen im Zeitverlauf zu verfolgen.",
+      "ownBody": "Free deckt deine ersten {{limit}} ab. Schalte deinen gesamten Verlauf frei, um zwischen allen {{total}} Tests zu wechseln und zu sehen, wie sich deine Schwellen entwickeln.",
+      "cta": "Gesamten Verlauf freischalten"
+    },
+    "noTestsAny": "Keine Tests vorhanden, in keiner Sportart",
+    "noTestsSport": "Keine Tests vorhanden für {{sport}}",
+    "details": "Testdetails",
+    "zones": {
+      "title": "Trainingszonen",
+      "body": "Schalte persönliche Trainingszonen auf Basis deiner Laktatschwellen frei."
+    },
+    "loadingPredictor": "Wettkampfprognose wird geladen…",
+    "predictor": {
+      "title": "Wettkampf-Pace-Prognose",
+      "body": "Sag deine Wettkampf-Paces anhand der Schwellen aus deinem Laktattest voraus."
+    },
+    "compare": {
+      "title": "Tests im Zeitverlauf vergleichen",
+      "body": "Leg deine Laktatkurven von verschiedenen Terminen übereinander und sieh genau, wie sich deine Fitness entwickelt hat."
+    }
+  },
+  "form": {
+    "tutorial": {
+      "title": "Gib zuerst den Titel des Tests ein",
+      "titleExample": "Beispiel: Laktattest – Rad (15.3.2024)",
+      "sport": "Wähle die Sportart für deinen Test",
+      "sportExample": "Laufen, Radfahren oder Schwimmen",
+      "weight": "Gib dein Gewicht ein",
+      "weightExample": "Wert in kg (z. B. 75)",
+      "baseLa": "Gib dein Basislaktat ein",
+      "baseLaExample": "Ruheprobe vor dem Warm-up (z. B. 1,2 mmol/L). Nicht das Laktat der 1. Stufe – siehe Protokoll-Tipps unten.",
+      "power": "Gib Leistung/Pace der ersten Stufe ein",
+      "powerExample": "Radfahren: Watt (z. B. 200 W)\nLaufen/Schwimmen: Pace (z. B. 4:30)",
+      "heartRate": "Gib die Herzfrequenz ein",
+      "heartRateExample": "Wert in Schlägen pro Minute (z. B. 150)",
+      "lactate": "Gib den gemessenen Laktatwert ein",
+      "lactateExample": "Wert zum Zeitpunkt der Probe in dieser Stufe (mmol/L, z. B. 2,5). Leistung/HF = Intensität der ganzen Stufe.",
+      "skip": "Tutorial überspringen",
+      "start": "Tutorial starten",
+      "label": "Tutorial"
+    },
+    "tips": {
+      "heading": "Protokoll-Tipps – so gibst du deinen Test ein",
+      "baseLaLabel": "Basis-La",
+      "baseLaText": "in Ruhe, vor dem Test",
+      "row1Label": "Zeile 1",
+      "row1Text": "erste Belastungsstufe",
+      "lactateLabel": "Spalte Laktat",
+      "lactateText": "Messwert zum Zeitpunkt der Probe",
+      "powerHrLabel": "Leistung / HF",
+      "powerHrText": "Intensität dieser Stufe",
+      "stoppedLabel": "Vorzeitig abgebrochen",
+      "stoppedText": "letzte Stufe nicht zu Ende gebracht? Blende die Spalte Dauer ein (Formular-Einstellungen, Spalten anzeigen) und trag die erreichte Zeit ein, z. B. 1:40. Sie zählt mit anteiliger Geschwindigkeit oder Leistung."
+    },
+    "notify": {
+      "needInterval": "Füge vor dem Speichern mindestens eine Stufe mit Leistung (oder Pace) und Laktat hinzu.",
+      "saveUnavailable": "Speichern ist in dieser Ansicht nicht möglich.",
+      "saved": "Testdaten gespeichert",
+      "saveFailed": "Testdaten konnten nicht gespeichert werden",
+      "titleRequired": "Testtitel ist erforderlich",
+      "sportRequired": "Sportart ist erforderlich",
+      "baseLaInvalid": "Basislaktat muss eine positive Zahl sein (oder leer bleiben).",
+      "wizardNeedStartStep": "Fülle vor dem Erstellen Start und Schritt aus.",
+      "wizardNeedAll": "Fülle zuerst Start, Schritt und Stufenzahl aus.",
+      "wizardZeroStep": "Der Schritt darf nicht 0 sein – sonst hätten alle Stufen denselben Wert.",
+      "generated_one": "{{count}} Stufe erstellt.",
+      "generated_other": "{{count}} Stufen erstellt.",
+      "confirmDelete": "Möchtest du diesen Test wirklich löschen? Das lässt sich nicht rückgängig machen.",
+      "deleted": "Test gelöscht",
+      "secondsRange": "Sekunden müssen zwischen 0 und 59 liegen (eingegeben: „{{value}}“)",
+      "paceFormat": "Format MM:SS verwenden (z. B. 5:30) – „{{value}}“ ist keine gültige Pace",
+      "anomalousRow": "Dieser Wert liegt unter einer früheren Stufe – vermutlich ein Tippfehler (z. B. 196 statt 296). Er wird nicht in die Laktatkurve einbezogen."
+    },
+    "settings": {
+      "aria": "Anzeige-Einstellungen des Formulars",
+      "dialogAria": "Anzeige-Einstellungen des Testformulars",
+      "title": "Anzeige-Einstellungen",
+      "inputMode": "Eingabemodus",
+      "unitSystem": "Einheitensystem",
+      "paceKm": "Pace/km",
+      "paceMile": "Pace/Meile",
+      "showColumns": "Spalten anzeigen",
+      "stageColTitle": "Spalte Dauer / Dist. in der Stufentabelle ein- oder ausblenden",
+      "glucose": "Glukose",
+      "runPowerTitle": "Spalte Laufleistung (Watt) ein- oder ausblenden – z. B. Stryd",
+      "rpeScale": "RPE-Skala",
+      "rpe": "RPE (1–10)",
+      "borg": "Borg (6–20)",
+      "showGlossary": "Glossar anzeigen",
+      "glossaryTitle": "Trainingsglossar"
+    },
+    "fields": {
+      "moreInfo": "Mehr Infos",
+      "titlePlaceholder": "Testtitel *",
+      "descriptionPlaceholder": "Beschreibung dieses Tests...",
+      "baseLa": "Basis-La",
+      "baseLaHint": "Vor dem Warm-up – nicht das Laktat der 1. Stufe",
+      "mustBePositive": "Muss eine positive Zahl sein",
+      "leaveBlank": "Leer lassen, wenn du kein Ruhelaktat gemessen hast.",
+      "sportPlaceholder": "Sportart *",
+      "selectSport": "Bitte wähle eine Sportart für diesen Test",
+      "conditions": "Bedingungen",
+      "conditionsPlaceholder": "z. B. Indoor",
+      "weather": "Wetter",
+      "weatherPlaceholder": "z. B. 20 °C",
+      "fillField": "Bitte fülle das Feld {{field}} aus",
+      "fieldTitle": "Titel",
+      "fieldSport": "Sportart",
+      "fieldBaseLa": "Basislaktat"
+    },
+    "sports": {
+      "run": "Laufen",
+      "bike": "Rad",
+      "swim": "Schwimmen"
+    },
+    "protocol": {
+      "heading": "Protokoll & Vor-/Nachwerte <opt>(optional)</opt>",
+      "restingHr": "Ruhe-HF",
+      "preLoadHr": "HF vor Belastung",
+      "maxHr": "Max. HF",
+      "maxLactate": "Max. Laktat",
+      "recoveryHr": "Erholungs-HF +3 min",
+      "recoveryLa": "Erholungs-La +3 min",
+      "stageDuration": "Stufendauer",
+      "stageDurationHint": "Zeit vom Stufenbeginn bis zur Blutabnahme. Bei 6-min-Stufen mit Abnahme in Minute 5 trägst du 5:00 (300 s) ein. Stufen ≥ 4 min ändern die Schwellenberechnung nicht.",
+      "stageDurationPlaceholder": "z. B. 300 (5 min)",
+      "stageDistance": "Stufenlänge",
+      "meters": "Meter",
+      "restBetween": "Pause dazwischen",
+      "seconds": "Sekunden"
+    },
+    "columns": {
+      "int": "Nr.",
+      "dur": "Dauer",
+      "dist": "Dist.",
+      "durTooltip": "Dauer vom Stufenbeginn bis zur Blutabnahme (MM:SS). Z. B. 5:00 bei Abnahme in Minute 5 einer 6-min-Stufe. Leer lassen, um die Stufendauer des Tests zu übernehmen. Wurde die letzte Stufe vorzeitig abgebrochen, trag die erreichte Zeit ein (z. B. 1:40): Sie zählt dann mit anteiliger Geschwindigkeit oder Leistung.",
+      "distTooltip": "Länge dieser Stufe in Metern. Leer lassen, um den Standardwert des Tests zu übernehmen. Kürzere Stufen fließen nicht in die Kurve ein, damit sie die Regression nicht verzerren – außer einer vorzeitig abgebrochenen letzten Stufe, die mit anteiliger Geschwindigkeit zählt.",
+      "switchToDuration": "Klicken, um zu Dauer (MM:SS) zu wechseln.",
+      "switchToDistance": "Klicken, um zu Distanz (Meter) zu wechseln.",
+      "power": "Leistung",
+      "pace": "Pace",
+      "speed": "Geschw.",
+      "showingPace": "Aktuell wird Pace (MM:SS) angezeigt. Klicken, um zu Geschwindigkeit ({{unit}}) zu wechseln.",
+      "showingSpeed": "Aktuell wird Geschwindigkeit ({{unit}}) angezeigt. Klicken, um zu Pace (MM:SS) zu wechseln.",
+      "runPower": "Watt",
+      "runPowerTitle": "Laufleistung (Watt) – z. B. Stryd",
+      "hr": "HF",
+      "la": "La",
+      "laHint": "Gemessen zum Zeitpunkt der Probe in dieser Stufe (mmol/L).",
+      "glu": "Glu",
+      "rpe": "RPE",
+      "usingRpe": "Aktuell wird die RPE-Skala (1–10) verwendet. Klicken zum Wechseln.",
+      "usingBorg": "Aktuell wird die Borg-Skala (6–20) verwendet. Klicken zum Wechseln.",
+      "del": "Lö.",
+      "recoveryRowTitle": "Erholungsprobe – nicht in der Laktatkurve berücksichtigt",
+      "markWork": "Erholungszeile – klicken, um sie als Belastung zu markieren",
+      "markRecovery": "Klicken, um als Erholung zu markieren (nicht in der Kurve)",
+      "scrollDown": "Nach unten scrollen",
+      "scrollMore": "Scrollen für weitere Zeilen",
+      "lastLevelNeedsLength": "Damit die letzte Stufe anteilig zählt, trag unter Protokoll die Stufendauer ein oder fülle Dauer bei den anderen Stufen aus."
+    },
+    "actions": {
+      "addInterval": "Stufe hinzufügen",
+      "stepWizard": "Stufen-Assistent",
+      "stepWizardTitle": "Stufenfolge für einen Stufentest erstellen",
+      "deleteTest": "Test löschen",
+      "saveTest": "Test speichern",
+      "saveChanges": "Änderungen speichern"
+    },
+    "wizard": {
+      "title": "Stufentest-Assistent",
+      "pickSport": "<b>Wähle zuerst eine Sportart.</b> Der Assistent passt die Einheiten (Watt oder Pace) an die Sportart an.",
+      "intro": "Erstellt die Stufen automatisch. Vorhandene Zeilen werden ersetzt.",
+      "hintWatts": "Start in Watt + Schritt in Watt.",
+      "hintSpeed": "Geschwindigkeit in {{unit}}; positiver Schritt = schneller.",
+      "hintPace": "Pace als MM:SS; Schritt in Sekunden (negativ = schneller).",
+      "paceMode": "Pace (MM:SS)",
+      "speedMode": "Geschwindigkeit ({{unit}})",
+      "start": "Start {{unit}}",
+      "powerStep": "Leistungsschritt (W)",
+      "speedStep": "Geschw.-Schritt ({{unit}})",
+      "paceStep": "Pace-Schritt (Δs)",
+      "direction": "<b>−</b> schneller · <b>+</b> langsamer",
+      "stages": "Anzahl Stufen",
+      "stageDuration": "Stufendauer (Sek.)",
+      "previewStart": "Startwert eingeben, um die Vorschau zu sehen.",
+      "previewStep": "Schritt eingeben, um die Vorschau zu sehen.",
+      "previewAll": "Alle Felder ausfüllen, um die Vorschau zu sehen.",
+      "previewZero": "Der Schritt darf nicht 0 sein – sonst wären alle Stufen gleich.",
+      "preview_one": "Vorschau: {{count}} Stufe, {{first}} → {{last}}, je {{seconds}} s.",
+      "preview_other": "Vorschau: {{count}} Stufen, {{first}} → {{last}}, je {{seconds}} s.",
+      "needSport": "Wähle zuerst im Formular eine Sportart",
+      "replaceRows": "Vorhandene Zeilen durch die erstellte Stufenfolge ersetzen",
+      "generate": "Erstellen"
+    }
+  },
+  "table": {
+    "columns": {
+      "method": "Methode",
+      "power": "Leistung (W)",
+      "paceSwimImperial": "Pace (/100yd)",
+      "paceSwimMetric": "Pace (/100m)",
+      "paceRunImperial": "Pace (/mi)",
+      "paceRunMetric": "Pace (/km)",
+      "speedImperial": "Geschw. (mph)",
+      "speedMetric": "Geschw. (km/h)",
+      "paceFallback": "Pace (km)",
+      "hr": "HF (bpm)",
+      "lactate": "La (mmol)"
+    },
+    "methods": {
+      "logLog": "Mathematisches Verfahren, das die anaerobe Schwelle bestimmt, indem Laktat gegen Leistung/Pace auf logarithmischen Achsen aufgetragen wird. Der Knickpunkt dieser transformierten Kurve markiert den Übergang vom aeroben zum anaeroben Stoffwechsel.",
+      "iat": "Die individuelle anaerobe Schwelle (IAT) liegt an dem Punkt, an dem das Laktat im Verhältnis zur Leistung/Pace am stärksten ansteigt. Das Verfahren berücksichtigt die individuelle Stoffwechselreaktion und eignet sich besonders für trainierte Athleten.",
+      "obla20": "Onset of Blood Lactate Accumulation (OBLA) bei 2,0 mmol/L. Diese fixe Schwelle entspricht meist der aeroben Schwelle und wird oft als Obergrenze der niedrigintensiven Trainingszonen verwendet. Besonders geeignet für das Grundlagentraining.",
+      "obla25": "Fixe Laktatschwelle bei 2,5 mmol/L, ein Marker für moderate Intensität. Sie entspricht oft der Intensität, die sich bei längeren Ausdauerwettkämpfen halten lässt, und dient als Bezugspunkt für das Tempotraining.",
+      "obla30": "Fixe Schwelle bei 3,0 mmol/L, die bei Ausdauerathleten häufig als Näherung für die anaerobe Schwelle dient. Diese Intensität markiert meist die Obergrenze der Belastung im Steady State und hilft, die Schwellenbereiche festzulegen.",
+      "obla35": "Fixe Schwelle bei 3,5 mmol/L, meist für gut trainierte Athleten, deren Laktatknick bei höheren Konzentrationen liegt. Sie entspricht oft den Bereichen für hochintensives Intervalltraining.",
+      "baseline05": "Individualisiertes Verfahren: Leistung/Pace, bei der das Laktat 0,5 mmol/L über das Basislaktat des Athleten steigt. Berücksichtigt individuelle Unterschiede im Ruhelaktat und in der Stoffwechseleffizienz.",
+      "baseline10": "Leistung/Pace, bei der das Laktat 1,0 mmol/L über dem individuellen Basislaktat liegt. Diese Schwelle entspricht oft den moderaten Trainingszonen und liefert einen persönlichen Bezugspunkt für die Trainingsintensität.",
+      "baseline15": "Der Punkt, an dem das Laktat 1,5 mmol/L über dem Basislaktat liegt. Diese höhere Schwelle zeigt meist den Übergang zu intensiveren Trainingszonen an und hilft, die Obergrenze der Belastung im Steady State zu bestimmen.",
+      "ltp1": "Der erste Laktat-Turnpoint (LTP1) wird mit der D-max-Methode im ersten Abschnitt der Laktatkurve bestimmt. Er entspricht der aeroben Schwelle und dem Übergang von niedriger zu moderater Belastungsintensität. (Hofmann & Tschakert, 2017)\n\n**So wird gerechnet:** Die D-max-Methode sucht den Punkt mit dem größten senkrechten Abstand zur Geraden zwischen dem ersten und dem letzten Punkt des Kurvenabschnitts.\n\n**Wichtig:**\n- Die Ergebnisse sind Schätzwerte und hängen vom Testprotokoll und der individuellen Physiologie ab\n- Wirkt LTP1 zu niedrig oder zu hoch, nutze fixe Schwellen (z. B. OBLA 2.0, Bsln + 0.5) oder sprich mit einem Sportwissenschaftler\n- Für die Trainingszonen liefern fixe Laktatwerte (z. B. OBLA 3.5) oft eine konsistentere und praxisnähere Orientierung",
+      "ltp2": "Der zweite Laktat-Turnpoint (LTP2) wird mit der D-max-Methode über die gesamte Laktatkurve oder ihre zweite Hälfte bestimmt. Er markiert die anaerobe Schwelle und die höchste Intensität, die sich im Steady State halten lässt. (Hofmann & Tschakert, 2017)\n\n**So wird gerechnet:** Die D-max-Methode sucht den Punkt mit dem größten senkrechten Abstand zur Geraden zwischen dem ersten und dem letzten Punkt der Kurve. Für LTP2 betrachten wir die zweite Kurvenhälfte, in der das Laktat meist bei 3,5–5,0 mmol/L liegt.\n\n**Wichtig:**\n- Die Ergebnisse sind Schätzwerte und decken sich nicht immer mit deiner gefühlten Schwelle\n- Wirkt LTP2 zu niedrig (z. B. 2,9 mmol/L), während OBLA 3.5 eine schnellere Pace zeigt, die besser passt, nutze OBLA 3.5 für deine Trainingszonen\n- Fixe Schwellen (OBLA 3.0, OBLA 3.5) geben fürs Intervalltraining oft die praktischere und konsistentere Orientierung, vor allem bei gut trainierten Athleten\n- Die D-max-Methode reagiert empfindlich auf Testprotokoll und Datenqualität – vergleiche immer mit anderen Methoden und deinem Körpergefühl",
+      "ltRatio": "Verhältnis von Leistung/Pace an LTP2 zu LTP1 (typisch 1,15–1,25). Die Kennzahl hilft, Trainingsanpassungen zu verfolgen und das Verhältnis von aerober zu anaerober Schwelle über die Zeit zu beurteilen."
+    },
+    "tooltip": {
+      "reference": "Quelle: Hofmann & Tschakert, 2017"
+    },
+    "info": {
+      "showAria": "Infos zu den Schwellenwerten anzeigen",
+      "showTitle": "Infos anzeigen",
+      "title": "Schwellenwerte richtig lesen",
+      "closeAria": "Infobox schließen",
+      "estimates": "<b>LTP1 und LTP2 sind berechnete Schätzwerte</b> nach der D-max-Methode. Die Ergebnisse hängen vom Testprotokoll, der Datenqualität und der individuellen Physiologie ab.",
+      "guidance": "<b>Für die Praxis:</b> Wirkt LTP2 zu niedrig, während OBLA 3.5 eine schnellere Pace zeigt, die besser zu deinem Training passt, nutze OBLA 3.5 für die Intervallbereiche. Fixe Schwellen (OBLA 2.0, 2.5, 3.0, 3.5) geben oft die konsistentere und praktischere Orientierung.",
+      "compare": "<b>Vergleiche immer</b> mehrere Methoden und nimm den Wert, der am besten zu deinem Belastungsempfinden und deinen Trainingszielen passt."
+    }
+  },
+  "native": {
+    "header": {
+      "title": "Labortests",
+      "new": "Neu",
+      "testCount_one": "{{count}} Test",
+      "testCount_other": "{{count}} Tests",
+      "latestToday": "letzter heute",
+      "latestYesterday": "letzter gestern",
+      "latestDaysAgo_one": "letzter vor {{count}} Tag",
+      "latestDaysAgo_other": "letzter vor {{count}} Tagen",
+      "latestWeeksAgo_one": "letzter vor {{count}} Woche",
+      "latestWeeksAgo_other": "letzter vor {{count}} Wochen",
+      "latestMonthsAgo_one": "letzter vor {{count}} Monat",
+      "latestMonthsAgo_other": "letzter vor {{count}} Monaten",
+      "latestOn": "letzter am {{date}}"
+    },
+    "sport": {
+      "bike": "Rad",
+      "run": "Laufen",
+      "swim": "Schwimmen"
+    },
+    "defaultTitle": {
+      "bike": "Radtest",
+      "run": "Lauftest",
+      "swim": "Schwimmtest",
+      "generic": "Test: {{sport}}"
+    },
+    "curve": {
+      "noData": "Keine Kurvendaten"
+    },
+    "selected": {
+      "stages_one": "{{count}} Stufe",
+      "stages_other": "{{count}} Stufen",
+      "reviewed": "Geprüft",
+      "baseLactate": "Basis-LA",
+      "peakLactate": "Max. LA",
+      "exportPdf": "PDF exportieren",
+      "openFull": "Alle Daten öffnen"
+    },
+    "zones": {
+      "title": "Trainingszonen",
+      "adjust": "Zonen anpassen",
+      "prefillNote": "Aus deinem Test vom {{date}} — prüfen, dann speichern."
+    },
+    "sinceTest": {
+      "title": "Seit deinem Test",
+      "unlockMoved": "Wohin sich LT1 und LT2 seit dem Testtag vermutlich verschoben haben",
+      "unlockSessions": "Abgelesen aus jeder seither synchronisierten Einheit, an der Kurve dieses Tests",
+      "unlockZones": "Ob deine Trainingszonen noch passen"
+    },
+    "filter": {
+      "title": "Filter",
+      "all": "Alle"
+    },
+    "compare": {
+      "title": "Vergleich",
+      "button": "Vergleichen",
+      "selectedCancel": "{{selected}}/2 gewählt · Abbrechen",
+      "older": "Älter",
+      "newer": "Neuer",
+      "lt1Change": "LT1-Änderung",
+      "lt2Change": "LT2-Änderung",
+      "zonesPace": "Trainingszonen · Pace",
+      "zonesPower": "Trainingszonen · Leistung",
+      "hintNone": "Tippe zwei Tests an, um sie zu vergleichen.",
+      "hintOne": "Tippe noch einen Test an, um den Vergleich zu sehen.",
+      "hintReady": "Vergleich fertig — siehe Karte oben."
+    },
+    "history": {
+      "title": "Verlauf",
+      "emptyTitle": "Noch keine Tests",
+      "emptyText": "Füge deinen ersten Laktattest hinzu, um deinen Verlauf zu verfolgen"
+    },
+    "benchmark": {
+      "title": "Community-Vergleich",
+      "unlockPercentile": "Dein LT1- und LT2-Perzentil unter den LaChart-Athleten",
+      "unlockRealTests": "Verglichen mit echten Laktattests, einer pro Athlet",
+      "unlockPerKg": "Pro Kilogramm, damit das Körpergewicht berücksichtigt wird",
+      "unlockGender": "Nach Geschlecht getrennt oder über alle"
+    },
+    "limit": {
+      "notNow": "Jetzt nicht",
+      "title_one": "Du hast deinen {{count}} kostenlosen Test verbraucht",
+      "title_other": "Du hast deine {{count}} kostenlosen Tests verbraucht",
+      "unlockUnlimited": "Unbegrenzt Laktattests, damit dein Trend weiterläuft",
+      "unlockMoved": "Wohin sich deine Schwellen seit jedem Test verschoben haben",
+      "unlockCompare": "Wie dein LT1 und LT2 im Vergleich zu anderen Athleten liegen"
+    },
+    "trackerPrompt": {
+      "title": "Deine Zonen sind bereit",
+      "subtitle": "Dieser Test liefert dir die Intensitäten für dein Training. Verbinde deine Uhr, und jede Einheit wird automatisch daran gemessen."
+    }
+  }
+}

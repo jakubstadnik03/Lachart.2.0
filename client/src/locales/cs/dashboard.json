@@ -1,0 +1,366 @@
+{
+  "health": {
+    "title": "Zdraví",
+    "allDetails": "Všechny detaily"
+  },
+  "trainingStatus": {
+    "title": "Stav tréninku",
+    "showExplanation": "Zobrazit vysvětlení"
+  },
+  "routes": {
+    "title": "Trasy, které opakujete",
+    "subtitle": "Jediné férové srovnání venku",
+    "same": "stejně",
+    "meta_one": "{{km}} km · {{count}}×",
+    "meta_few": "{{km}} km · {{count}}×",
+    "meta_many": "{{km}} km · {{count}}×",
+    "meta_other": "{{km}} km · {{count}}×",
+    "metaWithBest_one": "{{km}} km · {{count}}× · nejlépe {{time}}",
+    "metaWithBest_few": "{{km}} km · {{count}}× · nejlépe {{time}}",
+    "metaWithBest_many": "{{km}} km · {{count}}× · nejlépe {{time}}",
+    "metaWithBest_other": "{{km}} km · {{count}}× · nejlépe {{time}}",
+    "vsFirst": "{{delta}} oproti prvnímu"
+  },
+  "postRace": {
+    "feelings": {
+      "great": "Skvěle",
+      "good": "Dobře",
+      "ok": "Ujde to",
+      "tough": "Těžké",
+      "rough": "Špatně"
+    },
+    "saveError": "Hodnocení se nepodařilo uložit",
+    "eyebrow": "Po závodě",
+    "howDidItGo": "{{date}} — jak to šlo?",
+    "rpeLabel": "RPE (1–10):",
+    "feelingLabel": "Jaký byl pocit ze závodu",
+    "notesPlaceholder": "Poznámka pro sebe nebo pro trenéra…",
+    "save": "Uložit hodnocení"
+  },
+  "welcome": {
+    "title": "Vítejte v LaChart",
+    "titleNamed": "Vítejte, {{name}}!",
+    "intro": "Váš přehled je připravený. Pomocí těchto kroků načtete tréninky, grafy a statistiky — obvykle to zabere jen pár minut.",
+    "settings": "Nastavení",
+    "profile": {
+      "title": "Doplňte svůj profil",
+      "body": "Datum narození, výška, váha a sport pomohou, aby grafy a zóny odpovídaly právě vám.",
+      "cta": "Otevřít profil"
+    },
+    "connect": {
+      "title": "Připojte Garmin nebo Stravu",
+      "body": "Aktivity se synchronizují automaticky. S Garminem se navíc plánované tréninky posílají do hodinek.",
+      "garmin": "Připojit Garmin",
+      "strava": "Připojit Stravu"
+    },
+    "calendar": {
+      "title": "Přidejte první aktivitu",
+      "body": "Nahrajte soubor FIT, nebo nechte Stravu naplnit váš tréninkový kalendář.",
+      "cta": "Otevřít tréninkový kalendář"
+    },
+    "testing": {
+      "title": "Zapište laktátový test (nepovinné)",
+      "body": "Po testu v sekci Testování se na přehledu objeví křivky a srovnání.",
+      "ctaView": "Zobrazit testy",
+      "ctaGo": "Přejít na testování"
+    }
+  },
+  "wellness": {
+    "title": "Regenerace a připravenost",
+    "titleAthlete": "Regenerace a připravenost · sportovec",
+    "coachNotConnected": "Tento sportovec zatím nepřipojil Apple Health. Je potřeba otevřít aplikaci LaChart pro iOS → Nastavení → Integrace → Apple Health → Připojit a synchronizovat.",
+    "form": "Forma {{value}}",
+    "previousDay": "Předchozí den",
+    "nextDay": "Další den",
+    "logMetrics": "+ Zapsat váhu, spánek, kroky a pocit",
+    "lowHr": "Nejnižší TF",
+    "overreaching": "Známky přetížení — zvažte lehčí trénink nebo volno: {{reasons}}.",
+    "watch": "Regeneraci se vyplatí hlídat: {{reasons}}.",
+    "allGood": "Ukazatele regenerace jsou ve vašem normálu — můžete trénovat."
+  },
+  "coach": {
+    "relative": {
+      "today": "dnes",
+      "yesterday": "včera",
+      "daysAgo": "před {{n}} d",
+      "weeksAgo": "před {{n}} týd.",
+      "monthsAgo": "před {{n}} měs."
+    },
+    "status": {
+      "active": "Aktuální",
+      "dueSoon": "Brzy na řadě",
+      "overdue": "Po termínu"
+    },
+    "empty": {
+      "title": "Zatím žádní sportovci",
+      "body": "Přidejte sportovce a začněte trénovat",
+      "cta": "Přidat sportovce"
+    },
+    "athletesCount_one": "<b>{{count}}</b> sportovec",
+    "athletesCount_few": "<b>{{count}}</b> sportovci",
+    "athletesCount_many": "<b>{{count}}</b> sportovce",
+    "athletesCount_other": "<b>{{count}}</b> sportovců",
+    "needsTesting_one": "{{count}} potřebuje test",
+    "needsTesting_few": "{{count}} potřebují test",
+    "needsTesting_many": "{{count}} potřebuje test",
+    "needsTesting_other": "{{count}} potřebuje test",
+    "pending_one": "{{count}} čeká",
+    "pending_few": "{{count}} čekají",
+    "pending_many": "{{count}} čeká",
+    "pending_other": "{{count}} čeká",
+    "manage": "Spravovat →",
+    "myOverview": "Můj přehled",
+    "me": "Já",
+    "meBadge": "já",
+    "chipTitleTested": "{{name}} · Poslední test: {{when}}",
+    "chipTitleNoTest": "{{name}} · Bez testů",
+    "addAthlete": "Přidat sportovce",
+    "lastTest": "Poslední test: {{when}}",
+    "noTestYet": "Zatím žádný test",
+    "tests": "Testy",
+    "profile": "Profil →"
+  },
+  "race": {
+    "sports": {
+      "run": "běh",
+      "bike": "kolo",
+      "swim": "plavání",
+      "triathlon": "triatlon",
+      "hyrox": "hyrox",
+      "other": "jiné"
+    },
+    "form": "Forma {{value}}",
+    "hints": {
+      "ctlToTarget": "+{{gap}} CTL do cíle",
+      "ctlAboveTarget": "CTL {{ctl}} (cíl {{target}})",
+      "taper": "Týden {{tss}} TSS → ladění ~{{rec}}"
+    },
+    "addForm": {
+      "name": "Název závodu",
+      "priorityA": "A — hlavní závod",
+      "priorityB": "Závod B",
+      "priorityC": "Závod C",
+      "targetCtl": "Cílové CTL (nepovinné)"
+    },
+    "addRace": "Přidat závod",
+    "addRacePlus": "+ Přidat závod",
+    "upcoming": "Nadcházející závody",
+    "noRaces": "Žádný závod v plánu.",
+    "noRacesEditable": "Žádný závod v plánu. Přidejte ho a uvidíte odpočet.",
+    "raceDayLower": "den závodu",
+    "daysUntil_one": "den do startu",
+    "daysUntil_few": "dny do startu",
+    "daysUntil_many": "dne do startu",
+    "daysUntil_other": "dní do startu",
+    "targetCtl": "Cíl {{ctl}} CTL",
+    "taper": {
+      "apply": "Použít ladění v plánu",
+      "calculating": "Počítám návrh…",
+      "summary_one": "{{count}} trénink · {{before}} → {{after}} TSS",
+      "summary_few": "{{count}} tréninky · {{before}} → {{after}} TSS",
+      "summary_many": "{{count}} tréninku · {{before}} → {{after}} TSS",
+      "summary_other": "{{count}} tréninků · {{before}} → {{after}} TSS",
+      "period": "+ Období ladění ({{start}} – {{end}})",
+      "reschedule": "Přeplánovat",
+      "nothing": "Není co upravit — přidejte do kalendáře plánované tréninky."
+    },
+    "daysShort": "{{n}} d",
+    "daysShortSpaced": "{{n}} d",
+    "todayLower": "dnes",
+    "daysUnit_one": "den",
+    "daysUnit_few": "dny",
+    "daysUnit_many": "dne",
+    "daysUnit_other": "dní",
+    "phase": {
+      "raceDay": "Den závodu",
+      "raceDayNote": "Jděte si pro to.",
+      "raceWeek": "Závodní týden",
+      "raceWeekNote": "Krátce a ostře. Spánek je teď trénink.",
+      "taper": "Ladění",
+      "taperNote_one": "Objem dolů, intenzita zůstává. Do závodního týdne zbývá {{count}} den.",
+      "taperNote_few": "Objem dolů, intenzita zůstává. Do závodního týdne zbývají {{count}} dny.",
+      "taperNote_many": "Objem dolů, intenzita zůstává. Do závodního týdne zbývá {{count}} dne.",
+      "taperNote_other": "Objem dolů, intenzita zůstává. Do závodního týdne zbývá {{count}} dní.",
+      "build": "Budování",
+      "buildNote_one": "Ladění začíná za {{count}} den.",
+      "buildNote_few": "Ladění začíná za {{count}} dny.",
+      "buildNote_many": "Ladění začíná za {{count}} dne.",
+      "buildNote_other": "Ladění začíná za {{count}} dní."
+    }
+  },
+  "daily": {
+    "doneTodayAria": "Dnes hotovo: {{titles}}",
+    "restDay": "Volný den",
+    "gauge": {
+      "strained": "Přetížení",
+      "neutral": "Neutrál",
+      "fresh": "Svěžest"
+    },
+    "body": "Tělo",
+    "vsNormal": "{{delta}} % oproti normálu",
+    "trustBody": "Čísla a tělo se dnes neshodnou — věřte tělu.",
+    "felt": {
+      "rated": "— hodnotili jste {{rpe}}",
+      "ratedExpected": "— hodnotili jste {{rpe}}, čísla říkají {{expected}}"
+    },
+    "donePrefix": "Hotovo · ",
+    "hard": "TĚŽKÝ",
+    "hardLegend": "<b>TĚŽKÝ</b> — práce na prahu nebo nad ním, případně plán s {{tss}}+ TSS za hodinu.",
+    "settings": {
+      "voice": "Tón trenéra",
+      "open": "Nastavení karty",
+      "morningCard": "Ranní karta",
+      "morningCardHint": "Posílat tuto kartu každý den",
+      "deliveryTime": "Čas doručení",
+      "localTime": "Váš místní čas"
+    },
+    "minimise": "Sbalit kartu",
+    "nothingPlanned": "Nic v plánu",
+    "last7": {
+      "title": "Posledních 7 dní",
+      "summary_one": "<b>{{tss}} TSS</b><m> v {{count}} tréninku</m>",
+      "summary_few": "<b>{{tss}} TSS</b><m> ve {{count}} trénincích</m>",
+      "summary_many": "<b>{{tss}} TSS</b><m> v {{count}} tréninku</m>",
+      "summary_other": "<b>{{tss}} TSS</b><m> v {{count}} trénincích</m>",
+      "change": "({{pct}} % oproti předchozím 7)"
+    },
+    "conditions": "Podmínky",
+    "less": "Méně",
+    "more": "Včera, zítra a zátěž"
+  },
+  "weekly": {
+    "recovery": {
+      "poor": "Špatná regenerace (zvýšená TF + nízká HRV)",
+      "watch": "Hlídejte regeneraci",
+      "good": "Dobrá regenerace"
+    },
+    "more": "+{{n}} dalších",
+    "exportFailed": "Export se nezdařil",
+    "exportFailedWith": "Export se nezdařil: {{msg}}",
+    "menu": {
+      "repeat": "Opakovat ›",
+      "nextWeeks": "Dalších N týdnů",
+      "export": "Exportovat ›"
+    },
+    "plannedWorkout": "Plánovaný trénink",
+    "activity": "Aktivita",
+    "raceDetail": "{{name}} — detail závodu",
+    "uncategorized": "Bez kategorie",
+    "planWorkout": "Naplánovat trénink",
+    "detail": {
+      "title": "Detail tréninku",
+      "errorTitle": "Název se nepodařilo uložit",
+      "saveTitle": "Uložit název",
+      "editTitle": "Upravit název",
+      "anaerobic": "Anaerobní",
+      "errorCategory": "Kategorii se nepodařilo uložit",
+      "saveCategory": "Uložit kategorii",
+      "category": "Kategorie",
+      "editCategory": "Upravit kategorii",
+      "noData": "Trénink nemá data pro grafy (žádné záznamy ani úseky)",
+      "loading": "Načítám detail tréninku..."
+    }
+  },
+  "page": {
+    "defaults": {
+      "activity": "Aktivita",
+      "workout": "Trénink",
+      "untitledTraining": "Trénink bez názvu"
+    },
+    "notify": {
+      "stravaConnectFailed": "Připojení ke Stravě se nepodařilo spustit",
+      "stravaImported_one": "Strava: importována {{count}} nová aktivita",
+      "stravaImported_few": "Strava: importovány {{count}} nové aktivity",
+      "stravaImported_many": "Strava: importováno {{count}} nové aktivity",
+      "stravaImported_other": "Strava: importováno {{count}} nových aktivit",
+      "stravaSyncError": "Synchronizace se Stravou: {{error}}",
+      "refreshed": "Přehled aktualizován.",
+      "upToDate": "Vše je aktuální.",
+      "plannedLoadFailed": "Plánované tréninky se nepodařilo načíst — zkontrolujte připojení a potáhněte znovu.",
+      "refreshFailed": "Aktualizace se nezdařila. Zkuste to prosím znovu."
+    },
+    "errors": {
+      "loadTests": "Testy se nepodařilo načíst",
+      "serverBusy": "Server je vytížený — zobrazujeme uložené aktivity. Zkuste to za chvíli znovu.",
+      "partialActivities": "Některé aktivity se nepodařilo načíst. Kalendář může být neúplný.",
+      "calendarLoad": "Aktivity v kalendáři se nepodařilo načíst. Zkuste to prosím znovu.",
+      "waitingConfirmation": "Čeká se na potvrzení sportovce",
+      "stravaLaps": "Úseky ze Stravy se nepodařilo načíst automaticky — řádky můžete přidat ručně.",
+      "saveFailed": "Uložení se nezdařilo"
+    },
+    "confirmDeletePlanned": "Smazat tento plánovaný trénink?",
+    "loginRequired": "Pro zobrazení této stránky se přihlaste",
+    "pendingAthlete": "Tento sportovec zatím nepotvrdil pozvánku. Profil a historie se odemknou, jakmile ji přijme.",
+    "firstAthlete": {
+      "title": "Přidejte prvního sportovce",
+      "body": "Pozvěte sportovce e-mailem — objeví se tady se stavem, testy a tréninkovou zátěží. Každému také můžete plánovat tréninky.",
+      "cta": "Otevřít sportovce"
+    },
+    "stravaBanner": {
+      "title": "Připojte Stravu a odemkněte další funkce",
+      "body": "Připojte svůj účet Strava — tréninky se budou synchronizovat automaticky a získáte osobní vyhodnocení!",
+      "autoImport": "Automatický import všech aktivit",
+      "recommendations": "Chytrá doporučení testů",
+      "progress": "Sledování pokroku v čase",
+      "picture": "Synchronizace profilové fotky",
+      "later": "Možná později"
+    },
+    "connectStrava": "Připojit Stravu",
+    "firstWorkout": {
+      "title": "Naplánujte první trénink",
+      "body": "Sestavte strukturovaný trénink — zahřátí, intervaly s cílovými zónami, zklidnění — a dejte ho na dnešek nebo kterýkoli další den.",
+      "cta": "Otevřít plánovač"
+    },
+    "calendarEmpty": {
+      "errorTitle": "Synchronizace kalendáře potřebuje pozornost",
+      "title": "V kalendáři zatím nejsou žádné aktivity",
+      "athlete": "Tento sportovec zatím nemá žádné synchronizované aktivity. Ve svém účtu může připojit Stravu nebo nahrát soubory FIT.",
+      "coach": "Vyberte nahoře sportovce a zobrazí se jeho tréninkový kalendář, nebo připojte Stravu a synchronizujte vlastní aktivity.",
+      "connected": "Služba {{provider}} je připojena. Zkuste obnovit kalendář nebo synchronizovat nové aktivity.",
+      "connect": "Připojte Stravu nebo Garmin, případně nahrajte soubor FIT, a kalendář na přehledu se zaplní."
+    },
+    "retry": "Zkusit znovu",
+    "emptyCharts": "Forma a kondice, týdenní zátěž, kalendář a tréninkové grafy se tu objeví, jakmile přidáte aktivity (nahrajte FIT nebo synchronizujte se Stravou).",
+    "tests": {
+      "emptyTitle": "Zatím žádný laktátový test",
+      "emptySelf": "Jakmile v sekci Testování zapíšete test, objeví se tu grafy a srovnání.",
+      "emptyAthlete": "Tento sportovec nemá žádné testy.",
+      "open": "Otevřít testování"
+    },
+    "dismiss": "Zavřít"
+  },
+  "locked": {
+    "unlock": "Odemknout s Pro",
+    "upgrade": "Přejít na Pro",
+    "workoutPlanning": "Plánování tréninků",
+    "formFitness": {
+      "title": "Forma a kondice",
+      "body": "Sledujte vývoj kondice, únavy a formy za celou historii — odemkněte s Pro."
+    },
+    "weeklyLoad": {
+      "title": "Týdenní tréninková zátěž",
+      "body": "Sledujte týdenní trend TSS a pravidelnost tréninku."
+    },
+    "intensity": {
+      "title": "Rozložení intenzity",
+      "body": "Rozeberte si rozložení tréninkových zón napříč všemi tréninky."
+    },
+    "zones": {
+      "title": "Rozložení zón",
+      "body": "Podívejte se, jak se váš tréninkový čas dělí mezi zóny TF a výkonu."
+    },
+    "heatmap": {
+      "title": "Heatmapa tréninkové zátěže",
+      "body": "Rozložení tréninku za celý rok na první pohled."
+    },
+    "profile": {
+      "title": "Výkonnostní profil",
+      "gate": "Výkonnostní profil (paprskový graf)",
+      "body": "Odemkněte paprskový graf a uvidíte svůj profil výkonu / tempa ve sprintu, VO₂max, na prahu a ve vytrvalosti."
+    },
+    "graph": {
+      "title": "Graf tréninků",
+      "body": "S Pro uvidíte trendy výkonu, tempa a tepové frekvence napříč tréninky."
+    }
+  }
+}

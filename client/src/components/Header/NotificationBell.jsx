@@ -6,10 +6,12 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthProvider';
 import NotifIcon from '../Notifications/NotifIcon';
 import { applyNotificationNavigation, resolveNotificationTarget } from '../../utils/notificationNavigation';
-import { normalizeNotificationCopy } from '../../utils/notificationCopy';
+import { localizeNotification, normalizeNotificationCopy } from '../../utils/notificationCopy';
+import { useTranslation } from '../../i18n';
 
 export default function NotificationBell() {
   const { isAuthenticated } = useAuth();
+  const { t: tr } = useTranslation('nav');
   const [notifs, setNotifs] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -118,11 +120,11 @@ export default function NotificationBell() {
     const now = Date.now();
     const diff = now - new Date(d).getTime();
     const mins = Math.floor(diff / 60000);
-    if (mins < 1) return 'just now';
-    if (mins < 60) return `${mins}m ago`;
+    if (mins < 1) return tr('notifications.justNow');
+    if (mins < 60) return tr('notifications.minutesAgo', { n: mins });
     const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return `${hrs}h ago`;
-    return `${Math.floor(hrs / 24)}d ago`;
+    if (hrs < 24) return tr('notifications.hoursAgo', { n: hrs });
+    return tr('notifications.daysAgo', { n: Math.floor(hrs / 24) });
   };
 
   return (
@@ -130,7 +132,7 @@ export default function NotificationBell() {
       <button
         onClick={handleOpen}
         className="relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors"
-        aria-label="Notifications"
+        aria-label={tr('notifications.title')}
       >
         {unreadCount > 0
           ? <BellAlertIcon className="h-6 w-6 text-primary" />
@@ -146,7 +148,7 @@ export default function NotificationBell() {
       {open && (
         <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 z-[9999] overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <span className="text-sm font-semibold text-gray-900">Notifications</span>
+            <span className="text-sm font-semibold text-gray-900">{tr('notifications.title')}</span>
             {notifs.length > 0 && (
               <button
                 onClick={async () => {
@@ -154,18 +156,18 @@ export default function NotificationBell() {
                 }}
                 className="text-[11px] text-primary hover:text-primary-dark font-medium"
               >
-                Mark all read
+                {tr('notifications.markAllRead')}
               </button>
             )}
           </div>
           <div className="max-h-96 overflow-y-auto divide-y divide-gray-50">
             {loading && notifs.length === 0 && (
-              <div className="py-8 text-center text-xs text-gray-400">Loading…</div>
+              <div className="py-8 text-center text-xs text-gray-400">{tr('common:status.loading')}</div>
             )}
             {!loading && notifs.length === 0 && (
-              <div className="py-8 text-center text-xs text-gray-400">No notifications</div>
+              <div className="py-8 text-center text-xs text-gray-400">{tr('notifications.empty')}</div>
             )}
-            {notifs.map(n => (
+            {notifs.map(localizeNotification).map(n => (
               <div
                 key={n._id}
                 onClick={() => handleNotifClick(n)}
@@ -177,7 +179,7 @@ export default function NotificationBell() {
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-gray-900 truncate">{n.title}</p>
                   <p className="text-[11px] text-gray-600 line-clamp-2 mt-0.5">{n.body}</p>
-                  {n.fromName && <p className="text-[10px] text-gray-400 mt-0.5">from {n.fromName}</p>}
+                  {n.fromName && <p className="text-[10px] text-gray-400 mt-0.5">{tr('notifications.from', { name: n.fromName })}</p>}
                   <p className="text-[10px] text-gray-400 mt-1">{fmtTime(n.createdAt)}</p>
                 </div>
                 {!n.read && <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0 mt-1" />}

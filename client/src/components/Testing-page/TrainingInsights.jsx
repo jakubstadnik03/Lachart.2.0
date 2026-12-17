@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   BeakerIcon, CheckCircleIcon, ChevronDownIcon, ExclamationTriangleIcon, InformationCircleIcon,
 } from '@heroicons/react/24/outline';
+import { useTranslation } from '../../i18n';
 
 /**
  * "What your training says", as a list a coach can scan.
@@ -21,15 +22,16 @@ export const TONE = {
 };
 
 const CONFIDENCE = {
-  high: { text: 'strong evidence', cls: 'bg-emerald-100 text-emerald-700' },
-  medium: { text: 'fair evidence', cls: 'bg-sky-100 text-sky-700' },
-  low: { text: 'a hint', cls: 'bg-slate-100 text-slate-500' },
+  high: { textKey: 'trainingInsights.confidence.high', cls: 'bg-emerald-100 text-emerald-700' },
+  medium: { textKey: 'trainingInsights.confidence.medium', cls: 'bg-sky-100 text-sky-700' },
+  low: { textKey: 'trainingInsights.confidence.low', cls: 'bg-slate-100 text-slate-500' },
 };
 
 export function ConfidenceChip({ level }) {
+  const { t } = useTranslation('testAnalysis');
   const c = CONFIDENCE[level];
   if (!c) return null;
-  return <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${c.cls}`}>{c.text}</span>;
+  return <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${c.cls}`}>{t(c.textKey)}</span>;
 }
 
 /** Which rows start open: the warnings, and the first row when nothing warns. */
@@ -67,7 +69,8 @@ function InsightRow({ insight, open, onToggle }) {
   );
 }
 
-export default function TrainingInsights({ insights = [], title = 'What your training says', defaultOpen = true }) {
+export default function TrainingInsights({ insights = [], title, defaultOpen = true }) {
+  const { t } = useTranslation('testAnalysis');
   const [groupOpen, setGroupOpen] = useState(defaultOpen);
   const [openIds, setOpenIds] = useState(() => defaultOpenIds(insights));
   // New readings (a re-fetch) keep the same rule: warnings open, the rest folded.
@@ -91,15 +94,15 @@ export default function TrainingInsights({ insights = [], title = 'What your tra
       <div className="flex items-center gap-2 px-3.5 py-2.5">
         <button type="button" onClick={() => setGroupOpen((v) => !v)} aria-expanded={groupOpen} className="flex min-w-0 flex-1 items-center gap-2 text-left">
           <ChevronDownIcon className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${groupOpen ? 'rotate-180' : ''}`} />
-          <h4 className="text-[13.5px] font-bold text-slate-900">{title}</h4>
+          <h4 className="text-[13.5px] font-bold text-slate-900">{title ?? t('trainingInsights.title')}</h4>
           <span className="text-[11px] text-slate-400">· {insights.length}</span>
         </button>
         <div className="flex items-center gap-1.5">
-          {counts.warn > 0 && <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${TONE.warn.chip}`}>{counts.warn} to watch</span>}
-          {counts.good > 0 && <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${TONE.good.chip}`}>{counts.good} good</span>}
+          {counts.warn > 0 && <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${TONE.warn.chip}`}>{t('trainingInsights.toWatch', { count: counts.warn })}</span>}
+          {counts.good > 0 && <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${TONE.good.chip}`}>{t('trainingInsights.good', { count: counts.good })}</span>}
           {groupOpen && insights.length > 1 && (
             <button type="button" onClick={toggleAll} className="ml-1 text-[11px] font-semibold text-slate-500 hover:text-primary">
-              {allOpen ? 'Collapse all' : 'Expand all'}
+              {allOpen ? t('trainingInsights.collapseAll') : t('trainingInsights.expandAll')}
             </button>
           )}
         </div>

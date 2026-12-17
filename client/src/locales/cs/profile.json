@@ -1,0 +1,310 @@
+{
+  "notSet": "Nenastaveno",
+  "notAvailable": "Neuvedeno",
+  "unknownDate": "Neznámé datum",
+  "thisAthlete": "tento sportovec",
+  "thisAthleteCap": "Tento sportovec",
+  "profileAlt": "Profil",
+  "untitledTraining": "Trénink bez názvu",
+  "untitledActivity": "Aktivita bez názvu",
+  "confirmDeletePlan": "Smazat tento plánovaný trénink?",
+  "loadFailed": "Profil se nepodařilo načíst",
+  "noUserData": "Žádná data uživatele",
+  "workoutPlanning": "Plánování tréninků",
+  "viewing": {
+    "banner": "Prohlížíte profil <b>{{name}}</b> – změny se uloží jemu.",
+    "back": "Zpět na můj profil →"
+  },
+  "actions": {
+    "saveChanges": "Uložit změny",
+    "skipForNow": "Zatím přeskočit"
+  },
+  "errors": {
+    "nameRequired": "Jméno je povinné",
+    "surnameRequired": "Příjmení je povinné"
+  },
+  "fields": {
+    "name": "Jméno",
+    "surname": "Příjmení",
+    "dateOfBirth": "Datum narození",
+    "dateOfBirthRequired": "Datum narození *",
+    "address": "Adresa",
+    "phone": "Telefon",
+    "heightUnit": "Výška ({{unit}})",
+    "weightUnit": "Váha ({{unit}})",
+    "sport": "Sport",
+    "sportRequired": "Sport *",
+    "sports": "Sporty",
+    "gender": "Pohlaví",
+    "specialization": "Specializace",
+    "bio": "O mně",
+    "profileImage": "Profilový obrázek"
+  },
+  "placeholders": {
+    "address": "Zadejte adresu",
+    "specialization": "např. dlouhé tratě, sprint...",
+    "specializationLong": "Zadejte specializaci (např. sprint, dlouhé tratě)",
+    "bio": "Napište něco o sobě...",
+    "selectSport": "Vyberte sport",
+    "selectSports": "Vyberte sport",
+    "name": "Zadejte jméno",
+    "surname": "Zadejte příjmení",
+    "email": "Zadejte e-mail",
+    "phone": "Zadejte telefon",
+    "weight": "Zadejte váhu",
+    "height": "Zadejte výšku",
+    "notes": "Napište poznámky..."
+  },
+  "basicModal": {
+    "title": "Doplňte svůj profil",
+    "intro": "Začneme základními údaji vašeho profilu."
+  },
+  "password": {
+    "title": "Změnit heslo",
+    "tooltip": "Změnit heslo",
+    "current": "Současné heslo",
+    "new": "Nové heslo",
+    "confirm": "Potvrdit nové heslo",
+    "changing": "Měním...",
+    "mismatch": "Nová hesla se neshodují",
+    "tooShort": "Nové heslo musí mít alespoň 6 znaků",
+    "changed": "Heslo změněno",
+    "failed": "Heslo se nepodařilo změnit",
+    "failedRetry": "Heslo se nepodařilo změnit. Zkuste to prosím znovu."
+  },
+  "photo": {
+    "change": "Změnit fotku",
+    "upload": "Nahrát fotku",
+    "saveFailed": "Fotku se nepodařilo uložit.",
+    "notImage": "Tento soubor není obrázek.",
+    "tooLarge": "Fotka má přes 10 MB – vyberte menší.",
+    "readFailed": "Soubor se nepodařilo načíst.",
+    "invalid": "To není platný obrázek.",
+    "noDimensions": "Obrázek nemá žádné rozměry."
+  },
+  "units": {
+    "title": "Předvolby jednotek",
+    "intro": "Vyberte si jednotky vzdálenosti, váhy a teploty.",
+    "metric": "Metrické (km, m)",
+    "imperial": "Imperiální (míle, stopy)",
+    "kilograms": "Kilogramy (kg)",
+    "pounds": "Libry (lbs)",
+    "celsius": "Celsius (°C)",
+    "fahrenheit": "Fahrenheit (°F)"
+  },
+  "sportTabs": {
+    "cycling": "Kolo",
+    "running": "Běh",
+    "swimming": "Plavání"
+  },
+  "sportLower": {
+    "triathlon": "triatlon",
+    "cycling": "kolo",
+    "running": "běh",
+    "swimming": "plavání"
+  },
+  "nativeSport": {
+    "bike": "kolo",
+    "run": "běh",
+    "swim": "plavání"
+  },
+  "roles": {
+    "athlete": "Sportovec",
+    "coach": "Trenér",
+    "admin": "Admin",
+    "tester": "Tester",
+    "testing": "Testování"
+  },
+  "zoneNames": {
+    "z1": "Regenerace / Volně",
+    "z2": "Aerobní základ",
+    "z3": "Tempo / Ustálené",
+    "z4": "Práh",
+    "z5": "VO₂max / Sprint"
+  },
+  "zoneShort": {
+    "z1": "Regenerace",
+    "z2": "Vytrvalost",
+    "z3": "Tempo",
+    "z4": "Práh",
+    "z5": "VO₂max"
+  },
+  "nativeZones": {
+    "z1": "Z1 Regenerace",
+    "z2": "Z2 Vytrvalost",
+    "z3": "Z3 Tempo",
+    "z4": "Z4 Práh",
+    "z5": "Z5 VO2max"
+  },
+  "zones": {
+    "title": "Tréninkové zóny",
+    "set": "Nastavit tréninkové zóny",
+    "emptyOwn": "Zatím žádné tréninkové zóny. Nastavte je tady, nebo je doplní laktátový test.",
+    "emptyAthlete": "Tento sportovec zatím nemá tréninkové zóny. Nastavte je tady, nebo je doplní laktátový test.",
+    "emptyPanel": "Tréninkové zóny zatím nejsou nastavené. Přidejte je tady, nebo je doplní laktátový test.",
+    "noneConfigured": "Zóny pro {{sport}} nejsou nastavené. Nastavíte je tlačítkem Upravit.",
+    "powerW": "Výkon (W)",
+    "paceUnit": "Tempo {{unit}}",
+    "updated": "Aktualizováno: {{date}}"
+  },
+  "compare": {
+    "title": "Porovnat uložené stavy",
+    "snapshotA": "Stav A",
+    "snapshotB": "Stav B",
+    "powerPace": "Výkon/Tempo (A vs. B)",
+    "hr": "TF (A vs. B)",
+    "lactate": "Laktát (A vs. B)",
+    "vs": "vs."
+  },
+  "editModal": {
+    "title": "Upravit profil",
+    "titleZones": "Nastavit tréninkové zóny",
+    "hintPower": "Zadejte LTP1/LTP2 (watty) a klepněte na Vygenerovat, nebo upravte zóny níže.",
+    "hintPace": "Zadejte LTP1/LTP2 jako tempo, m:ss{{unit}} (např. {{example}}). Zóny vygenerujte, nebo upravte ručně.",
+    "egValue": "např. {{value}}",
+    "generatePower": "Vygenerovat zóny výkonu",
+    "generatePace": "Vygenerovat zóny tempa",
+    "generateHr": "Vygenerovat zóny TF",
+    "footPower": "Výkon ve wattech pro každou zónu.",
+    "footPace": "Tempo jako m:ss{{unit}} – nižší je rychlejší.",
+    "footHr": "Tepová frekvence v bpm pro každou zónu.",
+    "footLactate": "Rozsah laktátu v krvi v mmol/L (nepovinné).",
+    "errors": {
+      "needBoth": "Zadejte LTP1 i LTP2 pro {{sport}}",
+      "lt2Greater": "Na kole musí být LTP2 vyšší než LTP1",
+      "lt2Less": "{{sport}}: LTP2 musí být nižší než LTP1 (rychlejší tempo = méně sekund)",
+      "maxHrInvalid": "Zadejte platnou maximální tepovou frekvenci pro {{sport}}"
+    },
+    "aria": {
+      "ltp1Pace": "Tempo LTP1",
+      "ltp2Pace": "Tempo LTP2",
+      "zoneMinPace": "Zóna {{n}}, tempo min.",
+      "zoneMaxPace": "Zóna {{n}}, tempo max."
+    }
+  },
+  "zonesModal": {
+    "title": "Tréninkové zóny",
+    "titleFor": "Tréninkové zóny · {{name}}",
+    "introPace": "Ze dvou prahů vzniknou zóny tempa, z maximální tepové frekvence tepové zóny.",
+    "introPower": "Ze dvou prahů vzniknou zóny výkonu, z maximální tepové frekvence tepové zóny.",
+    "savedTo": "Uloží se do profilu: {{name}}.",
+    "yoursToChange": "Každé číslo níže můžete dál měnit.",
+    "lt2Threshold": "LT2 · práh",
+    "maxHeartRate": "Maximální tepová frekvence",
+    "paceHint": "Tempo jako m:ss na {{unit}} – {{example}}, ne v sekundách.",
+    "wattsHint": "Watty na LT1 a LT2 z vašeho posledního testu.",
+    "generate": "Vygenerovat zóny",
+    "hrBpm": "Tepová frekvence (bpm)",
+    "lactateMmol": "Laktát (mmol/L)",
+    "minPlaceholder": "min",
+    "maxPlaceholder": "max",
+    "notNow": "Teď ne",
+    "save": "Uložit zóny",
+    "hints": {
+      "z1": "pod 90 % LT1",
+      "z2": "90–100 % LT1",
+      "z3": "LT1 až LT2",
+      "z4": "LT2 až 104 % LT2",
+      "z5": "nad 104 % LT2"
+    },
+    "errors": {
+      "needAnchorsPace": "Pro vygenerování zón zadejte LT1 a LT2 jako tempo, nebo maximální tepovou frekvenci.",
+      "needAnchorsPower": "Pro vygenerování zón zadejte LT1 a LT2 ve wattech, nebo maximální tepovou frekvenci.",
+      "lt2Higher": "LT2 musí být vyšší než LT1 – je to ten náročnější z obou prahů.",
+      "lt2Faster": "LT2 musí být rychlejší tempo – méně minut na {{unit}} než LT1."
+    },
+    "aria": {
+      "powerMin": "Zóna {{n}}, výkon min.",
+      "powerMax": "Zóna {{n}}, výkon max.",
+      "paceMin": "Zóna {{n}}, tempo min.",
+      "paceMax": "Zóna {{n}}, tempo max.",
+      "hrMin": "Zóna {{n}}, TF min.",
+      "hrMax": "Zóna {{n}}, TF max.",
+      "lactateMin": "Zóna {{n}}, laktát min.",
+      "lactateMax": "Zóna {{n}}, laktát max."
+    }
+  },
+  "athlete": {
+    "title": "Profil sportovce",
+    "editTitle": "Upravit sportovce",
+    "contact": "Kontaktní údaje",
+    "noBio": "Bez popisu",
+    "noData": "Žádná data sportovce",
+    "avatarHint": "Avatar se nastaví po výběru sportu",
+    "loadFailed": "Data sportovce se nepodařilo načíst",
+    "updated": "Sportovec byl upraven",
+    "updateFailed": "Sportovce se nepodařilo upravit",
+    "zonesUpdated": "Tréninkové zóny upraveny",
+    "zonesUpdateFailed": "Tréninkové zóny se nepodařilo upravit",
+    "zonesEmpty": "Tréninkové zóny zatím nejsou nastavené ({{name}}). Přidejte je tady, nebo je doplní laktátový test.",
+    "pending": {
+      "badge": "Pozvánka čeká",
+      "title": "Sportovec zatím pozvánku nepřijal",
+      "body": "Už má účet v LaChart, takže profil, testy i tréninky zůstávají jen jeho, dokud nepotvrdí pozvánku, kterou jsme mu poslali e-mailem. Jakmile to udělá, všechno se tu objeví.",
+      "manage": "Spravovat pozvánky"
+    }
+  },
+  "accounts": {
+    "title": "Propojené účty",
+    "manage": "Spravovat →",
+    "fix": "Opravit",
+    "notSyncing": "Nesynchronizuje se – připojte znovu",
+    "lastSyncToday": "Poslední synchronizace: dnes",
+    "lastSyncYesterday": "Poslední synchronizace: včera",
+    "lastSyncDaysAgo_one": "Poslední synchronizace: před {{count}} dnem",
+    "lastSyncDaysAgo_few": "Poslední synchronizace: před {{count}} dny",
+    "lastSyncDaysAgo_many": "Poslední synchronizace: před {{count}} dne",
+    "lastSyncDaysAgo_other": "Poslední synchronizace: před {{count}} dny",
+    "lastSyncOn": "Poslední synchronizace: {{date}}"
+  },
+  "native": {
+    "athleteProfile": "Profil sportovce",
+    "athleteUpdated": "Profil sportovce upraven",
+    "profileUpdated": "Profil upraven",
+    "updateFailed": "Profil se nepodařilo upravit",
+    "backToMine": "Zpět na můj profil",
+    "loadingAthlete": "Načítám profil sportovce…",
+    "changePhoto": "Změnit profilovou fotku",
+    "restHr": "Klid. TF",
+    "addValue": "+ Přidat",
+    "setMetric": "Nastavit: {{label}}",
+    "zonesTitle": "Tréninkové zóny",
+    "zonesTitleAthlete": "Tréninkové zóny sportovce",
+    "noThresholds": "Prahy nejsou nastavené",
+    "editZones": "Upravit zóny",
+    "newerTest": "Poslední test ({{date}}): LT1 {{lt1}} · LT2 {{lt2}} – v těchto zónách není použit.",
+    "labTests": {
+      "title": "Laboratorní testy",
+      "viewAll": "Zobrazit vše →",
+      "empty": "Zatím žádné testy",
+      "bike": "test: kolo",
+      "run": "test: běh",
+      "swim": "test: plavání",
+      "other": "test: {{sport}}",
+      "summary_one": "{{date}} · {{count}} test",
+      "summary_few": "{{date}} · {{count}} testy",
+      "summary_many": "{{date}} · {{count}} testu",
+      "summary_other": "{{date}} · {{count}} testů"
+    },
+    "pending": {
+      "status": "Pozvánka odeslána · čeká na přijetí",
+      "title": "Zatím není ve vašem týmu",
+      "bodyEmail": "{{name}} už má účet v LaChart, takže profil, testy i tréninky zůstávají soukromé, dokud pozvánku nepřijme. Poslali jsme ji na <b>{{email}}</b>; po potvrzení se tu hned všechno objeví.",
+      "body": "{{name}} už má účet v LaChart, takže profil, testy i tréninky zůstávají soukromé, dokud pozvánku nepřijme. Poslali jsme ji e-mailem; po potvrzení se tu hned všechno objeví.",
+      "sending": "Odesílám…",
+      "resend": "Poslat pozvánku znovu",
+      "withdraw": "Stáhnout",
+      "mailNotConfigured": "E-mail se nepodařilo odeslat – na serveru není nastavená pošta",
+      "resent": "Pozvánka odeslána znovu",
+      "resendFailed": "Pozvánku se nepodařilo znovu odeslat",
+      "withdrawn": "Pozvánka stažena",
+      "withdrawFailed": "Pozvánku se nepodařilo stáhnout"
+    },
+    "errors": {
+      "title": "Sportovce se nepodařilo otevřít",
+      "noProfile": "Pro tohoto sportovce se nevrátil žádný profil.",
+      "loadStatus": "Sportovce se nepodařilo načíst ({{status}}).",
+      "load": "Sportovce se nepodařilo načíst."
+    }
+  }
+}

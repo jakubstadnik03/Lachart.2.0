@@ -5,10 +5,19 @@
 import React from 'react';
 import {
   Document, Page, View, Text, Svg, Path, Line, Rect, Circle,
-  StyleSheet, Image, pdf,
+  StyleSheet, Image, Font, pdf,
 } from '@react-pdf/renderer';
 import { formatHeight, formatWeight, resolveDistanceUnitSystem, getUserUnits } from '../../utils/unitsConverter';
 import { getEffectiveLactateInputMode, normalizeLactateSport } from '../../utils/lactateTestInputMode';
+import { shortenedLastLevel, shortenedLevelNote, withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
+import { getFixedT, getLanguage } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import translateContent from '../../i18n/content';
+
+// Translations go through `pdfSafe` too, for the fallback font (see below).
+const reportT = getFixedT('report');
+const tr = (key, vars) => pdfSafe(reportT(key, vars));
+const tc = (text, vars) => pdfSafe(translateContent(text, vars));
 
 // ── Logo URL (client-side, resolved at runtime) ────────────────────────────────
 const LOGO_URL = (() => {
@@ -32,8 +41,8 @@ const C = {
 };
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
-const s = StyleSheet.create({
-  page: { fontFamily: 'Helvetica', backgroundColor: C.white, paddingBottom: 50 },
+const makeStyles = (regular, bold) => StyleSheet.create({
+  page: { fontFamily: regular, backgroundColor: C.white, paddingBottom: 50 },
 
   // Header
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -41,7 +50,7 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: C.lightGray },
   headerBrand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerLogo:  { height: 24, maxWidth: 90, objectFit: 'contain', marginRight: 6 },
-  headerName:  { fontSize: 14, fontFamily: 'Helvetica-Bold', color: C.primary, letterSpacing: 0.3 },
+  headerName:  { fontSize: 14, fontFamily: bold, color: C.primary, letterSpacing: 0.3 },
   headerSub:   { fontSize: 7, color: C.gray, letterSpacing: 1, marginTop: 1 },
   headerDate:  { fontSize: 8, color: C.gray },
 
@@ -53,7 +62,7 @@ const s = StyleSheet.create({
   footerBrand: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   footerLogo:  { height: 14, maxWidth: 52, objectFit: 'contain' },
   footerText:  { fontSize: 7.5, color: C.gray },
-  footerName:  { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: C.primary },
+  footerName:  { fontSize: 7.5, fontFamily: bold, color: C.primary },
 
   // Body
   body: { paddingHorizontal: 32, paddingTop: 8 },
@@ -63,16 +72,16 @@ const s = StyleSheet.create({
   coverTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   coverBrandWrap: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   coverLogo: { height: 36, maxWidth: 130, objectFit: 'contain' },
-  coverBrandName: { fontSize: 18, fontFamily: 'Helvetica-Bold', color: C.white, letterSpacing: 0.4 },
+  coverBrandName: { fontSize: 18, fontFamily: bold, color: C.white, letterSpacing: 0.4 },
   coverBrandSub:  { fontSize: 7.5, color: 'rgba(255,255,255,0.65)', letterSpacing: 1 },
   coverTitleWrap: { alignItems: 'flex-end', flexShrink: 1, maxWidth: '60%' },
-  coverTitle: { fontSize: 16, fontFamily: 'Helvetica-Bold', color: C.white, textAlign: 'right' },
+  coverTitle: { fontSize: 16, fontFamily: bold, color: C.white, textAlign: 'right' },
   coverSub:   { fontSize: 9, color: '#C7CBE8', letterSpacing: 0.5, marginTop: 2, textAlign: 'right' },
   coverMeta:  { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
   coverPill:  { backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 16,
     paddingHorizontal: 12, paddingVertical: 5 },
   coverPillLabel: { fontSize: 6, color: 'rgba(255,255,255,0.7)', marginBottom: 1, letterSpacing: 0.7 },
-  coverPillValue: { fontSize: 10, fontFamily: 'Helvetica-Bold', color: C.white },
+  coverPillValue: { fontSize: 10, fontFamily: bold, color: C.white },
 
   // Athlete card (tighter — pulled closer to header)
   athleteCard: { flexDirection: 'row', marginTop: 12, marginBottom: 0, gap: 10 },
@@ -80,35 +89,35 @@ const s = StyleSheet.create({
   cardLabel:   { fontSize: 7, color: C.gray, letterSpacing: 0.7, marginBottom: 4, textTransform: 'uppercase' },
   cardRow:     { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 },
   cardKey:     { fontSize: 8, color: C.gray },
-  cardVal:     { fontSize: 8, fontFamily: 'Helvetica-Bold', color: C.dark },
+  cardVal:     { fontSize: 8, fontFamily: bold, color: C.dark },
 
   // Section headers
   sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, marginTop: 20 },
   sectionLine:   { flex: 1, height: 1, backgroundColor: C.lightGray, marginLeft: 8 },
-  sectionTitle:  { fontSize: 9, fontFamily: 'Helvetica-Bold', color: C.primary, letterSpacing: 1, textTransform: 'uppercase' },
+  sectionTitle:  { fontSize: 9, fontFamily: bold, color: C.primary, letterSpacing: 1, textTransform: 'uppercase' },
 
   // Results table
   table:      { borderWidth: 1, borderColor: C.midGray, borderRadius: 6, overflow: 'hidden' },
   tableHead:  { flexDirection: 'row', backgroundColor: C.primary, paddingVertical: 7, paddingHorizontal: 10 },
-  tableHeadT: { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: C.white, flex: 1, textAlign: 'center' },
+  tableHeadT: { fontSize: 7.5, fontFamily: bold, color: C.white, flex: 1, textAlign: 'center' },
   // tableHeadT (four/five equal, centred cells) only lines up with the stage
   // results table, where every body cell is flex:1 too. The threshold and zone
   // tables use weighted, mixed-alignment columns, so their headers need to
   // mirror those weights — otherwise "Name" floats over the wrong column.
-  thrHeadMethod: { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: C.white, flex: 2 },
-  thrHeadVal:    { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: C.white, flex: 1.5, textAlign: 'right' },
+  thrHeadMethod: { fontSize: 7.5, fontFamily: bold, color: C.white, flex: 2 },
+  thrHeadVal:    { fontSize: 7.5, fontFamily: bold, color: C.white, flex: 1.5, textAlign: 'right' },
   zoneHeadSpacer:{ width: 16 },
-  zoneHeadZone:  { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: C.white, flex: 2 },
-  zoneHeadVal:   { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: C.white, flex: 2, textAlign: 'right' },
+  zoneHeadZone:  { fontSize: 7.5, fontFamily: bold, color: C.white, flex: 2 },
+  zoneHeadVal:   { fontSize: 7.5, fontFamily: bold, color: C.white, flex: 2, textAlign: 'right' },
   tableRow:   { flexDirection: 'row', paddingVertical: 6, paddingHorizontal: 10, borderTopWidth: 1, borderTopColor: C.lightGray },
   tableRowAlt:{ backgroundColor: '#F9FAFB' },
   tableCell:  { fontSize: 8.5, color: C.dark, flex: 1, textAlign: 'center' },
-  tableCellB: { fontSize: 8.5, fontFamily: 'Helvetica-Bold', color: C.dark, flex: 1, textAlign: 'center' },
+  tableCellB: { fontSize: 8.5, fontFamily: bold, color: C.dark, flex: 1, textAlign: 'center' },
 
   // Threshold table
   thrRow:    { flexDirection: 'row', paddingVertical: 5.5, paddingHorizontal: 10, borderTopWidth: 1, borderTopColor: C.lightGray },
   thrMethod: { fontSize: 8.5, color: C.dark, flex: 2 },
-  thrVal:    { fontSize: 8.5, fontFamily: 'Helvetica-Bold', color: C.primary, flex: 1.5, textAlign: 'right' },
+  thrVal:    { fontSize: 8.5, fontFamily: bold, color: C.primary, flex: 1.5, textAlign: 'right' },
   thrHr:     { fontSize: 8.5, color: C.gray, flex: 1.5, textAlign: 'right' },
   thrLa:     { fontSize: 8.5, color: C.red, flex: 1.5, textAlign: 'right' },
 
@@ -116,15 +125,15 @@ const s = StyleSheet.create({
   zoneRow:  { flexDirection: 'row', alignItems: 'center', paddingVertical: 7, paddingHorizontal: 10, borderTopWidth: 1, borderTopColor: C.lightGray },
   zoneDot:  { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
   zoneLabelWrap: { flexDirection: 'row', alignItems: 'baseline', flex: 2 },
-  zoneLabel:{ fontSize: 8, fontFamily: 'Helvetica-Bold', color: C.dark, width: 20 },
+  zoneLabel:{ fontSize: 8, fontFamily: bold, color: C.dark, width: 20 },
   zoneName: { fontSize: 8, color: C.gray },
-  zoneVal:  { fontSize: 8.5, fontFamily: 'Helvetica-Bold', color: C.dark, flex: 2, textAlign: 'right' },
+  zoneVal:  { fontSize: 8.5, fontFamily: bold, color: C.dark, flex: 2, textAlign: 'right' },
   zoneHr:   { fontSize: 8.5, color: C.gray, flex: 2, textAlign: 'right' },
 
   // Pre-test summary chips
   ptChipRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   ptChip:    { flex: 1, borderRadius: 6, padding: 8, alignItems: 'center' },
-  ptChipVal: { fontSize: 13, fontFamily: 'Helvetica-Bold', marginBottom: 2 },
+  ptChipVal: { fontSize: 13, fontFamily: bold, marginBottom: 2 },
   ptChipLbl: { fontSize: 6.5, letterSpacing: 0.5 },
   // Zone bar row
   ptZoneRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
@@ -134,29 +143,72 @@ const s = StyleSheet.create({
   ptZonePct: { fontSize: 7, color: '#9CA3AF', width: 24, textAlign: 'right' },
 
   // Delta cards
-  deltaPositive: { color: C.green, fontFamily: 'Helvetica-Bold' },
-  deltaNegative: { color: C.red,   fontFamily: 'Helvetica-Bold' },
+  deltaPositive: { color: C.green, fontFamily: bold },
+  deltaNegative: { color: C.red,   fontFamily: bold },
   deltaLabel:    { fontSize: 7.5, color: C.gray, marginBottom: 2 },
-  deltaBig:      { fontSize: 16, fontFamily: 'Helvetica-Bold', marginBottom: 2 },
+  deltaBig:      { fontSize: 16, fontFamily: bold, marginBottom: 2 },
   deltaCards:    { flexDirection: 'row', gap: 10, marginTop: 4 },
   deltaCard:     { flex: 1, borderWidth: 1, borderColor: C.midGray, borderRadius: 8, padding: 12, alignItems: 'center' },
 
   // Trend table (3-test comparison)
   trendTable:     { borderWidth: 1, borderColor: C.midGray, borderRadius: 6, overflow: 'hidden', marginTop: 14 },
   trendHead:      { flexDirection: 'row', backgroundColor: C.primaryDark, paddingVertical: 6, paddingHorizontal: 10 },
-  trendHeadCell:  { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: C.white, flex: 1, textAlign: 'center' },
-  trendHeadFirst: { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: C.white, flex: 1.6 },
+  trendHeadCell:  { fontSize: 7.5, fontFamily: bold, color: C.white, flex: 1, textAlign: 'center' },
+  trendHeadFirst: { fontSize: 7.5, fontFamily: bold, color: C.white, flex: 1.6 },
   trendRow:       { flexDirection: 'row', paddingVertical: 5.5, paddingHorizontal: 10, borderTopWidth: 1, borderTopColor: C.lightGray },
   trendRowAlt:    { backgroundColor: '#F9FAFB' },
   trendCellDate:  { fontSize: 8, color: C.gray, flex: 1.6 },
-  trendCellVal:   { fontSize: 8.5, fontFamily: 'Helvetica-Bold', color: C.dark, flex: 1, textAlign: 'center' },
+  trendCellVal:   { fontSize: 8.5, fontFamily: bold, color: C.dark, flex: 1, textAlign: 'center' },
   trendBadge:     { fontSize: 6.5, color: C.white, backgroundColor: C.primary, borderRadius: 3,
                     paddingHorizontal: 4, paddingVertical: 1.5, marginLeft: 4 },
 });
 
+/**
+ * The report's own font: Liberation Sans, which has Helvetica's exact widths,
+ * so the layout is the same, plus the letters Helvetica lacks in a PDF
+ * (č, ř, ł, Cyrillic, Greek, arrows). If its files cannot be loaded the report
+ * still prints, in the built-in Helvetica with accents folded (see `pdfSafe`).
+ */
+const FONT_FILES = { Report: 'LiberationSans-Regular.ttf', 'Report-Bold': 'LiberationSans-Bold.ttf' };
+const HELVETICA = { regular: 'Helvetica', bold: 'Helvetica-Bold', unicode: false };
+let font = HELVETICA;
+let s = makeStyles(font.regular, font.bold);
+
+/**
+ * react-pdf splits "č" into "c" + a combining caron for every font it does not
+ * treat as built in, and relies on the font to put them back together. This
+ * font has whole letters but no loose accents, so they would all vanish.
+ * Marking it 'STANDARD' skips the split. The renderer then asks for the font by
+ * its `fullName`, so that has to lead back to the font itself.
+ * Check the accents in a Czech report after upgrading @react-pdf/renderer.
+ */
+function keepLettersWhole(fontData) {
+  Object.defineProperty(fontData, 'type', { value: 'STANDARD' });
+  Object.defineProperty(fontData, 'fullName', { value: fontData });
+}
+
+async function loadReportFont() {
+  if (!font.unicode) {
+    const entries = await Promise.all(Object.entries(FONT_FILES).map(async ([family, file]) => (
+      [family, await fetchDataUrl(`${window.location.origin}/fonts/${file}`)]
+    )));
+    // A missing file can come back as the app's index.html with a 200.
+    if (entries.some(([, src]) => !src || src.startsWith('data:text/html'))) return;
+    for (const [family, src] of entries) {
+      Font.register({ family, src });
+      await Font.load({ fontFamily: family });
+      keepLettersWhole(Font.getFont({ fontFamily: family }).data);
+    }
+    font = { regular: 'Report', bold: 'Report-Bold', unicode: true };
+    s = makeStyles(font.regular, font.bold);
+  }
+  // The built-in hyphenation only knows English.
+  Font.registerHyphenationCallback(getLanguage() === 'en' ? null : (word) => [word]);
+}
+
 // ── Helpers ────────────────────────────────────────────────────────────────────
 const fmtDate = (d) => {
-  try { return new Date(d).toLocaleDateString('cs-CZ', { day:'2-digit', month:'2-digit', year:'numeric' }); }
+  try { return new Date(d).toLocaleDateString(getLocale('en-GB'), { day:'2-digit', month:'2-digit', year:'numeric' }); }
   catch { return '—'; }
 };
 
@@ -170,26 +222,28 @@ function darkenHex(hex, amount = 0.15) {
     return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
   } catch { return hex; }
 }
-const sportLabel = (s) => ({ bike:'Cycling', run:'Running', swim:'Swimming' }[s] || s || 'Sport');
+const sportLabel = (sport) => (['bike', 'run', 'swim'].includes(sport) ? tr(`sport.${sport}`) : sport || tr('sport.none'));
+/** A number the way the reader's language writes it: "2.35", or "2,35". */
+const num = (value, digits) => decimal(Number(value).toFixed(digits));
+const decimal = (text) => (getLanguage() === 'en' ? text : String(text).replace(/(\d)\.(\d)/g, '$1,$2'));
 const capitalize = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 
 /**
- * The report uses @react-pdf's built-in Helvetica, which is written out in
- * WinAnsi. Any code point outside cp1252 gets truncated to its low byte, so
- * "VO₂max" printed as "VO‚max" and "LT1→IAT" as "LT1’IAT". Nothing is broken in
- * the data — the glyphs simply don't exist in the font.
- *
- * ARROW / DASH below are the safe stand-ins used throughout the document, and
- * `pdfSafe` scrubs the same characters out of free text a coach may have pasted
- * into a note or an analysis override.
+ * Text is cleaned down to what the font in use can draw, so nothing prints as a
+ * wrong glyph. With the report font that is Latin, Greek, Cyrillic and arrows;
+ * the built-in Helvetica (the fallback) only has WinAnsi, where "VO₂max" came
+ * out as "VO‚max" and "LT1→IAT" as "LT1’IAT".
  */
-const ARROW = '->';
+const arrow = () => (font.unicode ? '→' : '->');
+const arrowLeft = () => (font.unicode ? '←' : '<-');
+const SUBSCRIPTS = [
+  [/₂/g, '2'],   // subscript two, as in VO₂max: in neither font
+  [/₁/g, '1'],
+  [/₃/g, '3'],
+];
 const UNSAFE_CHARS = [
   [/[→⇒➡]/g, '->'],
   [/[←⇐]/g, '<-'],
-  [/₂/g, '2'],   // subscript two, as in VO₂max
-  [/₁/g, '1'],
-  [/₃/g, '3'],
   [/≤/g, '<='],
   [/≥/g, '>='],
   [/[•●]/g, '·'],
@@ -197,16 +251,19 @@ const UNSAFE_CHARS = [
 // Everything WinAnsi can actually draw: printable ASCII, the Latin-1 supplement
 // and the handful of typographic characters PDFKit remaps into the C1 range.
 const WIN_ANSI_OK = /[ -~ -ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/;
+// What the report font covers of the scripts names are written in.
+const REPORT_FONT_OK = /[ -~\u00A0-\u017F\u0192\u0218-\u021B\u0384-\u03CE\u0400-\u045F\u0490\u0491\u2013\u2014\u2018-\u201E\u2020-\u2022\u2026\u2030\u2039\u203A\u20AC\u2122\u2190-\u2193\u2212\u2248\u2260\u2264\u2265]/;
 function pdfSafe(text) {
   if (text == null) return text;
+  const ok = font.unicode ? REPORT_FONT_OK : WIN_ANSI_OK;
   let out = String(text);
-  for (const [re, sub] of UNSAFE_CHARS) out = out.replace(re, sub);
+  for (const [re, sub] of (font.unicode ? SUBSCRIPTS : [...SUBSCRIPTS, ...UNSAFE_CHARS])) out = out.replace(re, sub);
   return out.replace(/./gu, (ch) => {
-    if (WIN_ANSI_OK.test(ch)) return ch;
-    // Czech / Polish letters (č, ř, ł …) aren't in WinAnsi either. Strip the
+    if (ok.test(ch)) return ch;
+    // A letter the font lacks (č, ř in Helvetica). Strip the
     // accent rather than the whole letter so a name stays readable.
     const folded = ch.normalize('NFD').replace(/[̀-ͯ]/g, '');
-    return WIN_ANSI_OK.test(folded) ? folded : '';
+    return ok.test(folded) ? folded : '';
   });
 }
 
@@ -283,7 +340,7 @@ function makeUnits(test) {
     if (!isPaceSport) return `${Math.round(n)} W`;
     if (displayMode === 'speed') {
       const sp = toSpeed(n);
-      return Number.isFinite(sp) ? `${sp.toFixed(1)} ${speedUnit}` : '—';
+      return Number.isFinite(sp) ? `${num(sp, 1)} ${speedUnit}` : '—';
     }
     const sec = toPaceSeconds(n);
     return Number.isFinite(sec) ? `${fmtPace(sec)} ${paceUnit}` : '—';
@@ -294,8 +351,14 @@ function makeUnits(test) {
     const n = Number(displayX);
     if (!Number.isFinite(n)) return '';
     if (!isPaceSport) return String(Math.round(n));
-    return displayMode === 'speed' ? n.toFixed(1) : fmtPace(n);
+    return displayMode === 'speed' ? num(n, 1) : fmtPace(n);
   };
+
+  const axisLabel = isBike
+    ? tr('axis.power')
+    : displayMode === 'speed'
+      ? tr('axis.speed', { unit: speedUnit })
+      : tr('axis.pace', { unit: paceUnit });
 
   return {
     sport, isBike, isSwim, isPaceSport, unitSystem,
@@ -304,8 +367,8 @@ function makeUnits(test) {
     // Pace seconds run backwards (bigger = slower), so the axis has to be flipped
     // to keep "slower on the left, faster on the right".
     reverseX: isPaceSport && displayMode === 'pace',
-    axisLabel: isBike ? 'Power (W)' : (displayMode === 'speed' ? `Speed (${speedUnit})` : `Pace (min${paceUnit})`),
-    columnLabel: isBike ? 'Power (W)' : (displayMode === 'speed' ? `Speed (${speedUnit})` : `Pace (min${paceUnit})`),
+    axisLabel,
+    columnLabel: axisLabel,
     toPaceSeconds, toSpeed, toDisplayX, fmtIntensity, fmtTick,
   };
 }
@@ -491,6 +554,7 @@ function hrAxisTicks(minHr, maxHr) {
   return ticks;
 }
 
+// Text inside an Svg does not inherit the page's font, so each one names it.
 // ── Single-test Lactate Curve SVG ──────────────────────────────────────────────
 function LattateCurveSvg({ results = [], U, thresholds, primary = C.primary }) {
   const W = 500, H = 220;
@@ -584,7 +648,7 @@ function LattateCurveSvg({ results = [], U, thresholds, primary = C.primary }) {
             x2={sx(lt1).toFixed(1)} y2={PAD.top + ch}
             stroke={primary} strokeWidth={1} strokeDasharray="3,3" />
           <Rect x={sx(lt1) - 14} y={PAD.top + 2} width={28} height={11} rx={3} fill={primary} />
-          <Text style={{ fontSize: 6, fill: C.white }}
+          <Text style={{ fontFamily: font.regular, fontSize: 6, fill: C.white }}
             x={sx(lt1).toFixed(1)} y={PAD.top + 10} textAnchor="middle">LT1</Text>
         </>
       )}
@@ -596,7 +660,7 @@ function LattateCurveSvg({ results = [], U, thresholds, primary = C.primary }) {
             x2={sx(lt2).toFixed(1)} y2={PAD.top + ch}
             stroke={C.red} strokeWidth={1} strokeDasharray="3,3" />
           <Rect x={sx(lt2) - 14} y={PAD.top + 2} width={28} height={11} rx={3} fill={C.red} />
-          <Text style={{ fontSize: 6, fill: C.white }}
+          <Text style={{ fontFamily: font.regular, fontSize: 6, fill: C.white }}
             x={sx(lt2).toFixed(1)} y={PAD.top + 10} textAnchor="middle">LT2</Text>
         </>
       )}
@@ -630,7 +694,7 @@ function LattateCurveSvg({ results = [], U, thresholds, primary = C.primary }) {
 
       {/* X axis ticks + labels */}
       {xTicks.map((x, i) => (
-        <Text key={i} style={{ fontSize: 6.5, fill: C.gray }}
+        <Text key={i} style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.gray }}
           x={sx(x).toFixed(1)} y={PAD.top + ch + 12} textAnchor="middle">
           {U.fmtTick(x)}
         </Text>
@@ -638,23 +702,23 @@ function LattateCurveSvg({ results = [], U, thresholds, primary = C.primary }) {
 
       {/* Axis caption + direction hint. Intensity always rises to the right,
           including on the reversed pace axis. */}
-      <Text style={{ fontSize: 6.5, fill: C.gray }}
+      <Text style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.gray }}
         x={PAD.left + cw / 2} y={PAD.top + ch + 24} textAnchor="middle">{U.axisLabel}</Text>
       {U.isPaceSport && (
         <>
-          <Text style={{ fontSize: 6, fill: C.gray }}
-            x={PAD.left} y={PAD.top + ch + 24} textAnchor="start">{'<- slower'}</Text>
-          <Text style={{ fontSize: 6, fill: C.gray }}
-            x={W - PAD.right} y={PAD.top + ch + 24} textAnchor="end">{'faster ->'}</Text>
+          <Text style={{ fontFamily: font.regular, fontSize: 6, fill: C.gray }}
+            x={PAD.left} y={PAD.top + ch + 24} textAnchor="start">{`${arrowLeft()} ${tr('axis.slower')}`}</Text>
+          <Text style={{ fontFamily: font.regular, fontSize: 6, fill: C.gray }}
+            x={W - PAD.right} y={PAD.top + ch + 24} textAnchor="end">{`${tr('axis.faster')} ${arrow()}`}</Text>
         </>
       )}
 
       {/* Lactate axis (left) */}
-      <Text style={{ fontSize: 6.5, fill: C.red }} x={6} y={PAD.top + ch / 2 + 2} textAnchor="middle">
+      <Text style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.red }} x={6} y={PAD.top + ch / 2 + 2} textAnchor="middle">
         La
       </Text>
       {laGridLines.map(la => (
-        <Text key={la} style={{ fontSize: 6, fill: C.gray }}
+        <Text key={la} style={{ fontFamily: font.regular, fontSize: 6, fill: C.gray }}
           x={PAD.left - 4} y={sla(la) + 2} textAnchor="end">{la}</Text>
       ))}
 
@@ -669,11 +733,11 @@ function LattateCurveSvg({ results = [], U, thresholds, primary = C.primary }) {
               <Line x1={W - PAD.right} y1={shr(hr).toFixed(1)}
                 x2={W - PAD.right + 3} y2={shr(hr).toFixed(1)}
                 stroke={C.secondary} strokeWidth={0.5} />
-              <Text style={{ fontSize: 6, fill: C.secondary }}
+              <Text style={{ fontFamily: font.regular, fontSize: 6, fill: C.secondary }}
                 x={W - PAD.right + 5} y={shr(hr) + 2} textAnchor="start">{hr}</Text>
             </React.Fragment>
           ))}
-          <Text style={{ fontSize: 6.5, fill: C.secondary }}
+          <Text style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.secondary }}
             x={W - PAD.right + 5} y={PAD.top - 4} textAnchor="start">bpm</Text>
         </>
       )}
@@ -744,8 +808,8 @@ function ComparisonCurveSvg({ currentResults = [], prevResults = [], U, currentT
             x2={sx(prevLT2).toFixed(1)} y2={PAD.top + ch}
             stroke={C.gray} strokeWidth={1} strokeDasharray="3,3" />
           <Rect x={sx(prevLT2) - 22} y={PAD.top + ch + 26} width={44} height={11} rx={3} fill={C.gray} />
-          <Text style={{ fontSize: 6, fill: C.white }}
-            x={sx(prevLT2).toFixed(1)} y={PAD.top + ch + 34} textAnchor="middle">LT2 prev</Text>
+          <Text style={{ fontFamily: font.regular, fontSize: 6, fill: C.white }}
+            x={sx(prevLT2).toFixed(1)} y={PAD.top + ch + 34} textAnchor="middle">{tr('compare.prevMark')}</Text>
         </>
       )}
       {inDomain(curLT2) && (
@@ -754,8 +818,8 @@ function ComparisonCurveSvg({ currentResults = [], prevResults = [], U, currentT
             x2={sx(curLT2).toFixed(1)} y2={PAD.top + ch}
             stroke={C.red} strokeWidth={1} strokeDasharray="3,3" />
           <Rect x={sx(curLT2) - 22} y={PAD.top + ch + 13} width={44} height={11} rx={3} fill={C.red} />
-          <Text style={{ fontSize: 6, fill: C.white }}
-            x={sx(curLT2).toFixed(1)} y={PAD.top + ch + 21} textAnchor="middle">LT2 now</Text>
+          <Text style={{ fontFamily: font.regular, fontSize: 6, fill: C.white }}
+            x={sx(curLT2).toFixed(1)} y={PAD.top + ch + 21} textAnchor="middle">{tr('compare.nowMark')}</Text>
         </>
       )}
 
@@ -790,30 +854,30 @@ function ComparisonCurveSvg({ currentResults = [], prevResults = [], U, currentT
 
       {/* X ticks */}
       {xTicks.map((x, i) => (
-        <Text key={i} style={{ fontSize: 6, fill: C.gray }}
+        <Text key={i} style={{ fontFamily: font.regular, fontSize: 6, fill: C.gray }}
           x={sx(x).toFixed(1)} y={PAD.top + ch + 10} textAnchor="middle">
           {U.fmtTick(x)}
         </Text>
       ))}
 
       {/* Axis caption + direction hint */}
-      <Text style={{ fontSize: 6, fill: C.gray }}
+      <Text style={{ fontFamily: font.regular, fontSize: 6, fill: C.gray }}
         x={PAD.left + cw / 2} y={H - 3} textAnchor="middle">{U.axisLabel}</Text>
       {U.isPaceSport && (
         <>
-          <Text style={{ fontSize: 5.5, fill: C.gray }}
-            x={PAD.left} y={H - 3} textAnchor="start">{'<- slower'}</Text>
-          <Text style={{ fontSize: 5.5, fill: C.gray }}
-            x={W - PAD.right} y={H - 3} textAnchor="end">{'faster ->'}</Text>
+          <Text style={{ fontFamily: font.regular, fontSize: 5.5, fill: C.gray }}
+            x={PAD.left} y={H - 3} textAnchor="start">{`${arrowLeft()} ${tr('axis.slower')}`}</Text>
+          <Text style={{ fontFamily: font.regular, fontSize: 5.5, fill: C.gray }}
+            x={W - PAD.right} y={H - 3} textAnchor="end">{`${tr('axis.faster')} ${arrow()}`}</Text>
         </>
       )}
 
       {/* Y axis */}
-      <Text style={{ fontSize: 6.5, fill: C.red }} x={6} y={PAD.top + ch/2 + 2} textAnchor="middle">
+      <Text style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.red }} x={6} y={PAD.top + ch/2 + 2} textAnchor="middle">
         La
       </Text>
       {laGrid.map(la => (
-        <Text key={la} style={{ fontSize: 6, fill: C.gray }}
+        <Text key={la} style={{ fontFamily: font.regular, fontSize: 6, fill: C.gray }}
           x={PAD.left - 4} y={sla(la) + 2} textAnchor="end">{la}</Text>
       ))}
 
@@ -822,8 +886,8 @@ function ComparisonCurveSvg({ currentResults = [], prevResults = [], U, currentT
         <>
           <Line x1={PAD.left} y1={legendY} x2={PAD.left + 12} y2={legendY}
             stroke={C.red} strokeWidth={2} />
-          <Text style={{ fontSize: 6.5, fill: C.dark }} x={PAD.left + 16} y={legendY + 2}>
-            {currentDate ? `Current test (${currentDate})` : 'Current test'}
+          <Text style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.dark }} x={PAD.left + 16} y={legendY + 2}>
+            {currentDate ? `${tr('compare.current')} (${currentDate})` : tr('compare.current')}
           </Text>
         </>
       )}
@@ -831,8 +895,8 @@ function ComparisonCurveSvg({ currentResults = [], prevResults = [], U, currentT
         <>
           <Line x1={PAD.left} y1={legendY + 11} x2={PAD.left + 12} y2={legendY + 11}
             stroke={primary} strokeWidth={1.5} strokeDasharray="4,2" />
-          <Text style={{ fontSize: 6.5, fill: C.dark }} x={PAD.left + 16} y={legendY + 13}>
-            {prevDate ? `Previous test (${prevDate})` : 'Previous test'}
+          <Text style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.dark }} x={PAD.left + 16} y={legendY + 13}>
+            {prevDate ? `${tr('compare.previous')} (${prevDate})` : tr('compare.previous')}
           </Text>
         </>
       )}
@@ -840,13 +904,13 @@ function ComparisonCurveSvg({ currentResults = [], prevResults = [], U, currentT
         <>
           <Line x1={PAD.left + 180} y1={legendY} x2={PAD.left + 192} y2={legendY}
             stroke={C.red} strokeWidth={1} strokeDasharray="3,3" />
-          <Text style={{ fontSize: 6.5, fill: C.dark }} x={PAD.left + 196} y={legendY + 2}>
-            LT2 this test
+          <Text style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.dark }} x={PAD.left + 196} y={legendY + 2}>
+            {tr('compare.lt2This')}
           </Text>
           <Line x1={PAD.left + 180} y1={legendY + 11} x2={PAD.left + 192} y2={legendY + 11}
             stroke={C.gray} strokeWidth={1} strokeDasharray="3,3" />
-          <Text style={{ fontSize: 6.5, fill: C.dark }} x={PAD.left + 196} y={legendY + 13}>
-            LT2 previous test
+          <Text style={{ fontFamily: font.regular, fontSize: 6.5, fill: C.dark }} x={PAD.left + 196} y={legendY + 13}>
+            {tr('compare.lt2Prev')}
           </Text>
         </>
       )}
@@ -858,7 +922,7 @@ function ComparisonCurveSvg({ currentResults = [], prevResults = [], U, currentT
 const Header = ({ title, date, branding }) => {
   const pc       = branding?.primaryColor || C.primary;
   const name     = branding?.title    || 'LaChart';
-  const tagline  = branding?.subtitle || (branding?.title ? '' : 'LACTATE ANALYSIS PLATFORM');
+  const tagline  = branding?.subtitle || (branding?.title ? '' : tr('tagline'));
   return (
     <View style={s.header} fixed>
       <View style={s.headerBrand}>
@@ -898,7 +962,7 @@ const Footer = ({ athlete, creatorEmail, branding }) => {
         ))}
       </View>
       <Text style={s.footerText}
-        render={({ pageNumber, totalPages }) => `${athlete || ''} · Page ${pageNumber} / ${totalPages}`} />
+        render={({ pageNumber, totalPages }) => `${athlete || ''} · ${tr('page', { n: pageNumber, total: totalPages })}`} />
     </View>
   );
 };
@@ -928,22 +992,22 @@ function PreTestSection({ preTestSummary }) {
       <View style={s.ptChipRow}>
         <View style={[s.ptChip, { backgroundColor: '#EFF6FF' }]}>
           <Text style={[s.ptChipVal, { color: '#1D4ED8' }]}>{fmtDurPdf(totalTimeSecs)}</Text>
-          <Text style={[s.ptChipLbl, { color: '#3B82F6' }]}>Total time</Text>
+          <Text style={[s.ptChipLbl, { color: '#3B82F6' }]}>{tr('preTest.time')}</Text>
         </View>
         <View style={[s.ptChip, { backgroundColor: '#F0FDF4' }]}>
           <Text style={[s.ptChipVal, { color: '#15803D' }]}>{totalSessions}</Text>
-          <Text style={[s.ptChipLbl, { color: '#22C55E' }]}>Sessions</Text>
+          <Text style={[s.ptChipLbl, { color: '#22C55E' }]}>{tr('preTest.sessions')}</Text>
         </View>
         {totalZoneSecs > 0 && (
           <View style={[s.ptChip, { backgroundColor: '#FFFBEB' }]}>
             <Text style={[s.ptChipVal, { color: '#B45309' }]}>{aerobicPct}%</Text>
-            <Text style={[s.ptChipLbl, { color: '#F59E0B' }]}>Z1+Z2 aerobic</Text>
+            <Text style={[s.ptChipLbl, { color: '#F59E0B' }]}>{tr('preTest.aerobic')}</Text>
           </View>
         )}
         {totalZoneSecs > 0 && (
           <View style={[s.ptChip, { backgroundColor: '#FFF1F2' }]}>
             <Text style={[s.ptChipVal, { color: '#B91C1C' }]}>{highIntensityPct}%</Text>
-            <Text style={[s.ptChipLbl, { color: '#F43F5E' }]}>High intensity</Text>
+            <Text style={[s.ptChipLbl, { color: '#F43F5E' }]}>{tr('preTest.high')}</Text>
           </View>
         )}
       </View>
@@ -962,7 +1026,7 @@ function PreTestSection({ preTestSummary }) {
                   <View style={[s.ptZoneFill, { width: `${barW}%`, backgroundColor: PT_ZONE_COLORS[z-1] }]} />
                 </View>
                 <Text style={s.ptZonePct}>{pct}%</Text>
-                <Text style={{ fontSize: 7, color: '#9CA3AF', width: 28, textAlign: 'right' }}>
+                <Text style={{ fontSize: 7, color: '#9CA3AF', width: 36, textAlign: 'right' }}>
                   {fmtDurPdf(zoneDurs?.[key])}
                 </Text>
               </View>
@@ -997,7 +1061,10 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
   const sport       = U.sport;
   const unitSys     = test.unitSystem || 'metric';
   const results     = Array.isArray(test.results) ? test.results : [];
-  const athleteName = pdfSafe(athlete ? `${athlete.name || ''} ${athlete.surname || ''}`.trim() : 'Athlete');
+  // The table keeps what was typed; the curves read a last level stopped early where the thresholds do.
+  const curveResults = withShortenedLastLevel(test);
+  const shortenedLevel = shortenedLastLevel(test);
+  const athleteName = pdfSafe(athlete ? `${athlete.name || ''} ${athlete.surname || ''}`.trim() : tr('athleteFallback'));
   const testDate    = fmtDate(test.date);
   const isBike      = U.isBike;
   const fmtInt      = U.fmtIntensity;
@@ -1069,28 +1136,24 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
     const lt2HrStr = lt2Hr ? `${Math.round(lt2Hr)} bpm` : null;
     const lt1HrStr = lt1Hr ? `${Math.round(lt1Hr)} bpm` : null;
 
-    let text = `Lactate curve recorded during this ${sportLabel(sport).toLowerCase()} test on ${testDate}. `;
-
-    if (lt1Str) {
-      text += `Aerobic threshold (LT1): ${lt1Str}${lt1HrStr ? ` · ${lt1HrStr}` : ''}. Below this point lactate remains stable and aerobic metabolism dominates. `;
-    }
-    if (lt2Str) {
-      text += `Anaerobic threshold (LT2): ${lt2Str}${lt2HrStr ? ` · ${lt2HrStr}` : ''}. Above this intensity lactate accumulates faster than it can be cleared — the upper limit of sustainable race efforts. `;
-    }
+    const parts = [
+      tr(`analysis.intro.${['bike', 'run', 'swim'].includes(sport) ? sport : 'other'}`, { date: testDate }),
+    ];
+    if (lt1Str) parts.push(tr('analysis.lt1', { value: `${lt1Str}${lt1HrStr ? ` · ${lt1HrStr}` : ''}` }));
+    if (lt2Str) parts.push(tr('analysis.lt2', { value: `${lt2Str}${lt2HrStr ? ` · ${lt2HrStr}` : ''}` }));
     const d = hasPrev ? ltDelta(lt2, prevLt2) : null;
     if (d) {
-      text += d.same
-        ? `vs. previous test (${prevDate}): LT2 remained stable. `
-        : d.improved
-          ? `vs. previous test (${prevDate}): LT2 improved by ${d.magnitude} — positive training adaptation. `
-          : `vs. previous test (${prevDate}): LT2 shifted by ${d.magnitude} — monitor training load and recovery. `;
+      const vars = { date: prevDate, delta: d.magnitude };
+      parts.push(d.same
+        ? tr('analysis.same', vars)
+        : d.improved ? tr('analysis.improved', vars) : tr('analysis.shifted', vars));
     }
-    text += `Training in the zones derived from these thresholds will support aerobic base development and overall endurance performance.`;
-    return text;
+    parts.push(tr('analysis.outro'));
+    return parts.join(' ');
   })();
 
   return (
-    <Document title={`Lactate Report · ${athleteName} · ${testDate}`} author="LaChart">
+    <Document title={`${tr('docTitle')} · ${athleteName} · ${testDate}`} author="LaChart">
 
       {/* ── PAGE 1: Cover + Lactate Curve + Stage Results ── */}
       <Page size="A4" style={s.page}>
@@ -1106,23 +1169,23 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
                 <Text style={s.coverBrandSub}>
                   {coachBranding?.subtitle
                     ? pdfSafe(coachBranding.subtitle.toUpperCase())
-                    : (coachBranding?.title ? '' : 'LACTATE ANALYSIS PLATFORM')}
+                    : (coachBranding?.title ? '' : tr('tagline'))}
                 </Text>
               </View>
             </View>
             <View style={s.coverTitleWrap}>
-              <Text style={s.coverTitle}>{pdfSafe(test.title || 'Lactate Test Report')}</Text>
+              <Text style={s.coverTitle}>{pdfSafe(test.title || tr('title'))}</Text>
               <Text style={s.coverSub}>{sportLabel(sport)} · {testDate}</Text>
             </View>
           </View>
 
           <View style={s.coverMeta}>
             {[
-              { label: 'ATHLETE', value: athleteName },
-              { label: 'SPORT',   value: sportLabel(sport) },
+              { label: tr('cover.athlete'), value: athleteName },
+              { label: tr('cover.sport'), value: sportLabel(sport) },
               { label: 'LT1',     value: fmtInt(lt1) },
               { label: 'LT2',     value: fmtInt(lt2) },
-              { label: 'BASE La', value: test.baseLactate ? `${Number(test.baseLactate).toFixed(2)} mmol/L` : '—' },
+              { label: tr('cover.base'), value: test.baseLactate ? `${num(test.baseLactate, 2)} mmol/L` : '—' },
             ].map(item => (
               <View key={item.label} style={s.coverPill}>
                 <Text style={s.coverPillLabel}>{item.label}</Text>
@@ -1136,21 +1199,21 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
           {/* Athlete + Test info cards */}
           <View style={s.athleteCard}>
             <View style={s.infoCard}>
-              <Text style={s.cardLabel}>Athlete</Text>
+              <Text style={s.cardLabel}>{tr('card.athlete')}</Text>
               {[
-                ['Name',   athleteName],
-                ['Email',  pdfSafe(athlete?.email) || '—'],
-                ['Sport',  sportLabel(athlete?.sport || sport)],
+                [tr('card.name'), athleteName],
+                [tr('card.email'), pdfSafe(athlete?.email) || '—'],
+                [tr('card.sport'), sportLabel(athlete?.sport || sport)],
                 // Prefer the weight captured at test time (testers commonly weigh in
                 // before each lab session) and fall back to the athlete's profile.
                 // Height isn't recorded per-test, so it comes from the profile only.
-                ['Weight',
+                [tr('card.weight'),
                   (test?.weight != null && Number.isFinite(Number(test.weight)) && Number(test.weight) > 0)
-                    ? formatWeight(Number(test.weight), getUserUnits(athlete).weight).formatted
+                    ? decimal(formatWeight(Number(test.weight), getUserUnits(athlete).weight).formatted)
                     : (athlete?.weight
-                        ? formatWeight(athlete.weight, getUserUnits(athlete).weight).formatted
+                        ? decimal(formatWeight(athlete.weight, getUserUnits(athlete).weight).formatted)
                         : '—')],
-                ['Height', athlete?.height ? formatHeight(athlete.height, resolveDistanceUnitSystem(athlete)) : '—'],
+                [tr('card.height'), athlete?.height ? formatHeight(athlete.height, resolveDistanceUnitSystem(athlete)) : '—'],
               ].map(([k,v]) => (
                 <View key={k} style={s.cardRow}>
                   <Text style={s.cardKey}>{k}</Text>
@@ -1159,13 +1222,13 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
               ))}
             </View>
             <View style={s.infoCard}>
-              <Text style={s.cardLabel}>Test Info</Text>
+              <Text style={s.cardLabel}>{tr('info.title')}</Text>
               {[
-                ['Date',         testDate],
-                ['Title',        pdfSafe(test.title) || '—'],
-                ['Base lactate', test.baseLactate ? `${Number(test.baseLactate).toFixed(2)} mmol/L` : '—'],
-                ['Unit system',  capitalize(unitSys)],
-                ['Stages',       results.length],
+                [tr('info.date'), testDate],
+                [tr('info.name'), pdfSafe(test.title) || '—'],
+                [tr('info.base'), test.baseLactate ? `${num(test.baseLactate, 2)} mmol/L` : '—'],
+                [tr('info.units'), tr(`units.${unitSys}`, { defaultValue: capitalize(unitSys) })],
+                [tr('info.stages'), results.length],
               ].map(([k,v]) => (
                 <View key={k} style={s.cardRow}>
                   <Text style={s.cardKey}>{k}</Text>
@@ -1195,7 +1258,7 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
               if (val == null) return null;
               const s = String(val).trim();
               if (!s) return null;
-              return unit ? `${pdfSafe(s)} ${unit}` : pdfSafe(s);
+              return unit ? `${decimal(pdfSafe(s))} ${unit}` : pdfSafe(s);
             };
             // Stage duration is stored as seconds — render as MM:SS so it
             // matches what the user typed in TestingForm.
@@ -1208,20 +1271,20 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
             };
 
             const pre = [
-              ['Resting HR',           rawFmt(test.restingHR, 'bpm')],
-              ['Pre-load HR',          rawFmt(test.preLoadHR, 'bpm')],
-              ['Max HR',               rawFmt(test.maxHR, 'bpm')],
-              ['Max lactate',          rawFmt(test.maxLactate, 'mmol/L')],
-              ['Recovery HR (+3min)',  rawFmt(test.recoveryHR3min, 'bpm')],
-              ['Recovery La (+3min)',  rawFmt(test.recoveryLactate3min, 'mmol/L')],
+              [tr('pre.restingHr'), rawFmt(test.restingHR, 'bpm')],
+              [tr('pre.preLoadHr'), rawFmt(test.preLoadHR, 'bpm')],
+              [tr('pre.maxHr'), rawFmt(test.maxHR, 'bpm')],
+              [tr('pre.maxLa'), rawFmt(test.maxLactate, 'mmol/L')],
+              [tr('pre.recoveryHr'), rawFmt(test.recoveryHR3min, 'bpm')],
+              [tr('pre.recoveryLa'), rawFmt(test.recoveryLactate3min, 'mmol/L')],
             ].filter(([, v]) => v != null);
 
             const proto = [
-              ['Stage duration',  fmtStageDur(test.stageDurationSec)],
-              ['Stage distance',  rawFmt(test.stageDistance, 'm')],
-              ['Rest between',    fmtStageDur(test.restBetweenStagesSec)],
-              ['Conditions',      rawFmt(test.specifics?.specific)],
-              ['Weather',         rawFmt(test.specifics?.weather)],
+              [tr('proto.stageDuration'), fmtStageDur(test.stageDurationSec)],
+              [tr('proto.stageDistance'), rawFmt(test.stageDistance, 'm')],
+              [tr('proto.rest'), fmtStageDur(test.restBetweenStagesSec)],
+              [tr('proto.conditions'), rawFmt(test.specifics?.specific)],
+              [tr('proto.weather'), rawFmt(test.specifics?.weather)],
             ].filter(([, v]) => v != null);
 
             // Render nothing if BOTH columns are empty — the section just
@@ -1237,34 +1300,32 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
                     <Text style={s.cardVal}>{v}</Text>
                   </View>
                 )) : (
-                  // Helvetica-Bold has no italic face in @react-pdf — use the
-                  // regular Helvetica family so the oblique resolves.
-                  <Text style={[s.cardVal, { fontFamily: 'Helvetica', color: '#9ca3af', fontStyle: 'italic' }]}>—</Text>
+                  <Text style={[s.cardVal, { fontFamily: font.regular, color: '#9ca3af' }]}>—</Text>
                 )}
               </View>
             );
 
             return (
               <View style={[s.athleteCard, { marginTop: 8 }]}>
-                {renderColumn('Pre / Post Values', pre)}
-                {renderColumn('Protocol & Conditions', proto)}
+                {renderColumn(tr('pre.title'), pre)}
+                {renderColumn(tr('proto.title'), proto)}
               </View>
             );
           })()}
 
           {/* Lactate curve */}
-          <SectionHeader title="Lactate Curve" color={brandPrimary} />
+          <SectionHeader title={tr('curve.title')} color={brandPrimary} />
 
           {/* Legend above chart */}
           <View style={{ flexDirection: 'row', gap: 16, marginBottom: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <View style={{ width: 20, height: 2, backgroundColor: C.red }} />
-              <Text style={{ fontSize: 7.5, color: C.dark }}>Lactate (mmol/L)</Text>
+              <Text style={{ fontSize: 7.5, color: C.dark }}>{tr('curve.lactate')}</Text>
             </View>
             {hasHrData && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                 <View style={{ width: 20, height: 2, backgroundColor: C.secondary }} />
-                <Text style={{ fontSize: 7.5, color: C.dark }}>Heart Rate (bpm)</Text>
+                <Text style={{ fontSize: 7.5, color: C.dark }}>{tr('curve.hr')}</Text>
               </View>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
@@ -1285,10 +1346,10 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
               chart represent. Mirrors the five-zone palette in buildZoneBands. */}
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
             {[
-              { fill: '#dcfce7', label: 'Recovery (<LT1)' },
-              { fill: '#dbeafe', label: `Aerobic (LT1${ARROW}IAT)` },
-              { fill: '#fef3c7', label: `Tempo (IAT${ARROW}LT2)` },
-              { fill: '#fee2e2', label: `Threshold (LT2${ARROW}3.0)` },
+              { fill: '#dcfce7', label: `${tc('Recovery')} (<LT1)` },
+              { fill: '#dbeafe', label: `${tc('Aerobic')} (LT1${arrow()}IAT)` },
+              { fill: '#fef3c7', label: `${tc('Tempo')} (IAT${arrow()}LT2)` },
+              { fill: '#fee2e2', label: `${tc('Threshold')} (LT2${arrow()}3.0)` },
               { fill: '#ede9fe', label: 'VO2max (>3.0)' },
             ].map((z) => (
               <View key={z.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -1300,23 +1361,23 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
 
           <View wrap={false}>
             {results.length >= 2
-              ? <LattateCurveSvg results={results} U={U} thresholds={thresholds} primary={brandPrimary} />
-              : <Text style={{ fontSize: 8.5, color: C.gray }}>Not enough data points to render curve.</Text>
+              ? <LattateCurveSvg results={curveResults} U={U} thresholds={thresholds} primary={brandPrimary} />
+              : <Text style={{ fontSize: 8.5, color: C.gray }}>{tr('curve.notEnough')}</Text>
             }
           </View>
 
           {/* Analysis paragraph */}
           <View wrap={false} style={{ marginTop: 10, padding: 12, backgroundColor: C.lightGray, borderRadius: 6 }}>
-            <Text style={{ fontSize: 7.5, color: C.gray, letterSpacing: 0.7, textTransform: 'uppercase', marginBottom: 5, fontFamily: 'Helvetica-Bold' }}>
-              Analysis
+            <Text style={{ fontSize: 7.5, color: C.gray, letterSpacing: 0.7, textTransform: 'uppercase', marginBottom: 5, fontFamily: font.bold }}>
+              {tr('analysis.title')}
             </Text>
             <Text style={{ fontSize: 8.5, color: C.dark, lineHeight: 1.6 }}>
               {pdfSafe(analysisText)}
             </Text>
             {customNote ? (
               <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.midGray }}>
-                <Text style={{ fontSize: 7.5, color: C.gray, letterSpacing: 0.7, textTransform: 'uppercase', marginBottom: 4, fontFamily: 'Helvetica-Bold' }}>
-                  Coach / Athlete Notes
+                <Text style={{ fontSize: 7.5, color: C.gray, letterSpacing: 0.7, textTransform: 'uppercase', marginBottom: 4, fontFamily: font.bold }}>
+                  {tr('analysis.notes')}
                 </Text>
                 <Text style={{ fontSize: 8.5, color: C.dark, lineHeight: 1.6 }}>{pdfSafe(customNote)}</Text>
               </View>
@@ -1331,10 +1392,10 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
               suspenders guard for unusually long tests (>~15 stages) where the
               table itself may need to span pages. */}
           <View wrap={false}>
-            <SectionHeader title="Stage Results" color={brandPrimary} />
+            <SectionHeader title={tr('stages.title')} color={brandPrimary} />
             <View style={s.table}>
               <View style={[s.tableHead, { backgroundColor: brandPrimary }]}>
-                {['Stage', U.columnLabel, 'HR (bpm)', 'Lactate (mmol/L)', 'RPE'].map(h => (
+                {[tr('stages.stage'), U.columnLabel, tr('stages.hr'), tr('curve.lactate'), 'RPE'].map(h => (
                   <Text key={h} style={s.tableHeadT}>{h}</Text>
                 ))}
               </View>
@@ -1344,12 +1405,17 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
                   <Text style={s.tableCell}>{fmtInt(r.power)}</Text>
                   <Text style={s.tableCell}>{r.heartRate || '—'}</Text>
                   <Text style={s.tableCell}>
-                    {r.lactate != null ? Number(r.lactate).toFixed(2) : '—'}
+                    {r.lactate != null ? num(r.lactate, 2) : '—'}
                   </Text>
                   <Text style={s.tableCell}>{r.RPE || '—'}</Text>
                 </View>
               ))}
             </View>
+            {shortenedLevel && (
+              <Text style={{ fontSize: 7.5, color: C.gray, marginTop: 4 }}>
+                {shortenedLevelNote(shortenedLevel, fmtInt, tc)}
+              </Text>
+            )}
           </View>
         </View>
 
@@ -1358,27 +1424,27 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
 
       {/* ── PAGE 2: Thresholds + Zones + Comparison ── */}
       <Page size="A4" style={s.page}>
-        <Header title={`${sportLabel(sport)} · Lactate Report`} date={testDate} branding={coachBranding} />
+        <Header title={`${sportLabel(sport)} · ${tr('docTitle')}`} date={testDate} branding={coachBranding} />
 
         <View style={s.body}>
           {/* Key threshold highlight cards — now include lactate value */}
-          <SectionHeader title="Key Thresholds" color={brandPrimary} />
+          <SectionHeader title={tr('thresholds.key')} color={brandPrimary} />
           <View style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
             {[
-              { label: 'LT1 · Aerobic Threshold',  val: fmtInt(lt1), hr: lt1Hr, la: thresholds?.lactates?.['LTP1'],     color: brandPrimary },
-              { label: 'LT2 · Anaerobic Threshold', val: fmtInt(lt2), hr: lt2Hr, la: thresholds?.lactates?.['LTP2'],     color: C.red       },
+              { label: tr('thresholds.lt1'),  val: fmtInt(lt1), hr: lt1Hr, la: thresholds?.lactates?.['LTP1'],     color: brandPrimary },
+              { label: tr('thresholds.lt2'), val: fmtInt(lt2), hr: lt2Hr, la: thresholds?.lactates?.['LTP2'],     color: C.red       },
               { label: 'OBLA 3.0',                  val: fmtInt(obla), hr: thresholds?.heartRates?.['OBLA 3.0'], la: thresholds?.lactates?.['OBLA 3.0'] ?? 3.0, color: C.secondary },
             ].map(item => (
               <View key={item.label} style={{ flex: 1, borderRadius: 8, borderWidth: 1.5,
                 borderColor: item.color, padding: 12, alignItems: 'center' }}>
                 <Text style={{ fontSize: 7, color: item.color, letterSpacing: 0.8,
                   textTransform: 'uppercase', marginBottom: 6 }}>{item.label}</Text>
-                <Text style={{ fontSize: 18, fontFamily: 'Helvetica-Bold', color: item.color,
+                <Text style={{ fontSize: 18, fontFamily: font.bold, color: item.color,
                   marginBottom: 4 }}>{item.val}</Text>
                 {item.hr && <Text style={{ fontSize: 8, color: C.gray }}>{Math.round(item.hr)} bpm</Text>}
                 {Number.isFinite(Number(item.la)) && (
                   <Text style={{ fontSize: 8, color: C.gray, marginTop: 1 }}>
-                    {Number(item.la).toFixed(2)} mmol/L
+                    {num(item.la, 2)} mmol/L
                   </Text>
                 )}
               </View>
@@ -1386,13 +1452,13 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
           </View>
 
           {/* All threshold methods */}
-          <SectionHeader title="All Threshold Methods" color={brandPrimary} />
+          <SectionHeader title={tr('thresholds.all')} color={brandPrimary} />
           <View style={s.table}>
             <View style={[s.tableHead, { backgroundColor: brandPrimary }]}>
-              <Text style={s.thrHeadMethod}>Method</Text>
+              <Text style={s.thrHeadMethod}>{tr('thresholds.method')}</Text>
               <Text style={s.thrHeadVal}>{U.columnLabel}</Text>
-              <Text style={s.thrHeadVal}>HR (bpm)</Text>
-              <Text style={s.thrHeadVal}>La (mmol/L)</Text>
+              <Text style={s.thrHeadVal}>{tr('stages.hr')}</Text>
+              <Text style={s.thrHeadVal}>{tr('thresholds.la')}</Text>
             </View>
             {thrMethods.map((method, i) => {
               const val = thresholds?.[method];
@@ -1401,12 +1467,12 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
               if (!Number.isFinite(Number(val))) return null;
               return (
                 <View key={method} style={[s.thrRow, i % 2 === 1 ? s.tableRowAlt : {}]}>
-                  <Text style={[s.thrMethod, (method==='LTP1'||method==='LTP2') ? { fontFamily:'Helvetica-Bold' } : {}]}>
+                  <Text style={[s.thrMethod, (method==='LTP1'||method==='LTP2') ? { fontFamily: font.bold } : {}]}>
                     {method}
                   </Text>
                   <Text style={[s.thrVal, { color: brandPrimary }]}>{fmtInt(val)}</Text>
                   <Text style={s.thrHr}>{hr ? `${Math.round(hr)} bpm` : '—'}</Text>
-                  <Text style={s.thrLa}>{la ? `${Number(la).toFixed(2)}` : '—'}</Text>
+                  <Text style={s.thrLa}>{la ? num(la, 2) : '—'}</Text>
                 </View>
               );
             })}
@@ -1414,14 +1480,14 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
 
           {/* Training zones */}
           {hasZones && <>
-            <SectionHeader title="Training Zones" color={brandPrimary} />
+            <SectionHeader title={tr('zones.title')} color={brandPrimary} />
             <View style={s.table}>
               <View style={[s.tableHead, { backgroundColor: brandPrimary }]}>
                 {/* Spacer stands in for the colour dot on each body row. */}
                 <View style={s.zoneHeadSpacer} />
-                <Text style={s.zoneHeadZone}>Zone</Text>
+                <Text style={s.zoneHeadZone}>{tr('zones.zone')}</Text>
                 <Text style={s.zoneHeadVal}>{U.columnLabel}</Text>
-                <Text style={s.zoneHeadVal}>Heart Rate</Text>
+                <Text style={s.zoneHeadVal}>{tr('zones.hr')}</Text>
               </View>
               {[1,2,3,4,5].map((z, i) => {
                 const zKey = `zone${z}`;
@@ -1449,7 +1515,7 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
                   ? `${fmtPace(secMin)} – ${fmtPace(secMax)} ${U.paceUnit}`
                   : `${zd.min || '—'} – ${zd.max || '—'}`;
                 const speedRange = (secMin && secMax)
-                  ? `${speedOf(secMin).toFixed(1)} – ${speedOf(secMax).toFixed(1)} ${U.speedUnit}`
+                  ? `${num(speedOf(secMin), 1)} – ${num(speedOf(secMax), 1)} ${U.speedUnit}`
                   : null;
                 // Lead with whatever the reader picked; keep the other as a
                 // subline so the table serves both kinds of athlete.
@@ -1469,7 +1535,7 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
                         separate columns just said the same thing twice. */}
                     <View style={s.zoneLabelWrap}>
                       <Text style={s.zoneLabel}>Z{z}</Text>
-                      <Text style={s.zoneName}>{zoneNames[i]}</Text>
+                      <Text style={s.zoneName}>{tc(zoneNames[i])}</Text>
                     </View>
                     <View style={[s.zoneVal, { alignItems: 'flex-end' }]}>
                       <Text>{valStr}</Text>
@@ -1485,7 +1551,7 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
           {/* ── Pre-test training context ── */}
           {preTestSummary && (
             <>
-              <SectionHeader title="Pre-test Training · 8 weeks" color={brandPrimary} />
+              <SectionHeader title={tr('preTest.title')} color={brandPrimary} />
               <PreTestSection preTestSummary={preTestSummary} />
             </>
           )}
@@ -1495,12 +1561,12 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
               be left stranded at the foot of a page with the chart overleaf. */}
           {hasPrev && <>
             <View wrap={false}>
-              <SectionHeader title={hasPrev2 ? `Progress Trend · ${prevDate2} ${ARROW} ${prevDate} ${ARROW} ${testDate}` : `Comparison vs Previous Test · ${prevDate}`} color={brandPrimary} />
+              <SectionHeader title={hasPrev2 ? `${tr('compare.trend')} · ${prevDate2} ${arrow()} ${prevDate} ${arrow()} ${testDate}` : tr('compare.title', { date: prevDate })} color={brandPrimary} />
 
               {/* Overlaid dual-curve chart (primary comparison only) */}
               <ComparisonCurveSvg
-                currentResults={results}
-                prevResults={prevTest.results}
+                currentResults={curveResults}
+                prevResults={withShortenedLastLevel(prevTest)}
                 U={U}
                 currentThresholds={thresholds}
                 prevThresholds={prevThresholds}
@@ -1513,11 +1579,11 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
             {/* Delta cards (current vs primary comparison) */}
             <View style={[s.deltaCards, { marginTop: 12 }]}>
               {[
-                { label: 'LT1 change', cur: lt1,   prev: prevLt1,   kind: 'intensity' },
-                { label: 'LT2 change', cur: lt2,   prev: prevLt2,   kind: 'intensity' },
+                { label: tr('compare.lt1Change'), cur: lt1,   prev: prevLt1,   kind: 'intensity' },
+                { label: tr('compare.lt2Change'), cur: lt2,   prev: prevLt2,   kind: 'intensity' },
                 // Heart rate is bpm — it must never be run through the intensity
                 // formatter, which is what printed "170.0 km/h -> 167.0 km/h".
-                { label: 'LT2 HR',     cur: lt2Hr, prev: prevLt2Hr, kind: 'hr' },
+                { label: tr('compare.lt2Hr'), cur: lt2Hr, prev: prevLt2Hr, kind: 'hr' },
               ].map(item => {
                 const isHr = item.kind === 'hr';
                 const finite = Number.isFinite(Number(item.cur)) && Number.isFinite(Number(item.prev));
@@ -1543,7 +1609,7 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
                     <Text style={s.deltaLabel}>{item.label}</Text>
                     <Text style={[s.deltaBig, st]}>{valStr}</Text>
                     <Text style={{ fontSize: 7.5, color: C.gray }}>
-                      {fmtSide(item.prev)} {ARROW} {fmtSide(item.cur)}
+                      {fmtSide(item.prev)} {arrow()} {fmtSide(item.cur)}
                     </Text>
                   </View>
                 );
@@ -1555,10 +1621,10 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
               <View style={s.trendTable}>
                 {/* Header */}
                 <View style={[s.trendHead, { backgroundColor: brandPrimaryDark }]}>
-                  <Text style={s.trendHeadFirst}>Test date</Text>
+                  <Text style={s.trendHeadFirst}>{tr('compare.testDate')}</Text>
                   <Text style={s.trendHeadCell}>LT1</Text>
                   <Text style={s.trendHeadCell}>LT2</Text>
-                  <Text style={s.trendHeadCell}>LT2 HR</Text>
+                  <Text style={s.trendHeadCell}>{tr('compare.lt2Hr')}</Text>
                 </View>
                 {/* Oldest comparison test */}
                 <View style={[s.trendRow, s.trendRowAlt]}>
@@ -1577,8 +1643,8 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
                 {/* Current test (highlighted) */}
                 <View style={[s.trendRow, { backgroundColor: '#EEF0FA' }]}>
                   <View style={{ flex: 1.6, flexDirection: 'row', alignItems: 'center' }}>
-                    <Text style={[s.trendCellDate, { color: brandPrimary, fontFamily: 'Helvetica-Bold' }]}>{testDate}</Text>
-                    <Text style={[s.trendBadge, { backgroundColor: brandPrimary }]}>NOW</Text>
+                    <Text style={[s.trendCellDate, { color: brandPrimary, fontFamily: font.bold }]}>{testDate}</Text>
+                    <Text style={[s.trendBadge, { backgroundColor: brandPrimary }]}>{tr('compare.now')}</Text>
                   </View>
                   <Text style={[s.trendCellVal, { color: brandPrimary }]}>{fmtInt(lt1)}</Text>
                   <Text style={[s.trendCellVal, { color: brandPrimary }]}>{fmtInt(lt2)}</Text>
@@ -1598,7 +1664,7 @@ export default function LactateReportPdf({ test, athlete, thresholds, zones, pre
 // ── Logo pre-fetch helper ───────────────────────────────────────────────────────
 // @react-pdf/renderer fetches Image src internally and CORS blocks most CDN / 3rd-party
 // hosts. Converting to a base64 data URL first sidesteps the restriction entirely.
-async function fetchLogoDataUrl(url) {
+async function fetchDataUrl(url) {
   if (!url || url.startsWith('data:')) return url; // already base64 or empty
   try {
     const res = await fetch(url, { mode: 'cors' });
@@ -1617,10 +1683,11 @@ async function fetchLogoDataUrl(url) {
 
 // ── Download helper ─────────────────────────────────────────────────────────────
 export async function generatePdfBlob({ test, athlete, thresholds, zones, prevTest, prevThresholds, prevTest2, prevThresholds2, customNote, customAnalysis, creatorEmail, preTestSummary, coachBranding }) {
+  await loadReportFont();
   // Pre-fetch the coach logo so the PDF renderer never has to make a cross-origin request
   let resolvedBranding = coachBranding;
   if (coachBranding?.logoUrl) {
-    const dataUrl = await fetchLogoDataUrl(coachBranding.logoUrl);
+    const dataUrl = await fetchDataUrl(coachBranding.logoUrl);
     resolvedBranding = { ...coachBranding, logoUrl: dataUrl || null };
   }
 
@@ -1662,7 +1729,7 @@ export async function downloadLactateReportPdf({ test, athlete, thresholds, zone
     const file = new File([blob], fileName, { type: 'application/pdf' });
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'LaChart Report' });
+        await navigator.share({ files: [file], title: `LaChart · ${tr('docTitle')}` });
         return;
       } catch (e) {
         if (e?.name === 'AbortError') return; // user dismissed — not an error

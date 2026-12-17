@@ -25,6 +25,10 @@ import {
   weekSummary,
 } from '../../utils/planDraft';
 import { projectBlock } from '../../utils/planBlockProjection';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import { getLocale, weekdayNames } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 const PHASE_COLOR = {
   base: '#60A5FA',
@@ -51,7 +55,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 function formatDay(key) {
   const d = new Date(`${key}T12:00:00`);
   if (Number.isNaN(d.getTime())) return key;
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
 }
 
 /**
@@ -60,6 +64,7 @@ function formatDay(key) {
  * actually plans around.
  */
 function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
+  const { t } = useTranslation('planner');
   const summaries = weeks.map(weekSummary);
   // Hours and load do not rise together — a peak week can carry more load in
   // fewer hours — so the bars are drawn against whichever the athlete asked for.
@@ -79,7 +84,7 @@ function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
               key={week.startDate}
               type="button"
               onClick={() => onSelect(i)}
-              title={`Week ${i + 1} · ${s.tss} TSS · ${s.hours}h · ${s.hardCount} hard`}
+              title={t('block.weekTooltip', { n: i + 1, tss: s.tss, hours: s.hours, hard: s.hardCount })}
               className="flex-1 flex flex-col justify-end h-full group"
             >
               <div className="relative w-full rounded-t transition-all" style={{ height: `${h}%` }}>
@@ -116,12 +121,12 @@ function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
       <div className="flex flex-wrap gap-3 mt-2">
         <span className="inline-flex items-center gap-1 text-[10px] text-gray-500">
           <span className="w-2 h-2 rounded-sm" style={{ background: '#60A5FA', opacity: 0.35 }} />
-          {metric === 'hours' ? 'Hours' : 'Volume'}
+          {metric === 'hours' ? t('block.hours') : t('block.volume')}
         </span>
         <span className="inline-flex items-center gap-1 text-[10px] text-gray-500">
-          <span className="w-2 h-2 rounded-sm" style={{ background: '#1D4ED8' }} /> From hard sessions
+          <span className="w-2 h-2 rounded-sm" style={{ background: '#1D4ED8' }} /> {t('block.fromHard')}
         </span>
-        <span className="inline-flex items-center gap-1 text-[10px] text-sky-600">↓ Recovery week</span>
+        <span className="inline-flex items-center gap-1 text-[10px] text-sky-600">{t('block.recoveryWeek')}</span>
       </div>
     </div>
   );
@@ -135,6 +140,7 @@ function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
  * bundle into the planner for it.
  */
 function ProjectionChart({ projection }) {
+  const { t } = useTranslation('planner');
   const days = projection?.days || [];
   if (days.length < 2) return null;
 
@@ -151,9 +157,9 @@ function ProjectionChart({ projection }) {
   const zeroY = y(0);
 
   const summary = [
-    { label: 'Fitness', from: projection.start.fitness, to: projection.end.fitness, color: '#2563EB' },
-    { label: 'Fatigue', from: projection.start.fatigue, to: projection.end.fatigue, color: '#F97316' },
-    { label: 'Form', from: projection.start.form, to: projection.end.form, color: '#059669' },
+    { label: t('common:metrics.fitness'), from: projection.start.fitness, to: projection.end.fitness, color: '#2563EB' },
+    { label: t('common:metrics.fatigue'), from: projection.start.fatigue, to: projection.end.fatigue, color: '#F97316' },
+    { label: t('common:metrics.form'), from: projection.start.form, to: projection.end.form, color: '#059669' },
   ];
 
   return (
@@ -182,12 +188,11 @@ function ProjectionChart({ projection }) {
       </div>
 
       <p className="mt-2 text-[11px] text-gray-500 leading-snug">
-        If every session lands: fitness peaks at{' '}
-        <span className="font-semibold text-gray-700">{projection.peakFitness}</span>, and form bottoms out at{' '}
-        <span className="font-semibold text-gray-700">{projection.lowestForm}</span>
-        {projection.lowestForm < -30
-          ? ' — deep enough that a week of it will feel like a hole, which is what the recovery weeks are for.'
-          : '.'}
+        <Trans
+          i18nKey={projection.lowestForm < -30 ? 'planner:block.projectionDeep' : 'planner:block.projection'}
+          values={{ peak: projection.peakFitness, low: projection.lowestForm }}
+          components={{ b: <span className="font-semibold text-gray-700" /> }}
+        />
       </p>
     </div>
   );
@@ -195,6 +200,8 @@ function ProjectionChart({ projection }) {
 
 /** The same block on the athlete's real dates, month by month. */
 function DatesPreview({ draft, collisionsByDate }) {
+  const { t } = useTranslation('planner');
+  const weekdays = weekdayNames('short', 'en-GB');
   const planned = useMemo(() => draftToPlannedWorkouts(draft), [draft]);
   const byDate = useMemo(() => {
     const m = new Map();
@@ -225,7 +232,7 @@ function DatesPreview({ draft, collisionsByDate }) {
               return (
                 <div
                   key={key}
-                  title={sessions.map((s) => s.title).join(', ') || 'Rest'}
+                  title={sessions.map((s) => s.title).join(', ') || t('common:metrics.rest')}
                   className={`flex-1 h-7 rounded flex items-center justify-center text-[9px] font-bold ${
                     sessions.length
                       ? 'text-white'
@@ -241,7 +248,7 @@ function DatesPreview({ draft, collisionsByDate }) {
         );
       })}
       <div className="flex gap-1.5 pl-16 mt-1">
-        {WEEKDAYS.map((w) => (
+        {weekdays.map((w) => (
           <div key={w} className="flex-1 text-center text-[9px] text-gray-400">{w}</div>
         ))}
       </div>
@@ -251,6 +258,7 @@ function DatesPreview({ draft, collisionsByDate }) {
 
 /** The selected week, editable — this is where "correct it if it's wrong" lives. */
 function WeekDetail({ draft, weekIndex, onChange }) {
+  const { t } = useTranslation('planner');
   const week = draft.weeks[weekIndex];
   if (!week) return null;
   const s = weekSummary(week);
@@ -259,17 +267,17 @@ function WeekDetail({ draft, weekIndex, onChange }) {
     <div className="mt-3 rounded-xl border border-gray-100 bg-gray-50 p-3">
       <div className="flex items-baseline justify-between mb-2">
         <span className="text-xs font-bold text-gray-900">
-          Week {weekIndex + 1} · {week.label}
+          {t('block.weekHeading', { n: weekIndex + 1, label: tc(week.label) })}
         </span>
         <span className="text-[11px] text-gray-500">
-          {s.tss} TSS · {s.hours}h · {s.hardCount} hard
+          {t('block.weekStats', { tss: s.tss, hours: s.hours, hard: s.hardCount })}
         </span>
       </div>
       <div className="space-y-1">
         {week.sessions.map((session) => (
           <div key={session.id} className="flex items-center gap-2 bg-white rounded-lg px-2 py-1.5">
             <span className="w-8 shrink-0 text-[10px] font-semibold text-gray-400">
-              {WEEKDAYS[session.dayOffset]}
+              {weekdayNames('short', 'en-GB')[session.dayOffset]}
             </span>
             <input
               value={session.title}
@@ -281,14 +289,14 @@ function WeekDetail({ draft, weekIndex, onChange }) {
               type="button"
               onClick={() => onChange(removeDraftSession(draft, weekIndex, session.id))}
               className="p-1 text-gray-300 hover:text-rose-500"
-              aria-label="Remove session"
+              aria-label={t('block.removeSession')}
             >
               <TrashIcon className="w-3.5 h-3.5" />
             </button>
           </div>
         ))}
         {!week.sessions.length ? (
-          <div className="text-[11px] text-gray-400 py-1">No sessions this week.</div>
+          <div className="text-[11px] text-gray-400 py-1">{t('block.noSessions')}</div>
         ) : null}
       </div>
     </div>
@@ -305,6 +313,7 @@ export default function PlanBlockPreview({
   /** The athlete's real PMC series — the projection continues from its last point. */
   pmcSeries = null,
 }) {
+  const { t } = useTranslation('planner');
   const [view, setView] = useState('shape');
   const [metric, setMetric] = useState('tss');
   const [selectedWeek, setSelectedWeek] = useState(0);
@@ -332,20 +341,20 @@ export default function PlanBlockPreview({
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
-              Draft — nothing saved yet
+              {t('block.draftBadge')}
             </div>
             <h3 className="text-base font-bold text-gray-900">{draft.name}</h3>
             <div className="text-[11px] text-gray-500">
-              {summary.weeks} weeks · {summary.sessions} sessions · {summary.hours}h · peak {summary.peakWeekTss} TSS
+              {t('block.summary', { weeks: summary.weeks, sessions: summary.sessions, hours: summary.hours, peak: summary.peakWeekTss })}
             </div>
           </div>
           <div className="inline-flex p-0.5 rounded-lg bg-gray-100 shrink-0">
             {[
-              { id: 'shape', label: 'Shape' },
+              { id: 'shape', label: t('block.viewShape') },
               // Only offered when there is a real series to continue from —
               // a projection seeded from nothing is a drawing, not a forecast.
-              ...(projection ? [{ id: 'form', label: 'Form' }] : []),
-              { id: 'dates', label: 'Dates' },
+              ...(projection ? [{ id: 'form', label: t('common:metrics.form') }] : []),
+              { id: 'dates', label: t('block.viewDates') },
             ].map((v) => (
               <button
                 key={v.id}
@@ -365,7 +374,7 @@ export default function PlanBlockPreview({
           <>
             <div className="flex justify-end mb-1">
               <div className="inline-flex p-0.5 rounded-lg bg-gray-100">
-                {[{ id: 'tss', label: 'TSS' }, { id: 'hours', label: 'Hours' }].map((m) => (
+                {[{ id: 'tss', label: 'TSS' }, { id: 'hours', label: t('block.hours') }].map((m) => (
                   <button
                     key={m.id}
                     type="button"
@@ -392,8 +401,7 @@ export default function PlanBlockPreview({
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2">
             <ExclamationTriangleIcon className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
             <p className="text-[11px] text-gray-700 leading-relaxed">
-              {collisions.length} day{collisions.length === 1 ? '' : 's'} already {collisions.length === 1 ? 'has' : 'have'} something
-              planned — committing adds these alongside, it doesn't replace them.
+              {t('block.collisions', { count: collisions.length })}
             </p>
           </div>
         ) : null}
@@ -404,8 +412,8 @@ export default function PlanBlockPreview({
         {inProgress ? (
           <div>
             <div className="flex items-center justify-between text-[11px] text-gray-600 mb-1.5">
-              <span>Creating sessions…</span>
-              <span className="font-semibold">{committing.done} of {committing.total}</span>
+              <span>{t('block.creating')}</span>
+              <span className="font-semibold">{t('block.progress', { done: committing.done, total: committing.total })}</span>
             </div>
             <div className="h-1.5 rounded-full bg-gray-200 overflow-hidden">
               <motion.div
@@ -423,10 +431,10 @@ export default function PlanBlockPreview({
               onClick={onDiscard}
               className="px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-white"
             >
-              Discard
+              {t('block.discard')}
             </button>
             <div className="flex-1 text-[11px] text-gray-500">
-              Saved on this device — you can come back to it.
+              {t('block.savedOnDevice')}
             </div>
             <button
               type="button"
@@ -434,7 +442,7 @@ export default function PlanBlockPreview({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:brightness-95"
             >
               <CheckCircleIcon className="w-4 h-4" />
-              Add {summary.sessions} sessions to my calendar
+              {t('block.addToCalendar', { count: summary.sessions })}
             </button>
           </div>
         )}

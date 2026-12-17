@@ -19,6 +19,8 @@ import { useNavigate } from 'react-router-dom';
 import {
   BeakerIcon, UserGroupIcon, ChartBarIcon, ArrowRightIcon,
 } from '@heroicons/react/24/outline';
+import { useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
 
 const WAYS = [
   {
@@ -79,14 +81,14 @@ const WAYS = [
 ];
 
 export default function WaysToUse({ className = '' }) {
+  useTranslation('common'); // re-render on a language change
   const navigate = useNavigate();
 
   return (
     <section className={className}>
-      <h2 className="text-[17px] font-bold text-gray-900">Three ways people use LaChart</h2>
+      <h2 className="text-[17px] font-bold text-gray-900">{tc('Three ways people use LaChart')}</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-gray-500">
-        They barely overlap. Pick the one that sounds like your week — the rest of this page
-        makes more sense once you have.
+        {tc('They barely overlap. Pick the one that sounds like your week — the rest of this page makes more sense once you have.')}
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-3">
@@ -100,20 +102,20 @@ export default function WaysToUse({ className = '' }) {
                   <Icon className="h-5 w-5" style={{ color: w.accent }} />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-[15px] font-bold text-gray-900">{w.title}</div>
+                  <div className="text-[15px] font-bold text-gray-900">{tc(w.title)}</div>
                   <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">
-                    {w.who}
+                    {tc(w.who)}
                   </div>
                 </div>
               </div>
 
-              <p className="mt-2.5 text-[13px] leading-relaxed text-gray-600">{w.body}</p>
+              <p className="mt-2.5 text-[13px] leading-relaxed text-gray-600">{tc(w.body)}</p>
 
               <ul className="mt-2.5 space-y-1">
                 {w.points.map((p) => (
                   <li key={p} className="flex gap-2 text-[12px] leading-relaxed text-gray-600">
                     <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ background: w.accent }} />
-                    {p}
+                    {tc(p)}
                   </li>
                 ))}
               </ul>
@@ -124,7 +126,7 @@ export default function WaysToUse({ className = '' }) {
                 className="mt-3 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-white"
                 style={{ background: w.accent }}
               >
-                {w.cta}
+                {tc(w.cta)}
                 <ArrowRightIcon className="h-4 w-4" />
               </button>
             </div>

@@ -16,6 +16,10 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { paceToViewer, viewerPaceSuffix } from '../../utils/viewerUnits';
 import { parseZoneNumber } from '../../utils/lapZoneSpans';
 import { requestTrainingZonesModal } from '../../utils/trainingZonesSetup';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('training');
 
 const ZONE_DEFS = [
   { id: 'Z1', label: 'Recovery',  color: '#60a5fa' },
@@ -150,6 +154,7 @@ export function zoneIndex(value, bands, invert) {
 // ── Component ──────────────────────────────────────────────────────────────
 
 export default function TimeInZonesBar({ records, sport, authUser, className = '' }) {
+  useTranslation('training'); // re-render on a language change
   // Detect which metrics are usable in this activity
   const available = useMemo(() => {
     if (!Array.isArray(records) || records.length < 10) return [];
@@ -262,17 +267,17 @@ export default function TimeInZonesBar({ records, sport, authUser, className = '
     return `LT2 ${fmtPace(paceToViewer(reference, paceSport))}${viewerPaceSuffix(paceSport)}`;
   })();
 
-  const METRIC_LABELS = { power: 'Power', hr: 'HR', pace: 'Pace' };
+  const METRIC_LABELS = { power: tr('power'), hr: tr('hr'), pace: tr('pace') };
 
   return (
     <div className={className || 'px-4 py-3 border-b border-gray-50'}>
       <div className="flex items-center justify-between mb-2 gap-2">
-        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Time in Zones</div>
+        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">{tr('tiz.title')}</div>
         <div className="flex items-center gap-2">
           {refLabel && (
             <div className="text-[9px] font-semibold text-gray-400 tabular-nums">
               {refLabel}
-              {!usedProfileZones && <span className="text-amber-500 ml-1">· est.</span>}
+              {!usedProfileZones && <span className="text-amber-500 ml-1">{tr('tiz.est')}</span>}
             </div>
           )}
           {/* Metric toggle — only renders when ≥2 metrics are computable. */}
@@ -298,14 +303,14 @@ export default function TimeInZonesBar({ records, sport, authUser, className = '
         // the zones editor can be opened from here, so it is.
         <div className="flex flex-col items-start gap-2 py-2">
           <div className="text-[10px] text-gray-400 italic">
-            No {METRIC_LABELS[metric].toLowerCase()} zones configured — the breakdown needs them.
+            {tr(`tiz.none_${metric}`)}
           </div>
           <button
             type="button"
             onClick={() => requestTrainingZonesModal({ source: 'time-in-zones' })}
             className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-primary text-white hover:bg-primary-dark active:scale-95 transition-all"
           >
-            Set up zones
+            {tr('tiz.setup')}
           </button>
         </div>
       ) : (
@@ -318,7 +323,7 @@ export default function TimeInZonesBar({ records, sport, authUser, className = '
           return (
             <div
               key={i}
-              title={`${ZONE_DEFS[i].id} · ${ZONE_DEFS[i].label} · ${fmtTime(sec)} (${pct.toFixed(0)}%)`}
+              title={`${ZONE_DEFS[i].id} · ${tc(ZONE_DEFS[i].label)} · ${fmtTime(sec)} (${pct.toFixed(0)}%)`}
               style={{
                 width: `${pct}%`,
                 backgroundColor: ZONE_DEFS[i].color,

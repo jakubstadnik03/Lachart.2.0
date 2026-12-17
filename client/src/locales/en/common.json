@@ -1,0 +1,64 @@
+{
+  "language": "Language",
+  "languageAuto": "Automatic (device language)",
+  "languageHint": "Used across the app. Emails stay in English for now.",
+  "actions": {
+    "save": "Save", "saving": "Saving…", "cancel": "Cancel", "delete": "Delete", "deleting": "Deleting…",
+    "edit": "Edit", "close": "Close", "back": "Back", "next": "Next", "done": "Done", "ok": "OK",
+    "confirm": "Confirm", "continue": "Continue", "add": "Add", "remove": "Remove", "create": "Create",
+    "update": "Update", "apply": "Apply", "reset": "Reset", "retry": "Try again", "refresh": "Refresh",
+    "search": "Search", "filter": "Filter", "clear": "Clear", "select": "Select", "upload": "Upload",
+    "download": "Download", "export": "Export", "import": "Import", "share": "Share", "copy": "Copy",
+    "copied": "Copied", "duplicate": "Duplicate", "view": "View", "viewAll": "View all", "showMore": "Show more",
+    "showLess": "Show less", "learnMore": "Learn more", "skip": "Skip", "send": "Send", "connect": "Connect",
+    "disconnect": "Disconnect", "sync": "Sync", "upgrade": "Upgrade", "open": "Open", "start": "Start",
+    "stop": "Stop", "pause": "Pause", "resume": "Resume", "finish": "Finish", "yes": "Yes", "no": "No",
+    "undo": "Undo", "print": "Print", "compare": "Compare", "seeDetails": "See details", "getStarted": "Get started"
+  },
+  "status": {
+    "loading": "Loading…", "saved": "Saved", "error": "Something went wrong", "tryAgain": "Please try again.",
+    "noData": "No data", "noResults": "No results", "none": "None", "optional": "optional", "required": "required",
+    "new": "New", "connected": "Connected", "notConnected": "Not connected", "completed": "Completed",
+    "planned": "Planned", "missed": "Missed", "active": "Active", "inactive": "Inactive", "on": "On", "off": "Off",
+    "premium": "Premium", "free": "Free", "comingSoon": "Coming soon", "beta": "Beta"
+  },
+  "sports": {
+    "all": "All sports", "bike": "Cycling", "run": "Running", "swim": "Swimming", "strength": "Strength",
+    "other": "Other", "triathlon": "Triathlon", "walk": "Walking", "hike": "Hiking", "ski": "Skiing",
+    "xcSki": "Cross-country skiing", "row": "Rowing", "ride": "Ride", "runActivity": "Run", "swimActivity": "Swim"
+  },
+  "metrics": {
+    "power": "Power", "heartRate": "Heart rate", "hr": "HR", "pace": "Pace", "speed": "Speed", "cadence": "Cadence",
+    "lactate": "Lactate", "distance": "Distance", "duration": "Duration", "time": "Time", "elevation": "Elevation",
+    "calories": "Calories", "weight": "Weight", "height": "Height", "load": "Load", "trainingLoad": "Training load",
+    "intensity": "Intensity", "fitness": "Fitness", "fatigue": "Fatigue", "form": "Form", "zone": "Zone",
+    "zones": "Zones", "threshold": "Threshold", "lactateThreshold": "Lactate threshold",
+    "aerobicThreshold": "Aerobic threshold", "anaerobicThreshold": "Anaerobic threshold", "avg": "Avg", "max": "Max",
+    "min": "Min", "average": "Average", "total": "Total", "normalizedPower": "Normalized power", "rpe": "RPE",
+    "temperature": "Temperature", "sleep": "Sleep", "restingHr": "Resting HR", "hrv": "HRV", "maxHr": "Max HR",
+    "vo2max": "VO2max", "recovery": "Recovery", "warmup": "Warm-up", "cooldown": "Cool-down", "interval": "Interval",
+    "intervals": "Intervals", "rest": "Rest", "lap": "Lap", "laps": "Laps", "step": "Step", "stage": "Stage",
+    "repeat": "Repeat", "effort": "Effort", "endurance": "Endurance", "tempo": "Tempo", "sweetSpot": "Sweet spot",
+    "easy": "Easy", "hard": "Hard", "race": "Race", "test": "Test", "workout": "Workout", "training": "Training"
+  },
+  "time": {
+    "today": "Today", "yesterday": "Yesterday", "tomorrow": "Tomorrow", "week": "Week", "month": "Month",
+    "year": "Year", "day": "Day", "thisWeek": "This week", "lastWeek": "Last week", "nextWeek": "Next week",
+    "thisMonth": "This month", "lastMonth": "Last month", "thisYear": "This year", "allTime": "All time",
+    "date": "Date", "from": "From", "to": "To", "now": "Now", "justNow": "Just now",
+    "days_one": "{{count}} day", "days_other": "{{count}} days",
+    "weeks_one": "{{count}} week", "weeks_other": "{{count}} weeks",
+    "months_one": "{{count}} month", "months_other": "{{count}} months",
+    "daysAgo_one": "{{count}} day ago", "daysAgo_other": "{{count}} days ago",
+    "weeksAgo_one": "{{count}} week ago", "weeksAgo_other": "{{count}} weeks ago",
+    "hoursAgo_one": "{{count}} hour ago", "hoursAgo_other": "{{count}} hours ago",
+    "minutesAgo_one": "{{count}} minute ago", "minutesAgo_other": "{{count}} minutes ago",
+    "lastNDays_one": "Last {{count}} day", "lastNDays_other": "Last {{count}} days"
+  },
+  "people": {
+    "athlete": "Athlete", "athletes": "Athletes", "coach": "Coach", "tester": "Tester", "you": "You",
+    "name": "Name", "firstName": "First name", "lastName": "Last name", "email": "Email", "password": "Password",
+    "notes": "Notes", "description": "Description", "title": "Title", "type": "Type", "sport": "Sport",
+    "comment": "Comment", "comments": "Comments", "male": "Male", "female": "Female"
+  }
+}

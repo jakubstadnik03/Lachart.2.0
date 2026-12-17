@@ -3,6 +3,11 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { useAthleteSelection } from '../../context/AthleteSelectionContext';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('athletes');
 
 const SIX_WEEKS_MS = 6 * 7 * 24 * 60 * 60 * 1000;
 const TWELVE_WEEKS_MS = 12 * 7 * 24 * 60 * 60 * 1000;
@@ -22,9 +27,9 @@ function StatusDot({ status }) {
     red: 'bg-red-400',
   };
   const titles = {
-    green: 'Tested within 6 weeks',
-    yellow: 'Last test 6–12 weeks ago',
-    red: 'No test in 12+ weeks',
+    green: tr('o.green'),
+    yellow: tr('o.yellow'),
+    red: tr('o.red'),
   };
   return (
     <span
@@ -43,14 +48,14 @@ function SportBadge({ sport }) {
   if (!sport) return null;
   return (
     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${colors[sport?.toLowerCase()] || 'bg-gray-100 text-gray-600'}`}>
-      {sport}
+      {tc(sport)}
     </span>
   );
 }
 
 function formatDate(dateStr) {
   if (!dateStr) return '—';
-  return new Date(dateStr).toLocaleDateString('en-GB', {
+  return new Date(dateStr).toLocaleDateString(getLocale('en-GB'), {
     day: '2-digit', month: 'short', year: 'numeric',
   });
 }
@@ -70,18 +75,19 @@ function estimateLT2(testResults) {
 const STATUS_ORDER = { red: 0, yellow: 1, green: 2 };
 
 const SORT_OPTIONS = [
-  { value: 'status', label: 'Status' },
-  { value: 'lastTest', label: 'Last Test' },
-  { value: 'name', label: 'Name' },
+  { value: 'status', labelKey: 'o.status' },
+  { value: 'lastTest', labelKey: 'o.lastTest' },
+  { value: 'name', labelKey: 'name' },
 ];
 
 const FILTER_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'needs', label: 'Needs Testing' },
-  { value: 'ok', label: 'Up to Date' },
+  { value: 'all', labelKey: 'o.all' },
+  { value: 'needs', labelKey: 'o.needs' },
+  { value: 'ok', labelKey: 'o.ok' },
 ];
 
 export default function CoachAthleteOverview({ athletes }) {
+  useTranslation('athletes'); // re-render on a language change
   const navigate = useNavigate();
   const { setSelectedAthleteId } = useAthleteSelection();
   const [athleteData, setAthleteData] = useState({});
@@ -92,7 +98,8 @@ export default function CoachAthleteOverview({ athletes }) {
     if (!athletes || athletes.length === 0) return;
 
     // Batch: limit to 20 at a time to avoid flooding
-    const batch = athletes.slice(0, 20);
+    // An athlete who has not accepted the invitation shares no tests yet.
+    const batch = athletes.filter((a) => a.coachLinkStatus !== 'pending').slice(0, 20);
 
     const results = await Promise.allSettled(
       batch.map((athlete) =>
@@ -168,11 +175,11 @@ export default function CoachAthleteOverview({ athletes }) {
       <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-gray-800">
-            Athlete Overview
+            {tr('o.title')}
             <span className="ml-2 text-sm font-normal text-gray-400">({enriched.length})</span>
           </h2>
           {needsCount > 0 && (
-            <p className="text-xs text-amber-600 mt-0.5">{needsCount} athlete{needsCount !== 1 ? 's' : ''} need{needsCount === 1 ? 's' : ''} testing</p>
+            <p className="text-xs text-amber-600 mt-0.5">{tr('o.need', { count: needsCount })}</p>
           )}
         </div>
 
@@ -190,7 +197,7 @@ export default function CoachAthleteOverview({ athletes }) {
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                {opt.label}
+                {tr(opt.labelKey)}
               </button>
             ))}
           </div>
@@ -202,7 +209,7 @@ export default function CoachAthleteOverview({ athletes }) {
             className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#767EB5]"
           >
             {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>Sort: {opt.label}</option>
+              <option key={opt.value} value={opt.value}>{tr('o.sort', { by: tr(opt.labelKey) })}</option>
             ))}
           </select>
         </div>
@@ -210,14 +217,14 @@ export default function CoachAthleteOverview({ athletes }) {
 
       {/* Mobile card list — visible only on small screens */}
       {sorted.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-gray-400">No athletes match this filter.</div>
+        <div className="px-5 py-10 text-center text-sm text-gray-400">{tr('o.empty')}</div>
       ) : (
         <>
           {/* ── Mobile cards (hidden on sm+) ── */}
           <div className="sm:hidden divide-y divide-gray-50">
             {sorted.map((athlete, idx) => {
               const loading = athleteData[athlete._id] === undefined;
-              const statusLabel = athlete.status === 'green' ? 'Active' : athlete.status === 'yellow' ? 'Due soon' : 'Overdue';
+              const statusLabel = athlete.status === 'green' ? tr('o.active') : athlete.status === 'yellow' ? tr('o.due') : tr('o.overdue');
               return (
                 <motion.div
                   key={athlete._id}
@@ -267,14 +274,14 @@ export default function CoachAthleteOverview({ athletes }) {
                         className="text-xs text-primary font-medium"
                         style={{ touchAction: 'manipulation' }}
                       >
-                        Dashboard
+                        {tr('o.dashboard')}
                       </button>
                       <button
                         onClick={() => { setSelectedAthleteId(athlete._id); navigate(`/testing/${athlete._id}`); }}
                         className="text-xs text-gray-500"
                         style={{ touchAction: 'manipulation' }}
                       >
-                        Tests
+                        {tr('o.tests')}
                       </button>
                     </div>
                   </div>
@@ -288,11 +295,11 @@ export default function CoachAthleteOverview({ athletes }) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-50">
-                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">Athlete</th>
-                  <th className="text-left px-3 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">Sport</th>
-                  <th className="text-left px-3 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">Last Test</th>
-                  <th className="text-left px-3 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">LT2 est.</th>
-                  <th className="text-left px-3 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">Status</th>
+                  <th className="text-left px-5 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">{tr('o.athlete')}</th>
+                  <th className="text-left px-3 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">{tr('sport')}</th>
+                  <th className="text-left px-3 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">{tr('o.lastTest')}</th>
+                  <th className="text-left px-3 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">{tr('o.lt2')}</th>
+                  <th className="text-left px-3 py-3 text-xs font-medium text-gray-400 uppercase tracking-wide">{tr('o.status')}</th>
                   <th className="px-5 py-3" />
                 </tr>
               </thead>
@@ -338,7 +345,7 @@ export default function CoachAthleteOverview({ athletes }) {
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-1.5">
                         <StatusDot status={athlete.status} />
-                        <span className="text-xs text-gray-500 capitalize">{athlete.status === 'green' ? 'Active' : athlete.status === 'yellow' ? 'Due soon' : 'Overdue'}</span>
+                        <span className="text-xs text-gray-500 capitalize">{athlete.status === 'green' ? tr('o.active') : athlete.status === 'yellow' ? tr('o.due') : tr('o.overdue')}</span>
                       </div>
                     </td>
                     <td className="px-5 py-3">
@@ -347,13 +354,13 @@ export default function CoachAthleteOverview({ athletes }) {
                           onClick={() => { setSelectedAthleteId(athlete._id); navigate(`/dashboard/${athlete._id}`); }}
                           className="text-xs text-[#767EB5] hover:underline font-medium whitespace-nowrap"
                         >
-                          Dashboard
+                          {tr('o.dashboard')}
                         </button>
                         <button
                           onClick={() => { setSelectedAthleteId(athlete._id); navigate(`/testing/${athlete._id}`); }}
                           className="text-xs text-gray-500 hover:underline whitespace-nowrap"
                         >
-                          Tests
+                          {tr('o.tests')}
                         </button>
                       </div>
                     </td>

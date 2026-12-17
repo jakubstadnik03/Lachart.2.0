@@ -19,6 +19,7 @@ import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { paceToViewer, paceFromViewer, viewerPaceSuffix } from '../../utils/viewerUnits';
 import { parseWorkoutText } from '../../utils/workoutText';
 import { zoneTargetFromThresholds, TOP_FACTOR } from '../../utils/trainingZoneBounds';
+import { useTranslation } from '../../i18n';
 import { PlusIcon, TrashIcon, ChevronDownIcon, ChevronUpIcon,
          ArrowPathIcon, XMarkIcon, Bars3Icon } from '@heroicons/react/24/outline';
 
@@ -289,8 +290,13 @@ export function materializeParsedWorkout(items, { context = {}, nextId }) {
       // A warm-up written as a distance stays a distance. It used to be
       // converted to an estimated duration here, so "3 km build" came back as
       // 5 × 2:31 and the kilometres the athlete had typed were gone.
+      // A build with a recovery between the steps, or any build in a lactate
+      // test, is a ladder of work stages, not a warm-up: the stages were
+      // listed as "Warmup 1…6" and drawn in warm-up colours.
+      const rec = it.build.rec || null;
+      const isLadder = Boolean(rec) || context?.sport === 'lactate';
       const spec = {
-        rampType: 'warmup',
+        rampType: isLadder ? 'work' : 'warmup',
         count: it.build.count,
         from: { type: 'zone', value: 1 },
         to: it.build.to || { type: 'zone', value: 3 },
@@ -299,8 +305,18 @@ export function materializeParsedWorkout(items, { context = {}, nextId }) {
           : { durationSeconds: it.build.secs || 180 }),
       };
       const gid = nextId();
-      buildRampSteps(spec, context).forEach((st, i) => {
-        out.push({ ...st, clientId: nextId(), groupId: gid, ...(i === 0 ? { isGroupHeader: true, groupRepeat: 1, rampSpec: spec } : {}) });
+      const ramp = buildRampSteps(spec, context);
+      ramp.forEach((st, i) => {
+        out.push({
+          ...st,
+          ...(isLadder ? { label: `Stage ${i + 1}` } : {}),
+          clientId: nextId(),
+          groupId: gid,
+          // The ramp spec cannot describe the pauses, so a ladder with
+          // recoveries is kept as ordinary steps (see rampSpecOf).
+          ...(i === 0 ? { isGroupHeader: true, groupRepeat: 1, ...(rec ? {} : { rampSpec: spec }) } : {}),
+        });
+        if (rec && i < ramp.length - 1) out.push({ ...withTime(rec), groupId: gid });
       });
     }
   });
@@ -335,6 +351,7 @@ function normalizeReorderId(id) {
 }
 
 function DragHandle({ dragHandleProps = {}, label = 'Drag to reorder' }) {
+  const { t: tr } = useTranslation('planner');
   const { onDragStart, onDragEnd, onTouchStart, ...rest } = dragHandleProps;
   return (
     <div
@@ -348,8 +365,8 @@ function DragHandle({ dragHandleProps = {}, label = 'Drag to reorder' }) {
       }}
       className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-400 shrink-0 touch-none select-none flex items-center justify-center w-8 h-8 -ml-1"
       style={{ touchAction: 'none' }}
-      title={label}
-      aria-label={label}
+      title={label === 'Drag to reorder' ? tr('builder.dragToReorder') : label}
+      aria-label={label === 'Drag to reorder' ? tr('builder.dragToReorder') : label}
     >
       <Bars3Icon className="w-5 h-5" />
     </div>
@@ -357,6 +374,7 @@ function DragHandle({ dragHandleProps = {}, label = 'Drag to reorder' }) {
 }
 
 function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete }) {
+  const { t: tr } = useTranslation('planner');
   return (
     <div className="flex items-center gap-0.5 shrink-0">
       <div className="flex flex-col border border-slate-100 rounded-lg overflow-hidden bg-slate-50">
@@ -365,7 +383,7 @@ function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete }) {
           onClick={onMoveUp}
           disabled={index <= 0}
           className="w-8 h-7 flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-25"
-          aria-label="Move up"
+          aria-label={tr('builder.moveUp')}
         >
           <ChevronUpIcon className="w-4 h-4" />
         </button>
@@ -375,7 +393,7 @@ function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete }) {
           onClick={onMoveDown}
           disabled={index >= total - 1}
           className="w-8 h-7 flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-25"
-          aria-label="Move down"
+          aria-label={tr('builder.moveDown')}
         >
           <ChevronDownIcon className="w-4 h-4" />
         </button>
@@ -384,7 +402,7 @@ function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete }) {
         type="button"
         onClick={onDelete}
         className="w-8 h-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors flex items-center justify-center"
-        aria-label="Delete step"
+        aria-label={tr('builder.deleteStep')}
       >
         <TrashIcon className="w-4 h-4" />
       </button>
@@ -601,6 +619,7 @@ export function blockForStep(steps, step) {
 }
 
 function PaletteBlock({ block, onAdd, onDragStart, onDragEnd }) {
+  const { t: tr } = useTranslation('planner');
   const [count, setCount] = useState(block.steps ?? 1);
   const adjustable = block.minSteps != null && block.maxSteps != null;
   const bars = paletteShape(block.key, count);
@@ -620,7 +639,7 @@ function PaletteBlock({ block, onAdd, onDragStart, onDragEnd }) {
         }}
         onDragEnd={() => onDragEnd?.()}
         onClick={() => onAdd(block.key, count)}
-        title={`${block.label} — ${block.hint}. Click to add, or drag into the workout.`}
+        title={tr('builder.paletteTitle', { label: tr(`blocks.${block.key}`), hint: tr(`paletteHints.${block.key}`) })}
         className="w-full rounded-xl border border-slate-200 bg-white px-2 pt-2 pb-1.5 text-left hover:border-primary hover:shadow-sm active:cursor-grabbing cursor-grab transition-all"
       >
         <div className="flex items-end gap-[2px] h-9 mb-1.5" aria-hidden>
@@ -629,20 +648,20 @@ function PaletteBlock({ block, onAdd, onDragStart, onDragEnd }) {
               style={{ height: `${Math.round(h * 100)}%`, backgroundColor: color, opacity: 0.85 }}/>
           ))}
         </div>
-        <div className="text-[11px] font-semibold text-slate-700 leading-tight">{block.label}</div>
+        <div className="text-[11px] font-semibold text-slate-700 leading-tight">{tr(`blocks.${block.key}`)}</div>
       </button>
 
       {adjustable && (
         <div className="mt-1 flex items-center justify-center gap-1">
-          <button type="button" aria-label={`One step fewer in ${block.label}`}
+          <button type="button" aria-label={tr('builder.stepFewerIn', { label: tr(`blocks.${block.key}`) })}
             disabled={count <= block.minSteps} onClick={() => nudge(-1)}
             className="w-6 h-6 rounded-md border border-slate-200 text-slate-500 text-sm font-bold leading-none hover:bg-slate-50 disabled:text-slate-300">
             −
           </button>
           <span className="text-[10px] text-slate-500 tabular-nums min-w-[52px] text-center">
-            {count} {block.unitLabel || (count === 1 ? 'step' : 'steps')}
+            {block.unitLabel ? tr('builder.perRep', { count }) : tr('builder.stepsCount', { count })}
           </span>
-          <button type="button" aria-label={`One step more in ${block.label}`}
+          <button type="button" aria-label={tr('builder.stepMoreIn', { label: tr(`blocks.${block.key}`) })}
             disabled={count >= block.maxSteps} onClick={() => nudge(1)}
             className="w-6 h-6 rounded-md border border-slate-200 text-slate-500 text-sm font-bold leading-none hover:bg-slate-50 disabled:text-slate-300">
             +
@@ -1358,6 +1377,7 @@ export function targetTypesFor(sport) {
 
 // ─── Workout Preview Chart – hover tooltips, power labels, drag-to-resize ────
 export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStepPower, onStepMove }) {
+  const { t: tr } = useTranslation('planner');
   const svgRef = useRef(null);
   const [hoveredInfo, setHoveredInfo]   = useState(null);
   const [dragState,   setDragState]     = useState(null);  // { clientId, startX, startDur, initTotal, svgPxW }
@@ -1451,7 +1471,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
   }, [powerDrag, onStepPower]);
 
   if (!total || expanded.length === 0) return (
-    <div className="flex items-center justify-center h-24 text-xs text-slate-300">Add steps to see the workout preview</div>
+    <div className="flex items-center justify-center h-24 text-xs text-slate-300">{tr('chart.empty')}</div>
   );
 
   const W = SVG_W, H = SVG_H;
@@ -1711,7 +1731,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
               {hoveredBlock && (
                 <div className="px-3 pt-2.5 pb-1 border-b border-slate-100">
                   <div className="text-xs font-bold text-slate-800 mb-1.5">
-                    {hoveredBlock.label || 'Block'} in {hoveredBlock.steps.length} step{hoveredBlock.steps.length === 1 ? '' : 's'}
+                    {tr('chart.blockInSteps', { count: hoveredBlock.steps.length, label: BLOCK_LABELS[hoveredBlock.blockKind] ? tr(`blocks.${hoveredBlock.blockKind}`) : hoveredBlock.reps > 1 ? tr('blocks.intervals') : tr('blocks.generic') })}
                     {hoveredBlock.reps > 1 ? ` · ${hoveredBlock.reps}×` : ''}
                   </div>
                   <div className="max-h-[168px] overflow-y-auto -mx-1 px-1">
@@ -1742,7 +1762,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
                     })}
                   </div>
                   <div className="text-[10px] text-slate-400 mt-1.5 mb-0.5">
-                    Starting at {fmtShort(hoveredBlock.startSec)} · ending at {fmtShort(hoveredBlock.endSec)}
+                    {tr('chart.startEnd', { start: fmtShort(hoveredBlock.startSec), end: fmtShort(hoveredBlock.endSec) })}
                   </div>
                 </div>
               )}
@@ -1750,7 +1770,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: stepCol.bg }}/>
                   <span className="text-xs font-bold capitalize" style={{ color: stepCol.text }}>
-                    {hoveredInfo.s.label || hoveredInfo.s.stepType}
+                    {hoveredInfo.s.label || tr(`stepTypes.${hoveredInfo.s.stepType}`, { defaultValue: hoveredInfo.s.stepType })}
                   </span>
                 </div>
                 <div className="flex items-center gap-3 text-xs">
@@ -1762,13 +1782,13 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
                       <>
                         {showDist && (
                           <div className="text-center">
-                            <div className="text-[10px] text-slate-400 font-medium">Distance</div>
+                            <div className="text-[10px] text-slate-400 font-medium">{tr('common:metrics.distance')}</div>
                             <div className="font-bold text-slate-800 text-sm">{fmtDistance(distM)}</div>
                           </div>
                         )}
                         <div className="text-center">
                           <div className="text-[10px] text-slate-400 font-medium">
-                            {showDist ? 'Duration' : (hoveredInfo.s.durationType === 'distance' ? 'Distance' : 'Duration')}
+                            {showDist ? tr('common:metrics.duration') : (hoveredInfo.s.durationType === 'distance' ? tr('common:metrics.distance') : tr('common:metrics.duration'))}
                           </div>
                           <div className="font-bold text-slate-800 text-sm">
                             {showDist
@@ -1787,7 +1807,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
                     return (
                       <div className="text-center border-l border-slate-100 pl-3">
                         <div className="text-[10px] text-slate-400 font-medium">
-                          {paceInfo ? 'Pace' : 'Power'}
+                          {paceInfo ? tr('common:metrics.pace') : tr('common:metrics.power')}
                         </div>
                         <div className="font-bold text-sm" style={{ color: stepCol.bg }}>{hoveredInfo.powerLabel}</div>
                         {paceInfo
@@ -1829,6 +1849,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
 
 // ─── Workout Summary (duration, TSS, zone time) ──────────────────────────────
 function WorkoutSummary({ steps, context }) {
+  const { t: tr } = useTranslation('planner');
   const { ftp = 250, lt1Power, lt2Power, cyclingZones, sport } = context;
   const isDistSport = sport === 'run' || sport === 'swim';
   // Prefer profile lt1/lt2, then explicit context values, then calculated fallback
@@ -1856,16 +1877,16 @@ function WorkoutSummary({ steps, context }) {
 
   const summaryTiles = isDistSport
     ? [
-        ['Distance', stats.totalDist > 0 ? fmtDistance(stats.totalDist) : '—'],
-        ['Duration', fmtShort(stats.totalSecs)],
-        ['Est. TSS', `~${stats.tss}`],
-        ['Work time', fmtShort(stats.workSecs)],
+        [tr('common:metrics.distance'), stats.totalDist > 0 ? fmtDistance(stats.totalDist) : '—'],
+        [tr('common:metrics.duration'), fmtShort(stats.totalSecs)],
+        [tr('modal.estTss'), `~${stats.tss}`],
+        [tr('modal.workTime'), fmtShort(stats.workSecs)],
       ]
     : [
-        ['Duration', fmtShort(stats.totalSecs)],
-        ['Est. TSS', `~${stats.tss}`],
-        ['Work time', fmtShort(stats.workSecs)],
-        ['Avg power', stats.avgPower ? `~${stats.avgPower} W` : '—'],
+        [tr('common:metrics.duration'), fmtShort(stats.totalSecs)],
+        [tr('modal.estTss'), `~${stats.tss}`],
+        [tr('modal.workTime'), fmtShort(stats.workSecs)],
+        [tr('modal.avgPower'), stats.avgPower ? `~${stats.avgPower} W` : '—'],
       ];
 
   return (
@@ -1885,9 +1906,9 @@ function WorkoutSummary({ steps, context }) {
         {stats.lt2Zone  > 0 && <div style={{ width:`${(stats.lt2Zone/T)*100}%`,  backgroundColor:'#f87171' }}/>}
       </div>
       <div className="flex justify-between mt-1 text-[9px]">
-        <span className="text-blue-400">Below LT1: {fmtShort(stats.belowLt1)}</span>
-        <span className="text-amber-400">LT1-LT2: {fmtShort(stats.lt1Zone)}</span>
-        <span className="text-red-400">Above LT2: {fmtShort(stats.lt2Zone)}</span>
+        <span className="text-blue-400">{tr('chart.belowLt1', { time: fmtShort(stats.belowLt1) })}</span>
+        <span className="text-amber-400">{tr('chart.betweenLt', { time: fmtShort(stats.lt1Zone) })}</span>
+        <span className="text-red-400">{tr('chart.aboveLt2', { time: fmtShort(stats.lt2Zone) })}</span>
       </div>
     </div>
   );
@@ -1941,6 +1962,7 @@ function formatIntervalStepLabel(durMode, durStr, distStr) {
  * inputs keep their focus and selection while you type.
  */
 function TargetRow({ context, label, color, dur, setDur, dist, setDist, durMode, setDurMode, target, setTarget }) {
+  const { t: tr } = useTranslation('planner');
   const canDist = context.sport === 'run' || context.sport === 'swim';
   const isDistMode = canDist && durMode === 'distance';
   const showOverride = ['lt1', 'lt2', 'zone', 'percent_ftp', 'percent_lt1', 'percent_lt2'].includes(target.type);
@@ -1963,18 +1985,18 @@ function TargetRow({ context, label, color, dur, setDur, dist, setDist, durMode,
         <button
           type="button"
           onClick={() => setDurMode(isDistMode ? 'time' : 'distance')}
-          title={isDistMode ? 'Switch to time' : 'Switch to distance'}
+          title={isDistMode ? tr('builder.switchToTime') : tr('builder.switchToDistance')}
           className={`text-[10px] font-bold px-2 py-1 rounded-lg border transition-all ${
             isDistMode ? 'bg-sky-50 border-sky-300 text-sky-600' : 'border-slate-200 text-slate-500'
           }`}
         >
-          {isDistMode ? 'dist' : 'time'}
+          {isDistMode ? tr('builder.modeDist') : tr('builder.modeTime')}
         </button>
       )}
       <span className="text-xs text-slate-400">@</span>
       <select value={target.type} onChange={e=>setTarget({type:e.target.value, value:target.value||4, override:undefined})}
         className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none">
-        {TARGET_TYPES.filter(t=>t.value!=='open').map(tt=><option key={tt.value} value={tt.value}>{tt.label}</option>)}
+        {TARGET_TYPES.filter(t=>t.value!=='open').map(tt=><option key={tt.value} value={tt.value}>{tr(`targetTypes.${tt.value}`)}</option>)}
       </select>
       {target.type==='zone' && (
         <select value={target.value||4} onChange={e=>setTarget({...target,value:Number(e.target.value),override:undefined})}
@@ -2019,7 +2041,7 @@ function TargetRow({ context, label, color, dur, setDur, dist, setDist, durMode,
           {hasOverride && (
             <button
               onClick={() => setTarget({ ...target, override: undefined })}
-              title="Reset to calculated value"
+              title={tr('builder.resetCalculated')}
               className="text-[10px] text-slate-400 hover:text-violet-600 leading-none"
             >↺</button>
           )}
@@ -2033,6 +2055,7 @@ function TargetRow({ context, label, color, dur, setDur, dist, setDist, durMode,
 }
 
 function QuickIntervalAdder({ context, onAdd, open: openProp, onOpenChange }) {
+  const { t: tr } = useTranslation('planner');
   const isDistSport = context.sport === 'run' || context.sport === 'swim';
   const [openInternal, setOpenInternal] = useState(false);
   const open = openProp ?? openInternal;
@@ -2084,7 +2107,7 @@ function QuickIntervalAdder({ context, onAdd, open: openProp, onOpenChange }) {
     <button onClick={()=>setOpen(true)}
       className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-violet-200 text-violet-500 text-xs font-semibold hover:bg-violet-50 hover:border-violet-300 transition-colors w-full justify-center">
       <ArrowPathIcon className="w-3.5 h-3.5"/>
-      Quick interval block
+      {tr('quick.open')}
     </button>
   );
 
@@ -2092,19 +2115,19 @@ function QuickIntervalAdder({ context, onAdd, open: openProp, onOpenChange }) {
     <div className="rounded-xl border-2 border-violet-200 bg-violet-50/30 p-3 flex flex-col gap-2.5">
       <div className="flex items-center gap-2">
         <ArrowPathIcon className="w-3.5 h-3.5 text-violet-500 shrink-0"/>
-        <span className="text-xs font-bold text-violet-700">Quick Interval Block</span>
+        <span className="text-xs font-bold text-violet-700">{tr('quick.title')}</span>
         <button onClick={()=>setOpen(false)} className="ml-auto p-0.5 rounded hover:bg-violet-100 text-slate-400 hover:text-slate-600">
           <XMarkIcon className="w-3.5 h-3.5"/>
         </button>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-slate-600 font-medium w-16 shrink-0">Repeat</span>
+        <span className="text-xs text-slate-600 font-medium w-16 shrink-0">{tr('common:metrics.repeat')}</span>
         <input type="number" min={1} max={99} step={1} value={reps} onChange={e=>setReps(Math.max(1,Number(e.target.value)))}
           className="w-14 text-xs text-center border border-violet-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-violet-400 bg-white"/>
-        <span className="text-xs text-slate-400">x times</span>
+        <span className="text-xs text-slate-400">{tr('quick.times')}</span>
       </div>
-      <TargetRow context={context} label="Work" color="text-violet-600" dur={workDur} setDur={setWorkDur} dist={workDist} setDist={setWorkDist} durMode={workDurMode} setDurMode={setWorkDurMode} target={workTarget} setTarget={setWorkTarget}/>
-      <TargetRow context={context} label="Recovery" color="text-emerald-600" dur={recDur} setDur={setRecDur} dist={recDist} setDist={setRecDist} durMode={recDurMode} setDurMode={setRecDurMode} target={recTarget} setTarget={setRecTarget}/>
+      <TargetRow context={context} label={tr('stepTypes.work')} color="text-violet-600" dur={workDur} setDur={setWorkDur} dist={workDist} setDist={setWorkDist} durMode={workDurMode} setDurMode={setWorkDurMode} target={workTarget} setTarget={setWorkTarget}/>
+      <TargetRow context={context} label={tr('stepTypes.recovery')} color="text-emerald-600" dur={recDur} setDur={setRecDur} dist={recDist} setDist={setRecDist} durMode={recDurMode} setDurMode={setRecDurMode} target={recTarget} setTarget={setRecTarget}/>
       {wSecs > 0 && (() => {
         const wW = resolveTargetWatts(workTarget, context);
         const rW = resolveTargetWatts(recTarget, context);
@@ -2115,21 +2138,21 @@ function QuickIntervalAdder({ context, onAdd, open: openProp, onOpenChange }) {
         const recLbl = rSecs > 0 ? formatIntervalStepLabel(recDurMode, recDur, recDist) : null;
         return (
           <div className="text-[10px] text-violet-500 bg-violet-50 rounded-lg px-2 py-1.5 flex items-center gap-2 flex-wrap">
-            <span>{reps} x ({workLbl} work{recLbl ? ` + ${recLbl} recovery` : ''}) = <strong>{fmtShort(reps * totalSecs)}</strong> total</span>
+            <span>{recLbl ? tr('quick.formulaRec', { reps, work: workLbl, rec: recLbl }) : tr('quick.formula', { reps, work: workLbl })} <strong>{fmtShort(reps * totalSecs)}</strong> {tr('builder.total')}</span>
             {wPace ? (
               <span className="ml-auto text-violet-600 font-semibold">~{wPace.label}{wPace.unit}</span>
             ) : avgW != null && avgW > 0 ? (
-              <span className="ml-auto text-violet-600 font-semibold">~{avgW} W avg</span>
+              <span className="ml-auto text-violet-600 font-semibold">{tr('quick.avgWatts', { watts: avgW })}</span>
             ) : null}
           </div>
         );
       })()}
       <div className="flex gap-2 justify-end pt-0.5">
-        <button onClick={()=>setOpen(false)} className="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50">Cancel</button>
+        <button onClick={()=>setOpen(false)} className="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50">{tr('common:actions.cancel')}</button>
         <button onClick={handleAdd} disabled={!wSecs||reps<1}
           className="px-4 py-1.5 text-xs font-semibold text-white bg-violet-500 hover:bg-violet-600 disabled:opacity-40 rounded-lg flex items-center gap-1.5 transition-colors">
           <PlusIcon className="w-3 h-3"/>
-          Add {reps} intervals
+          {tr('quick.addIntervals', { count: Number(reps) || 0 })}
         </button>
       </div>
     </div>
@@ -2138,6 +2161,7 @@ function QuickIntervalAdder({ context, onAdd, open: openProp, onOpenChange }) {
 
 // ─── Progressive Ramp Builder (warmup / cooldown in N steps) ─────────────────
 function QuickProgressiveAdder({ context, onAdd }) {
+  const { t: tr } = useTranslation('planner');
   const [open, setOpen] = useState(false);
   const [rampType, setRampType] = useState('warmup'); // 'warmup' | 'cooldown'
   const [steps, setSteps] = useState(4);
@@ -2181,7 +2205,7 @@ function QuickProgressiveAdder({ context, onAdd }) {
       <select value={type} onChange={e => { setType(e.target.value); setVal(type === 'zone' ? 1 : null); }}
         className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none">
         {TARGET_TYPES.filter(t => !['open','percent_ftp','percent_lt1','percent_lt2'].includes(t.value))
-          .map(tt => <option key={tt.value} value={tt.value}>{tt.label}</option>)}
+          .map(tt => <option key={tt.value} value={tt.value}>{tr(`targetTypes.${tt.value}`)}</option>)}
       </select>
       {type === 'zone' && (
         <select value={val || 1} onChange={e => setVal(Number(e.target.value))}
@@ -2205,7 +2229,7 @@ function QuickProgressiveAdder({ context, onAdd }) {
     <button onClick={() => setOpen(true)}
       className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-amber-200 text-amber-600 text-xs font-semibold hover:bg-amber-50 hover:border-amber-300 transition-colors w-full justify-center">
       <svg viewBox="0 0 14 10" className="w-3.5 h-2.5" fill="currentColor"><polygon points="0,10 14,0 14,10"/></svg>
-      Progressive ramp
+      {tr('ramp.open')}
     </button>
   );
 
@@ -2213,7 +2237,7 @@ function QuickProgressiveAdder({ context, onAdd }) {
     <div className={`rounded-xl border-2 ${col.border} ${col.bg} p-3 flex flex-col gap-2.5`}>
       <div className="flex items-center gap-2">
         <svg viewBox="0 0 14 10" className="w-3.5 h-2.5 shrink-0 text-amber-500" fill="currentColor"><polygon points="0,10 14,0 14,10"/></svg>
-        <span className={`text-xs font-bold ${col.text}`}>Progressive Ramp</span>
+        <span className={`text-xs font-bold ${col.text}`}>{tr('ramp.title')}</span>
         <button onClick={() => setOpen(false)} className="ml-auto p-0.5 rounded hover:bg-amber-100 text-slate-400 hover:text-slate-600">
           <XMarkIcon className="w-3.5 h-3.5"/>
         </button>
@@ -2224,7 +2248,7 @@ function QuickProgressiveAdder({ context, onAdd }) {
         {['warmup','cooldown'].map(t => (
           <button key={t} onClick={() => setRampType(t)}
             className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all capitalize ${rampType === t ? `${col.accent} text-white` : 'bg-white border border-slate-200 text-slate-500'}`}>
-            {t}
+            {tr(`stepTypes.${t}`)}
           </button>
         ))}
       </div>
@@ -2232,12 +2256,12 @@ function QuickProgressiveAdder({ context, onAdd }) {
       {/* Steps count + duration */}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1.5">
-          <span className="text-xs text-slate-600 font-medium shrink-0">Steps</span>
+          <span className="text-xs text-slate-600 font-medium shrink-0">{tr('builder.steps')}</span>
           <input type="number" min={2} max={10} value={steps} onChange={e => setSteps(Math.max(2, Number(e.target.value)))}
             className="w-14 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none bg-white"/>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="text-xs text-slate-600 font-medium shrink-0">Each</span>
+          <span className="text-xs text-slate-600 font-medium shrink-0">{tr('ramp.each')}</span>
           <input type="text" value={stepDur} onChange={e => setStepDur(e.target.value)} placeholder="mm:ss"
             className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none bg-white"/>
           <span className="text-[10px] text-slate-400">min</span>
@@ -2247,11 +2271,11 @@ function QuickProgressiveAdder({ context, onAdd }) {
       {/* From → To power */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500 font-medium w-10 shrink-0">Start</span>
+          <span className="text-xs text-slate-500 font-medium w-10 shrink-0">{tr('ramp.start')}</span>
           <ZoneSelect type={fromType} setType={setFromType} val={fromVal} setVal={setFromVal}/>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500 font-medium w-10 shrink-0">End</span>
+          <span className="text-xs text-slate-500 font-medium w-10 shrink-0">{tr('ramp.end')}</span>
           <ZoneSelect type={toType} setType={setToType} val={toVal} setVal={setToVal}/>
         </div>
       </div>
@@ -2259,17 +2283,17 @@ function QuickProgressiveAdder({ context, onAdd }) {
       {/* Preview */}
       {durSecs > 0 && steps >= 2 && (
         <div className={`text-[10px] ${col.text} bg-white/70 rounded-lg px-2 py-1.5 border ${col.border}`}>
-          {steps} steps × {fmtDuration(durSecs)} = <strong>{fmtShort(steps * durSecs)}</strong>
+          {tr('builder.stepsCount', { count: Number(steps) || 0 })} × {fmtDuration(durSecs)} = <strong>{fmtShort(steps * durSecs)}</strong>
           {' · '}~{Math.round(fromWatts)} W {rampType === 'warmup' ? '→' : '→'} ~{Math.round(toWatts)} W
         </div>
       )}
 
       <div className="flex gap-2 justify-end pt-0.5">
-        <button onClick={() => setOpen(false)} className="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50">Cancel</button>
+        <button onClick={() => setOpen(false)} className="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50">{tr('common:actions.cancel')}</button>
         <button onClick={handleAdd} disabled={!durSecs || steps < 2}
           className={`px-4 py-1.5 text-xs font-semibold text-white ${col.accent} hover:opacity-90 disabled:opacity-40 rounded-lg flex items-center gap-1.5 transition-colors`}>
           <PlusIcon className="w-3 h-3"/>
-          Add {steps} steps
+          {tr('ramp.addSteps', { count: Number(steps) || 0 })}
         </button>
       </div>
     </div>
@@ -2278,6 +2302,7 @@ function QuickProgressiveAdder({ context, onAdd }) {
 
 // ─── Inline power / zone editor ─────────────────────────────────────────────
 function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
+  const { t: tr } = useTranslation('planner');
   const t = value || {};
   const set = (k, v) => onChange({ ...t, [k]: v });
   const isSwim = context.sport === 'swim';
@@ -2321,7 +2346,7 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
         className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
         autoFocus
       >
-        {targetTypesFor(context.sport).map(tt => <option key={tt.value} value={tt.value}>{tt.label}</option>)}
+        {targetTypesFor(context.sport).map(tt => <option key={tt.value} value={tt.value}>{tr(`targetTypes.${tt.value}`)}</option>)}
       </select>
 
       {/* Zone picker */}
@@ -2357,7 +2382,7 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
           )}
           <button onClick={()=>set('useRange',!t.useRange)}
             className="text-[10px] text-primary border border-primary/30 rounded px-1.5 py-0.5 hover:bg-primary/10">
-            {t.useRange ? 'Single' : 'Range'}
+            {t.useRange ? tr('builder.single') : tr('builder.range')}
           </button>
         </div>
       )}
@@ -2390,24 +2415,24 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
             <>
               <input type="number" autoFocus value={t.rangeMin ? paceView(t.rangeMin) : ''} onChange={e=>set('rangeMin',paceStore(Number(e.target.value)))}
                 className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
-                placeholder={isSwim || isRun ? 'fast' : 'min W'}/>
+                placeholder={isSwim || isRun ? tr('builder.fast') : 'min W'}/>
               <span className="text-slate-400 text-xs">-</span>
               <input type="number" value={t.rangeMax ? paceView(t.rangeMax) : ''} onChange={e=>set('rangeMax',paceStore(Number(e.target.value)))}
                 className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
-                placeholder={isSwim || isRun ? 'slow' : 'max W'}/>
+                placeholder={isSwim || isRun ? tr('builder.slow') : 'max W'}/>
               <span className="text-xs text-slate-400">{unitLabel}</span>
             </>
           ) : (
             <>
               <input type="number" autoFocus value={t.value ? paceView(t.value) : ''} onChange={e=>set('value',paceStore(Number(e.target.value)))}
                 className="w-20 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
-                placeholder={isSwim || isRun ? 'mm:ss' : 'watts'}/>
+                placeholder={isSwim || isRun ? 'mm:ss' : tr('builder.wattsPlaceholder')}/>
               <span className="text-xs text-slate-400">{unitLabel}</span>
             </>
           )}
           <button onClick={()=>set('useRange',!t.useRange)}
             className="text-[10px] text-primary border border-primary/30 rounded px-1.5 py-0.5 hover:bg-primary/10">
-            {t.useRange ? 'Single' : 'Range'}
+            {t.useRange ? tr('builder.single') : tr('builder.range')}
           </button>
         </div>
       )}
@@ -2415,7 +2440,7 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
       {/* Override input for zone/lt1/lt2 — keep the label, pin custom pace/watts */}
       {isOverridable && (
         <div className="flex items-center gap-1 border-l border-primary/20 pl-2 ml-1">
-          <span className="text-[10px] text-slate-400">Override:</span>
+          <span className="text-[10px] text-slate-400">{tr('builder.override')}</span>
           <input
             type="text"
             value={overrideInput}
@@ -2428,7 +2453,7 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
           <span className="text-[10px] text-slate-400">{unitLabel}</span>
           {t.override != null && (
             <button onClick={() => { const n={...t}; delete n.override; onChange(n); setOverrideInput(''); }}
-              className="text-[10px] text-slate-400 hover:text-red-400 leading-none" title="Reset to auto">×</button>
+              className="text-[10px] text-slate-400 hover:text-red-400 leading-none" title={tr('builder.resetAuto')}>×</button>
           )}
         </div>
       )}
@@ -2443,7 +2468,7 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
       {/* Done */}
       <button onClick={onClose}
         className="ml-auto px-3 py-1 text-[10px] font-bold bg-primary text-white rounded-lg hover:opacity-90 transition-opacity">
-        Done
+        {tr('common:actions.done')}
       </button>
     </div>
   );
@@ -2451,6 +2476,7 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
 
 // ─── Single step row ────────────────────────────────────────────────────────
 function DurationStepper({ value, display, onDisplayChange, onCommit, onBump, isDistMode, distDisplay, onDistChange, onDistCommit, onToggleMode }) {
+  const { t: tr } = useTranslation('planner');
   return (
     <div className="flex items-center gap-1 shrink-0">
       <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden">
@@ -2458,7 +2484,7 @@ function DurationStepper({ value, display, onDisplayChange, onCommit, onBump, is
           type="button"
           onClick={() => onBump(-30)}
           className="px-2 py-2 text-sm font-bold text-slate-500 active:bg-slate-200 min-w-[36px]"
-          aria-label="Shorter"
+          aria-label={tr('builder.shorter')}
         >
           −
         </button>
@@ -2487,7 +2513,7 @@ function DurationStepper({ value, display, onDisplayChange, onCommit, onBump, is
           type="button"
           onClick={() => onBump(30)}
           className="px-2 py-2 text-sm font-bold text-slate-500 active:bg-slate-200 min-w-[36px]"
-          aria-label="Longer"
+          aria-label={tr('builder.longer')}
         >
           +
         </button>
@@ -2495,18 +2521,19 @@ function DurationStepper({ value, display, onDisplayChange, onCommit, onBump, is
       <button
         type="button"
         onClick={onToggleMode}
-        title={isDistMode ? 'Switch to time' : 'Switch to distance'}
+        title={isDistMode ? tr('builder.switchToTime') : tr('builder.switchToDistance')}
         className={`text-[10px] font-bold px-2 py-1.5 rounded-lg border transition-all ${
           isDistMode ? 'bg-sky-50 border-sky-300 text-sky-600' : 'border-slate-200 text-slate-500'
         }`}
       >
-        {isDistMode ? 'dist' : 'time'}
+        {isDistMode ? tr('builder.modeDist') : tr('builder.modeTime')}
       </button>
     </div>
   );
 }
 
 function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, onAddAfter = null, onMoveUp, onMoveDown, context, highlighted = false, dragHandleProps = {} }) {
+  const { t: tr } = useTranslation('planner');
   const [powerOpen, setPowerOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const col = STEP_COLORS[step.stepType] || STEP_COLORS.work;
@@ -2569,7 +2596,7 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
           >
             {STEP_TYPES.map((t) => (
               <option key={t} value={t} style={{ backgroundColor: '#fff', color: '#374151' }}>
-                {t.charAt(0).toUpperCase() + t.slice(1)}
+                {tr(`stepTypes.${t}`)}
               </option>
             ))}
           </select>
@@ -2609,7 +2636,7 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
           }`}
         >
           <span className={`text-[10px] font-bold uppercase tracking-wide ${powerOpen ? 'text-white/80' : 'text-slate-400'}`}>
-            Intensity
+            {tr('common:metrics.intensity')}
           </span>
           <span className={`text-sm font-semibold truncate ${powerOpen ? 'text-white' : 'text-slate-800'}`}>
             {step.powerTarget && step.powerTarget.type !== 'open' ? (
@@ -2627,7 +2654,7 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
                 )}
               </>
             ) : (
-              <span className={powerOpen ? 'text-white/90' : 'text-slate-400'}>Tap to set target</span>
+              <span className={powerOpen ? 'text-white/90' : 'text-slate-400'}>{tr('builder.tapToSetTarget')}</span>
             )}
           </span>
           <ChevronDownIcon className={`w-4 h-4 shrink-0 transition-transform ${powerOpen ? 'rotate-180 text-white' : 'text-slate-400'}`} />
@@ -2646,7 +2673,7 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
                 value={step.notes || ''}
                 onChange={(e) => onUpdate({ ...step, notes: e.target.value })}
                 rows={2}
-                placeholder="Coach note for this step…"
+                placeholder={tr('builder.notePlaceholder')}
                 className="w-full text-xs border border-amber-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-300 resize-none bg-white"
               />
             )}
@@ -2659,7 +2686,7 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
               onClick={() => setNoteOpen(true)}
               className="text-[11px] text-slate-400 hover:text-slate-600 text-left"
             >
-              + Add note
+              {tr('builder.addNote')}
             </button>
           )}
           {/* A copy lands right under this step — the usual way a 5×5 gets typed. */}
@@ -2668,12 +2695,12 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
               type="button"
               onClick={onDuplicate}
               className="text-[11px] text-slate-400 hover:text-slate-600 text-left inline-flex items-center gap-1"
-              title="Duplicate this interval"
+              title={tr('builder.duplicateTitle')}
             >
               <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6}>
                 <rect x="5" y="5" width="8" height="8" rx="1.5" /><path d="M3 11V4a1 1 0 0 1 1-1h7" strokeLinecap="round" />
               </svg>
-              Duplicate interval
+              {tr('builder.duplicateInterval')}
             </button>
           )}
           {onAddAfter && (
@@ -2681,12 +2708,12 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
               type="button"
               onClick={onAddAfter}
               className="text-[11px] text-slate-400 hover:text-slate-600 text-left inline-flex items-center gap-1"
-              title="Add a new step after this one"
+              title={tr('builder.addAfterTitle')}
             >
               <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8}>
                 <path d="M8 3v10M3 8h10" strokeLinecap="round" />
               </svg>
-              Add after
+              {tr('builder.addAfter')}
             </button>
           )}
         </div>
@@ -2788,6 +2815,7 @@ function RecipeTarget({ value, onChange }) {
 }
 
 function SessionRecipeForm({ sport, onBuild, onDraft }) {
+  const { t: tr } = useTranslation('planner');
   const units = recipeUnitsFor(sport);
   const [warm, setWarm] = useState({ on: true, qty: 15, unit: 'min', target: 'zone1', build: false, buildTo: 'zone3' });
   const [sets, setSets] = useState([{ reps: 4, qty: 10, unit: 'min', target: 'lt2', recQty: 2, recUnit: 'min', recTarget: 'zone1' }]);
@@ -2808,20 +2836,20 @@ function SessionRecipeForm({ sport, onBuild, onDraft }) {
       <div className="flex items-center gap-2 flex-wrap">
         <label className={`${label} flex items-center gap-1.5 cursor-pointer`}>
           <input type="checkbox" checked={warm.on} onChange={(e) => setWarm({ ...warm, on: e.target.checked })} className="accent-primary" />
-          Warm-up
+          {tr('common:metrics.warmup')}
         </label>
         <RecipeLength qty={warm.qty} unit={warm.unit} units={units} onChange={(p) => setWarm({ ...warm, ...p })} />
         {!warm.build && <><span className="text-xs text-slate-400">@</span><RecipeTarget value={warm.target} onChange={(v) => setWarm({ ...warm, target: v })} /></>}
         <label className="inline-flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer ml-1">
           <input type="checkbox" checked={warm.build} onChange={(e) => setWarm({ ...warm, build: e.target.checked })} className="accent-primary" />
-          build up to
+          {tr('composer.buildUpTo')}
         </label>
         {warm.build && <RecipeTarget value={warm.buildTo} onChange={(v) => setWarm({ ...warm, buildTo: v })} />}
       </div>
 
       {sets.map((set, i) => (
         <div key={i} className="flex items-center gap-2 flex-wrap">
-          <span className={label}>{i === 0 ? 'Main set' : `Set ${i + 1}`}</span>
+          <span className={label}>{i === 0 ? tr('composer.mainSet') : tr('composer.setN', { n: i + 1 })}</span>
           <span className="inline-flex items-center gap-1">
             <input type="number" min="1" value={set.reps} onChange={(e) => patchSet(i, { reps: e.target.value })} className={recipeInput} />
             <span className="text-xs text-slate-400">×</span>
@@ -2829,11 +2857,11 @@ function SessionRecipeForm({ sport, onBuild, onDraft }) {
           <RecipeLength qty={set.qty} unit={set.unit} units={units} onChange={(p) => patchSet(i, p)} />
           <span className="text-xs text-slate-400">@</span>
           <RecipeTarget value={set.target} onChange={(v) => patchSet(i, { target: v })} />
-          <span className="text-xs text-slate-400 ml-1">rec</span>
+          <span className="text-xs text-slate-400 ml-1">{tr('composer.rec')}</span>
           <RecipeLength qty={set.recQty} unit={set.recUnit} units={units} onChange={(p) => patchSet(i, { recQty: p.qty ?? set.recQty, recUnit: p.unit ?? set.recUnit })} />
           {sets.length > 1 && (
             <button type="button" onClick={() => setSets((prev) => prev.filter((_, j) => j !== i))}
-              className="text-slate-300 hover:text-red-500 p-1" title="Remove set">
+              className="text-slate-300 hover:text-red-500 p-1" title={tr('composer.removeSet')}>
               <XMarkIcon className="w-4 h-4" />
             </button>
           )}
@@ -2842,13 +2870,13 @@ function SessionRecipeForm({ sport, onBuild, onDraft }) {
       <button type="button"
         onClick={() => setSets((prev) => [...prev, { ...prev[prev.length - 1] }])}
         className="self-start text-[11px] font-semibold text-slate-500 hover:text-slate-700 pl-[5.5rem]">
-        + Add set
+        {tr('composer.addSet')}
       </button>
 
       <div className="flex items-center gap-2 flex-wrap">
         <label className={`${label} flex items-center gap-1.5 cursor-pointer`}>
           <input type="checkbox" checked={cool.on} onChange={(e) => setCool({ ...cool, on: e.target.checked })} className="accent-primary" />
-          Cool-down
+          {tr('common:metrics.cooldown')}
         </label>
         <RecipeLength qty={cool.qty} unit={cool.unit} units={units} onChange={(p) => setCool({ ...cool, ...p })} />
         <span className="text-xs text-slate-400">@</span>
@@ -2858,7 +2886,7 @@ function SessionRecipeForm({ sport, onBuild, onDraft }) {
       <div className="flex justify-end">
         <button type="button" onClick={() => onBuild(items)} disabled={!items.length}
           className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-primary hover:opacity-90 disabled:opacity-40">
-          Build steps
+          {tr('composer.buildSteps')}
         </button>
       </div>
     </div>
@@ -2870,7 +2898,12 @@ function SessionRecipeForm({ sport, onBuild, onDraft }) {
  * way a coach writes it on a whiteboard — "15min WU + 4x10min LT2 2min rec
  * + 10min CD". Both end as the same steps.
  */
+/** Default step test: six 4-minute stages from easy to above LT2, a minute
+ *  between them for the blood sample. Used to seed the composer for a test. */
+export const LACTATE_TEST_PROTOCOL_TEXT = '10min WU + 6x4min build Z5 1min rec + 10min CD';
+
 function SessionComposer({ context, sport, onAdd, onDraft, defaultOpen }) {
+  const { t: tr } = useTranslation('planner');
   // React renders the children of a <details> whether or not it is open — the
   // browser only hides them. So the recipe form stayed mounted while collapsed
   // and kept pushing its DEFAULT recipe into the preview: a coach opened a
@@ -2881,12 +2914,16 @@ function SessionComposer({ context, sport, onAdd, onDraft, defaultOpen }) {
   // athlete's LT2 is 2.2 km. Mounting the body only while open means closing
   // the composer unmounts the form, and its cleanup clears the draft.
   const [open, setOpen] = useState(Boolean(defaultOpen));
-  const [mode, setMode] = useState('form');
-  const [text, setText] = useState('');
+  // A lactate test is a step ladder, which the fill-in form (warm-up, sets,
+  // cool-down) cannot describe — it offered 4×10 min LT2 for a test. Start a
+  // test in the typed mode with a standard protocol instead.
+  const isTest = sport === 'lactate';
+  const [mode, setMode] = useState(isTest ? 'text' : 'form');
+  const [text, setText] = useState(isTest ? LACTATE_TEST_PROTOCOL_TEXT : '');
   const [warnings, setWarnings] = useState([]);
   const add = (items, parseWarnings = []) => {
     const steps = materializeParsedWorkout(items, { context, nextId: uid });
-    setWarnings(steps.length ? parseWarnings : [...parseWarnings, 'Nothing to build — give each step a time or a distance.']);
+    setWarnings(steps.length ? parseWarnings : [...parseWarnings, tr('composer.nothingToBuild')]);
     if (steps.length) onAdd(steps);
     return steps.length > 0;
   };
@@ -2915,14 +2952,14 @@ function SessionComposer({ context, sport, onAdd, onDraft, defaultOpen }) {
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}
       className="rounded-xl border border-slate-100 bg-slate-50/50 open:bg-white open:border-slate-200">
       <summary className="px-3 py-2.5 text-xs font-semibold text-slate-500 cursor-pointer list-none flex items-center justify-between">
-        <span>Compose the session</span>
+        <span>{tr('composer.title')}</span>
         <ChevronDownIcon className="w-4 h-4 text-slate-400" />
       </summary>
       {open && (
       <div className="px-3 pb-3 flex flex-col gap-3 border-t border-slate-100 pt-2.5">
         <div className="inline-flex self-start items-center gap-0.5 p-0.5 rounded-lg bg-slate-100">
-          {tab('form', 'Fill in')}
-          {tab('text', 'Type it')}
+          {tab('form', tr('composer.fillIn'))}
+          {tab('text', tr('composer.typeIt'))}
         </div>
         {mode === 'form' ? (
           <SessionRecipeForm sport={sport} onBuild={(items) => { draft(null); add(items); }} onDraft={draft} />
@@ -2937,10 +2974,10 @@ function SessionComposer({ context, sport, onAdd, onDraft, defaultOpen }) {
               className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none bg-white"
             />
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] text-slate-400">WU/CD, 4x…, LT1, LT2, Z1–Z5, 90%, 250W, build, easy, rest · {unitsHint} for distance</span>
+              <span className="text-[11px] text-slate-400">{tr('composer.syntaxHint', { units: unitsHint })}</span>
               <button type="button" onClick={buildFromText} disabled={!text.trim()}
                 className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-primary hover:opacity-90 disabled:opacity-40">
-                Build steps
+                {tr('composer.buildSteps')}
               </button>
             </div>
           </>
@@ -2959,7 +2996,8 @@ function SessionComposer({ context, sport, onAdd, onDraft, defaultOpen }) {
 // ═══════════════════════════════════════════════════════════════════════════
 // Main WorkoutBuilder
 // ═══════════════════════════════════════════════════════════════════════════
-export default function WorkoutBuilder({ initialSteps = [], context = {}, sport = 'bike', onChange, stickyPreview = true }) {
+export default function WorkoutBuilder({ initialSteps = [], context = {}, sport = 'bike', onChange, onDraftChange, stickyPreview = true }) {
+  const { t: tr } = useTranslation('planner');
   const [steps, setSteps] = useState(initialSteps.length > 0 ? initialSteps : []);
   const [quickBlocksOpen, setQuickBlocksOpen] = useState(false);
   const [quickIntervalOpen, setQuickIntervalOpen] = useState(false);
@@ -3106,6 +3144,16 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
   // Steps the composer is still describing: drawn behind the real ones so the
   // chart answers "is this the session I meant" while it is still a question.
   const [draftSteps, setDraftSteps] = useState(null);
+  // The parent saves `steps`, but on a fresh session the chart shows only the
+  // composer's draft (it is pre-filled, so it draws the moment the builder
+  // opens). Saving then sent `steps: []` — an empty session behind a chart of
+  // 4×10 min LT2. Report the draft so the parent can save what was on screen.
+  const onDraftChangeRef = useRef(onDraftChange);
+  onDraftChangeRef.current = onDraftChange;
+  useEffect(() => {
+    onDraftChangeRef.current?.(draftSteps?.length ? draftSteps : null);
+  }, [draftSteps]);
+  useEffect(() => () => onDraftChangeRef.current?.(null), []);
   const duplicateStep = (idx) => notify(duplicateStepAt(steps, idx, uid));
   const addAfterStep = (idx) => notify(addStepAfter(steps, idx, uid));
   const moveStep = (idx, dir) => {
@@ -3241,13 +3289,17 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
   const updateGroupRepeat = (gid,reps) => notify(steps.map(s=>s.groupId===gid&&s.isGroupHeader?{...s,groupRepeat:reps}:s));
 
   const totalSecs = useMemo(() => totalDuration(steps), [steps]);
+  // With nothing built yet the chart shows only the draft, and that draft is
+  // what gets saved — so the total describes it instead of reading "0:00".
+  const labelSteps = useMemo(() => (steps.length ? steps : (draftSteps || [])), [steps, draftSteps]);
   const previewTotalLabel = useMemo(() => {
+    const secs = steps.length ? totalSecs : totalDuration(labelSteps);
     if (ctx.sport === 'run' || ctx.sport === 'swim') {
-      const dist = expandSteps(steps).reduce((sum, s) => sum + resolveStepDistanceMeters(s, ctx), 0);
-      if (dist > 0) return `${fmtDistance(dist)} · ${fmtDuration(totalSecs)}`;
+      const dist = expandSteps(labelSteps).reduce((sum, s) => sum + resolveStepDistanceMeters(s, ctx), 0);
+      if (dist > 0) return `${fmtDistance(dist)} · ${fmtDuration(secs)}`;
     }
-    return `${fmtDuration(totalSecs)} total`;
-  }, [steps, ctx, totalSecs]);
+    return tr('builder.durationTotal', { duration: fmtDuration(secs) });
+  }, [steps, labelSteps, ctx, totalSecs, tr]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -3257,7 +3309,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
         : ''}>
         <div className="rounded-xl border border-slate-100 bg-white p-3 shadow-xs">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Workout Preview</span>
+            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">{tr('builder.preview')}</span>
             <span className="text-[10px] text-slate-400">{previewTotalLabel}</span>
           </div>
           {/* A draft is flagged, not merged: drawn as the same bars it would
@@ -3269,7 +3321,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
           <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
             {Object.entries(STEP_COLORS).map(([k,v])=>(
               <span key={k} className="flex items-center gap-1 text-[10px] text-slate-500">
-                <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{backgroundColor:v.bg}}/>{k}
+                <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{backgroundColor:v.bg}}/>{tr(`stepLegend.${k}`)}
               </span>
             ))}
             {(() => {
@@ -3308,7 +3360,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
         className="rounded-xl border border-slate-100 bg-slate-50/50 open:bg-white open:border-slate-200"
       >
         <summary className="px-3 py-2.5 text-xs font-semibold text-slate-500 cursor-pointer list-none flex items-center justify-between">
-          <span>Quick add blocks</span>
+          <span>{tr('builder.quickAdd')}</span>
           <ChevronDownIcon className="w-4 h-4 text-slate-400" />
         </summary>
         <div className="px-3 pb-3 flex flex-col gap-2 border-t border-slate-100">
@@ -3326,13 +3378,13 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
       <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-semibold text-slate-500">
-            <span className="sm:hidden">Tap a block to add it</span>
-            <span className="hidden sm:inline">Click or drag blocks to build the workout</span>
+            <span className="sm:hidden">{tr('builder.tapBlock')}</span>
+            <span className="hidden sm:inline">{tr('builder.clickOrDrag')}</span>
           </span>
           {steps.length > 0 && (
             <button type="button" onClick={() => notify([])}
               className="text-xs font-semibold text-slate-400 hover:text-red-500 px-2 py-1 rounded-lg hover:bg-red-50">
-              Clear blocks
+              {tr('builder.clearBlocks')}
             </button>
           )}
         </div>
@@ -3359,7 +3411,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
           <div className={`text-center py-8 text-sm border-2 border-dashed rounded-xl transition-colors ${
             paletteDrag ? 'border-primary/50 bg-primary/5 text-primary' : 'border-slate-100 text-slate-300'
           }`}>
-            {paletteDrag ? 'Drop the block here' : 'Click a block above, or load a template'}
+            {paletteDrag ? tr('builder.dropHere') : tr('builder.emptyHint')}
           </div>
         )}
         {(() => {
@@ -3387,17 +3439,17 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                     <div className="flex items-center gap-2 px-3 py-2 border-b" style={{ borderColor: `${col.bg}33` }}>
                       <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: col.bg }}/>
                       <span className="text-sm font-bold" style={{ color: col.text }}>
-                        {BLOCK_LABELS[s.blockKind] || 'Block'}
+                        {BLOCK_LABELS[s.blockKind] ? tr(`blocks.${s.blockKind}`) : tr('blocks.generic')}
                       </span>
                       <span className="text-xs text-slate-500">
-                        {bIdxs.length} steps · {fmtShort(blockSecs)}
+                        {tr('builder.stepsCount', { count: bIdxs.length })} · {fmtShort(blockSecs)}
                       </span>
                       <button
                         type="button"
                         onClick={() => addStepToBlock(s.blockId)}
                         className="ml-auto flex items-center gap-1 text-xs font-semibold text-primary hover:bg-primary/5 px-2 py-1 rounded-lg"
                       >
-                        <PlusIcon className="w-3.5 h-3.5"/> Add step
+                        <PlusIcon className="w-3.5 h-3.5"/> {tr('builder.addStep')}
                       </button>
                     </div>
                     <div className="px-2 py-2 flex flex-col gap-1.5">
@@ -3459,28 +3511,28 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                       onDragStart={() => handleDragStart(dragId)}
                       onDragEnd={handleDragEnd}
                       onTouchStart={(e) => { e.stopPropagation(); handleDragStart(dragId); }}
-                      title="Drag to reorder the entire repeat block"
+                      title={tr('builder.dragRepeatBlock')}
                     >
                       <div className="flex items-center gap-2 flex-wrap">
                         <Bars3Icon className="w-5 h-5 text-slate-300 shrink-0" aria-hidden />
                         <ArrowPathIcon className="w-4 h-4 text-violet-500 shrink-0" />
                         <span className="text-sm font-bold text-violet-600">
-                          {ramp ? (ramp.rampType === 'cooldown' ? 'Cool-down ramp' : 'Warm-up ramp') : 'Repeat'}
+                          {ramp ? (ramp.rampType === 'cooldown' ? tr('builder.cooldownRamp') : tr('builder.warmupRamp')) : tr('common:metrics.repeat')}
                         </span>
                         {/* A stepper, not a bare number field: a repeat count is
                             nudged far more often than typed, and the buttons
                             work on a phone without a number keypad. */}
                         {!ramp && (
                         <div className="flex items-center gap-1 bg-white border border-violet-200 rounded-lg px-1 py-0.5" draggable={false}>
-                          <button type="button" aria-label="One repeat fewer" disabled={reps <= 1}
+                          <button type="button" aria-label={tr('builder.repeatFewer')} disabled={reps <= 1}
                             onClick={() => updateGroupRepeat(s.groupId, Math.max(1, reps - 1))}
                             className="w-7 h-7 rounded-md text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">
                             −
                           </button>
-                          <input type="number" min={1} max={99} value={reps} aria-label="Number of repeats"
+                          <input type="number" min={1} max={99} value={reps} aria-label={tr('builder.repeatCount')}
                             onChange={(e) => updateGroupRepeat(s.groupId, Math.min(99, Math.max(1, Number(e.target.value) || 1)))}
                             className="w-9 text-sm font-bold text-center text-violet-700 bg-transparent focus:outline-none"/>
-                          <button type="button" aria-label="One repeat more" disabled={reps >= 99}
+                          <button type="button" aria-label={tr('builder.repeatMore')} disabled={reps >= 99}
                             onClick={() => updateGroupRepeat(s.groupId, Math.min(99, reps + 1))}
                             className="w-7 h-7 rounded-md text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">
                             +
@@ -3494,7 +3546,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                         <div className="ml-auto flex items-center gap-1" draggable={false}>
                           <button
                             type="button"
-                            aria-label="Move this block up"
+                            aria-label={tr('builder.moveBlockUp')}
                             disabled={gIdxs[0] === 0}
                             onClick={() => moveWholeGroup(s.groupId, -1)}
                             className="w-7 h-7 rounded-md flex items-center justify-center text-violet-600 hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent"
@@ -3503,7 +3555,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                           </button>
                           <button
                             type="button"
-                            aria-label="Move this block down"
+                            aria-label={tr('builder.moveBlockDown')}
                             disabled={gIdxs[gIdxs.length - 1] === steps.length - 1}
                             onClick={() => moveWholeGroup(s.groupId, 1)}
                             className="w-7 h-7 rounded-md flex items-center justify-center text-violet-600 hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent"
@@ -3515,7 +3567,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                             onClick={() => ungroupGroup(s.groupId)}
                             className="text-xs font-semibold text-slate-400 hover:text-red-500 px-2 py-1 rounded-lg hover:bg-red-50"
                           >
-                            {ramp ? 'Split' : 'Ungroup'}
+                            {ramp ? tr('builder.split') : tr('builder.ungroup')}
                           </button>
                         </div>
                       </div>
@@ -3523,19 +3575,19 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                         <div className="pl-7 flex flex-col gap-2" draggable={false}
                           onPointerDown={(e) => e.stopPropagation()}>
                           <div className="flex items-center gap-2 flex-wrap text-xs">
-                            <span className="text-slate-500">Steps</span>
+                            <span className="text-slate-500">{tr('builder.steps')}</span>
                             <div className="flex items-center gap-1 bg-white border border-violet-200 rounded-lg px-1 py-0.5">
-                              <button type="button" aria-label="One ramp step fewer" disabled={ramp.count <= 2}
+                              <button type="button" aria-label={tr('builder.rampStepFewer')} disabled={ramp.count <= 2}
                                 onClick={() => updateRampSpec(s.groupId, { count: ramp.count - 1 })}
                                 className="w-6 h-6 rounded text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">−</button>
                               <span className="w-6 text-center font-bold text-violet-700">{ramp.count}</span>
-                              <button type="button" aria-label="One ramp step more" disabled={ramp.count >= 12}
+                              <button type="button" aria-label={tr('builder.rampStepMore')} disabled={ramp.count >= 12}
                                 onClick={() => updateRampSpec(s.groupId, { count: ramp.count + 1 })}
                                 className="w-6 h-6 rounded text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">+</button>
                             </div>
                             <span className="text-slate-500">×</span>
                             <input
-                              type="text" inputMode="numeric" aria-label="Duration of each ramp step"
+                              type="text" inputMode="numeric" aria-label={tr('builder.rampStepDuration')}
                               defaultValue={fmtDuration(ramp.durationSeconds)}
                               onBlur={(e) => {
                                 const secs = parseDuration(e.target.value);
@@ -3548,7 +3600,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                           <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500">
                             {/* Endpoints, in the units the ramp was aimed in —
                                 changing one re-interpolates every step between. */}
-                            <span>{ramp.rampType === 'cooldown' ? 'From' : 'From'}</span>
+                            <span>{ramp.rampType === 'cooldown' ? tr('builder.from') : tr('builder.from')}</span>
                             <span className="font-semibold text-slate-700">
                               {Math.round(resolveTargetWatts(ramp.from, ctx))} W
                             </span>
@@ -3556,15 +3608,15 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                             <span className="font-semibold text-slate-700">
                               {Math.round(resolveTargetWatts(ramp.to, ctx))} W
                             </span>
-                            <span className="text-slate-400">· {fmtShort(ramp.count * ramp.durationSeconds)} total</span>
+                            <span className="text-slate-400">· {tr('builder.durationTotal', { duration: fmtShort(ramp.count * ramp.durationSeconds) })}</span>
                           </div>
                           <p className="text-[11px] text-slate-400">
-                            Editing any step below turns this back into ordinary steps.
+                            {tr('builder.rampEditNote')}
                           </p>
                         </div>
                       ) : lapSecs > 0 && (
                         <div className="text-xs text-slate-500 pl-7">
-                          {fmtDuration(lapSecs)} per lap · <span className="font-semibold text-slate-700">{fmtShort(reps * lapSecs)}</span> total
+                          {tr('builder.perLap', { duration: fmtDuration(lapSecs) })} · <span className="font-semibold text-slate-700">{fmtShort(reps * lapSecs)}</span> {tr('builder.total')}
                         </div>
                       )}
                     </div>
@@ -3636,7 +3688,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
           <button onClick={groupSelected}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-50 border border-violet-200 text-violet-700 text-sm font-semibold hover:bg-violet-100 transition-colors">
             <ArrowPathIcon className="w-4 h-4"/>
-            Group {selectedIndices.size} steps as repeat block
+            {tr('builder.groupSelected', { count: selectedIndices.size })}
           </button>
         </div>
       )}
@@ -3653,7 +3705,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
               style={{ borderColor: `${STEP_COLORS[type]?.bg}99`, color: STEP_COLORS[type]?.text }}
             >
               <PlusIcon className="w-4 h-4" />
-              {type.charAt(0).toUpperCase() + type.slice(1)}
+              {tr(`stepTypes.${type}`)}
             </button>
           ))}
           <button
@@ -3668,7 +3720,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
             className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors bg-white min-h-[44px] border-violet-200 text-violet-600 hover:bg-violet-50"
           >
             <ArrowPathIcon className="w-4 h-4" />
-            Interval block
+            {tr('builder.intervalBlock')}
           </button>
         </div>
       </div>

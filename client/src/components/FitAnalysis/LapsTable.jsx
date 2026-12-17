@@ -3,6 +3,8 @@ import { formatDuration, formatDistance, formatSpeed, formatPace } from '../../u
 import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import LapsBarChart from './LapsBarChart';
 import LactateModal from './LactateModal';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
 
 function exportLapsCSV(laps, training, user) {
   if (!laps?.length) return;
@@ -57,7 +59,6 @@ const METRIC_LABELS = {
 
 // ── Interval-type colour coding (mirrors CalendarView heuristic) ──
 const LAP_TYPE_COLORS = { warmup: '#fbbf24', work: '#767EB5', recovery: '#6ee7b7', cooldown: '#38bdf8', rest: '#d1d5db' };
-const LAP_TYPE_LABELS = { warmup: 'Warm-up', work: 'Work', recovery: 'Recovery', cooldown: 'Cool-down', rest: 'Rest' };
 
 function detectLapTypeLocal(lap, index, total) {
   const it = lap?.intervalType;
@@ -78,6 +79,7 @@ function detectLapTypeLocal(lap, index, total) {
 }
 
 const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelectLapNumber = null, fullHeight = false, onOpenLactateForm = null, disableZoom = false, hideChart = false, highlightMetric = null, radarWatts = null }) => {
+  const { t: tr } = useTranslation('training');
   const [lactateModalOpen, setLactateModalOpen] = useState(false);
   const [initialLapIndex, setInitialLapIndex] = useState(null);
   const [lactateSaved, setLactateSaved] = useState(false);
@@ -234,14 +236,14 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
 
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-sm font-bold text-gray-900">
-            Laps
-            {lactateSaved && <span className="ml-2 text-xs font-normal text-green-600">✓ Saved</span>}
+            {tr('laps.title')}
+            {lactateSaved && <span className="ml-2 text-xs font-normal text-green-600">{tr('laps.saved')}</span>}
           </h3>
           <div className="flex items-center gap-2">
             <button
               onClick={() => exportLapsCSV(uniqueLaps, training, user)}
               className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors"
-              title="Export laps as CSV"
+              title={tr('laps.exportTip')}
             >
               <ArrowDownTrayIcon className="w-3.5 h-3.5" />
             </button>
@@ -252,7 +254,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
               }}
               className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-medium shadow-sm transition-colors active:bg-primary-dark"
             >
-              Add Lactate
+              {tr('laps.addLactate')}
             </button>
           </div>
         </div>
@@ -333,7 +335,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
                     <span className={`text-sm font-bold ${isSelected ? 'text-primary' : 'text-gray-500'}`}>
                       {index + 1}
                     </span>
-                    <span className="block mx-auto mt-0.5 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: lapTypeColor }} title={LAP_TYPE_LABELS[lapType]} />
+                    <span className="block mx-auto mt-0.5 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: lapTypeColor }} title={tr(`lapType.${lapType}`)} />
                   </div>
 
                   {/* Main info */}
@@ -356,7 +358,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
                       )}
                       {!isSwim && isSelected && highlightMetric && (
                         <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-bold leading-none">
-                          ⚡ Best {METRIC_LABELS[highlightMetric] || ''}
+                          {tr('laps.best', { duration: METRIC_LABELS[highlightMetric] || '' })}
                           {radarWatts > 0 && ` · ${radarWatts}W`}
                         </span>
                       )}
@@ -412,9 +414,9 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
           <div className="mb-3 flex items-start gap-2 p-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 text-xs sm:text-sm">
             <span className="text-base shrink-0" aria-hidden>🩸</span>
             <div className="flex-1">
-              <div className="font-semibold text-gray-900">Add a lactate sample to any interval</div>
+              <div className="font-semibold text-gray-900">{tr('laps.nudgeTitle')}</div>
               <p className="text-xs text-gray-600 mt-0.5">
-                Click <span className="font-semibold text-primary">+ add</span> in the Lactate column of any row below — each sample feeds straight back into your lactate curve and zones.
+                <Trans i18nKey="training:laps.nudgeBody" components={{ 0: <span className="font-semibold text-primary" /> }} />
               </p>
             </div>
           </div>
@@ -422,23 +424,23 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <h3 className="text-base sm:text-lg md:text-xl font-semibold text-gray-900">Intervals</h3>
-          {lactateSaved && <span className="text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded-full">✓ Lactate saved</span>}
+          <h3 className="text-base sm:text-lg md:text-xl font-semibold text-gray-900">{tr('intervals')}</h3>
+          {lactateSaved && <span className="text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{tr('laps.lactateSaved')}</span>}
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             onClick={() => exportLapsCSV(uniqueLaps, training, user)}
             className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors"
-            title="Export intervals as CSV"
+            title={tr('laps.exportIntervalsTip')}
           >
             <ArrowDownTrayIcon className="w-3.5 h-3.5" />
-            Export CSV
+            {tr('laps.exportCsv')}
           </button>
           <button
             onClick={() => { if (onOpenLactateForm) { onOpenLactateForm(null); } else { setLactateModalOpen(true); } }}
             className="flex-1 sm:flex-none px-3 sm:px-4 py-1.5 sm:py-2 bg-primary text-white rounded-xl hover:bg-primary-dark text-xs sm:text-sm shadow-md transition-colors"
           >
-            Add Lactate
+            {tr('laps.addLactate')}
           </button>
         </div>
       </div>
@@ -448,7 +450,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
         {['warmup', 'work', 'recovery', 'cooldown'].map((t) => (
           <span key={t} className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: LAP_TYPE_COLORS[t] }} />
-            {LAP_TYPE_LABELS[t]}
+            {tr(`lapType.${t}`)}
           </span>
         ))}
       </div>
@@ -470,20 +472,20 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
           <thead className="bg-white/80 backdrop-blur-sm sticky top-0 z-10">
             <tr>
               <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">#</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">Time</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">Distance</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">{tr('time')}</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">{tr('distance')}</th>
               <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">
-                {(isRun || isSwim) ? 'Avg Pace' : 'Avg Speed'}
+                {(isRun || isSwim) ? tr('avgPace') : tr('avgSpeed')}
               </th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">Avg HR</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">{tr('avgHr')}</th>
               {!isSwim && (
-                <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">Avg Power</th>
+                <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">{tr('avgPower')}</th>
               )}
               {isSwim && (
-                <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">Avg Cadence</th>
+                <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">{tr('avgCadence')}</th>
               )}
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">Elevation</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">Lactate</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">{tr('elevation')}</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-600 uppercase">{tr('lactate')}</th>
             </tr>
           </thead>
           <tbody className="bg-white/40 backdrop-blur-sm divide-y divide-gray-200/30">
@@ -553,7 +555,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
                 ref={(el) => { if (el) lapRefs.current[lapNumber] = el; }}
                 className={`transition-colors hover:bg-white/60 cursor-pointer ${lap.lactate ? 'bg-primary/10' : ''} ${isSelected ? 'ring-2 ring-primary/30 bg-primary/5' : ''}`}
                 style={{ borderLeft: `4px solid ${lapTypeColor}` }}
-                title={LAP_TYPE_LABELS[lapType]}
+                title={tr(`lapType.${lapType}`)}
               >
                 <td className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-gray-900">
                   <span className="inline-flex items-center gap-1.5">
@@ -574,7 +576,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
                     {power > 0 ? `${Math.round(power)} W` : '-'}
                     {isSelected && highlightMetric && (
                       <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-bold leading-none">
-                        ⚡ Best {METRIC_LABELS[highlightMetric] || ''}
+                        {tr('laps.best', { duration: METRIC_LABELS[highlightMetric] || '' })}
                         {radarWatts > 0 && ` · ${radarWatts}W`}
                       </span>
                     )}
@@ -593,9 +595,9 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
                       // Stronger styling on the empty state so it's obvious this is clickable
                       : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium cursor-pointer hover:bg-primary/20 transition-colors'}
                     onClick={(e) => { e.stopPropagation(); if (onOpenLactateForm) { onOpenLactateForm(index); } else { setInitialLapIndex(index); setLactateModalOpen(true); } }}
-                    title={lap.lactate ? undefined : 'Click to add a lactate sample for this interval'}
+                    title={lap.lactate ? undefined : tr('laps.clickAdd')}
                   >
-                    {lap.lactate ? `${lap.lactate.toFixed(1)} mmol/L` : '🩸 Add'}
+                    {lap.lactate ? `${lap.lactate.toFixed(1)} mmol/L` : tr('laps.addDrop')}
                   </span>
                 </td>
               </tr>

@@ -9,6 +9,7 @@ import {
   FORM_FITNESS_METRICS,
   TSB_STATUS_BANDS,
 } from '../../utils/formFitnessMetrics';
+import tc from '../../i18n/content';
 
 const SWIPE_THRESHOLD = 90;
 const SWIPE_VEL_THRESHOLD = 400;
@@ -109,7 +110,7 @@ export default function FormFitnessHelpSheet({ open, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Form and Fitness explained"
+      aria-label={tc('Form and Fitness explained')}
       onClick={triggerClose}
       onTouchStart={(e) => e.stopPropagation()}
       onTouchMove={(e) => e.stopPropagation()}
@@ -193,13 +194,13 @@ export default function FormFitnessHelpSheet({ open, onClose }) {
             cursor: 'grab',
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#0A0E1A' }}>Form &amp; Fitness</h2>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#0A0E1A' }}>{tc('Form & Fitness')}</h2>
           <button
             type="button"
             onClick={triggerClose}
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
-            aria-label="Close"
+            aria-label={tc('Close')}
             style={{
               width: 32,
               height: 32,
@@ -231,7 +232,7 @@ export default function FormFitnessHelpSheet({ open, onClose }) {
           }}
         >
           <p style={{ margin: '0 0 16px', fontSize: 13, lineHeight: 1.55, color: '#4B5563' }}>
-            {FORM_FITNESS_INTRO}
+            {tc(FORM_FITNESS_INTRO)}
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
@@ -246,19 +247,19 @@ export default function FormFitnessHelpSheet({ open, onClose }) {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                  <span style={{ fontSize: 14, fontWeight: 800, color: m.color }}>{m.label}</span>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: m.color }}>{tc(m.label)}</span>
                   <span style={{ fontSize: 11, fontWeight: 700, color: '#9CA3AF', letterSpacing: '0.04em' }}>
                     {m.aliases.join(' · ')}
                   </span>
                 </div>
-                <p style={{ margin: '0 0 6px', fontSize: 12.5, fontWeight: 600, color: '#374151' }}>{m.short}</p>
-                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: '#6B7280' }}>{m.detail}</p>
+                <p style={{ margin: '0 0 6px', fontSize: 12.5, fontWeight: 600, color: '#374151' }}>{tc(m.short)}</p>
+                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: '#6B7280' }}>{tc(m.detail)}</p>
               </div>
             ))}
           </div>
 
           <h3 style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 800, color: '#6B7280', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-            Status labels (from TSB)
+            {tc('Status labels (from TSB)')}
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 8 }}>
             {TSB_STATUS_BANDS.map((band) => (
@@ -274,18 +275,18 @@ export default function FormFitnessHelpSheet({ open, onClose }) {
                   }}
                 />
                 <div>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#0A0E1A' }}>{band.label}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#0A0E1A' }}>{tc(band.label)}</span>
                   <span style={{ fontSize: 12, color: '#6B7280', marginLeft: 6 }}>
                     {band.min > -Infinity ? `(TSB > ${band.min})` : `(TSB ≤ −30)`}
                   </span>
-                  <p style={{ margin: '2px 0 0', fontSize: 12, lineHeight: 1.45, color: '#6B7280' }}>{band.hint}</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 12, lineHeight: 1.45, color: '#6B7280' }}>{tc(band.hint)}</p>
                 </div>
               </div>
             ))}
           </div>
 
           <p style={{ margin: 0, fontSize: 11, color: '#9CA3AF', lineHeight: 1.45 }}>
-            Tip: tap Fitness, Fatigue or Form in the status view to switch the sparkline. Use Form chart for the full CTL / ATL / TSB history.
+            {tc('Tip: tap Fitness, Fatigue or Form in the status view to switch the sparkline. Use Form chart for the full CTL / ATL / TSB history.')}
           </p>
         </div>
       </div>

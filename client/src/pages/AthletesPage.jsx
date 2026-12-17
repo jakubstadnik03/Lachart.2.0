@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthProvider';
 import { MagnifyingGlassIcon, EllipsisVerticalIcon, UserPlusIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useNotification } from '../context/NotificationContext';
-import { getAthleteAvatar, onAvatarError } from '../utils/avatarUtils';
+import { getAthleteAvatar, getAvatarBySportAndGender, onAvatarError } from '../utils/avatarUtils';
 import CoachAthleteOverview from '../components/Athletes/CoachAthleteOverview';
 import Modal from '../components/Modal';
 import { useAthleteSelection } from '../context/AthleteSelectionContext';
@@ -12,8 +12,13 @@ import { usePremium } from '../hooks/usePremium';
 import UpgradeModal from '../components/UpgradeModal';
 import { FREE_COACH_ATHLETE_LIMIT } from '../constants/planLimits';
 import { isCapacitorNative } from '../utils/isNativeApp';
+import { getFixedT, useTranslation } from '../i18n';
+import tc from '../i18n/content';
+
+const tr = getFixedT('athletes');
 
 const AthletesPage = () => {
+  useTranslation('athletes'); // re-render on a language change
   const { user } = useAuth();
   const navigate = useNavigate();
   const { setSelectedAthleteId } = useAthleteSelection();
@@ -25,7 +30,7 @@ const AthletesPage = () => {
     // Free coaches: max 1 athlete
     const activeAthletes = athletes.filter(a => !a.invitationPending && a.coachLinkStatus !== 'pending');
     if (activeAthletes.length >= FREE_COACH_ATHLETE_LIMIT) {
-      gate('Multiple athletes — upgrade to add more', 'coach');
+      gate(tc('Multiple athletes — upgrade to add more'), 'coach');
       return false;
     }
     return true;
@@ -33,6 +38,8 @@ const AthletesPage = () => {
   const [athletes, setAthletes] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [selectedAthlete, setSelectedAthlete] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(null);
@@ -99,7 +106,7 @@ const AthletesPage = () => {
   if (!['coach', 'tester', 'testing'].includes(user?.role)) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-190px)]">
-        <p className="text-gray-500">This page is only available for coaches.</p>
+        <p className="text-gray-500">{tr('coachOnly')}</p>
       </div>
     );
   }
@@ -108,7 +115,7 @@ const AthletesPage = () => {
   const handleViewProfile = (athleteId) => {
     const athlete = athletes.find(a => String(a._id) === String(athleteId));
     if (athlete?.invitationPending || athlete?.coachLinkStatus === 'pending') {
-      addNotification('Waiting for athlete confirmation before profile access.', 'info');
+      addNotification(tr('waitProfile'), 'info');
       return;
     }
     setSelectedAthleteId(athleteId);
@@ -171,19 +178,19 @@ const AthletesPage = () => {
   const handleRemoveAthlete = async (athleteId) => {
     // Get athlete name for confirmation message
     const athlete = athletes.find(a => a._id === athleteId);
-    const athleteName = athlete ? `${athlete.name} ${athlete.surname}` : 'this athlete';
+    const athleteName = athlete ? `${athlete.name} ${athlete.surname}` : tr('thisAthlete');
     
     // Show confirmation dialog
-    if (window.confirm(`Are you sure you want to remove ${athleteName}? This action cannot be undone.`)) {
+    if (window.confirm(tr('removeQ', { name: athleteName }))) {
       try {
         await api.delete(`/user/coach/remove-athlete/${athleteId}`);
         setAthletes(athletes.filter(athlete => athlete._id !== athleteId));
         notifyAthletesUpdated();
         setDropdownOpen(null);
-        addNotification('Athlete removed successfully', 'success');
+        addNotification(tr('removed'), 'success');
       } catch (error) {
         console.error('Error removing athlete:', error);
-        const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to remove athlete';
+        const errorMessage = error.response?.data?.error || error.response?.data?.message || tr('removeFailed');
         addNotification(errorMessage, 'error');
       }
     }
@@ -195,12 +202,12 @@ const AthletesPage = () => {
       if (response.data.success) {
         const { kind, emailSent } = response.data;
         if (emailSent === false) {
-          addNotification('Could not send the email — mail is not configured on the server', 'error');
+          addNotification(tr('mailOff'), 'error');
         } else {
           addNotification(
             kind === 'team-invitation'
-              ? 'Invitation sent again — they will appear once they accept'
-              : 'Sent them a new link to create their account',
+              ? tr('reinvited')
+              : tr('newLink'),
             'success',
           );
         }
@@ -211,19 +218,24 @@ const AthletesPage = () => {
         }
         notifyAthletesUpdated();
       } else {
-        addNotification('Error resending invitation: ' + response.data.message, 'error');
+        addNotification(tr('resendErr') + response.data.message, 'error');
       }
       setDropdownOpen(null);
     } catch (error) {
       console.error('Error resending invitation:', error);
-      const errorMessage = error.response?.data?.message || error.message || 'An unexpected error occurred';
-      addNotification('Error resending invitation: ' + errorMessage, 'error');
+      const errorMessage = error.response?.data?.message || error.message || tr('unexpected');
+      addNotification(tr('resendErr') + errorMessage, 'error');
       setDropdownOpen(null);
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // One request at a time: while a slow server answers, more taps on the
+    // button each created the athlete again (one coach got 13 "Son S").
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setSubmitting(true);
     try {
       // Konverze data z DD.MM.YYYY na YYYY-MM-DD
       const formattedDate = formData.dateOfBirth ? 
@@ -240,7 +252,7 @@ const AthletesPage = () => {
           athlete._id === selectedAthlete._id ? response.data.athlete : athlete
         ));
         notifyAthletesUpdated();
-        addNotification('Athlete updated successfully', 'success');
+        addNotification(tr('updated'), 'success');
         setIsModalOpen(false);
         setSelectedAthlete(null);
         resetForm();
@@ -266,8 +278,8 @@ const AthletesPage = () => {
           notifyAthletesUpdated();
           addNotification(
             emailValue
-              ? 'Athlete added successfully and invitation sent'
-              : 'Athlete added successfully (no email – no invitation sent)',
+              ? tr('addedInv')
+              : tr('addedNoMail'),
             'success'
           );
           // Zavření modalu a reset formuláře
@@ -276,17 +288,17 @@ const AthletesPage = () => {
           resetForm();
         } catch (error) {
           console.error('Error adding athlete:', error);
-          let errorMessage = 'An unexpected error occurred';
+          let errorMessage = tr('unexpected');
           
           if (error.response) {
             // Server responded with an error
-            errorMessage = error.response.data.error || error.response.data.message || 'Failed to add athlete';
+            errorMessage = error.response.data.error || error.response.data.message || tr('addFailed');
           } else if (error.request) {
             // Request was made but no response received
-            errorMessage = 'No response from server. Please check your internet connection.';
+            errorMessage = tr('noServer');
           } else {
             // Something else happened
-            errorMessage = error.message || 'An unexpected error occurred';
+            errorMessage = error.message || tr('unexpected');
           }
           
           addNotification(errorMessage, 'error');
@@ -296,22 +308,26 @@ const AthletesPage = () => {
       }
     } catch (error) {
       console.error('Error submitting athlete:', error);
-      let errorMessage = 'An unexpected error occurred';
+      let errorMessage = tr('unexpected');
       
       if (error.response) {
         // Server responded with an error
-        errorMessage = error.response.data.error || error.response.data.message || 'Failed to save athlete';
+        errorMessage = error.response.data.error || error.response.data.message || tr('saveFailed');
       } else if (error.request) {
         // Request was made but no response received
-        errorMessage = 'No response from server. Please check your internet connection.';
+        errorMessage = tr('noServer');
       } else {
         // Something else happened
-        errorMessage = error.message || 'An unexpected error occurred';
+        errorMessage = error.message || tr('unexpected');
       }
       
       addNotification(errorMessage, 'error');
       // Keep the modal open so user can fix the error
       setIsModalOpen(true);
+    }
+    finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -357,16 +373,16 @@ const AthletesPage = () => {
         const { isNewUser, emailSent } = response.data;
         addNotification(
           isNewUser
-            ? 'Athlete added to your team. We emailed them a link to create their account — you can set up their profile meanwhile.'
-            : 'Invitation sent. They will appear on your team once they accept it.',
+            ? tr('invNew')
+            : tr('invSent'),
           'success',
         );
-        if (emailSent === false) addNotification('The email could not be sent — mail is not configured on the server.', 'error');
+        if (emailSent === false) addNotification(tr('mailOff2'), 'error');
         setIsInviteModalOpen(false);
         setInviteEmail('');
       }
     } catch (error) {
-      setInviteError(error.response?.data?.error || 'Error adding athlete');
+      setInviteError(error.response?.data?.error || tr('addErr'));
     }
   };
 
@@ -379,8 +395,8 @@ const AthletesPage = () => {
             {/* Header row */}
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Athletes</h1>
-                <p className="text-xs text-gray-400 mt-0.5">{athletes.length} athlete{athletes.length !== 1 ? 's' : ''} in your team</p>
+                <h1 className="text-xl font-bold text-gray-900">{tr('title')}</h1>
+                <p className="text-xs text-gray-400 mt-0.5">{tr('inTeam', { count: athletes.length })}</p>
               </div>
               <div className="flex items-center gap-2">
                 {/* View toggle */}
@@ -389,13 +405,13 @@ const AthletesPage = () => {
                     onClick={() => setViewMode('cards')}
                     className={`text-xs px-3 py-1.5 rounded-md font-medium transition-colors ${viewMode === 'cards' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                   >
-                    Cards
+                    {tr('cards')}
                   </button>
                   <button
                     onClick={() => setViewMode('overview')}
                     className={`text-xs px-3 py-1.5 rounded-md font-medium transition-colors ${viewMode === 'overview' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                   >
-                    Overview
+                    {tr('overview')}
                   </button>
                 </div>
                 <button
@@ -403,7 +419,7 @@ const AthletesPage = () => {
                   className="flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors"
                 >
                   <UsersIcon className="w-4 h-4" />
-                  <span className="hidden sm:inline">Invite by email</span>
+                  <span className="hidden sm:inline">{tr('inviteMail')}</span>
                 </button>
                 <button
                   onClick={() => { if (gateAthleteCreation()) setIsModalOpen(true); }}
@@ -411,8 +427,8 @@ const AthletesPage = () => {
                   className="flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-xl text-xs font-medium hover:bg-primary-dark transition-colors shadow-sm"
                 >
                   <UserPlusIcon className="w-4 h-4" />
-                  <span className="hidden sm:inline">Add Athlete</span>
-                  <span className="sm:hidden">Add</span>
+                  <span className="hidden sm:inline">{tr('addAthlete')}</span>
+                  <span className="sm:hidden">{tr('add')}</span>
                 </button>
               </div>
             </div>
@@ -423,7 +439,7 @@ const AthletesPage = () => {
                 <MagnifyingGlassIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Search athletes..."
+                  placeholder={tr('searchPh')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -435,13 +451,13 @@ const AthletesPage = () => {
                   onClick={() => setViewMode('cards')}
                   className={`text-xs px-2.5 py-1.5 rounded-md font-medium transition-colors ${viewMode === 'cards' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500'}`}
                 >
-                  Cards
+                  {tr('cards')}
                 </button>
                 <button
                   onClick={() => setViewMode('overview')}
                   className={`text-xs px-2.5 py-1.5 rounded-md font-medium transition-colors ${viewMode === 'overview' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500'}`}
                 >
-                  List
+                  {tr('list')}
                 </button>
               </div>
             </div>
@@ -453,9 +469,34 @@ const AthletesPage = () => {
                 <CoachAthleteOverview athletes={filteredAthletes} />
               ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {/* You — the coach's own profile, first, so it is one tap away
+                    from the same list as everyone you coach. */}
+                {user && !searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => { setSelectedAthleteId(String(user._id)); navigate('/profile'); }}
+                    className="bg-white rounded-2xl border border-primary/20 shadow-sm overflow-hidden flex items-center gap-3 px-4 py-3 text-left"
+                    style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
+                  >
+                    <div className="w-14 h-14 rounded-2xl bg-purple-50 overflow-hidden shrink-0 border border-purple-100">
+                      <img src={getAvatarBySportAndGender(user)} onError={onAvatarError(user)} alt="" className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-gray-900 text-sm leading-tight truncate">{user.name} {user.surname}</div>
+                      <div className="text-xs text-gray-400 truncate mt-0.5">{user.email}</div>
+                      <span className="inline-block mt-1.5 text-[11px] font-semibold text-primary bg-primary/10 rounded-full px-2 py-0.5">{tr('you')}</span>
+                    </div>
+                    <span className="text-xs font-semibold text-primary flex items-center gap-0.5 shrink-0">
+                      {tr('profile')}
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </span>
+                  </button>
+                )}
                 {filteredAthletes.length === 0 && (
                   <div className="col-span-full py-12 text-center text-gray-400 text-sm">
-                    No athletes found. <button onClick={() => { if (gateAthleteCreation()) setIsModalOpen(true); }} className="text-primary underline">Add one</button>
+                    {tr('none')} <button onClick={() => { if (gateAthleteCreation()) setIsModalOpen(true); }} className="text-primary underline">{tr('addOne')}</button>
                   </div>
                 )}
                 {filteredAthletes.map((athlete) => {
@@ -467,14 +508,14 @@ const AthletesPage = () => {
                   const canResend = Boolean(athlete.email) && (isPending || noAccount);
                   const dropdownMenu = dropdownOpen === athlete._id && (
                     <div className="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-[100]">
-                      <button onClick={() => handleEditAthlete(athlete)} className="block w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">Edit Athlete</button>
+                      <button onClick={() => handleEditAthlete(athlete)} className="block w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50">{tr('edit')}</button>
                       {canResend && (
                         <button onClick={() => handleResendInvitation(athlete._id)} className="block w-full text-left px-4 py-2.5 text-sm text-blue-600 hover:bg-gray-50">
-                          {isPending ? 'Resend Invitation' : 'Resend Sign-up Link'}
+                          {isPending ? tr('resend') : tr('resendLink')}
                         </button>
                       )}
                       <button onClick={() => handleRemoveAthlete(athlete._id)} className="block w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-gray-50">
-                        {isPending ? 'Withdraw Invitation' : 'Remove Athlete'}
+                        {isPending ? tr('withdraw') : tr('remove')}
                       </button>
                     </div>
                   );
@@ -503,16 +544,16 @@ const AthletesPage = () => {
                           {athlete.email && <p className="text-xs text-gray-400 truncate mt-0.5">{athlete.email}</p>}
                           <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                             {athlete.sport && (
-                              <span className="text-[11px] px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full font-medium">{athlete.sport}</span>
+                              <span className="text-[11px] px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full font-medium">{tc(athlete.sport)}</span>
                             )}
                             {athlete.height && athlete.weight && (
                               <span className="text-[11px] text-gray-400">{athlete.height}cm · {athlete.weight}kg</span>
                             )}
                             {isPending && (
-                              <span className="text-[11px] text-amber-600 font-medium">⏳ Waiting for acceptance</span>
+                              <span className="text-[11px] text-amber-600 font-medium">{tr('waitAccept')}</span>
                             )}
                             {!isPending && noAccount && (
-                              <span className="text-[11px] text-gray-400 font-medium">No login yet</span>
+                              <span className="text-[11px] text-gray-400 font-medium">{tr('noLogin')}</span>
                             )}
                           </div>
                         </div>
@@ -535,7 +576,7 @@ const AthletesPage = () => {
                             className="text-xs font-semibold text-primary disabled:opacity-40 flex items-center gap-0.5"
                             style={{ touchAction: 'manipulation' }}
                           >
-                            Profile
+                            {tr('profile')}
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                             </svg>
@@ -559,20 +600,20 @@ const AthletesPage = () => {
                         <div className="px-6 pb-6 flex-grow flex flex-col">
                           <div className="flex justify-center -mt-16">
                             <div className="w-32 h-32 rounded-full bg-gray-200 border-4 border-white overflow-hidden relative z-10">
-                              <img src={getAthleteAvatar(athlete)} onError={onAvatarError(athlete)} alt={`${athlete.name}'s avatar`} className="w-full h-full object-cover" />
+                              <img src={getAthleteAvatar(athlete)} onError={onAvatarError(athlete)} alt={tr('avatarOf', { name: athlete.name })} className="w-full h-full object-cover" />
                             </div>
                           </div>
                           <div className="text-center mt-4">
                             <h3 className="text-2xl font-bold text-gray-900 hover:text-primary-dark cursor-pointer" onClick={() => handleViewProfile(athlete._id)}>
                               {athlete.name} {athlete.surname}
                             </h3>
-                            {isPending && <p className="text-sm text-amber-700 mt-1 font-medium">Waiting for them to accept</p>}
-                            {!isPending && noAccount && <p className="text-sm text-gray-400 mt-1 font-medium">No login yet — profile is yours to set up</p>}
+                            {isPending && <p className="text-sm text-amber-700 mt-1 font-medium">{tr('waitThem')}</p>}
+                            {!isPending && noAccount && <p className="text-sm text-gray-400 mt-1 font-medium">{tr('noLoginLong')}</p>}
                             <p className="text-base text-gray-500 mt-1">{athlete.email}</p>
                           </div>
                           <div className="mt-6 grid grid-cols-2 gap-4 flex-grow">
                             <div className="bg-purple-50 rounded-2xl p-4">
-                              <div className="text-xl font-semibold text-secondary">{athlete.sport || '—'}</div>
+                              <div className="text-xl font-semibold text-secondary">{athlete.sport ? tc(athlete.sport) : '—'}</div>
                               <div className="text-sm text-gray-500 mt-1">{athlete.specialization || ''}</div>
                             </div>
                             <div className="bg-purple-50 rounded-2xl p-4">
@@ -587,7 +628,7 @@ const AthletesPage = () => {
                             disabled={isPending}
                             className="w-full mt-6 bg-primary text-white py-3 rounded-xl hover:bg-primary-dark transition-colors text-lg font-semibold flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                           >
-                            {isPending ? 'Waiting for acceptance' : 'View Profile'}
+                            {isPending ? tr('waiting') : tr('viewProfile')}
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                             </svg>
@@ -608,15 +649,15 @@ const AthletesPage = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => { setIsModalOpen(false); setSelectedAthlete(null); resetForm(); }}
-        title={selectedAthlete ? 'Edit Athlete' : 'Add New Athlete'}
+        title={selectedAthlete ? tr('edit') : tr('addNew')}
       >
         {(() => {
           const ic = 'w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary';
           const lc = 'block text-xs font-medium text-gray-600 mb-1';
           const TABS = [
-            { id: 'info',     label: 'Info' },
-            { id: 'physical', label: 'Physical' },
-            { id: 'notes',    label: 'Notes' },
+            { id: 'info',     label: tr('info') },
+            { id: 'physical', label: tr('physical') },
+            { id: 'notes',    label: tr('notes') },
           ];
           return (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -647,52 +688,52 @@ const AthletesPage = () => {
                       {formData.sport || formData.gender ? (
                         <img src={getAthleteAvatar({ sport: formData.sport, gender: formData.gender || 'male' })} onError={onAvatarError({ sport: formData.sport, gender: formData.gender || 'male' })} alt="Avatar" className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-[10px] text-gray-400 text-center px-1 leading-tight">Select sport for avatar</span>
+                        <span className="text-[10px] text-gray-400 text-center px-1 leading-tight">{tr('pickSport')}</span>
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500 leading-relaxed">Avatar is generated automatically based on sport &amp; gender.</p>
+                      <p className="text-xs text-gray-500 leading-relaxed">{tr('avatarHint')}</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className={lc}>Name<span className="text-orange-500">*</span></label>
-                      <input type="text" name="name" required value={formData.name} onChange={handleInputChange} className={ic} placeholder="First name" />
+                      <label className={lc}>{tr('name')}<span className="text-orange-500">*</span></label>
+                      <input type="text" name="name" required value={formData.name} onChange={handleInputChange} className={ic} placeholder={tr('firstName')} />
                     </div>
                     <div>
-                      <label className={lc}>Surname<span className="text-orange-500">*</span></label>
-                      <input type="text" name="surname" required value={formData.surname} onChange={handleInputChange} className={ic} placeholder="Last name" />
+                      <label className={lc}>{tr('surname')}<span className="text-orange-500">*</span></label>
+                      <input type="text" name="surname" required value={formData.surname} onChange={handleInputChange} className={ic} placeholder={tr('lastName')} />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className={lc}>Date of Birth</label>
+                      <label className={lc}>{tr('dob')}</label>
                       <input type="date" name="dateOfBirth" value={formData.dateOfBirth ? formData.dateOfBirth.split('.').reverse().join('-') : ''} onChange={handleInputChange} className={ic} max={new Date().toISOString().split('T')[0]} />
                     </div>
                     <div>
-                      <label className={lc}>Gender</label>
+                      <label className={lc}>{tr('gender')}</label>
                       <select name="gender" value={formData.gender} onChange={handleInputChange} className={ic}>
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
+                        <option value="male">{tr('male')}</option>
+                        <option value="female">{tr('female')}</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label className={lc}>Email <span className="text-gray-400 font-normal">(optional)</span></label>
-                    <input type="email" name="email" value={formData.email} onChange={handleInputChange} className={ic} placeholder="Leave empty — no invitation sent" />
+                    <label className={lc}>{tr('email')} <span className="text-gray-400 font-normal">{tr('optional')}</span></label>
+                    <input type="email" name="email" value={formData.email} onChange={handleInputChange} className={ic} placeholder={tr('emailPh')} />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className={lc}>Phone</label>
+                      <label className={lc}>{tr('phone')}</label>
                       <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} className={ic} placeholder="+420…" />
                     </div>
                     <div>
-                      <label className={lc}>Address</label>
-                      <input type="text" name="address" value={formData.address} onChange={handleInputChange} className={ic} placeholder="City" />
+                      <label className={lc}>{tr('address')}</label>
+                      <input type="text" name="address" value={formData.address} onChange={handleInputChange} className={ic} placeholder={tr('city')} />
                     </div>
                   </div>
                 </div>
@@ -703,29 +744,29 @@ const AthletesPage = () => {
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className={lc}>Weight (kg)</label>
+                      <label className={lc}>{tr('weight')}</label>
                       <input type="text" name="weight" value={formData.weight} onChange={handleInputChange} className={ic} placeholder="70" />
                     </div>
                     <div>
-                      <label className={lc}>Height (cm)</label>
+                      <label className={lc}>{tr('height')}</label>
                       <input type="text" name="height" value={formData.height} onChange={handleInputChange} className={ic} placeholder="175" />
                     </div>
                   </div>
 
                   <div>
-                    <label className={lc}>Sport</label>
+                    <label className={lc}>{tr('sport')}</label>
                     <select name="sport" value={formData.sport} onChange={handleInputChange} className={ic}>
-                      <option value="">Select sport</option>
-                      <option value="triathlon">Triathlon</option>
-                      <option value="running">Running</option>
-                      <option value="swimming">Swimming</option>
-                      <option value="cycling">Cycling</option>
+                      <option value="">{tr('selectSport')}</option>
+                      <option value="triathlon">{tr('triathlon')}</option>
+                      <option value="running">{tr('running')}</option>
+                      <option value="swimming">{tr('swimming')}</option>
+                      <option value="cycling">{tr('cycling')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className={lc}>Specialization</label>
-                    <input type="text" name="specialization" value={formData.specialization} onChange={handleInputChange} className={ic} placeholder="e.g. Sprint, Long Distance, Road" />
+                    <label className={lc}>{tr('spec')}</label>
+                    <input type="text" name="specialization" value={formData.specialization} onChange={handleInputChange} className={ic} placeholder={tr('specPh')} />
                   </div>
                 </div>
               )}
@@ -733,8 +774,8 @@ const AthletesPage = () => {
               {/* ── Tab: Notes ── */}
               {formTab === 'notes' && (
                 <div>
-                  <label className={lc}>Notes</label>
-                  <textarea name="notes" value={formData.notes} onChange={handleInputChange} rows={7} className={ic} placeholder="Any notes about this athlete — goals, injuries, history…" />
+                  <label className={lc}>{tr('notes')}</label>
+                  <textarea name="notes" value={formData.notes} onChange={handleInputChange} rows={7} className={ic} placeholder={tr('notesPh')} />
                 </div>
               )}
 
@@ -746,14 +787,15 @@ const AthletesPage = () => {
                   className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
                   style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                 >
-                  Cancel
+                  {tr('common:actions.cancel')}
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-3 bg-primary text-white rounded-xl text-sm font-semibold shadow-md hover:bg-primary-dark transition-colors"
+                  disabled={submitting}
+                  className="flex-1 px-4 py-3 bg-primary text-white rounded-xl text-sm font-semibold shadow-md hover:bg-primary-dark transition-colors disabled:opacity-60"
                   style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
                 >
-                  {selectedAthlete ? 'Save Changes' : 'Add Athlete'}
+                  {submitting ? tr('common:actions.saving') : (selectedAthlete ? tr('saveChanges') : tr('addAthlete'))}
                 </button>
               </div>
             </form>
@@ -765,16 +807,15 @@ const AthletesPage = () => {
       <Modal
         isOpen={isInviteModalOpen}
         onClose={() => { setIsInviteModalOpen(false); setInviteEmail(''); setInviteError(''); }}
-        title="Invite Athlete by Email"
+        title={tr('inviteTitle')}
       >
         <form onSubmit={handleInviteAthlete} className="space-y-4">
           <p className="text-sm text-gray-500">
-            If they already use LaChart, they get an invitation and join your team once they accept it.
-            If not, they join right away — you can set up their profile while they create their login from the email.
+            {tr('inviteHint')}
           </p>
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">
-              Athlete Email<span className="text-orange-500">*</span>
+              {tr('athleteEmail')}<span className="text-orange-500">*</span>
             </label>
             <input
               type="email"
@@ -797,14 +838,14 @@ const AthletesPage = () => {
               className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
               style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
             >
-              Cancel
+              {tr('common:actions.cancel')}
             </button>
             <button
               type="submit"
               className="flex-1 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold shadow-md hover:bg-primary-dark transition-colors"
               style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
             >
-              Send Invitation
+              {tr('sendInv')}
             </button>
           </div>
         </form>

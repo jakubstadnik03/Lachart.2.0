@@ -12,12 +12,14 @@ import { updateTest, deleteTest } from '../../services/api';
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from '../../context/AuthProvider';
 import { getUserUnits, resolveDistanceUnitSystem } from '../../utils/unitsConverter';
+import { withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
 import { usePremium } from '../../hooks/usePremium';
 import UpgradeModal from '../UpgradeModal';
 import { LockClosedIcon, ClipboardDocumentListIcon } from '@heroicons/react/24/outline';
 import { trackEvent } from '../../utils/analytics';
 import TestSection from './TestSection';
 import { FREE_TEST_LIMIT } from '../../constants/planLimits';
+import { useTranslation } from '../../i18n';
 
 const KM_PER_MILE = 1.609344;
 
@@ -108,7 +110,8 @@ function buildPredictorTraining(externalActivities, sport) {
   };
 }
 
-function PremiumLockedCard({ title, description, onUpgrade, ctaLabel = 'Upgrade to Pro' }) {
+function PremiumLockedCard({ title, description, onUpgrade, ctaLabel }) {
+  const { t } = useTranslation('testing');
   return (
     <div className="rounded-2xl bg-white ring-1 ring-slate-200/70 shadow-sm p-8 flex flex-col items-center justify-center gap-3 text-center min-h-[160px]">
       <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -122,7 +125,7 @@ function PremiumLockedCard({ title, description, onUpgrade, ctaLabel = 'Upgrade 
         onClick={onUpgrade}
         className="mt-1 px-4 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors"
       >
-        {ctaLabel}
+        {ctaLabel === undefined ? t('previous.upgradeToPro') : ctaLabel}
       </button>
     </div>
   );
@@ -138,9 +141,13 @@ const PreviousTestingComponent = ({
   athleteId = null,
 }) => {
   const { user } = useAuth();
+  const { t } = useTranslation('testing');
+  const viewingOtherAthlete = Boolean(athleteId && user?._id && String(athleteId) !== String(user._id));
   // usePremium already force-unlocks on native iOS for App Store 3.1.1 —
   // see comment in client/src/hooks/usePremium.js.
-  const { isPremium, gate, UpgradeModalProps } = usePremium();
+  // canViewAnalytics also covers an athlete whose coach pays for them: their
+  // history, zones and comparison open; editing and training plans do not.
+  const { isPremium, canViewAnalytics, gate, UpgradeModalProps } = usePremium();
   const [selectedTests, setSelectedTests] = useState([]);
   const [currentTest, setCurrentTest] = useState(null);
   const [glucoseColumnHidden, setGlucoseColumnHidden] = useState(false);
@@ -255,7 +262,11 @@ const PreviousTestingComponent = ({
 
     // Recovery:
     // If the currently displayed test is no longer present in the loaded list,
-    // clear it so Priority 5 fallback can select a valid test.
+    // drop it and carry on below, so the fallback picks one in this same run.
+    // Returning here left the panel empty: clearing it changes none of this
+    // effect's dependencies, so nothing ran it again.
+    let shownTest = currentTest;
+    let initialized = isInitialized;
     if (!selectedTestId && currentTest && Array.isArray(filteredTests) && filteredTests.length > 0) {
       const stillExists = filteredTests.some(t => String(t._id) === String(currentTest._id));
       if (!stillExists) {
@@ -263,13 +274,14 @@ const PreviousTestingComponent = ({
         setSelectedTests([]);
         setIsInitialized(false);
         lastRestoredTestIdRef.current = null;
-        return;
+        shownTest = null;
+        initialized = false;
       }
     }
-    
+
     // PRIORITY 2: If we already have a currentTest that matches the restored ID, keep it
-    if (currentTest && String(lastRestoredTestIdRef.current) === String(currentTest._id) && !selectedTestId) {
-      const stillValid = filteredTests.find(t => String(t._id) === String(currentTest._id));
+    if (shownTest && String(lastRestoredTestIdRef.current) === String(shownTest._id) && !selectedTestId) {
+      const stillValid = filteredTests.find(t => String(t._id) === String(shownTest._id));
       if (stillValid && stillValid.results && Array.isArray(stillValid.results) && stillValid.results.length > 0) {
         // Test is still valid, just update with fresh data
         setCurrentTest(stillValid);
@@ -310,16 +322,14 @@ const PreviousTestingComponent = ({
           localStorage.removeItem(lastTestKey);
           // But keep general key in case user switches back
         }
-        // If test not found at all and we're initialized, it might have been deleted
-        // Don't use fallback yet - wait a bit more
-        if (!isInitialized) {
-          return; // Wait for tests to fully load
-        }
+        // Not in this list: another athlete's test (the key is shared by all
+        // of them), another sport, or a deleted one. The list has loaded, as
+        // it is not empty, so waiting would never end: fall through instead.
       }
     }
-    
+
     // PRIORITY 4: If already initialized and we have a restored test ID, try to keep it
-    if (isInitialized && lastRestoredTestIdRef.current && !selectedTestId) {
+    if (initialized && lastRestoredTestIdRef.current && !selectedTestId) {
       const restoredTest = filteredTests.find(t => String(t._id) === String(lastRestoredTestIdRef.current));
       if (restoredTest && restoredTest.results && Array.isArray(restoredTest.results) && restoredTest.results.length > 0) {
         setCurrentTest(restoredTest);
@@ -327,8 +337,8 @@ const PreviousTestingComponent = ({
       }
     }
     
-    // PRIORITY 5: Fallback - only if we haven't initialized and no test in localStorage or URL
-    if (!isInitialized && !lastRestoredTestIdRef.current && !lastTestId && !selectedTestId) {
+    // PRIORITY 5: Fallback - nothing open yet, and neither the URL nor the remembered test named one in this list
+    if (!initialized && !lastRestoredTestIdRef.current && !selectedTestId) {
       // fallback – nejnovější test s validními results
       const validTests = filteredTests.filter(t => t.results && Array.isArray(t.results) && t.results.length > 0);
       if (validTests.length > 0) {
@@ -392,6 +402,16 @@ const PreviousTestingComponent = ({
     }
   }, [selectedSport, setTests]);
 
+  // The calculator saved a pinned LT1/LT2: keep this copy of the test in step,
+  // or the next re-sync (switching tests, saving Test details) restores the
+  // values from before the pin.
+  const handleThresholdOverridesSaved = useCallback((testId, thresholdOverrides) => {
+    const patch = (t) => (t && String(t._id) === String(testId) ? { ...t, thresholdOverrides } : t);
+    setTests(prev => prev.map(patch));
+    setCurrentTest(prev => patch(prev));
+    setSelectedTests(prev => prev.map(patch));
+  }, [setTests]);
+
   const handleTestDelete = useCallback(async (testToDelete) => {
     try {
       await deleteTest(testToDelete._id);
@@ -415,7 +435,7 @@ const PreviousTestingComponent = ({
     const anchors = resolveLtAnchorsFromTest(currentTest);
     if (!anchors) return null;
 
-    const raw = currentTest.results
+    const raw = withShortenedLastLevel(currentTest)
       .map((r) => ({
         load: Number(String(r.power ?? "").replace(",", ".")),
         lac: Number(String(r.lactate ?? "").replace(",", ".")),
@@ -479,7 +499,7 @@ const PreviousTestingComponent = ({
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
           >
-        {(isPremium || filteredTests.length <= FREE_TEST_LIMIT) ? (
+        {(canViewAnalytics || filteredTests.length <= FREE_TEST_LIMIT) ? (
           <DateSelector
             tests={filteredTests}
             onSelectTest={handleDateSelectorTestSelect}
@@ -487,11 +507,15 @@ const PreviousTestingComponent = ({
           />
         ) : (
           <PremiumLockedCard
-            title={`You've saved ${uniqueTests.length} tests`}
-            description={
-              `Free covers your first ${FREE_TEST_LIMIT}. Unlock your full history to switch between all ${uniqueTests.length} tests and watch your thresholds move over time.`
-            }
-            ctaLabel="Unlock full history"
+            // A coach looking at an athlete was told "You've saved 14 tests",
+            // as if they were the coach's own.
+            title={viewingOtherAthlete
+              ? t('previous.wall.athleteTitle', { count: uniqueTests.length })
+              : t('previous.wall.ownTitle', { count: uniqueTests.length })}
+            description={viewingOtherAthlete
+              ? t('previous.wall.athleteBody', { limit: FREE_TEST_LIMIT, total: uniqueTests.length })
+              : t('previous.wall.ownBody', { limit: FREE_TEST_LIMIT, total: uniqueTests.length })}
+            ctaLabel={t('previous.wall.cta')}
             onUpgrade={() => {
               trackEvent('test_history_upsell_click', { testCount: uniqueTests.length, source: 'history_wall' });
               gate('Test History', 'pro');
@@ -506,7 +530,7 @@ const PreviousTestingComponent = ({
             exit={{ opacity: 0 }}
             className="rounded-2xl bg-white ring-1 ring-slate-200/70 shadow-sm text-center py-8 text-sm text-slate-500"
           >
-            No tests available for {selectedSport === 'all' ? 'any sport' : selectedSport}
+            {selectedSport === 'all' ? t('previous.noTestsAny') : t('previous.noTestsSport', { sport: selectedSport === 'run' ? t('sportLower.run') : selectedSport === 'bike' ? t('sportLower.bike') : selectedSport === 'swim' ? t('sportLower.swim') : selectedSport })}
           </motion.div>
         )}
       </AnimatePresence>
@@ -527,7 +551,7 @@ const PreviousTestingComponent = ({
               id="test-details"
               icon={ClipboardDocumentListIcon}
               tint="amber"
-              title="Test details"
+              title={t('previous.details')}
               flush
               className="lg:flex-1 w-full min-h-[380px] sm:min-h-[500px] lg:h-[600px] flex flex-col overflow-hidden"
               bodyClassName="flex-1 min-h-0 flex flex-col overflow-hidden p-1 sm:p-2 md:p-4"
@@ -553,7 +577,7 @@ const PreviousTestingComponent = ({
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
           >
-        <LactateCurveCalculator mockData={currentTest} athleteId={athleteId} isPremium={isPremium} />
+        <LactateCurveCalculator mockData={currentTest} athleteId={athleteId} isPremium={isPremium} onThresholdOverridesSaved={handleThresholdOverridesSaved} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -566,12 +590,12 @@ const PreviousTestingComponent = ({
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
           >
-        {isPremium ? (
+        {canViewAnalytics ? (
           <TrainingZonesGenerator mockData={currentTest} />
         ) : (
           <PremiumLockedCard
-            title="Training Zones"
-            description="Unlock personalised training zones based on your lactate thresholds."
+            title={t('previous.zones.title')}
+            description={t('previous.zones.body')}
             onUpgrade={() => gate('Training Zones', 'pro')}
           />
         )}
@@ -611,16 +635,16 @@ const PreviousTestingComponent = ({
             <Suspense
               fallback={
                 <div className="rounded-2xl bg-white ring-1 ring-slate-200/70 shadow-sm p-4 text-center text-sm text-slate-500">
-                  Loading race predictor…
+                  {t('previous.loadingPredictor')}
                 </div>
               }
             >
-              {isPremium ? (
+              {canViewAnalytics ? (
                 <RacePacePredictorCard {...racePredictorProps} />
               ) : (
                 <PremiumLockedCard
-                  title="Race Pace Predictor"
-                  description="Predict your race paces based on your lactate test thresholds."
+                  title={t('previous.predictor.title')}
+                  description={t('previous.predictor.body')}
                   onUpgrade={() => gate('Race Pace Predictor', 'pro')}
                 />
               )}
@@ -634,7 +658,7 @@ const PreviousTestingComponent = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        {isPremium ? (
+        {canViewAnalytics ? (
           <TestSelector
             tests={filteredTests}
             selectedTests={selectedTests}
@@ -643,15 +667,15 @@ const PreviousTestingComponent = ({
           />
         ) : (
           <PremiumLockedCard
-            title="Compare tests over time"
-            description="Overlay your lactate curves from different dates to see exactly how your fitness has moved."
+            title={t('previous.compare.title')}
+            description={t('previous.compare.body')}
             onUpgrade={() => gate('Test Comparison', 'pro')}
           />
         )}
       </motion.div>
 
       <AnimatePresence>
-        {isPremium && selectedTests && selectedTests.length > 0 && (
+        {canViewAnalytics && selectedTests && selectedTests.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

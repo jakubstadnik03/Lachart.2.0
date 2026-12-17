@@ -7,6 +7,7 @@
  * short sleep) with training load (very negative TSB / Form) to flag
  * overreaching / overtraining risk.
  */
+import tc from '../i18n/content';
 
 /** Mean of a metric across days, optionally excluding the most recent (today). */
 export function baseline(days, key, excludeLast = true) {
@@ -78,8 +79,8 @@ export function markerScore(value, stats, rule) {
 
 /** The wording of a flagged marker — the same in every place it is shown. */
 function markerReason(key, pct) {
-  if (key === 'restingHeartRate') return `resting HR ${Math.abs(pct)}% above your usual`;
-  return `HRV ${Math.abs(pct)}% below your usual`;
+  if (key === 'restingHeartRate') return tc('resting HR {{pct}}% above your usual', { pct: Math.abs(pct) });
+  return tc('HRV {{pct}}% below your usual', { pct: Math.abs(pct) });
 }
 
 /**
@@ -118,13 +119,13 @@ export function assessReadiness(days, { tsb = null } = {}) {
   };
 
   const sleepLow = latest?.sleepMinutes > 0 && latest.sleepMinutes < 360; // < 6h
-  if (sleepLow) reasons.push('short sleep');
+  if (sleepLow) reasons.push(tc('short sleep'));
 
   // Training load fatigue: very negative TSB (Form) means accumulated fatigue.
   const deepFatigue = tsb != null && tsb <= -25;
   const someFatigue = tsb != null && tsb <= -15;
-  if (deepFatigue) reasons.push(`very negative Form (TSB ${Math.round(tsb)})`);
-  else if (someFatigue) reasons.push(`negative Form (TSB ${Math.round(tsb)})`);
+  if (deepFatigue) reasons.push(tc('very negative Form (TSB {{tsb}})', { tsb: Math.round(tsb) }));
+  else if (someFatigue) reasons.push(tc('negative Form (TSB {{tsb}})', { tsb: Math.round(tsb) }));
 
   const markers = rhr.score + hrv.score;
   let level;
@@ -133,7 +134,7 @@ export function assessReadiness(days, { tsb = null } = {}) {
   else level = 'ok';
 
   const c = READINESS_COLORS[level];
-  return { level, label: c.label, color: c.key, hex: c.hex, reasons, metrics };
+  return { level, label: tc(c.label), color: c.key, hex: c.hex, reasons, metrics };
 }
 
 /**

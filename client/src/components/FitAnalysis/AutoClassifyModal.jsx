@@ -2,6 +2,11 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { XMarkIcon, SparklesIcon, CheckIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { motion } from 'framer-motion';
 import api from '../../services/api';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import Trans from '../../i18n/Trans';
+
+const tr = getFixedT('training');
 
 /** Styled checkbox — replaces the default browser input[type=checkbox] */
 function Checkbox({ checked, onChange, onClick }) {
@@ -35,6 +40,9 @@ const CAT_COLORS = {
   vo2max:    '#ef4444',
   hills:     '#f59e0b',
 };
+
+// Cycling / Running / Swimming
+const SPORT_KEY = { cycling: 'bike', running: 'run', swimming: 'swim' };
 
 const CAT_LABELS = {
   endurance: 'Endurance',
@@ -113,6 +121,7 @@ function formatDur(sec) {
 }
 
 export default function AutoClassifyModal({ onClose, onApplied }) {
+  useTranslation('training'); // re-render on a language change
   const [mode, setMode] = useState('classify'); // 'classify' | 'reset'
 
   // ── Classify state ────────────────────────────────────────
@@ -295,10 +304,10 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
             </div>
             <div>
               <h2 className="text-base font-bold text-gray-900">
-                {mode === 'classify' ? 'Auto-categorize Activities' : 'Reset Categories'}
+                {mode === 'classify' ? tr('ac.title') : tr('ac.resetTitle')}
               </h2>
               <p className="text-xs text-gray-400 mt-0.5">
-                {mode === 'classify' ? 'Classify activities based on your training zones' : 'Remove categories from selected activities'}
+                {mode === 'classify' ? tr('ac.sub') : tr('ac.resetSub')}
               </p>
             </div>
             {/* Mode toggle */}
@@ -307,13 +316,13 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                 onClick={() => setMode('classify')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === 'classify' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
               >
-                <SparklesIcon className="w-3.5 h-3.5" /> Categorize
+                <SparklesIcon className="w-3.5 h-3.5" /> {tr('ac.categorize')}
               </button>
               <button
                 onClick={() => setMode('reset')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === 'reset' ? 'bg-white text-red-500 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
               >
-                <ArrowPathIcon className="w-3.5 h-3.5" /> Reset
+                <ArrowPathIcon className="w-3.5 h-3.5" /> {tr('ac.reset')}
               </button>
             </div>
           </div>
@@ -325,7 +334,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
         {/* Controls — classify mode */}
         <div className={`px-6 py-3.5 border-b border-gray-100 bg-gray-50/50 flex flex-wrap gap-3 items-center shrink-0 ${mode === 'reset' ? 'hidden' : ''}`}>
           <div>
-            <label className="block text-[11px] text-gray-500 mb-1 font-medium">Sport</label>
+            <label className="block text-[11px] text-gray-500 mb-1 font-medium">{tr('sport')}</label>
             <div className="flex gap-1">
               {['all', 'cycling', 'running', 'swimming'].map(s => (
                 <button
@@ -338,7 +347,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                   {SPORT_ICONS[s] ? (
                     <img src={SPORT_ICONS[s]} className={`w-3.5 h-3.5 object-contain ${sport === s ? 'invert' : ''}`} alt="" />
                   ) : '🏅'}
-                  {s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
+                  {s === 'all' ? tr('all') : tr(`common:sports.${SPORT_KEY[s]}`)}
                 </button>
               ))}
             </div>
@@ -358,12 +367,12 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
             className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none"
           >
             <Checkbox checked={skipCategorized} />
-            Skip already categorized
+            {tr('ac.skipDone')}
           </button>
 
           <button type="button" onClick={() => setApplyTitles(v => !v)} className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
             <Checkbox checked={applyTitles} />
-            Also set titles
+            {tr('ac.setTitles')}
           </button>
 
           {/* Zones-only mode — when on, the title-keyword classifier is
@@ -382,10 +391,10 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
               setResult(null);
             }}
             className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none"
-            title="Ignore activity names — classify only from zone data in the laps"
+            title={tr('ac.ignoreTip')}
           >
             <Checkbox checked={skipTitleDetection} />
-            Use zones &amp; laps only (ignore titles)
+            {tr('ac.ignore')}
           </button>
 
           <button
@@ -407,7 +416,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
         {mode === 'reset' && (
           <div className="px-6 py-3.5 border-b border-gray-100 bg-red-50/30 flex flex-wrap gap-3 items-center shrink-0">
             <div>
-              <label className="block text-[11px] text-gray-500 mb-1 font-medium">Sport</label>
+              <label className="block text-[11px] text-gray-500 mb-1 font-medium">{tr('sport')}</label>
               <div className="flex gap-1">
                 {['all', 'cycling', 'running', 'swimming'].map(s => (
                   <button
@@ -420,13 +429,13 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                     {SPORT_ICONS[s] ? (
                       <img src={SPORT_ICONS[s]} className={`w-3.5 h-3.5 object-contain ${resetSport === s ? 'invert' : ''}`} alt="" />
                     ) : '🏅'}
-                    {s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
+                    {s === 'all' ? tr('all') : tr(`common:sports.${SPORT_KEY[s]}`)}
                   </button>
                 ))}
               </div>
             </div>
             <p className="text-xs text-gray-500 flex-1">
-              Load activities that currently have a category assigned — then pick which ones to clear.
+              {tr('ac.loadHint')}
             </p>
             <button
               onClick={loadResetActivities}
@@ -439,7 +448,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
               ) : <ArrowPathIcon className="w-3.5 h-3.5" />}
-              {resetLoading ? 'Loading…' : 'Load categorized'}
+              {resetLoading ? tr('lc.loading') : tr('ac.load')}
             </button>
           </div>
         )}
@@ -455,7 +464,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
               {resetResult !== null && (
                 <div className="mx-6 mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700 flex items-center gap-2">
                   <CheckIcon className="w-4 h-4" />
-                  <strong>{resetResult}</strong> activities reset successfully!
+                  <span><Trans i18nKey="training:ac.resetDone" values={{ n: resetResult }} components={{ 0: <strong /> }} /></span>
                 </div>
               )}
               {!resetActivities && !resetLoading && !resetError && (
@@ -463,13 +472,13 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                   <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center mb-3">
                     <ArrowPathIcon className="w-7 h-7 text-red-300" />
                   </div>
-                  <p className="text-sm font-medium text-gray-500">Click <strong className="text-gray-700">Load categorized</strong> to see activities that have a category assigned.</p>
+                  <p className="text-sm font-medium text-gray-500"><Trans i18nKey="training:ac.loadPrompt" components={{ 0: <strong className="text-gray-700" /> }} /></p>
                 </div>
               )}
               {resetActivities && resetActivities.length === 0 && (
                 <div className="text-center py-10 text-gray-400">
                   <ArrowPathIcon className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                  <p className="text-sm">No categorized activities found for the selected sport.</p>
+                  <p className="text-sm">{tr('ac.noneCategorized')}</p>
                 </div>
               )}
               {resetActivities && resetActivities.length > 0 && (
@@ -481,17 +490,17 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                           <th className="px-3 py-2.5 text-left">
                             <Checkbox checked={allResetSelected} onClick={toggleAllReset} />
                           </th>
-                          <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-28">Date</th>
+                          <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-28">{tr('date')}</th>
                           <th className="px-2 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-8"></th>
-                          <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide">Activity name</th>
-                          <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-24">Duration</th>
-                          <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-32">Category</th>
+                          <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide">{tr('ac.activityName')}</th>
+                          <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-24">{tr('duration')}</th>
+                          <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-32">{tr('ac.category')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {resetActivities.map((p, i) => {
                           const isSelected = resetSelected.has(p._id);
-                          const date = p.startDate ? new Date(p.startDate).toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '-';
+                          const date = p.startDate ? new Date(p.startDate).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' }) : '-';
                           return (
                             <tr
                               key={p._id}
@@ -536,7 +545,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
           {result !== null && (
             <div className="mx-6 mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-sm text-emerald-700 flex items-center gap-2">
               <CheckIcon className="w-4 h-4" />
-              <strong>{result}</strong> activities updated successfully!
+              <span><Trans i18nKey="training:ac.done" values={{ n: result }} components={{ 0: <strong /> }} /></span>
             </div>
           )}
 
@@ -545,14 +554,14 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
               <div className="w-14 h-14 rounded-2xl bg-primary/8 flex items-center justify-center mb-3">
                 <SparklesIcon className="w-7 h-7 text-primary/50" />
               </div>
-              <p className="text-sm font-medium text-gray-500">Choose a sport filter and click <strong className="text-gray-700">Analyze</strong> to get category suggestions based on your training zones.</p>
+              <p className="text-sm font-medium text-gray-500"><Trans i18nKey="training:ac.analyzePrompt" components={{ 0: <strong className="text-gray-700" /> }} /></p>
             </div>
           )}
 
           {proposals && proposals.length === 0 && (
             <div className="text-center py-10 text-gray-400">
               <SparklesIcon className="w-10 h-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No activities to classify. Make sure your zones are configured in Profile.</p>
+              <p className="text-sm">{tr('ac.nothing')}</p>
             </div>
           )}
 
@@ -564,7 +573,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                   onClick={() => setFilterCat('all')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${filterCat === 'all' ? 'bg-gray-800 text-white border-gray-800' : 'bg-white text-gray-500 border-gray-200'}`}
                 >
-                  All ({proposals.length})
+                  {tr('ac.allN', { n: proposals.length })}
                 </button>
                 {Object.entries(catCounts).sort((a,b) => b[1]-a[1]).map(([cat, count]) => {
                   const color = CAT_COLORS[cat] || '#6b7280';
@@ -594,18 +603,18 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                       <th className="px-3 py-2.5 text-left">
                         <Checkbox checked={allVisibleSelected} onClick={toggleAll} />
                       </th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-28">Date</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-28">{tr('date')}</th>
                       <th className="px-2 py-2.5 text-left w-8"></th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide">Activity name</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-24">Duration</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-32">Category</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide">Proposed title</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide">{tr('ac.activityName')}</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-24">{tr('duration')}</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide w-32">{tr('ac.category')}</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-gray-500 text-[11px] uppercase tracking-wide">{tr('ac.proposedTitle')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {visibleProposals.map((p, i) => {
                       const isSelected = selected.has(p._id);
-                      const date = p.startDate ? new Date(p.startDate).toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '-';
+                      const date = p.startDate ? new Date(p.startDate).toLocaleDateString(getLocale('en-GB'), { day: '2-digit', month: '2-digit', year: '2-digit' }) : '-';
                       return (
                         <tr
                           key={p._id}
@@ -639,7 +648,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
                               className="text-gray-700 hover:text-primary hover:underline decoration-dotted underline-offset-2"
-                              title="Open activity in new tab"
+                              title={tr('ac.openTab')}
                             >
                               {p.name}
                             </a>
@@ -657,9 +666,9 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                               {p.titleMatch?.keyword && (
                                 <span
                                   className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 text-primary"
-                                  title={`Matched the keyword "${p.titleMatch.keyword}" in the activity name`}
+                                  title={tr('ac.matched', { word: p.titleMatch.keyword })}
                                 >
-                                  🏷 from name: {p.titleMatch.keyword}
+                                  {tr('ac.fromName', { word: p.titleMatch.keyword })}
                                 </span>
                               )}
                               {!p.titleMatch && p.intervalEvidence?.considered > 0 && (() => {
@@ -670,11 +679,11 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                                 if (ev.lt1 > 0) counts.push(`${ev.lt1} LT1`);
                                 const label = counts.length
                                   ? counts.join(' · ')
-                                  : `${ev.considered} laps analysed`;
+                                  : tr('ac.lapsAnalysed', { n: ev.considered });
                                 return (
                                   <span
                                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700"
-                                    title={`Based on ${ev.considered} work lap${ev.considered === 1 ? '' : 's'}`}
+                                    title={tr('ac.based', { count: ev.considered })}
                                   >
                                     📊 {label}
                                   </span>
@@ -689,14 +698,14 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                                 const total = (lt.work || 0) + (lt.recovery || 0) + (lt.warmup || 0) + (lt.cooldown || 0);
                                 if (total === 0) return null;
                                 const parts = [];
-                                if (lt.work)     parts.push(`${lt.work} work`);
-                                if (lt.recovery) parts.push(`${lt.recovery} rec`);
+                                if (lt.work)     parts.push(tr('ac.nWork', { n: lt.work }));
+                                if (lt.recovery) parts.push(tr('ac.nRec', { n: lt.recovery }));
                                 if (lt.warmup)   parts.push(`WU`);
                                 if (lt.cooldown) parts.push(`CD`);
                                 return (
                                   <span
                                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700"
-                                    title={`Will tag ${total} laps with their interval type when applied`}
+                                    title={tr('ac.willTag', { n: total })}
                                   >
                                     🏃 {parts.join(' · ')}
                                   </span>
@@ -722,12 +731,12 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
         {mode === 'classify' && proposals && proposals.length > 0 && (
           <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between gap-3 shrink-0">
             <span className="text-xs text-gray-500">
-              <strong className="text-gray-800">{selected.size}</strong> / {proposals.length} selected
-              {!applyTitles && <span className="ml-2 text-gray-400">(titles won't be changed)</span>}
+              <Trans i18nKey="training:ac.selected" values={{ n: selected.size, total: proposals.length }} components={{ 0: <strong className="text-gray-800" /> }} />
+              {!applyTitles && <span className="ml-2 text-gray-400">{tr('ac.titlesKept')}</span>}
             </span>
             <div className="flex gap-2">
               <button onClick={onClose} className="px-3 py-1.5 text-xs text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100 transition-all">
-                Cancel
+                {tr('cancel')}
               </button>
               <button
                 onClick={applyChanges}
@@ -740,7 +749,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                   </svg>
                 ) : <CheckIcon className="w-3.5 h-3.5" />}
-                {applying ? 'Applying…' : `Apply to ${selected.size} activities`}
+                {applying ? tr('ac.applying') : tr('ac.applyN', { n: selected.size })}
               </button>
             </div>
           </div>
@@ -750,11 +759,11 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
         {mode === 'reset' && resetActivities && resetActivities.length > 0 && (
           <div className="px-6 py-4 border-t border-red-100 bg-red-50/30 flex items-center justify-between gap-3 shrink-0">
             <span className="text-xs text-gray-500">
-              <strong className="text-gray-800">{resetSelected.size}</strong> / {resetActivities.length} selected to reset
+              <Trans i18nKey="training:ac.selectedReset" values={{ n: resetSelected.size, total: resetActivities.length }} components={{ 0: <strong className="text-gray-800" /> }} />
             </span>
             <div className="flex gap-2">
               <button onClick={onClose} className="px-3 py-1.5 text-xs text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100 transition-all">
-                Cancel
+                {tr('cancel')}
               </button>
               <button
                 onClick={applyReset}
@@ -767,7 +776,7 @@ export default function AutoClassifyModal({ onClose, onApplied }) {
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                   </svg>
                 ) : <ArrowPathIcon className="w-3.5 h-3.5" />}
-                {resetting ? 'Resetting…' : `Reset ${resetSelected.size} activities`}
+                {resetting ? tr('ac.resetting') : tr('ac.resetN', { n: resetSelected.size })}
               </button>
             </div>
           </div>

@@ -4,6 +4,10 @@ import { useAuth } from '../../context/AuthProvider';
 import { formatDuration } from '../../utils/fitAnalysisUtils';
 import { formatDistanceForUser, resolveDistanceUnitSystem } from '../../utils/unitsConverter';
 import { SearchableSelect } from '../SearchableSelect';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 // Power zones definition (based on FTP) - using app colors with different shades
 const POWER_ZONES = [
@@ -56,7 +60,17 @@ function sumBikePowerZoneTimes(month) {
   return s;
 }
 
+// Keys are the stored zone descriptions.
+const zoneLabelMap = (short = false) => ({
+  Recovery: short ? tr('ls.z.recovery') : tr('ls.z.activeRecovery'),
+  Aerobic: tr('ls.z.endurance'),
+  Tempo: tr('ls.z.tempo'),
+  Threshold: short ? tr('ls.z.threshold') : tr('ls.z.lactateThreshold'),
+  VO2max: tr('ls.z.vo2'),
+});
+
 const LactateStatistics = ({ selectedAthleteId = null }) => {
+  useTranslation('training'); // re-render on a language change
   const { user } = useAuth();
   const [trainings, setTrainings] = useState([]);
   const [availableMonths, setAvailableMonths] = useState([]); // List of available month keys
@@ -488,7 +502,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="text-gray-500">Loading lactate statistics...</div>
+        <div className="text-gray-500">{tr('ls.loadingAll')}</div>
       </div>
     );
   }
@@ -496,11 +510,11 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
   if (trainings.length === 0) {
     return (
       <div className="bg-white/10 backdrop-blur-xl rounded-xl border border-white/20 shadow-md p-3">
-        <h2 className="text-sm font-semibold text-text mb-2">Lactate Statistics</h2>
+        <h2 className="text-sm font-semibold text-text mb-2">{tr('ls.title')}</h2>
         <div className="text-center py-6 text-lighterText text-sm">
           <p className="text-2xl mb-2">🩸</p>
-          <p className="font-medium text-gray-600">No lactate data yet</p>
-          <p className="text-xs mt-1 text-gray-400">Open a training, go to "Add lactate" and enter values for your intervals — they'll appear here automatically.</p>
+          <p className="font-medium text-gray-600">{tr('ls.empty')}</p>
+          <p className="text-xs mt-1 text-gray-400">{tr('ls.emptyHint')}</p>
         </div>
       </div>
     );
@@ -511,29 +525,29 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
     <div className="space-y-2">
       {/* Zones history toggle */}
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-text">Lactate Statistics</h2>
+        <h2 className="text-sm font-semibold text-text">{tr('ls.title')}</h2>
         <button
           type="button"
           onClick={() => setShowZoneHistory(v => !v)}
           className="text-[11px] px-2 py-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100"
         >
-          {showZoneHistory ? 'Hide zone history' : 'Show zone history'}
+          {showZoneHistory ? tr('ls.hideHistory') : tr('ls.showHistory')}
         </button>
       </div>
 
       {showZoneHistory && (
         <div className="bg-white/10 backdrop-blur-xl rounded-xl border border-white/20 shadow-md p-3 text-[11px] max-h-64 overflow-y-auto">
           {zoneHistoryLoading && (
-            <div className="text-gray-500">Loading zone history…</div>
+            <div className="text-gray-500">{tr('ls.loadingHistory')}</div>
           )}
           {!zoneHistoryLoading && zoneHistory.powerZonesHistory.length === 0 && zoneHistory.heartRateZonesHistory.length === 0 && (
-            <div className="text-gray-500">No previous zone versions saved yet.</div>
+            <div className="text-gray-500">{tr('ls.noHistory')}</div>
           )}
           {!zoneHistoryLoading && (
             <div className="space-y-2">
               {zoneHistory.powerZonesHistory.length > 0 && (
                 <div>
-                  <div className="font-semibold text-gray-800 mb-1">Power zones history</div>
+                  <div className="font-semibold text-gray-800 mb-1">{tr('ls.powerHistory')}</div>
                   <ul className="space-y-1">
                     {zoneHistory.powerZonesHistory
                       .slice()
@@ -541,8 +555,8 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                       .map((h, i) => (
                         <li key={i} className="bg-white rounded border border-gray-200 px-2 py-1">
                           <div className="flex justify-between text-[10px] text-gray-600 mb-0.5">
-                            <span>{h.createdAt ? new Date(h.createdAt).toLocaleString() : 'Unknown date'}</span>
-                            <span>{h.source || 'manual'}</span>
+                            <span>{h.createdAt ? new Date(h.createdAt).toLocaleString(getLocale([])) : tr('ls.unknownDate')}</span>
+                            <span>{h.source || tr('ls.manualLc')}</span>
                           </div>
                           {h.note && <div className="text-[10px] text-gray-500 italic">{h.note}</div>}
                         </li>
@@ -552,7 +566,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
               )}
               {zoneHistory.heartRateZonesHistory.length > 0 && (
                 <div>
-                  <div className="font-semibold text-gray-800 mb-1">Heart rate zones history</div>
+                  <div className="font-semibold text-gray-800 mb-1">{tr('ls.hrHistory')}</div>
                   <ul className="space-y-1">
                     {zoneHistory.heartRateZonesHistory
                       .slice()
@@ -560,8 +574,8 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                       .map((h, i) => (
                         <li key={i} className="bg-white rounded border border-gray-200 px-2 py-1">
                           <div className="flex justify-between text-[10px] text-gray-600 mb-0.5">
-                            <span>{h.createdAt ? new Date(h.createdAt).toLocaleString() : 'Unknown date'}</span>
-                            <span>{h.source || 'manual'}</span>
+                            <span>{h.createdAt ? new Date(h.createdAt).toLocaleString(getLocale([])) : tr('ls.unknownDate')}</span>
+                            <span>{h.source || tr('ls.manualLc')}</span>
                           </div>
                           {h.note && <div className="text-[10px] text-gray-500 italic">{h.note}</div>}
                         </li>
@@ -580,18 +594,18 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
 
           {loadingMonthly ? (
             <div className="flex items-center justify-center p-4">
-              <div className="text-lighterText text-sm">Loading...</div>
+              <div className="text-lighterText text-sm">{tr('ls.loading')}</div>
             </div>
           ) : availableMonths.length === 0 ? (
             <div className="bg-white/10 backdrop-blur-xl rounded-xl border border-white/20 shadow-md p-3">
               <div className="text-center py-6 text-lighterText text-sm">
-                <p>No FIT files with power data found.</p>
-                <p className="text-xs mt-1">Upload cycling FIT files with power data to display the analysis.</p>
+                <p>{tr('ls.noFit')}</p>
+                <p className="text-xs mt-1">{tr('ls.noFitHint')}</p>
               </div>
             </div>
           ) : loadingMonthData ? (
             <div className="flex items-center justify-center p-4">
-              <div className="text-lighterText text-sm">Loading...</div>
+              <div className="text-lighterText text-sm">{tr('ls.loading')}</div>
             </div>
           ) : selectedMonth && loadedMonths.has(selectedMonth) ? (
             (() => {
@@ -675,7 +689,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                 <div key={month.monthKey} className="bg-white backdrop-blur-xl rounded-2xl  shadow-lg p-4">
                   {/* Header with Month Selector */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-2 pb-1.5 border-b border-gray-100">
-                    <h2 className="text-sm font-semibold text-text">Monthly Analysis</h2>
+                    <h2 className="text-sm font-semibold text-text">{tr('ls.monthly')}</h2>
                     {availableMonths.length > 0 && (
                       <SearchableSelect
                         value={selectedMonth || ''}
@@ -683,7 +697,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                         options={[...availableMonths]
                           .sort((a, b) => b.monthKey.localeCompare(a.monthKey))
                           .map(m => ({ value: m.monthKey, label: `${m.month} (${m.trainings})` }))}
-                        placeholder="Select month…"
+                        placeholder={tr('ls.selectMonth')}
                       />
                     )}
                   </div>
@@ -691,34 +705,34 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                   {/* Bike Summary Cards - Compact - Only show if selected */}
                   {showBike && hasBikeData && (
                     <div className="mb-2">
-                      <div className={`${isMobile ? 'text-[9px]' : 'text-xs'} font-medium text-lighterText mb-0.5 uppercase tracking-wide`}>Bike</div>
+                      <div className={`${isMobile ? 'text-[9px]' : 'text-xs'} font-medium text-lighterText mb-0.5 uppercase tracking-wide`}>{tr('planner:sports.bike')}</div>
                       <div className={`grid ${isMobile ? 'grid-cols-5 sm:grid-cols-6' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'} ${isMobile ? 'gap-0.5' : 'gap-1'}`}>
                         <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                          <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'Tr' : 'Trainings'}</div>
+                          <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? tr('ls.tr') : tr('ls.trainings')}</div>
                           <div className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-text`}>{bikeTrainings}</div>
                         </div>
                         <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                          <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>Time</div>
+                          <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{tr('time')}</div>
                           <div className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-bold text-text`}>{formatDuration(bikeTime)}</div>
                         </div>
                         {(month.bikeAvgPower !== undefined && month.bikeAvgPower !== null && month.bikeAvgPower > 0) && (
                           <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'P' : 'Avg Power'}</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'P' : tr('avgPower')}</div>
                             <div className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-text ${isMobile ? 'flex-col' : 'flex items-center justify-between'}`}>
                               <span>{Math.round(month.bikeAvgPower)}W</span>
                               {month.bikeMaxPower > 0 && !isMobile && (
-                                <span className="text-[10px] text-lighterText font-medium ml-1">Max: {Math.round(month.bikeMaxPower)}W</span>
+                                <span className="text-[10px] text-lighterText font-medium ml-1">{tr('ls.max', { value: `${Math.round(month.bikeMaxPower)}W` })}</span>
                               )}
                             </div>
                           </div>
                         )}
                         {(month.avgHeartRate > 0 || month.maxHeartRate > 0) && (
                           <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'HR' : 'Avg HR'}</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? tr('hr') : tr('avgHr')}</div>
                             <div className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-text ${isMobile ? 'flex-col' : 'flex items-center justify-between'}`}>
                               <span>{month.avgHeartRate > 0 ? Math.round(month.avgHeartRate) : '-'}</span>
                               {month.maxHeartRate > 0 && !isMobile && (
-                                <span className="text-[10px] text-lighterText font-medium ml-1">Max: {Math.round(month.maxHeartRate)}</span>
+                                <span className="text-[10px] text-lighterText font-medium ml-1">{tr('ls.max', { value: Math.round(month.maxHeartRate) })}</span>
                               )}
                             </div>
                           </div>
@@ -736,38 +750,38 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                   {/* Running Summary Cards - Compact - Only show if selected */}
                   {showRun && hasRunData && (runningTime > 0 || hasRunningZoneData || (month.runningTSS !== undefined && month.runningTSS !== null)) && (
                     <div className="mb-2">
-                      <div className={`${isMobile ? 'text-[9px]' : 'text-xs'} font-medium text-lighterText mb-0.5 uppercase tracking-wide`}>Run</div>
+                      <div className={`${isMobile ? 'text-[9px]' : 'text-xs'} font-medium text-lighterText mb-0.5 uppercase tracking-wide`}>{tr('planner:sports.run')}</div>
                       <div className={`grid ${isMobile ? 'grid-cols-5 sm:grid-cols-6' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'} ${isMobile ? 'gap-0.5' : 'gap-1'}`}>
                         {runningTrainings > 0 && (
                         <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                          <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'Tr' : 'Trainings'}</div>
+                          <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? tr('ls.tr') : tr('ls.trainings')}</div>
                             <div className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-text`}>{runningTrainings}</div>
                         </div>
                         )}
                         {runningTime > 0 && (
                         <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                          <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>Time</div>
+                          <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{tr('time')}</div>
                             <div className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-bold text-text`}>{formatDuration(runningTime)}</div>
                         </div>
                         )}
                         {month.runningAvgPace > 0 && month.runningAvgPace !== Infinity && !isNaN(month.runningAvgPace) && (
                           <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'Pace' : 'Avg Pace'}</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? tr('pace') : tr('avgPace')}</div>
                             <div className={`flex ${isMobile ? 'flex-col' : 'items-center justify-between'} ${isMobile ? 'text-xs' : 'text-base'} font-bold text-text leading-tight`}>
                               <span>{formatRunPace(month.runningAvgPace)}</span>
                               {month.runningMaxPace > 0 && month.runningMaxPace < Infinity && !isNaN(month.runningMaxPace) && !isMobile && (
-                                <span className="text-[10px] text-lighterText font-medium ml-1">Best: {formatRunPace(month.runningMaxPace)}</span>
+                                <span className="text-[10px] text-lighterText font-medium ml-1">{tr('ls.best', { value: formatRunPace(month.runningMaxPace) })}</span>
                               )}
                             </div>
                           </div>
                         )}
                         {month.runningAvgHeartRate > 0 && (
                           <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'HR' : 'Avg HR'}</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? tr('hr') : tr('avgHr')}</div>
                             <div className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-text ${isMobile ? 'flex-col' : 'flex items-center justify-between'}`}>
                               <span>{Math.round(month.runningAvgHeartRate)}</span>
                               {month.runningMaxHeartRate > 0 && !isMobile && (
-                                <span className="text-[10px] text-lighterText font-medium ml-1">Max: {Math.round(month.runningMaxHeartRate)}</span>
+                                <span className="text-[10px] text-lighterText font-medium ml-1">{tr('ls.max', { value: Math.round(month.runningMaxHeartRate) })}</span>
                               )}
                             </div>
                           </div>
@@ -785,38 +799,38 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                   {/* Swim Summary Cards - Compact - Only show if selected */}
                   {showSwim && hasSwimData && (
                     <div className="mb-2">
-                      <div className={`${isMobile ? 'text-[9px]' : 'text-xs'} font-medium text-lighterText mb-0.5 uppercase tracking-wide`}>Swim</div>
+                      <div className={`${isMobile ? 'text-[9px]' : 'text-xs'} font-medium text-lighterText mb-0.5 uppercase tracking-wide`}>{tr('planner:sports.swim')}</div>
                       <div className={`grid ${isMobile ? 'grid-cols-5 sm:grid-cols-6' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'} ${isMobile ? 'gap-0.5' : 'gap-1'}`}>
                         {swimmingTrainings > 0 && (
                           <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'Tr' : 'Trainings'}</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? tr('ls.tr') : tr('ls.trainings')}</div>
                             <div className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-text`}>{swimmingTrainings}</div>
                           </div>
                         )}
                         {swimmingTime > 0 && (
                           <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>Time</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{tr('time')}</div>
                             <div className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-bold text-text`}>{formatDuration(swimmingTime)}</div>
                           </div>
                         )}
                         {month.swimmingAvgPace > 0 && month.swimmingAvgPace !== Infinity && !isNaN(month.swimmingAvgPace) && (
                           <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'Pace' : 'Avg Pace'}</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? tr('pace') : tr('avgPace')}</div>
                             <div className={`flex ${isMobile ? 'flex-col' : 'items-center justify-between'} ${isMobile ? 'text-xs' : 'text-base'} font-bold text-text leading-tight`}>
                               <span>{formatSwimPace(month.swimmingAvgPace)}</span>
                               {month.swimmingMaxPace > 0 && month.swimmingMaxPace < Infinity && !isNaN(month.swimmingMaxPace) && !isMobile && (
-                                <span className="text-[10px] text-lighterText font-medium ml-1">Best: {formatSwimPace(month.swimmingMaxPace)}</span>
+                                <span className="text-[10px] text-lighterText font-medium ml-1">{tr('ls.best', { value: formatSwimPace(month.swimmingMaxPace) })}</span>
                               )}
                             </div>
                           </div>
                         )}
                         {month.swimmingAvgHeartRate > 0 && (
                           <div className={`bg-white/10 backdrop-blur-md ${isMobile ? 'rounded p-0.5' : 'rounded-lg p-1.5'} border border-white/15 shadow-sm`}>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? 'HR' : 'Avg HR'}</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-xs'} text-lighterText font-medium ${isMobile ? 'mb-0' : 'mb-0.5'}`}>{isMobile ? tr('hr') : tr('avgHr')}</div>
                             <div className={`${isMobile ? 'text-xs' : 'text-base'} font-bold text-text ${isMobile ? 'flex-col' : 'flex items-center justify-between'}`}>
                               <span>{Math.round(month.swimmingAvgHeartRate)}</span>
                               {month.swimmingMaxHeartRate > 0 && !isMobile && (
-                                <span className="text-[10px] text-lighterText font-medium ml-1">Max: {Math.round(month.swimmingMaxHeartRate)}</span>
+                                <span className="text-[10px] text-lighterText font-medium ml-1">{tr('ls.max', { value: Math.round(month.swimmingMaxHeartRate) })}</span>
                               )}
                             </div>
                           </div>
@@ -834,7 +848,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                   {/* Zone Type Toggle - Compact with Bike/Run separation */}
                   {(month.powerZones || (month.hrZones && month.heartRateZones) || month.runningZones || month.runningZoneTimes || month.bikeHrZones || month.runningHrZones || month.swimmingZones || month.swimmingZoneTimes) && (
                     <div className="mb-1.5 flex items-center gap-1.5">
-                      <span className="text-xs font-medium text-lighterText uppercase tracking-wide">Zones:</span>
+                      <span className="text-xs font-medium text-lighterText uppercase tracking-wide">{tr('ls.zones')}</span>
                       <div className="flex gap-1 flex-wrap">
                         {(displayPowerZones || month.powerZones) && (
                           <button
@@ -845,7 +859,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                                 : 'bg-white/10 backdrop-blur-md text-text hover:bg-white/20 border border-white/15'
                             }`}
                           >
-                            Power (Bike)
+                            {tr('ls.powerBike')}
                           </button>
                         )}
                         {(month.runningZones || month.runningZoneTimes) && (
@@ -857,7 +871,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                                 : 'bg-white/10 backdrop-blur-md text-text hover:bg-white/20 border border-white/15'
                             }`}
                           >
-                            Pace (Run)
+                            {tr('ls.paceRun')}
                           </button>
                         )}
                         {(month.bikeHrZones || (month.hrZones && month.heartRateZones)) && (
@@ -869,7 +883,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                                 : 'bg-white/10 backdrop-blur-md text-text hover:bg-white/20 border border-white/15'
                             }`}
                           >
-                            HR (Bike)
+                            {tr('ls.hrBike')}
                           </button>
                         )}
                         {month.runningHrZones && (
@@ -881,7 +895,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                                 : 'bg-white/10 backdrop-blur-md text-text hover:bg-white/20 border border-white/15'
                             }`}
                           >
-                            HR (Run)
+                            {tr('ls.hrRun')}
                           </button>
                         )}
                         {(month.swimmingZones || month.swimmingZoneTimes) && (
@@ -893,7 +907,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                                 : 'bg-white/10 backdrop-blur-md text-text hover:bg-white/20 border border-white/15'
                             }`}
                           >
-                            Swim
+                            {tr('planner:sports.swim')}
                           </button>
                         )}
                       </div>
@@ -904,7 +918,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                   {selectedZoneType === 'power' && displayPowerZones && (
                     <div className="mb-2 p-2 bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-md">
                       <h4 className="text-xs font-semibold text-text mb-2">
-                        Time in Power Zone
+                        {tr('fa.timeInPower')}
                         {displayUsesProfilePowerZones
                           ? (cyclingLt2FromProfile
                             ? ` (profile · LT2 ${Math.round(cyclingLt2FromProfile)}W)`
@@ -933,27 +947,21 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                             : Math.round(zoneDef.max);
                           
                           // Zone labels based on description
-                          const zoneLabels = {
-                            'Recovery': 'Active Recovery',
-                            'Aerobic': 'Endurance',
-                            'Tempo': 'Tempo',
-                            'Threshold': 'Lactate Threshold',
-                            'VO2max': 'VO2 Max'
-                          };
+                          const zoneLabels = zoneLabelMap();
                           const zoneLabel = zoneLabels[powerZone.description] || powerZone.description;
 
                           const tooltipContent = (
                             <div className="space-y-1">
                               <div className="font-semibold text-gray-900">{zoneLabel}</div>
-                              <div className="text-gray-600">Time: {formatDuration(zone.time)}</div>
+                              <div className="text-gray-600">{tr('time')}: {formatDuration(zone.time)}</div>
                               {zone.avgPower > 0 && (
-                                <div className="text-purple-600 font-medium">Avg Power: {Math.round(zone.avgPower)} W</div>
+                                <div className="text-purple-600 font-medium">{tr('avgPower')}: {Math.round(zone.avgPower)} W</div>
                               )}
                               <div className="text-gray-600">
-                                Share: {percentage.toFixed(1)}% (of time in Z1–Z5 with power)
+                                {tr('ls.share', { pct: percentage.toFixed(1) })}
                               </div>
                               {zone.predictedLactate > 0 && (
-                                <div className="text-blue-600 font-medium">Lactate: {zone.predictedLactate.toFixed(1)} mmol/L</div>
+                                <div className="text-blue-600 font-medium">{tr('lactate')}: {zone.predictedLactate.toFixed(1)} mmol/L</div>
                               )}
                             </div>
                           );
@@ -1016,10 +1024,10 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                   {selectedZoneType === 'heartrate' && ((month.hrZones && month.heartRateZones) || month.bikeHrZones) && (
                     <div className="mb-2 p-2 bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-md">
                       <h4 className="text-xs font-semibold text-text mb-2">
-                        Time in Heart Rate Zone
+                        {tr('fa.timeInHr')}
                         {month.maxHeartRate > 0 && (
                           <span className="text-xs font-normal text-lighterText ml-1">
-                            (Max HR: {Math.round(month.maxHeartRate)} bpm)
+                            {tr('ls.maxHr', { n: Math.round(month.maxHeartRate) })}
                           </span>
                         )}
                       </h4>
@@ -1040,23 +1048,17 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                             : Math.round(hrZoneDef.max);
                           
                           // Zone labels based on description - shorter on mobile
-                          const zoneLabels = {
-                            'Recovery': isMobile ? 'Recovery' : 'Active Recovery',
-                            'Aerobic': isMobile ? 'Endurance' : 'Endurance',
-                            'Tempo': 'Tempo',
-                            'Threshold': isMobile ? 'Threshold' : 'Lactate Threshold',
-                            'VO2max': isMobile ? 'VO2 Max' : 'VO2 Max'
-                          };
+                          const zoneLabels = zoneLabelMap(isMobile);
                           const zoneLabel = zoneLabels[powerZone.description] || powerZone.description;
                           
                           const tooltipContent = (
                             <div className="space-y-1">
                               <div className="font-semibold text-gray-900">{zoneLabel}</div>
-                              <div className="text-gray-600">Time: {formatDuration(hrZone.time)}</div>
+                              <div className="text-gray-600">{tr('time')}: {formatDuration(hrZone.time)}</div>
                               {hrZone.avgHeartRate > 0 && (
-                                <div className="text-red-500 font-medium">Avg HR: {Math.round(hrZone.avgHeartRate)} bpm</div>
+                                <div className="text-red-500 font-medium">{tr('avgHr')}: {Math.round(hrZone.avgHeartRate)} bpm</div>
                               )}
-                              <div className="text-gray-600">Percentage: {percentage.toFixed(1)}%</div>
+                              <div className="text-gray-600">{tr('fa.percentage')}: {percentage.toFixed(1)}%</div>
                             </div>
                           );
 
@@ -1117,10 +1119,10 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                   {selectedZoneType === 'heartrate-run' && month.runningHrZones && (
                     <div className="mb-2 p-2 bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-md">
                       <h4 className="text-xs font-semibold text-text mb-2">
-                        Time in Heart Rate Zone
+                        {tr('fa.timeInHr')}
                         {month.runningMaxHeartRate > 0 && (
                           <span className="text-xs font-normal text-lighterText ml-1">
-                            (Max HR: {Math.round(month.runningMaxHeartRate)} bpm)
+                            {tr('ls.maxHr', { n: Math.round(month.runningMaxHeartRate) })}
                           </span>
                         )}
                       </h4>
@@ -1141,23 +1143,17 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                             : Math.round(hrZoneDef.max);
                           
                           // Zone labels based on description - shorter on mobile
-                          const zoneLabels = {
-                            'Recovery': isMobile ? 'Recovery' : 'Active Recovery',
-                            'Aerobic': isMobile ? 'Endurance' : 'Endurance',
-                            'Tempo': 'Tempo',
-                            'Threshold': isMobile ? 'Threshold' : 'Lactate Threshold',
-                            'VO2max': isMobile ? 'VO2 Max' : 'VO2 Max'
-                          };
+                          const zoneLabels = zoneLabelMap(isMobile);
                           const zoneLabel = zoneLabels[powerZone.description] || powerZone.description;
                           
                           const tooltipContent = (
                             <div className="space-y-1">
                               <div className="font-semibold text-gray-900">{zoneLabel}</div>
-                              <div className="text-gray-600">Time: {formatDuration(hrZone.time)}</div>
+                              <div className="text-gray-600">{tr('time')}: {formatDuration(hrZone.time)}</div>
                               {hrZone.avgHeartRate > 0 && (
-                                <div className="text-red-500 font-medium">Avg HR: {Math.round(hrZone.avgHeartRate)} bpm</div>
+                                <div className="text-red-500 font-medium">{tr('avgHr')}: {Math.round(hrZone.avgHeartRate)} bpm</div>
                               )}
-                              <div className="text-gray-600">Percentage: {percentage.toFixed(1)}%</div>
+                              <div className="text-gray-600">{tr('fa.percentage')}: {percentage.toFixed(1)}%</div>
                             </div>
                           );
 
@@ -1214,11 +1210,11 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                     </div>
                   )}
 
-                  {/* Running Zones - Power Zones for Run */}
+                  {/* Running Zones - pace zones for Run */}
                   {selectedZoneType === 'running' && (month.runningZones || month.runningZoneTimes) && (
                     <div className="mb-2 p-2 bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-md">
                       <h4 className="text-xs font-semibold text-text mb-2">
-                        Time in Power Zone
+                        {tr('fa.timeInPace')}
                         {month.usesProfileRunningZones ? ' (profile)' : month.runningZones ? ' (default)' : ' (from training data)'}
                       </h4>
                       {month.runningZoneTimes && (() => {
@@ -1250,23 +1246,17 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                               }
                               
                               // Zone labels based on description - shorter on mobile
-                              const zoneLabels = {
-                                'Recovery': isMobile ? 'Recovery' : 'Active Recovery',
-                                'Aerobic': isMobile ? 'Endurance' : 'Endurance',
-                                'Tempo': 'Tempo',
-                                'Threshold': isMobile ? 'Threshold' : 'Lactate Threshold',
-                                'VO2max': isMobile ? 'VO2 Max' : 'VO2 Max'
-                              };
+                              const zoneLabels = zoneLabelMap(isMobile);
                               const zoneLabel = zoneLabels[powerZone.description] || powerZone.description;
                               
                               const tooltipContent = (
                                 <div className="space-y-1">
                                   <div className="font-semibold text-gray-900">{zoneLabel}</div>
-                                  <div className="text-gray-600">Time: {formatDuration(zone.time)}</div>
+                                  <div className="text-gray-600">{tr('time')}: {formatDuration(zone.time)}</div>
                                   {zone.avgPace && zone.avgPace > 0 && zone.avgPace !== Infinity && !isNaN(zone.avgPace) && (
-                                    <div className="text-teal-600 font-medium">Avg Pace: {formatRunPace(zone.avgPace)} {runPaceUnit}</div>
+                                    <div className="text-teal-600 font-medium">{tr('avgPace')}: {formatRunPace(zone.avgPace)} {runPaceUnit}</div>
                                   )}
-                                  <div className="text-gray-600">Percentage: {percentage.toFixed(1)}%</div>
+                                  <div className="text-gray-600">{tr('fa.percentage')}: {percentage.toFixed(1)}%</div>
                                 </div>
                               );
 
@@ -1325,14 +1315,14 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                       {(!month.runningZoneTimes || !Object.values(month.runningZoneTimes).some(z => z && z.time > 0)) && !month.runningZones && (
                         <div className="text-center py-2 text-lighterText text-[10px]">
                     {month.runningTrainings > 0 
-                      ? `Run trainings found (${month.runningTrainings}), but no pace data in records. Please check that FIT files contain speed data.`
-                      : 'No run trainings with pace data in this month.'}
+                      ? tr('ls.runNoPace', { n: month.runningTrainings })
+                      : tr('ls.runNone')}
                         </div>
                       )}
                       {month.runningZones && (!month.runningZoneTimes || !Object.values(month.runningZoneTimes).some(z => z && z.time > 0)) && (
                         <div className="text-center py-2 text-lighterText text-[10px]">
-                    <p>Zone definitions are available, but there is no time spent in zones yet.</p>
-                    <p className="text-[9px] mt-0.5">Data will appear after uploading run trainings with pace data.</p>
+                    <p>{tr('ls.zonesNoTime')}</p>
+                    <p className="text-[9px] mt-0.5">{tr('ls.zonesNoTimeHint')}</p>
                         </div>
                       )}
                     </div>
@@ -1342,7 +1332,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                   {selectedZoneType === 'swimming' && (month.swimmingZones || month.swimmingZoneTimes) && (
                     <div className="mb-2 p-2 bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-md">
                       <h4 className="text-xs font-semibold text-text mb-2">
-                        Time in Pace Zone
+                        {tr('fa.timeInPace')}
                         {month.usesProfileZones && month.swimmingZones ? ' (from your profile)' : ' (from training data)'}
                       </h4>
                       {month.swimmingZoneTimes && (
@@ -1366,23 +1356,17 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                             }
                             
                             // Zone labels based on description - shorter on mobile
-                            const zoneLabels = {
-                              'Recovery': isMobile ? 'Recovery' : 'Active Recovery',
-                              'Aerobic': isMobile ? 'Endurance' : 'Endurance',
-                              'Tempo': 'Tempo',
-                              'Threshold': isMobile ? 'Threshold' : 'Lactate Threshold',
-                              'VO2max': isMobile ? 'VO2 Max' : 'VO2 Max'
-                            };
+                            const zoneLabels = zoneLabelMap(isMobile);
                             const zoneLabel = zoneLabels[powerZone.description] || powerZone.description;
                             
                             const tooltipContent = (
                               <div className="space-y-1">
                                 <div className="font-semibold text-gray-900">{zoneLabel}</div>
-                                <div className="text-gray-600">Time: {formatDuration(zone.time)}</div>
+                                <div className="text-gray-600">{tr('time')}: {formatDuration(zone.time)}</div>
                                 {zone.avgPace && zone.avgPace > 0 && (
-                                  <div className="text-teal-600 font-medium">Avg Pace: {formatSwimPace(zone.avgPace)} {swimPaceUnit}</div>
+                                  <div className="text-teal-600 font-medium">{tr('avgPace')}: {formatSwimPace(zone.avgPace)} {swimPaceUnit}</div>
                                 )}
-                                <div className="text-gray-600">Percentage: {percentage.toFixed(1)}%</div>
+                                <div className="text-gray-600">{tr('fa.percentage')}: {percentage.toFixed(1)}%</div>
                               </div>
                             );
 
@@ -1439,7 +1423,12 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                       )}
                       {month.swimmingZoneTimes && Object.values(month.swimmingZoneTimes).every(z => !z || z.time === 0) && (
                         <div className="text-center py-2 text-lighterText text-[10px]">
-                          No swim trainings with pace data in this month.
+                          {/* The month card above already prints an average pace
+                              from the totals, so "no pace data" read as a
+                              contradiction. Zones need pace samples, not totals. */}
+                          {Number(month.swimmingTrainings) > 0
+                            ? tr('ls.swimNoPace', { count: Number(month.swimmingTrainings) })
+                            : tr('ls.swimNone')}
                         </div>
                       )}
                     </div>
@@ -1450,13 +1439,13 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                     <div className="mb-2 p-1.5 bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-md">
                       <div className="flex items-center justify-between mb-1">
                         <h4 className="text-[10px] font-semibold text-text">
-                          Training comparison ({selectedTrainings.length})
+                          {tr('ls.compare', { n: selectedTrainings.length })}
                         </h4>
                         <button
                           onClick={() => setSelectedTrainings([])}
                           className="text-[9px] text-red hover:text-red-dark"
                         >
-                          Clear
+                          {tr('clear')}
                         </button>
                       </div>
                       
@@ -1464,13 +1453,13 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                         <table className="w-full text-xs">
                           <thead>
                             <tr className="border-b border-primary/20">
-                              <th className="text-left py-1.5 px-2 text-[10px] font-semibold text-text">Training</th>
-                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">Avg power</th>
-                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">Max power</th>
-                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">Avg HR</th>
-                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">Max HR</th>
-                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">Time</th>
-                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">Distance</th>
+                              <th className="text-left py-1.5 px-2 text-[10px] font-semibold text-text">{tr('tc.training')}</th>
+                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">{tr('log.avgPowerLc')}</th>
+                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">{tr('ls.maxPower')}</th>
+                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">{tr('avgHr')}</th>
+                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">{tr('ls.maxHrCol')}</th>
+                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">{tr('time')}</th>
+                              <th className="text-right py-1.5 px-2 text-[10px] font-semibold text-text">{tr('distance')}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -1479,11 +1468,11 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                                 <td className="py-1.5 px-2">
                                   <div className="font-medium text-text text-[10px]">{training.title}</div>
                                   <div className="text-[10px] text-lighterText">
-                                    {new Date(training.date).toLocaleDateString('en-US')} • {training.type === 'fit' ? 'FIT' : training.type === 'strava' ? 'Strava' : 'Manual'}
+                                    {new Date(training.date).toLocaleDateString(getLocale('en-US'))} • {training.type === 'fit' ? 'FIT' : training.type === 'strava' ? 'Strava' : tr('ls.manual')}
                                   </div>
                                   {training.similarTrainings && training.similarTrainings.length > 0 && (
                                     <div className="text-[10px] text-primary mt-0.5">
-                                      {training.similarTrainings.length} similar training{training.similarTrainings.length !== 1 ? 's' : ''}
+                                      {tr('ls.similar', { count: training.similarTrainings.length })}
                                     </div>
                                   )}
                                 </td>
@@ -1503,7 +1492,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
                             ))}
                             {selectedTrainings.length > 1 && (
                               <tr className="bg-white/40 backdrop-blur-sm font-semibold">
-                                <td className="py-1.5 px-2 text-text text-[10px]">Average</td>
+                                <td className="py-1.5 px-2 text-text text-[10px]">{tr('ls.average')}</td>
                                 <td className="text-right py-1.5 px-2 text-text text-[10px]">
                                   {Math.round(selectedTrainings.reduce((sum, t) => sum + t.avgPower, 0) / selectedTrainings.length)}W
                                 </td>
@@ -1544,7 +1533,7 @@ const LactateStatistics = ({ selectedAthleteId = null }) => {
           ) : (
             <div className="bg-white/10 backdrop-blur-xl rounded-xl border border-white/20 shadow-md p-4">
               <div className="text-center py-6 text-gray-500 text-sm">
-                <p>Select a month to display the analysis.</p>
+                <p>{tr('ls.pickMonth')}</p>
               </div>
             </div>
           )}

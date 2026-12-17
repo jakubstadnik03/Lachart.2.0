@@ -2,6 +2,9 @@ import React from 'react';
 import { ArrowUpIcon, ArrowDownIcon, MinusIcon, FireIcon } from '@heroicons/react/24/outline';
 import SportIcon from '../shared/SportIcon';
 import { plannedWorkoutDurationSecs } from '../../utils/planCompliance';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 /** Sport colours for the bars, shared with the calendar's own summaries. */
 export const SPORT_COLORS_CELL = { bike: '#767EB5', run: '#f97316', swim: '#599FD0', other: '#9ca3af' };
@@ -19,6 +22,7 @@ export const SPORT_COLORS_CELL = { bike: '#767EB5', run: '#f97316', swim: '#599F
  * the bar and the percentage disappear rather than dividing by zero.
  */
 export default function WeekSummaryCell({ weekSummary, formatHours, formatKm, user, weekPlannedWorkouts = [], large = false, atpWeek = null }) {
+  useTranslation('training'); // re-render on a language change
   if (!weekSummary) return <div className="bg-gray-50 p-2.5 min-h-[145px] min-w-[150px]" />;
 
   const { totalSeconds, totalTSS, runSeconds, bikeSeconds, swimSeconds, strengthSeconds,
@@ -54,7 +58,16 @@ export default function WeekSummaryCell({ weekSummary, formatHours, formatKm, us
   const plannedDist = (sport) => plannedBySport[sport]?.dist || 0;
   const plannedSecs = (sport) => plannedBySport[sport]?.secs || 0;
 
-  const pctOf = (done, planned) => (planned > 0 ? Math.round((done / planned) * 100) : null);
+  // Past a few times the plan, the percentage stops describing compliance:
+  // one planned 52-minute swim in a seventeen-hour week read "2011 %". The
+  // plan clearly was not the week, so the badge says nothing rather than a
+  // number nobody can act on; the bar still fills and the hours still show.
+  const MAX_MEANINGFUL_PCT = 300;
+  const pctOf = (done, planned) => {
+    if (!(planned > 0)) return null;
+    const pct = Math.round((done / planned) * 100);
+    return pct > MAX_MEANINGFUL_PCT ? null : pct;
+  };
 
   // Under 85% is behind, 85–110% is on plan, above that is over — the same
   // bands the coach's weekly review uses when it flags a week.
@@ -185,7 +198,7 @@ export default function WeekSummaryCell({ weekSummary, formatHours, formatKm, us
           ) : <span />}
           {atpWeek.targetTss > 0 && (
             <span className="text-gray-400 tabular-nums flex-shrink-0">
-              plan {Math.round(atpWeek.targetTss)}
+              {tr('week.plan', { n: Math.round(atpWeek.targetTss) })}
             </span>
           )}
         </div>

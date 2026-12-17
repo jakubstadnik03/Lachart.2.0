@@ -1,0 +1,1015 @@
+{
+  "curveGraph": {
+    "lactateCurve": "Laktátová křivka",
+    "dataPoints": "Naměřené body",
+    "axisPower": "Výkon (W)",
+    "axisLactate": "Laktát (mmol/L)"
+  },
+  "lactateCurve": {
+    "title": "Laktátová křivka",
+    "showGlossary": "Zobrazit slovníček",
+    "glossary": "Tréninkový slovníček",
+    "meta_one": "{{sport}} · {{count}} stupeň",
+    "meta_few": "{{sport}} · {{count}} stupně",
+    "meta_many": "{{sport}} · {{count}} stupně",
+    "meta_other": "{{sport}} · {{count}} stupňů",
+    "sport": {
+      "bike": "Kolo",
+      "run": "Běh",
+      "swim": "Plavání"
+    },
+    "empty": {
+      "addResults": "Zadejte výsledky testu a zobrazí se laktátová křivka",
+      "fillForm": "Vyplňte formulář testu výše údaji ze svých intervalů",
+      "needTwo": "K vykreslení křivky jsou potřeba alespoň 2 platné body",
+      "enterBothPower": "Zadejte výkon i laktát",
+      "enterBothPace": "Zadejte tempo (ve formátu MM:SS) i laktát",
+      "currentSport": "Aktuální sport: {{sport}}",
+      "resultCount": "Počet výsledků: {{count}}"
+    },
+    "series": {
+      "lactate": "Laktát (mmol/L)",
+      "heartRate": "Tepová frekvence (bpm)",
+      "glucose": "Glukóza (mmol/L)",
+      "borg": "Borg (6-20)",
+      "rpe": "RPE (1-10)"
+    },
+    "axis": {
+      "power": "Výkon (W)",
+      "pace100yd": "Tempo (min/100yd)",
+      "pace100m": "Tempo (min/100m)",
+      "paceMile": "Tempo (min/míle)",
+      "paceKm": "Tempo (min/km)",
+      "speedMph": "Rychlost (mph)",
+      "speedKmh": "Rychlost (km/h)"
+    },
+    "error": {
+      "title": "Chyba při výpočtu laktátové křivky",
+      "hint": "Zkontrolujte zadané údaje a zkuste to znovu"
+    }
+  },
+  "methodPicker": {
+    "title": "Metody určení prahů",
+    "ensembleDefault": "Ensemble (výchozí)",
+    "activeMethod": "Aktivní metoda: {{method}}",
+    "activeInline": "· aktivní: <b>{{method}}</b>",
+    "subtitle": "Všechny varianty, které LaChart z tohoto testu spočítá. Klepnutím je porovnáte a případně jednu připnete.",
+    "subtitleCompact": "Všechny varianty, které LaChart z tohoto testu spočítá · aktivní: <b>{{method}}</b>. Klepnutím na řádek je porovnáte a případně jednu připnete.",
+    "colPick": "Výběr",
+    "colMethod": "Metoda",
+    "colInfo": "Info",
+    "defaultBadge": "výchozí",
+    "lt1Info": "O metodě LT1",
+    "lt2Info": "O metodě LT2",
+    "ensembleInfo": "Jak se ensemble počítá?",
+    "refs": "Metodické zdroje:",
+    "pinHint": "Připnutím metody nahradíte výchozí ensemble jen pro tento test.",
+    "formula": "Vzorec",
+    "reference": "Zdroj:",
+    "info": {
+      "baselineTitle": "Klidový laktát + delta (Mader)",
+      "baselineSummary": "LT1 je výkon/tempo, při kterém krevní laktát poprvé stoupne o pevně danou hodnotu nad klidovou úroveň – nejčastěji +1,0 mmol/L. Konzervativní aerobní práh; necitlivý na individuální kolísání klidového laktátu mezi testy.",
+      "baselineFormula": "LT1 = výkon, při kterém laktát(P) = klidový laktát + 1,0 mmol/L",
+      "oblaTitle": "OBLA (Onset of Blood Lactate Accumulation)",
+      "oblaSummary": "Práh při pevné hodnotě laktátu. OBLA 2,0 mmol/L je běžný odhad LT1; OBLA 4,0 je klasický LT2 / anaerobní práh. Laboratorní standard, ale nezohledňuje individuální rozdíly v klidovém laktátu.",
+      "oblaFormula": "Práh = výkon, při kterém laktát(P) = cílová hodnota (2,0 nebo 4,0 mmol/L), lineární interpolací mezi stupni.",
+      "loglogTitle": "Bod zlomu log-log",
+      "loglogSummary": "Lineární regrese se dvěma úseky v log-log prostoru (log výkonu vs. log laktátu). Bod zlomu mezi úseky se bere jako LT2. Na absolutní výši laktátu závisí méně než D-max.",
+      "loglogFormula": "bod zlomu dvouúsekové lineární regrese na (log P, log La)",
+      "iatTitle": "Individuální anaerobní práh (Dickhuth)",
+      "iatSummary": "LT2 = výkon, při kterém se laktát rovná laktát(LT1) + 1,5 mmol/L. Individuální, protože vychází z vlastního LT1 sportovce, ne z pevné hodnoty laktátu.",
+      "iatFormula": "LT2 = výkon, při kterém laktát(P) = laktát(LT1) + 1,5 mmol/L",
+      "modifiedDmaxTitle": "Modifikovaná D-max",
+      "modifiedDmaxSummary": "Referenční spojnice vedená z LT1 (nebo z laktátového minima) do posledního naměřeného bodu; LT2 = bod polynomické křivky s největší kolmou vzdáleností od spojnice.",
+      "modifiedDmaxFormula": "LT2 = argmax_P |fit(P) − chord(P)| / √(1 + slope²)",
+      "classicDmaxTitle": "Klasická D-max",
+      "classicDmaxSummary": "Referenční spojnice vedená z PRVNÍHO naměřeného bodu do POSLEDNÍHO; LT2 = bod s největší kolmou vzdáleností. Původní definice D-max – laktátové minimum / pokles NEPŘESKAKUJE.",
+      "classicDmaxFormula": "LT2 = argmax_P |fit(P) − chord_classic(P)| / √(1 + slope²)",
+      "ensembleTitle": "Ensemble (výchozí v LaChart)",
+      "ensembleSummary": "Vážený medián metod uvedených níže. Odolný vůči selhání jednotlivé metody na zašuměných datech – doporučený pro běžné vyhodnocení. Jednotlivé metody jsou tu vidět, abyste si je mohli ověřit.",
+      "ensembleFormula": "medián(hodnoty metod), s vyřazením odlehlých hodnot u křivek s „poklesem laktátu v prvních 50 %“ a „explozivním závěrem“.",
+      "ensembleCitation": "Kombinace – viz zdroje jednotlivých metod výše."
+    }
+  },
+  "thresholdHistory": {
+    "title": "Vývoj prahů",
+    "subtitle": "Historie LT1 · LT2 v čase",
+    "hide": "Skrýt historii prahů",
+    "emptyNoTests": "Přidejte alespoň jeden test se 3 a více stupni a uvidíte historii prahů.",
+    "emptyOneTest": "Přidejte druhý test a zobrazí se graf vývoje.",
+    "lt1Aerobic": "LT1 · Aerobní",
+    "lt2Anaerobic": "LT2 · Anaerobní",
+    "lt1Legend": "LT1 (aerobní)",
+    "lt2Legend": "LT2 (anaerobní)",
+    "currentStrava": "Aktuálně (Strava)",
+    "chipTitle": "Test {{n}}: LT1 {{lt1}} / LT2 {{lt2}}",
+    "trend": {
+      "stable": "Stabilní",
+      "improving": "Zlepšuje se",
+      "declining": "Klesá"
+    },
+    "strava": {
+      "ftpEstimate": "odhad FTP z 20 min",
+      "avgPowerRides_one": "průměrný výkon · {{count}} jízda",
+      "avgPowerRides_few": "průměrný výkon · {{count}} jízdy",
+      "avgPowerRides_many": "průměrný výkon · {{count}} jízdy",
+      "avgPowerRides_other": "průměrný výkon · {{count}} jízd",
+      "thresholdPace": "odhad prahového tempa"
+    },
+    "rec": {
+      "retest": "Doporučujeme nový test",
+      "soon": "Brzy bude čas na test",
+      "ok": "Práh stále platí",
+      "ageRetest_one": "Poslední test před {{count}} dnem – doporučujeme nový test",
+      "ageRetest_few": "Poslední test před {{count}} dny – doporučujeme nový test",
+      "ageRetest_many": "Poslední test před {{count}} dne – doporučujeme nový test",
+      "ageRetest_other": "Poslední test před {{count}} dny – doporučujeme nový test",
+      "ageSoon_one": "Poslední test před {{count}} dnem – naplánujte brzy nový test",
+      "ageSoon_few": "Poslední test před {{count}} dny – naplánujte brzy nový test",
+      "ageSoon_many": "Poslední test před {{count}} dne – naplánujte brzy nový test",
+      "ageSoon_other": "Poslední test před {{count}} dny – naplánujte brzy nový test",
+      "paceFaster": "Aktuální tempo ({{current}}) je rychlejší než LTP2 z posledního testu ({{ltp2}})",
+      "powerExceeds": "Aktuální výkon (~{{current}} W) je vyšší než LTP2 z posledního testu ({{ltp2}} W)",
+      "paceApproaching": "Aktuální tempo ({{current}}) se blíží LTP2 ({{ltp2}})",
+      "powerApproaching": "Aktuální výkon (~{{current}} W) se blíží LTP2 ({{ltp2}} W)",
+      "belowLtp2": "Kondice pod LTP2 ({{ltp2}}) – nový test zatím není potřeba"
+    }
+  },
+  "zonesGenerator": {
+    "title": "Tréninkové zóny",
+    "subtitleSeiler": "Tři polarizované zóny z tohoto testu",
+    "subtitleFive": "Pět zón z tohoto testu – výkon, tempo, tepová frekvence a laktát",
+    "noData": "Pro výpočet zón nejsou k dispozici platná data z testu",
+    "baseMissing": "Klidový laktát chybí nebo je nulový.",
+    "baseMissingZones": "Upravte test a doplňte klidový laktát, aby byl výpočet zón přesný.",
+    "baseMissingThresholds": "Upravte test a doplňte klidový laktát, aby byl výpočet prahů a zón přesný.",
+    "showGlossary": "Zobrazit slovníček",
+    "glossary": "Tréninkový slovníček",
+    "setZones": "Nastavit zóny",
+    "tip": "Tip:",
+    "tipText": "Posunem do strany zobrazíte všechny sloupce. Klepnutím na číslo zóny zobrazíte popis.",
+    "profileError": "Chyba při ukládání profilu",
+    "model": {
+      "fiveZone": "5 zón",
+      "fiveZoneTitle": "Klasický 5zónový model podle laktátových prahů",
+      "seiler": "Seiler 3",
+      "seilerTitle": "Seilerův polarizovaný 3zónový model"
+    },
+    "col": {
+      "power": "Výkon (W)",
+      "pace100yd": "Tempo /100yd",
+      "pace100m": "Tempo /100m",
+      "paceMile": "Tempo /míle",
+      "paceKm": "Tempo /km",
+      "speedMph": "Rychlost (mph)",
+      "speedKmh": "Rychlost (km/h)"
+    },
+    "desc": {
+      "seilerBase": "Polarizovaný základ (< LT1)",
+      "seilerTempo": "Tempo / práh (LT1–LT2)",
+      "seilerHigh": "Vysoká intenzita (> LT2)",
+      "z1": "< 80 % LT1 (regenerace / volně)",
+      "z2": "80–100 % LT1",
+      "z3": "LT1 – LT2 (tempo)",
+      "z4": "LT2 ± 3 % (práh)",
+      "z5": "> LT2 + 3 % (VO₂max+ / sprint)"
+    },
+    "help": {
+      "title": "K čemu která zóna slouží",
+      "seiler1": "<b>Zóna 1 (polarizovaný základ):</b> <r>< LT1 · </r>Volně aerobně – většina tréninkového objemu (≥80 %)",
+      "seiler2": "<b>Zóna 2 (tempo):</b> <r>LT1–LT2 · </r>Prahová práce – zařazujte střídmě (~5 %)",
+      "seiler3": "<b>Zóna 3 (vysoká intenzita):</b> <r>> LT2 · </r>Intervaly na VO₂max – cílená kvalita (~15 %)",
+      "zone1": "<b>Zóna 1 (regenerace/volně):</b> <r><80 % LT1 · </r>Dlouhé volné tréninky a regenerace",
+      "zone2": "<b>Zóna 2 (základ):</b> <r>80–100 % LT1 · </r>Budování aerobního základu",
+      "zone3": "<b>Zóna 3 (tempo):</b> <r>LT1–LT2 · </r>Maraton / sweet spot",
+      "zone4": "<b>Zóna 4 (práh):</b> <r>~LT2 · </r>Práh / intervaly, vysoká aerobní zátěž",
+      "zone5": "<b>Zóna 5 (VO2max+):</b> <r>>LT2 + 3 % · </r>Rychlé úseky, <m>maximální</m> zóna"
+    }
+  },
+  "analysis": {
+    "validation": "Validace testu: {{errors}}.",
+    "baselineElevated": "Klidový laktát je zvýšený, což může snížit přesnost LT1.",
+    "notRested": "Sportovec možná nebyl před testem plně odpočatý nebo zregenerovaný.",
+    "baselineSlightlyElevated": "Klidový laktát je oproti běžným klidovým hodnotám mírně zvýšený.",
+    "loadNotIncreasing": "Zátěž mezi všemi stupni neroste — zkontrolujte pořadí stupňů nebo zadaná data.",
+    "hrNotSteady": "Tepová frekvence neroste plynule; zóny podle TF jsou méně spolehlivé.",
+    "poorLt1": "Laktát je na začátku téměř plochý při vysoké klidové hodnotě — LT1 lze určit jen obtížně.",
+    "sharpRise": "Prudký nárůst laktátu ukazuje na zřetelný anaerobní zlom (oblast LT2).",
+    "lt1LowConfidence": "LT1 je odhadnut s nižší jistotou — lehký trénink držte zřetelně pod tímto odhadem.",
+    "lt2High": "LT2 je dobře určen a hodí se pro výpočet prahových zón.",
+    "lt2Medium": "LT2 je křivkou podložen jen středně — porovnejte s RPE a dalšími metodami.",
+    "progressiveRise": "Laktát roste postupně z normální klidové hodnoty — odhad LT1 je spolehlivější."
+  },
+  "comparison": {
+    "title": "Křivky vedle sebe",
+    "subtitle": "Od nejstaršího po nejnovější, LT1 a LT2 každého testu v jeho barvě; tabulka zón ukazuje, co se mezi testy posunulo.",
+    "meta_one": "{{count}} test · {{span}}",
+    "meta_few": "{{count}} testy · {{span}}",
+    "meta_many": "{{count}} testu · {{span}}",
+    "meta_other": "{{count}} testů · {{span}}",
+    "na": "–",
+    "empty": {
+      "noTests": "Nejsou vybrány žádné testy k porovnání",
+      "noValid": "Pro porovnání nejsou k dispozici platná data testů",
+      "noHr": "Vybrané testy neobsahují tepovou frekvenci. Doplňte TF (bpm) alespoň u 2 stupňů každého testu a zobrazí se tepová frekvence vůči laktátu."
+    },
+    "axis": {
+      "hr": "Tepová frekvence (bpm)",
+      "lactate": "Laktát (mmol/L)",
+      "power": "Výkon (W)",
+      "pace": "Tempo (min/km)"
+    },
+    "tooltip": {
+      "dataPoints": "Naměřené body",
+      "polyFit": "Polynomická křivka",
+      "hrPoint": "Laktát: {{lactate}} | TF: {{hr}}",
+      "hrThreshold": "{{label}}: laktát {{lactate}} | TF {{hr}}",
+      "pointPower": "{{label}}: výkon {{value}} | laktát {{lactate}} mmol/L",
+      "pointPace": "{{label}}: tempo {{value}} | laktát {{lactate}} mmol/L",
+      "ratio": "{{label}}: poměr {{ratio}}",
+      "thresholdPower": "{{label}}: výkon {{value}} | laktát {{lactate}} mmol/L | TF {{hr}} bpm",
+      "thresholdPace": "{{label}}: tempo {{value}} | laktát {{lactate}} mmol/L | TF {{hr}} bpm"
+    },
+    "actions": {
+      "toPower": "Přepnout na výkon/tempo vůči laktátu",
+      "toHr": "Přepnout na tepovou frekvenci vůči laktátu",
+      "hrVsLa": "TF vs. La",
+      "hideThresholds": "Skrýt LT1, LT2 a OBLA a zobrazit jen křivky a body",
+      "showThresholds": "Znovu zobrazit body prahů",
+      "thresholds": "Prahy"
+    },
+    "zones": {
+      "title": "Tréninkové zóny, test po testu",
+      "legend": "<up>↑ zlepšení</up> · <down>↓ zhoršení</down> · sloupce změn jsou vůči předchozímu testu.",
+      "noChange": "Beze změny",
+      "improvement": "Zlepšení",
+      "decline": "Zhoršení",
+      "change": "Změna",
+      "vsPrev": "vs. předch."
+    }
+  },
+  "comparisonPanel": {
+    "title": "Porovnat s předchozími testy",
+    "olderTests_one": "+{{count}} starší test",
+    "olderTests_few": "+{{count}} starší testy",
+    "olderTests_many": "+{{count}} staršího testu",
+    "olderTests_other": "+{{count}} starších testů",
+    "deltaVsPrevious": "Δ vůči předchozímu",
+    "tapHint": "Klepněte nahoře na předchozí test a zobrazí se přes ten aktuální.",
+    "first": {
+      "title": "Porovnání testů",
+      "bike": "Toto je první uložený test na kole tohoto sportovce. Po dalším testu tu uvidíte porovnání výkonu, TF a laktátu na LT1/LT2 mezi testy a překryv křivek.",
+      "run": "Toto je první uložený běžecký test tohoto sportovce. Po dalším testu tu uvidíte porovnání tempa, TF a laktátu na LT1/LT2 mezi testy a překryv křivek.",
+      "swim": "Toto je první uložený plavecký test tohoto sportovce. Po dalším testu tu uvidíte porovnání tempa, TF a laktátu na LT1/LT2 mezi testy a překryv křivek."
+    },
+    "select": {
+      "bike": "Vyberte až 2 předchozí testy na kole a zobrazí se přes tento. Δ ukazuje změnu od předchozího testu k tomuto.",
+      "run": "Vyberte až 2 předchozí běžecké testy a zobrazí se přes tento. Δ ukazuje změnu od předchozího testu k tomuto.",
+      "swim": "Vyberte až 2 předchozí plavecké testy a zobrazí se přes tento. Δ ukazuje změnu od předchozího testu k tomuto."
+    },
+    "rows": {
+      "lt1Power": "LT1 výkon/tempo",
+      "lt1Lactate": "LT1 laktát",
+      "lt1Hr": "LT1 TF",
+      "lt2Power": "LT2 výkon/tempo",
+      "lt2Lactate": "LT2 laktát",
+      "lt2Hr": "LT2 TF"
+    }
+  },
+  "preTestSummary": {
+    "title": "Trénink před testem · 8 týdnů",
+    "error": "Tréninková data se nepodařilo načíst.",
+    "noZoneData": "Pro toto období nejsou data o zónách.",
+    "hideDescriptions": "Skrýt popisy",
+    "whatAreZones": "Co jsou zóny?",
+    "crossTraining": "Doplňkové sporty",
+    "empty": {
+      "title": "Za 8 týdnů před tímto testem nejsou žádná tréninková data.",
+      "hint": "Nahrajte soubory FIT nebo připojte Stravu a uvidíte trénink před testem."
+    },
+    "chips": {
+      "totalTime": "Celkový čas",
+      "sessions": "Tréninky"
+    },
+    "zoneNames": {
+      "z1": "Regenerace",
+      "z2": "Aerobní",
+      "z3": "Tempo",
+      "z4": "Práh",
+      "z5": "VO₂max"
+    },
+    "zoneDescs": {
+      "z1": "Velmi lehce — aktivní regenerace, spalování tuků",
+      "z2": "Základní vytrvalost — buduje aerobní motor",
+      "z3": "Středně — zlepšuje aerobní práh",
+      "z4": "Těžce — přímo zvyšuje laktátový práh",
+      "z5": "Maximální úsilí — zvyšuje VO₂max"
+    },
+    "labels": {
+      "polarized": "Polarizovaný",
+      "zone2Focus": "Důraz na zónu 2",
+      "aerobicBase": "Aerobní základ",
+      "thresholdBlock": "Prahový blok",
+      "pyramidal": "Pyramidový"
+    },
+    "context": {
+      "excellentBike": "Výborný aerobní základ — {{pct}}% tréninku na kole v Z1–Z2 znamená čerstvé nohy a spolehlivé hodnoty laktátu.",
+      "excellentRun": "Výborný aerobní základ — {{pct}}% běžeckého tréninku v Z1–Z2 znamená čerstvé nohy a spolehlivé hodnoty laktátu.",
+      "excellentSwim": "Výborný aerobní základ — {{pct}}% plaveckého tréninku v Z1–Z2 znamená odpočaté tělo a spolehlivé hodnoty laktátu.",
+      "excellentOther": "Výborný aerobní základ — {{pct}}% tréninku v Z1–Z2 znamená čerstvé nohy a spolehlivé hodnoty laktátu.",
+      "good": "Dobrá aerobní příprava — {{pct}}% v Z1–Z2 s minimem intenzity před testem.",
+      "mixed": "Smíšená zátěž — výrazný podíl vysoké intenzity ({{pct}}% v Z4–Z5) může mírně zvýšit klidový laktát.",
+      "highIntensity": "Blok vysoké intenzity — {{pct}}% v Z4–Z5 může zvýšit klidový laktát; před testem si dopřejte 48 h regenerace.",
+      "lowAerobic": "Nízký aerobní objem — více tréninku v Z1–Z2 zlepší opakovatelnost testu i přesnost LT1.",
+      "default": "{{pct}}% aerobního základu (Z1–Z2) za 8 týdnů před tímto testem."
+    }
+  },
+  "recommendation": {
+    "title": "Doporučený protokol testu",
+    "subtitle": "vytvořeno ze souborů FIT + Stravy + předchozích testů",
+    "hide": "Skrýt doporučený protokol",
+    "loading": "Analyzuji data ze Stravy…",
+    "empty": "Připojte Stravu nebo nahrajte soubory FIT a vytvoří se protokol na míru.",
+    "note": {
+      "bike": "4 min zátěž · 1 min pauza · odběr krve v posledních 30 s",
+      "run": "3 min zátěž · 1 min pauza · odběr krve v posledních 30 s"
+    },
+    "urgency": {
+      "ok": "Poslední test před {{days}} d",
+      "soon": "Poslední test před {{days}} d — brzy naplánujte další",
+      "retest": "Poslední test před {{days}} d — doporučujeme nový test"
+    },
+    "table": {
+      "hrBpm": "TF (bpm)"
+    },
+    "sources": {
+      "fitFiles": "Soubory FIT",
+      "lastTest": "Poslední test",
+      "hrData": "Data TF",
+      "fit20": "{{watts}} W (20 min)",
+      "stravaAvg": "průměr {{watts}} W",
+      "stravaEst": "odhad {{pace}}",
+      "hrMax": "max. {{hr}} bpm"
+    },
+    "summary": {
+      "total": "celkem ~{{minutes}} min",
+      "stages_one": "{{count}} stupeň",
+      "stages_few": "{{count}} stupně",
+      "stages_many": "{{count}} stupně",
+      "stages_other": "{{count}} stupňů",
+      "ftpEst": "Odhad FTP {{watts}} W",
+      "lt2Est": "Odhad LT2 {{pace}}"
+    },
+    "swim": {
+      "title": "Plavecký protokol",
+      "body": "Plavte stupňovaným tempem nebo intervaly s pevným startem (např. 200–400 m na stupeň). Mezi odběry laktátu držte stejný plavecký způsob i techniku obrátek. Doporučujeme 4–6 stupňů od lehkého aerobního po závodní tempo, 4 min na stupeň s 1 min pauzou."
+    },
+    "lastTest": {
+      "bike": "Poslední test na kole: {{date}}",
+      "run": "Poslední běžecký test: {{date}}",
+      "swim": "Poslední plavecký test: {{date}}"
+    },
+    "startTest": {
+      "bike": "Spustit 🚴 test na kole",
+      "run": "Spustit 🏃 běžecký test",
+      "swim": "Spustit 🏊 plavecký test"
+    }
+  },
+  "trainFromTest": {
+    "title": "Trénink podle tohoto testu",
+    "suggested": "Návrh: {{day}}",
+    "showAll": "Zobrazit všechny tréninky",
+    "addAllThree": "Přidat všechny tři na navržené dny",
+    "adding": "Přidávám…",
+    "comments": {
+      "template": "Z vašeho laktátového testu. Přetáhněte na libovolný den.",
+      "planned": "Předepsáno podle vašeho laktátového testu. Cíle vycházejí z vašeho LT1 a LT2."
+    },
+    "toast": {
+      "alreadyOn": "{{name}} už je naplánován na {{day}}.",
+      "added": "{{name}} přidán na {{day}}.",
+      "errorOne": "Trénink se nepodařilo přidat. Zkuste to za chvíli znovu.",
+      "weekAlready": "Tento týden už tyto tréninky obsahuje.",
+      "weekAdded": "Přidáno do plánovače a uloženo jako šablony k dalšímu použití.",
+      "errorWeek": "Tréninky se nepodařilo přidat. Zkuste to za chvíli znovu."
+    },
+    "modal": {
+      "allTrainings": "Všechny tréninky",
+      "addTraining": "Přidat trénink",
+      "backToSession": "Zpět k tomuto tréninku",
+      "prevWeek": "Předchozí týden",
+      "nextWeek": "Další týden",
+      "addsOn": "Přidá {{name}} na {{day}} a uloží jako šablonu.",
+      "premiumAdds": "S Premium se přidá na daný den a zůstane jako šablona v plánovači.",
+      "addTo": "Přidat na {{day}}"
+    }
+  },
+  "trainingInsights": {
+    "title": "Co říká váš trénink",
+    "toWatch_one": "{{count}} ke sledování",
+    "toWatch_other": "{{count}} ke sledování",
+    "good_one": "{{count}} dobré",
+    "good_other": "{{count}} dobrých",
+    "good_few": "{{count}} dobré",
+    "good_many": "{{count}} dobré",
+    "collapseAll": "Sbalit vše",
+    "expandAll": "Rozbalit vše",
+    "confidence": {
+      "high": "silný důkaz",
+      "medium": "slušný důkaz",
+      "low": "náznak"
+    }
+  },
+  "trainingSince": {
+    "title": "Od vašeho testu",
+    "subtitle": "Každý rovnoměrný trénink od dne testu je částečný retest: známá intenzita, známá tepová frekvence, a to celé hodiny. Ve srovnání s vaší křivkou ukazují, kam se vaše prahy posunuly.",
+    "noLt2": "Tento test zatím nemá použitelný LT2. Doplňte alespoň tři stupně s laktátem a tepovou frekvencí a trénink se vyhodnotí proti křivce, kterou vytvoří.",
+    "loading": "Vyhodnocuji trénink proti křivce…",
+    "error": "Trénink se teď nepodařilo vyhodnotit proti tomuto testu. Se samotným testem je vše v pořádku — načtěte stránku znovu.",
+    "defaultTitle": "Laktátový test",
+    "sessionsRead": "vyhodnoceno {{read}} z {{total}} tréninků",
+    "sport": {
+      "bike": "Kolo",
+      "run": "Běh"
+    },
+    "older": {
+      "bike": "Otevřeli jste starší test. Vše níže se vztahuje k vašemu poslednímu testu na kole z {{date}} — jen trénink po něm ukáže, kde jste teď.",
+      "run": "Otevřeli jste starší test. Vše níže se vztahuje k vašemu poslednímu běžeckému testu z {{date}} — jen trénink po něm ukáže, kde jste teď.",
+      "open": "Otevřít"
+    },
+    "table": {
+      "measured": "Naměřeno",
+      "lt1Gloss": "horní hranice vašeho lehkého tempa",
+      "lt2Gloss": "nejtěžší úsilí, které udržíte rovnoměrně"
+    },
+    "modes": {
+      "training": "Z tréninku",
+      "history": "Z historie testů",
+      "both": "Obojí",
+      "test": "Jen test"
+    },
+    "series": {
+      "test": "Naměřeno v den testu",
+      "training": "Odhad z tréninku",
+      "history": "Odhad z historie testů"
+    },
+    "curve": {
+      "titleNow": "Vaše křivka a kde leží teď",
+      "titleMeasured": "Vaše křivka, jak ji změřil test",
+      "fromHistory": " (historie testů)",
+      "fromTraining": " (trénink)",
+      "explain": "Odhadovaná křivka je naměřená křivka posunutá po ose intenzity — hodnoty laktátu zůstávají stejné; mění se intenzita, při které se objeví. Kromě posunu se i naklání, protože LT1 a LT2 se odhadují zvlášť a skutečně se posouvají různě. Je to signál, že je možná čas na test, nikdy jeho náhrada."
+    },
+    "legend": {
+      "measured": "naměřeno v den testu",
+      "fromSessions_one": "odhad z {{count}} tréninku",
+      "fromSessions_few": "odhad ze {{count}} tréninků",
+      "fromSessions_many": "odhad z {{count}} tréninku",
+      "fromSessions_other": "odhad z {{count}} tréninků",
+      "fromTests_one": "odhad z {{count}} předchozího testu",
+      "fromTests_few": "odhad ze {{count}} předchozích testů",
+      "fromTests_many": "odhad z {{count}} předchozího testu",
+      "fromTests_other": "odhad z {{count}} předchozích testů"
+    },
+    "season": {
+      "title": "V průběhu sezóny",
+      "lt1Estimated": "LT1 (odhad)",
+      "lt2Estimated": "LT2 (odhad)",
+      "lt1Tested": "LT1 (test)",
+      "lt2Tested": "LT2 (test)",
+      "realTest": "skutečně absolvovaný test",
+      "estimatedWeekly": "odhad každý týden z předchozích šesti týdnů"
+    }
+  },
+  "aiCoach": {
+    "title": "Testový kouč",
+    "fromThisTest": "Z tohoto testu",
+    "loadFailed": "Načtení se nezdařilo",
+    "fallbackNotice": "<b>Protokol podle LT2 naměřeného v tomto testu</b> ({{value}}). Připojte Stravu nebo nastavte zóny v profilu a získáte protokol spočítaný na serveru s ohledem na tréninkovou zátěž.",
+    "anchorLine": "Výchozí bod: <b>{{source}}</b> → LT2 ≈ <v>{{value}}</v>",
+    "footnote": "Protokol vychází z jediného referenčního bodu (priorita: naměřené LT2 → předchozí test → nejlepších 20 min → FTP z profilu). Odhad laktátu používá model po částech: plochý pod LT1, kvadratický mezi LT1 a LT2, exponenciální nad LT2.",
+    "anchor": {
+      "measured": "LT2 naměřené v tomto testu",
+      "priorTest": "předchozí test",
+      "best20min": "nejlepších 20 min za posledních 30 dní",
+      "profileFtp": "FTP v profilu sportovce",
+      "best10k": "nejlepších 10 km za posledních 30 dní",
+      "none": "žádná použitelná data",
+      "unknown": "neznámý"
+    },
+    "confidence": {
+      "high": "Vysoká spolehlivost",
+      "medium": "Střední spolehlivost",
+      "low": "Nízká spolehlivost"
+    },
+    "curve": {
+      "title": "Naměřená vs. předpokládaná laktátová křivka",
+      "noData": "Zatím není co vykreslit.",
+      "measured": "Naměřeno",
+      "predicted": "Předpoklad"
+    },
+    "protocol": {
+      "title": "Navržený protokol příštího testu",
+      "summary": "{{n}} × {{min}} min · celkem {{total}} min",
+      "target": "Cíl",
+      "estLactate": "Odh. laktát"
+    },
+    "tiles": {
+      "sessions": "Tréninky (30 d)",
+      "hours": "Hodiny",
+      "avgHrMax": "Prům. TF % max"
+    },
+    "headline": {
+      "analysing": "Analyzuji tréninková data…",
+      "nextTest": "Příští test: LT2 ≈ {{value}} · podle: {{source}}",
+      "fromMeasured": "Protokol příštího testu · podle naměřeného LT2 ({{value}})",
+      "noReference": "Chybí reference FTP / LT2 – nastavte zóny v profilu nebo připojte Stravu"
+    },
+    "noProtocol": {
+      "title": "Nenašla se reference pro protokol",
+      "intro": "Pro vytvoření osobního protokolu testu udělejte jedno z následujícího:",
+      "setFtp": "Nastavte své FTP / prahové tempo v <b>Profil → Zóny</b>",
+      "connectStrava": "Připojte Stravu – automaticky se použije nejlepší 20min výkon",
+      "priorTest": "Mějte alespoň jeden předchozí laktátový test ve stejném sportu"
+    }
+  },
+  "cpCharts": {
+    "model": "Model P(t) = CP + W'/t",
+    "efforts": "Úseky",
+    "addSecond": "Přidejte druhý úsek a zobrazí se křivka modelu.",
+    "powerW": "Výkon (W)",
+    "paceSwim": "Tempo /100 m",
+    "paceRun": "Tempo /km",
+    "cpPace": "CP (tempo)"
+  },
+  "cpTest": {
+    "defaultTitle": "Test CP",
+    "newTest": "Nový test CP",
+    "sport": {
+      "bike": "kolo",
+      "run": "běh",
+      "swim": "plavání"
+    },
+    "sportName": {
+      "bike": "Kolo",
+      "run": "Běh",
+      "swim": "Plavání"
+    },
+    "card": {
+      "meta_one": "{{date}} · {{sport}} · {{count}} úsek",
+      "meta_few": "{{date}} · {{sport}} · {{count}} úseky",
+      "meta_many": "{{date}} · {{sport}} · {{count}} úseku",
+      "meta_other": "{{date}} · {{sport}} · {{count}} úseků",
+      "criticalPower": "Kritický výkon",
+      "wPrime": "W' (pracovní kapacita)",
+      "vsLt2": "vs. LT2",
+      "showEfforts": "Zobrazit úseky ({{n}})"
+    },
+    "agreement": {
+      "excellent": "Výborná shoda – zónám lze věřit.",
+      "good": "Dobrá shoda – v obvyklém rozmezí 5–10 %.",
+      "fair": "Slabší shoda – zkontrolujte protokol nebo kvalitu měření.",
+      "poor": "Velký rozdíl – zopakujte test nebo zkontrolujte jedno z měření."
+    },
+    "editor": {
+      "removeEffort": "Odebrat úsek",
+      "noStravaEfforts": "Za posledních 180 dní se na Stravě nenašly žádné odpovídající úseky.",
+      "stravaScanFailed": "Prohledání Stravy se nezdařilo",
+      "needTwoEfforts": "Jsou potřeba alespoň 2 úseky s délkou a hodnotou.",
+      "updated": "Test CP upraven.",
+      "created": "Test CP vytvořen.",
+      "saveFailed": "Uložení se nezdařilo",
+      "editTitle": "Upravit test CP",
+      "efforts": "Úseky",
+      "stravaHint": "Prohledá poslední aktivity ze Stravy a navrhne úseky odpovídající délkám níže",
+      "scanning": "Prohledávám Stravu…",
+      "importStrava": "Importovat ze Stravy",
+      "addEffort": "Přidat úsek",
+      "bestNear": "Nejlepší kolem {{time}} ({{n}})",
+      "noMatching": "Žádné odpovídající aktivity.",
+      "liveFit": "Průběžný výpočet"
+    },
+    "panel": {
+      "confirmDelete": "Smazat test CP z {{date}}?",
+      "deleted": "Test CP smazán.",
+      "deleteFailed": "Smazání se nezdařilo",
+      "title": "Testy kritického výkonu",
+      "latestLt2": "<b>Poslední LT2 ({{sport}}):</b> {{value}} z {{date}} – slouží k porovnání níže.",
+      "progression": "Vývoj CP",
+      "testsCount_one": "{{count}} test",
+      "testsCount_few": "{{count}} testy",
+      "testsCount_many": "{{count}} testu",
+      "testsCount_other": "{{count}} testů",
+      "empty": "Pro sport {{sport}} zatím není žádný test CP. Klikněte na <b>Nový test CP</b> a přidejte první."
+    }
+  },
+  "population": {
+    "title": "Srovnání s komunitou",
+    "loading": "Načítám data komunity…",
+    "addWeight": "Zadejte v profilu (nebo u testu) svou hmotnost a uvidíte srovnání ve W/kg i svou pozici v grafech.",
+    "optIn": "Zahrnout mé výsledky do anonymního srovnání komunity",
+    "sportLower": {
+      "bike": "cyklistika",
+      "run": "běh",
+      "swim": "plavání"
+    },
+    "badge": {
+      "top": "Top {{pct}} %",
+      "percentile": "{{pct}}. percentil"
+    },
+    "card": {
+      "you": "Vy: <v>{{value}}</v>",
+      "youMarker": "Vy",
+      "athletes": "Sportovci",
+      "median": "med. {{value}}"
+    },
+    "header": {
+      "loading": "{{sport}} · načítám…",
+      "count_one": "{{sport}} · {{count}} sportovec · skutečné laktátové testy",
+      "count_few": "{{sport}} · {{count}} sportovci · skutečné laktátové testy",
+      "count_many": "{{sport}} · {{count}} sportovce · skutečné laktátové testy",
+      "count_other": "{{sport}} · {{count}} sportovců · skutečné laktátové testy",
+      "none": "{{sport}} · ze skutečných laktátových testů"
+    },
+    "gender": {
+      "all": "Všichni",
+      "male": "♂ Muži",
+      "female": "♀ Ženy"
+    },
+    "tip": {
+      "title": "Jak to číst",
+      "body": "<h>Jak to číst: </h>Každý sportovec se počítá jednou – svým posledním platným laktátovým testem. Každý sloupec je rozsah hodnot; výška = % sportovců v tomto rozsahu. <r>Červená přerušovaná čára</r> je váš poslední test. <p>Krabicový pruh</p> pod každým grafem ukazuje min – IQR – max."
+    },
+    "insufficient": {
+      "title": "Zatím málo sportovců",
+      "all_one": "Zatím {{count}} sportovec ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "all_few": "Zatím {{count}} sportovci ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "all_many": "Zatím {{count}} sportovce ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "all_other": "Zatím {{count}} sportovců ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "male_one": "Zatím {{count}} muž ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "male_few": "Zatím {{count}} muži ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "male_many": "Zatím {{count}} muže ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "male_other": "Zatím {{count}} mužů ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "female_one": "Zatím {{count}} žena ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "female_few": "Zatím {{count}} ženy ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "female_many": "Zatím {{count}} ženy ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste.",
+      "female_other": "Zatím {{count}} žen ({{sport}}) s platným laktátovým testem – srovnání zobrazujeme od {{min}}. Zkuste filtr „Všichni“ nebo se vraťte, až komunita poroste."
+    },
+    "noData": {
+      "title": "Zatím málo dat",
+      "body": "Srovnání vychází ze skutečných laktátových testů komunity LaChart. Další data přibudou, jak komunita poroste."
+    },
+    "section": {
+      "relativePower": "Relativní výkon (W/kg)",
+      "absolutePower": "Absolutní výkon (W)",
+      "pace": "Tempo (min{{suffix}})",
+      "ratio": "Poměr intenzity LT1 / LT2"
+    },
+    "chart": {
+      "lt1Title": "LT1 – Aerobní práh",
+      "lt2Title": "LT2 – Anaerobní práh",
+      "lt1WkgSub": "První laktátový práh · vztaženo k tělesné hmotnosti",
+      "lt2WkgSub": "MLSS / druhý laktátový práh · vztaženo k tělesné hmotnosti",
+      "lt1Watts": "LT1 – watty",
+      "lt1WattsSub": "Aerobní práh · absolutní výkon",
+      "lt2Watts": "LT2 – watty",
+      "lt2WattsSub": "Anaerobní práh · absolutní výkon",
+      "lt1PaceSub": "Tempo na prvním laktátovém prahu",
+      "lt2PaceSub": "Tempo na druhém laktátovém prahu",
+      "secPer": "s{{suffix}}",
+      "gapTitle": "Odstup aerobní / anaerobní",
+      "gapSub": "Intenzita LT1 v % LT2 · nižší % = větší odstup mezi prahy",
+      "ratioAxis": "Poměr (%)"
+    },
+    "footer": {
+      "all_one": "Podle posledního laktátového testu {{count}} sportovce ({{sport}}) v LaChart.",
+      "all_other": "Podle posledního laktátového testu {{count}} sportovců ({{sport}}) v LaChart.",
+      "male_one": "Podle posledního laktátového testu {{count}} muže ({{sport}}) v LaChart.",
+      "male_other": "Podle posledního laktátového testu {{count}} mužů ({{sport}}) v LaChart.",
+      "female_one": "Podle posledního laktátového testu {{count}} ženy ({{sport}}) v LaChart.",
+      "female_other": "Podle posledního laktátového testu {{count}} žen ({{sport}}) v LaChart."
+    }
+  },
+  "predictedCurve": {
+    "titleBike": "Odhad vaší křivky na kole",
+    "titleRun": "Odhad vaší běžecké křivky",
+    "ridesOnFile_one": "{{count}} jízda za posledních 6 měsíců",
+    "ridesOnFile_few": "{{count}} jízdy za posledních 6 měsíců",
+    "ridesOnFile_many": "{{count}} jízdy za posledních 6 měsíců",
+    "ridesOnFile_other": "{{count}} jízd za posledních 6 měsíců",
+    "runsOnFile_one": "{{count}} běh za posledních 6 měsíců",
+    "runsOnFile_few": "{{count}} běhy za posledních 6 měsíců",
+    "runsOnFile_many": "{{count}} běhu za posledních 6 měsíců",
+    "runsOnFile_other": "{{count}} běhů za posledních 6 měsíců",
+    "introHrPopulation": "Zatím jste nezadali laktátový test, takže tohle je křivka, kterou naznačuje váš trénink. Prahy vycházejí z: {{source}}, tepové frekvence z typického procenta vašeho maxima, ne z vašich měření. Hodnoty laktátu mají tvar běžný v populaci ukotvený na 4 mmol, nejde o vaši krev – proto je čára přerušovaná.",
+    "introHrOwn": "Zatím jste nezadali laktátový test, takže tohle je křivka, kterou naznačuje váš trénink. Prahy vycházejí z: {{source}}, tepové frekvence jsou odečtené z vašich vlastních tréninků. Hodnoty laktátu mají tvar běžný v populaci ukotvený na 4 mmol, nejde o vaši krev – proto je čára přerušovaná.",
+    "sourceFallback": "to, co o vás aplikace ví",
+    "estimated": "Odhad",
+    "confidence": {
+      "high": "silné podklady",
+      "medium": "slušné podklady",
+      "low": "hrubý odhad"
+    },
+    "zones": {
+      "z1": "Regenerace",
+      "z2": "Aerobní",
+      "z3": "Tempo",
+      "z4": "Práh",
+      "z5": "VO₂max"
+    },
+    "tile": {
+      "derived": "odvozeno",
+      "typical": "(typická)",
+      "lt1Name": "Horní hranice volného tempa",
+      "lt2Name": "Nejvyšší úsilí, které udržíte ustáleně"
+    },
+    "zoneStrip": {
+      "title": "Zóny, které by z toho vyšly",
+      "hrCaveat": "tepové frekvence z typického % TFmax, ne z vašeho měření"
+    },
+    "empty": {
+      "titleBike": "Zatím žádný test na kole",
+      "titleRun": "Zatím žádný běžecký test",
+      "bodyBike": "V záznamech není ani dost tréninku na odhad vašich prahů. Připojte Stravu nebo Garmin, případně zadejte v profilu své FTP, a tato stránka vykreslí křivku podle vašeho tréninku, než se rozhodnete, zda testovat.",
+      "bodyRun": "V záznamech není ani dost tréninku na odhad vašich prahů. Připojte Stravu nebo Garmin, případně zadejte v profilu své prahové tempo, a tato stránka vykreslí křivku podle vašeho tréninku, než se rozhodnete, zda testovat.",
+      "addTest": "Přidat laktátový test"
+    },
+    "sources": {
+      "toggle": "Odkud tato čísla pocházejí",
+      "lt2Hr": "Tepová frekvence na LT2",
+      "lactate": "<b>Laktát</b> – modelovaný, ne naměřený. Tvar odpovídá tomu, co ukáže většina stupňovaných testů, a je posazený tak, aby LT2 vyšlo na 4 mmol. Kde leží ten váš, ukáže jen skutečný test – u některých sportovců je to odsud hodně daleko."
+    },
+    "cta": {
+      "body": "<b>Udělejte test a přestane to být odhad.</b> Skutečná křivka určí vaše prahy podle krve, ne podle průměru populace, a každý další trénink se pak čte vůči ní – uvidíte tak, jak se křivka posouvá, aniž byste testovali znovu.",
+      "button": "Zadat laktátový test"
+    }
+  },
+  "vlamax": {
+    "newTest": "Nový test VLamax",
+    "sport": {
+      "bike": "kolo",
+      "run": "běh",
+      "swim": "plavání"
+    },
+    "sportName": {
+      "bike": "Kolo",
+      "run": "Běh",
+      "swim": "Plavání"
+    },
+    "card": {
+      "defaultTitle": "Sprintový test VLamax",
+      "fallbackTitle": "Sprint VLamax",
+      "meta": "{{date}} · {{sport}} · sprint {{seconds}} s",
+      "peakLa": "Max. laktát",
+      "delta": "Δ Před→Max",
+      "profile": "Profil",
+      "showSamples": "Zobrazit vzorky (před {{pre}} mmol + {{n}})",
+      "preSprint": "před sprintem",
+      "plusMin": "+{{min}} min"
+    },
+    "editor": {
+      "needSamples": "Zadejte laktát před sprintem a alespoň jeden vzorek po sprintu.",
+      "updated": "Test VLamax upraven.",
+      "saved": "Test VLamax uložen.",
+      "saveFailed": "Uložení se nezdařilo",
+      "editTitle": "Upravit test VLamax",
+      "sprintSec": "Sprint (s)",
+      "alacticHint": "Alaktátové (fosfagenové) okno – doba, než se začne hromadit laktát. Obvykle 3,0–3,5 s.",
+      "alacticOffset": "Alaktátová doba",
+      "preLactate": "Laktát před sprintem",
+      "sprintAvgPower": "Prům. výkon ve sprintu (W)",
+      "paceSwim": "Tempo (s/100 m)",
+      "paceRun": "Tempo (s/km)",
+      "opt": "(nepov.)",
+      "postSamples": "Vzorky laktátu po sprintu",
+      "plusMinHeader": "+min",
+      "addSample": "Přidat vzorek",
+      "liveResult": "Průběžný výsledek",
+      "peakAt": "maximum {{lactate}} v +{{min}} min"
+    },
+    "panel": {
+      "confirmDelete": "Smazat test VLamax z {{date}}?",
+      "deleted": "Test VLamax smazán.",
+      "deleteFailed": "Smazání se nezdařilo",
+      "title": "Sprintové testy VLamax",
+      "empty": "Pro sport {{sport}} zatím není žádný test VLamax. 15sekundový sprintový test ukáže glykolytickou kapacitu – spolu s LT se hodí k určení profilu."
+    },
+    "profile": {
+      "sprinterLabel": "Sprinter / silový typ",
+      "sprinterHint": "Velmi vysoká glykolytická kapacita – silové a sprinterské disciplíny.",
+      "explosiveLabel": "Výbušný / smíšený typ",
+      "explosiveHint": "Vysoká glykolytická kapacita, všestranný profil.",
+      "allRounderLabel": "Univerzál",
+      "allRounderHint": "Vyvážený – typický silniční cyklista / běžec na 5–10 km.",
+      "enduranceLeaningLabel": "Spíše vytrvalec",
+      "enduranceLeaningHint": "Nižší tvorba laktátu – dobré pro časovky / dlouhá stoupání.",
+      "pureEnduranceLabel": "Čistý vytrvalec",
+      "pureEnduranceHint": "Velmi nízká glykolytická kapacita – profil pro ultra / Ironman."
+    }
+  },
+  "calculator": {
+    "title": "Analýza prahů",
+    "subtitle": "LT1 tam, kde laktát poprvé opustí klidovou hodnotu, LT2 tam, kde začne prudce růst – všechny metody vedle sebe.",
+    "subtitleDemo": "LT1 tam, kde laktát poprvé opustí klidovou hodnotu, LT2 tam, kde začne prudce růst.",
+    "legend": {
+      "dataPoints": "Naměřené body",
+      "polynomialFit": "Polynomická křivka",
+      "hideAll": "Skrýt vše",
+      "hideAllTitle": "Skrýt vše kromě naměřených dat a polynomické křivky",
+      "hideZones": "Skrýt zóny",
+      "toggleZonesTitle": "Skrýt/zobrazit tréninkové zóny",
+      "clickToToggle": "Kliknutím přepnete"
+    },
+    "demo": {
+      "title": "Vaše prahy",
+      "pitch": "<b>S účtem zdarma:</b> OBLA, IAT, log-log a metody z klidového laktátu vedle sebe, spolehlivost prahů, vaše tréninkové zóny – a uložený test pro sledování vývoje.",
+      "unlock": "Odemknout zóny a metody zdarma →"
+    },
+    "status": {
+      "missingTestId": "Chybí ID testu.",
+      "missingTestData": "Chybí data testu.",
+      "emailSent": "E-mail odeslán.",
+      "emailNotConfigured": "E-mail není na serveru nastaven.",
+      "emailNotConfiguredServer": "E-mail není na serveru nastaven.",
+      "forbidden": "Nemáte oprávnění tento report odeslat.",
+      "testNotFound": "Test nenalezen.",
+      "emailFailed": "E-mail se nepodařilo odeslat.",
+      "saveFailed": "Uložení selhalo",
+      "overridesCleared": "Ruční hodnoty zrušeny",
+      "clearFailed": "Zrušení selhalo",
+      "pinnedToMethod": "Připnuto k metodě",
+      "pdfFailed": "PDF se nepodařilo vytvořit.",
+      "pdfDownloaded": "PDF staženo.",
+      "pdfUnreadable": "Vytvořené PDF se nepodařilo načíst.",
+      "reportSentTo": "Report odeslán na {{email}}.",
+      "reportSent": "Report odeslán.",
+      "notificationsOff": "Tento sportovec má vypnutá e-mailová oznámení.",
+      "noRecipient": "Tento sportovec nemá uvedený e-mail.",
+      "pdfTooLarge": "PDF je příliš velké na odeslání e-mailem.",
+      "reportFailed": "Report se nepodařilo odeslat.",
+      "pdfOpenFailed": "PDF se na tomto zařízení nepodařilo otevřít."
+    },
+    "empty": {
+      "title": "Pro zobrazení křivky není dost platných bodů",
+      "hint": "Jsou potřeba alespoň 2 platná měření s výkonem/tempem i laktátem"
+    },
+    "zoneNames": {
+      "zone1": "Zóna 1 - Regenerace",
+      "zone2": "Zóna 2 - Aerobní",
+      "zone3": "Zóna 3 - Tempo",
+      "zone4": "Zóna 4 - Práh",
+      "zone5": "Zóna 5 - VO2max"
+    },
+    "axis": {
+      "pace100yd": "Tempo (min/100yd)",
+      "pace100m": "Tempo (min/100m)",
+      "paceMile": "Tempo (min/míle)",
+      "paceKm": "Tempo (min/km)",
+      "speedMph": "Rychlost (mph)",
+      "speedKmh": "Rychlost (km/h)",
+      "power": "Výkon (W)",
+      "lactate": "Laktát (mmol/L)",
+      "heartRate": "Tepová frekvence (bpm)"
+    },
+    "chart": {
+      "baseLactate": "Klidový laktát",
+      "baseLactateValue": "Klidový laktát: {{value}} mmol/L",
+      "lactateValue": "Laktát: {{value}} mmol/L",
+      "hrValue": "TF: {{value}} bpm",
+      "speedValue": "Rychlost: {{value}}",
+      "paceValue": "Tempo: {{value}}",
+      "powerValue": "Výkon: {{value}}",
+      "paceRange": "Tempo: {{min}} - {{max}}",
+      "speedRange": "Rychlost: {{min}} - {{max}}",
+      "powerRange": "Výkon: {{min}} - {{max}}",
+      "hrRange": "TF: {{min}} - {{max}} bpm",
+      "zoneLine": "Zóna: {{name}}",
+      "lt1Title": "LT1 · Aerobní práh",
+      "lt2Title": "LT2 · Anaerobní práh",
+      "lt1Full": "LT1 (aerobní práh)",
+      "lt2Full": "LT2 (anaerobní práh)",
+      "hrPointMeasured": "Laktát: {{lactate}} mmol/L | TF: {{hr}} bpm",
+      "hrPointMethod": "{{label}}: laktát {{lactate}} mmol/L | TF {{hr}} bpm"
+    },
+    "header": {
+      "showGlossary": "Zobrazit slovníček",
+      "glossary": "Tréninkový slovníček",
+      "expandCurve": "Rozšířit křivku",
+      "showTable": "Zobrazit tabulku",
+      "expandCurveTitle": "Rozšířit křivku na celou šířku",
+      "showTableTitle": "Zobrazit tabulku dat"
+    },
+    "toolbar": {
+      "powerVsLactate": "Výkon vs. laktát",
+      "speedVsLactate": "Rychlost vs. laktát",
+      "paceVsLactate": "Tempo vs. laktát",
+      "hrVsLactateTitle": "Tepová frekvence vs. laktát",
+      "hrVsLa": "TF vs. La",
+      "base": "Klid",
+      "missing": "Chybí",
+      "pinTitle": "Ručně připnout hodnoty prahů LT1/LT2",
+      "pinned": "LT1/LT2 připnuty",
+      "setLt": "Nastavit LT1/LT2",
+      "emailTitle": "Odeslat report e-mailem",
+      "sending": "Odesílání…",
+      "pdfTitle": "Zobrazit náhled a stáhnout celý report v PDF",
+      "preparing": "Připravuje se…"
+    },
+    "chips": {
+      "preTest": "Trénink před testem",
+      "testCoach": "Testový kouč"
+    },
+    "override": {
+      "title": "Ruční nastavení prahů",
+      "unitsSpeed": "Rychlost {{unit}} · laktát mmol/L",
+      "unitsPace": "Tempo mm:ss · laktát mmol/L",
+      "unitsWatts": "Watty · laktát mmol/L",
+      "autoLt1": "Auto LT1",
+      "autoLt2": "Auto LT2",
+      "useAutoTitle": "Kliknutím použijete tuto automatickou hodnotu",
+      "clickToUse": "kliknutím použít",
+      "lt1Aerobic": "LT1 (aerobní)",
+      "lt2Anaerobic": "LT2 (anaerobní)",
+      "speedLabel": "Rychlost ({{unit}})",
+      "example": "např. {{value}}",
+      "auto": "auto",
+      "fromCurve": "z křivky",
+      "pinnedValue": "Připnuto: {{value}}",
+      "saveApply": "Uložit a použít",
+      "resetAuto": "Vrátit na automatiku",
+      "hint": "Laktát se doplní automaticky z křivky – můžete ho ručně přepsat. TF se vždy odvozuje z křivky."
+    },
+    "hrEmpty": {
+      "title": "Tento test nemá data tepové frekvence",
+      "hint": "Doplňte tepovou frekvenci (bpm) alespoň u 2 stupňů a zobrazí se tepová frekvence vs. laktát."
+    },
+    "confidence": {
+      "label": "Spolehlivost prahů:",
+      "help": "Skóre 0–100: jak blízko se u LT2 shodly OBLA 4.0, modifikovaný D-max a IAT, kolik měl test stupňů, zda dosáhl 4 mmol/L, jak čistá byla měření a zda je poměr LT2/LT1 fyziologicky reálný. Vyšší = spolehlivější prahy.",
+      "high": "vysoká",
+      "medium": "střední",
+      "low": "nízká"
+    },
+    "baselineLevel": {
+      "normal": "normální",
+      "elevated": "zvýšený",
+      "high": "vysoký",
+      "very_high": "velmi vysoký"
+    },
+    "analysis": {
+      "title": "Kvalita testu a analýza protokolu",
+      "intro": "Heuristický model (bod zlomu + pravidla pro klidový laktát). Zobrazuje se vedle klasických LTP1/LTP2 v tabulce – pro kontext použijte obojí.",
+      "flagHighBaseline": "Vysoký klidový La",
+      "flagSharpRise": "Prudký nárůst laktátu",
+      "flagLowLt1": "LT1 obtížně určitelný",
+      "flagNonMonotonic": "Nemonotónní zátěž",
+      "flagHrNotRising": "TF neroste plynule",
+      "baseline": "Klidový laktát (analýza): <b>{{value}}</b> mmol/L",
+      "lt1Label": "LT1 (analýza):",
+      "lt2Label": "LT2 (analýza při 4,0 mmol):",
+      "hrLa": "· TF {{hr}} · La {{lactate}}",
+      "hrOnly": "· TF {{hr}}"
+    },
+    "email": {
+      "defaultTitle": "Laktátový test",
+      "recipient": "E-mail příjemce (nepovinné)",
+      "recipientPlaceholder": "Nechte prázdné a použije se e-mail vašeho účtu",
+      "zonesEditable": "Zóny (lze upravit)",
+      "noZones": "Pro tento test se nepodařilo vypočítat zóny.",
+      "send": "Odeslat e-mail"
+    },
+    "zonesEdit": {
+      "min": "min",
+      "max": "max",
+      "hrMin": "TF min",
+      "hrMax": "TF max"
+    },
+    "pdf": {
+      "openFull": "Otevřít celé PDF",
+      "openFullBrowser": "Otevřít celé PDF v prohlížeči",
+      "preview": "Náhled PDF",
+      "defaultTitle": "Laktátový report",
+      "closePreview": "Zavřít náhled PDF",
+      "generating": "Vytváří se náhled…",
+      "notSupported": "Tento prohlížeč náhled PDF nepodporuje.",
+      "analysisLabel": "Analýza (vlastní text)",
+      "analysisHint": "Nechte prázdné pro automaticky vytvořený text. Vyplněný text nahradí v PDF odstavec Analýza.",
+      "analysisPlaceholder": "Napište vlastní analýzu, která nahradí výchozí text…",
+      "notesLabel": "Poznámky trenéra / sportovce",
+      "notesHint": "Připojí se za odstavec Analýza.",
+      "notesPlaceholder": "Doplňte poznámky, postřehy, tréninková doporučení…",
+      "compareLabel": "Porovnat s předchozími testy",
+      "compareHint": "Vyberte až 2 testy k porovnání v reportu.",
+      "zonesLabel": "Tréninkové zóny",
+      "updating": "Aktualizuje se…",
+      "updatePreview": "Aktualizovat náhled",
+      "sendTo": "Odeslat toto PDF na {{email}}",
+      "sendToAthlete": "Odeslat toto PDF sportovci",
+      "emailToAthlete": "Poslat sportovci",
+      "downloading": "Stahuje se…",
+      "download": "Stáhnout PDF",
+      "openNewTab": "Otevřít na nové kartě",
+      "emailGoesTo": "E-mail se odešle na<br/><b>{{email}}</b>"
+    }
+  }
+}

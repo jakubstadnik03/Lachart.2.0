@@ -1,0 +1,168 @@
+{
+  "age": {
+    "days_one": "{{count}} den",
+    "days_few": "{{count}} dny",
+    "days_many": "{{count}} dne",
+    "days_other": "{{count}} dní",
+    "weeks_one": "{{count}} týden",
+    "weeks_few": "{{count}} týdny",
+    "weeks_many": "{{count}} týdne",
+    "weeks_other": "{{count}} týdnů",
+    "months_one": "{{count}} měsíc",
+    "months_few": "{{count}} měsíce",
+    "months_many": "{{count}} měsíce",
+    "months_other": "{{count}} měsíců"
+  },
+  "near": "Měření: {{blocks}}, celkem {{minutes}} min kolem {{lt}}",
+  "now": {
+    "holdTitle": "{{lt}} se drží na {{from}}",
+    "holdBodyAge": "Od testu uběhlo: {{age}}. Trénink se drží v rozmezí {{pct}} od naměřených {{from}}, skutečný posun tu není žádným směrem.",
+    "holdBody": "Trénink se drží v rozmezí {{pct}} od naměřených {{from}}, skutečný posun tu není žádným směrem.",
+    "holdMeaning": "Tak vypadá udržování formy a při ladění na závod nebo v odpočinkovém bloku je to správně. V budovacím bloku to znamená, že podnět zatím nestačil.",
+    "upTitle": "{{lt}} vychází na {{to}}, o {{delta}} lépe než v testu",
+    "downTitle": "{{lt}} vychází na {{to}}, o {{delta}} hůře než v testu",
+    "upBody1": "Při intenzitách z testu máte teď nižší tep, než ukazovala tehdejší křivka.",
+    "upLt1Age": "Podle této křivky se LT1, tedy horní hranice lehkého tempa, kde laktát začíná stoupat, posunul z {{from}} zhruba na {{to}}. Od testu uběhlo: {{age}}.",
+    "upLt1": "Podle této křivky se LT1, tedy horní hranice lehkého tempa, kde laktát začíná stoupat, posunul z {{from}} zhruba na {{to}}.",
+    "upLt2Age": "Podle této křivky se LT2, tedy nejvyšší úsilí, které dokážete držet rovnoměrně, posunul z {{from}} zhruba na {{to}}. Od testu uběhlo: {{age}}.",
+    "upLt2": "Podle této křivky se LT2, tedy nejvyšší úsilí, které dokážete držet rovnoměrně, posunul z {{from}} zhruba na {{to}}.",
+    "upStrong": "Na jeden blok je to velký posun. Nový test by ho potvrdil a správně nastavil zóny.",
+    "upSmall": "Je to málo, ale správným směrem.",
+    "downBody1": "Při stejných intenzitách máte vyšší tep než na křivce z testu, takže {{lt}} je blíž {{to}} než uloženým {{from}}.",
+    "downBody2": "Stejně se projeví horko, únava, nemoc i těžký blok, nemusí to znamenat ztrátu kondice.",
+    "downStrong": "Takový pokles nejdřív porovnejte s tím, jak se opravdu cítíte, a teprve pak něco měňte.",
+    "downSmall": "Zatím to jen sledujte, nic neměňte."
+  },
+  "dir": {
+    "flatTitle": "Bez změny, sledované týdny: {{weeks}}",
+    "flatNone": "Odhad se týden od týdne vůbec nepohnul. Čára je rovná, ne rozkolísaná: trénink je pravidelný a tělo se mu už přizpůsobilo.",
+    "flatIn": "Odhad se týden od týdne drží v rozmezí {{pct}}. Čára je rovná, ne rozkolísaná: trénink je pravidelný a tělo se mu už přizpůsobilo.",
+    "plateau": "Stagnace obvykle znamená, že je čas něco změnit: přidat objem, nebo těžší dny, ale ne obojí.",
+    "weekly": "Týdenní odhady: {{n}}",
+    "upTitle": "Roste, sledované týdny: {{weeks}}",
+    "downTitle": "Pomalu klesá, sledované týdny: {{weeks}}",
+    "body": "{{lt}} každý týden znovu odhadujeme z dosavadních tréninků. Posunul se z {{from}} na {{to}} ({{delta}}, {{pct}}).",
+    "up": "Trend, který vydrží několik týdnů, má větší váhu než kterýkoli jednotlivý trénink.",
+    "down": "Než to budete brát jako ztrátu kondice, zvažte, jestli blok nebyl záměrně těžký nebo se nezměnilo počasí. Obojí při stejné intenzitě zvyšuje tep."
+  },
+  "split": {
+    "fwdTitle": "Celá křivka se posunula najednou",
+    "backTitle": "Celá křivka se najednou posunula zpět",
+    "fwd": "LT1 a LT2 se posunuly téměř stejně ({{a}} a {{b}}), oba dopředu. Křivka se posunula, ale nezměnila tvar.",
+    "back": "LT1 a LT2 se posunuly téměř stejně ({{a}} a {{b}}), oba zpět. Křivka se posunula, ale nezměnila tvar.",
+    "fwdMeaning": "Když se aerobní základ a práh zlepšují společně, je to nejčistší pokrok. Obvykle za ním stojí pravidelný objem a opravdu těžké těžké dny.",
+    "backMeaning": "Rovnoměrný posun dolů málokdy znamená, že se zhoršil jeden práh. Celé tělo běží na vyšším tepu, a tak vypadá nahromaděná únava, horký měsíc, nemoc nebo těžký blok. Než to budete brát jako ztrátu kondice, ověřte si, že lehké dny byly opravdu lehké.",
+    "lt1Title": "Aerobní práh se posunul víc než LT2",
+    "lt2Title": "LT2 se posunul víc než aerobní práh",
+    "lt1": "LT1 je {{a}}, LT2 {{b}}. Spodek křivky se posunul doprava, vršek skoro ne, což je typické pro základní blok. Aerobně zvládnete vyšší intenzitu než v den testu, strop ale zůstal stejný. Pokud vás čeká závod, teď se začne vyplácet prahový trénink.",
+    "lt2": "LT2 je {{b}}, LT1 {{a}}. Vršek křivky se posunul, spodek ne: je to ostření formy, ne budování. Funguje to, ale jen dočasně. Bez aerobního základu se vyšší LT2 hůř drží a rychleji ztrácí. V dalším bloku si pohlídejte objem lehkého tréninku.",
+    "conf": "Spolehlivost: LT1 {{a}}, LT2 {{b}}"
+  },
+  "conf": {
+    "low": "nízká",
+    "medium": "střední",
+    "high": "vysoká"
+  },
+  "drove": {
+    "title": "Z čeho odhad vychází: tréninků {{n}}, minut kolem prahů {{minutes}}",
+    "body": "Každý trénink s tepem je malý test: známe intenzitu i tep, a to po celé hodiny.",
+    "perWeek": "Použitelných tréninků za týden: průměrně {{n}}.",
+    "longest": "Nejvíc přispěl trénink {{title}}, {{date}} ({{minutes}} min).",
+    "session": "bez názvu",
+    "thin": "Dat je zatím málo, takže odhad berte spíš jako náznak. Zpřesní ho několik dalších rovnoměrných tréninků.",
+    "median": "O výsledku nerozhoduje žádný jednotlivý trénink. Odhad je vážený medián, takže ho jeden špatný den trochu posune, ale neurčí."
+  },
+  "mix": {
+    "title": "Od testu {{easy}} % lehce, {{tempo}} % tempo, {{hard}} % těžce",
+    "noHard": "Na prahu nebo nad ním jste skoro netrénovali. Tím se buduje aerobní základ a posouvá LT1, jenže LT2 reaguje na trénink kolem LT2. Pokud chcete zvednout strop, tento blok k tomu nevedl.",
+    "lowTitle": "Opravdu lehkého bylo jen {{easy}} % tréninku",
+    "lowEasy": "Střední intenzita se nejméně vyplácí: unaví, ale tělo se po ní moc nezlepší. Většina výzkumů doporučuje 75–80 % lehce a zbytek opravdu těžce. Když budou lehké dny lehčí, obvykle se povedou i ty těžké.",
+    "good": "Rozložení odpovídá tomu, co doporučuje většina výzkumů: převážně aerobně, menší část opravdu těžce a málo mezi tím.",
+    "across": "{{time}}, tréninků: {{n}}",
+    "vs": "Proti bloku před testem: {{volume}}, {{hard}}.",
+    "volMore": "o {{n}} % větší objem",
+    "volLess": "o {{n}} % menší objem",
+    "volSame": "zhruba stejný objem",
+    "hardSame": "podobně těžké práce",
+    "hardMore": "čas na prahu nebo nad ním vyšší o {{n}} procentních bodů",
+    "hardLess": "čas na prahu nebo nad ním nižší o {{n}} procentních bodů",
+    "before": "před testem: {{time}}, {{easy}} % lehce",
+    "easyUp": "Podíl lehkého tréninku vzrostl o {{n}} procentních bodů.",
+    "easyDown": "Podíl lehkého tréninku klesl o {{n}} procentních bodů."
+  },
+  "hist": {
+    "upTitle": "{{lt}} roste o {{pct}} za měsíc (počet testů: {{tests}})",
+    "downTitle": "{{lt}} klesá o {{pct}} za měsíc (počet testů: {{tests}})",
+    "body": "Uloženými testy jsme proložili přímku (rozpětí v měsících: {{months}}) a protáhli ji až k dnešku, {{reach}} za poslední test. {{lt}} by podle ní byl dnes zhruba na {{to}}.",
+    "agree": "Trénink od posledního testu ukazuje stejným směrem a spolehlivější odhad bez odběru krve aplikace dát neumí. Jsou to dva nezávislé odhady: {{hr}} podle tepu a {{to}} podle řady testů.",
+    "disagree": "Trénink od posledního testu ukazuje opačným směrem, vychází na {{hr}}. Historie testů popisuje celou sezónu, tep jen poslední týdny, takže je může rozdělit nedávný těžký blok, který tep potlačil. Když se neshodnou, udělejte test.",
+    "evidence": "Testů: {{tests}} · r² {{r2}} · výhled: {{reach}}"
+  },
+  "re": {
+    "title": "Čas na nový test",
+    "upAge": "Podle posledních tréninků ({{n}}) je váš práh o {{pct}} výš než v uloženém testu. Stáří testu: {{age}}.",
+    "up": "Podle posledních tréninků ({{n}}) je váš práh o {{pct}} výš než v uloženém testu.",
+    "downAge": "Podle posledních tréninků ({{n}}) je váš práh o {{pct}} níž než v uloženém testu. Stáří testu: {{age}}.",
+    "down": "Podle posledních tréninků ({{n}}) je váš práh o {{pct}} níž než v uloženém testu.",
+    "zonesEasy": "Zóny jsou nejspíš příliš lehké a každý trénink podle nich míří na formu, kterou už nemáte. Teď se nový test opravdu vyplatí.",
+    "zonesHard": "Zóny jsou nejspíš příliš těžké a každý trénink podle nich míří na formu, kterou už nemáte. Teď se nový test opravdu vyplatí.",
+    "evidence": "Tréninků za poslední 3 týdny: {{n}}",
+    "old_bike": "Stáří testu na kole: {{age}}",
+    "old_run": "Stáří běžeckého testu: {{age}}",
+    "old_swim": "Stáří plaveckého testu: {{age}}",
+    "old_any": "Stáří testu: {{age}}",
+    "oldBody": "Z tréninků neplyne, že by se prahy posunuly, a to je dobré vědět. Takhle starý test ale popisuje sezónu, kterou nezachytil. Všechno na této stránce se měří podle něj, takže nový test zpřesní vše najednou."
+  },
+  "cov": {
+    "noneTitle": "Žádný trénink od testu se s ním nedá porovnat",
+    "noneBody": "Tréninky tu jsou, ale k porovnání s křivkou je potřeba sekundový záznam tepu spolu s výkonem nebo tempem, a ten žádný z nich nemá. Tréninky synchronizované jen jako souhrn nebo nahrané bez hrudního pásu s křivkou porovnat nejde.",
+    "syncTitle": "Od tohoto testu se nesynchronizoval žádný trénink",
+    "syncBody": "Připojte Stravu nebo Garmin a z každého rovnoměrného tréninku bude malý test se známou intenzitou i tepem. Z toho tato stránka pozná, kam se prahy od testu posunuly, aniž byste museli testovat znovu.",
+    "unreadTitle": "Žádný z tréninků od testu nešlo vyhodnotit (celkem {{n}})",
+    "unreadBody": "K porovnání s testem je potřeba tep nahraný společně s výkonem nebo tempem. Tréninky bez tepu nebo bez sekundových dat s křivkou porovnat nejde. Stačí jedna změna: na rovnoměrné tréninky si vzít hrudní pás.",
+    "someTitle": "S testem šlo porovnat {{a}} z {{b}} tréninků",
+    "lowBody": "Ostatním chyběl tep nebo sekundová data, případně se nikdy nedržely v intenzitě z testu. Intervaly a regenerační tréninky tvoří většinu týdne a většinou se vyhodnotit nedají. Je to normální, odhad jen stojí na rovnoměrných trénincích.",
+    "okBody": "Na určení směru to stačí, na přesné číslo ještě ne. Zpřesní ho několik dalších rovnoměrných vytrvalostních tréninků s tepem."
+  },
+  "why": {
+    "fit-failed": "výpočet se nezdařil",
+    "no-usable-stream": "bez použitelného záznamu",
+    "no-lt2": "chybí LT2",
+    "no-lt2-hr": "chybí tep na LT2",
+    "no-test": "chybí test",
+    "sport-unsupported": "nepodporovaný sport",
+    "swim-unsupported": "plavání nepodporujeme"
+  },
+  "zones": {
+    "title": "Vaše zóny jsou zastaralé",
+    "up": "Zóny máte nastavené níž, než kde trénujete.",
+    "down": "Zóny máte nastavené výš, než kde trénujete.",
+    "both": "Podklady: tréninků {{n}}, hodin {{hours}}. Posunutím LT1 na {{lt1}} a LT2 na {{lt2}} by zase odpovídaly tomu, jak trénujete.",
+    "one": "Podklady: tréninků {{n}}, hodin {{hours}}. Posunutím {{lt}} na {{to}} by zase odpovídaly tomu, jak trénujete.",
+    "age": "Stáří testu, ze kterého vycházejí: {{age}}.",
+    "offer": "Změní to nároky všech dalších tréninků, proto to jen nabízíme a nic neměníme sami.",
+    "above": "{{pct}} nad hodnotou z testu",
+    "below": "{{pct}} pod hodnotou z testu"
+  },
+  "pre": {
+    "title": "Trénink před testem: {{time}} za {{window}}",
+    "weeks": "předchozí týdny",
+    "body": "Tréninků: {{n}}, z toho {{easy}} % času lehce a {{hard}} % na prahu nebo nad ním. Právě tento blok změřila křivka ({{date}}). Test neukazuje váš potenciál, ale to, co jste předtím natrénovali."
+  },
+  "sum": {
+    "failTitle": "Tréninky se teď nepodařilo načíst",
+    "failBody": "Porovnání s testem se nenačetlo. Samotný test je v pořádku.",
+    "fewTitle": "Zatím málo použitelných tréninků",
+    "fewBody": "Tréninků od testu: {{n}}, žádný ale nebyl dost rovnoměrný a s tepem, aby šel porovnat s křivkou.",
+    "syncBody": "Připojte Stravu nebo Garmin a uvidíte, kam se prahy od testu posunuly.",
+    "up": "{{lt}} vychází na {{to}}, o {{delta}} lépe než v testu",
+    "down": "{{lt}} vychází na {{to}}, o {{delta}} hůře než v testu",
+    "hold": "{{lt}} se drží na {{from}}",
+    "fromAge": "Měření: {{blocks}}, celkem {{minutes}} min tréninku. Od testu uběhlo: {{age}}.",
+    "from": "Měření: {{blocks}}, celkem {{minutes}} min tréninku."
+  },
+  "axis": {
+    "watts": "Watty",
+    "pace": "Tempo ({{unit}})"
+  }
+}

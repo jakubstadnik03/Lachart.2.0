@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check } from 'lucide-react';
+import { useTranslation } from '../../i18n';
 
 /**
  * Building blocks for the Apple Health settings screen — grouped rows under a
@@ -47,12 +48,13 @@ export function SettingsRow({ icon, title, subtitle, trailing, isMobile = false,
 }
 
 /** Green check — "this is done", the tick in the screenshot. */
-export function DoneCheck({ isMobile = false, label = 'Done' }) {
+export function DoneCheck({ isMobile = false, label }) {
+  const { t } = useTranslation('settings');
   return (
     <Check
       className={`${isMobile ? 'w-4 h-4' : 'w-5 h-5'} text-green-600`}
       strokeWidth={3}
-      aria-label={label}
+      aria-label={label ?? t('common:actions.done')}
     />
   );
 }

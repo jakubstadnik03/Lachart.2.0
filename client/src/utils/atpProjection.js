@@ -21,6 +21,7 @@ import { enrichProfileForTss } from './inferThresholdsFromActivities';
 import { localCalendarDateKey, activityCalendarDateKey } from './formFitnessFromActivities';
 import { completedSecs } from './completedSessionStats';
 import { plannedWorkoutDurationSecs } from './planCompliance';
+import { getLocale } from '../i18n/format';
 
 const ALPHA_CTL = 1 / 42;
 const ALPHA_ATL = 1 / 7;
@@ -446,8 +447,8 @@ export function groupRowsByMonth(rows = []) {
     if (!current || current.key !== key) {
       current = {
         key,
-        label: d ? d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : '',
-        shortLabel: d ? d.toLocaleDateString('en-GB', { month: 'short' }) : '',
+        label: d ? d.toLocaleDateString(getLocale('en-GB'), { month: 'long', year: 'numeric' }) : '',
+        shortLabel: d ? d.toLocaleDateString(getLocale('en-GB'), { month: 'short' }) : '',
         rows: [],
       };
       out.push(current);
@@ -463,6 +464,6 @@ export function formatWeekRange(weekStart, weekEnd) {
   const b = parseDayKey(weekEnd);
   if (!a || !b) return '';
   if (a.getMonth() === b.getMonth()) return `${a.getDate()} - ${b.getDate()}`;
-  const bMonth = b.toLocaleDateString('en-GB', { month: 'short' });
+  const bMonth = b.toLocaleDateString(getLocale('en-GB'), { month: 'short' });
   return `${a.getDate()} - ${bMonth} ${b.getDate()}`;
 }

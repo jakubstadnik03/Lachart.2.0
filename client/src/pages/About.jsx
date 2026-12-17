@@ -284,6 +284,14 @@ export default function About() {
                   "@type": "Answer",
                   "text": "Yes. LaChart has dedicated coach plans that allow managing multiple athletes, tracking training data over time, importing FIT files from Garmin/Wahoo, syncing with Strava, and generating professional PDF reports for each athlete."
                 }
+              },
+              {
+                "@type": "Question",
+                "name": "Do my athletes need their own subscription?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. On the Coach plan your athletes use a free account: they see every session you plan, get it on their Garmin, mark it done, and see their own test history, training zones and load charts. You see how each session went."
+                }
               }
             ]
           }
@@ -326,7 +334,7 @@ export default function About() {
             you scroll a Mac trackpad. Bumped the background opacity from
             .95 → .92 and dropped to a much cheaper 8 px blur with no
             saturate — visually almost identical, ~3× cheaper on the GPU. */}
-        <nav style={{
+        <nav className="lc-stickynav" style={{
           position: 'sticky', top: 0, zIndex: 100,
           background: 'rgba(255,255,255,.92)',
           backdropFilter: 'blur(8px)',
@@ -1769,7 +1777,7 @@ export default function About() {
               <Eyebrow>Pricing</Eyebrow>
               <h2 className="lc-big" style={{ margin: '14px 0 12px' }}>Start free. Go Pro when you're ready.</h2>
               <p className="lc-lead" style={{ margin: '0 auto' }}>
-                Your first three lactate tests, your curve and your zones are free — long enough to watch a threshold move.
+                Your first two lactate tests, your curve and your zones are free — enough to watch a threshold move.
                 Athlete adds unlimited tests, the full history behind them, and a calendar that pushes structured workouts
                 to your Garmin. Coach does all of it for a whole roster. Both start with{' '}
                 <b style={{ color: LC.text }}>2 weeks free</b>. Cancel anytime.
@@ -2471,5 +2479,6 @@ const FAQ = [
   { q: 'Do I need to register to use the calculator?', a: 'No. The free calculator runs without an account. A free account adds saving, history, comparison and PDF export.' },
   { q: 'Which sports does LaChart cover?', a: 'Cycling, running, swimming and triathlon. Power-based for bike, pace-based for run / swim, HR overlay on every chart.' },
   { q: 'Can I generate a PDF report from my lactate test?', a: 'Yes. After a test you can download a branded PDF with the lactate curve, HR overlay, all thresholds (LTP1, LTP2, OBLA, IAT), the five training zones, stage-by-stage results, a comparison with your previous test and personalised training recommendations.' },
+  { q: 'Do my athletes need their own subscription?', a: 'No. On the Coach plan your athletes use a free account: they see every session you plan, get it on their Garmin, mark it done, and see their own test history, training zones and load charts. You see how each session went.' },
   { q: 'Is my data exportable?', a: "Yes. Every account can export training history (CSV) and individual tests (PDF). We don't lock your data in." },
 ];

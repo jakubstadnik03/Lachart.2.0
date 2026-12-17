@@ -7,6 +7,9 @@ import api from '../../services/api';
 import { formatSpeedForUser } from '../../utils/unitsConverter';
 import { useCategories } from '../../context/CategoryContext';
 import { fmtViewerPaceBare, viewerPaceSuffix } from '../../utils/viewerUnits';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import tc from '../../i18n/content';
 
 /** Display / edit string for training name (covers FIT + regular + model variants). */
 function getTrainingTitleString(t) {
@@ -15,6 +18,7 @@ function getTrainingTitleString(t) {
 }
 
 const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileProp, hideCategory = false, hideTitle = false }) => {
+  const { t: tr } = useTranslation('training');
   const [isMobileLocal, setIsMobileLocal] = useState(typeof window !== 'undefined' && window.innerWidth < 768);
   useEffect(() => {
     const h = () => setIsMobileLocal(window.innerWidth < 768);
@@ -275,15 +279,15 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
           const lines = params
             .filter(p => p.value !== null && p.value !== undefined)
             .map(p => {
-              if (p.seriesName === 'Speed') {
+              if (p.seriesName === tr('speed')) {
                 const speedMps = p.value[1] / 3.6; // Convert km/h to m/s
                 const formatted = formatSpeedForUser(speedMps, user);
                 return `${p.seriesName}: ${formatted}`;
               }
-              if (p.seriesName === 'Heart Rate') {
+              if (p.seriesName === tr('log.heartRateCol')) {
                 return `${p.seriesName}: ${Math.round(p.value[1])} bpm`;
               }
-              if (p.seriesName === 'Power') {
+              if (p.seriesName === tr('power')) {
                 return `${p.seriesName}: ${Math.round(p.value[1])} W`;
               }
               return '';
@@ -297,7 +301,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
         }
       },
       legend: {
-        data: ['Speed', 'Heart Rate', 'Power']
+        data: [tr('speed'), tr('log.heartRateCol'), tr('power')]
       },
       grid: {
         left: 50,
@@ -307,7 +311,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
       },
       xAxis: {
         type: 'value',
-        name: 'Time (min)',
+        name: tr('stats.timeMin'),
         min: 0,
         max: Math.ceil((chartData.maxTime || 0) / 60),
         boundaryGap: false
@@ -315,14 +319,14 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
       yAxis: [
         {
           type: 'value',
-          name: user?.units?.distance === 'imperial' ? 'Speed (mph)' : 'Speed (km/h)',
+          name: user?.units?.distance === 'imperial' ? tr('stats.speedMph') : tr('stats.speedKmh'),
           position: 'left',
           min: 0,
           max: chartData.maxSpeed ? Math.ceil(chartData.maxSpeed * (user?.units?.distance === 'imperial' ? 0.621371 : 1) * 1.1) : (user?.units?.distance === 'imperial' ? 6 : 10)
         },
         {
           type: 'value',
-          name: 'Heart Rate (bpm)',
+          name: tr('stats.hrBpm'),
           position: 'right',
           offset: 50,
           min: 0,
@@ -330,7 +334,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
         },
         {
           type: 'value',
-          name: 'Power (W)',
+          name: tr('log.powerW'),
           position: 'right',
           min: 0,
           max: chartData.maxPower ? Math.ceil(chartData.maxPower * 1.1) : 400
@@ -338,7 +342,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
       ],
       series: [
         {
-          name: 'Speed',
+          name: tr('speed'),
           type: 'line',
           showSymbol: false,
           smooth: true,
@@ -346,7 +350,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
           yAxisIndex: 0
         },
         {
-          name: 'Heart Rate',
+          name: tr('log.heartRateCol'),
           type: 'line',
           showSymbol: false,
           smooth: true,
@@ -354,7 +358,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
           yAxisIndex: 1
         },
         {
-          name: 'Power',
+          name: tr('power'),
           type: 'line',
           showSymbol: false,
           smooth: true,
@@ -367,7 +371,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
         }
       ]
     };
-  }, [training, lapDetails, selectedLapIndices, user]);
+  }, [training, lapDetails, selectedLapIndices, user, tr]);
 
   // Calculate metrics (must be before early return)
   const calculateTSS = useMemo(() => {
@@ -519,7 +523,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
       }
     } catch (error) {
       console.error('Error saving training changes:', error);
-      alert('Error saving training changes');
+      alert(tr('stats.saveChangesFailed'));
     } finally {
       setSaving(false);
     }
@@ -550,7 +554,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
       return;
     }
     if (!selectedLapIndices || selectedLapIndices.length === 0) {
-      setModalError('Select at least one interval to sync.');
+      setModalError(tr('stats.selectOne'));
       return;
     }
     await performSave(pendingPayload, selectedLapIndices);
@@ -620,7 +624,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
     try {
       const date = new Date(dateStr);
       if (isNaN(date.getTime())) return '';
-      return date.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+      return date.toLocaleDateString(getLocale('en-US'), { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
     } catch { return ''; }
   };
 
@@ -634,7 +638,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
       if (onUpdate) await onUpdate(training._id);
     } catch (error) {
       console.error('Error saving training:', error);
-      alert('Error saving training');
+      alert(tr('stats.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -647,15 +651,15 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
           <div className="w-full max-w-5xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden rounded-xl sm:rounded-3xl bg-white shadow-2xl border border-gray-200 flex flex-col">
             <div className="px-3 sm:px-4 md:px-6 py-3 sm:py-4 border-b border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex-1">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Select Intervals to Sync</h2>
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-900">{tr('stats.selectTitle')}</h2>
                 <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                  Review the workout data, then choose which intervals should be saved to the training overview.
+                  {tr('stats.selectBody')}
                 </p>
               </div>
               <button
                 onClick={handleModalCancel}
                 className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors self-end sm:self-auto"
-                title="Close"
+                title={tr('close')}
               >
                 <XMarkIcon className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
@@ -667,22 +671,22 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                     onClick={handleSelectRecommended}
                     className="px-3 py-1.5 bg-primary text-white rounded-lg text-xs sm:text-sm shadow hover:bg-primary-dark transition-colors w-full sm:w-auto"
                   >
-                    Use Recommended Intervals
+                    {tr('stats.useRecommended')}
                   </button>
                   <button
                     onClick={handleSelectAllLaps}
                     className="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-xs sm:text-sm hover:bg-blue-200 transition-colors w-full sm:w-auto"
                   >
-                    Select All
+                    {tr('stats.selectAll')}
                   </button>
                   <button
                     onClick={handleClearSelection}
                     className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-xs sm:text-sm hover:bg-gray-200 transition-colors w-full sm:w-auto"
                   >
-                    Clear Selection
+                    {tr('stats.clearSelection')}
                   </button>
                   <div className="text-xs sm:text-sm text-gray-600 w-full sm:w-auto">
-                    Selected: {selectedLapIndices.length} / {training?.laps?.length || 0}
+                    {tr('stats.selected', { n: selectedLapIndices.length, total: training?.laps?.length || 0 })}
                   </div>
                 </div>
 
@@ -696,30 +700,30 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                     />
                   ) : (
                     <div className="text-xs sm:text-sm text-gray-600">
-                      Detailed record data is not available for this training, so the chart preview is unavailable.
+                      {tr('stats.noRecords')}
                     </div>
                   )}
                 </div>
 
                 <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200 shadow-sm">
                   <div className="px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-900">Intervals</h3>
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-900">{tr('intervals')}</h3>
                     <div className="text-xs sm:text-sm text-gray-600">
-                      Click any interval to include or exclude it from synchronization.
+                      {tr('stats.clickInterval')}
                     </div>
                   </div>
                   <div className="max-h-48 sm:max-h-64 overflow-y-auto overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Use</th>
+                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{tr('stats.use')}</th>
                           <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">#</th>
-                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Duration</th>
-                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">Start</th>
-                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Avg Power</th>
-                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Avg HR</th>
-                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">Rest</th>
-                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">Lactate</th>
+                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{tr('duration')}</th>
+                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">{tr('stats.start')}</th>
+                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{tr('avgPower')}</th>
+                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{tr('avgHr')}</th>
+                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">{tr('lapType.rest')}</th>
+                          <th className="px-2 sm:px-3 md:px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">{tr('lactate')}</th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-100">
@@ -766,14 +770,14 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                 className="px-3 sm:px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm w-full sm:w-auto"
                 disabled={saving}
               >
-                Cancel
+                {tr('cancel')}
               </button>
               <button
                 onClick={handleModalConfirm}
                 className="px-3 sm:px-4 py-2 rounded-lg bg-greenos text-white hover:opacity-90 transition-opacity disabled:opacity-50 text-sm w-full sm:w-auto"
                 disabled={saving}
               >
-                {saving ? 'Saving...' : 'Save Selection'}
+                {saving ? tr('saving') : tr('stats.saveSelection')}
               </button>
             </div>
           </div>
@@ -798,10 +802,10 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                     className="px-2 py-0.5 text-xs border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-primary"
                     autoFocus
                   >
-                    <option value="">None</option>
+                    <option value="">{tr('none')}</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
-                        {cat.label}
+                        {tc(cat.label)}
                       </option>
                     ))}
                   </select>
@@ -825,14 +829,14 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
               ) : (
                 <button
                   onClick={() => setIsEditingCategory(true)}
-                  title="Click to set category"
+                  title={tr('stats.clickCategory')}
                   className="flex items-center gap-1"
                 >
                   <span
                     className="px-2 py-0.5 text-[10px] rounded-md font-medium border transition-opacity hover:opacity-80"
                     style={getCategoryStyle(category)}
                   >
-                    {category ? categories.find((c) => c.id === category)?.label || category : '+ Category'}
+                    {category ? tc(categories.find((c) => c.id === category)?.label) || category : tr('stats.addCategory')}
                   </span>
                 </button>
               ))}
@@ -852,7 +856,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                       if (allTitles.length > 0) setShowSuggestions(true);
                     }}
                     className={`w-full ${isMobile ? 'text-base' : 'text-xl'} font-bold border-2 border-primary/50 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary bg-white/90 shadow-sm`}
-                    placeholder="Training title…"
+                    placeholder={tr('stats.titlePlaceholder')}
                     autoFocus
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') initiateSave({ title: title.trim() || null });
@@ -904,12 +908,12 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                 <h1
                   className={`${isMobile ? 'text-base' : 'text-xl md:text-2xl'} flex-1 font-bold leading-tight text-gray-900`}
                 >
-                  {title || 'Untitled Training'}
+                  {title || tr('stats.untitled')}
                 </h1>
                 <button
                   onClick={() => setIsEditingTitle(true)}
                   className={`${isMobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} flex-shrink-0 rounded-lg p-1.5 text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-700`}
-                  title="Edit title"
+                  title={tr('stats.editTitle')}
                 >
                   <PencilIcon className="h-4 w-4" />
                 </button>
@@ -924,7 +928,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="min-h-[5.5rem] flex-1 resize-y rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="Description…"
+                  placeholder={tr('stats.descPlaceholder')}
                   autoFocus
                 />
                 <div className="flex flex-shrink-0 flex-col gap-1.5">
@@ -932,7 +936,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                     onClick={handleSaveDescription}
                     disabled={saving}
                     className="rounded-lg bg-emerald-500 p-2 text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
-                    title="Save description"
+                    title={tr('stats.saveDesc')}
                   >
                     <CheckIcon className="h-4 w-4" />
                   </button>
@@ -942,7 +946,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                       setDescription(training?.description || '');
                     }}
                     className="rounded-lg bg-gray-400 p-2 text-white shadow-sm transition-all hover:bg-gray-500 hover:shadow-md"
-                    title="Cancel"
+                    title={tr('cancel')}
                   >
                     <XMarkIcon className="h-4 w-4" />
                   </button>
@@ -954,7 +958,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                 <button
                   onClick={() => setIsEditingDescription(true)}
                   className={`absolute right-2 top-2 rounded-lg p-1.5 text-gray-500 transition-all hover:bg-gray-200 hover:text-gray-700 ${isMobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
-                  title="Edit description"
+                  title={tr('stats.editDesc')}
                 >
                   <PencilIcon className="h-4 w-4" />
                 </button>
@@ -965,7 +969,7 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
                 onClick={() => setIsEditingDescription(true)}
                 className="w-full rounded-xl border border-dashed border-gray-200 bg-gray-50/70 px-3 py-2.5 text-left text-sm text-gray-500 transition-colors hover:border-primary/35 hover:bg-white hover:text-gray-700"
               >
-                Add description…
+                {tr('stats.addDesc')}
               </button>
             )}
           </div>
@@ -976,15 +980,15 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
       {isMobile ? (
         <div className="grid grid-cols-3 gap-x-1.5 gap-y-1.5 px-0.5">
           {[
-            { label: 'Duration', value: formatDuration(totalTime) },
-            { label: 'Distance', value: formatDistance(training.totalDistance, user) },
-            ...(training.avgHeartRate ? [{ label: 'Avg Heart Rate', value: `${Math.round(training.avgHeartRate)} bpm`, sub: maxHeartRate ? `Max ${Math.round(maxHeartRate)}` : null }] : []),
-            ...(displayPower != null && displayPower > 0 ? [{ label: isNormalizedPower ? 'Norm. Power' : 'Avg Power', value: `${Math.round(displayPower)} W`, sub: maxPower ? `Max ${Math.round(maxPower)}` : null }] : []),
-            ...(isRun && avgPace ? [{ label: 'Avg Pace', value: `${avgPace} ${runPaceUnit}`, sub: maxPace ? `Max ${maxPace}` : null }] : []),
-            ...(!isRun && training.avgSpeed ? [{ label: 'Avg Speed', value: formatSpeedForUser(training.avgSpeed, user) }] : []),
-            ...(avgCadence ? [{ label: 'Cadence', value: `${Math.round(avgCadence)} rpm` }] : []),
+            { label: tr('duration'), value: formatDuration(totalTime) },
+            { label: tr('distance'), value: formatDistance(training.totalDistance, user) },
+            ...(training.avgHeartRate ? [{ label: tr('stats.avgHeartRate'), value: `${Math.round(training.avgHeartRate)} bpm`, sub: maxHeartRate ? tr('stats.max', { value: `${Math.round(maxHeartRate)}` }) : null }] : []),
+            ...(displayPower != null && displayPower > 0 ? [{ label: isNormalizedPower ? tr('stats.normPower') : tr('avgPower'), value: `${Math.round(displayPower)} W`, sub: maxPower ? tr('stats.max', { value: `${Math.round(maxPower)}` }) : null }] : []),
+            ...(isRun && avgPace ? [{ label: tr('avgPace'), value: `${avgPace} ${runPaceUnit}`, sub: maxPace ? tr('stats.max', { value: `${maxPace}` }) : null }] : []),
+            ...(!isRun && training.avgSpeed ? [{ label: tr('avgSpeed'), value: formatSpeedForUser(training.avgSpeed, user) }] : []),
+            ...(avgCadence ? [{ label: tr('cadence'), value: `${Math.round(avgCadence)} rpm` }] : []),
             ...(calculateTSS !== null ? [{ label: 'TSS', value: String(typeof calculateTSS === 'object' ? calculateTSS.value : calculateTSS), sub: calculateIF !== null ? `IF ${calculateIF}` : null }] : []),
-            ...(training.totalAscent && training.totalAscent > 0 ? [{ label: 'Elevation', value: `+${Math.round(training.totalAscent)} m` }] : []),
+            ...(training.totalAscent && training.totalAscent > 0 ? [{ label: tr('elevation'), value: `+${Math.round(training.totalAscent)} m` }] : []),
           ].map((item, idx) => (
             <div key={idx} className="min-w-0 rounded-lg border border-gray-100 bg-gray-50/90 px-1.5 py-1">
               <div className="text-[9px] leading-tight text-gray-500 font-medium truncate" title={item.label}>{item.label}</div>
@@ -995,32 +999,32 @@ const TrainingStats = ({ training, onDelete, onUpdate, user, isMobile: isMobileP
         </div>
       ) : (
       <div className="flex flex-nowrap gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
-        <StatBox icon={<ClockIcon className="h-3 w-3" />} iconBg="bg-primary/10" iconColor="text-primary" label="Duration" value={formatDuration(totalTime)} />
-        <StatBox icon={<MapPinIcon className="h-3 w-3" />} iconBg="bg-primary/10" iconColor="text-primary" label="Distance" value={formatDistance(training.totalDistance, user)} />
+        <StatBox icon={<ClockIcon className="h-3 w-3" />} iconBg="bg-primary/10" iconColor="text-primary" label={tr('duration')} value={formatDuration(totalTime)} />
+        <StatBox icon={<MapPinIcon className="h-3 w-3" />} iconBg="bg-primary/10" iconColor="text-primary" label={tr('distance')} value={formatDistance(training.totalDistance, user)} />
         {training.avgHeartRate ? (
-          <StatBox icon={<HeartIcon className="h-3 w-3" />} iconBg="bg-red-500/10" iconColor="text-red-500" label="Avg HR" value={`${Math.round(training.avgHeartRate)} bpm`} sub={maxHeartRate ? `Max ${Math.round(maxHeartRate)}` : null} />
+          <StatBox icon={<HeartIcon className="h-3 w-3" />} iconBg="bg-red-500/10" iconColor="text-red-500" label={tr('avgHr')} value={`${Math.round(training.avgHeartRate)} bpm`} sub={maxHeartRate ? tr('stats.max', { value: `${Math.round(maxHeartRate)}` }) : null} />
         ) : null}
         {displayPower != null && displayPower > 0 && (
-          <StatBox icon={<BoltIcon className="h-3 w-3" />} iconBg="bg-purple-500/10" iconColor="text-purple-600" label={isNormalizedPower ? 'NP' : 'Avg Power'} value={`${Math.round(displayPower)} W`} sub={maxPower ? `Max ${Math.round(maxPower)} W` : null} />
+          <StatBox icon={<BoltIcon className="h-3 w-3" />} iconBg="bg-purple-500/10" iconColor="text-purple-600" label={isNormalizedPower ? 'NP' : tr('avgPower')} value={`${Math.round(displayPower)} W`} sub={maxPower ? tr('stats.max', { value: `${Math.round(maxPower)} W` }) : null} />
         )}
         {avgCadence ? (
-          <StatBox icon={<CpuChipIcon className="h-3 w-3" />} iconBg="bg-blue-500/10" iconColor="text-blue-600" label="Cadence" value={`${Math.round(avgCadence)} rpm`} sub={maxCadence ? `Max ${Math.round(maxCadence)} rpm` : null} />
+          <StatBox icon={<CpuChipIcon className="h-3 w-3" />} iconBg="bg-blue-500/10" iconColor="text-blue-600" label={tr('cadence')} value={`${Math.round(avgCadence)} rpm`} sub={maxCadence ? tr('stats.max', { value: `${Math.round(maxCadence)} rpm` }) : null} />
         ) : null}
         {calculateTSS !== null && (
           <StatBox
             icon={<BoltIcon className="h-3 w-3" />} iconBg="bg-purple-500/10" iconColor="text-purple-600"
-            label={<>TSS{typeof calculateTSS === 'object' && calculateTSS.estimated && <span className="ml-0.5 text-gray-400" title="Estimated TSS (FTP not set in profile)">*</span>}</>}
+            label={<>TSS{typeof calculateTSS === 'object' && calculateTSS.estimated && <span className="ml-0.5 text-gray-400" title={tr('stats.estTss')}>*</span>}</>}
             value={typeof calculateTSS === 'object' ? calculateTSS.value : calculateTSS}
             sub={calculateIF !== null ? `IF ${calculateIF}` : null}
           />
         )}
         {isRun && avgPace ? (
-          <StatBox icon={<MapPinIcon className="h-3 w-3" />} iconBg="bg-greenos/10" iconColor="text-greenos" label="Avg Pace" value={`${avgPace} ${runPaceUnit}`} sub={maxPace ? `Max ${maxPace} ${runPaceUnit}` : null} />
+          <StatBox icon={<MapPinIcon className="h-3 w-3" />} iconBg="bg-greenos/10" iconColor="text-greenos" label={tr('avgPace')} value={`${avgPace} ${runPaceUnit}`} sub={maxPace ? tr('stats.max', { value: `${maxPace} ${runPaceUnit}` }) : null} />
         ) : training.avgSpeed && !isRun ? (
-          <StatBox icon={<MapPinIcon className="h-3 w-3" />} iconBg="bg-greenos/10" iconColor="text-greenos" label="Avg Speed" value={formatSpeedForUser(training.avgSpeed, user)} />
+          <StatBox icon={<MapPinIcon className="h-3 w-3" />} iconBg="bg-greenos/10" iconColor="text-greenos" label={tr('avgSpeed')} value={formatSpeedForUser(training.avgSpeed, user)} />
         ) : null}
         {training.totalAscent && training.totalAscent > 0 ? (
-          <StatBox icon={<MapPinIcon className="h-3 w-3" />} iconBg="bg-orange-500/10" iconColor="text-orange-600" label="Elevation" value={`+${Math.round(training.totalAscent)} m`} />
+          <StatBox icon={<MapPinIcon className="h-3 w-3" />} iconBg="bg-orange-500/10" iconColor="text-orange-600" label={tr('elevation')} value={`+${Math.round(training.totalAscent)} m`} />
         ) : null}
       </div>
       )}

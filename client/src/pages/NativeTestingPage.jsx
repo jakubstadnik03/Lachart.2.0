@@ -18,13 +18,24 @@ import { requestTrainingZonesModal } from '../utils/trainingZonesSetup';
 // the actual test page.
 import { calculateThresholds as desktopCalculateThresholds } from '../components/Testing-page/DataTable';
 import NewTestSheet from '../components/NativeDashboard/NewTestSheet';
+import { shortenedLastLevel, shortenedLevelNote, withShortenedLastLevel } from '../utils/lactateThresholdEngine';
 import NativeBenchmarkCard from '../components/native/NativeBenchmarkCard';
 import NativeSinceTestCard from '../components/native/NativeSinceTestCard';
 import NativePredictedCurveCard from '../components/native/NativePredictedCurveCard';
+import NativeRetestCard from '../components/Testing-page/NativeRetestCard';
 import LT2TrendSparkline from '../components/DashboardPage/LT2TrendSparkline';
 import { usePremium } from '../hooks/usePremium';
 import UpgradeModal from '../components/UpgradeModal';
+import PremiumLock from '../components/PremiumLock';
+import { TestLimitTeaser, SinceTestTeaser, BenchmarkTeaser } from '../components/native/PremiumTeasers';
 import { FREE_TEST_LIMIT } from '../constants/planLimits';
+import StravaConnectModal from '../components/NativeDashboard/StravaConnectModal';
+import { shouldPromptTrackerConnect, markTrackerPromptShown } from '../utils/trackerConnectPrompt';
+import TrackerPromptThresholds from '../components/native/TrackerPromptThresholds';
+import { trackEvent } from '../utils/analytics';
+import { useTranslation, getLanguage } from '../i18n';
+import { getLocale } from '../i18n/format';
+import tc from '../i18n/content';
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -37,15 +48,34 @@ function fmtMmol(v) {
   return `${Number(v).toFixed(1)} mmol`;
 }
 
-function fmtRelativeDate(date) {
+/** "latest today" / "latest 3 weeks ago" / "latest on 4 Mar 2025" — one sentence part per case, so each language orders it its own way. */
+function fmtLatest(date, t) {
   const d = new Date(date);
   const days = Math.floor((Date.now() - d) / 86400000);
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < 7) return `${days} days ago`;
-  if (days < 30) return `${Math.floor(days / 7)} week${days < 14 ? '' : 's'} ago`;
-  if (days < 365) return `${Math.floor(days / 30)} month${days < 60 ? '' : 's'} ago`;
-  return d.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (days === 0) return t('native.header.latestToday');
+  if (days === 1) return t('native.header.latestYesterday');
+  if (days < 7) return t('native.header.latestDaysAgo', { count: days });
+  if (days < 30) return t('native.header.latestWeeksAgo', { count: Math.floor(days / 7) });
+  if (days < 365) return t('native.header.latestMonthsAgo', { count: Math.floor(days / 30) });
+  return t('native.header.latestOn', { date: d.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: 'numeric' }) });
+}
+
+/** Label for a sport key. The key itself is data; anything outside the known set is shown as stored. */
+function sportLabel(sport, t) {
+  if (sport === 'bike') return t('native.sport.bike');
+  if (sport === 'run') return t('native.sport.run');
+  if (sport === 'swim') return t('native.sport.swim');
+  const s = String(sport || '');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Name shown for a test saved without a title. */
+function defaultTestTitle(sport, t) {
+  if (sport === 'bike') return t('native.defaultTitle.bike');
+  if (sport === 'run') return t('native.defaultTitle.run');
+  if (sport === 'swim') return t('native.defaultTitle.swim');
+  const s = String(sport || '');
+  return t('native.defaultTitle.generic', { sport: s.charAt(0).toUpperCase() + s.slice(1) });
 }
 
 function isPaceSport(s) { return s === 'run' || s === 'swim'; }
@@ -89,7 +119,7 @@ function extractThresholds(test) {
   let lt1Hr  = ov.LTP1_hr      != null ? Number(ov.LTP1_hr)      : null;
   let lt2Hr  = ov.LTP2_hr      != null ? Number(ov.LTP2_hr)      : null;
 
-  const pts = (Array.isArray(test.results) ? test.results : [])
+  const pts = withShortenedLastLevel(test)
     .map(r => ({
       x:  Number(String(r.power ?? r.interval ?? '').replace(',', '.')),
       y:  Number(String(r.lactate ?? '').replace(',', '.')),
@@ -193,8 +223,9 @@ function thresholdToProfile(th, key) {
 // ─── lactate curve (smooth Bezier) ────────────────────────────────────────────
 
 function LactateCurve({ thresholds }) {
+  const { t } = useTranslation('testing');
   if (!thresholds || !thresholds.points || thresholds.points.length < 2) {
-    return <div style={{ height: 140, color: '#9CA3AF', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>No curve data</div>;
+    return <div style={{ height: 140, color: '#9CA3AF', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('native.curve.noData')}</div>;
   }
   const W = 320, H = 140, padX = 16, padY = 14;
 
@@ -281,8 +312,52 @@ function LactateCurve({ thresholds }) {
 
 // ─── component ────────────────────────────────────────────────────────────────
 
+/**
+ * Bottom sheet for the free test quota. Holds the personal-preview lock — the
+ * athlete's own latest LT2, what Premium adds, the price — so hitting the limit
+ * reads as "here is what your tests say, and what the next one would show"
+ * rather than a bare paywall.
+ */
+function TestLimitSheet({ onClose, children }) {
+  const { t } = useTranslation('testing');
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 200 }} role="dialog" aria-modal="true">
+      <div
+        onClick={onClose}
+        style={{ position: 'absolute', inset: 0, background: 'rgba(10,14,26,.35)' }}
+      />
+      <div style={{
+        position: 'absolute', left: 0, right: 0, bottom: 0,
+        background: '#EEF0F4',
+        borderTopLeftRadius: 22, borderTopRightRadius: 22,
+        boxShadow: '0 -10px 32px -8px rgba(10,14,26,.18)',
+        padding: '10px 14px calc(16px + env(safe-area-inset-bottom))',
+        maxHeight: '88vh', overflowY: 'auto',
+        animation: 'ndFadeIn .25s cubic-bezier(.22,1,.36,1) both',
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common:actions.close')}
+            style={{
+              border: 'none', background: 'rgba(118,126,181,.12)', color: '#5E6590',
+              borderRadius: 999, padding: '6px 12px', fontSize: 13, fontWeight: 700,
+            }}
+          >
+            {t('native.limit.notNow')}
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function NativeTestingPage({ user, athleteId: externalAthleteId }) {
   const navigate = useNavigate();
+  // `tr`, not `t`: this component uses `t` for a test all the way down.
+  const { t: tr } = useTranslation('testing');
   useNativeTabScrollToTop('testing');
   const [searchParams, setSearchParams] = useSearchParams();
   const testIdFromUrl = searchParams.get('testId');
@@ -298,6 +373,24 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
 
   const [tests, setTests] = useState([]);
   /**
+   * The newest test held — the one a retest would follow.
+   *
+   * Reduced rather than sorted: `tests` is rendered in its own order further
+   * down and a sort here would reorder the list under the user.
+   */
+  const latestTest = useMemo(() => {
+    if (!Array.isArray(tests) || tests.length === 0) return null;
+    return tests.reduce((best, t) => {
+      const d = new Date(t?.date || 0).getTime();
+      if (!Number.isFinite(d)) return best;
+      const bd = best ? new Date(best.date || 0).getTime() : -Infinity;
+      return d > bd ? t : best;
+    }, null);
+  }, [tests]);
+  // Post-save "connect a tracker" prompt — holds the test it was raised for so
+  // the sheet can lead with that test's own thresholds.
+  const [trackerPromptTest, setTrackerPromptTest] = useState(null);
+  /**
    * PDF export is offered on your own tests only.
    *
    * The report is branded with the athlete's name and this page never loads an
@@ -311,7 +404,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
   // never checked, so the app let a free account add as many as it liked. The
   // server rejects them anyway — the gate is what turns a silent failure into
   // the upgrade prompt the web has always shown.
-  const { isPremium, gate, UpgradeModalProps } = usePremium();
+  const { isPremium, UpgradeModalProps } = usePremium();
   const [loading, setLoading] = useState(true);
   const [selectedSport, setSelectedSport] = useState(sportFromUrl || 'bike');
   const [selectedTestId, setSelectedTestId] = useState(testIdFromUrl || null);
@@ -321,6 +414,17 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
 
   // New-test bottom sheet — opens when user taps "+ New"
   const [newSheetOpen, setNewSheetOpen] = useState(false);
+  // The free plan's test quota, reached: a sheet with the athlete's own latest
+  // threshold and what Premium adds, instead of a bare upgrade modal.
+  const [limitSheetOpen, setLimitSheetOpen] = useState(false);
+  const openNewTest = () => {
+    if (!isPremium && tests.length >= FREE_TEST_LIMIT) {
+      trackEvent('test_limit_reached', { tests: tests.length, native: true });
+      setLimitSheetOpen(true);
+      return;
+    }
+    setNewSheetOpen(true);
+  };
 
   const toggleCompare = (id) => {
     setCompareIds(prev => {
@@ -457,6 +561,14 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
 
   const selectedTh = selected ? extractThresholds(selected) : null;
 
+  // The newest test of any sport — what the test-limit sheet quotes back.
+  const newestTest = useMemo(() => tests.slice().sort((a, b) =>
+    new Date(b.date || b.testDate || 0) - new Date(a.date || a.testDate || 0))[0] || null, [tests]);
+  const newestTh = newestTest ? extractThresholds(newestTest) : null;
+
+  // The benchmark compares the latest test of the selected sport.
+  const sportLatestTh = filtered[0] ? extractThresholds(filtered[0]) : null;
+
   const onSelectTest = (testId) => {
     setSelectedTestId(testId);
     const next = new URLSearchParams(searchParams);
@@ -507,23 +619,23 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
         {/* ─── Greeting / header ─── */}
         <div style={{ ...styles.header, ...cardEntry(0), ...snap }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={styles.title}>Lab tests</div>
+            <div style={styles.title}>{tr('native.header.title')}</div>
             <div style={styles.subtitle}>
-              {tests.length} test{tests.length !== 1 ? 's' : ''}
+              {tr('native.header.testCount', { count: tests.length })}
               {tests.length > 0 && (() => {
-                const newest = filtered[0] || tests[0];
-                if (!newest) return null;
-                return ` · last ${fmtRelativeDate(newest.date || newest.testDate || 0)}`;
+                // The count is every test, so the date has to be the newest of
+                // every test too — it came from the sport filter ("14 tests ·
+                // last 8 months ago" while a run test was a month newer).
+                const ts = (t) => new Date(t?.date || t?.testDate || 0).getTime() || 0;
+                const newest = tests.reduce((best, t) => (ts(t) > ts(best) ? t : best), tests[0]);
+                if (!newest || !ts(newest)) return null;
+                return ` · ${fmtLatest(newest.date || newest.testDate, tr)}`;
               })()}
             </div>
           </div>
           <button
             onClick={() => {
-              if (!isPremium && tests.length >= FREE_TEST_LIMIT) {
-                gate('Unlimited tests — upgrade to add more', 'pro');
-                return;
-              }
-              setNewSheetOpen(true);
+              openNewTest();
             }}
             onMouseDown={(e) => { e.currentTarget.style.transform = 'scale(.94)'; }}
             onMouseUp={(e)   => { e.currentTarget.style.transform = ''; }}
@@ -535,7 +647,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            New
+            {tr('native.header.new')}
           </button>
         </div>
 
@@ -564,7 +676,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                     transition: 'background .15s ease, color .15s ease',
                   }}
                 >
-                  {sp}
+                  {sportLabel(sp, tr)}
                 </button>
               );
             })}
@@ -583,7 +695,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
             if (sportTestCount < 2) return null;
             return (
               <div style={{ ...cardEntry(2), ...snap }}>
-                <LT2TrendSparkline tests={tests} sport={selectedSport} />
+                <LT2TrendSparkline tests={tests} sport={selectedSport} getLT2={(t) => extractThresholds(t)?.lt2} />
               </div>
             );
           })()}
@@ -598,11 +710,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                 profile={user}
                 athleteId={athleteId}
                 onAddTest={() => {
-                  if (!isPremium && tests.length >= FREE_TEST_LIMIT) {
-                    gate('Unlimited tests — upgrade to add more', 'pro');
-                    return;
-                  }
-                  setNewSheetOpen(true);
+                  openNewTest();
                 }}
                 onOpenFull={() => navigate('/testing?full=1')}
               />
@@ -614,20 +722,30 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
             <div style={{ ...cardEntry(1), ...snap }}>
               <GlassCard>
                 <div key={`sel-${selected._id || selected.id}`}>
-                  {/* Header row */}
-                  <div style={{
-                    display: 'flex', alignItems: 'center', gap: 10,
-                    marginBottom: 11,
-                    animation: 'ndFadeIn .35s cubic-bezier(.22,1,.36,1) both',
-                  }}>
+                  {/* Header row — tapping the test opens it, like "Open full
+                      data" below; a card that looks tappable and does
+                      nothing reads as broken. */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => navigate(`/testing?testId=${encodeURIComponent(selected._id || selected.id)}&full=1`)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/testing?testId=${encodeURIComponent(selected._id || selected.id)}&full=1`); }}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 10,
+                      marginBottom: 11,
+                      cursor: 'pointer',
+                      WebkitTapHighlightColor: 'transparent',
+                      animation: 'ndFadeIn .35s cubic-bezier(.22,1,.36,1) both',
+                    }}
+                  >
                     <SportTile sport={selectedTh.sport} size={36} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={styles.testTitle}>
-                        {selected.title || `${selectedTh.sport.charAt(0).toUpperCase() + selectedTh.sport.slice(1)} test`}
+                        {selected.title || defaultTestTitle(selectedTh.sport, tr)}
                       </div>
                       <div style={styles.testMeta}>
-                        {new Date(selected.date || selected.testDate || 0).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}
-                        {selectedTh.stagesCount ? ` · ${selectedTh.stagesCount} stages` : ''}
+                        {new Date(selected.date || selected.testDate || 0).toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {selectedTh.stagesCount ? ` · ${tr('native.selected.stages', { count: selectedTh.stagesCount })}` : ''}
                       </div>
                     </div>
                     {selectedTh.isReviewed && (
@@ -641,7 +759,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        Reviewed
+                        {tr('native.selected.reviewed')}
                       </span>
                     )}
                   </div>
@@ -653,6 +771,11 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                   <div data-curve-anchor>
                     <LactateCurve thresholds={selectedTh} />
                   </div>
+                  {shortenedLastLevel(selected) && (
+                    <div style={{ marginTop: 6, fontSize: 11, lineHeight: 1.35, color: 'rgba(60,60,67,.6)' }}>
+                      {shortenedLevelNote(shortenedLastLevel(selected), (v) => fmtThreshold(v, selectedTh.sport, user, selected), tc)}
+                    </div>
+                  )}
 
                   {/* LT1 / LT2 — rich tiles with lactate + HR sub-info */}
                   <div style={{
@@ -724,8 +847,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                     marginBottom: 11,
                   }}>
                     {[
-                      { lbl: 'Base LA', val: fmtMmol(selectedTh.baseLactate) },
-                      { lbl: 'Peak LA', val: fmtMmol(selectedTh.peakLactate) },
+                      { lbl: tr('native.selected.baseLactate'), val: fmtMmol(selectedTh.baseLactate) },
+                      { lbl: tr('native.selected.peakLactate'), val: fmtMmol(selectedTh.peakLactate) },
                     ].map(({ lbl, val }, idx) => (
                       <div key={lbl} style={{
                         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6,
@@ -754,7 +877,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                     const root = isPace ? zones.pace : zones.power;
                     const hr = zones.heartRate;
                     if (!root && !hr) return null;
-                    const primaryHeader = isPace ? 'Pace' : 'Power';
+                    const primaryHeader = isPace ? tr('common:metrics.pace') : tr('common:metrics.power');
                     return (
                       <div style={{
                         marginBottom: 11,
@@ -768,7 +891,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                           display: 'flex', alignItems: 'center', gap: 5,
                           marginBottom: 6,
                         }}>
-                          <SectionTitle>Training zones</SectionTitle>
+                          <SectionTitle>{tr('native.zones.title')}</SectionTitle>
                           {/* Until now this table was the end of the road: it
                               showed the zones this test implies and gave no way
                               to put them into the profile, which is what every
@@ -786,9 +909,10 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                               prefill: {
                                 lt1: thresholdToProfile(selectedTh, 'lt1'),
                                 lt2: thresholdToProfile(selectedTh, 'lt2'),
-                                note: 'From your test on '
-                                  + new Date(selected.date || selected.testDate || Date.now()).toLocaleDateString()
-                                  + ' — review, then save.',
+                                note: tr('native.zones.prefillNote', {
+                                  date: new Date(selected.date || selected.testDate || Date.now())
+                                    .toLocaleDateString(getLanguage() === 'en' ? undefined : getLocale()),
+                                }),
                               },
                               ...(externalAthleteId ? { athleteId: String(externalAthleteId) } : {}),
                             })}
@@ -803,7 +927,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                               letterSpacing: '0.02em',
                             }}
                           >
-                            Adjust zones
+                            {tr('native.zones.adjust')}
                           </button>
                         </div>
                         {/* Header */}
@@ -816,9 +940,9 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                           fontSize: 8.5, fontWeight: 800, color: '#9CA3AF',
                           letterSpacing: '0.04em', textTransform: 'uppercase',
                         }}>
-                          <span>Zone</span>
+                          <span>{tr('common:metrics.zone')}</span>
                           <span style={{ textAlign: 'right' }}>{primaryHeader}</span>
-                          <span style={{ textAlign: 'right' }}>HR</span>
+                          <span style={{ textAlign: 'right' }}>{tr('common:metrics.hr')}</span>
                         </div>
                         {ZONE_DEFS.map((z, i) => {
                           const primary = root && root[z.zoneKey]
@@ -879,7 +1003,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                     )}
                     style={{ ...styles.openBtn, marginBottom: 8 }}
                   >
-                    Export PDF
+                    {tr('native.selected.exportPdf')}
                   </button>
                   )}
 
@@ -893,7 +1017,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                     onTouchEnd={(e)  => { e.currentTarget.style.transform = ''; }}
                     style={styles.openBtn}
                   >
-                    Open full data
+                    {tr('native.selected.openFull')}
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
@@ -903,47 +1027,53 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
             </div>
           )}
 
+          {/* ─── Retest loop. Only on the athlete's own latest test, because a
+              retest follows the latest one; `newerTestAt` is therefore null by
+              construction here. A standing card rather than a prompt after
+              saving, so it reaches the accounts already months past their one
+              test. See utils/retestPlan.js. ─── */}
+          {isOwnTests && latestTest && String(latestTest._id) === String(selected?._id) && (
+            <div style={{ ...cardEntry(2), ...snap }}>
+              <NativeRetestCard
+                test={latestTest}
+                newerTestAt={null}
+                onChanged={(retest) => setTests((prev) => prev.map((t) => (
+                  String(t._id) === String(latestTest._id) ? { ...t, retest } : t
+                )))}
+                onAddTest={() => navigate('/testing?full=1')}
+              />
+            </div>
+          )}
+
           {/* ─── What the training since this test has done to it. Sits under
               the test it is measured against; the full read — curve overlay,
               season chart — is on the web testing page. ─── */}
           {selected && selectedTh && (
             <div style={{ ...cardEntry(2), ...snap }}>
-              {isPremium ? (
+              <PremiumLock
+                feature="Training Since Test"
+                coachCovered
+                plan="pro"
+                title={tr('native.sinceTest.title')}
+                teaser={(
+                  <SinceTestTeaser
+                    testDate={selected.date || selected.testDate}
+                    lt2Label={fmtThreshold(selectedTh.lt2, selectedTh.sport, user, selected)}
+                  />
+                )}
+                unlocks={[
+                  tr('native.sinceTest.unlockMoved'),
+                  tr('native.sinceTest.unlockSessions'),
+                  tr('native.sinceTest.unlockZones'),
+                ]}
+              >
                 <NativeSinceTestCard
                   test={selected}
                   tests={tests}
                   athleteId={athleteId}
                   onOpenFull={() => navigate(`/testing?testId=${encodeURIComponent(selected._id || selected.id)}&full=1`)}
                 />
-              ) : (
-                <GlassCard>
-                  <SectionTitle>Since your test</SectionTitle>
-                  <div style={{ position: 'relative', marginTop: 8 }}>
-                    <div style={{ filter: 'blur(5px)', opacity: 0.45, pointerEvents: 'none' }} aria-hidden="true">
-                      <div style={{ height: 10, width: '55%', borderRadius: 999, background: '#E5E7EB', marginBottom: 8 }} />
-                      <div style={{ height: 40, borderRadius: 10, background: 'linear-gradient(90deg,#EEF0F7,#DDE1EF,#EEF0F7)', marginBottom: 8 }} />
-                      <div style={{ height: 40, borderRadius: 10, background: 'linear-gradient(90deg,#EEF0F7,#DDE1EF,#EEF0F7)' }} />
-                    </div>
-                    <div style={{
-                      position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-                      alignItems: 'center', justifyContent: 'center', gap: 6,
-                    }}>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: '#6B7280', textAlign: 'center', padding: '0 16px' }}>
-                        See where your thresholds have moved since test day
-                      </div>
-                      <button
-                        onClick={() => gate('Training Since Test')}
-                        style={{
-                          padding: '7px 14px', borderRadius: 999, border: 'none',
-                          background: '#767EB5', color: '#fff', fontSize: 11.5, fontWeight: 700,
-                        }}
-                      >
-                        Unlock with Premium
-                      </button>
-                    </div>
-                  </div>
-                </GlassCard>
-              )}
+              </PremiumLock>
             </div>
           )}
 
@@ -952,7 +1082,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
             <div style={{ ...cardEntry(2), ...snap }}>
               <GlassCard style={{ padding: '10px 12px' }}>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <SectionTitle style={{ marginRight: 4 }}>Filter</SectionTitle>
+                  <SectionTitle style={{ marginRight: 4 }}>{tr('native.filter.title')}</SectionTitle>
                   {sportToggles.map((sp, idx) => {
                     const on = selectedSport === sp;
                     const tint = sp === 'all' ? '#5E6590' : (SPORT_TINT[sp] || SPORT_TINT.other);
@@ -990,7 +1120,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                             WebkitMaskSize: 'contain', maskSize: 'contain',
                           }} />
                         )}
-                        {sp === 'all' ? 'All' : sp.charAt(0).toUpperCase() + sp.slice(1)}
+                        {sp === 'all' ? tr('native.filter.all') : sportLabel(sp, tr)}
                       </button>
                     );
                   })}
@@ -1020,26 +1150,26 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                 <GlassCard>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12, gap: 8 }}>
                     <div>
-                      <SectionTitle>Compare</SectionTitle>
+                      <SectionTitle>{tr('native.compare.title')}</SectionTitle>
                       <div style={{ fontSize: 11, fontWeight: 600, color: '#6B7280', marginTop: 2 }}>
-                        {dOld.toLocaleDateString('en', { day: 'numeric', month: 'short' })}
+                        {dOld.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short' })}
                         {' → '}
-                        {dNew.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {dNew.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: 'numeric' })}
                       </div>
                     </div>
                     <button
                       onClick={clearCompare}
                       style={styles.clearBtn}
                     >
-                      Clear
+                      {tr('common:actions.clear')}
                     </button>
                   </div>
 
                   {/* Two side-by-side mini curves */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
                     {[
-                      { th: thOld, zones: zoneOld, t: oldT, dt: dOld, label: 'Older' },
-                      { th: thNew, zones: zoneNew, t: newT, dt: dNew, label: 'Newer' },
+                      { th: thOld, zones: zoneOld, t: oldT, dt: dOld, label: tr('native.compare.older') },
+                      { th: thNew, zones: zoneNew, t: newT, dt: dNew, label: tr('native.compare.newer') },
                     ].map(({ th, t, dt, label }, idx) => {
                       const tint = SPORT_TINT[th.sport] || '#5E6590';
                       return (
@@ -1058,7 +1188,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                                 letterSpacing: '0.06em', textTransform: 'uppercase',
                               }}>{label}</div>
                               <div style={{ fontSize: 10, fontWeight: 700, color: '#0A0E1A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {dt.toLocaleDateString('en', { day: 'numeric', month: 'short' })}
+                                {dt.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short' })}
                               </div>
                             </div>
                           </div>
@@ -1107,8 +1237,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                         return { sign, color, bg, display };
                       };
                       const items = [
-                        { label: 'LT1 change', delta: fmtDelta(lt1Delta), color: '#4BA87D' },
-                        { label: 'LT2 change', delta: fmtDelta(lt2Delta), color: '#E05347' },
+                        { label: tr('native.compare.lt1Change'), delta: fmtDelta(lt1Delta), color: '#4BA87D' },
+                        { label: tr('native.compare.lt2Change'), delta: fmtDelta(lt2Delta), color: '#E05347' },
                       ];
                       return items.map(({ label, delta, color }, idx) => (
                         <div key={idx} style={{
@@ -1140,7 +1270,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                   {(zoneOld || zoneNew) && (
                     <div>
                       <div style={{ fontSize: 9, fontWeight: 800, color: '#6B7280', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 6 }}>
-                        Training zones · {thOld.isPace ? 'pace' : 'power'}
+                        {thOld.isPace ? tr('native.compare.zonesPace') : tr('native.compare.zonesPower')}
                       </div>
                       <div style={{
                         display: 'grid', gridTemplateColumns: '46px 1fr 1fr', gap: 4,
@@ -1148,8 +1278,8 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                       }}>
                         {/* Header row */}
                         <div />
-                        <div style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Older</div>
-                        <div style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Newer</div>
+                        <div style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{tr('native.compare.older')}</div>
+                        <div style={{ textAlign: 'center', fontSize: 9, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{tr('native.compare.newer')}</div>
 
                         {ZONE_DEFS.map(z => {
                           const valOld = zoneVal(zoneOld, z.key, thOld.isPace);
@@ -1191,10 +1321,10 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
           <div style={{ ...cardEntry(4), ...snap }}>
             <GlassCard>
               <div style={{ marginBottom: 11, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <SectionTitle>History</SectionTitle>
+                <SectionTitle>{tr('native.history.title')}</SectionTitle>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600 }}>
-                    {filtered.length} test{filtered.length !== 1 ? 's' : ''}
+                    {tr('native.header.testCount', { count: filtered.length })}
                   </span>
                   {filtered.length >= 2 && (
                     <button
@@ -1212,7 +1342,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                         ...(compareMode ? styles.compareBtnOn : {}),
                       }}
                     >
-                      {compareMode ? `${compareIds.length}/2 selected · Cancel` : 'Compare'}
+                      {compareMode ? tr('native.compare.selectedCancel', { selected: compareIds.length }) : tr('native.compare.button')}
                     </button>
                   )}
                 </div>
@@ -1226,9 +1356,9 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                   marginBottom: 10,
                   animation: 'ndFadeIn .35s ease both',
                 }}>
-                  {compareIds.length === 0 && 'Tap two tests to compare them.'}
-                  {compareIds.length === 1 && 'Tap one more test to see the comparison.'}
-                  {compareIds.length === 2 && 'Comparison ready — see card above.'}
+                  {compareIds.length === 0 && tr('native.compare.hintNone')}
+                  {compareIds.length === 1 && tr('native.compare.hintOne')}
+                  {compareIds.length === 2 && tr('native.compare.hintReady')}
                 </div>
               )}
 
@@ -1244,9 +1374,9 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                     <line x1="6.5" y1="13" x2="17.5" y2="13" />
                     <line x1="9" y1="2" x2="15" y2="2" />
                   </svg>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>No tests yet</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>{tr('native.history.emptyTitle')}</div>
                   <div style={{ fontSize: 11, color: '#9CA3AF', marginTop: 3 }}>
-                    Add your first lactate test to start tracking your history
+                    {tr('native.history.emptyText')}
                   </div>
                 </div>
               ) : (
@@ -1322,7 +1452,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                             fontVariantNumeric: 'tabular-nums', flex: 1, minWidth: 0,
                             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                           }}>
-                            {date.toLocaleDateString('en', { day: 'numeric', month: 'short', year: '2-digit' })}
+                            {date.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: '2-digit' })}
                           </div>
                         </div>
 
@@ -1332,7 +1462,7 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                           paddingRight: compareMode ? 22 : 0,
                         }}>
-                          {t.title || `${th?.sport.charAt(0).toUpperCase()}${th?.sport.slice(1)} test`}
+                          {t.title || defaultTestTitle(th?.sport, tr)}
                         </div>
 
                         {/* LT1 / LT2 inline */}
@@ -1369,41 +1499,29 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
               a locked teaser that opens the shared UpgradeModal. ─── */}
           {selectedSport !== 'all' && (
             <div style={{ ...cardEntry(5), ...snap }}>
-              {isPremium ? (
+              <PremiumLock
+                feature="Community Benchmark"
+                plan="pro"
+                title={tr('native.benchmark.title')}
+                teaser={(
+                  <BenchmarkTeaser
+                    sport={selectedSport}
+                    lt1Label={sportLatestTh ? fmtThreshold(sportLatestTh.lt1, sportLatestTh.sport, user, filtered[0]) : null}
+                    lt2Label={sportLatestTh ? fmtThreshold(sportLatestTh.lt2, sportLatestTh.sport, user, filtered[0]) : null}
+                  />
+                )}
+                unlocks={[
+                  tr('native.benchmark.unlockPercentile'),
+                  tr('native.benchmark.unlockRealTests'),
+                  selectedSport === 'bike' ? tr('native.benchmark.unlockPerKg') : tr('native.benchmark.unlockGender'),
+                ]}
+              >
                 <NativeBenchmarkCard
                   athleteId={athleteId}
                   sport={selectedSport}
                   user={user}
                 />
-              ) : (
-                <GlassCard>
-                  <SectionTitle>Community Benchmark</SectionTitle>
-                  <div style={{ position: 'relative', marginTop: 8 }}>
-                    <div style={{ filter: 'blur(5px)', opacity: 0.45, pointerEvents: 'none' }} aria-hidden="true">
-                      <div style={{ height: 10, width: '40%', borderRadius: 999, background: '#E5E7EB', marginBottom: 8 }} />
-                      <div style={{ height: 44, borderRadius: 10, background: 'linear-gradient(90deg,#EEF0F7,#DDE1EF,#EEF0F7)', marginBottom: 8 }} />
-                      <div style={{ height: 44, borderRadius: 10, background: 'linear-gradient(90deg,#EEF0F7,#DDE1EF,#EEF0F7)' }} />
-                    </div>
-                    <div style={{
-                      position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-                      alignItems: 'center', justifyContent: 'center', gap: 6,
-                    }}>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: '#6B7280', textAlign: 'center' }}>
-                        See how your LT1/LT2 compares to the community
-                      </div>
-                      <button
-                        onClick={() => gate('Community Benchmark')}
-                        style={{
-                          padding: '7px 14px', borderRadius: 999, border: 'none',
-                          background: '#767EB5', color: '#fff', fontSize: 11.5, fontWeight: 700,
-                        }}
-                      >
-                        Unlock with Premium
-                      </button>
-                    </div>
-                  </div>
-                </GlassCard>
-              )}
+              </PremiumLock>
             </div>
           )}
 
@@ -1414,6 +1532,30 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
       {/* New-test bottom sheet — wraps NewTestingComponent so the user can fill
           in stages, see live curve preview, and save without leaving the app. */}
       <UpgradeModal {...UpgradeModalProps} />
+
+      {limitSheetOpen && (
+        <TestLimitSheet onClose={() => setLimitSheetOpen(false)}>
+          <PremiumLock
+            feature="Unlimited tests"
+            plan="pro"
+            title={tr('native.limit.title', { count: FREE_TEST_LIMIT })}
+            teaser={(
+              <TestLimitTeaser
+                testCount={tests.length}
+                limit={FREE_TEST_LIMIT}
+                sport={newestTh?.sport}
+                testDate={newestTest?.date || newestTest?.testDate}
+                lt2Label={newestTh ? fmtThreshold(newestTh.lt2, newestTh.sport, user, newestTest) : null}
+              />
+            )}
+            unlocks={[
+              tr('native.limit.unlockUnlimited'),
+              tr('native.limit.unlockMoved'),
+              tr('native.limit.unlockCompare'),
+            ]}
+          />
+        </TestLimitSheet>
+      )}
 
       <NewTestSheet
         open={newSheetOpen}
@@ -1431,7 +1573,41 @@ export default function NativeTestingPage({ user, athleteId: externalAthleteId }
             next.set('testId', String(newId));
             setSearchParams(next, { replace: true });
           }
+          // A saved test gives you LT1/LT2; without a tracker there is no
+          // training for them to govern. Ask once, here, where the numbers
+          // are on screen. See utils/trackerConnectPrompt.js.
+          try {
+            if (shouldPromptTrackerConnect({ user, testAthleteId: test?.athleteId })) {
+              markTrackerPromptShown();
+              trackEvent('tracker_connect_prompt_shown', {
+                source: 'post_save_native',
+                sport: test?.sport || null,
+              });
+              setTrackerPromptTest(test);
+            }
+          } catch { /* never let the nudge break a successful save */ }
         }}
+      />
+
+      {/* Post-save "connect a tracker" prompt, leading with this test's own
+          thresholds — the one moment where connecting a watch has obvious
+          value. */}
+      <StravaConnectModal
+        open={Boolean(trackerPromptTest)}
+        onClose={() => {
+          trackEvent('tracker_connect_prompt_dismissed', {
+            source: 'post_save_native',
+            sport: trackerPromptTest?.sport || null,
+          });
+          // The dashboard raises its own connect sheet weekly; share its
+          // dismissal stamp so saving a test here does not produce a second
+          // ask on the next dashboard visit.
+          try { localStorage.setItem('stravaConnectDismissedAt', String(Date.now())); } catch { /* storage blocked */ }
+          setTrackerPromptTest(null);
+        }}
+        title={tr('native.trackerPrompt.title')}
+        subtitle={tr('native.trackerPrompt.subtitle')}
+        highlight={<TrackerPromptThresholds test={trackerPromptTest} />}
       />
     </>
   );

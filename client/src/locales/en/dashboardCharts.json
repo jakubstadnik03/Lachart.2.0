@@ -1,0 +1,511 @@
+{
+  "formFitness": {
+    "deltaYesterday": "from yesterday",
+    "delta7d": "over 7 days",
+    "delta28d": "over 28 days",
+    "deltaTimeframe": "over {{days}} days",
+    "status": {
+      "productive": "Productive Training",
+      "detraining": "Detraining",
+      "maintaining": "Maintaining",
+      "overloading": "Overloading",
+      "fatigued": "Fatigued",
+      "normal": "Normal",
+      "fresh": "Fresh",
+      "buildingFatigue": "Building Fatigue",
+      "sheddingFatigue": "Shedding Fatigue",
+      "maintainingFatigue": "Maintaining Fatigue"
+    },
+    "zonesEstimated": "Zones estimated from your workouts — set FTP/LT2 for accurate TSS.",
+    "setZones": "Set training zones to unlock Form & Fitness from your workouts.",
+    "setUpZones": "Set up zones",
+    "ranges": {
+      "d30": "Past 30 days",
+      "d60": "Past 60 days",
+      "d90": "Past 90 days",
+      "d180": "Past 6 months",
+      "d365": "Past year",
+      "d730": "Past 2 years"
+    },
+    "delta": "Delta",
+    "deltaOptTimeframe": "Over time frame",
+    "deltaOptYesterday": "From yesterday",
+    "deltaOpt7d": "Over 7 days",
+    "deltaOpt28d": "Over 28 days",
+    "projectionHint": "Uses planned TSS to forecast Fitness, Form & Fatigue up to 8 weeks ahead.",
+    "recoveryOverlay": "Recovery overlay",
+    "showRecovery": "Show resting HR & HRV",
+    "recoveryHint": "Overlays Apple Health resting heart rate & HRV so you can spot rising fatigue / overtraining.",
+    "noZoom": "No zoom active",
+    "resetZoom": "Reset zoom",
+    "axisForm": "Form (TSB)",
+    "plannedDate": "{{date}} · Planned",
+    "raceTarget": "Target {{ctl}} CTL · {{name}}"
+  },
+  "glossary": {
+    "title": "TRAINING GLOSSARY",
+    "term": "Term",
+    "calculation": "Calculation:",
+    "definitions": "Definitions:",
+    "statusTypes": "Status Types:",
+    "noContent": "No content available for this term.",
+    "categories": {
+      "training": "Training",
+      "power": "Power & Performance",
+      "lactate": "Lactate",
+      "other": "Other"
+    }
+  },
+  "sportShort": {
+    "other": "Other",
+    "bike": "Bike",
+    "run": "Run",
+    "swim": "Swim",
+    "hike": "Hike",
+    "walk": "Walk",
+    "ski": "Ski",
+    "gym": "Gym",
+    "elliptical": "Elliptical"
+  },
+  "heatmap": {
+    "title": "Training Load",
+    "lastWeeks": "Last {{weeks}} weeks",
+    "lastWeeksShort": "last {{weeks}}w",
+    "less": "Less",
+    "more": "More",
+    "trainings": "Trainings",
+    "hours": "Hours",
+    "trainingsSub": "trainings",
+    "streak": "Streak",
+    "streakDays_one": "day",
+    "streakDays_other": "days",
+    "clickToOpen": "Click to open",
+    "clickToChoose": "Click to choose activity"
+  },
+  "insights": {
+    "severityOk": "OK",
+    "severityWatch": "Watch",
+    "severityRecovery": "Recovery",
+    "loading": "Loading insight…",
+    "dismissAria": "Dismiss insight",
+    "todaysInsight": "Today's insight",
+    "dismiss": "Dismiss",
+    "weeklySignals": "Weekly signals",
+    "restingHr": "Resting heart rate",
+    "restingHrHint": "up = working harder at rest",
+    "hrv": "Heart rate variability",
+    "hrvHint": "down = less recovered",
+    "takeEasy": "Take today easy",
+    "takeEasyBody": "Your recovery numbers are off your own normal. That usually means yesterday's training isn't absorbed yet — training hard on top of it adds fatigue without fitness.",
+    "nowVsNormal": "{{now}} · normal {{base}}",
+    "whatToDo": "What to do today",
+    "tipEasy": "Easy Z1–Z2 only, or a full rest day",
+    "tipSleep": "Sleep is the fastest lever — protect tonight",
+    "tipRecheck": "Re-check tomorrow; one off day is normal, three in a row is not"
+  },
+  "filters": {
+    "allSports": "All Sports",
+    "timeFrame": "Time frame",
+    "pastMonths_one": "Past {{count}} month",
+    "pastMonths_other": "Past {{count}} months",
+    "openGlossary": "Open glossary",
+    "all": "All",
+    "category": "Category",
+    "allCategories": "All Categories"
+  },
+  "weeklyLoad": {
+    "title": "Weekly Training Load",
+    "trainingLoad": "Training Load",
+    "optimalLoad": "Optimal Load",
+    "planned": "Planned (projected)",
+    "openSettings": "Open settings",
+    "settings": "Settings",
+    "closeSettings": "Close settings",
+    "showExplanation": "Show explanation",
+    "glossary": "Glossary",
+    "projection": "Projection",
+    "projectForward": "Project planned workouts forward",
+    "projectionHint": "Adds upcoming planned weeks (and this week's remaining sessions) as a forecast."
+  },
+  "intensity": {
+    "hoursPerWeek": "{{h}}h {{m}}m / wk",
+    "axisPower": "Power (W)",
+    "axisPace": "Pace ({{unit}}), slow to fast",
+    "axisTimeShare": "Time share (%)",
+    "noLtHintPower": "Set LT1/LT2 (W) in Profile → Zones for reference lines.",
+    "noLtHintPace": "Set LT1/LT2 (pace) in Profile → Zones for reference lines.",
+    "emptyPowerTitle": "No power data yet",
+    "emptyPaceTitle": "No pace data yet",
+    "emptyPowerBody": "Connect Strava or Garmin and sync rides with a power meter, or add average power to manual entries.",
+    "emptyPaceBody": "Connect Strava or Garmin for runs with GPS/pace, or ensure average speed is present on activities.",
+    "trainingVolume": "Training volume",
+    "titlePower": "Intensity (power)",
+    "titlePace": "Intensity (pace)",
+    "presetName": {
+      "classic": "Classic",
+      "stacked": "Stacked",
+      "seasonal": "Seasonal",
+      "short": "Short"
+    },
+    "presetDesc": {
+      "classic": "2 wk · ~7 wk gap · 6–12 mo ago",
+      "stacked": "Back-to-back: 2 wk · +4 wk · +8 wk",
+      "seasonal": "4 wk · ~3 mo · rest of year",
+      "short": "1 wk · 5 wk · 6–12 mo ago"
+    },
+    "ltNotSet": "LT1/LT2 not set.",
+    "actShort": "act",
+    "selectAthlete": "Select an athlete to load history."
+  },
+  "lt2Trend": {
+    "title": "LT2 Trend",
+    "empty": "Enter more tests to see LT2 trend",
+    "deltaOver": "{{delta}} over {{months}} mo"
+  },
+  "radar": {
+    "noCycling": "No cycling activities found. Connect Strava or upload a FIT file.",
+    "ridesNoPower_one": "{{count}} ride found, none with power recorded.",
+    "ridesNoPower_other": "{{count}} rides found, none with power recorded.",
+    "ridesNoTraces_one": "{{count}} ride have power, but none of their per-second traces are stored yet. They arrive in the background — check back shortly.",
+    "ridesNoTraces_other": "{{count}} rides have power, but none of their per-second traces are stored yet. They arrive in the background — check back shortly.",
+    "athleteNotFound": "Athlete not found",
+    "accessDenied": "Access denied",
+    "axes": {
+      "sprint5s": "Sprint",
+      "attack1min": "Attack",
+      "vo2max5min": "VO₂max",
+      "threshold20min": "Threshold",
+      "endurance60min": "Endurance",
+      "run400m": "Sprint",
+      "run1km": "1km",
+      "run5km": "5km",
+      "run10km": "10km",
+      "runHalf": "Endurance"
+    },
+    "halfPlus": "Half+",
+    "allTimeSeries": "All Time",
+    "allTime": "All time",
+    "pctOfAllTime": "{{pct}}% of All Time",
+    "period30d": "30d",
+    "period90d": "90d",
+    "monthly": "Monthly",
+    "titlePower": "Power Radar",
+    "titlePace": "Pace Radar",
+    "subtitlePower": "Peak power across durations",
+    "subtitlePace": "Best pace across distances",
+    "forceRefresh": "Force refresh — clears cache and re-fetches all bests",
+    "monthsCompared": "Months compared",
+    "noMonthlyData": "No monthly data available",
+    "fromMonth": "From month",
+    "to": "to",
+    "toMonth": "To month",
+    "lastN": "Last {{n}}",
+    "emptyPower": "Upload cycling activities with power data to see your radar.",
+    "emptyPace": "Log run training sessions with interval data to see your pace radar.",
+    "compareEmptyPower": "Nothing with power in the past {{days}} days — showing your all-time bests.",
+    "compareEmptyPace": "Nothing with pace in the past {{days}} days — showing your all-time bests.",
+    "selectMonths": "Select months to display",
+    "powerBests": "Power Bests",
+    "paceBests": "Pace Bests",
+    "faster": "{{value}} faster"
+  },
+  "graph": {
+    "title": "Training Graph",
+    "subtitle": "Power · Heart Rate per interval",
+    "heartRate": "Heart Rate",
+    "intervalN": "Interval {{n}}",
+    "selectTraining": "Select training",
+    "selectDate": "Select date",
+    "selectTrainingEllipsis": "Select training…",
+    "selectDateEllipsis": "Select date…",
+    "noData": "No training data",
+    "noDataFor": "No training data for {{sport}}",
+    "lactateTrainings": "Lactate trainings ({{n}})",
+    "noIntervalData": "No interval data for this training",
+    "selectToView": "Select a training to view data",
+    "condition": "Condition",
+    "weather": "Weather"
+  },
+  "zoneNames": {
+    "z1": "Recovery",
+    "z2": "Aerobic",
+    "z3": "Tempo",
+    "z4": "Threshold",
+    "z5": "VO2max"
+  },
+  "timeline": {
+    "title": "Training Timeline",
+    "windows": {
+      "w2": "2w",
+      "w6": "6w",
+      "m3": "3m"
+    },
+    "viewLabel": {
+      "flow": "Flow",
+      "balance": "Balance",
+      "plan": "vs Plan"
+    },
+    "viewHint": {
+      "flow": "Daily load and the 7-day total you are carrying",
+      "balance": "Where the time went, by heart-rate zone",
+      "plan": "Planned against actual"
+    },
+    "noHrData": "No HR data",
+    "didMore": "Did more than planned",
+    "didLess": "Did less",
+    "dailyTss": "Daily TSS",
+    "rolling7": "Rolling 7 days",
+    "todayAxis": "today",
+    "plannedValue": "{{value}} planned",
+    "noSession": "No session",
+    "carrying7": "Carrying {{tss}} TSS over 7 days",
+    "noZones": "Your profile has no heart-rate zones yet. Set them in Settings — or run a lactate test, which fills them in — and this view works from your existing sessions.",
+    "noSessions": "No sessions in this window.",
+    "noHrRecorded": "None of the sessions in this window recorded heart rate.",
+    "easy": "easy (Z1–2)",
+    "grey": "grey (Z3)",
+    "hard": "hard (Z4–5)",
+    "zeroHardNote": "The 0% hard is the estimate, not your training: a session average never lands in Z4–5, however hard the intervals were.",
+    "estimatedNote": "{{pct}}% of this is still estimated from session averages, which flattens every interval into one zone.",
+    "backfillRemaining": "Fetching the real traces a few at a time — {{remaining}} left. Reopen this and it sharpens.",
+    "backfillFetched": "Just fetched {{fetched}} — reopen this to see them.",
+    "backfillWaiting": "Waiting on Strava for the traces; it retries each time you open this.",
+    "basedOn": "Based on {{pct}}% of recorded time — the rest had no heart-rate data.",
+    "nothingPlanned": "Nothing planned in this window.",
+    "compliance": "<b>{{pct}}%</b> of planned load completed<muted> ({{actual}} of {{planned}} TSS)</muted>",
+    "missed": "{{days}} missed",
+    "unplanned": "{{days}} unplanned",
+    "carryingLast7": "Carrying <b>{{tss}} TSS</b> over the last 7 days",
+    "vsWeekAgo": "({{change}}% vs a week ago)",
+    "exitFullScreen": "Exit full screen",
+    "fullScreen": "Full screen",
+    "powerPace": "Power / Pace",
+    "overlayPlan": "Overlay plan"
+  },
+  "table": {
+    "sports": {
+      "mountainBikeRide": "Mountain Bike Ride",
+      "virtualRide": "Virtual Ride",
+      "gravelRide": "Gravel Ride",
+      "eBikeRide": "E-Bike Ride"
+    },
+    "avgPace": "Avg pace",
+    "watts": "Watts",
+    "untitledTraining": "Untitled Training",
+    "untitledActivity": "Untitled Activity",
+    "untitled": "Untitled",
+    "titleAll": "View last trainings by categories",
+    "titleCategory": "View last trainings {{category}} category",
+    "viewMore": "View more",
+    "numberOfTrainings": "Number of trainings",
+    "nTrainings_one": "{{count}} trainings",
+    "nTrainings_other": "{{count}} trainings",
+    "empty": "No trainings available. Connect with Strava or upload FIT files to see your training data."
+  },
+  "sportInline": {
+    "bike": "bike",
+    "run": "run",
+    "swim": "swim"
+  },
+  "zoneDist": {
+    "title": "Zone Distribution",
+    "periods": {
+      "wk": "Wk",
+      "lastWk": "Last wk",
+      "m1": "1m",
+      "m3": "3m",
+      "m6": "6m",
+      "m12": "12m"
+    },
+    "polarized": "Polarized",
+    "zone2Focus": "Zone 2 Focus",
+    "pyramidal": "Pyramidal",
+    "thresholdHeavy": "Threshold-heavy",
+    "noSessions": "No sessions in this period.",
+    "noHrZones": "No heart rate zones set for {{sport}} — a lactate test sets them.",
+    "noPowerZones": "No power or pace zones set for {{sport}} — a lactate test sets them.",
+    "noHrZonesAll": "No heart rate zones set for these sports — a lactate test sets them.",
+    "noPowerZonesAll": "No power or pace zones set for these sports — a lactate test sets them.",
+    "nothingPlaceable": "Nothing recorded in this period that could be placed in a zone.",
+    "time": "Time: {{value}}",
+    "share": "Share: {{value}}%",
+    "sessShort": "{{n}} sess",
+    "estimatedHint": "These sessions have no laps stored, so each is counted whole at its average — a hard session lands in one zone rather than across several.",
+    "estimated": "estimated",
+    "fromLapsHint": "Read from each session's laps. The per-second traces give a finer split; they are still being fetched from Strava.",
+    "fromLaps": "from laps",
+    "tracesHint": "Strava sends these a few per page load, so this sharpens each time you come back.",
+    "tracesLoading": "{{n}} traces still loading",
+    "noData": "No zone data for this period",
+    "uploadFit": "Upload FIT files with power data.",
+    "recordHr": "Record sessions with HR data.",
+    "avgMetric": "Avg {{metric}}:",
+    "updating": "Updating…"
+  },
+  "glossaryTerms": {
+    "formFitness": {
+      "title": "Form & Fitness",
+      "description": "The Form & Fitness chart in LaChart helps you track and predict your level of Fitness, Fatigue, and Form across all sports (cycling, running, swimming). These metrics are calculated using the Training Stress Score (TSS) from all your activities.",
+      "calculation": "Fitness, Fatigue, and Form are calculated using rolling averages of daily TSS (Training Stress Score). The calculation starts from your earliest activity in the database to ensure accurate accumulation of values.",
+      "fitnessTerm": "Fitness",
+      "fitnessDef": "Fitness represents your long-term accumulated fitness level. It is calculated as a rolling average of daily TSS over the last 42 days (including rest days with 0 TSS). Fitness builds up gradually as you train consistently and reflects your overall training capacity. If you don't train for a longer period, your Fitness level will slowly decline. High Fitness = large endurance capacity.",
+      "fatigueTerm": "Fatigue",
+      "fatigueDef": "Fatigue represents short-term tiredness from recent training. It is calculated as a rolling average of daily TSS over the last 7 days (including rest days with 0 TSS). Fatigue increases quickly after hard training sessions and accumulates during intensive training periods. It also decreases rapidly after a few days of lighter training or recovery. Fatigue reacts much faster than Fitness. High fatigue has a negative impact on your performance, even if your fitness level is high.",
+      "formTerm": "Form",
+      "formDef": "Form represents your current readiness to perform. It is calculated as: Form = Fitness - Fatigue. Positive Form (+20 to +40) indicates peak form (race-ready). Moderate positive Form (+5 to +15) means fresh and ready for good training. Near zero (0 to -10) is normal training state. Negative Form (-10 to -30) indicates hard training period. Very negative Form (< -30) suggests risk of overreaching. Before a race, you want positive Form. During training, Form is often negative."
+    },
+    "trainingLoad": {
+      "title": "Training Load",
+      "description": "Training Load represents the accumulated Training Stress Score (TSS) from all activities in a given week. It shows how hard you have trained each week across all sports (cycling, running, swimming).",
+      "calculation": "Weekly Training Load is calculated by summing TSS from all activities in a week (Monday to Sunday). TSS is calculated from power/pace data and your personal zones (FTP for cycling, threshold pace for running/swimming) from your profile.",
+      "additional": "LaChart calculates your optimal training load range for each week based on your past training (average of last 4 weeks). Training in the optimal range (80-120% of average) will help you maintain and improve your overall fitness. You can filter by sport (all, bike, run, swim) to see training load for specific activities."
+    },
+    "trainingStatus": {
+      "title": "Training Status",
+      "description": "Training Status evaluates your weekly training progress and shows how productive your training was. It compares your actual training load (weekly TSS) in the current week to your optimal training load range, which is based on your past 4 weeks of training.",
+      "calculation": "Optimal load range is calculated as 80-120% of your average weekly TSS from the past 4 weeks (excluding current week). Your current week's TSS is then compared to this range to determine your training status.",
+      "overreachingName": "Overreaching",
+      "overreachingDesc": "Your training load is too high and your body needs a recovery period. Make sure to add lighter, recovery activities.",
+      "productiveName": "Productive",
+      "productiveDesc": "Your training had a positive impact and increased your overall fitness.",
+      "maintainingName": "Maintaining",
+      "maintainingDesc": "Enough training load to maintain your fitness level.",
+      "recoveryName": "Recovery",
+      "recoveryDesc": "Lighter training load after a period of more intensive training.",
+      "detrainingName": "Detraining",
+      "detrainingDesc": "Training load is too low and your fitness is decreasing."
+    },
+    "np": {
+      "title": "Normalized Power® (NP)",
+      "description": "Normalized Power (NP) is a weighted average power that better reflects the physiological cost of variable power output than average power. It accounts for the fact that your body responds differently to steady-state efforts versus variable efforts.",
+      "calculation": "NP is calculated using a 30-second rolling average, which is then raised to the 4th power, averaged, and then the 4th root is taken. This gives more weight to high-power efforts, which have a greater physiological impact."
+    },
+    "maxPower": {
+      "title": "Maximum Power",
+      "description": "Maximum Power is the highest power output you achieved during a training session or activity. It represents your peak power output for that specific duration.",
+      "calculation": "Maximum Power is simply the highest recorded power value from all data points in your activity."
+    },
+    "ftp": {
+      "title": "Functional Threshold Power (FTP)",
+      "description": "Functional Threshold Power (FTP) is the highest power you can sustain for approximately one hour. It's a key metric for determining training zones and measuring fitness improvements.",
+      "calculation": "FTP is typically determined through a 20-minute or 60-minute time trial, or can be estimated from your power zones and training history."
+    },
+    "tss": {
+      "title": "Training Stress Score® (TSS)",
+      "description": "Training Stress Score (TSS) measures overall training load (stress on the body) for a training session. It accounts for both intensity and duration of the activity. TSS of 100 points represents one hour of training at threshold intensity (FTP for cycling, threshold pace for running/swimming).",
+      "calculation": "TSS is calculated differently for each sport:\n• Cycling: TSS = (seconds × NP²) / (FTP² × 3600) × 100\n• Running: TSS = (seconds × (thresholdPace/avgPace)²) / 3600 × 100\n• Swimming: TSS = (seconds × (thresholdPace/avgPace)²) / 3600 × 100\n\nLaChart uses your personal zones from your profile (FTP, threshold pace) for accurate TSS calculation. If zones are not available, it uses fallback values.",
+      "additional": "TSS can help determine required recovery after each activity:\n• 0 - 150: Low stress, recovery likely complete by next day\n• 150 - 300: Medium stress, possible tiredness next day, gone by 2nd day\n• 300 - 450: High stress, some tiredness even after two days\n• 450+: Very high stress, likely tired for several days"
+    },
+    "intensityFactor": {
+      "title": "Intensity Factor® (IF)",
+      "description": "Intensity Factor (IF) is a measure of how intense a ride was relative to your Functional Threshold Power (FTP).",
+      "calculation": "IF = Normalized Power / FTP. An IF of 1.0 means you rode at your FTP for the entire ride. Values above 1.0 indicate a very intense ride, while values below 1.0 indicate a more moderate effort."
+    },
+    "variabilityIndex": {
+      "title": "Variability Index",
+      "description": "Variability Index (VI) measures how variable your power output was during a ride. It compares Normalized Power to Average Power.",
+      "calculation": "VI = Normalized Power / Average Power. A VI of 1.0 means steady-state power. Higher VI values indicate more variable power output, which typically results in higher physiological stress for the same average power."
+    },
+    "efficiencyFactor": {
+      "title": "Efficiency Factor",
+      "description": "Efficiency Factor (EF) is the ratio of Normalized Power to average heart rate. It indicates how efficiently you're producing power relative to your heart rate.",
+      "calculation": "EF = Normalized Power / Average Heart Rate. Higher EF values indicate better efficiency, meaning you can produce more power at a given heart rate."
+    },
+    "aerobicDecoupling": {
+      "title": "Aerobic Decoupling",
+      "description": "Aerobic Decoupling measures how much your heart rate drifts upward relative to power output during a steady-state effort. It indicates aerobic fitness and endurance capacity.",
+      "calculation": "Aerobic Decoupling = (HR in second half / HR in first half) - 1. Values close to 0 indicate good aerobic fitness, while higher values suggest fatigue or poor aerobic conditioning."
+    },
+    "hrTss": {
+      "title": "Heart Rate Stress Score (hrTSS)",
+      "description": "Heart Rate Stress Score (hrTSS) is similar to TSS but calculated using heart rate data instead of power. It measures training load based on heart rate zones.",
+      "calculation": "hrTSS uses your heart rate zones and the time spent in each zone to calculate a stress score, providing an alternative to power-based TSS for activities without power data."
+    },
+    "trimp": {
+      "title": "Training Impulse (TRIMP)",
+      "description": "Training Impulse (TRIMP) is a method of quantifying training load based on heart rate. It accounts for both the duration and intensity of exercise.",
+      "calculation": "TRIMP = Duration × Average Heart Rate × Heart Rate Reserve. It provides a single number that represents the overall training stress of a workout."
+    },
+    "powerToWeight": {
+      "title": "Power to Weight Ratio",
+      "description": "Power to Weight Ratio is your power output divided by your body weight. It's a key metric for climbing performance and overall cycling performance.",
+      "calculation": "Power to Weight Ratio = Power (watts) / Weight (kg). Higher values indicate better performance, especially in climbing and acceleration."
+    },
+    "powerProfile": {
+      "title": "Power Profile",
+      "description": "Power Profile shows your best power outputs across different time durations (e.g., 5 seconds, 1 minute, 5 minutes, 20 minutes, 1 hour). It helps identify your strengths and weaknesses.",
+      "calculation": "Power Profile is created by analyzing all your activities and finding the maximum power output for each time duration."
+    },
+    "powerCurveRecency": {
+      "title": "Power Curve Recency",
+      "description": "Power Curve Recency shows how your current power outputs compare to your all-time bests. It helps track recent performance trends.",
+      "calculation": "Power Curve Recency compares your best power outputs from a recent time period (e.g., last 30 days) to your all-time bests for the same durations."
+    },
+    "lactateThreshold": {
+      "title": "Lactate Threshold",
+      "description": "Lactate Threshold (LT) is the exercise intensity at which blood lactate concentration begins to accumulate rapidly. It represents the transition from aerobic to anaerobic metabolism.",
+      "calculation": "Lactate Threshold is typically identified as the point where lactate levels rise significantly above baseline, usually around 2-4 mmol/L depending on the individual."
+    },
+    "lt1": {
+      "title": "Lactate Threshold 1 (LT1)",
+      "description": "Lactate Threshold 1 (LT1), also known as the Aerobic Threshold, is the first significant increase in blood lactate above baseline. It represents the upper limit of purely aerobic metabolism.",
+      "calculation": "LT1 is typically identified as the point where lactate rises to approximately 2.0 mmol/L above baseline, or where there is a clear deviation from baseline levels."
+    },
+    "lt2": {
+      "title": "Lactate Threshold 2 (LT2)",
+      "description": "Lactate Threshold 2 (LT2), also known as the Anaerobic Threshold or Maximum Lactate Steady State (MLSS), is the highest exercise intensity at which lactate production and clearance are balanced.",
+      "calculation": "LT2 is typically identified as the point where lactate reaches approximately 4.0 mmol/L, or where there is a second significant increase in lactate accumulation rate."
+    },
+    "obla": {
+      "title": "OBLA (Onset of Blood Lactate Accumulation)",
+      "description": "OBLA is the exercise intensity at which blood lactate concentration reaches a specific level (commonly 2.0, 2.5, 3.0, or 3.5 mmol/L). It's used to determine training zones and assess fitness.",
+      "calculation": "OBLA is determined by identifying the power output or pace at which lactate reaches the specified concentration during an incremental exercise test."
+    },
+    "baselineLactate": {
+      "title": "Baseline Lactate",
+      "description": "Baseline Lactate is the resting blood lactate concentration measured before exercise. It provides a reference point for evaluating lactate accumulation during exercise.",
+      "calculation": "Baseline Lactate is typically measured at rest, before any exercise begins. Normal resting values are usually between 0.5-2.0 mmol/L."
+    },
+    "lactateCurve": {
+      "title": "Lactate Curve",
+      "description": "A Lactate Curve is a graphical representation of blood lactate concentration plotted against exercise intensity (power or pace). It helps identify thresholds and training zones.",
+      "calculation": "The lactate curve is created by plotting lactate values from multiple exercise intensities. A polynomial regression is often used to smooth the curve and identify key inflection points."
+    },
+    "lactateTesting": {
+      "title": "Lactate Testing",
+      "description": "Lactate Testing is a method of assessing fitness by measuring blood lactate concentration at various exercise intensities. It helps determine training zones and track fitness improvements.",
+      "calculation": "During lactate testing, athletes perform incremental exercise stages (e.g., 3-5 minute intervals) with increasing intensity. Blood lactate is measured after each stage to create a lactate curve."
+    },
+    "trainingZones": {
+      "title": "Training Zones",
+      "description": "Training Zones are intensity ranges used to structure training. They are typically based on lactate thresholds, heart rate, or power/pace. Zones help athletes train at appropriate intensities for specific adaptations.",
+      "calculation": "Training zones are calculated from lactate thresholds (LT1 and LT2). Zone 1 is below LT1, Zone 2 is at LT1, Zone 3 is between LT1 and LT2, Zone 4 is at LT2, and Zone 5 is above LT2."
+    }
+  },
+  "stats": {
+    "intervalNumber": "Interval #{{n}}",
+    "work": "Work",
+    "allSessions": "All sessions",
+    "lactateTested": "Lactate tested",
+    "uncategorized": "Uncategorized",
+    "sessions": "Sessions",
+    "selectSessions": "Select sessions",
+    "searchSessions": "Search sessions…",
+    "inCategory": "{{n}} in category",
+    "selected": "{{n}} selected",
+    "noSessionsInCategory": "No sessions in this category",
+    "selectAllClose": "Select all & close",
+    "title": "Training History",
+    "visible": "Visible",
+    "hideWarmCool": "Hide warm-up & cool-down",
+    "selectInPicker": "Select one or more sessions in the picker above",
+    "intervalsShown": "{{shown}}/{{total}} intervals",
+    "scrollChart": "scroll chart →",
+    "progress": "Progress",
+    "rangeOf": "{{from}}–{{to}} of {{total}}",
+    "nTrainings_one": "{{count}} training",
+    "nTrainings_other": "{{count}} trainings",
+    "intervalsCount_one": "{{count}} interval",
+    "intervalsCount_other": "{{count}} intervals"
+  }
+}

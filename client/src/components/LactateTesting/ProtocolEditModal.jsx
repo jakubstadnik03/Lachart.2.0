@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
 import Modal from '../Modal';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('liveTest');
 
 const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testState, currentStep = 0 }) => {
+  useTranslation('liveTest'); // re-render on a language change
   const [editedSteps, setEditedSteps] = useState([]);
 
   useEffect(() => {
@@ -59,7 +63,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
     'w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400';
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Protocol Steps">
+    <Modal isOpen={isOpen} onClose={onClose} title={tr('editTitle')}>
       <div className="space-y-3">
         {editedSteps.map((step, index) => {
           const completed = testState === 'running' && index < currentStep;
@@ -80,7 +84,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-gray-700">
-                    Step {step.stepNumber}
+                    {tr('stepN', { n: step.stepNumber })}
                   </span>
                   <span
                     className={`rounded px-2 py-0.5 text-xs font-medium ${
@@ -89,7 +93,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
                         : 'border border-emerald-200 bg-emerald-50 text-emerald-700'
                     }`}
                   >
-                    {step.phase === 'work' ? 'Work' : 'Recovery'}
+                    {step.phase === 'work' ? tr('work') : tr('recovery')}
                   </span>
                 </div>
                 {editedSteps.length > 1 && (
@@ -98,7 +102,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
                     onClick={() => handleRemoveStep(index)}
                     className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 hover:text-rose-700"
                     style={{ touchAction: 'manipulation' }}
-                    aria-label="Remove step"
+                    aria-label={tr('removeStep')}
                   >
                     <TrashIcon className="h-4 w-4" />
                   </button>
@@ -109,7 +113,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 <div className="space-y-1">
                   <label className="block text-xs font-medium text-gray-600">
-                    Power (W)
+                    {tr('powerW')}
                   </label>
                   <input
                     type="number"
@@ -119,12 +123,12 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
                     className={inputClass}
                   />
                   {completed && (
-                    <p className="text-xs text-gray-400">Completed</p>
+                    <p className="text-xs text-gray-400">{tr('completed')}</p>
                   )}
                 </div>
                 <div className="space-y-1">
                   <label className="block text-xs font-medium text-gray-600">
-                    Work (s)
+                    {tr('workS')}
                   </label>
                   <input
                     type="number"
@@ -136,7 +140,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
                 </div>
                 <div className="space-y-1">
                   <label className="block text-xs font-medium text-gray-600">
-                    Recovery (s)
+                    {tr('recoveryS')}
                   </label>
                   <input
                     type="number"
@@ -152,7 +156,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
 
               {active && (
                 <p className="mt-2 text-xs text-orange-600">
-                  ⚠️ Current step — changes affect the active interval
+                  {tr('currentStep')}
                 </p>
               )}
             </div>
@@ -167,7 +171,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
           style={{ touchAction: 'manipulation' }}
         >
           <PlusIcon className="h-4 w-4" />
-          Add Step
+          {tr('addStep')}
         </button>
 
         {/* Footer */}
@@ -178,7 +182,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
             className="w-full rounded-xl border-2 border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-all hover:bg-gray-50 sm:w-auto sm:px-6 sm:py-3"
             style={{ touchAction: 'manipulation' }}
           >
-            Cancel
+            {tr('cancel')}
           </button>
           <button
             type="button"
@@ -186,7 +190,7 @@ const ProtocolEditModal = ({ isOpen, onClose, protocol, onProtocolUpdate, testSt
             className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-primary-dark hover:shadow-lg sm:w-auto sm:px-6 sm:py-3"
             style={{ touchAction: 'manipulation' }}
           >
-            Save Changes
+            {tr('saveChanges')}
           </button>
         </div>
       </div>

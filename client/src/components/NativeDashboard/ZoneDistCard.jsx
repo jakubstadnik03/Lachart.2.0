@@ -17,6 +17,8 @@ import {
   SPORT_LABELS,
   SPORT_ICON_COLORS,
 } from '../../utils/zoneSportStats';
+import { useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
 
 // ─── Zone definitions ─────────────────────────────────────────────────────────
 
@@ -75,6 +77,7 @@ const TAB_TO_TIMELINE = { all: 'all', bike: 'bike', run: 'run', swim: 'swim' };
 
 export default function ZoneDistCard({ athleteId = null, activities = null, userProfile = null }) {
   const { user } = useAuth() || {};
+  const { t } = useTranslation('nativeDashboard');
   const unitSystem = resolveDistanceUnitSystem(user);
   const [range, setRange]           = useState('week');
   const [sport, setSport]           = useState('all');
@@ -299,16 +302,16 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
   if (totalSecs > 0) {
     const pct = {};
     Object.keys(totals).forEach(k => { pct[k] = (totals[k] / totalSecs) * 100; });
-    if      (pct.z1 + pct.z5 >= 80)            distLabel = { text: 'Polarized',       color: '#6366f1' };
-    else if (pct.z2 >= 60)                      distLabel = { text: 'Zone 2 Focus',    color: '#22c55e' };
-    else if (pct.z3 + pct.z4 >= 50)            distLabel = { text: 'Threshold-heavy', color: '#f97316' };
-    else if (pct.z1 > pct.z2 && pct.z2 > pct.z3) distLabel = { text: 'Pyramidal',   color: '#f59e0b' };
+    if      (pct.z1 + pct.z5 >= 80)            distLabel = { text: t('zoneDist.polarized'),       color: '#6366f1' };
+    else if (pct.z2 >= 60)                      distLabel = { text: t('zoneDist.zone2Focus'),    color: '#22c55e' };
+    else if (pct.z3 + pct.z4 >= 50)            distLabel = { text: t('zoneDist.thresholdHeavy'), color: '#f97316' };
+    else if (pct.z1 > pct.z2 && pct.z2 > pct.z3) distLabel = { text: t('zoneDist.pyramidal'),   color: '#f59e0b' };
   }
 
   // ── Available sports ───────────────────────────────────────────────────────
   const sportToggles = [
-    ...(availableSports.length > 1 ? [{ key: 'all', label: 'All' }] : []),
-    ...availableSports.map((key) => ({ key, label: SPORT_LABELS[key] || key })),
+    ...(availableSports.length > 1 ? [{ key: 'all', label: t('zoneDist.all') }] : []),
+    ...availableSports.map((key) => ({ key, label: tc(SPORT_LABELS[key]) || key })),
   ];
 
   // ── Available metrics for the current sport ────────────────────────────────
@@ -317,26 +320,26 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
       const hasPower = activeEntries.some(m => m?.zones);
       const hasHr    = activeEntries.some(m => m?.bikeHrZones || m?.hrZones);
       const opts = [];
-      if (hasPower) opts.push({ key: 'power', label: '⚡ Power' });
-      if (hasHr)    opts.push({ key: 'hr',    label: '♥ HR'    });
+      if (hasPower) opts.push({ key: 'power', label: `⚡ ${t('common:metrics.power')}` });
+      if (hasHr)    opts.push({ key: 'hr',    label: `♥ ${t('common:metrics.hr')}` });
       return opts;
     }
     if (sport === 'run') {
       const hasPace = activeEntries.some(m => m?.runningZoneTimes);
       const hasHr   = activeEntries.some(m => m?.runningHrZones || m?.sportStats?.run?.hrZones);
       const opts = [];
-      if (hasPace) opts.push({ key: 'pace', label: '🏃 Pace' });
-      if (hasHr)   opts.push({ key: 'hr',   label: '♥ HR'   });
+      if (hasPace) opts.push({ key: 'pace', label: `🏃 ${t('common:metrics.pace')}` });
+      if (hasHr)   opts.push({ key: 'hr',   label: `♥ ${t('common:metrics.hr')}` });
       return opts;
     }
     if (sport === 'swim') {
       const hasPace = activeEntries.some(m => m?.swimmingZoneTimes);
-      if (hasPace) return [{ key: 'pace', label: '🏊 Pace' }];
+      if (hasPace) return [{ key: 'pace', label: `🏊 ${t('common:metrics.pace')}` }];
       return [];
     }
     if (sport !== 'all') {
       const hasHr = activeEntries.some(m => m?.sportStats?.[sport]?.hrZones);
-      if (hasHr) return [{ key: 'hr', label: '♥ HR' }];
+      if (hasHr) return [{ key: 'hr', label: `♥ ${t('common:metrics.hr')}` }];
     }
     return [];
   })();
@@ -348,7 +351,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <span style={styles.sectionLabel}>Time in Zones</span>
+          <span style={styles.sectionLabel}>{t('zoneDist.title')}</span>
           {distLabel && (
             <span
               key={distLabel.text}
@@ -365,7 +368,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
           )}
         </div>
         <div style={styles.seg}>
-          {[['week', 'Week'], ['lastweek', 'Last wk'], ['thismonth', 'Month'], ['lastmonth', 'Last mo']].map(([val, lbl]) => (
+          {[['week', t('zoneDist.rangeWeek')], ['lastweek', t('zoneDist.rangeLastWeek')], ['thismonth', t('zoneDist.rangeMonth')], ['lastmonth', t('zoneDist.rangeLastMonth')]].map(([val, lbl]) => (
             <button
               key={val}
               style={{
@@ -483,13 +486,13 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
             <line x1="6"  y1="20" x2="6"  y2="14" />
             <line x1="3"  y1="20" x2="21" y2="20" />
           </svg>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>No zone data</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>{t('zoneDist.empty.title')}</div>
           <div style={{ fontSize: 11, color: '#9CA3AF', marginTop: 3 }}>
             {sport === 'bike' && metric === 'power'
-              ? 'Upload FIT files with power data to see power zones'
+              ? t('zoneDist.empty.power')
               : sport === 'all'
-                ? 'Upload FIT files or complete a lactate test to enable zone tracking'
-                : `No ${sport} zone data for this period`}
+                ? t('zoneDist.empty.all')
+                : t('zoneDist.empty.sport', { sport })}
           </div>
         </div>
       )}
@@ -575,7 +578,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                         transition: 'color .2s ease',
                       }}>
-                        {name}
+                        {t(`zones.${key}.name`)}
                       </span>
                     </div>
 
@@ -614,7 +617,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                       animation: 'ndFadeIn .22s cubic-bezier(.22,1,.36,1) both',
                     }}>
                       <p style={{ margin: 0, fontSize: 11, fontWeight: 500, color: '#374151', lineHeight: 1.45, marginBottom: (boundLabel || secs > 0) ? 8 : 0 }}>
-                        {desc}
+                        {t(`zones.${key}.desc`)}
                       </p>
 
                       {/* Zone boundary chip */}
@@ -636,11 +639,11 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
                       {secs > 0 && (
                         <div style={{ marginTop: 8, paddingTop: 7, borderTop: `1px solid ${color}20`, display: 'flex', gap: 12 }}>
                           <div>
-                            <div style={{ fontSize: 9, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Time</div>
+                            <div style={{ fontSize: 9, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('zoneDist.time')}</div>
                             <div style={{ fontSize: 12, fontWeight: 800, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>{fmtDuration(secs)}</div>
                           </div>
                           <div>
-                            <div style={{ fontSize: 9, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Share</div>
+                            <div style={{ fontSize: 9, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('zoneDist.share')}</div>
                             <div style={{ fontSize: 12, fontWeight: 800, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>{pct.toFixed(0)}%</div>
                           </div>
                         </div>
@@ -654,7 +657,7 @@ export default function ZoneDistCard({ athleteId = null, activities = null, user
 
           {/* Total */}
           <div style={{ borderTop: '1px solid rgba(118,126,181,.12)', marginTop: 10, paddingTop: 9, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 10, fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Total</span>
+            <span style={{ fontSize: 10, fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('common:metrics.total')}</span>
             <span style={{ fontSize: 13, fontWeight: 700, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>{fmtDuration(totalSecs)}</span>
           </div>
         </>

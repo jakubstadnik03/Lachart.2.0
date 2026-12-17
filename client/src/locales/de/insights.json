@@ -1,0 +1,162 @@
+{
+  "age": {
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "weeks_one": "{{count}} Woche",
+    "weeks_other": "{{count}} Wochen",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monate"
+  },
+  "near": "{{blocks}} Messwerte über {{minutes}} min nahe {{lt}}",
+  "now": {
+    "holdTitle": "{{lt}} bleibt bei {{from}}",
+    "holdBodyAge": "Seit dem Test: {{age}}. Dein Training liegt innerhalb von {{pct}} der gemessenen {{from}}, also keine echte Bewegung in eine Richtung.",
+    "holdBody": "Dein Training liegt innerhalb von {{pct}} der gemessenen {{from}}, also keine echte Bewegung in eine Richtung.",
+    "holdMeaning": "So sieht Formerhalt aus, und beim Tapering oder in einem Erholungsblock ist das genau richtig. In einem Aufbaublock heißt es, dass der Reiz noch nicht gereicht hat.",
+    "upTitle": "{{lt}} liegt bei {{to}}, {{delta}} über deinem Test",
+    "downTitle": "{{lt}} liegt bei {{to}}, {{delta}} unter deinem Test",
+    "upBody1": "Bei den Intensitäten aus deinem Test ist deine Herzfrequenz jetzt niedriger als auf der damaligen Kurve.",
+    "upLt1Age": "Auf diese Kurve übertragen hat sich LT1, die Obergrenze deines lockeren Tempos, wo das Laktat zu steigen beginnt, von {{from}} auf etwa {{to}} verschoben. Seit dem Test: {{age}}.",
+    "upLt1": "Auf diese Kurve übertragen hat sich LT1, die Obergrenze deines lockeren Tempos, wo das Laktat zu steigen beginnt, von {{from}} auf etwa {{to}} verschoben.",
+    "upLt2Age": "Auf diese Kurve übertragen hat sich LT2, die höchste Belastung, die du gleichmäßig halten kannst, von {{from}} auf etwa {{to}} verschoben. Seit dem Test: {{age}}.",
+    "upLt2": "Auf diese Kurve übertragen hat sich LT2, die höchste Belastung, die du gleichmäßig halten kannst, von {{from}} auf etwa {{to}} verschoben.",
+    "upStrong": "Das ist viel für einen Block. Ein neuer Test würde es bestätigen und deine Zonen richtig setzen.",
+    "upSmall": "Wenig, aber in die richtige Richtung.",
+    "downBody1": "Deine Herzfrequenz liegt bei gleicher Intensität über deiner Testkurve. {{lt}} ist damit näher an {{to}} als an den gespeicherten {{from}}.",
+    "downBody2": "Hitze, Ermüdung, Krankheit und ein harter Block sehen genauso aus, das ist nicht automatisch verlorene Fitness.",
+    "downStrong": "Gleiche einen so großen Rückgang erst mit deinem Gefühl ab, bevor du etwas änderst.",
+    "downSmall": "Behalte es im Auge, statt gleich zu reagieren."
+  },
+  "dir": {
+    "flatTitle": "Unverändert, Wochen im Blick: {{weeks}}",
+    "flatNone": "Die Schätzung hat sich von Woche zu Woche gar nicht bewegt. Die Linie ist eben, nicht verrauscht: Das Training war konstant, die Anpassung stagniert.",
+    "flatIn": "Die Schätzung blieb von Woche zu Woche innerhalb von {{pct}}. Die Linie ist eben, nicht verrauscht: Das Training war konstant, die Anpassung stagniert.",
+    "plateau": "Ein Plateau ist meist das Zeichen, etwas zu ändern: mehr Umfang oder härtere Tage, aber nicht beides.",
+    "weekly": "{{n}} wöchentliche Schätzungen",
+    "upTitle": "Steigend, Wochen im Blick: {{weeks}}",
+    "downTitle": "Langsam fallend, Wochen im Blick: {{weeks}}",
+    "body": "{{lt}} wird jede Woche aus dem bisherigen Training neu geschätzt und ging von {{from}} auf {{to}} ({{delta}}, {{pct}}).",
+    "up": "Ein Trend über mehrere Wochen ist mehr wert als jede einzelne Einheit darin.",
+    "down": "Bevor du das als Fitnessverlust deutest, prüfe, ob der Block bewusst hart war oder das Wetter umschlug. Beides erhöht die Herzfrequenz bei gleicher Intensität."
+  },
+  "split": {
+    "fwdTitle": "Die ganze Kurve hat sich gemeinsam verschoben",
+    "backTitle": "Die ganze Kurve hat sich gemeinsam zurückverschoben",
+    "fwd": "LT1 und LT2 haben sich fast gleich stark verschoben ({{a}} und {{b}}), beide nach vorn. Die Kurve ist gewandert, ihre Form blieb gleich.",
+    "back": "LT1 und LT2 haben sich fast gleich stark verschoben ({{a}} und {{b}}), beide zurück. Die Kurve ist gewandert, ihre Form blieb gleich.",
+    "fwdMeaning": "Wenn aerobe Basis und Schwelle im Gleichschritt steigen, ist das der sauberste Fortschritt. Meist kommt er von konstantem Umfang und wirklich harten harten Tagen.",
+    "backMeaning": "Eine gleichmäßige Verschiebung nach unten heißt selten, dass eine Schwelle nachlässt. Der ganze Körper läuft mit höherem Puls, so sehen angesammelte Ermüdung, ein heißer Monat, Krankheit oder ein harter Block aus. Prüfe, ob sich die lockeren Tage locker anfühlten, bevor du es als Fitnessverlust wertest.",
+    "lt1Title": "Deine aerobe Schwelle hat sich stärker bewegt als dein LT2",
+    "lt2Title": "Dein LT2 hat sich stärker bewegt als deine aerobe Schwelle",
+    "lt1": "LT1 liegt bei {{a}}, LT2 bei {{b}}. Der untere Teil der Kurve ist nach rechts gerutscht, der obere kaum, typisch für einen Grundlagenblock. Du hältst aerob mehr Intensität als am Testtag, deine Obergrenze ist aber gleich. Steht ein Rennen an, lohnt sich jetzt Schwellentraining.",
+    "lt2": "LT2 liegt bei {{b}}, LT1 bei {{a}}. Der obere Teil der Kurve hat sich bewegt, der untere nicht: Das ist Zuspitzen, nicht Aufbauen. Es wirkt, aber nicht ewig. Ohne aerobe Basis ist ein höherer LT2 schwerer zu halten und schneller weg. Schütze im nächsten Block den lockeren Umfang.",
+    "conf": "Sicherheit: LT1 {{a}}, LT2 {{b}}"
+  },
+  "conf": {
+    "low": "gering",
+    "medium": "mittel",
+    "high": "hoch"
+  },
+  "drove": {
+    "title": "Aus {{n}} Einheiten und {{minutes}} Minuten nahe deiner Schwellen",
+    "body": "Jede Einheit mit Herzfrequenz ist ein kleiner Test: bekannte Intensität, bekannter Puls, und das stundenlang.",
+    "perWeek": "Im Schnitt waren {{n}} Einheiten pro Woche auswertbar.",
+    "longest": "Den größten Beitrag lieferte {{title}} am {{date}} ({{minutes}} min).",
+    "session": "eine Einheit",
+    "thin": "Das ist so wenig, dass die Schätzung eher ein Hinweis als eine Zahl ist. Ein paar weitere gleichmäßige Einheiten machen sie sicherer.",
+    "median": "Keine einzelne Einheit entscheidet. Die Schätzung ist ein gewichteter Median, ein schlechter Tag verschiebt sie nur etwas."
+  },
+  "mix": {
+    "title": "Seit dem Test {{easy}} % locker, {{tempo}} % Tempo, {{hard}} % hart",
+    "noHard": "Fast keine Zeit lag an der Schwelle oder darüber. Das baut die aerobe Basis auf und bewegt LT1, aber LT2 reagiert auf Training nahe LT2. Wenn die Obergrenze das Ziel ist, hat dieser Block sie nicht gefordert.",
+    "lowTitle": "Nur {{easy}} % deines Trainings waren wirklich locker",
+    "lowEasy": "Der mittlere Bereich ist teuer: hart genug, um Erholung zu kosten, aber nicht hart genug für Anpassung. Die meisten Studien sprechen für 75–80 % locker und den Rest wirklich hart. Wer die lockeren Tage lockerer macht, schafft meist auch die harten.",
+    "good": "Eine Verteilung nah an dem, was die meisten Studien stützen: überwiegend aerob, ein kleiner Teil wirklich hart, wenig dazwischen.",
+    "across": "{{time}} in {{n}} Einheiten",
+    "vs": "Im Vergleich zum Block vor dem Test: {{volume}}, {{hard}}.",
+    "volMore": "{{n}} % mehr Umfang",
+    "volLess": "{{n}} % weniger Umfang",
+    "volSame": "etwa gleicher Umfang",
+    "hardSame": "ähnlich viel harte Arbeit",
+    "hardMore": "{{n}} Prozentpunkte mehr Zeit an oder über der Schwelle",
+    "hardLess": "{{n}} Prozentpunkte weniger Zeit an oder über der Schwelle",
+    "before": "vor dem Test: {{time}}, {{easy}} % locker",
+    "easyUp": "Der lockere Anteil ist um {{n}} Prozentpunkte gestiegen.",
+    "easyDown": "Der lockere Anteil ist um {{n}} Prozentpunkte gesunken."
+  },
+  "hist": {
+    "upTitle": "{{lt}} steigt über {{tests}} Tests um {{pct}} pro Monat",
+    "downTitle": "{{lt}} fällt über {{tests}} Tests um {{pct}} pro Monat",
+    "body": "Wir haben eine Gerade durch deine gespeicherten Tests gelegt (Zeitraum in Monaten: {{months}}) und bis heute verlängert ({{reach}} nach dem letzten). Danach läge {{lt}} heute bei etwa {{to}}.",
+    "agree": "Dein Training seit dem letzten Test zeigt in dieselbe Richtung. Mehr Sicherheit kann diese App ohne Blutprobe nicht geben: zwei unabhängige Schätzungen, {{hr}} aus der Herzfrequenz und {{to}} aus der Testlinie.",
+    "disagree": "Dein Training seit dem letzten Test zeigt in die andere Richtung, es ergibt {{hr}}. Die Historie beschreibt eine Saison, die Herzfrequenz die letzten Wochen. Ein harter Block, der den Puls drückt, trennt beide. Bei Widerspruch: testen.",
+    "evidence": "{{tests}} Tests · r² {{r2}} · Projektion: {{reach}}"
+  },
+  "re": {
+    "title": "Zeit für einen neuen Test",
+    "upAge": "In den letzten {{n}} Einheiten liegt deine Schwelle {{pct}} über dem gespeicherten Test. Alter des Tests: {{age}}.",
+    "up": "In den letzten {{n}} Einheiten liegt deine Schwelle {{pct}} über dem gespeicherten Test.",
+    "downAge": "In den letzten {{n}} Einheiten liegt deine Schwelle {{pct}} unter dem gespeicherten Test. Alter des Tests: {{age}}.",
+    "down": "In den letzten {{n}} Einheiten liegt deine Schwelle {{pct}} unter dem gespeicherten Test.",
+    "zonesEasy": "Deine Zonen sind wahrscheinlich zu leicht. Jede Einheit danach zielt auf eine Form, die du nicht mehr hast. Jetzt lohnt sich ein neuer Test.",
+    "zonesHard": "Deine Zonen sind wahrscheinlich zu hart. Jede Einheit danach zielt auf eine Form, die du nicht mehr hast. Jetzt lohnt sich ein neuer Test.",
+    "evidence": "{{n}} Einheiten in den letzten 3 Wochen",
+    "old_bike": "Dein Radtest ist {{age}} alt",
+    "old_run": "Dein Lauftest ist {{age}} alt",
+    "old_swim": "Dein Schwimmtest ist {{age}} alt",
+    "old_any": "Dein Test ist {{age}} alt",
+    "oldBody": "Nichts in deinem Training deutet auf verschobene Schwellen hin, und das ist gut zu wissen. Ein so alter Test soll aber eine Saison beschreiben, die er nie gesehen hat. Alles auf dieser Seite misst sich daran, ein neuer Test schärft alles auf einmal."
+  },
+  "cov": {
+    "noneTitle": "Keine Einheit seit dem Test ließ sich damit vergleichen",
+    "noneBody": "Die Einheiten sind da, aber für den Vergleich mit deiner Kurve braucht es eine sekundengenaue Aufzeichnung von Herzfrequenz und Leistung oder Pace, und die fehlt überall. Nur als Zusammenfassung synchronisierte oder ohne Brustgurt aufgezeichnete Einheiten lassen sich nicht vergleichen.",
+    "syncTitle": "Seit diesem Test kein Training synchronisiert",
+    "syncBody": "Verbinde Strava oder Garmin, dann wird jede gleichmäßige Einheit zum kleinen Test mit bekannter Intensität und bekanntem Puls. Daraus liest diese Seite, wohin sich deine Schwellen seit dem Test bewegt haben, ganz ohne neuen Test.",
+    "unreadTitle": "Keine deiner {{n}} Einheiten seit dem Test war auswertbar",
+    "unreadBody": "Für den Vergleich mit deinem Test braucht es Herzfrequenz zusammen mit Leistung oder Pace. Einheiten ohne Puls oder ohne sekundengenaue Daten lassen sich nicht vergleichen. Ein Brustgurt bei gleichmäßigen Einheiten genügt, um diese Seite zu aktivieren.",
+    "someTitle": "{{a}} von {{b}} Einheiten ließen sich mit deinem Test vergleichen",
+    "lowBody": "Beim Rest fehlten Herzfrequenz oder sekundengenaue Daten, oder die Intensität lag nie im Bereich des Tests. Intervalle und Regenerationseinheiten machen den Großteil der Woche aus und sind meist nicht auswertbar. Das ist normal, die Schätzung stützt sich eben auf gleichmäßige Einheiten.",
+    "okBody": "Das reicht für eine Richtung, aber nicht für eine feste Zahl. Ein paar weitere gleichmäßige Ausdauereinheiten mit Herzfrequenz machen sie genauer."
+  },
+  "why": {
+    "fit-failed": "Berechnung fehlgeschlagen",
+    "no-usable-stream": "keine brauchbare Aufzeichnung",
+    "no-lt2": "LT2 fehlt",
+    "no-lt2-hr": "Puls an LT2 fehlt",
+    "no-test": "kein Test",
+    "sport-unsupported": "Sportart nicht unterstützt",
+    "swim-unsupported": "Schwimmen nicht unterstützt"
+  },
+  "zones": {
+    "title": "Deine Zonen sind veraltet",
+    "up": "Deine Zonen liegen unter dem, was du trainierst.",
+    "down": "Deine Zonen liegen über dem, was du trainierst.",
+    "both": "Grundlage: {{n}} Einheiten, {{hours}} Stunden. Mit LT1 bei {{lt1}} und LT2 bei {{lt2}} passen sie wieder zu deinem Training.",
+    "one": "Grundlage: {{n}} Einheiten, {{hours}} Stunden. Mit {{lt}} bei {{to}} passen sie wieder zu deinem Training.",
+    "age": "Der Test dahinter ist {{age}} alt.",
+    "offer": "Das verändert die Vorgaben aller künftigen Einheiten, darum schlagen wir es nur vor.",
+    "above": "{{pct}} über dem Testwert",
+    "below": "{{pct}} unter dem Testwert"
+  },
+  "pre": {
+    "title": "Vor dem Test: {{time}} Training in {{window}}",
+    "weeks": "den Wochen davor",
+    "body": "{{n}} Einheiten, {{easy}} % der Zeit locker und {{hard}} % an oder über der Schwelle. Genau diesen Block hat die Kurve vom {{date}} gemessen. Ein Test zeigt nicht dein Potenzial, sondern was das Training davor aufgebaut hat."
+  },
+  "sum": {
+    "failTitle": "Dein Training ließ sich gerade nicht laden",
+    "failBody": "Der Vergleich mit deinem Test konnte nicht geladen werden. Mit dem Test selbst ist alles in Ordnung.",
+    "fewTitle": "Noch nicht genug auswertbares Training",
+    "fewBody": "{{n}} Einheiten seit deinem Test, aber keine gleichmäßig genug und mit Puls, um sie mit der Kurve zu vergleichen.",
+    "syncBody": "Verbinde Strava oder Garmin, um zu sehen, wohin sich deine Schwellen seit dem Test bewegt haben.",
+    "up": "{{lt}} liegt bei {{to}}, {{delta}} über deinem Test",
+    "down": "{{lt}} liegt bei {{to}}, {{delta}} unter deinem Test",
+    "hold": "{{lt}} bleibt bei {{from}}",
+    "fromAge": "Aus {{blocks}} Messwerten über {{minutes}} min Training. Seit dem Test: {{age}}.",
+    "from": "Aus {{blocks}} Messwerten über {{minutes}} min Training."
+  },
+  "axis": {
+    "watts": "Watt",
+    "pace": "Pace ({{unit}})"
+  }
+}

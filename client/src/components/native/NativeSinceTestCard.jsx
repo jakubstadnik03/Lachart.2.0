@@ -21,6 +21,8 @@ import {
 import { extractLactateThresholds } from '../../utils/extractLactateThresholds';
 import { buildTestInsights, summariseTestInsight, testsToDemandRows } from '../../utils/testInsights';
 import { fmtDemand, fmtDemandDelta } from '../../utils/thresholdFormat';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const TRAINING_COLOR = '#7C3AED';
 const HISTORY_COLOR = '#0D9488';
@@ -85,10 +87,10 @@ function ThresholdCell({ label, testDemand, training, history, kind, storageMode
 // ── The curve, and where each prediction puts it ───────────────────────────
 
 const CURVE_MODES = [
-  { key: 'training', label: 'Training', color: TRAINING_COLOR },
-  { key: 'history', label: 'Test history', color: HISTORY_COLOR },
-  { key: 'both', label: 'Both', color: '#475569' },
-  { key: 'test', label: 'Test only', color: '#5E6590' },
+  { key: 'training', labelKey: 'sinceTest.modeTraining', color: TRAINING_COLOR },
+  { key: 'history', labelKey: 'sinceTest.modeHistory', color: HISTORY_COLOR },
+  { key: 'both', labelKey: 'sinceTest.modeBoth', color: '#475569' },
+  { key: 'test', labelKey: 'sinceTest.modeTest', color: '#5E6590' },
 ];
 
 /**
@@ -104,6 +106,7 @@ const CURVE_MODES = [
  * at which each appears.
  */
 function PredictedCurve({ anchor, training, history, kind, storageMode, mode, onMode, available }) {
+  const { t: tr } = useTranslation('nativeDashboard');
   const shapes = useMemo(() => {
     const isPace = kind !== 'bike';
     const toX = (points) => points
@@ -190,7 +193,7 @@ function PredictedCurve({ anchor, training, history, kind, storageMode, mode, on
               border: `1px solid ${mode === m.key ? m.color : 'rgba(118,126,181,.18)'}`,
             }}
           >
-            {m.label}
+            {tr(m.labelKey)}
           </button>
         ))}
       </div>
@@ -233,12 +236,12 @@ function PredictedCurve({ anchor, training, history, kind, storageMode, mode, on
         display: 'flex', flexWrap: 'wrap', gap: 9, marginTop: 5,
         fontSize: 9.5, fontWeight: 600, color: '#9CA3AF',
       }}>
-        <span style={{ color: '#94A3B8' }}>— — test day</span>
+        <span style={{ color: '#94A3B8' }}>{tr('sinceTest.legendTestDay')}</span>
         {shapes.series.some((sr) => sr.key === 'training') && (
-          <span style={{ color: TRAINING_COLOR }}>— from training</span>
+          <span style={{ color: TRAINING_COLOR }}>{tr('sinceTest.legendTraining')}</span>
         )}
         {shapes.series.some((sr) => sr.key === 'history') && (
-          <span style={{ color: HISTORY_COLOR }}>— from test history</span>
+          <span style={{ color: HISTORY_COLOR }}>{tr('sinceTest.legendHistory')}</span>
         )}
       </div>
     </div>
@@ -253,6 +256,7 @@ function PredictedCurve({ anchor, training, history, kind, storageMode, mode, on
 export default function NativeSinceTestCard({
   test: openTest, tests = [], athleteId = null, onOpenFull = null,
 }) {
+  const { t: tr, language } = useTranslation('nativeDashboard');
   const openKind = sportKind(openTest?.sport);
 
   // Latest bike / run test with a usable anchor; when both exist the athlete can
@@ -340,7 +344,7 @@ export default function NativeSinceTestCard({
 
   const summary = useMemo(
     () => (anchor ? summariseTestInsight({ anchor, test, drift }) : null),
-    [anchor, test, drift],
+    [anchor, test, drift, language], // eslint-disable-line react-hooks/exhaustive-deps -- translated text
   );
 
   const insights = useMemo(() => {
@@ -351,13 +355,13 @@ export default function NativeSinceTestCard({
       // repeating either wastes the only screen there is.
       .filter((i) => i.id !== 'now' && !(i.id === 'coverage' && !training))
       .slice(0, MAX_INSIGHTS);
-  }, [anchor, test, drift, history, training]);
+  }, [anchor, test, drift, history, training, language]); // eslint-disable-line react-hooks/exhaustive-deps -- translated text
 
   if (!openTest || !test || !supported || !anchor || !(anchor.lt2 > 0)) return null;
   if (state.loading) {
     return (
       <GlassCard>
-        <SectionTitle>Since your test</SectionTitle>
+        <SectionTitle>{tr('sinceTest.title')}</SectionTitle>
         <div className="animate-pulse" style={{ marginTop: 10, height: 14, borderRadius: 8, background: 'rgba(118,126,181,.12)' }} />
         <div className="animate-pulse" style={{ marginTop: 6, height: 34, borderRadius: 11, background: 'rgba(118,126,181,.08)' }} />
       </GlassCard>
@@ -372,10 +376,10 @@ export default function NativeSinceTestCard({
   return (
     <GlassCard>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-        <SectionTitle>Since your test</SectionTitle>
+        <SectionTitle>{tr('sinceTest.title')}</SectionTitle>
         {drift?.coverage?.considered ? (
           <span style={{ fontSize: 9.5, fontWeight: 600, color: '#9CA3AF' }}>
-            {drift.coverage.compared ?? drift.coverage.read}/{drift.coverage.considered} sessions read
+            {tr('sinceTest.sessionsRead', { read: drift.coverage.compared ?? drift.coverage.read, total: drift.coverage.considered })}
           </span>
         ) : null}
       </div>
@@ -395,7 +399,7 @@ export default function NativeSinceTestCard({
                 boxShadow: kind === s ? '0 1px 2px rgba(10,14,26,0.12)' : 'none',
               }}
             >
-              {s === 'bike' ? 'Bike' : 'Run'}
+              {s === 'bike' ? tr('sport.bike') : tr('sport.run')}
             </button>
           ))}
         </div>
@@ -407,9 +411,7 @@ export default function NativeSinceTestCard({
           background: '#EFF6FF', border: '1px solid #BFDBFE',
           fontSize: 10.5, fontWeight: 600, color: '#1E40AF', lineHeight: 1.45,
         }}>
-          Read against your latest {kind === 'bike' ? 'bike' : 'run'} test
-          {' '}({new Date(test.date).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })})
-          {' '}— only the training after it can say where you are now.
+          {tr(kind === 'bike' ? 'sinceTest.readAgainstBike' : 'sinceTest.readAgainstRun', { date: new Date(test.date).toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'short', year: 'numeric' }) })}
         </div>
       )}
 
@@ -443,9 +445,9 @@ export default function NativeSinceTestCard({
             display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6,
             fontSize: 9.5, fontWeight: 600, color: '#9CA3AF',
           }}>
-            <span>measured</span>
-            {training && <span style={{ color: TRAINING_COLOR }}>from training</span>}
-            {history && <span style={{ color: HISTORY_COLOR }}>from test history</span>}
+            <span>{tr('sinceTest.measured')}</span>
+            {training && <span style={{ color: TRAINING_COLOR }}>{tr('sinceTest.fromTraining')}</span>}
+            {history && <span style={{ color: HISTORY_COLOR }}>{tr('sinceTest.fromHistory')}</span>}
           </div>
         </>
       )}
@@ -485,7 +487,7 @@ export default function NativeSinceTestCard({
             color: '#5E6590', fontSize: 12, fontWeight: 700, cursor: 'pointer',
           }}
         >
-          Open the full read
+          {tr('sinceTest.openFull')}
         </button>
       )}
     </GlassCard>

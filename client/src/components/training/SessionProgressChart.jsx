@@ -24,6 +24,10 @@ import useElementWidth from '../../hooks/useElementWidth';
 import { classifyLaps } from '../../utils/lapClassify';
 import { fmtViewerPace, viewerUnitSystem } from '../../utils/viewerUnits';
 import { formatDistance } from '../../utils/unitsConverter';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+
+const tr = getFixedT('training');
 
 // ─── helpers (mirrored from NativeTrainingPage) ───────────────────────────────
 
@@ -242,31 +246,31 @@ function SelectedLapInfo({ selected, onOpen, onEdit, onClear, formatValue }) {
       }}
     >
       {empty ? (
-        <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600 }}>Tap a bar to inspect a lap</span>
+        <span style={{ fontSize: 10.5, color: '#9CA3AF', fontWeight: 600 }}>{tr('prog.tapBar')}</span>
       ) : (
         <>
           <div style={{ minWidth: 0, flex: 1, display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', fontSize: 10, fontVariantNumeric: 'tabular-nums', color: '#6B7280' }}>
             {/* Primary value = the selected metric; the metrics below never repeat it. */}
             <span style={{ fontSize: 12, fontWeight: 800, color: selected.sessionColor }}>{formatValue(selected.value)}</span>
             {selected.dist > 0 && (
-              <Metric label="DIST" value={formatDistance(selected.dist, viewerUnitSystem()).formatted} />
+              <Metric label={tr('caps.dist')} value={formatDistance(selected.dist, viewerUnitSystem()).formatted} />
             )}
             {selected.durationSec > 0 && (
-              <Metric label="TIME" value={selected.durationSec >= 60
+              <Metric label={tr('caps.time')} value={selected.durationSec >= 60
                 ? `${Math.floor(selected.durationSec / 60)}:${String(Math.round(selected.durationSec % 60)).padStart(2, '0')}`
                 : `${Math.round(selected.durationSec)}s`} />
             )}
             {selected.pace > 0 && selected.sport !== 'bike' && !selected.isPace && (
-              <Metric label="PACE" value={fmtViewerPace(selected.pace, selected.sport)} />
+              <Metric label={tr('caps.pace')} value={fmtViewerPace(selected.pace, selected.sport)} />
             )}
             {selected.power > 0 && selected.metric !== 'power' && (
-              <Metric label="PWR" value={`${Math.round(selected.power)} W`} />
+              <Metric label={tr('caps.power')} value={`${Math.round(selected.power)} W`} />
             )}
             {selected.hr > 0 && selected.metric !== 'heartRate' && (
-              <Metric label="HR" value={`${Math.round(selected.hr)} bpm`} color="#B84238" />
+              <Metric label={tr('caps.hr')} value={`${Math.round(selected.hr)} bpm`} color="#B84238" />
             )}
             {selected.lactate != null && selected.metric !== 'lactate' && (
-              <Metric label="LAC" value={`${Number(selected.lactate).toFixed(1)} mmol`} color="#B45309" />
+              <Metric label={tr('prog.lac')} value={`${Number(selected.lactate).toFixed(1)} mmol`} color="#B45309" />
             )}
             {selected.rpe > 0 && selected.metric !== 'RPE' && (
               <Metric label="RPE" value={String(Math.round(selected.rpe))} />
@@ -274,7 +278,7 @@ function SelectedLapInfo({ selected, onOpen, onEdit, onClear, formatValue }) {
           </div>
           {/* Edit — icon only to save width */}
           {onEdit && (
-            <button onClick={onEdit} title="Edit training" aria-label="Edit training" style={{
+            <button onClick={onEdit} title={tr('log.editTraining')} aria-label={tr('log.editTraining')} style={{
               flexShrink: 0, width: 26, height: 26, padding: 0, borderRadius: 8,
               background: '#F0F9FF', border: '1px solid #BAE6FD', color: '#0369A1',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -293,9 +297,9 @@ function SelectedLapInfo({ selected, onOpen, onEdit, onClear, formatValue }) {
             fontFamily: 'inherit', fontSize: 10.5, fontWeight: 800,
             cursor: 'pointer', boxShadow: `0 2px 6px -1px ${selected.sessionColor}66`,
             WebkitTapHighlightColor: 'transparent',
-          }}>Open</button>
+          }}>{tr('open')}</button>
           {/* Clear */}
-          <button onClick={onClear} aria-label="Clear" style={{
+          <button onClick={onClear} aria-label={tr('clear')} style={{
             flexShrink: 0, width: 22, height: 22, borderRadius: '50%',
             border: 'none', background: 'rgba(118,126,181,.12)',
             color: '#5E6590', cursor: 'pointer', padding: 0,
@@ -324,6 +328,7 @@ export default function SessionProgressChart({
   hideWarmCool = false,
   workOnly = false,
 }) {
+  useTranslation('training'); // re-render on a language change
   // Draw into a viewBox whose width equals the chart's real pixel width so the
   // bars / line fill the full width without horizontal stretch on iPad.
   const [wrapRef, measuredW] = useElementWidth(320);
@@ -387,7 +392,7 @@ export default function SessionProgressChart({
   if (data.length === 0) {
     return (
       <div style={{ height: H, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', fontSize: 11 }}>
-        No {isPace ? 'pace' : metric} data
+        {tr(isPace ? 'prog.noPaceData' : 'prog.noPowerData')}
       </div>
     );
   }
@@ -485,7 +490,7 @@ export default function SessionProgressChart({
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           {scrollable && (
             <span style={{ fontSize: 9.5, fontWeight: 700, color: '#9CA3AF', whiteSpace: 'nowrap' }}>
-              {data.length} sessions · swipe →
+              {tr('prog.swipe', { n: data.length })}
             </span>
           )}
           {/* Chart-type toggle (bars ↔ line) — laps mode only */}
@@ -698,7 +703,7 @@ export default function SessionProgressChart({
                 {labeledIdxs.includes(si) && (
                   <text x={clusterX + sessionW / 2} y={H - 10} textAnchor="middle"
                     style={{ fontSize: 9, fontWeight: 700, fill: isHighlight ? '#5E6590' : '#9CA3AF', fontVariantNumeric: 'tabular-nums', transition: 'fill .2s ease' }}>
-                    {s.date.toLocaleDateString('en', { day: 'numeric', month: 'numeric', year: '2-digit' })}
+                    {s.date.toLocaleDateString(getLocale('en'), { day: 'numeric', month: 'numeric', year: '2-digit' })}
                   </text>
                 )}
               </g>

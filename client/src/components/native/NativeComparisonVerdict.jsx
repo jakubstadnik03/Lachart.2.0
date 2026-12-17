@@ -13,6 +13,8 @@ import {
   buildComparisonVerdict,
   formatMetric,
 } from '../../utils/comparisonVerdict';
+import { useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
 
 const TONE = {
   good: { bg: 'rgba(16,185,129,.10)', border: 'rgba(16,185,129,.28)', accent: '#047857' },
@@ -39,6 +41,7 @@ export default function NativeComparisonVerdict({
   sport = null,
 }) {
   const [open, setOpen] = useState(false);
+  const { t, language } = useTranslation('nativeDashboard');
 
   const noise = useMemo(
     () => paceAwareNoise(metric, sport ?? trainings?.[0]?.sport),
@@ -47,7 +50,8 @@ export default function NativeComparisonVerdict({
 
   const verdict = useMemo(
     () => buildComparisonVerdict(trainings, metric, { workOnly, intervalsFor, noise }),
-    [trainings, metric, workOnly, intervalsFor, noise],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- its sentences are already translated
+    [trainings, metric, workOnly, intervalsFor, noise, language],
   );
 
   if (!verdict) return null;
@@ -72,7 +76,7 @@ export default function NativeComparisonVerdict({
             fontSize: 8.5, fontWeight: 800, letterSpacing: '.08em',
             textTransform: 'uppercase', color: tone.accent,
           }}>
-            Verdict
+            {t('verdict.title')}
           </div>
           <div style={{ fontSize: 14.5, fontWeight: 800, color: '#111827', lineHeight: 1.25 }}>
             {verdict.headline.verdict}
@@ -83,7 +87,7 @@ export default function NativeComparisonVerdict({
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <div style={{ fontSize: 8.5, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase' }}>
-            Latest
+            {t('verdict.latest')}
           </div>
           <div style={{ fontSize: 15, fontWeight: 800, color: tone.accent }}>{fmt(latest.mean)}</div>
         </div>
@@ -111,30 +115,30 @@ export default function NativeComparisonVerdict({
           fontFamily: 'inherit', fontSize: 10, fontWeight: 700, color: '#6B7280', cursor: 'pointer',
         }}
       >
-        {open ? 'Hide detail' : 'Best ever, efficiency & projection'}
+        {open ? t('verdict.hide') : t('verdict.more')}
       </button>
 
       {open && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 6 }}>
           {[
             {
-              label: 'vs last',
+              label: t('verdict.vsLast'),
               value: vsPrevious.comparable
                 ? `${vsPrevious.delta > 0 ? '+' : ''}${fmt(vsPrevious.delta)}`
                 : '—',
               muted: !vsPrevious.significant,
             },
-            { label: 'Best ever', value: best ? fmt(best.mean) : '—', muted: !vsBest?.significant },
+            { label: t('verdict.bestEver'), value: best ? fmt(best.mean) : '—', muted: !vsBest?.significant },
             {
-              label: 'Efficiency',
+              label: t('verdict.efficiency'),
               value: efficiency ? `${efficiency.current.toFixed(2)} W/bpm` : '—',
-              sub: efficiency ? efficiency.direction : 'needs power + HR',
+              sub: efficiency ? tc(efficiency.direction) : t('verdict.needsPowerHr'),
               muted: !efficiency,
             },
             {
-              label: 'Next session',
+              label: t('verdict.nextSession'),
               value: projection ? fmt(projection.next) : '—',
-              sub: projection ? projection.direction : 'needs 3+ sessions',
+              sub: projection ? tc(projection.direction) : t('verdict.needsSessions'),
               muted: !projection || projection.direction === 'flat',
             },
           ].map((s) => (

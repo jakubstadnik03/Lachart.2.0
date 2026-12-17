@@ -6,8 +6,11 @@ import { activityCalendarDateKey, activityOnLocalDay, computePmcFromActivities }
 import { plannedDistanceMetres } from '../../utils/plannedWorkoutDistance';
 import { useAuth } from '../../context/AuthProvider';
 import { formatDistance, resolveDistanceUnitSystem } from '../../utils/unitsConverter';
+import { resolveWeekEndValues } from '../../utils/weekFormFitness';
 import { TSS_DISPLAY_MODE_EVENT } from '../../utils/uiPrefs';
 import { completedSecs, completedTss } from '../../utils/completedSessionStats';
+import { useTranslation } from '../../i18n';
+import { getLocale, weekdayNames } from '../../i18n/format';
 
 // Loaded only when someone actually shares — the story renderer pulls in a
 // canvas pipeline that has no business in the dashboard's first paint.
@@ -122,6 +125,8 @@ const navBtnStyle = {
 
 export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [], sparklineData = [], userProfile = null, todayMetrics = null, tests = [] }) {
   const { user } = useAuth() || {};
+  const { t: tr } = useTranslation('nativeDashboard');
+  const dowShort = weekdayNames('narrow', 'en');
   const profile = useMemo(
     () => mergeProfileZones(userProfile, user) || userProfile || user,
     [userProfile, user],
@@ -209,13 +214,18 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
     const s = sparkByDate[dateKey(p)];
     if (s) { startSnap = s; break; }
   }
-  const ffStats = endSnap ? {
-    fitness: Math.round(endSnap.Fitness || 0),
-    fatigue: Math.round(endSnap.Fatigue || 0),
-    form:    Math.round(endSnap.Form    || 0),
-    dFitness: startSnap ? Math.round((endSnap.Fitness || 0) - (startSnap.Fitness || 0)) : 0,
-    dFatigue: startSnap ? Math.round((endSnap.Fatigue || 0) - (startSnap.Fatigue || 0)) : 0,
-    dForm:    startSnap ? Math.round((endSnap.Form    || 0) - (startSnap.Form    || 0)) : 0,
+  // For the current week these tiles describe today, and the status card above
+  // describes the same day — so they come from the same source. See
+  // utils/weekFormFitness.js for the rule and why.
+  const endValues = resolveWeekEndValues({ monday, sunday, today, todayMetrics, endSnap });
+
+  const ffStats = endValues ? {
+    fitness: Math.round(endValues.Fitness || 0),
+    fatigue: Math.round(endValues.Fatigue || 0),
+    form:    Math.round(endValues.Form    || 0),
+    dFitness: startSnap ? Math.round((endValues.Fitness || 0) - (startSnap.Fitness || 0)) : 0,
+    dFatigue: startSnap ? Math.round((endValues.Fatigue || 0) - (startSnap.Fatigue || 0)) : 0,
+    dForm:    startSnap ? Math.round((endValues.Form    || 0) - (startSnap.Form    || 0)) : 0,
   } : null;
 
   // ── totals ─────────────────────────────────────────────────────────────────
@@ -271,9 +281,9 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
 
   // Label for the current week selection (shown in the navigator)
   const weekLabel = (() => {
-    if (weekOffset === 0)  return 'This week';
-    if (weekOffset === 1)  return 'Next week';
-    if (weekOffset === -1) return 'Last week';
+    if (weekOffset === 0)  return tr('common:time.thisWeek');
+    if (weekOffset === 1)  return tr('common:time.nextWeek');
+    if (weekOffset === -1) return tr('common:time.lastWeek');
     const fmt = (d) => `${d.getDate()}.${d.getMonth()+1}.`;
     return `${fmt(monday)}–${fmt(sunday)}`;
   })();
@@ -284,9 +294,9 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
    * it was shared from.
    */
   const shareSummary = useMemo(() => {
-    const rangeShort = `${monday.toLocaleDateString('en', { month: 'short', day: 'numeric' })} - ${sunday.getDate()}`;
+    const rangeShort = `${monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} - ${sunday.getDate()}`;
     return {
-      label: 'Weekly summary',
+      label: tr('weekly.shareLabel'),
       title: weekLabel,
       subtitle: rangeShort,
       rangeShort,
@@ -300,7 +310,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
       tests,
       allTests: tests,
     };
-  }, [monday, sunday, weekLabel, todayMetrics, sessions, totalSecs, totalDist, totalTss, weekActs, activities, sparklineData, tests]);
+  }, [monday, sunday, weekLabel, todayMetrics, sessions, totalSecs, totalDist, totalTss, weekActs, activities, sparklineData, tests, tr]);
 
   return (
     <>
@@ -326,7 +336,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
       }}>
         <button
           onClick={() => setWeekOffset(w => w - 1)}
-          aria-label="Previous week"
+          aria-label={tr('weekStrip.prevWeek')}
           style={navBtnStyle}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -352,7 +362,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
                 WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
               }}
             >
-              Today
+              {tr('common:time.today')}
             </button>
           )}
         </div>
@@ -360,7 +370,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <button
             onClick={() => setWeekOffset(w => w + 1)}
-            aria-label="Next week"
+            aria-label={tr('weekStrip.nextWeek')}
             style={navBtnStyle}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -372,7 +382,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
               second one that drifts. */}
           <button
             onClick={() => setShareOpen(true)}
-            aria-label="Share this week"
+            aria-label={tr('weekly.shareAria')}
             style={{ ...navBtnStyle, background: 'rgba(118,126,181,.12)', color: '#5E6590' }}
           >
             <Share2 width={13} height={13} strokeWidth={2.3} />
@@ -383,10 +393,10 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
       {/* ── KPI row ── */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 7, marginBottom: 12 }}>
         {[
-          { label: 'Time',     value: fmtDuration(totalSecs) },
+          { label: tr('weekly.time'),     value: fmtDuration(totalSecs) },
           { label: 'TSS',      value: totalTss > 0 ? Math.round(totalTss) : '—' },
-          { label: 'Distance', value: fmtDist(totalDist, user) },
-          { label: 'Sessions', value: sessions },
+          { label: tr('common:metrics.distance'), value: fmtDist(totalDist, user) },
+          { label: tr('weekly.sessions'), value: sessions },
         ].map(({ label, value }, idx) => (
           <div
             key={label}
@@ -414,18 +424,18 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
         <div key={`ff-${weekOffset}`} style={{ marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9CA3AF' }}>
-              Training balance
+              {tr('weekly.balance')}
             </span>
             <button
               type="button"
               onClick={() => setFfHelpOpen(true)}
-              aria-label="What do Form, Fitness and Fatigue mean?"
+              aria-label={tr('weekly.helpAria')}
               style={{
                 border: 'none', background: 'transparent', padding: '2px 4px',
                 fontSize: 10, fontWeight: 700, color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
-              What is this?
+              {tr('weekly.whatIsThis')}
             </button>
           </div>
           <div
@@ -435,17 +445,17 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
             }}
           >
           {[
-            { label: 'Form',    value: ffStats.form,    delta: ffStats.dForm,    accent: ffStats.form >= 0 ? '#15803D' : '#B45309' },
-            { label: 'Fitness', value: ffStats.fitness, delta: ffStats.dFitness, accent: '#5E6590' },
-            { label: 'Fatigue', value: ffStats.fatigue, delta: ffStats.dFatigue, accent: '#B84238' },
-          ].map(({ label, value, delta, accent }) => {
+            { id: 'Form', label: tr('common:metrics.form'),    value: ffStats.form,    delta: ffStats.dForm,    accent: ffStats.form >= 0 ? '#15803D' : '#B45309' },
+            { id: 'Fitness', label: tr('common:metrics.fitness'), value: ffStats.fitness, delta: ffStats.dFitness, accent: '#5E6590' },
+            { id: 'Fatigue', label: tr('common:metrics.fatigue'), value: ffStats.fatigue, delta: ffStats.dFatigue, accent: '#B84238' },
+          ].map(({ id, label, value, delta, accent }) => {
             // Delta tinting:
             //  - Fitness ↑ = good (green), ↓ = warn (amber)
             //  - Fatigue ↑ = warn (red),   ↓ = good (green)
             //  - Form    ↑ = green,        ↓ = red
             const deltaGood =
-              label === 'Fatigue' ? delta < 0 :
-              label === 'Form'    ? delta >= 0 :
+              id === 'Fatigue' ? delta < 0 :
+              id === 'Form'    ? delta >= 0 :
                                     delta >= 0;
             const deltaCol = delta === 0 ? '#9CA3AF' : (deltaGood ? '#15803D' : '#B91C1C');
             const sign = delta > 0 ? '+' : '';
@@ -461,7 +471,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
                 <span style={{ ...styles.kpiLabel, color: accent }}>{label}</span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
                   <span style={{ ...styles.kpiValue, color: accent }}>
-                    {label === 'Form' && value > 0 ? `+${value}` : value}
+                    {id === 'Form' && value > 0 ? `+${value}` : value}
                   </span>
                   {delta !== 0 && (
                     <span style={{
@@ -485,7 +495,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
       <div style={{ borderTop: '1px solid rgba(118,126,181,.14)', paddingTop: 10 }}>
         {/* Title row + toggle */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: plannedLabel ? 9 : 8 }}>
-          <span style={styles.sectionLabel}>Daily {metric}</span>
+          <span style={styles.sectionLabel}>{metric === 'TSS' ? tr('weekly.dailyTss') : metric === 'Time' ? tr('weekly.dailyTime') : tr('weekly.dailyDistance')}</span>
 
           {/* Metric toggle */}
           <div style={styles.seg}>
@@ -504,7 +514,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
                   transition: 'background .25s ease, color .25s ease, box-shadow .25s ease, transform .12s ease',
                 }}
               >
-                {m === 'Distance' ? 'Dist' : m}
+                {m === 'Distance' ? tr('weekly.dist') : m === 'Time' ? tr('weekly.time') : m}
               </button>
             ))}
           </div>
@@ -515,14 +525,14 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
           const pct = progressPct ?? 0;
           // Status palette by progress state
           const status = pct >= 100
-            ? { label: 'Achieved',    fg: '#15803D', bg: '#DCFCE7', grad: ['#4ade80','#22c55e'], track: 'rgba(34,197,94,.12)' }
+            ? { label: tr('weekly.status.achieved'),    fg: '#15803D', bg: '#DCFCE7', grad: ['#4ade80','#22c55e'], track: 'rgba(34,197,94,.12)' }
             : pct >= 90
-            ? { label: 'On target',   fg: '#15803D', bg: '#DCFCE7', grad: ['#4ade80','#22c55e'], track: 'rgba(34,197,94,.12)' }
+            ? { label: tr('weekly.status.onTarget'),   fg: '#15803D', bg: '#DCFCE7', grad: ['#4ade80','#22c55e'], track: 'rgba(34,197,94,.12)' }
             : pct >= 60
-            ? { label: 'Building',    fg: '#9A3412', bg: '#FFEDD5', grad: ['#fbbf24','#f59e0b'], track: 'rgba(245,158,11,.12)' }
+            ? { label: tr('weekly.status.building'),    fg: '#9A3412', bg: '#FFEDD5', grad: ['#fbbf24','#f59e0b'], track: 'rgba(245,158,11,.12)' }
             : pct > 0
-            ? { label: 'Below target',fg: '#991B1B', bg: '#FEE2E2', grad: ['#f87171','#ef4444'], track: 'rgba(239,68,68,.12)' }
-            : { label: 'Not started', fg: '#6B7280', bg: '#F3F4F6', grad: ['#9CA3AF','#6B7280'], track: 'rgba(156,163,175,.12)' };
+            ? { label: tr('weekly.status.below'),fg: '#991B1B', bg: '#FEE2E2', grad: ['#f87171','#ef4444'], track: 'rgba(239,68,68,.12)' }
+            : { label: tr('weekly.status.notStarted'), fg: '#6B7280', bg: '#F3F4F6', grad: ['#9CA3AF','#6B7280'], track: 'rgba(156,163,175,.12)' };
 
           const fillW = Math.max(0, Math.min(100, pct));
 
@@ -668,7 +678,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
                   fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em',
                   color: isToday ? '#5E6590' : '#9CA3AF',
                 }}>
-                  {DOW_SHORT[i]}
+                  {dowShort[i] || DOW_SHORT[i]}
                 </span>
 
                 {/* Value */}
@@ -689,11 +699,11 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
           <div style={{ display: 'flex', gap: 12, marginTop: 8, justifyContent: 'center' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: '#9CA3AF', fontWeight: 600 }}>
               <span style={{ width: 10, height: 3, borderRadius: 1, background: 'rgba(118,126,181,.4)', display: 'inline-block', border: '1px dashed rgba(118,126,181,.5)' }} />
-              Planned
+              {tr('common:status.planned')}
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: '#9CA3AF', fontWeight: 600 }}>
               <span style={{ width: 10, height: 3, borderRadius: 1, background: '#767EB5', display: 'inline-block' }} />
-              Completed
+              {tr('common:status.completed')}
             </span>
           </div>
         )}

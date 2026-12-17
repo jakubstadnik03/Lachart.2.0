@@ -3,6 +3,9 @@ import { prepareTrainingChartData, formatDuration } from '../../utils/fitAnalysi
 import { cadenceDisplayUnit, isRunLikeSport } from '../../utils/cadenceDisplay';
 import { useAuth } from '../../context/AuthProvider';
 import { formatDistance, formatElevation } from '../../utils/unitsConverter';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 // Calculate zone for power
 const getPowerZone = (power, powerZones) => {
@@ -73,6 +76,7 @@ const formatPace = (seconds, unitSystem, isSwim = false) => {
 
 
 const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highlightMetric = null, radarWatts = null, focusTimeSec = null, focusWindowSec = null, focusLabel = null, focusMetric = null, onFocusDismiss = null }) => {
+  useTranslation('training'); // re-render on a language change
   const { user: authUser } = useAuth();
   const [smoothing, setSmoothing] = useState(0.5); // Default 50%
   const [showPower, setShowPower] = useState(true);
@@ -308,7 +312,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
   const graphWidth = svgWidth - padding.left - padding.right;
   const graphHeight = svgHeight - padding.top - padding.bottom;
 
-  const summarizeWindow = useCallback((points, startIndex, endIndex, label = 'Selected segment') => {
+  const summarizeWindow = useCallback((points, startIndex, endIndex, label = tr('ch.selected')) => {
     if (!Array.isArray(points) || points.length === 0 || startIndex == null || endIndex == null) return;
     if (endIndex <= startIndex) return;
 
@@ -417,7 +421,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
         break;
       }
     }
-    summarizeWindow(processedData.points, startIndex, endIndex, 'Selected segment');
+    summarizeWindow(processedData.points, startIndex, endIndex, tr('ch.selected'));
     return true;
   }, [processedData, graphWidth, zoomRange, summarizeWindow]);
 
@@ -503,14 +507,14 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
 
     // Human-friendly label for the metric
     const metricLabels = {
-      sprint5s: 'Best 5s sprint window',
-      attack1min: 'Best 1min attack window',
-      vo2max5min: 'Best 5min VO₂max window',
-      threshold20min: 'Best 20min threshold window',
-      endurance60min: 'Best 60min endurance window'
+      sprint5s: tr('ch.best5s'),
+      attack1min: tr('ch.best1m'),
+      vo2max5min: tr('ch.best5m'),
+      threshold20min: tr('ch.best20m'),
+      endurance60min: tr('ch.best60m')
     };
 
-    summarizeWindow(points, best.startIndex, best.endIndex, metricLabels[highlightMetric] || 'Highlighted window');
+    summarizeWindow(points, best.startIndex, best.endIndex, metricLabels[highlightMetric] || tr('ch.highlighted'));
 
     // Also set hoveredPoint so tooltip immediately shows at window end
     const midIndex = Math.round((best.startIndex + best.endIndex) / 2);
@@ -637,7 +641,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
       if (endRatio > startRatio) setZoomRange({ min: startRatio, max: endRatio });
     }
 
-    const label = focusLabel ? `Best ${focusLabel} peak` : 'Peak effort';
+    const label = focusLabel ? tr('ch.bestPeak', { label: focusLabel }) : tr('ch.peak');
     summarizeWindow(pts, startIdx, endIdx, label);
 
     const midPoint = pts[Math.round((startIdx + endIdx) / 2)] || endPoint;
@@ -1216,7 +1220,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             }`}
           >
               <div className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} rounded-full ${showPower ? 'bg-purple-600' : 'bg-gray-400'}`}></div>
-              <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showPower ? 'text-gray-700' : 'text-gray-400'}`}>Power</span>
+              <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showPower ? 'text-gray-700' : 'text-gray-400'}`}>{tr('power')}</span>
           </button>
           )}
           {processedData && processedData.hasHeartRate && (
@@ -1227,7 +1231,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             }`}
           >
             <div className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} rounded-full ${showHeartRate ? 'bg-red-400' : 'bg-gray-400'}`}></div>
-            <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showHeartRate ? 'text-gray-700' : 'text-gray-400'}`}>Heart Rate</span>
+            <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showHeartRate ? 'text-gray-700' : 'text-gray-400'}`}>{tr('log.heartRateCol')}</span>
           </button>
           )}
           {processedData && processedData.hasSpeed && (
@@ -1238,7 +1242,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             }`}
           >
             <div className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} rounded-full ${showSpeed ? 'bg-teal-500' : 'bg-gray-400'}`}></div>
-            <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showSpeed ? 'text-gray-700' : 'text-gray-400'}`}>Speed</span>
+            <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showSpeed ? 'text-gray-700' : 'text-gray-400'}`}>{tr('speed')}</span>
           </button>
           )}
           {/* Only show cadence toggle if cadence data is available (even if maxCadence is 0) */}
@@ -1250,7 +1254,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             }`}
           >
               <div className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} rounded-full ${showCadence ? 'bg-gray-500' : 'bg-gray-400'}`}></div>
-              <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showCadence ? 'text-gray-700' : 'text-gray-400'}`}>Cadence</span>
+              <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showCadence ? 'text-gray-700' : 'text-gray-400'}`}>{tr('cadence')}</span>
           </button>
           )}
           {/* Only show elevation toggle if elevation data is available and it's not swimming */}
@@ -1262,7 +1266,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
               }`}
             >
               <div className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} rounded-full ${showElevation ? 'bg-orange-500' : 'bg-gray-400'}`}></div>
-              <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showElevation ? 'text-gray-700' : 'text-gray-400'}`}>Elevation</span>
+              <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showElevation ? 'text-gray-700' : 'text-gray-400'}`}>{tr('elevation')}</span>
             </button>
           )}
           {/* Target training-zone bands toggle — only when the athlete has zones */}
@@ -1272,14 +1276,14 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
               className={`flex items-center gap-1 sm:gap-2 ${isMobile ? 'px-1.5 py-0.5' : 'px-2 py-1'} rounded transition-colors ${
                 showZones ? 'bg-indigo-100' : 'bg-gray-100 opacity-50'
               }`}
-              title="Show target training zones behind the line"
+              title={tr('ch.zonesTip')}
             >
               <div className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} rounded-sm overflow-hidden flex flex-col`}>
                 <span className="flex-1" style={{ backgroundColor: showZones ? '#f87171' : '#9ca3af' }} />
                 <span className="flex-1" style={{ backgroundColor: showZones ? '#fbbf24' : '#9ca3af' }} />
                 <span className="flex-1" style={{ backgroundColor: showZones ? '#34d399' : '#9ca3af' }} />
               </div>
-              <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showZones ? 'text-gray-700' : 'text-gray-400'}`}>Zones</span>
+              <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showZones ? 'text-gray-700' : 'text-gray-400'}`}>{tr('peaks.zones')}</span>
             </button>
           )}
         </div>
@@ -1287,7 +1291,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
         <div className={`flex ${isMobile ? 'flex-col' : 'items-center'} gap-2 sm:gap-4`}>
           {/* Smoothness Control */}
           <div className="flex items-center gap-2">
-            <span className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-600`}>Smoothness:</span>
+            <span className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-600`}>{tr('ch.smooth')}</span>
             <input
               type="range"
               min="0"
@@ -1322,7 +1326,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
               }}
               className={`${isMobile ? 'px-2 py-1 text-xs' : 'px-3 py-1.5 text-sm'} bg-gray-200 hover:bg-gray-300 text-gray-700 rounded transition-colors`}
             >
-              Reset Zoom
+              {tr('ch.resetZoom')}
             </button>
           )}
         </div>
@@ -1331,7 +1335,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
       {/* Discovery hint — only until the user has a selection */}
       {!highlightSummary && (
         <div className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-400 mb-1`}>
-          Drag across the chart to zoom & measure a segment
+          {tr('ch.drag')}
         </div>
       )}
 
@@ -1349,11 +1353,11 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
               </span>
             )}
             <span>
-              Duration: <span className="font-medium">{formatDuration(highlightSummary.durationSec)}</span>
+              {tr('duration')}: <span className="font-medium">{formatDuration(highlightSummary.durationSec)}</span>
             </span>
             {hasDistanceAxis && (
             <span>
-              Distance:{' '}
+              {tr('distance')}:{' '}
               <span className="font-medium">
                 {formatDistance((highlightSummary.distanceKm || 0) * 1000, unitSystem).formatted}
               </span>
@@ -1361,7 +1365,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             )}
             {highlightSummary.avgPower != null && highlightSummary.avgPower > 0 && (
               <span>
-                Avg Power:{' '}
+                {tr('avgPower')}:{' '}
                 <span className="font-medium text-purple-700">
                   {Math.round(highlightSummary.avgPower)} W
                 </span>
@@ -1369,7 +1373,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             )}
             {highlightSummary.avgHr != null && highlightSummary.avgHr > 0 && (
               <span>
-                Avg HR:{' '}
+                {tr('avgHr')}:{' '}
                 <span className="font-medium text-red-600">
                   {Math.round(highlightSummary.avgHr)} bpm
                 </span>
@@ -1377,7 +1381,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             )}
             {highlightSummary.avgSpeedKmh != null && highlightSummary.avgSpeedKmh > 0 && (
               <span>
-                Avg Speed:{' '}
+                {tr('avgSpeed')}:{' '}
                 <span className="font-medium text-teal-700">
                   {unitSystem === 'imperial'
                     ? `${(highlightSummary.avgSpeedKmh * 0.621371).toFixed(1)} mph`
@@ -1387,7 +1391,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             )}
             {highlightSummary.avgCadence != null && (
               <span>
-                Avg Cadence:{' '}
+                {tr('avgCadence')}:{' '}
                 <span className="font-medium">
                   {Math.round(highlightSummary.avgCadence)} {cadenceUnit}
                 </span>
@@ -1398,7 +1402,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
               onClick={dismissPeakFocus}
               className="ml-auto text-xs font-medium text-blue-700 hover:text-blue-900 underline underline-offset-2"
             >
-              View Full Training
+              {tr('ch.viewFull')}
             </button>
           </div>
         </div>
@@ -1789,34 +1793,34 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                   {xAxisName}: {fmtXLabel(activePoint.distance)}
                 </div>
                 <div className="text-gray-600">
-                  Time: {formatDuration(activePoint.time)}
+                  {tr('time')}: {formatDuration(activePoint.time)}
                 </div>
                 {processedData && processedData.maxPower > 0 && !isRunning && !isSwimming && activePoint.power > 0 && (
                   <div className="text-purple-600 font-medium">
-                    Power: {Math.round(activePoint.power)} W
+                    {tr('power')}: {Math.round(activePoint.power)} W
                   </div>
                 )}
                 {activePoint.heartRate > 0 && (
                   <div className="text-red-500 font-medium">
-                    Heart Rate: {Math.round(activePoint.heartRate)} bpm
-                    {hrZone && ` (Zone ${hrZone})`}
+                    {tr('log.heartRateCol')}: {Math.round(activePoint.heartRate)} bpm
+                    {hrZone && ` ${tr('ch.zoneN', { n: hrZone })}`}
                   </div>
                 )}
                 {activePoint.speed > 0 && (
                   <div className="text-teal-600 font-medium">
-                    Speed: {unitSystem === 'imperial'
+                    {tr('speed')}: {unitSystem === 'imperial'
                       ? `${(activePoint.speed * 0.621371).toFixed(1)} mph`
                       : `${activePoint.speed.toFixed(1)} km/h`}
                   </div>
                 )}
                 {activePoint.cadence > 0 && (
                   <div className="text-gray-600">
-                    Cadence: {Math.round(activePoint.cadence)} {cadenceUnit}
+                    {tr('cadence')}: {Math.round(activePoint.cadence)} {cadenceUnit}
                   </div>
                 )}
                 {activePoint.altitude > 0 && (
                   <div className="text-orange-600 font-medium">
-                    Elevation: {formatElevation(activePoint.altitude, unitSystem).formatted}
+                    {tr('elevation')}: {formatElevation(activePoint.altitude, unitSystem).formatted}
                   </div>
                 )}
                 {/* Zone indicators */}
@@ -1829,7 +1833,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                     const currentZone = getPaceZone(paceSeconds, powerZones, unitSystem);
                     return (
                       <div>
-                        <div className="text-xs font-semibold text-gray-700 mb-1">Pace zone</div>
+                        <div className="text-xs font-semibold text-gray-700 mb-1">{tr('ch.paceZone')}</div>
                         <div className="flex items-center gap-1">
                           {Array.from({ length: 5 }).map((_, i) => {
                             const zone = powerZones[`zone${i + 1}`];
@@ -1843,7 +1847,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                               <div
                                 key={i}
                                 className={`w-3 h-3 rounded ${currentZone === i + 1 ? 'bg-green-600 border-2 border-green-800' : 'bg-gray-200 border border-gray-300'}`}
-                                title={`Zone ${i + 1}: ${formatPace(zoneMax, unitSystem)} - ${formatPace(zoneMin, unitSystem)}`}
+                                title={`${tr('watch.zone')} ${i + 1}: ${formatPace(zoneMax, unitSystem)} - ${formatPace(zoneMin, unitSystem)}`}
                               />
                             );
                           })}
@@ -1853,7 +1857,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                   })()}
                   {isCycling && powerZones && activePoint.power > 0 && (
                     <div>
-                      <div className="text-xs font-semibold text-gray-700 mb-1">Power zone</div>
+                      <div className="text-xs font-semibold text-gray-700 mb-1">{tr('ch.powerZone')}</div>
                       <div className="flex items-center gap-1">
                         {Array.from({ length: 5 }).map((_, i) => {
                           const zone = getPowerZone(activePoint.power, powerZones);
@@ -1861,7 +1865,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                             <div
                               key={i}
                               className={`w-3 h-3 rounded ${zone === i + 1 ? 'bg-purple-600 border-2 border-purple-800' : 'bg-gray-200 border border-gray-300'}`}
-                              title={`Zone ${i + 1}: ${powerZones[`zone${i + 1}`]?.min || 0}-${powerZones[`zone${i + 1}`]?.max === Infinity ? '∞' : powerZones[`zone${i + 1}`]?.max || 0} W`}
+                              title={`${tr('watch.zone')} ${i + 1}: ${powerZones[`zone${i + 1}`]?.min || 0}-${powerZones[`zone${i + 1}`]?.max === Infinity ? '∞' : powerZones[`zone${i + 1}`]?.max || 0} W`}
                             />
                           );
                         })}
@@ -1870,7 +1874,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                   )}
                   {hrZones && activePoint.heartRate > 0 && (
                     <div>
-                      <div className="text-xs font-semibold text-gray-700 mb-1">Heart rate</div>
+                      <div className="text-xs font-semibold text-gray-700 mb-1">{tr('ch.heartRate')}</div>
                       <div className="flex items-center gap-1">
                         {Array.from({ length: 5 }).map((_, i) => {
                           const zone = getHeartRateZone(activePoint.heartRate, hrZones);
@@ -1878,7 +1882,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                             <div
                               key={`hr-zone-${i + 1}`}
                               className={`w-3 h-3 rounded ${zone === i + 1 ? 'bg-red-500 border-2 border-red-700' : 'bg-gray-200 border border-gray-300'}`}
-                              title={`Zone ${i + 1}: ${hrZones[`zone${i + 1}`]?.min || 0}-${hrZones[`zone${i + 1}`]?.max === Infinity ? '∞' : hrZones[`zone${i + 1}`]?.max || 0} bpm`}
+                              title={`${tr('watch.zone')} ${i + 1}: ${hrZones[`zone${i + 1}`]?.min || 0}-${hrZones[`zone${i + 1}`]?.max === Infinity ? '∞' : hrZones[`zone${i + 1}`]?.max || 0} bpm`}
                             />
                           );
                         })}

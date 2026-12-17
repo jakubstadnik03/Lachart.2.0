@@ -16,6 +16,7 @@ import {
   SPORT_LABELS,
   SPORT_ICON_COLORS,
 } from '../../utils/zoneSportStats';
+import { useTranslation } from '../../i18n';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -29,12 +30,12 @@ import {
  * behind the partial one, the ragged edge does not show.
  */
 const PERIODS = [
-  { label: 'Wk',      week: 0  },   // this week (Mon–Sun)
-  { label: 'Last wk', week: -1 },   // previous week
-  { label: '1m',      days: 30 },
-  { label: '3m',      months: 3  },
-  { label: '6m',      months: 6  },
-  { label: '12m',     months: 12 },
+  { label: 'Wk',      labelKey: 'zoneDist.periods.wk',     week: 0  },   // this week (Mon–Sun)
+  { label: 'Last wk', labelKey: 'zoneDist.periods.lastWk', week: -1 },   // previous week
+  { label: '1m',      labelKey: 'zoneDist.periods.m1',     days: 30 },
+  { label: '3m',      labelKey: 'zoneDist.periods.m3',     months: 3  },
+  { label: '6m',      labelKey: 'zoneDist.periods.m6',     months: 6  },
+  { label: '12m',     labelKey: 'zoneDist.periods.m12',    months: 12 },
 ];
 
 /** Returns { startDate, endDate } for week offset 0 (this week) or -1 (last week). */
@@ -157,11 +158,11 @@ function getZoneBoundaries(months, accessor) {
 /** Classify pcts into a training-type label. */
 function getDistLabel(pcts) {
   const z1 = pcts[1] || 0, z2 = pcts[2] || 0, z3 = pcts[3] || 0, z4 = pcts[4] || 0, z5 = pcts[5] || 0;
-  if (z1 + z5 >= 75) return { label: 'Polarized',       cls: 'text-indigo-600 bg-indigo-50' };
-  if (z2 >= 55)       return { label: 'Zone 2 Focus',    cls: 'text-green-600 bg-green-50' };
+  if (z1 + z5 >= 75) return { labelKey: 'zoneDist.polarized',       cls: 'text-indigo-600 bg-indigo-50' };
+  if (z2 >= 55)       return { labelKey: 'zoneDist.zone2Focus',      cls: 'text-green-600 bg-green-50' };
   if (z1 > z2 && z2 > z3 && z3 > 0)
-                      return { label: 'Pyramidal',       cls: 'text-amber-600 bg-amber-50' };
-  if (z3 + z4 >= 45)  return { label: 'Threshold-heavy', cls: 'text-orange-600 bg-orange-50' };
+                      return { labelKey: 'zoneDist.pyramidal',       cls: 'text-amber-600 bg-amber-50' };
+  if (z3 + z4 >= 45)  return { labelKey: 'zoneDist.thresholdHeavy',  cls: 'text-orange-600 bg-orange-50' };
   return null;
 }
 
@@ -217,6 +218,8 @@ const SPORT_TAB_TO_PROFILE = { bike: 'cycling', run: 'running', swim: 'swimming'
 
 export default function ZoneDistributionChart({ selectedAthleteId = null, activities = null, userProfile = null }) {
   const { user } = useAuth();
+  // `tr`: zone times below are called `t`.
+  const { t: tr } = useTranslation('dashboardCharts');
   const [period, setPeriod]           = useState('3m');
   const [sport, setSport]             = useState('bike'); // 'bike' | 'run' | 'swim' | 'all'
   const [metric, setMetric]           = useState('power'); // 'power' | 'hr' | 'pace'
@@ -646,9 +649,14 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
           [fallbackKey]: any ? null
             : res?.hasZones === false
               ? (res?.reason === 'no-sessions'
-                ? 'No sessions in this period.'
-                : `No ${metric === 'hr' ? 'heart rate' : 'power or pace'} zones set for ${sport === 'all' ? 'these sports' : sport} — a lactate test sets them.`)
-              : 'Nothing recorded in this period that could be placed in a zone.',
+                ? ['zoneDist.noSessions']
+                : [
+                  sport === 'all'
+                    ? (metric === 'hr' ? 'zoneDist.noHrZonesAll' : 'zoneDist.noPowerZonesAll')
+                    : (metric === 'hr' ? 'zoneDist.noHrZones' : 'zoneDist.noPowerZones'),
+                  sport,
+                ])
+              : ['zoneDist.nothingPlaceable'],
         }));
       })
       .catch(() => { /* nothing to add — the empty state stands */ });
@@ -688,7 +696,13 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
   };
 
   // ── Tooltip ───────────────────────────────────────────────────────────────
-  const metricLabel = metric === 'power' ? 'Power' : metric === 'pace' ? 'Pace' : 'HR';
+  const metricLabel = metric === 'power' ? tr('common:metrics.power') : metric === 'pace' ? tr('common:metrics.pace') : tr('common:metrics.hr');
+  // Stored as [key, sport] so it follows the language instead of freezing in one.
+  const fallbackNoteText = (note) => (
+    Array.isArray(note)
+      ? tr(note[0], note[1] ? { sport: tr(`sportInline.${note[1]}`, { defaultValue: note[1] }) } : undefined)
+      : note
+  );
 
   const buildTooltipContent = (zone) => {
     const t   = effectiveZoneTimes[zone.zone] || 0;
@@ -698,11 +712,11 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
       <div className="space-y-1">
         <div className="flex items-center gap-1.5 mb-1">
           <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: zone.color }} />
-          <span className="font-semibold text-gray-900">{zone.label} · {zone.name}</span>
+          <span className="font-semibold text-gray-900">{zone.label} · {tr(`zoneNames.z${zone.zone}`)}</span>
         </div>
         {rng && <div className="text-gray-500 text-[13px]">{metricLabel}: {rng}</div>}
-        <div className="text-gray-800 font-medium">Time: {fmtDur(t)}</div>
-        <div className="text-gray-500">Share: {pct.toFixed(1)}%</div>
+        <div className="text-gray-800 font-medium">{tr('zoneDist.time', { value: fmtDur(t) })}</div>
+        <div className="text-gray-500">{tr('zoneDist.share', { value: pct.toFixed(1) })}</div>
       </div>
     );
   };
@@ -725,38 +739,38 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
       {/* ── Header + controls ── */}
       <div className="mb-1.5 flex flex-shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <h3 className="text-sm font-semibold text-gray-800">Zone Distribution</h3>
+          <h3 className="text-sm font-semibold text-gray-800">{tr('zoneDist.title')}</h3>
           {distLabel && (
             <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${distLabel.cls}`}>
-              {distLabel.label}
+              {tr(distLabel.labelKey)}
             </span>
           )}
           {hasData && (
             <>
               <span className="text-[10px] text-gray-500">
-                <span className="font-semibold text-gray-700">{fmtDur(effectiveTotalSecs)}</span>{sessions > 0 ? ` · ${sessions} sess` : ''}
+                <span className="font-semibold text-gray-700">{fmtDur(effectiveTotalSecs)}</span>{sessions > 0 ? ` · ${tr('zoneDist.sessShort', { n: sessions })}` : ''}
                 {usingFallback && !serverFbHas && clientZones?.estimatedPct >= 50 && (
                   <span
                     className="ml-1 text-amber-600"
-                    title="These sessions have no laps stored, so each is counted whole at its average — a hard session lands in one zone rather than across several."
+                    title={tr('zoneDist.estimatedHint')}
                   >
-                    · estimated
+                    · {tr('zoneDist.estimated')}
                   </span>
                 )}
                 {usingFallback && !serverFbHas && clientZones && clientZones.estimatedPct < 50 && (
                   <span
                     className="ml-1 text-gray-400"
-                    title="Read from each session's laps. The per-second traces give a finer split; they are still being fetched from Strava."
+                    title={tr('zoneDist.fromLapsHint')}
                   >
-                    · from laps
+                    · {tr('zoneDist.fromLaps')}
                   </span>
                 )}
                 {fallbackProgress[fallbackKey] > 0 && (
                   <span
                     className="ml-1 text-gray-400"
-                    title="Strava sends these a few per page load, so this sharpens each time you come back."
+                    title={tr('zoneDist.tracesHint')}
                   >
-                    · {fallbackProgress[fallbackKey]} traces still loading
+                    · {tr('zoneDist.tracesLoading', { n: fallbackProgress[fallbackKey] })}
                   </span>
                 )}
               </span>
@@ -781,7 +795,7 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
                   : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              {p.label}
+              {tr(p.labelKey)}
             </button>
           ))}
         </div>
@@ -796,7 +810,7 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
               sport === 'all' ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
-            All
+            {tr('filters.all')}
           </button>
         )}
         {availableSports.map((key) => {
@@ -812,7 +826,7 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
               }`}
             >
               <SportGlyph sport={key} size={12} color={active ? '#fff' : tint} />
-              {SPORT_LABELS[key] || key}
+              {tr(`sportShort.${key}`, { defaultValue: SPORT_LABELS[key] || key })}
             </button>
           );
         })}
@@ -825,7 +839,7 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
                   metric === 'power' ? 'bg-purple-100 text-purple-700' : 'text-gray-400 hover:text-gray-600'
                 }`}
               >
-                Power
+                {tr('common:metrics.power')}
               </button>
             )}
             {(sport === 'run' || sport === 'swim') && (
@@ -835,7 +849,7 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
                   metric === 'pace' ? 'bg-green-100 text-green-700' : 'text-gray-400 hover:text-gray-600'
                 }`}
               >
-                Pace
+                {tr('common:metrics.pace')}
               </button>
             )}
             <button
@@ -844,7 +858,7 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
                 metric === 'hr' ? 'bg-red-100 text-red-700' : 'text-gray-400 hover:text-gray-600'
               }`}
             >
-              HR
+              {tr('common:metrics.hr')}
             </button>
           </div>
         )}
@@ -859,14 +873,14 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
 
         ) : !hasData ? (
           <div className="flex flex-col items-center justify-center py-4 text-center">
-            <p className="text-[11px] font-medium text-gray-600">No zone data for this period</p>
+            <p className="text-[11px] font-medium text-gray-600">{tr('zoneDist.noData')}</p>
             <p className="mt-0.5 max-w-[220px] text-[10px] text-gray-400">
               {!allLoaded
-                ? 'Loading…'
-                : (fallbackNote[fallbackKey]
+                ? tr('common:status.loading')
+                : (fallbackNoteText(fallbackNote[fallbackKey])
                   || (sport === 'bike'
-                    ? 'Upload FIT files with power data.'
-                    : 'Record sessions with HR data.'))}
+                    ? tr('zoneDist.uploadFit')
+                    : tr('zoneDist.recordHr')))}
             </p>
           </div>
 
@@ -925,7 +939,7 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
                   {isExpanded && (
                     <div className="mb-0.5 ml-[78px] mr-[48px] flex items-center gap-1.5 rounded-md border border-gray-100 bg-white px-2 py-1 text-[10px] text-gray-600 shadow-sm">
                       <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: zone.color }} />
-                      <span className="text-gray-500">Avg {metricLabel}:</span>
+                      <span className="text-gray-500">{tr('zoneDist.avgMetric', { metric: metricLabel })}</span>
                       <span className="font-semibold text-gray-800">
                         {hasAvg ? formatAvg(avg) : '—'}
                       </span>
@@ -939,7 +953,7 @@ export default function ZoneDistributionChart({ selectedAthleteId = null, activi
       </div>
 
       {loading && hasData && (
-        <div className="mt-1 text-center text-[10px] text-gray-400">Updating…</div>
+        <div className="mt-1 text-center text-[10px] text-gray-400">{tr('zoneDist.updating')}</div>
       )}
     </motion.div>
   );

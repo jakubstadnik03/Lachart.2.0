@@ -1,0 +1,442 @@
+{
+  "store": {
+    "renews": "{{price}}/měsíc, obnovuje se automaticky, dokud předplatné nezrušíte.",
+    "renewsAfterTrial": "{{price}}/měsíc, obnovuje se automaticky, dokud předplatné nezrušíte. Platba proběhne po {{days}}denní zkušební verzi zdarma.",
+    "restore": "Obnovit nákupy",
+    "restoring": "Obnovuji…",
+    "terms": "Podmínky",
+    "privacy": "Soukromí",
+    "perMonth": " / měsíc",
+    "trialFirst": "Nejdřív {{days}} dní zdarma · zrušit lze kdykoli",
+    "openingStore": "Otevírám App Store…",
+    "confirming": "Potvrzuji…",
+    "subscribe": "Předplatit"
+  },
+  "iosLaunch": {
+    "badge": "Právě vyšlo",
+    "title": "LaChart je v App Storu",
+    "intro": "Vaše aplikace pro iPhone je venku. Dnešní trénink, widget Forma / Kondice / Únava, synchronizace s Apple Health a push oznámení — zdarma, se stejným účtem.",
+    "introNamed": "{{name}}, vaše aplikace pro iPhone je venku. Dnešní trénink, widget Forma / Kondice / Únava, synchronizace s Apple Health a push oznámení — zdarma, se stejným účtem.",
+    "imageAlt": "Přehled LaChart v iOS",
+    "features": {
+      "widget": "Widget Forma / Kondice / Únava na ploše",
+      "today": "Dnešní plánované i odjeté tréninky na jeden pohled",
+      "health": "Synchronizace s Apple Health — TF, vzdálenost, tréninková zátěž",
+      "push": "Push připomínky laktátového testu"
+    },
+    "download": "Stáhnout z App Storu",
+    "later": "Možná později",
+    "footnote": "Vyžaduje iOS 16+ · Zdarma · Přihlaste se svým stávajícím účtem LaChart."
+  },
+  "paywall": {
+    "title": "Vítejte v LaChart!",
+    "titleNamed": "Vítejte v LaChart, {{name}}!",
+    "lead": "Vyberte si plán a začněte. Vyzkoušejte plán Sportovec nebo Trenér <b>2 týdny zdarma</b> — dnes nic neplatíte, zrušit lze kdykoli.",
+    "plans": {
+      "athleteName": "Athlete",
+      "athleteTagline": "Pro ty, kdo to s tréninkem myslí vážně",
+      "coachName": "Coach",
+      "coachTagline": "Pro trenéry a týmy"
+    },
+    "mostPopular": "Nejoblíbenější",
+    "free": "Zdarma",
+    "forTwoWeeks": "na 2 týdny",
+    "thenPrice": "potom {{price}} / měsíc",
+    "redirecting": "Přesměrovávám…",
+    "tryPlan": "Vyzkoušet plán {{plan}} 2 týdny zdarma",
+    "checkoutError": "Platbu se nepodařilo zahájit",
+    "continueFree": "Pokračovat s plánem zdarma",
+    "upgradeHint": "Na vyšší plán můžete přejít kdykoli v Nastavení → Předplatné."
+  },
+  "welcome": {
+    "title": "Vítejte v LaChart",
+    "by": "vytvořil Jakub Stádník",
+    "introLong": "Dobrý den! Jsem Jakub Stádník. LaChart je můj malý srdeční projekt, který sportovcům pomáhá analyzovat laktátovou křivku a přehledně zobrazit hodnoty z testu v grafu. Aplikace se stále aktivně vyvíjí, takže některé části ještě nemusí být dokonalé.",
+    "introShort": "Dobrý den! Jsem Jakub Stádník. Tahle aplikace pomáhá sportovcům analyzovat laktátovou křivku. Stále se vyvíjí, takže některé části ještě nemusí být dokonalé.",
+    "feedbackLong": "Pokud něco nefunguje podle očekávání nebo máte nápad, jak LaChart vylepšit, budu rád, když se ozvete. Vaše zpětná vazba mi opravdu pomáhá rozhodnout, co zlepšit dřív.",
+    "feedbackShort": "Pokud něco nefunguje nebo máte nápad, budu rád, když se ozvete.",
+    "support": "<b>Líbí se vám LaChart?</b> Pokud vám aplikace pomáhá, můžete podpořit její vývoj:",
+    "supportCta": "Podpořit na Buy Me a Coffee",
+    "thanks": "Děkuji, že LaChart zkoušíte, a ať vás objevování vlastních dat baví!",
+    "nameLabel": "Jméno (nepovinné)",
+    "namePlaceholder": "Vaše jméno",
+    "emailLabel": "E-mail (nepovinné)",
+    "emailPlaceholder": "E-mail pro odpověď (nepovinné)",
+    "messageLabel": "Zpráva *",
+    "messagePlaceholder": "Vaše zpětná vazba...",
+    "sending": "Odesílám…",
+    "sent": "Zpětná vazba odeslána! Děkuji",
+    "sendFailed": "Zpětnou vazbu se nepodařilo odeslat. Zkuste to později nebo napište e-mail."
+  },
+  "coachUseCase": {
+    "title": "K čemu budete LaChart používat?",
+    "lead": "Rozhoduje to jen o tom, kam vás pustíme nejdřív — v menu zůstává všechno tak jako tak.",
+    "testing": {
+      "title": "Testuji lidi",
+      "body": "Stupňované testy pro klienty — křivka, prahy a PDF, které jim předáte.",
+      "aside": "Žádné zařízení k připojení. Hlavní je test."
+    },
+    "coaching": {
+      "title": "Trénuji sportovce",
+      "body": "Plánujte jim týdny a sledujte, co skutečně odtrénovali.",
+      "aside": "Jejich Strava nebo Garmin se synchronizuje sama."
+    },
+    "later": "Rozhodnu se později"
+  },
+  "stravaModal": {
+    "title": "Připojit Stravu",
+    "heading": "Připojte svůj účet Strava",
+    "lead": "Synchronizujte aktivity ze Stravy a LaChart bude vaše tréninková data sledovat automaticky.",
+    "unlock": "Co tím získáte:",
+    "features": {
+      "import": "<b>Automatický import aktivit:</b> Všechny běhy, jízdy i plavání se synchronizují samy",
+      "recommendations": "<b>Chytrá doporučení testů:</b> Protokoly laktátového testu na míru podle vašich dat ze Stravy",
+      "progress": "<b>Sledování pokroku:</b> Uvidíte, jak se vaše výkonnost v čase vyvíjí a zlepšuje",
+      "load": "<b>Analýza tréninkové zátěže:</b> TSS, forma a kondice se sledují automaticky",
+      "profile": "<b>Synchronizace profilu:</b> Profilová fotka se automaticky převezme ze Stravy"
+    },
+    "tip": "<b>💡 Tip:</b> Připojení Stravy zabere jen 30 sekund a analýza vašeho tréninku díky němu bude mnohem úplnější!",
+    "skip": "Zatím přeskočit",
+    "connecting": "Připojuji...",
+    "connect": "Připojit Stravu",
+    "connectFailed": "Připojení ke Stravě se nepodařilo zahájit"
+  },
+  "tourNav": {
+    "skip": "Přeskočit prohlídku"
+  },
+  "coachTour": {
+    "welcome": {
+      "title": "Vítejte, trenére",
+      "body": "Tady je celý váš postup: pozvěte sportovce, aby si propojili účet a Stravu, sledujte všechny jejich tréninky, plánujte tréninky v kalendáři, dělejte laktátové testy a sdílejte PDF reporty s vlastní značkou. Pokračujte tlačítkem Další, nebo prohlídku kdykoli přeskočte."
+    },
+    "addAthlete": {
+      "title": "Přidejte sportovce",
+      "body": "Tlačítkem pro přidání nového sportovce vytvoříte profil, nebo pozvěte stávajícího sportovce e-mailem. Jakmile žádost přijme a připojí Stravu, všechny jeho tréninky a testy se vám začnou synchronizovat."
+    },
+    "selectAthlete": {
+      "title": "Vyberte sportovce",
+      "bodyMobile": "Otevřete menu (☰ vlevo nahoře) a klepněte na sportovce — načte se jeho Přehled, Trénink a Testování. Jakmile si ve svém Nastavení → Integrace připojí Stravu, uvidíte tady každou jeho aktivitu.",
+      "body": "Klikněte na sportovce — načte se jeho Přehled, Trénink a Testování. Jakmile si ve svém Nastavení → Integrace připojí Stravu, uvidíte tady každou jeho aktivitu."
+    },
+    "newTesting": {
+      "title": "Nový test",
+      "body": "Zapněte tento přepínač (nebo stiskněte Další) a otevře se pracovní plocha pro nový test. U každého stupně zadáte výkon nebo tempo, TF a laktát a test uložíte."
+    },
+    "createTest": {
+      "title": "Vytvoření testu",
+      "body": "Vlevo: laktátová křivka v reálném čase. Vpravo: formulář a tabulka měření. Nejdřív vyplňte údaje o testu, potom přidejte jeden řádek za každý stupeň protokolu."
+    },
+    "liveCurve": {
+      "title": "Živá křivka",
+      "body": "Graf se aktualizuje, jak zadáváte platné řádky (výkon nebo tempo + laktát). Podivné body tak odhalíte ještě před uložením."
+    },
+    "testDetails": {
+      "title": "Údaje o testu",
+      "body": "Nastavte název, sport, klidový laktát (povinný), datum a váhu. U běhu a plavání tu můžete přepnout tempo / rychlost a jednotky."
+    },
+    "rows": {
+      "title": "Řádky měření",
+      "body": "Každý řádek je jeden stupeň po zahřátí: výkon nebo tempo, tepová frekvence, laktát (a volitelně RPE, glukóza, VO₂, pokud si sloupce zapnete)."
+    },
+    "addInterval": {
+      "title": "Přidat interval",
+      "body": "Za každý nový stupeň zátěže přidejte řádek. Chyby odstraníte ikonou koše v posledním sloupci."
+    },
+    "saveTest": {
+      "title": "Uložit test",
+      "body": "Až bude protokol kompletní, test uložte. Objeví se mezi předchozími testy; po otevření uvidíte prahy a můžete report poslat e-mailem nebo stáhnout PDF."
+    },
+    "testList": {
+      "title": "Předchozí testy",
+      "body": "Otevřete uložený test a zobrazí se laktátová křivka a prahy."
+    },
+    "share": {
+      "title": "Sdílejte se sportovcem",
+      "body": "V zobrazení křivky pošlete výsledky e-mailem nebo stáhněte PDF, aby se report dostal ke sportovci. Vyzkoušet to můžete na kterémkoli uloženém testu."
+    },
+    "emailPdf": {
+      "title": "E-mail a PDF",
+      "body": "Tyto akce pracují s křivkou, která je právě na obrazovce. Pokud je nevidíte, otevřete nejdřív test ze seznamu a tento krok pak spusťte znovu z Nastavení."
+    },
+    "branding": {
+      "title": "PDF reporty s vaší značkou",
+      "body": "V Nastavení → Branding nahrajte vlastní logo a nastavte název studia / titulek reportu a barvu značky. Každé exportované PDF testu pak sportovci přijde jako report s vaší značkou."
+    },
+    "plan": {
+      "title": "Plánujte tréninky v kalendáři",
+      "body": "V plánovači tréninků sestavte strukturovaný trénink (zahřátí, intervaly s cílovými zónami, zklidnění) a umístěte ho na libovolný den v tréninkovém kalendáři — u každého sportovce pak porovnáte plán se skutečností."
+    },
+    "analyze": {
+      "title": "Rozeberte každý trénink",
+      "body": "V sekci Trénink si projdete jakýkoli trénink: synchronizovaný výkon, tepovou frekvenci, tempo a převýšení, automaticky rozpoznané intervaly, výkonový profil sportovce a průměry úseku, který si v grafu označíte tažením."
+    },
+    "form": {
+      "title": "Sledujte formu a kondici",
+      "body": "Přehled vykresluje CTL, ATL a TSB (kondice, únava, forma) z každého zaznamenaného tréninku, takže vidíte, kdy sportovec vrcholí a kdy potřebuje ubrat."
+    },
+    "done": {
+      "title": "Máte hotovo",
+      "body": "To je celý postup. Prohlídku můžete kdykoli spustit znovu v Nastavení → Profil → Prohlídka aplikace."
+    }
+  },
+  "athleteTour": {
+    "welcome": {
+      "title": "Vítejte v LaChart",
+      "body": "Připojíme Stravu (nepovinné, ale doporučené), potom si v Testování ukážeme demo nebo nový test a nakonec sdílení výsledků. Sledujte zvýraznění a tam, kde je to naznačeno, klikejte na skutečná tlačítka."
+    },
+    "strava": {
+      "title": "Připojte Stravu",
+      "body": "Klikněte na Připojit a povolte přístup pro LaChart. Pokud chcete nové aktivity importovat samy, zapněte automatickou synchronizaci. Chcete-li to zatím přeskočit, stiskněte Další."
+    },
+    "newTesting": {
+      "title": "Nový test",
+      "body": "Zapněte tento přepínač (nebo stiskněte Další) a vytvořte stupňovaný laktátový test. Můžete to také přeskočit a později otevřít starší test ze seznamu níže."
+    },
+    "createTest": {
+      "title": "Vytvoření testu",
+      "body": "Vlevo: náhled křivky v reálném čase. Vpravo: formulář a tabulka. Postupujte shora dolů: údaje → řádky → Uložit test."
+    },
+    "liveCurve": {
+      "title": "Živá křivka",
+      "body": "Graf se skládá, jak přidáváte stupně s výkonem (nebo tempem) a hodnotami laktátu."
+    },
+    "testDetails": {
+      "title": "Údaje o testu",
+      "body": "Název, sport a klidový laktát jsou povinné. Datum a váhu doplňte pro vlastní evidenci."
+    },
+    "rows": {
+      "title": "Tabulka stupňů",
+      "body": "Za každý stupeň zadejte jeden řádek: intenzita (W nebo tempo), TF, laktát v krvi. Volitelně: sloupce RPE, glukóza, VO₂."
+    },
+    "addInterval": {
+      "title": "Přidat interval",
+      "body": "Klepněte sem u každého nového stupně. Pokud potřebujete protokol opravit, smažte řádek ikonou koše."
+    },
+    "saveTest": {
+      "title": "Uložit test",
+      "body": "Test se uloží k vašemu účtu a objeví se v seznamu níže. Ze zobrazení křivky ho pak můžete sdílet e-mailem nebo jako PDF."
+    },
+    "testList": {
+      "title": "Předchozí testy",
+      "body": "Tady vyberte test a otevře se laktátová křivka, zóny a možnosti exportu."
+    },
+    "share": {
+      "title": "Sdílejte výsledky",
+      "body": "U otevřeného testu pošlete výsledky e-mailem nebo stáhněte PDF přímo z karty s křivkou. Tak si report archivujete a sdílíte vy nebo váš trenér."
+    },
+    "emailPdf": {
+      "title": "E-mail a PDF",
+      "body": "Vyzkoušejte je, když je zobrazený nějaký test. Pokud je tento krok prázdný, otevřete test ze seznamu výše, nebo prohlídku dokončete tlačítkem Další."
+    },
+    "analyze": {
+      "title": "Připojte Stravu a analyzujte",
+      "body": "Připojte Stravu (Nastavení → Integrace) nebo nahrajte soubor FIT a aktivity se naimportují samy. V sekci Trénink si projdete výkon, TF, tempo, svůj výkonový profil a průměry úseku, který si v grafu označíte tažením."
+    },
+    "plan": {
+      "title": "Plánujte a jezděte tréninky",
+      "body": "Sestavte trénink v plánovači, naplánujte ho v tréninkovém kalendáři a absolvujte ho naživo s pokyny krok za krokem a cílovými zónami — v telefonu nebo v prohlížeči."
+    },
+    "form": {
+      "title": "Sledujte formu a kondici",
+      "body": "Přehled vykresluje kondici, únavu a formu (CTL / ATL / TSB) z každého tréninku, takže si nejlepší výkony načasujete a vyhnete se přetrénování."
+    },
+    "done": {
+      "title": "Hotovo",
+      "body": "To je celá prohlídka. Kdykoli ji můžete spustit znovu v Nastavení → Profil → Prohlídka aplikace."
+    }
+  },
+  "steps": {
+    "profile": "Profil",
+    "units": "Jednotky",
+    "connect": "Připojit data",
+    "zones": "Tréninkové zóny",
+    "athletes": "Sportovci",
+    "test": "První test",
+    "optional": "Nepovinné"
+  },
+  "setupSteps": {
+    "profile": "Váš profil",
+    "preferences": "Předvolby",
+    "zones": "Tréninkové zóny",
+    "connect": "Připojit data"
+  },
+  "setup": {
+    "stepOf": "Krok {{current}} z {{total}}",
+    "stepOfLabel": "Krok {{current}} z {{total}} · {{label}}",
+    "skip": "Přeskočit",
+    "kicker": "Nastavení",
+    "welcome": "Vítejte v LaChart 👋",
+    "skipSetup": "Přeskočit nastavení",
+    "continueArrow": "Pokračovat →",
+    "nameRequired": "Zadejte jméno"
+  },
+  "profile": {
+    "title": "Řekněte nám něco o sobě",
+    "lead": "Díky základním údajům vám LaChart přizpůsobíme",
+    "iAm": "Jsem",
+    "athlete": "Sportovec",
+    "coach": "Trenér",
+    "firstName": "Jméno *",
+    "firstNamePlaceholder": "Jan",
+    "lastName": "Příjmení",
+    "lastNamePlaceholder": "Novák",
+    "dateOfBirth": "Datum narození",
+    "gender": "Pohlaví",
+    "genderOther": "Jiné",
+    "height": "Výška (cm)",
+    "weight": "Váha (kg)",
+    "sport": "Hlavní sport",
+    "selectSport": "Vyberte sport…",
+    "save": "Uložit profil →"
+  },
+  "sports": {
+    "cycling": "Kolo",
+    "running": "Běh",
+    "swimming": "Plavání",
+    "triathlon": "Triatlon",
+    "rowing": "Veslování",
+    "other": "Jiný"
+  },
+  "units": {
+    "title": "Předvolby",
+    "lead": "Jednotky a způsob, jakým chcete trénink měřit",
+    "distance": "Vzdálenost",
+    "metric": "Metrické",
+    "metricSub": "km, metry",
+    "imperial": "Imperiální",
+    "imperialSub": "míle, stopy",
+    "weight": "Váha",
+    "kilograms": "Kilogramy",
+    "pounds": "Libry",
+    "pace": "Běžecké tempo",
+    "paceMinKmSub": "např. 4:30 /km",
+    "paceKmhSub": "např. 13,3 km/h",
+    "exertion": "Vnímané úsilí",
+    "rpe": "RPE 1–10",
+    "rpeSub": "Jednoduchá škála",
+    "borg": "Borg 6–20",
+    "borgSub": "Vědecká",
+    "zonesBasedOn": "Zóny podle",
+    "lactate": "Laktát LT1/LT2",
+    "lactateSub": "Doporučeno",
+    "hrmax": "% max. TF",
+    "hrmaxSub": "Klasika",
+    "ftp": "FTP / výkon",
+    "saveContinue": "Uložit a pokračovat →"
+  },
+  "connect": {
+    "title": "Připojte svá tréninková data",
+    "lead": "Aktivity se budou synchronizovat automaticky",
+    "connectedTitle": "Strava je už připojená ✓",
+    "connectedBody": "Vaše aktivity se synchronizují automaticky",
+    "cardTitle": "Strava nebo Garmin",
+    "cardBody": "Tréninky, kola a data o tepové frekvenci se z vašeho účtu importují automaticky",
+    "redirecting": "Přesměrovávám…",
+    "strava": "Připojit Stravu",
+    "garmin": "Připojit Garmin",
+    "skip": "Zatím přeskočit"
+  },
+  "zones": {
+    "invalid": "Zadejte platné LT1 a LT2 (LT1 musí být nižší než LT2)",
+    "title": "Vytvořte tréninkové zóny",
+    "lead": "Zadejte LT1 a LT2 a zóny se spočítají samy",
+    "thresholds": "Prahy ({{unit}})",
+    "hrOptional": "TF (bpm) — nepovinné",
+    "max": "Max",
+    "powerZones": "Výkonové zóny ({{unit}})",
+    "recalculate": "Přepočítat",
+    "hrZones": "Zóny TF (bpm)",
+    "confirmSave": "Potvrdit a uložit",
+    "generate": "Vytvořit zóny",
+    "skipLater": "Přeskočit — zóny nastavím později"
+  },
+  "athletes": {
+    "addFailed": "Sportovce se nepodařilo přidat",
+    "addedTitle": "Sportovec přidán!",
+    "addedBody": "Další sportovce přidáte na stránce Sportovci.",
+    "addMore": "Přidat další sportovce",
+    "title": "Přidejte prvního sportovce",
+    "lead": "Pozvěte sportovce do svého týmu",
+    "email": "E-mail (pro pozvánku)",
+    "emailPlaceholder": "sportovec@email.cz",
+    "inviteHint": "Pozvánka do vašeho týmu mu přijde e-mailem",
+    "add": "Přidat sportovce →",
+    "skipLater": "Přeskočit — sportovce přidám později"
+  },
+  "firstTest": {
+    "title": "Vytvořte svůj první test",
+    "leadCoach": "Udělejte se sportovcem laktátový test a získejte přesné tréninkové zóny",
+    "leadAthlete": "Laktátový test vám dá přesné tréninkové zóny na míru",
+    "cardTitle": "Test laktátového prahu",
+    "cardSub": "Protokol, který vás vede krok za krokem",
+    "powerZones": "Výkonové zóny",
+    "hrZones": "Zóny TF",
+    "start": "Začít první test",
+    "later": "Udělám to později"
+  },
+  "visual": {
+    "lactateCurve": "Laktátová křivka",
+    "lt1Power": "Výkon na LT1",
+    "lt2Power": "Výkon na LT2",
+    "zoneNames": {
+      "recovery": "Aktivní regenerace",
+      "aerobicBase": "Aerobní základ",
+      "endurance": "Vytrvalost",
+      "tempo": "Tempo",
+      "threshold": "Práh",
+      "vo2max": "VO2max"
+    },
+    "stepTest": "Stupňovaný test",
+    "stepCount_one": "{{count}} stupeň",
+    "stepCount_few": "{{count}} stupně",
+    "stepCount_many": "{{count}} stupně",
+    "stepCount_other": "{{count}} stupňů",
+    "watts": "Watty",
+    "rideName": "Prahová jízda",
+    "avgPower": "Prům. výkon",
+    "avgHr": "Prům. TF",
+    "segment": "Úsek",
+    "formFitness": "Forma a kondice",
+    "reportTitle": "Report z laktátového testu",
+    "sendReport": "Poslat PDF report sportovci",
+    "yourAthletes": "Vaši sportovci",
+    "activeCount": "{{count}} aktivní"
+  },
+  "slides": {
+    "welcome": {
+      "label": "Vítejte",
+      "title": "Věda o\nvytrvalostním výkonu",
+      "subtitle": "Profesionální testování laktátového prahu pro trenéry i sportovce — s přesností sportovní laboratoře, přímo v kapse."
+    },
+    "stepTesting": {
+      "label": "Stupňovaný test",
+      "title": "Stupňovaný test\nza pár minut",
+      "subtitle": "U každého stupně zadejte výkon, laktát a tepovou frekvenci. LaChart proloží křivku a LT1 a LT2 najde automaticky."
+    },
+    "zones": {
+      "label": "Tréninkové zóny",
+      "title": "Zóny ze skutečných\nlaktátových dat",
+      "subtitle": "Zapomeňte na obecné vzorce podle TF. Zóny výkonu, tempa i TF vycházejí přímo z LT1 a LT2 — jen vašich."
+    },
+    "importAnalyze": {
+      "label": "Import a analýza",
+      "title": "Importujte a analyzujte\nkaždý trénink",
+      "subtitle": "Synchronizujte Stravu nebo nahrajte soubor FIT. Projděte si výkon, TF a tempo, svůj výkonový profil a tažením v grafu si přečtěte jakýkoli úsek."
+    },
+    "planTrack": {
+      "label": "Plán a forma",
+      "title": "Plánujte tréninky,\nsledujte formu",
+      "subtitle": "Sestavte trénink v plánovači, absolvujte ho naživo a sledujte, jak s každým tréninkem roste kondice, únava a forma (CTL/ATL/TSB)."
+    },
+    "reports": {
+      "label": "PDF reporty",
+      "title": "Profesionální\nPDF reporty",
+      "subtitle": "Vytvořte kompletní report s laktátovou křivkou, prahy a zónami — a pošlete ho rovnou sportovci."
+    },
+    "coach": {
+      "label": "Trenér",
+      "title": "Celý tým\npod kontrolou",
+      "subtitle": "Sledujte pokrok každého sportovce, porovnávejte testy v čase a hlídejte kondici z jediného trenérského přehledu."
+    }
+  }
+}

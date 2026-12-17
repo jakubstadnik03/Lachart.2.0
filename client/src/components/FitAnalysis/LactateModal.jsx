@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom';
 import { XMarkIcon, BeakerIcon } from '@heroicons/react/24/outline';
 import { updateLactateValues } from '../../services/api';
 import { formatDuration, formatDistance, formatPace } from '../../utils/fitAnalysisUtils';
+import { getFixedT, useTranslation } from '../../i18n';
+
+const tr = getFixedT('training');
 
 /**
  * LactateModal
@@ -17,6 +20,7 @@ import { formatDuration, formatDistance, formatPace } from '../../utils/fitAnaly
  *   onSaved     — (trainingId) => void — called after successful save
  */
 export default function LactateModal({ isOpen, onClose, training, user, onSaved, initialLapIndex = null }) {
+  useTranslation('training'); // re-render on a language change
   const [inputs, setInputs] = useState({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -78,7 +82,7 @@ export default function LactateModal({ isOpen, onClose, training, user, onSaved,
       }, 1200);
     } catch (err) {
       console.error('Error saving lactate:', err);
-      setError('Failed to save. Please try again.');
+      setError(tr('lm.failed'));
     } finally {
       setSaving(false);
     }
@@ -117,10 +121,10 @@ export default function LactateModal({ isOpen, onClose, training, user, onSaved,
               <BeakerIcon className="w-4.5 h-4.5 text-primary" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900">Add Lactate</h2>
+              <h2 className="text-base font-bold text-gray-900">{tr('laps.addLactate')}</h2>
               <p className="text-xs text-gray-400">
-                {laps.length} laps · {filledCount} filled
-                {saved && <span className="text-green-600 font-medium ml-2">✓ Saved!</span>}
+                {tr('lm.filled', { n: laps.length, filled: filledCount })}
+                {saved && <span className="text-green-600 font-medium ml-2">{tr('lm.saved')}</span>}
               </p>
             </div>
           </div>
@@ -135,9 +139,9 @@ export default function LactateModal({ isOpen, onClose, training, user, onSaved,
         {/* Column headers */}
         <div className="grid grid-cols-[2.5rem_1fr_1fr_5rem] gap-2 px-5 py-2 bg-gray-50 border-b border-gray-100 shrink-0">
           <span className="text-[10px] font-semibold text-gray-400 uppercase">#</span>
-          <span className="text-[10px] font-semibold text-gray-400 uppercase">Time / Distance</span>
+          <span className="text-[10px] font-semibold text-gray-400 uppercase">{tr('lm.timeDist')}</span>
           <span className="text-[10px] font-semibold text-gray-400 uppercase">
-            {isRun ? 'Pace' : 'Power / HR'}
+            {isRun ? tr('pace') : tr('lm.powerHr')}
           </span>
           <span className="text-[10px] font-semibold text-gray-400 uppercase text-right">La (mmol/L)</span>
         </div>
@@ -232,7 +236,7 @@ export default function LactateModal({ isOpen, onClose, training, user, onSaved,
               className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors"
               style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
             >
-              Cancel
+              {tr('cancel')}
             </button>
             <button
               onClick={handleSave}
@@ -240,7 +244,7 @@ export default function LactateModal({ isOpen, onClose, training, user, onSaved,
               className="flex-1 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-medium shadow-md hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}
             >
-              {saving ? 'Saving…' : saved ? '✓ Saved!' : `Save ${filledCount > 0 ? `(${filledCount})` : ''}`}
+              {saving ? tr('savingDots') : saved ? tr('lm.saved') : `${tr('common:actions.save')} ${filledCount > 0 ? `(${filledCount})` : ''}`}
             </button>
           </div>
         </div>

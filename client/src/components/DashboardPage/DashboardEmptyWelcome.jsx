@@ -10,12 +10,14 @@ import {
   CheckCircleIcon,
   SparklesIcon
 } from '@heroicons/react/24/outline';
+import { useTranslation } from '../../i18n';
 
 /**
  * Friendly onboarding strip for athletes with no trainings / calendar data yet.
  */
 export default function DashboardEmptyWelcome({ user, stravaConnected, onConnectStrava, hasTests }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('dashboard');
 
   const firstName = useMemo(() => {
     const raw = (user?.name || user?.firstName || '').trim();
@@ -44,10 +46,10 @@ export default function DashboardEmptyWelcome({ user, stravaConnected, onConnect
   const steps = [
     {
       key: 'profile',
-      title: 'Complete your profile',
-      body: 'Date of birth, height, weight, and sport help charts and zones match you.',
+      title: t('welcome.profile.title'),
+      body: t('welcome.profile.body'),
       done: profileBasicsDone,
-      cta: 'Open profile',
+      cta: t('welcome.profile.cta'),
       onClick: () => navigate('/profile'),
       Icon: UserCircleIcon
     },
@@ -56,32 +58,32 @@ export default function DashboardEmptyWelcome({ user, stravaConnected, onConnect
       // only Garmin takes a planned session back out to the watch — so the
       // athlete who connects it gets the whole loop instead of half of it.
       key: 'strava',
-      title: 'Connect Garmin or Strava',
-      body: 'Activities sync in automatically. With Garmin, planned workouts also go back out to your watch.',
+      title: t('welcome.connect.title'),
+      body: t('welcome.connect.body'),
       done: stravaDone,
-      cta: stravaDone ? 'Connected' : 'Connect Garmin',
+      cta: stravaDone ? t('common:status.connected') : t('welcome.connect.garmin'),
       onClick: stravaDone ? undefined : connectGarmin,
       Icon: LinkIcon,
       secondary: stravaDone ? undefined : {
-        label: 'Connect Strava',
+        label: t('welcome.connect.strava'),
         onClick: onConnectStrava
       }
     },
     {
       key: 'calendar',
-      title: 'Add your first activity',
-      body: 'Upload a FIT file or let Strava fill your Training Calendar.',
+      title: t('welcome.calendar.title'),
+      body: t('welcome.calendar.body'),
       done: false,
-      cta: 'Open Training Calendar',
+      cta: t('welcome.calendar.cta'),
       onClick: () => navigate('/training-calendar'),
       Icon: CalendarDaysIcon
     },
     {
       key: 'testing',
-      title: 'Log a lactate test (optional)',
-      body: 'After a test in Testing, curves and comparisons appear on the dashboard.',
+      title: t('welcome.testing.title'),
+      body: t('welcome.testing.body'),
       done: Boolean(hasTests),
-      cta: hasTests ? 'View tests' : 'Go to Testing',
+      cta: hasTests ? t('welcome.testing.ctaView') : t('welcome.testing.ctaGo'),
       onClick: () => navigate('/testing'),
       Icon: BeakerIcon
     }
@@ -102,10 +104,10 @@ export default function DashboardEmptyWelcome({ user, stravaConnected, onConnect
             </div>
             <div>
               <h2 className="text-xl font-bold tracking-tight text-text sm:text-2xl">
-                {firstName ? `Welcome, ${firstName}!` : 'Welcome to LaChart'}
+                {firstName ? t('welcome.titleNamed', { name: firstName }) : t('welcome.title')}
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-lighterText sm:text-base">
-                Your dashboard is ready. Follow these steps to load trainings, charts, and stats — usually only takes a few minutes.
+                {t('welcome.intro')}
               </p>
             </div>
           </div>
@@ -115,7 +117,7 @@ export default function DashboardEmptyWelcome({ user, stravaConnected, onConnect
             className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-primary/20 bg-white px-4 py-2.5 text-sm font-medium text-text shadow-sm transition-colors hover:bg-primary/5"
           >
             <Cog6ToothIcon className="h-5 w-5 text-lighterText" aria-hidden />
-            Settings
+            {t('welcome.settings')}
           </button>
         </div>
 
@@ -143,7 +145,7 @@ export default function DashboardEmptyWelcome({ user, stravaConnected, onConnect
                       {isDone && (
                         <span className="inline-flex items-center gap-0.5 text-xs font-medium text-greenos">
                           <CheckCircleIcon className="h-4 w-4" aria-hidden />
-                          Done
+                          {t('common:actions.done')}
                         </span>
                       )}
                     </div>

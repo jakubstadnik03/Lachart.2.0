@@ -1,0 +1,979 @@
+{
+  "curveGraph": {
+    "lactateCurve": "Curva de lactato",
+    "dataPoints": "Pontos medidos",
+    "axisPower": "Potência (W)",
+    "axisLactate": "Lactato (mmol/L)"
+  },
+  "lactateCurve": {
+    "title": "Curva de lactato",
+    "showGlossary": "Mostrar glossário",
+    "glossary": "Glossário de treino",
+    "meta_one": "{{sport}} · {{count}} estágio",
+    "meta_other": "{{sport}} · {{count}} estágios",
+    "sport": {
+      "bike": "Bike",
+      "run": "Corrida",
+      "swim": "Natação"
+    },
+    "empty": {
+      "addResults": "Adicione os resultados do teste para ver a curva de lactato",
+      "fillForm": "Preencha o formulário do teste acima com os dados dos seus intervalos",
+      "needTwo": "São necessários pelo menos 2 pontos válidos para criar a curva",
+      "enterBothPower": "Informe tanto a potência quanto o lactato",
+      "enterBothPace": "Informe tanto o pace (no formato MM:SS) quanto o lactato",
+      "currentSport": "Esporte atual: {{sport}}",
+      "resultCount": "Número de resultados: {{count}}"
+    },
+    "series": {
+      "lactate": "Lactato (mmol/L)",
+      "heartRate": "Frequência cardíaca (bpm)",
+      "glucose": "Glicose (mmol/L)",
+      "borg": "Borg (6-20)",
+      "rpe": "PSE (1-10)"
+    },
+    "axis": {
+      "power": "Potência (W)",
+      "pace100yd": "Pace (min/100yd)",
+      "pace100m": "Pace (min/100m)",
+      "paceMile": "Pace (min/mi)",
+      "paceKm": "Pace (min/km)",
+      "speedMph": "Velocidade (mph)",
+      "speedKmh": "Velocidade (km/h)"
+    },
+    "error": {
+      "title": "Erro ao calcular a curva de lactato",
+      "hint": "Confira os dados informados e tente novamente"
+    }
+  },
+  "methodPicker": {
+    "title": "Métodos de limiar",
+    "ensembleDefault": "Ensemble (padrão)",
+    "activeMethod": "Método ativo: {{method}}",
+    "activeInline": "· ativo: <b>{{method}}</b>",
+    "subtitle": "Todos os candidatos que o LaChart calcula a partir deste teste. Toque para comparar e, se quiser, fixar um.",
+    "subtitleCompact": "Todos os candidatos que o LaChart calcula a partir deste teste · ativo: <b>{{method}}</b>. Toque em uma linha para comparar e, se quiser, fixar um.",
+    "colPick": "Escolha",
+    "colMethod": "Método",
+    "colInfo": "Info",
+    "defaultBadge": "padrão",
+    "lt1Info": "Sobre o método de LT1",
+    "lt2Info": "Sobre o método de LT2",
+    "ensembleInfo": "Como o ensemble é calculado?",
+    "refs": "Referências metodológicas:",
+    "pinHint": "Fixe um método para substituir o ensemble padrão apenas neste teste.",
+    "formula": "Fórmula",
+    "reference": "Referência:",
+    "info": {
+      "baselineTitle": "Basal + delta (Mader)",
+      "baselineSummary": "LT1 é a potência/pace em que o lactato sanguíneo sobe pela primeira vez um delta fixo acima do valor basal de repouso — normalmente +1,0 mmol/L. Limiar aeróbio conservador; pouco sensível à variação individual do lactato basal entre testes.",
+      "baselineFormula": "LT1 = potência em que lactato(P) = basal + 1,0 mmol/L",
+      "oblaTitle": "OBLA (Onset of Blood Lactate Accumulation)",
+      "oblaSummary": "Limiar de lactato fixo. OBLA 2,0 mmol/L é uma aproximação comum de LT1; OBLA 4,0 é o LT2 / limiar anaeróbio clássico. Padrão de laboratório, mas ignora a variação individual do lactato basal.",
+      "oblaFormula": "Limiar = potência em que lactato(P) = alvo (2,0 ou 4,0 mmol/L), por interpolação linear entre estágios.",
+      "loglogTitle": "Ponto de quebra log-log",
+      "loglogSummary": "Regressão linear em dois segmentos no espaço log-log (log da potência vs. log do lactato). O ponto de quebra entre os segmentos é tomado como LT2. Menos afetado pelo valor absoluto do lactato do que o D-max.",
+      "loglogFormula": "ponto de quebra da regressão linear em dois segmentos em (log P, log La)",
+      "iatTitle": "Limiar anaeróbio individual (Dickhuth)",
+      "iatSummary": "LT2 = a potência em que o lactato é igual a lactato(LT1) + 1,5 mmol/L. Individualizado porque parte do LT1 do próprio atleta, e não de um valor fixo de lactato.",
+      "iatFormula": "LT2 = potência em que lactato(P) = lactato(LT1) + 1,5 mmol/L",
+      "modifiedDmaxTitle": "D-max modificado",
+      "modifiedDmaxSummary": "Corda de referência traçada do LT1 (ou do mínimo de lactato) até o último ponto medido; LT2 = ponto do ajuste polinomial com a maior distância perpendicular à corda.",
+      "modifiedDmaxFormula": "LT2 = argmax_P |fit(P) − chord(P)| / √(1 + slope²)",
+      "classicDmaxTitle": "D-max clássico",
+      "classicDmaxSummary": "Corda de referência traçada do PRIMEIRO ponto medido até o ÚLTIMO; LT2 = ponto de maior distância perpendicular. Definição original do D-max — NÃO ignora o mínimo / a queda do lactato.",
+      "classicDmaxFormula": "LT2 = argmax_P |fit(P) − chord_classic(P)| / √(1 + slope²)",
+      "ensembleTitle": "Ensemble (padrão do LaChart)",
+      "ensembleSummary": "Mediana ponderada dos métodos abaixo. Robusta contra falhas de um método isolado em dados com ruído — recomendada para relatórios de rotina. Os métodos individuais aparecem aqui para você conferir.",
+      "ensembleFormula": "mediana(valores dos métodos), com rejeição de outliers em curvas com \"queda de lactato nos primeiros 50%\" e \"final explosivo\".",
+      "ensembleCitation": "Composto — veja as referências de cada método acima."
+    }
+  },
+  "thresholdHistory": {
+    "title": "Evolução dos limiares",
+    "subtitle": "Histórico de LT1 · LT2 ao longo do tempo",
+    "hide": "Ocultar histórico de limiares",
+    "emptyNoTests": "Adicione pelo menos um teste com 3 ou mais estágios para ver o histórico de limiares.",
+    "emptyOneTest": "Adicione um segundo teste para exibir o gráfico de evolução.",
+    "lt1Aerobic": "LT1 · Aeróbio",
+    "lt2Anaerobic": "LT2 · Anaeróbio",
+    "lt1Legend": "LT1 (aeróbio)",
+    "lt2Legend": "LT2 (anaeróbio)",
+    "currentStrava": "Atual (Strava)",
+    "chipTitle": "Teste {{n}}: LT1 {{lt1}} / LT2 {{lt2}}",
+    "trend": {
+      "stable": "Estável",
+      "improving": "Melhorando",
+      "declining": "Caindo"
+    },
+    "strava": {
+      "ftpEstimate": "estimativa de FTP (20 min)",
+      "avgPowerRides_one": "potência média · {{count}} pedal",
+      "avgPowerRides_other": "potência média · {{count}} pedais",
+      "thresholdPace": "pace de limiar estimado"
+    },
+    "rec": {
+      "retest": "Reteste recomendado",
+      "soon": "Teste em breve",
+      "ok": "Limiar ainda válido",
+      "ageRetest_one": "Último teste há {{count}} dia — reteste recomendado",
+      "ageRetest_other": "Último teste há {{count}} dias — reteste recomendado",
+      "ageSoon_one": "Último teste há {{count}} dia — agende um reteste em breve",
+      "ageSoon_other": "Último teste há {{count}} dias — agende um reteste em breve",
+      "paceFaster": "O pace atual ({{current}}) é mais rápido que o LTP2 do último teste ({{ltp2}})",
+      "powerExceeds": "A potência atual (~{{current}} W) supera o LTP2 do último teste ({{ltp2}} W)",
+      "paceApproaching": "O pace atual ({{current}}) está se aproximando do LTP2 ({{ltp2}})",
+      "powerApproaching": "A potência atual (~{{current}} W) está se aproximando do LTP2 ({{ltp2}} W)",
+      "belowLtp2": "Condicionamento abaixo do LTP2 ({{ltp2}}) — ainda não precisa de reteste"
+    }
+  },
+  "zonesGenerator": {
+    "title": "Zonas de treino",
+    "subtitleSeiler": "Três zonas polarizadas a partir deste teste",
+    "subtitleFive": "Cinco zonas a partir deste teste — potência, pace, frequência cardíaca e lactato",
+    "noData": "Não há dados de teste válidos para calcular as zonas",
+    "baseMissing": "O lactato basal está ausente ou é zero.",
+    "baseMissingZones": "Edite o teste e informe o lactato basal para calcular as zonas com precisão.",
+    "baseMissingThresholds": "Edite o teste e informe o lactato basal para calcular os limiares e as zonas com precisão.",
+    "showGlossary": "Mostrar glossário",
+    "glossary": "Glossário de treino",
+    "setZones": "Definir zonas",
+    "tip": "Dica:",
+    "tipText": "Role para o lado para ver todas as colunas. Toque no número da zona para ver a descrição.",
+    "profileError": "Erro ao atualizar o perfil",
+    "model": {
+      "fiveZone": "5 zonas",
+      "fiveZoneTitle": "Modelo clássico de 5 zonas baseado nos limiares de lactato",
+      "seiler": "Seiler 3",
+      "seilerTitle": "Modelo polarizado de 3 zonas de Seiler"
+    },
+    "col": {
+      "power": "Potência (W)",
+      "pace100yd": "Pace /100yd",
+      "pace100m": "Pace /100m",
+      "paceMile": "Pace /mi",
+      "paceKm": "Pace /km",
+      "speedMph": "Velocidade (mph)",
+      "speedKmh": "Velocidade (km/h)"
+    },
+    "desc": {
+      "seilerBase": "Base polarizada (< LT1)",
+      "seilerTempo": "Tempo / limiar (LT1–LT2)",
+      "seilerHigh": "Alta intensidade (> LT2)",
+      "z1": "< 80% LT1 (recuperação / leve)",
+      "z2": "80%–100% LT1",
+      "z3": "LT1 – LT2 (tempo)",
+      "z4": "LT2 ± 3% (limiar)",
+      "z5": "> LT2 + 3% (VO₂máx+ / sprint)"
+    },
+    "help": {
+      "title": "Para que serve cada zona",
+      "seiler1": "<b>Zona 1 (base polarizada):</b> <r>< LT1 · </r>Aeróbio leve — a maior parte do volume de treino (≥80%)",
+      "seiler2": "<b>Zona 2 (tempo):</b> <r>LT1–LT2 · </r>Trabalho de limiar — use com moderação (~5%)",
+      "seiler3": "<b>Zona 3 (alta intensidade):</b> <r>> LT2 · </r>Intervalos de VO₂máx — qualidade direcionada (~15%)",
+      "zone1": "<b>Zona 1 (recuperação/leve):</b> <r><80% LT1 · </r>Longos leves e recuperação",
+      "zone2": "<b>Zona 2 (base):</b> <r>80–100% LT1 · </r>Construção da base aeróbia",
+      "zone3": "<b>Zona 3 (tempo):</b> <r>LT1–LT2 · </r>Maratona / sweet spot",
+      "zone4": "<b>Zona 4 (limiar):</b> <r>~LT2 · </r>Limiar / intervalos, aeróbio alto",
+      "zone5": "<b>Zona 5 (VO2máx+):</b> <r>>LT2 + 3% · </r>Repetições rápidas, zona <m>máxima</m>"
+    }
+  },
+  "analysis": {
+    "validation": "Validação do teste: {{errors}}.",
+    "baselineElevated": "O lactato basal está elevado, o que pode reduzir a precisão do LT1.",
+    "notRested": "O atleta pode não ter estado totalmente descansado ou recuperado antes do teste.",
+    "baselineSlightlyElevated": "O lactato basal está ligeiramente elevado em relação aos valores típicos de repouso.",
+    "loadNotIncreasing": "A carga não aumenta entre todos os estágios — confira a ordem dos estágios ou os dados inseridos.",
+    "hrNotSteady": "A frequência cardíaca não sobe de forma constante; as zonas baseadas em FC são menos confiáveis.",
+    "poorLt1": "O lactato fica quase estável no início enquanto o basal está alto — o LT1 é difícil de detectar.",
+    "sharpRise": "Uma subida acentuada do lactato indica um ponto de quebra anaeróbio claro (região do LT2).",
+    "lt1LowConfidence": "O LT1 foi estimado com menor confiança — faça os treinos leves claramente abaixo dessa estimativa.",
+    "lt2High": "O LT2 está bem definido e serve para calcular as zonas de limiar.",
+    "lt2Medium": "O LT2 tem suporte moderado da curva — compare com a PSE e outros métodos.",
+    "progressiveRise": "O lactato sobe progressivamente a partir de um basal normal — a estimativa do LT1 é mais confiável."
+  },
+  "comparison": {
+    "title": "Curvas lado a lado",
+    "subtitle": "Do mais antigo ao mais recente, com LT1 e LT2 de cada teste na sua cor; a tabela de zonas mostra o que mudou entre os testes.",
+    "meta_one": "{{count}} teste · {{span}}",
+    "meta_other": "{{count}} testes · {{span}}",
+    "na": "N/D",
+    "empty": {
+      "noTests": "Nenhum teste selecionado para comparação",
+      "noValid": "Não há dados de teste válidos para comparação",
+      "noHr": "Os testes selecionados não têm dados de frequência cardíaca. Adicione a FC (bpm) em pelo menos 2 estágios por teste para ver frequência cardíaca × lactato."
+    },
+    "axis": {
+      "hr": "Frequência cardíaca (bpm)",
+      "lactate": "Lactato (mmol/L)",
+      "power": "Potência (W)",
+      "pace": "Pace (min/km)"
+    },
+    "tooltip": {
+      "dataPoints": "Pontos medidos",
+      "polyFit": "Ajuste polinomial",
+      "hrPoint": "Lactato: {{lactate}} | FC: {{hr}}",
+      "hrThreshold": "{{label}}: lactato {{lactate}} | FC {{hr}}",
+      "pointPower": "{{label}}: potência {{value}} | lactato {{lactate}} mmol/L",
+      "pointPace": "{{label}}: pace {{value}} | lactato {{lactate}} mmol/L",
+      "ratio": "{{label}}: razão {{ratio}}",
+      "thresholdPower": "{{label}}: potência {{value}} | lactato {{lactate}} mmol/L | FC {{hr}} bpm",
+      "thresholdPace": "{{label}}: pace {{value}} | lactato {{lactate}} mmol/L | FC {{hr}} bpm"
+    },
+    "actions": {
+      "toPower": "Mudar para potência/pace × lactato",
+      "toHr": "Mudar para frequência cardíaca × lactato",
+      "hrVsLa": "FC × La",
+      "hideThresholds": "Ocultar LT1, LT2 e OBLA e mostrar só curvas e pontos",
+      "showThresholds": "Mostrar os pontos de limiar novamente",
+      "thresholds": "Limiares"
+    },
+    "zones": {
+      "title": "Zonas de treino, teste a teste",
+      "legend": "<up>↑ melhora</up> · <down>↓ queda</down> · as colunas de variação comparam com o teste anterior.",
+      "noChange": "Sem alteração",
+      "improvement": "Melhora",
+      "decline": "Queda",
+      "change": "Variação",
+      "vsPrev": "vs. ant."
+    }
+  },
+  "comparisonPanel": {
+    "title": "Comparar com testes anteriores",
+    "olderTests_one": "+{{count}} teste mais antigo",
+    "olderTests_other": "+{{count}} testes mais antigos",
+    "deltaVsPrevious": "Δ vs. anterior",
+    "tapHint": "Toque em um teste anterior acima para sobrepô-lo ao atual.",
+    "first": {
+      "title": "Comparação entre testes",
+      "bike": "Este é o primeiro teste de ciclismo registrado deste atleta. Depois do próximo teste, este painel vai comparar lado a lado potência, FC e lactato em LT1/LT2 entre os testes, além de sobrepor as curvas.",
+      "run": "Este é o primeiro teste de corrida registrado deste atleta. Depois do próximo teste, este painel vai comparar lado a lado pace, FC e lactato em LT1/LT2 entre os testes, além de sobrepor as curvas.",
+      "swim": "Este é o primeiro teste de natação registrado deste atleta. Depois do próximo teste, este painel vai comparar lado a lado pace, FC e lactato em LT1/LT2 entre os testes, além de sobrepor as curvas."
+    },
+    "select": {
+      "bike": "Selecione até 2 testes de ciclismo anteriores para sobrepor a este. Δ mostra a variação do teste anterior para este.",
+      "run": "Selecione até 2 testes de corrida anteriores para sobrepor a este. Δ mostra a variação do teste anterior para este.",
+      "swim": "Selecione até 2 testes de natação anteriores para sobrepor a este. Δ mostra a variação do teste anterior para este."
+    },
+    "rows": {
+      "lt1Power": "LT1 potência/pace",
+      "lt1Lactate": "LT1 lactato",
+      "lt1Hr": "LT1 FC",
+      "lt2Power": "LT2 potência/pace",
+      "lt2Lactate": "LT2 lactato",
+      "lt2Hr": "LT2 FC"
+    }
+  },
+  "preTestSummary": {
+    "title": "Treino antes do teste · 8 semanas",
+    "error": "Não foi possível carregar os dados de treino.",
+    "noZoneData": "Sem dados de zonas para este período.",
+    "hideDescriptions": "Ocultar descrições",
+    "whatAreZones": "O que são zonas?",
+    "crossTraining": "Treino cruzado",
+    "empty": {
+      "title": "Nenhum dado de treino encontrado nas 8 semanas antes deste teste.",
+      "hint": "Envie arquivos FIT ou conecte o Strava para ver o contexto de treino antes do teste."
+    },
+    "chips": {
+      "totalTime": "Tempo total",
+      "sessions": "Treinos"
+    },
+    "zoneNames": {
+      "z1": "Recuperação",
+      "z2": "Aeróbio",
+      "z3": "Tempo",
+      "z4": "Limiar",
+      "z5": "VO₂máx"
+    },
+    "zoneDescs": {
+      "z1": "Muito leve — recuperação ativa, oxidação de gordura",
+      "z2": "Base de endurance — constrói o motor aeróbio",
+      "z3": "Moderado — melhora o limiar aeróbio",
+      "z4": "Forte — eleva diretamente o limiar de lactato",
+      "z5": "Esforço máximo — aumenta o VO₂máx"
+    },
+    "labels": {
+      "polarized": "Polarizado",
+      "zone2Focus": "Foco em zona 2",
+      "aerobicBase": "Base aeróbia",
+      "thresholdBlock": "Bloco de limiar",
+      "pyramidal": "Piramidal"
+    },
+    "context": {
+      "excellentBike": "Excelente base aeróbia — {{pct}}% do ciclismo em Z1–Z2 significa pernas descansadas e leituras de lactato confiáveis.",
+      "excellentRun": "Excelente base aeróbia — {{pct}}% da corrida em Z1–Z2 significa pernas descansadas e leituras de lactato confiáveis.",
+      "excellentSwim": "Excelente base aeróbia — {{pct}}% da natação em Z1–Z2 significa corpo descansado e leituras de lactato confiáveis.",
+      "excellentOther": "Excelente base aeróbia — {{pct}}% do treino em Z1–Z2 significa pernas descansadas e leituras de lactato confiáveis.",
+      "good": "Boa preparação aeróbia — {{pct}}% em Z1–Z2 com pouca intensidade antes do teste.",
+      "mixed": "Carga mista — bastante trabalho de alta intensidade ({{pct}}% em Z4–Z5) pode elevar um pouco o lactato basal.",
+      "highIntensity": "Bloco de alta intensidade — {{pct}}% em Z4–Z5 pode aumentar o lactato de repouso; dê 48 h de recuperação antes de testar.",
+      "lowAerobic": "Baixo volume aeróbio — aumentar o treino em Z1–Z2 melhora a repetibilidade do teste e a precisão do LT1.",
+      "default": "{{pct}}% de base aeróbia (Z1–Z2) nas 8 semanas antes deste teste."
+    }
+  },
+  "recommendation": {
+    "title": "Protocolo de teste recomendado",
+    "subtitle": "gerado a partir de arquivos FIT + Strava + testes anteriores",
+    "hide": "Ocultar protocolo recomendado",
+    "loading": "Analisando dados do Strava…",
+    "empty": "Conecte o Strava ou envie arquivos FIT para gerar um protocolo personalizado.",
+    "note": {
+      "bike": "4 min de esforço · 1 min de descanso · coleta de sangue nos últimos 30 s",
+      "run": "3 min de esforço · 1 min de descanso · coleta de sangue nos últimos 30 s"
+    },
+    "urgency": {
+      "ok": "Último teste há {{days}} d",
+      "soon": "Último teste há {{days}} d — agende em breve",
+      "retest": "Último teste há {{days}} d — reteste recomendado"
+    },
+    "table": {
+      "hrBpm": "FC (bpm)"
+    },
+    "sources": {
+      "fitFiles": "Arquivos FIT",
+      "lastTest": "Último teste",
+      "hrData": "Dados de FC",
+      "fit20": "{{watts}} W (20 min)",
+      "stravaAvg": "{{watts}} W em média",
+      "stravaEst": "{{pace}} est.",
+      "hrMax": "máx. {{hr}} bpm"
+    },
+    "summary": {
+      "total": "~{{minutes}} min no total",
+      "stages_one": "{{count}} estágio",
+      "stages_other": "{{count}} estágios",
+      "ftpEst": "FTP est. {{watts}} W",
+      "lt2Est": "LT2 est. {{pace}}"
+    },
+    "swim": {
+      "title": "Protocolo de natação",
+      "body": "Use pace progressivo ou intervalos com saída fixa (ex.: 200–400 m por estágio). Mantenha o estilo de nado e a técnica de virada iguais entre as coletas de lactato. Sugestão: 4–6 estágios, do aeróbio leve ao pace de prova, 4 min por estágio com 1 min de descanso."
+    },
+    "lastTest": {
+      "bike": "Último teste de ciclismo: {{date}}",
+      "run": "Último teste de corrida: {{date}}",
+      "swim": "Último teste de natação: {{date}}"
+    },
+    "startTest": {
+      "bike": "Iniciar teste de 🚴 ciclismo",
+      "run": "Iniciar teste de 🏃 corrida",
+      "swim": "Iniciar teste de 🏊 natação"
+    }
+  },
+  "trainFromTest": {
+    "title": "Treine a partir deste teste",
+    "suggested": "Sugerido: {{day}}",
+    "showAll": "Mostrar todos os treinos",
+    "addAllThree": "Adicionar os três nos dias sugeridos",
+    "adding": "Adicionando…",
+    "comments": {
+      "template": "Do seu teste de lactato. Arraste para qualquer dia.",
+      "planned": "Prescrito a partir do seu teste de lactato. Os alvos seguem seu LT1 e LT2."
+    },
+    "toast": {
+      "alreadyOn": "{{name}} já está em {{day}}.",
+      "added": "{{name}} adicionado em {{day}}.",
+      "errorOne": "Não foi possível adicionar o treino. Tente de novo em instantes.",
+      "weekAlready": "Essa semana já tem esses treinos.",
+      "weekAdded": "Adicionado ao seu planejador e salvo como modelos para reutilizar.",
+      "errorWeek": "Não foi possível adicionar os treinos. Tente de novo em instantes."
+    },
+    "modal": {
+      "allTrainings": "Todos os treinos",
+      "addTraining": "Adicionar treino",
+      "backToSession": "Voltar a este treino",
+      "prevWeek": "Semana anterior",
+      "nextWeek": "Próxima semana",
+      "addsOn": "Adiciona {{name}} em {{day}} e mantém como modelo.",
+      "premiumAdds": "Com o Premium, o treino entra nesse dia e fica como modelo no planejador.",
+      "addTo": "Adicionar em {{day}}"
+    }
+  },
+  "trainingInsights": {
+    "title": "O que o seu treino diz",
+    "toWatch_one": "{{count}} para observar",
+    "toWatch_other": "{{count}} para observar",
+    "good_one": "{{count}} bom",
+    "good_other": "{{count}} bons",
+    "collapseAll": "Recolher tudo",
+    "expandAll": "Expandir tudo",
+    "confidence": {
+      "high": "evidência forte",
+      "medium": "evidência razoável",
+      "low": "um indício"
+    }
+  },
+  "trainingSince": {
+    "title": "Desde o seu teste",
+    "subtitle": "Cada treino contínuo desde o dia do teste é um reteste parcial: intensidade conhecida, frequência cardíaca conhecida, horas a fio. Lidos contra a sua própria curva, mostram para onde seus limiares foram.",
+    "noLt2": "Este teste ainda não tem um LT2 utilizável. Adicione pelo menos três estágios com lactato e frequência cardíaca e seu treino será lido contra a curva que eles formam.",
+    "loading": "Lendo seu treino contra a curva…",
+    "error": "Não foi possível ler seu treino contra este teste agora. Não há nada de errado com o teste — recarregue a página para tentar de novo.",
+    "defaultTitle": "Teste de lactato",
+    "sessionsRead": "{{read}} de {{total}} treinos lidos",
+    "sport": {
+      "bike": "Bike",
+      "run": "Corrida"
+    },
+    "older": {
+      "bike": "Você abriu um teste mais antigo. Tudo abaixo é lido contra o seu teste de ciclismo mais recente, de {{date}} — só o treino depois dele pode dizer onde você está agora.",
+      "run": "Você abriu um teste mais antigo. Tudo abaixo é lido contra o seu teste de corrida mais recente, de {{date}} — só o treino depois dele pode dizer onde você está agora.",
+      "open": "Abrir"
+    },
+    "table": {
+      "measured": "Medido",
+      "lt1Gloss": "o teto do seu ritmo leve",
+      "lt2Gloss": "o esforço mais forte que você sustenta de forma estável"
+    },
+    "modes": {
+      "training": "Do treino",
+      "history": "Do histórico de testes",
+      "both": "Ambos",
+      "test": "Só o teste"
+    },
+    "series": {
+      "test": "Medido no dia do teste",
+      "training": "Previsto a partir do treino",
+      "history": "Previsto a partir do histórico de testes"
+    },
+    "curve": {
+      "titleNow": "Sua curva e onde ela está agora",
+      "titleMeasured": "Sua curva, como o teste a mediu",
+      "fromHistory": " (histórico de testes)",
+      "fromTraining": " (treino)",
+      "explain": "Uma curva prevista é a curva medida deslocada ao longo do eixo de intensidade — os valores de lactato são mantidos; o que muda é a intensidade em que cada um aparece. Ela também se inclina, porque LT1 e LT2 são estimados separadamente e de fato se movem em quantidades diferentes. É um sinal de que pode ser hora de testar, nunca um substituto do teste."
+    },
+    "legend": {
+      "measured": "medido no dia do teste",
+      "fromSessions_one": "previsto a partir de {{count}} treino",
+      "fromSessions_other": "previsto a partir de {{count}} treinos",
+      "fromTests_one": "previsto a partir de {{count}} teste anterior",
+      "fromTests_other": "previsto a partir de {{count}} testes anteriores"
+    },
+    "season": {
+      "title": "Ao longo da temporada",
+      "lt1Estimated": "LT1 (estimado)",
+      "lt2Estimated": "LT2 (estimado)",
+      "lt1Tested": "LT1 (testado)",
+      "lt2Tested": "LT2 (testado)",
+      "realTest": "um teste que você realmente fez",
+      "estimatedWeekly": "estimado semanalmente a partir das seis semanas anteriores"
+    }
+  },
+  "aiCoach": {
+    "title": "Coach de teste",
+    "fromThisTest": "Deste teste",
+    "loadFailed": "Falha ao carregar",
+    "fallbackNotice": "<b>Protocolo baseado no LT2 medido neste teste</b> ({{value}}). Conecte o Strava ou defina as zonas no perfil para obter um protocolo calculado no servidor, com o contexto da carga de treino.",
+    "anchorLine": "Âncora: <b>{{source}}</b> → LT2 ≈ <v>{{value}}</v>",
+    "footnote": "Protocolo ancorado em um único ponto de referência (prioridade: LT2 medido → teste anterior → melhores 20 min → FTP do perfil). O lactato estimado usa um modelo por partes: plano abaixo do LT1, quadrático de LT1 a LT2, exponencial acima do LT2.",
+    "anchor": {
+      "measured": "LT2 medido neste teste",
+      "priorTest": "teste anterior",
+      "best20min": "melhor esforço de 20 min nos últimos 30 dias",
+      "profileFtp": "FTP no perfil do atleta",
+      "best10k": "melhores 10 km nos últimos 30 dias",
+      "none": "sem dados utilizáveis",
+      "unknown": "desconhecido"
+    },
+    "confidence": {
+      "high": "Confiança alta",
+      "medium": "Confiança média",
+      "low": "Confiança baixa"
+    },
+    "curve": {
+      "title": "Curva de lactato medida vs. prevista",
+      "noData": "Ainda não há dados para o gráfico.",
+      "measured": "Medido",
+      "predicted": "Previsto"
+    },
+    "protocol": {
+      "title": "Protocolo sugerido para o próximo teste",
+      "summary": "{{n}} × {{min}} min · {{total}} min no total",
+      "target": "Alvo",
+      "estLactate": "Lactato est."
+    },
+    "tiles": {
+      "sessions": "Sessões (30 d)",
+      "hours": "Horas",
+      "avgHrMax": "FC média % máx"
+    },
+    "headline": {
+      "analysing": "Analisando os dados de treino…",
+      "nextTest": "Próximo teste: LT2 ≈ {{value}} · com base em: {{source}}",
+      "fromMeasured": "Protocolo do próximo teste · com base no LT2 medido ({{value}})",
+      "noReference": "Sem referência de FTP / LT2 — defina as zonas no perfil ou conecte o Strava"
+    },
+    "noProtocol": {
+      "title": "Nenhuma referência para o protocolo",
+      "intro": "Para gerar um protocolo de teste personalizado, faça uma destas opções:",
+      "setFtp": "Defina seu FTP / pace de limiar em <b>Perfil → Zonas</b>",
+      "connectStrava": "Conecte o Strava — o melhor esforço de potência de 20 min é usado automaticamente",
+      "priorTest": "Faça pelo menos um teste de lactato anterior no mesmo esporte"
+    }
+  },
+  "cpCharts": {
+    "model": "Modelo P(t) = CP + W'/t",
+    "efforts": "Esforços",
+    "addSecond": "Adicione um segundo esforço para ver a curva do modelo.",
+    "powerW": "Potência (W)",
+    "paceSwim": "Pace /100 m",
+    "paceRun": "Pace /km",
+    "cpPace": "CP (pace)"
+  },
+  "cpTest": {
+    "defaultTitle": "Teste de CP",
+    "newTest": "Novo teste de CP",
+    "sport": {
+      "bike": "ciclismo",
+      "run": "corrida",
+      "swim": "natação"
+    },
+    "sportName": {
+      "bike": "Ciclismo",
+      "run": "Corrida",
+      "swim": "Natação"
+    },
+    "card": {
+      "meta_one": "{{date}} · {{sport}} · {{count}} esforço",
+      "meta_other": "{{date}} · {{sport}} · {{count}} esforços",
+      "criticalPower": "Potência crítica",
+      "wPrime": "W' (capacidade de trabalho)",
+      "vsLt2": "vs. LT2",
+      "showEfforts": "Mostrar esforços ({{n}})"
+    },
+    "agreement": {
+      "excellent": "Concordância excelente — alta confiança nas zonas.",
+      "good": "Boa concordância — dentro da faixa típica de 5–10 %.",
+      "fair": "Concordância razoável — confira o protocolo ou a qualidade da medição.",
+      "poor": "Grande divergência — refaça o teste ou confira uma das medições."
+    },
+    "editor": {
+      "removeEffort": "Remover esforço",
+      "noStravaEfforts": "Nenhum esforço correspondente no Strava nos últimos 180 dias.",
+      "stravaScanFailed": "Falha ao buscar no Strava",
+      "needTwoEfforts": "São necessários pelo menos 2 esforços com duração e valor.",
+      "updated": "Teste de CP atualizado.",
+      "created": "Teste de CP criado.",
+      "saveFailed": "Falha ao salvar",
+      "editTitle": "Editar teste de CP",
+      "efforts": "Esforços",
+      "stravaHint": "Busca nas atividades recentes do Strava e sugere esforços com as durações abaixo",
+      "scanning": "Buscando no Strava…",
+      "importStrava": "Importar do Strava",
+      "addEffort": "Adicionar esforço",
+      "bestNear": "Melhores perto de {{time}} ({{n}})",
+      "noMatching": "Nenhuma atividade correspondente.",
+      "liveFit": "Ajuste ao vivo"
+    },
+    "panel": {
+      "confirmDelete": "Excluir o teste de CP de {{date}}?",
+      "deleted": "Teste de CP excluído.",
+      "deleteFailed": "Falha ao excluir",
+      "title": "Testes de potência crítica",
+      "latestLt2": "<b>LT2 mais recente ({{sport}}):</b> {{value}}, de {{date}} — usado na comparação abaixo.",
+      "progression": "Evolução da CP",
+      "testsCount_one": "{{count}} teste",
+      "testsCount_other": "{{count}} testes",
+      "empty": "Ainda não há testes de CP para {{sport}}. Clique em <b>Novo teste de CP</b> para adicionar o primeiro."
+    }
+  },
+  "population": {
+    "title": "Comparativo da comunidade",
+    "loading": "Carregando dados da comunidade…",
+    "addWeight": "Informe seu peso no perfil (ou no teste) para ver as comparações em W/kg e sua posição nos gráficos.",
+    "optIn": "Incluir meus resultados nos comparativos anônimos da comunidade",
+    "sportLower": {
+      "bike": "ciclismo",
+      "run": "corrida",
+      "swim": "natação"
+    },
+    "badge": {
+      "top": "Top {{pct}}%",
+      "percentile": "Percentil {{pct}}"
+    },
+    "card": {
+      "you": "Você: <v>{{value}}</v>",
+      "youMarker": "Você",
+      "athletes": "Atletas",
+      "median": "med. {{value}}"
+    },
+    "header": {
+      "loading": "{{sport}} · carregando…",
+      "count_one": "{{sport}} · {{count}} atleta · testes de lactato reais",
+      "count_other": "{{sport}} · {{count}} atletas · testes de lactato reais",
+      "none": "{{sport}} · a partir de testes de lactato reais"
+    },
+    "gender": {
+      "all": "Todos",
+      "male": "♂ Homens",
+      "female": "♀ Mulheres"
+    },
+    "tip": {
+      "title": "Como ler",
+      "body": "<h>Como ler: </h>Cada atleta conta uma vez — com o teste de lactato válido mais recente. Cada barra é uma faixa de valores; altura = % de atletas nessa faixa. A <r>linha vermelha tracejada</r> é o seu teste mais recente. A <p>faixa de caixa</p> abaixo de cada gráfico mostra mín – IQR – máx."
+    },
+    "insufficient": {
+      "title": "Ainda não há atletas suficientes",
+      "all_one": "{{count}} atleta de {{sport}} com teste de lactato válido até agora — mostramos comparativos a partir de {{min}}. Tente o filtro “Todos” ou volte quando a comunidade crescer.",
+      "all_other": "{{count}} atletas de {{sport}} com teste de lactato válido até agora — mostramos comparativos a partir de {{min}}. Tente o filtro “Todos” ou volte quando a comunidade crescer.",
+      "male_one": "{{count}} atleta homem de {{sport}} com teste de lactato válido até agora — mostramos comparativos a partir de {{min}}. Tente o filtro “Todos” ou volte quando a comunidade crescer.",
+      "male_other": "{{count}} atletas homens de {{sport}} com teste de lactato válido até agora — mostramos comparativos a partir de {{min}}. Tente o filtro “Todos” ou volte quando a comunidade crescer.",
+      "female_one": "{{count}} atleta mulher de {{sport}} com teste de lactato válido até agora — mostramos comparativos a partir de {{min}}. Tente o filtro “Todos” ou volte quando a comunidade crescer.",
+      "female_other": "{{count}} atletas mulheres de {{sport}} com teste de lactato válido até agora — mostramos comparativos a partir de {{min}}. Tente o filtro “Todos” ou volte quando a comunidade crescer."
+    },
+    "noData": {
+      "title": "Ainda não há dados suficientes",
+      "body": "Os comparativos são feitos com testes de lactato reais da comunidade LaChart. Mais dados aparecem conforme a comunidade cresce."
+    },
+    "section": {
+      "relativePower": "Potência relativa (W/kg)",
+      "absolutePower": "Potência absoluta (W)",
+      "pace": "Pace (min{{suffix}})",
+      "ratio": "Relação de intensidade LT1 / LT2"
+    },
+    "chart": {
+      "lt1Title": "LT1 — Limiar aeróbio",
+      "lt2Title": "LT2 — Limiar anaeróbio",
+      "lt1WkgSub": "Primeiro limiar de lactato · relativo ao peso corporal",
+      "lt2WkgSub": "MLSS / segundo limiar de lactato · relativo ao peso corporal",
+      "lt1Watts": "LT1 — Watts",
+      "lt1WattsSub": "Limiar aeróbio · potência absoluta",
+      "lt2Watts": "LT2 — Watts",
+      "lt2WattsSub": "Limiar anaeróbio · potência absoluta",
+      "lt1PaceSub": "Pace no primeiro limiar de lactato",
+      "lt2PaceSub": "Pace no segundo limiar de lactato",
+      "secPer": "s{{suffix}}",
+      "gapTitle": "Distância aeróbio / anaeróbio",
+      "gapSub": "Intensidade do LT1 em % do LT2 · % menor = distância maior entre os limiares",
+      "ratioAxis": "Relação (%)"
+    },
+    "footer": {
+      "all_one": "Com base no teste de lactato mais recente de {{count}} atleta de {{sport}} no LaChart.",
+      "all_other": "Com base no teste de lactato mais recente de {{count}} atletas de {{sport}} no LaChart.",
+      "male_one": "Com base no teste de lactato mais recente de {{count}} atleta homem de {{sport}} no LaChart.",
+      "male_other": "Com base no teste de lactato mais recente de {{count}} atletas homens de {{sport}} no LaChart.",
+      "female_one": "Com base no teste de lactato mais recente de {{count}} atleta mulher de {{sport}} no LaChart.",
+      "female_other": "Com base no teste de lactato mais recente de {{count}} atletas mulheres de {{sport}} no LaChart."
+    }
+  },
+  "predictedCurve": {
+    "titleBike": "Sua curva estimada no ciclismo",
+    "titleRun": "Sua curva estimada na corrida",
+    "ridesOnFile_one": "{{count}} pedal registrado nos últimos 6 meses",
+    "ridesOnFile_other": "{{count}} pedais registrados nos últimos 6 meses",
+    "runsOnFile_one": "{{count}} corrida registrada nos últimos 6 meses",
+    "runsOnFile_other": "{{count}} corridas registradas nos últimos 6 meses",
+    "introHrPopulation": "Você ainda não registrou um teste de lactato, então esta é a curva que o seu treino sugere. Os limiares vêm de {{source}}, e as frequências cardíacas de um percentual típico da sua máxima, não de medições suas. Os valores de lactato seguem a forma populacional ancorada em 4 mmol, não o seu sangue — por isso a linha é tracejada.",
+    "introHrOwn": "Você ainda não registrou um teste de lactato, então esta é a curva que o seu treino sugere. Os limiares vêm de {{source}}, e as frequências cardíacas foram lidas dos seus próprios treinos. Os valores de lactato seguem a forma populacional ancorada em 4 mmol, não o seu sangue — por isso a linha é tracejada.",
+    "sourceFallback": "o que o app sabe sobre você",
+    "estimated": "Estimado",
+    "confidence": {
+      "high": "evidência forte",
+      "medium": "evidência razoável",
+      "low": "estimativa aproximada"
+    },
+    "zones": {
+      "z1": "Recuperação",
+      "z2": "Aeróbio",
+      "z3": "Tempo",
+      "z4": "Limiar",
+      "z5": "VO₂máx"
+    },
+    "tile": {
+      "derived": "derivado",
+      "typical": "(típico)",
+      "lt1Name": "Limite do seu ritmo leve",
+      "lt2Name": "Esforço mais forte que você sustenta estável"
+    },
+    "zoneStrip": {
+      "title": "As zonas que isso daria a você",
+      "hrCaveat": "frequências cardíacas de um %FCmáx típico, não medidas em você"
+    },
+    "empty": {
+      "titleBike": "Ainda sem teste de ciclismo",
+      "titleRun": "Ainda sem teste de corrida",
+      "bodyBike": "Também não há treino suficiente registrado para estimar onde estão os seus limiares. Conecte o Strava ou o Garmin, ou defina seu FTP no perfil, e esta página vai desenhar a curva que o seu treino sugere enquanto você decide se faz o teste.",
+      "bodyRun": "Também não há treino suficiente registrado para estimar onde estão os seus limiares. Conecte o Strava ou o Garmin, ou defina seu pace de limiar no perfil, e esta página vai desenhar a curva que o seu treino sugere enquanto você decide se faz o teste.",
+      "addTest": "Adicionar teste de lactato"
+    },
+    "sources": {
+      "toggle": "De onde vêm esses números",
+      "lt2Hr": "Frequência cardíaca no LT2",
+      "lactate": "<b>Lactato</b> — modelado, não medido. A forma é a que a maioria dos testes incrementais desenha, posicionada para o LT2 cair em 4 mmol. Só um teste de verdade mostra onde o seu realmente está, e para alguns atletas fica bem longe daqui."
+    },
+    "cta": {
+      "body": "<b>Faça o teste e isso deixa de ser um palpite.</b> Uma curva real fixa seus limiares no seu sangue, e não em uma média populacional; daí em diante, cada treino é lido em relação a ela — assim você vê a curva se mover sem testar de novo.",
+      "button": "Registrar seu teste de lactato"
+    }
+  },
+  "vlamax": {
+    "newTest": "Novo teste de VLamax",
+    "sport": {
+      "bike": "ciclismo",
+      "run": "corrida",
+      "swim": "natação"
+    },
+    "sportName": {
+      "bike": "Ciclismo",
+      "run": "Corrida",
+      "swim": "Natação"
+    },
+    "card": {
+      "defaultTitle": "Teste de sprint VLamax",
+      "fallbackTitle": "Sprint VLamax",
+      "meta": "{{date}} · {{sport}} · sprint de {{seconds}} s",
+      "peakLa": "Pico de La",
+      "delta": "Δ Pré→Pico",
+      "profile": "Perfil",
+      "showSamples": "Mostrar amostras (pré {{pre}} mmol + {{n}})",
+      "preSprint": "pré-sprint",
+      "plusMin": "+{{min}} min"
+    },
+    "editor": {
+      "needSamples": "Informe o lactato pré-sprint e pelo menos uma amostra pós-sprint.",
+      "updated": "Teste de VLamax atualizado.",
+      "saved": "Teste de VLamax salvo.",
+      "saveFailed": "Falha ao salvar",
+      "editTitle": "Editar teste de VLamax",
+      "sprintSec": "Sprint (s)",
+      "alacticHint": "Janela alática dos fosfagênios — período antes de o lactato se acumular. Normalmente 3,0–3,5 s.",
+      "alacticOffset": "Tempo alático",
+      "preLactate": "Lactato pré-sprint",
+      "sprintAvgPower": "Potência média do sprint (W)",
+      "paceSwim": "Pace (s/100 m)",
+      "paceRun": "Pace (s/km)",
+      "opt": "(opc.)",
+      "postSamples": "Amostras de lactato pós-sprint",
+      "plusMinHeader": "+min",
+      "addSample": "Adicionar amostra",
+      "liveResult": "Resultado ao vivo",
+      "peakAt": "pico de {{lactate}} em +{{min}} min"
+    },
+    "panel": {
+      "confirmDelete": "Excluir o teste de VLamax de {{date}}?",
+      "deleted": "Teste de VLamax excluído.",
+      "deleteFailed": "Falha ao excluir",
+      "title": "Testes de sprint VLamax",
+      "empty": "Ainda não há testes de VLamax para {{sport}}. O teste de sprint de 15 segundos revela a capacidade glicolítica — útil junto com o LT para traçar o perfil."
+    },
+    "profile": {
+      "sprinterLabel": "Velocista / potência",
+      "sprinterHint": "Capacidade glicolítica muito alta — provas de potência.",
+      "explosiveLabel": "Explosivo / misto",
+      "explosiveHint": "Alta capacidade glicolítica, perfil completo.",
+      "allRounderLabel": "Completo",
+      "allRounderHint": "Equilibrado — típico ciclista de estrada / corredor de 5–10 km.",
+      "enduranceLeaningLabel": "Tendência de endurance",
+      "enduranceLeaningHint": "Menor produção de lactato — bom para contrarrelógio / subidas longas.",
+      "pureEnduranceLabel": "Endurance puro",
+      "pureEnduranceHint": "Capacidade glicolítica muito baixa — perfil de ultra / Ironman."
+    }
+  },
+  "calculator": {
+    "title": "Análise dos limiares",
+    "subtitle": "LT1 onde o lactato sai do basal, LT2 onde ele dispara — todos os métodos lado a lado.",
+    "subtitleDemo": "LT1 onde o lactato sai do basal, LT2 onde ele dispara.",
+    "legend": {
+      "dataPoints": "Pontos medidos",
+      "polynomialFit": "Ajuste polinomial",
+      "hideAll": "Ocultar tudo",
+      "hideAllTitle": "Ocultar tudo, menos os dados medidos e o ajuste polinomial",
+      "hideZones": "Ocultar zonas",
+      "toggleZonesTitle": "Ocultar/mostrar zonas de treino",
+      "clickToToggle": "Clique para alternar"
+    },
+    "demo": {
+      "title": "Seus limiares",
+      "pitch": "<b>Com uma conta gratuita:</b> OBLA, IAT, log-log e métodos de lactato basal lado a lado, confiança dos limiares, suas zonas de treino — e o teste salvo para acompanhar a evolução.",
+      "unlock": "Liberar zonas e métodos grátis →"
+    },
+    "status": {
+      "missingTestId": "ID do teste ausente.",
+      "missingTestData": "Dados do teste ausentes.",
+      "emailSent": "E-mail enviado.",
+      "emailNotConfigured": "O e-mail não está configurado no servidor.",
+      "emailNotConfiguredServer": "O e-mail não está configurado no servidor.",
+      "forbidden": "Você não tem permissão para enviar este relatório.",
+      "testNotFound": "Teste não encontrado.",
+      "emailFailed": "Falha ao enviar o e-mail.",
+      "saveFailed": "Falha ao salvar",
+      "overridesCleared": "Ajustes manuais removidos",
+      "clearFailed": "Falha ao remover",
+      "pinnedToMethod": "Fixado no método",
+      "pdfFailed": "Falha ao gerar o PDF.",
+      "pdfDownloaded": "PDF baixado.",
+      "pdfUnreadable": "Não foi possível ler o PDF gerado.",
+      "reportSentTo": "Relatório enviado para {{email}}.",
+      "reportSent": "Relatório enviado.",
+      "notificationsOff": "Este atleta desativou as notificações por e-mail.",
+      "noRecipient": "Este atleta não tem e-mail cadastrado.",
+      "pdfTooLarge": "O PDF é grande demais para enviar por e-mail.",
+      "reportFailed": "Falha ao enviar o relatório.",
+      "pdfOpenFailed": "Não foi possível abrir o PDF neste dispositivo."
+    },
+    "empty": {
+      "title": "Pontos válidos insuficientes para exibir a curva",
+      "hint": "São necessárias pelo menos 2 medições válidas com potência/pace e lactato"
+    },
+    "zoneNames": {
+      "zone1": "Zona 1 - Recuperação",
+      "zone2": "Zona 2 - Aeróbio",
+      "zone3": "Zona 3 - Tempo",
+      "zone4": "Zona 4 - Limiar",
+      "zone5": "Zona 5 - VO2máx"
+    },
+    "axis": {
+      "pace100yd": "Pace (min/100yd)",
+      "pace100m": "Pace (min/100m)",
+      "paceMile": "Pace (min/milha)",
+      "paceKm": "Pace (min/km)",
+      "speedMph": "Velocidade (mph)",
+      "speedKmh": "Velocidade (km/h)",
+      "power": "Potência (W)",
+      "lactate": "Lactato (mmol/L)",
+      "heartRate": "Frequência cardíaca (bpm)"
+    },
+    "chart": {
+      "baseLactate": "Lactato basal",
+      "baseLactateValue": "Lactato basal: {{value}} mmol/L",
+      "lactateValue": "Lactato: {{value}} mmol/L",
+      "hrValue": "FC: {{value}} bpm",
+      "speedValue": "Velocidade: {{value}}",
+      "paceValue": "Pace: {{value}}",
+      "powerValue": "Potência: {{value}}",
+      "paceRange": "Pace: {{min}} - {{max}}",
+      "speedRange": "Velocidade: {{min}} - {{max}}",
+      "powerRange": "Potência: {{min}} - {{max}}",
+      "hrRange": "FC: {{min}} - {{max}} bpm",
+      "zoneLine": "Zona: {{name}}",
+      "lt1Title": "LT1 · Limiar aeróbio",
+      "lt2Title": "LT2 · Limiar anaeróbio",
+      "lt1Full": "LT1 (limiar aeróbio)",
+      "lt2Full": "LT2 (limiar anaeróbio)",
+      "hrPointMeasured": "Lactato: {{lactate}} mmol/L | FC: {{hr}} bpm",
+      "hrPointMethod": "{{label}}: lactato {{lactate}} mmol/L | FC {{hr}} bpm"
+    },
+    "header": {
+      "showGlossary": "Mostrar glossário",
+      "glossary": "Glossário de treino",
+      "expandCurve": "Expandir curva",
+      "showTable": "Mostrar tabela",
+      "expandCurveTitle": "Expandir a curva para a largura total",
+      "showTableTitle": "Mostrar tabela de dados"
+    },
+    "toolbar": {
+      "powerVsLactate": "Potência × lactato",
+      "speedVsLactate": "Velocidade × lactato",
+      "paceVsLactate": "Pace × lactato",
+      "hrVsLactateTitle": "Frequência cardíaca × lactato",
+      "hrVsLa": "FC × La",
+      "base": "Basal",
+      "missing": "Ausente",
+      "pinTitle": "Fixar manualmente os valores de LT1/LT2",
+      "pinned": "LT1/LT2 fixados",
+      "setLt": "Definir LT1/LT2",
+      "emailTitle": "Enviar relatório por e-mail",
+      "sending": "Enviando…",
+      "pdfTitle": "Visualizar e baixar o relatório completo em PDF",
+      "preparing": "Preparando…"
+    },
+    "chips": {
+      "preTest": "Treino pré-teste",
+      "testCoach": "Coach do teste"
+    },
+    "override": {
+      "title": "Ajuste manual dos limiares",
+      "unitsSpeed": "Velocidade {{unit}} · lactato mmol/L",
+      "unitsPace": "Pace mm:ss · lactato mmol/L",
+      "unitsWatts": "Watts · lactato mmol/L",
+      "autoLt1": "LT1 automático",
+      "autoLt2": "LT2 automático",
+      "useAutoTitle": "Clique para usar este valor automático",
+      "clickToUse": "clique para usar",
+      "lt1Aerobic": "LT1 (aeróbio)",
+      "lt2Anaerobic": "LT2 (anaeróbio)",
+      "speedLabel": "Velocidade ({{unit}})",
+      "example": "ex.: {{value}}",
+      "auto": "auto",
+      "fromCurve": "da curva",
+      "pinnedValue": "Fixado: {{value}}",
+      "saveApply": "Salvar e aplicar",
+      "resetAuto": "Voltar ao automático",
+      "hint": "O lactato é preenchido automaticamente a partir da curva — você pode alterá-lo manualmente. A FC é sempre derivada da curva."
+    },
+    "hrEmpty": {
+      "title": "Sem dados de frequência cardíaca neste teste",
+      "hint": "Adicione a frequência cardíaca (bpm) a pelo menos 2 estágios para ver frequência cardíaca × lactato."
+    },
+    "confidence": {
+      "label": "Confiança dos limiares:",
+      "help": "Pontuação 0–100: o quanto OBLA 4.0, D-max modificado e IAT concordaram no LT2, quantos estágios o teste teve, se chegou a 4 mmol/L, a qualidade das leituras e se a razão LT2/LT1 é fisiologicamente plausível. Mais alto = limiares mais confiáveis.",
+      "high": "alta",
+      "medium": "média",
+      "low": "baixa"
+    },
+    "baselineLevel": {
+      "normal": "normal",
+      "elevated": "elevado",
+      "high": "alto",
+      "very_high": "muito alto"
+    },
+    "analysis": {
+      "title": "Qualidade do teste e análise do protocolo",
+      "intro": "Modelo heurístico (ponto de inflexão + regras de lactato basal). Exibido junto com os LTP1/LTP2 clássicos da tabela — use os dois como contexto.",
+      "flagHighBaseline": "La basal alto",
+      "flagSharpRise": "Subida brusca do lactato",
+      "flagLowLt1": "LT1 pouco detectável",
+      "flagNonMonotonic": "Carga não monotônica",
+      "flagHrNotRising": "FC sem subida constante",
+      "baseline": "Basal (análise): <b>{{value}}</b> mmol/L",
+      "lt1Label": "LT1 (análise):",
+      "lt2Label": "LT2 (análise a 4,0 mmol):",
+      "hrLa": "· FC {{hr}} · La {{lactate}}",
+      "hrOnly": "· FC {{hr}}"
+    },
+    "email": {
+      "defaultTitle": "Teste de lactato",
+      "recipient": "E-mail do destinatário (opcional)",
+      "recipientPlaceholder": "Deixe em branco para usar o e-mail da sua conta",
+      "zonesEditable": "Zonas (editáveis)",
+      "noZones": "Não foi possível calcular as zonas para este teste.",
+      "send": "Enviar e-mail"
+    },
+    "zonesEdit": {
+      "min": "mín",
+      "max": "máx",
+      "hrMin": "FC mín",
+      "hrMax": "FC máx"
+    },
+    "pdf": {
+      "openFull": "Abrir PDF completo",
+      "openFullBrowser": "Abrir PDF completo no navegador",
+      "preview": "Prévia do PDF",
+      "defaultTitle": "Relatório de lactato",
+      "closePreview": "Fechar prévia do PDF",
+      "generating": "Gerando prévia…",
+      "notSupported": "Este navegador não suporta a prévia de PDF.",
+      "analysisLabel": "Análise (texto próprio)",
+      "analysisHint": "Deixe em branco para usar o texto gerado automaticamente. O texto preenchido substitui o parágrafo de Análise no PDF.",
+      "analysisPlaceholder": "Escreva sua própria análise para substituir o texto padrão…",
+      "notesLabel": "Notas do treinador / atleta",
+      "notesHint": "Adicionadas após o parágrafo de Análise.",
+      "notesPlaceholder": "Adicione notas, observações, recomendações de treino…",
+      "compareLabel": "Comparar com testes anteriores",
+      "compareHint": "Selecione até 2 testes para comparar no relatório.",
+      "zonesLabel": "Zonas de treino",
+      "updating": "Atualizando…",
+      "updatePreview": "Atualizar prévia",
+      "sendTo": "Enviar este PDF para {{email}}",
+      "sendToAthlete": "Enviar este PDF ao atleta",
+      "emailToAthlete": "Enviar ao atleta",
+      "downloading": "Baixando…",
+      "download": "Baixar PDF",
+      "openNewTab": "Abrir em nova aba",
+      "emailGoesTo": "O e-mail vai para<br/><b>{{email}}</b>"
+    }
+  }
+}

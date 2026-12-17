@@ -9,6 +9,11 @@
 import React from 'react';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import { LIGHT_COLORS, LIGHT_LABELS } from '../../services/healthApi';
+import tc from '../../i18n/content';
+import { getFixedT, useTranslation } from '../../i18n';
+import ht from './healthText';
+
+const tr = getFixedT('health');
 
 const SEVERITY = { red: 3, amber: 2, green: 1 };
 
@@ -17,7 +22,7 @@ function bySeverity(a, b) {
   return (SEVERITY[b?.gate?.light] || 0) - (SEVERITY[a?.gate?.light] || 0);
 }
 
-function LogButton({ onClick, label = 'Log an injury or illness', iconOnly = false }) {
+function LogButton({ onClick, label = tr('logNew'), iconOnly = false }) {
   return (
     <button
       type="button"
@@ -40,10 +45,10 @@ function EpisodeChip({ item, onOpenEpisode }) {
   const colors = LIGHT_COLORS[light] || LIGHT_COLORS.green;
   const stages = catalogEntry?.stages || [];
   const stageIndex = (episode?.currentStageIndex ?? 0) + 1;
-  const side = episode?.side && episode.side !== 'n/a' ? ` · ${episode.side}` : '';
+  const side = episode?.side && episode.side !== 'n/a' ? ` · ${tc(episode.side)}` : '';
   // A red or amber light with no reason attached still has to say something,
   // otherwise the chip looks alarming and explains nothing.
-  const warning = light === 'green' ? null : (gate?.reasons?.[0]?.title || LIGHT_LABELS[light]);
+  const warning = light === 'green' ? null : (ht(gate?.reasons?.[0]?.title) || tc(LIGHT_LABELS[light]));
 
   return (
     <button
@@ -53,12 +58,12 @@ function EpisodeChip({ item, onOpenEpisode }) {
     >
       <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colors.dot}`} />
       <span className="text-xs font-semibold text-gray-900 truncate">
-        {catalogEntry?.shortLabel || catalogEntry?.label || episode?.catalogId}
+        {ht(catalogEntry?.shortLabel || catalogEntry?.label || episode?.catalogId)}
         {side}
       </span>
       {stages.length > 0 && (
         <span className="text-[11px] text-gray-500 whitespace-nowrap flex-shrink-0">
-          Stage {stageIndex} of {stages.length}
+          {tr('c.stageOf', { n: stageIndex, total: stages.length })}
         </span>
       )}
       {warning && (
@@ -82,6 +87,7 @@ export default function HealthCalendarStrip({
   onCheckIn,
   onOpenEpisode,
 }) {
+  useTranslation('health'); // re-render on a language change
   if (loading) {
     return (
       <div className="flex items-center gap-2 px-1 py-1.5" aria-hidden="true">
@@ -94,7 +100,7 @@ export default function HealthCalendarStrip({
   if (error) {
     return (
       <div className="flex items-center justify-between gap-3 px-1 py-1.5">
-        <span className="text-xs text-gray-400 truncate">Health status is unavailable right now.</span>
+        <span className="text-xs text-gray-400 truncate">{tr('c.unavailable')}</span>
         {canLog && onLogNew && <LogButton onClick={onLogNew} />}
       </div>
     );
@@ -106,7 +112,7 @@ export default function HealthCalendarStrip({
     return (
       <div className="flex items-center justify-between gap-3 flex-wrap px-1 py-1.5">
         <span className="text-xs text-gray-400">
-          Nothing open. A niggle logged on day one is a much shorter story than one noticed three weeks in.
+          {tr('c.nothing')}
         </span>
         {canLog && <LogButton onClick={onLogNew} />}
       </div>
@@ -118,8 +124,8 @@ export default function HealthCalendarStrip({
   const checkInTarget = needsCheckIn[0] || null;
   const checkInEntry = checkInTarget?.catalogEntry;
   const checkInLabel = needsCheckIn.length > 1 && checkInEntry
-    ? `Check in · ${checkInEntry.shortLabel || checkInEntry.label}`
-    : 'Check in';
+    ? tr('checkInFor', { name: ht(checkInEntry.shortLabel || checkInEntry.label) })
+    : tr('checkIn');
 
   return (
     <div className="flex items-center gap-2 flex-wrap bg-white rounded-xl border border-gray-200 px-3 py-2">

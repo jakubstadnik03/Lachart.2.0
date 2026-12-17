@@ -1,0 +1,306 @@
+{
+  "notSet": "Sin definir",
+  "notAvailable": "N/D",
+  "unknownDate": "Fecha desconocida",
+  "thisAthlete": "este deportista",
+  "thisAthleteCap": "Este deportista",
+  "profileAlt": "Perfil",
+  "untitledTraining": "Entrenamiento sin título",
+  "untitledActivity": "Actividad sin título",
+  "confirmDeletePlan": "¿Eliminar este entrenamiento planificado?",
+  "loadFailed": "No se pudo cargar el perfil",
+  "noUserData": "No hay datos de usuario",
+  "workoutPlanning": "Planificación de entrenamientos",
+  "viewing": {
+    "banner": "Viendo a <b>{{name}}</b>: los cambios que hagas aquí se guardan en su perfil.",
+    "back": "Volver a mi perfil →"
+  },
+  "actions": {
+    "saveChanges": "Guardar cambios",
+    "skipForNow": "Omitir por ahora"
+  },
+  "errors": {
+    "nameRequired": "El nombre es obligatorio",
+    "surnameRequired": "El apellido es obligatorio"
+  },
+  "fields": {
+    "name": "Nombre",
+    "surname": "Apellido",
+    "dateOfBirth": "Fecha de nacimiento",
+    "dateOfBirthRequired": "Fecha de nacimiento *",
+    "address": "Dirección",
+    "phone": "Teléfono",
+    "heightUnit": "Altura ({{unit}})",
+    "weightUnit": "Peso ({{unit}})",
+    "sport": "Deporte",
+    "sportRequired": "Deporte *",
+    "sports": "Deportes",
+    "gender": "Sexo",
+    "specialization": "Especialidad",
+    "bio": "Bio",
+    "profileImage": "Foto de perfil"
+  },
+  "placeholders": {
+    "address": "Introduce tu dirección",
+    "specialization": "p. ej. larga distancia, sprint...",
+    "specializationLong": "Introduce la especialidad (p. ej. sprint, larga distancia)",
+    "bio": "Cuéntanos algo sobre ti...",
+    "selectSport": "Elige deporte",
+    "selectSports": "Elige deporte",
+    "name": "Introduce el nombre",
+    "surname": "Introduce el apellido",
+    "email": "Introduce el correo",
+    "phone": "Introduce el teléfono",
+    "weight": "Introduce el peso",
+    "height": "Introduce la altura",
+    "notes": "Escribe notas..."
+  },
+  "basicModal": {
+    "title": "Completa tu perfil",
+    "intro": "Empecemos por los datos básicos de tu perfil."
+  },
+  "password": {
+    "title": "Cambiar contraseña",
+    "tooltip": "Cambiar contraseña",
+    "current": "Contraseña actual",
+    "new": "Nueva contraseña",
+    "confirm": "Confirmar nueva contraseña",
+    "changing": "Cambiando...",
+    "mismatch": "Las nuevas contraseñas no coinciden",
+    "tooShort": "La nueva contraseña debe tener al menos 6 caracteres",
+    "changed": "Contraseña cambiada",
+    "failed": "No se pudo cambiar la contraseña",
+    "failedRetry": "No se pudo cambiar la contraseña. Inténtalo de nuevo."
+  },
+  "photo": {
+    "change": "Cambiar foto",
+    "upload": "Subir foto",
+    "saveFailed": "No se pudo guardar la foto.",
+    "notImage": "Ese archivo no es una imagen.",
+    "tooLarge": "La foto supera los 10 MB: elige una más pequeña.",
+    "readFailed": "No se pudo leer ese archivo.",
+    "invalid": "No es una imagen válida.",
+    "noDimensions": "La imagen no tiene dimensiones."
+  },
+  "units": {
+    "title": "Preferencias de unidades",
+    "intro": "Elige tus unidades de distancia, peso y temperatura.",
+    "metric": "Métrico (km, m)",
+    "imperial": "Imperial (millas, pies)",
+    "kilograms": "Kilogramos (kg)",
+    "pounds": "Libras (lbs)",
+    "celsius": "Celsius (°C)",
+    "fahrenheit": "Fahrenheit (°F)"
+  },
+  "sportTabs": {
+    "cycling": "Bici",
+    "running": "Carrera",
+    "swimming": "Natación"
+  },
+  "sportLower": {
+    "triathlon": "triatlón",
+    "cycling": "ciclismo",
+    "running": "carrera",
+    "swimming": "natación"
+  },
+  "nativeSport": {
+    "bike": "bici",
+    "run": "carrera",
+    "swim": "natación"
+  },
+  "roles": {
+    "athlete": "Deportista",
+    "coach": "Entrenador",
+    "admin": "Admin",
+    "tester": "Evaluador",
+    "testing": "Evaluación"
+  },
+  "zoneNames": {
+    "z1": "Recuperación / Suave",
+    "z2": "Base aeróbica",
+    "z3": "Tempo / Sostenido",
+    "z4": "Umbral",
+    "z5": "VO₂máx / Sprint"
+  },
+  "zoneShort": {
+    "z1": "Recuperación",
+    "z2": "Resistencia",
+    "z3": "Tempo",
+    "z4": "Umbral",
+    "z5": "VO₂máx"
+  },
+  "nativeZones": {
+    "z1": "Z1 Recuperación",
+    "z2": "Z2 Resistencia",
+    "z3": "Z3 Tempo",
+    "z4": "Z4 Umbral",
+    "z5": "Z5 VO2máx"
+  },
+  "zones": {
+    "title": "Zonas de entrenamiento",
+    "set": "Definir zonas de entrenamiento",
+    "emptyOwn": "Aún no hay zonas de entrenamiento. Defínelas aquí o deja que un test de lactato las rellene.",
+    "emptyAthlete": "Este deportista aún no tiene zonas de entrenamiento. Defínelas aquí o deja que un test de lactato las rellene.",
+    "emptyPanel": "Aún no hay zonas de entrenamiento. Añádelas aquí o deja que un test de lactato las rellene.",
+    "noneConfigured": "No hay zonas para {{sport}}. Pulsa Editar para definirlas.",
+    "powerW": "Potencia (W)",
+    "paceUnit": "Ritmo {{unit}}",
+    "updated": "Actualizado: {{date}}"
+  },
+  "compare": {
+    "title": "Comparar registros",
+    "snapshotA": "Registro A",
+    "snapshotB": "Registro B",
+    "powerPace": "Potencia/Ritmo (A vs. B)",
+    "hr": "FC (A vs. B)",
+    "lactate": "Lactato (A vs. B)",
+    "vs": "vs."
+  },
+  "editModal": {
+    "title": "Editar perfil",
+    "titleZones": "Definir zonas de entrenamiento",
+    "hintPower": "Introduce LTP1/LTP2 (vatios) y pulsa Generar, o edita las zonas abajo.",
+    "hintPace": "Introduce LTP1/LTP2 como ritmo, m:ss{{unit}} (p. ej. {{example}}). Genera las zonas o edítalas a mano.",
+    "egValue": "p. ej. {{value}}",
+    "generatePower": "Generar zonas de potencia",
+    "generatePace": "Generar zonas de ritmo",
+    "generateHr": "Generar zonas de FC",
+    "footPower": "Potencia en vatios para cada zona.",
+    "footPace": "Ritmo en m:ss{{unit}}: cuanto menor, más rápido.",
+    "footHr": "Frecuencia cardíaca en bpm para cada zona.",
+    "footLactate": "Rango de lactato en sangre en mmol/L (opcional).",
+    "errors": {
+      "needBoth": "Introduce LTP1 y LTP2 para {{sport}}",
+      "lt2Greater": "En ciclismo, LTP2 debe ser mayor que LTP1",
+      "lt2Less": "LTP2 debe ser menor que LTP1 para {{sport}} (ritmo más rápido = menos segundos)",
+      "maxHrInvalid": "Introduce una FC máxima válida para {{sport}}"
+    },
+    "aria": {
+      "ltp1Pace": "Ritmo LTP1",
+      "ltp2Pace": "Ritmo LTP2",
+      "zoneMinPace": "Zona {{n}}, ritmo mín.",
+      "zoneMaxPace": "Zona {{n}}, ritmo máx."
+    }
+  },
+  "zonesModal": {
+    "title": "Zonas de entrenamiento",
+    "titleFor": "Zonas de entrenamiento · {{name}}",
+    "introPace": "Dos umbrales dan las zonas de ritmo; la FC máxima, las de frecuencia cardíaca.",
+    "introPower": "Dos umbrales dan las zonas de potencia; la FC máxima, las de frecuencia cardíaca.",
+    "savedTo": "Se guardan en el perfil de {{name}}.",
+    "yoursToChange": "Todos los números de abajo los puedes cambiar.",
+    "lt2Threshold": "LT2 · umbral",
+    "maxHeartRate": "FC máxima",
+    "paceHint": "Ritmo en m:ss por {{unit}}: {{example}}, no en segundos.",
+    "wattsHint": "Vatios en LT1 y LT2 de tu último test.",
+    "generate": "Generar zonas",
+    "hrBpm": "Frecuencia cardíaca (bpm)",
+    "lactateMmol": "Lactato (mmol/L)",
+    "minPlaceholder": "mín",
+    "maxPlaceholder": "máx",
+    "notNow": "Ahora no",
+    "save": "Guardar zonas",
+    "hints": {
+      "z1": "por debajo del 90 % de LT1",
+      "z2": "90–100 % de LT1",
+      "z3": "de LT1 a LT2",
+      "z4": "de LT2 al 104 % de LT2",
+      "z5": "por encima del 104 % de LT2"
+    },
+    "errors": {
+      "needAnchorsPace": "Introduce LT1 y LT2 como ritmo, o una FC máxima, para generar las zonas.",
+      "needAnchorsPower": "Introduce LT1 y LT2 en vatios, o una FC máxima, para generar las zonas.",
+      "lt2Higher": "LT2 debe ser mayor que LT1: es el más exigente de los dos.",
+      "lt2Faster": "LT2 debe ser el ritmo más rápido: menos minutos por {{unit}} que LT1."
+    },
+    "aria": {
+      "powerMin": "Zona {{n}}, potencia mín.",
+      "powerMax": "Zona {{n}}, potencia máx.",
+      "paceMin": "Zona {{n}}, ritmo mín.",
+      "paceMax": "Zona {{n}}, ritmo máx.",
+      "hrMin": "Zona {{n}}, FC mín.",
+      "hrMax": "Zona {{n}}, FC máx.",
+      "lactateMin": "Zona {{n}}, lactato mín.",
+      "lactateMax": "Zona {{n}}, lactato máx."
+    }
+  },
+  "athlete": {
+    "title": "Perfil del deportista",
+    "editTitle": "Editar deportista",
+    "contact": "Datos de contacto",
+    "noBio": "Sin bio",
+    "noData": "No hay datos del deportista",
+    "avatarHint": "El avatar se asigna al elegir el deporte",
+    "loadFailed": "No se pudieron cargar los datos del deportista",
+    "updated": "Deportista actualizado",
+    "updateFailed": "No se pudo actualizar al deportista",
+    "zonesUpdated": "Zonas de entrenamiento actualizadas",
+    "zonesUpdateFailed": "No se pudieron actualizar las zonas de entrenamiento",
+    "zonesEmpty": "Aún no hay zonas de entrenamiento para {{name}}. Añádelas aquí o deja que un test de lactato las rellene.",
+    "pending": {
+      "badge": "Invitación pendiente",
+      "title": "Este deportista aún no ha aceptado",
+      "body": "Ya tiene cuenta en LaChart, así que su perfil, tests y entrenamientos siguen siendo solo suyos hasta que confirme la invitación que le enviamos por correo. Todo aparecerá aquí en cuanto lo haga.",
+      "manage": "Gestionar invitaciones"
+    }
+  },
+  "accounts": {
+    "title": "Cuentas conectadas",
+    "manage": "Gestionar →",
+    "fix": "Arreglar",
+    "notSyncing": "Sin sincronizar: vuelve a conectar para reanudar",
+    "lastSyncToday": "Última sincronización: hoy",
+    "lastSyncYesterday": "Última sincronización: ayer",
+    "lastSyncDaysAgo_one": "Última sincronización: hace {{count}} día",
+    "lastSyncDaysAgo_other": "Última sincronización: hace {{count}} días",
+    "lastSyncOn": "Última sincronización: {{date}}"
+  },
+  "native": {
+    "athleteProfile": "Perfil del deportista",
+    "athleteUpdated": "Perfil del deportista actualizado",
+    "profileUpdated": "Perfil actualizado",
+    "updateFailed": "No se pudo actualizar el perfil",
+    "backToMine": "Volver a mi perfil",
+    "loadingAthlete": "Cargando el perfil del deportista…",
+    "changePhoto": "Cambiar foto de perfil",
+    "restHr": "FC rep.",
+    "addValue": "+ Añadir",
+    "setMetric": "Definir {{label}}",
+    "zonesTitle": "Zonas de entrenamiento",
+    "zonesTitleAthlete": "Zonas de entrenamiento del deportista",
+    "noThresholds": "Sin umbrales definidos",
+    "editZones": "Editar zonas",
+    "newerTest": "Último test ({{date}}): LT1 {{lt1}} · LT2 {{lt2}}; no aplicado a estas zonas.",
+    "labTests": {
+      "title": "Tests de laboratorio",
+      "viewAll": "Ver todos →",
+      "empty": "Aún no hay tests",
+      "bike": "test: bici",
+      "run": "test: carrera",
+      "swim": "test: natación",
+      "other": "test: {{sport}}",
+      "summary_one": "{{date}} · {{count}} test",
+      "summary_other": "{{date}} · {{count}} tests"
+    },
+    "pending": {
+      "status": "Invitación enviada · pendiente de aceptar",
+      "title": "Aún no está en tu equipo",
+      "bodyEmail": "{{name}} ya tiene cuenta en LaChart, así que su perfil, tests y entrenamientos siguen siendo solo suyos hasta que acepte. Enviamos la invitación a <b>{{email}}</b>; todo aparecerá aquí en cuanto la confirme.",
+      "body": "{{name}} ya tiene cuenta en LaChart, así que su perfil, tests y entrenamientos siguen siendo solo suyos hasta que acepte. Enviamos la invitación por correo; todo aparecerá aquí en cuanto la confirme.",
+      "sending": "Enviando…",
+      "resend": "Reenviar invitación",
+      "withdraw": "Retirar",
+      "mailNotConfigured": "No se pudo enviar el correo: el servidor no tiene el correo configurado",
+      "resent": "Invitación reenviada",
+      "resendFailed": "No se pudo reenviar la invitación",
+      "withdrawn": "Invitación retirada",
+      "withdrawFailed": "No se pudo retirar la invitación"
+    },
+    "errors": {
+      "title": "No se pudo abrir este deportista",
+      "noProfile": "Este deportista no devolvió ningún perfil.",
+      "loadStatus": "No se pudo cargar este deportista ({{status}}).",
+      "load": "No se pudo cargar este deportista."
+    }
+  }
+}

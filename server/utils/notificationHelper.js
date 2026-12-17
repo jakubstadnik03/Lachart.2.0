@@ -6,13 +6,15 @@ const mongoose = require('mongoose');
 const User = require('../models/UserModel');
 const Notification = require('../models/Notification');
 const { sendExpoPushToTokens } = require('./expoPushNotifications');
+const { translateNotification, notificationLanguage } = require('./notificationTranslate');
 
 /**
  * Send an in-app notification (DB doc) + Expo push to one or more recipients.
  * @param {string|string[]} recipientIds  - user _id(s) to notify
  * @param {object} opts
  *   @param {string} opts.type            - e.g. 'training_comment', 'lactate_added', 'zones_updated'
- *   @param {string} opts.title           - short title
+ *   @param {string} opts.title           - short title, in English: the app and the push below
+ *                                          translate it (texts in server/data/notificationTexts.json)
  *   @param {string} opts.body            - longer description (max ~200 chars)
  *   @param {string} [opts.resourceId]    - training/test id for deep link
  *   @param {string} [opts.resourceType]  - 'training'|'strava'|'fit'|'test'
@@ -51,7 +53,7 @@ async function sendNotification(recipientIds, opts = {}) {
   // 2. Send Expo push to each recipient that has tokens registered
   try {
     const recipients = await User.find({ _id: { $in: ids } })
-      .select('expoPushTokens notifications')
+      .select('expoPushTokens notifications language mobileApp.language')
       .lean();
 
     for (const recipient of recipients) {
@@ -90,8 +92,7 @@ async function sendNotification(recipientIds, opts = {}) {
       if (type === 'product_update' && prefs.pushProductUpdates === false) continue;
 
       await sendExpoPushToTokens(tokens, {
-        title,
-        body,
+        ...translateNotification({ type, title, body }, notificationLanguage(recipient)),
         data: { type, resourceId: resourceId || null, resourceType: resourceType || null, ...pushData },
       });
     }

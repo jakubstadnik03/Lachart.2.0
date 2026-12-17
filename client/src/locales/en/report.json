@@ -1,0 +1,124 @@
+{
+  "title": "Lactate Test Report",
+  "docTitle": "Lactate Report",
+  "tagline": "LACTATE ANALYSIS PLATFORM",
+  "athleteFallback": "Athlete",
+  "page": "Page {{n}} / {{total}}",
+  "sport": {
+    "bike": "Cycling",
+    "run": "Running",
+    "swim": "Swimming",
+    "none": "Sport"
+  },
+  "axis": {
+    "power": "Power (W)",
+    "speed": "Speed ({{unit}})",
+    "pace": "Pace (min{{unit}})",
+    "slower": "slower",
+    "faster": "faster"
+  },
+  "cover": {
+    "athlete": "ATHLETE",
+    "sport": "SPORT",
+    "base": "BASE La"
+  },
+  "card": {
+    "athlete": "Athlete",
+    "name": "Name",
+    "email": "Email",
+    "sport": "Sport",
+    "weight": "Weight",
+    "height": "Height"
+  },
+  "info": {
+    "title": "Test Info",
+    "date": "Date",
+    "name": "Title",
+    "base": "Base lactate",
+    "units": "Unit system",
+    "stages": "Stages"
+  },
+  "units": {
+    "metric": "Metric",
+    "imperial": "Imperial"
+  },
+  "pre": {
+    "title": "Pre / Post Values",
+    "restingHr": "Resting HR",
+    "preLoadHr": "Pre-load HR",
+    "maxHr": "Max HR",
+    "maxLa": "Max lactate",
+    "recoveryHr": "Recovery HR (+3min)",
+    "recoveryLa": "Recovery La (+3min)"
+  },
+  "proto": {
+    "title": "Protocol & Conditions",
+    "stageDuration": "Stage duration",
+    "stageDistance": "Stage distance",
+    "rest": "Rest between",
+    "conditions": "Conditions",
+    "weather": "Weather"
+  },
+  "curve": {
+    "title": "Lactate Curve",
+    "lactate": "Lactate (mmol/L)",
+    "hr": "Heart Rate (bpm)",
+    "notEnough": "Not enough data points to render curve."
+  },
+  "analysis": {
+    "title": "Analysis",
+    "notes": "Coach / Athlete Notes",
+    "intro": {
+      "bike": "Lactate curve recorded during this cycling test on {{date}}.",
+      "run": "Lactate curve recorded during this running test on {{date}}.",
+      "swim": "Lactate curve recorded during this swimming test on {{date}}.",
+      "other": "Lactate curve recorded during this test on {{date}}."
+    },
+    "lt1": "Aerobic threshold (LT1): {{value}}. Below this point lactate remains stable and aerobic metabolism dominates.",
+    "lt2": "Anaerobic threshold (LT2): {{value}}. Above this intensity lactate accumulates faster than it can be cleared — the upper limit of sustainable race efforts.",
+    "same": "vs. previous test ({{date}}): LT2 remained stable.",
+    "improved": "vs. previous test ({{date}}): LT2 improved by {{delta}} — positive training adaptation.",
+    "shifted": "vs. previous test ({{date}}): LT2 shifted by {{delta}} — monitor training load and recovery.",
+    "outro": "Training in the zones derived from these thresholds will support aerobic base development and overall endurance performance."
+  },
+  "stages": {
+    "title": "Stage Results",
+    "stage": "Stage",
+    "hr": "HR (bpm)"
+  },
+  "thresholds": {
+    "key": "Key Thresholds",
+    "lt1": "LT1 · Aerobic Threshold",
+    "lt2": "LT2 · Anaerobic Threshold",
+    "all": "All Threshold Methods",
+    "method": "Method",
+    "la": "La (mmol/L)"
+  },
+  "zones": {
+    "title": "Training Zones",
+    "zone": "Zone",
+    "hr": "Heart Rate"
+  },
+  "preTest": {
+    "title": "Pre-test Training · 8 weeks",
+    "time": "Total time",
+    "sessions": "Sessions",
+    "aerobic": "Z1+Z2 aerobic",
+    "high": "High intensity"
+  },
+  "compare": {
+    "trend": "Progress Trend",
+    "title": "Comparison vs Previous Test · {{date}}",
+    "prevMark": "LT2 prev",
+    "nowMark": "LT2 now",
+    "current": "Current test",
+    "previous": "Previous test",
+    "lt2This": "LT2 this test",
+    "lt2Prev": "LT2 previous test",
+    "lt1Change": "LT1 change",
+    "lt2Change": "LT2 change",
+    "lt2Hr": "LT2 HR",
+    "testDate": "Test date",
+    "now": "NOW"
+  }
+}

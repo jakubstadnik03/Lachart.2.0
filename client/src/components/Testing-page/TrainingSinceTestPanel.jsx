@@ -43,6 +43,8 @@ import { extractLactateThresholds } from '../../utils/extractLactateThresholds';
 import { buildTestInsights, testsToDemandRows } from '../../utils/testInsights';
 import TestSection from './TestSection';
 import TrainingInsights from './TrainingInsights';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 import {
   axisTick, demandUnitLabel, fmtDemand, fmtDemandDelta, fmtLongDate,
 } from '../../utils/thresholdFormat';
@@ -107,10 +109,10 @@ function ThresholdRow({ label, hr, gloss, testDemand, training, history, kind, s
 // ── The curve, and where each prediction puts it ───────────────────────────
 
 const CURVE_MODES = [
-  { key: 'training', label: 'From training', color: TRAINING_COLOR },
-  { key: 'history', label: 'From test history', color: HISTORY_COLOR },
-  { key: 'both', label: 'Both', color: '#475569' },
-  { key: 'test', label: 'Test only', color: TEST_COLOR },
+  { key: 'training', labelKey: 'trainingSince.modes.training', color: TRAINING_COLOR },
+  { key: 'history', labelKey: 'trainingSince.modes.history', color: HISTORY_COLOR },
+  { key: 'both', labelKey: 'trainingSince.modes.both', color: '#475569' },
+  { key: 'test', labelKey: 'trainingSince.modes.test', color: TEST_COLOR },
 ];
 
 /**
@@ -128,6 +130,7 @@ const CURVE_MODES = [
  * would tell them alone.
  */
 function CurveSwitcher({ anchor, training, history, kind, storageMode, mode, onMode, available }) {
+  const { t } = useTranslation('testAnalysis');
   const chart = useMemo(() => {
     const test = testLactateCurve(anchor);
     if (!test) return null;
@@ -155,7 +158,7 @@ function CurveSwitcher({ anchor, training, history, kind, storageMode, mode, onM
      * from rather than leaving the reader to guess.
      */
     const source = mode === 'history' ? history : mode === 'test' ? null : training;
-    const from = mode === 'both' ? (source === history ? ' (test history)' : ' (training)') : '';
+    const from = mode === 'both' ? (source === history ? t('trainingSince.curve.fromHistory') : t('trainingSince.curve.fromTraining')) : '';
     const marks = source
       ? [
         { key: 'LT1', color: LT1_COLOR, est: source.lt1, from },
@@ -164,14 +167,14 @@ function CurveSwitcher({ anchor, training, history, kind, storageMode, mode, onM
       : [];
 
     return { rows, domain: [Math.min(...ds) - pad, Math.max(...ds) + pad], marks };
-  }, [anchor, training, history, mode]);
+  }, [anchor, training, history, mode, t]);
 
   if (!chart) return null;
 
   const seriesLabel = {
-    testLac: 'Measured on test day',
-    trainingLac: 'Predicted from training',
-    historyLac: 'Predicted from test history',
+    testLac: t('trainingSince.series.test'),
+    trainingLac: t('trainingSince.series.training'),
+    historyLac: t('trainingSince.series.history'),
   };
 
   // Nothing to switch between: a lone disabled-looking pill is furniture, and
@@ -182,7 +185,7 @@ function CurveSwitcher({ anchor, training, history, kind, storageMode, mode, onM
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-[13px] font-bold text-gray-900">
-          {canSwitch ? 'Your curve, and where it sits now' : 'Your curve, as your test measured it'}
+          {canSwitch ? t('trainingSince.curve.titleNow') : t('trainingSince.curve.titleMeasured')}
         </h4>
         {canSwitch && (
         <div className="flex flex-wrap gap-1">
@@ -198,7 +201,7 @@ function CurveSwitcher({ anchor, training, history, kind, storageMode, mode, onM
               }`}
               style={mode === m.key ? { background: m.color } : undefined}
             >
-              {m.label}
+              {t(m.labelKey)}
             </button>
           ))}
         </div>
@@ -260,18 +263,18 @@ function CurveSwitcher({ anchor, training, history, kind, storageMode, mode, onM
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-gray-500">
         <span className="flex items-center gap-1">
           <span className="inline-block h-0 w-4 border-t-2 border-dashed" style={{ borderColor: TEST_COLOR }} />
-          measured on test day
+          {t('trainingSince.legend.measured')}
         </span>
         {(mode === 'training' || mode === 'both') && training && (
           <span className="flex items-center gap-1">
             <span className="inline-block h-0.5 w-4" style={{ background: TRAINING_COLOR }} />
-            predicted from {training.sessions} sessions of training
+            {t('trainingSince.legend.fromSessions', { count: Number(training.sessions) || 0 })}
           </span>
         )}
         {(mode === 'history' || mode === 'both') && history && (
           <span className="flex items-center gap-1">
             <span className="inline-block h-0.5 w-4" style={{ background: HISTORY_COLOR }} />
-            predicted from {history.tests} past tests
+            {t('trainingSince.legend.fromTests', { count: Number(history.tests) || 0 })}
           </span>
         )}
         {chart.marks.map((m) => (
@@ -283,10 +286,7 @@ function CurveSwitcher({ anchor, training, history, kind, storageMode, mode, onM
       </div>
       {canSwitch && (
         <p className="mt-1.5 text-[10.5px] leading-relaxed text-gray-400">
-          A predicted curve is the measured one slid along the intensity axis — the lactate values are
-          carried across untouched; what moves is the intensity at which each appears. It tilts as well as
-          slides, because LT1 and LT2 are estimated separately and genuinely move by different amounts.
-          It is evidence that it may be time to test, never a replacement for one.
+          {t('trainingSince.curve.explain')}
         </p>
       )}
     </div>
@@ -305,6 +305,7 @@ function CurveSwitcher({ anchor, training, history, kind, storageMode, mode, onM
  * estimate from heart rate is worth.
  */
 function SeasonChart({ timeline, testMarkers, anchor, kind, storageMode }) {
+  const { t } = useTranslation('testAnalysis');
   const data = useMemo(() => {
     const rows = (timeline || []).map((p) => ({
       ms: new Date(p.date).getTime(), lt1: p.lt1, lt2: p.lt2,
@@ -336,7 +337,7 @@ function SeasonChart({ timeline, testMarkers, anchor, kind, storageMode }) {
 
   return (
     <div>
-      <h4 className="mb-1 text-[13px] font-bold text-gray-900">Across the season</h4>
+      <h4 className="mb-1 text-[13px] font-bold text-gray-900">{t('trainingSince.season.title')}</h4>
       <div className="h-44 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 10, right: 12, bottom: 4, left: 0 }}>
@@ -344,7 +345,7 @@ function SeasonChart({ timeline, testMarkers, anchor, kind, storageMode }) {
             <XAxis
               dataKey="ms" type="number" scale="time" domain={['dataMin', 'dataMax']}
               ticks={monthTicks}
-              tickFormatter={(v) => new Date(v).toLocaleDateString(undefined, { month: 'short' })}
+              tickFormatter={(v) => new Date(v).toLocaleDateString(getLocale('en-GB'), { month: 'short' })}
               tick={{ fontSize: 10, fill: '#94a3b8' }}
               axisLine={{ stroke: '#e2e8f0' }} tickLine={false}
             />
@@ -355,10 +356,10 @@ function SeasonChart({ timeline, testMarkers, anchor, kind, storageMode }) {
             />
             <Tooltip
               contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e2e8f0' }}
-              labelFormatter={(v) => new Date(v).toLocaleDateString()}
+              labelFormatter={(v) => new Date(v).toLocaleDateString(getLocale('en-US'))}
               formatter={(v, name) => [
                 fmtDemand(v, kind, storageMode),
-                { lt1: 'LT1 (estimated)', lt2: 'LT2 (estimated)', testLt1: 'LT1 (tested)', testLt2: 'LT2 (tested)' }[name] || name,
+                { lt1: t('trainingSince.season.lt1Estimated'), lt2: t('trainingSince.season.lt2Estimated'), testLt1: t('trainingSince.season.lt1Tested'), testLt2: t('trainingSince.season.lt2Tested') }[name] || name,
               ]}
             />
             {hasLt1 && (
@@ -382,9 +383,9 @@ function SeasonChart({ timeline, testMarkers, anchor, kind, storageMode }) {
           <span className="inline-block h-0.5 w-4" style={{ background: LT2_COLOR }} /> LT2
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-full bg-gray-400" /> a test you actually did
+          <span className="inline-block h-2 w-2 rounded-full bg-gray-400" /> {t('trainingSince.season.realTest')}
         </span>
-        <span className="text-gray-400">estimated weekly from a trailing six weeks</span>
+        <span className="text-gray-400">{t('trainingSince.season.estimatedWeekly')}</span>
       </div>
     </div>
   );
@@ -524,6 +525,7 @@ function useZoneSplit(athleteId, testDate, kind, enabled) {
 export default function TrainingSinceTestPanel({
   test: openTest, tests = [], athleteId = null, onOpenTest = null, className = '',
 }) {
+  const { t: tr, language } = useTranslation('testAnalysis');
   const openKind = sportKind(openTest?.sport);
 
   // The latest bike / run test that carries a usable lactate anchor. When both
@@ -627,9 +629,10 @@ export default function TrainingSinceTestPanel({
     [training, test],
   );
 
+  // `language`: the insights are sentences in the reader's language.
   const insights = useMemo(() => (anchor ? buildTestInsights({
     anchor, test, drift, history, advice, zoneSplit,
-  }) : []), [anchor, test, drift, history, advice, zoneSplit]);
+  }) : []), [anchor, test, drift, history, advice, zoneSplit, language]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const available = useMemo(() => ({
     training: !!training,
@@ -647,10 +650,9 @@ export default function TrainingSinceTestPanel({
 
   if (!anchor || !(anchor.lt2 > 0)) {
     return (
-      <TestSection id="since-test" icon={BoltIcon} tint="violet" title="Since your test" className={className}>
+      <TestSection id="since-test" icon={BoltIcon} tint="violet" title={tr('trainingSince.title')} className={className}>
         <p className="text-[13px] leading-relaxed text-slate-500">
-          This test has no usable LT2 yet. Add at least three stages with lactate and heart rate and
-          your training will be read against the curve they draw.
+          {tr('trainingSince.noLt2')}
         </p>
       </TestSection>
     );
@@ -658,7 +660,7 @@ export default function TrainingSinceTestPanel({
 
   if (state.loading) {
     return (
-      <TestSection id="since-test" icon={BoltIcon} tint="violet" title="Since your test" subtitle="Reading your training against the curve…" className={className}>
+      <TestSection id="since-test" icon={BoltIcon} tint="violet" title={tr('trainingSince.title')} subtitle={tr('trainingSince.loading')} className={className}>
         <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
         <div className="mt-2 h-3 w-4/5 animate-pulse rounded bg-slate-100" />
         <div className="mt-4 h-40 w-full animate-pulse rounded-xl bg-slate-50" />
@@ -674,26 +676,25 @@ export default function TrainingSinceTestPanel({
   // here would send an athlete who already has to go and do it again.
   if (!drift) {
     return (
-      <TestSection id="since-test" icon={BoltIcon} tint="violet" title="Since your test" className={className}>
+      <TestSection id="since-test" icon={BoltIcon} tint="violet" title={tr('trainingSince.title')} className={className}>
         <p className="text-[13px] leading-relaxed text-slate-500">
-          Could not read your training against this test just now. Nothing is wrong with the test
-          itself — reload the page to try again.
+          {tr('trainingSince.error')}
         </p>
       </TestSection>
     );
   }
 
-  const readMeta = `${test.title || 'Lactate test'} · ${fmtLongDate(test.date)}`
-    + (coverage?.considered ? ` · ${coverage.compared ?? coverage.read} of ${coverage.considered} sessions read` : '');
+  const readMeta = `${test.title || tr('trainingSince.defaultTitle')} · ${fmtLongDate(test.date)}`
+    + (coverage?.considered ? ` · ${tr('trainingSince.sessionsRead', { read: coverage.compared ?? coverage.read, total: coverage.considered })}` : '');
 
   return (
     <TestSection
       id="since-test"
       icon={BoltIcon}
       tint="violet"
-      title="Since your test"
+      title={tr('trainingSince.title')}
       meta={readMeta}
-      subtitle="Every steady session since test day is a partial re-test: known intensity, known heart rate, hours of it. Read against your own curve, they say where your thresholds have moved to."
+      subtitle={tr('trainingSince.subtitle')}
       collapsible
       className={className}
     >
@@ -709,7 +710,7 @@ export default function TrainingSinceTestPanel({
                 kind === s ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
               }`}
             >
-              {s === 'bike' ? 'Bike' : 'Run'}
+              {s === 'bike' ? tr('trainingSince.sport.bike') : tr('trainingSince.sport.run')}
             </button>
           ))}
         </div>
@@ -718,9 +719,7 @@ export default function TrainingSinceTestPanel({
       {isViewingOlder && (
         <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-[12px] leading-relaxed text-sky-900">
           <span>
-            You have opened an older test. Everything below is read against your latest
-            {' '}{kind === 'bike' ? 'cycling' : 'running'} test, {fmtLongDate(test.date)} — only the
-            training after it can say where you are now.
+            {tr(kind === 'bike' ? 'trainingSince.older.bike' : 'trainingSince.older.run', { date: fmtLongDate(test.date) })}
           </span>
           {onOpenTest && (
             <button
@@ -728,7 +727,7 @@ export default function TrainingSinceTestPanel({
               onClick={() => onOpenTest(String(test._id))}
               className="rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-700"
             >
-              Open it
+              {tr('trainingSince.older.open')}
             </button>
           )}
         </div>
@@ -740,20 +739,20 @@ export default function TrainingSinceTestPanel({
           <table className="w-full min-w-[520px] text-left">
             <thead>
               <tr className="text-[10.5px] uppercase tracking-wide text-gray-400">
-                <th className="pb-1 pr-3 font-semibold">Threshold</th>
-                <th className="pb-1 pr-3 font-semibold">Measured</th>
-                <th className="pb-1 pr-3 font-semibold" style={{ color: TRAINING_COLOR }}>From training</th>
-                <th className="pb-1 font-semibold" style={{ color: HISTORY_COLOR }}>From test history</th>
+                <th className="pb-1 pr-3 font-semibold">{tr('common:metrics.threshold')}</th>
+                <th className="pb-1 pr-3 font-semibold">{tr('trainingSince.table.measured')}</th>
+                <th className="pb-1 pr-3 font-semibold" style={{ color: TRAINING_COLOR }}>{tr('trainingSince.modes.training')}</th>
+                <th className="pb-1 font-semibold" style={{ color: HISTORY_COLOR }}>{tr('trainingSince.modes.history')}</th>
               </tr>
             </thead>
             <tbody>
               <ThresholdRow
-                label="LT1" hr={anchor.lt1Hr} gloss="top of your easy pace"
+                label="LT1" hr={anchor.lt1Hr} gloss={tr('trainingSince.table.lt1Gloss')}
                 testDemand={lt1Demand} training={training?.lt1} history={history?.lt1}
                 kind={kind} storageMode={storageMode}
               />
               <ThresholdRow
-                label="LT2" hr={anchor.lt2Hr} gloss="hardest effort you can hold steady"
+                label="LT2" hr={anchor.lt2Hr} gloss={tr('trainingSince.table.lt2Gloss')}
                 testDemand={lt2Demand} training={training?.lt2} history={history?.lt2}
                 kind={kind} storageMode={storageMode}
               />

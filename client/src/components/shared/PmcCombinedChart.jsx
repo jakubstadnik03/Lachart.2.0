@@ -19,6 +19,9 @@ import { TSS_DISPLAY_MODE_EVENT } from '../../utils/uiPrefs';
 import { pmcAxisDomainsFromPoints, PMC_COLORS, PMC_VIEW_DAY_RANGES, PMC_MAX_VIEW_DAYS } from '../../utils/pmcChartAxes';
 import { buildPmcChartOption, PMC_CHROME, PMC_FONT } from '../../utils/pmcChartOption';
 import FormFitnessHelpSheet from './FormFitnessHelpSheet';
+import tc from '../../i18n/content';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const ReactECharts = EChartsModule?.default ?? EChartsModule;
 
@@ -37,8 +40,8 @@ const FONT = PMC_FONT;
 
 function deltaText(delta) {
   const n = Math.abs(Math.round(delta || 0));
-  if (!n) return 'same as yesterday';
-  return `${delta > 0 ? '↑' : '↓'} ${n} vs yesterday`;
+  if (!n) return tc('same as yesterday');
+  return tc('{{delta}} vs yesterday', { delta: `${delta > 0 ? '↑' : '↓'} ${n}` });
 }
 
 /**
@@ -67,7 +70,7 @@ function Segmented({ value, options, onChange, dense = false, ariaLabel }) {
               ? { color: IOS.label, boxShadow: '0 1px 3px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.04)' }
               : { color: IOS.secondary }}
           >
-            {o.label}
+            {tc(o.label)}
           </button>
         );
       })}
@@ -106,6 +109,7 @@ export default function PmcCombinedChart({
    *  chart always matches the page that supplied it. */
   activities = null,
 }) {
+  const { language } = useTranslation('common');
   const [viewDays, setViewDays] = useState(90);
   const [sportFilter, setSportFilter] = useState('all');
   const [pmcActivities, setPmcActivities] = useState([]);
@@ -352,7 +356,9 @@ export default function PmcCombinedChart({
 
   const chartOption = useMemo(
     () => buildPmcChartOption({ chartSeries, viewDays, isMobile, hasProjection, axisDomains, actualCount }),
-    [chartSeries, viewDays, isMobile, hasProjection, axisDomains, actualCount],
+    // `language`: the legend, the tooltip and the Today marker are translated.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [chartSeries, viewDays, isMobile, hasProjection, axisDomains, actualCount, language],
   );
 
   const chartEvents = useMemo(() => ({
@@ -389,14 +395,14 @@ export default function PmcCombinedChart({
     let when = showPoint.date;
     try {
       const d = new Date(`${showPoint.date}T12:00:00`);
-      when = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      when = d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
     } catch { /* keep the ISO date */ }
     const parts = [];
-    if (showPoint.projected) parts.push(`${when} · Planned`);
-    else if (!scrubbing || showPoint.date === todayKey) parts.push(`Today · ${when}`);
+    if (showPoint.projected) parts.push(`${when} · ${tc('Planned')}`);
+    else if (!scrubbing || showPoint.date === todayKey) parts.push(`${tc('Today')} · ${when}`);
     else parts.push(when);
-    if (tsbStatus) parts.push(tsbStatus.label);
-    if (showPoint.TSS > 0) parts.push(`${showPoint.projected ? 'Planned' : 'Daily'} TSS ${showPoint.TSS}`);
+    if (tsbStatus) parts.push(tc(tsbStatus.label));
+    if (showPoint.TSS > 0) parts.push(`${tc(showPoint.projected ? 'Planned' : 'Daily')} TSS ${showPoint.TSS}`);
     return parts.join(' · ');
   })();
 
@@ -408,7 +414,7 @@ export default function PmcCombinedChart({
   if (loadingActs) {
     return (
       <div className="rounded-xl p-6 text-sm text-center" style={{ background: IOS.fill, color: IOS.secondary, fontFamily: FONT }}>
-        Loading fitness data…
+        {tc('Loading fitness data…')}
       </div>
     );
   }
@@ -416,7 +422,7 @@ export default function PmcCombinedChart({
   if (!chartOption) {
     return (
       <div className="rounded-xl p-6 text-sm text-center" style={{ background: IOS.fill, color: IOS.secondary, fontFamily: FONT }}>
-        Not enough training data to show Form &amp; Fitness.
+        {tc('Not enough training data to show Form & Fitness.')}
       </div>
     );
   }
@@ -427,16 +433,16 @@ export default function PmcCombinedChart({
         {/* Title, the sport filter, and the one place the explanations live */}
         <div className="flex items-center gap-2">
           <div className="text-[15px] font-semibold tracking-[-0.01em] flex-1 min-w-0 truncate" style={{ color: IOS.label }}>
-            Form &amp; Fitness
+            {tc('Form & Fitness')}
           </div>
           {/* Fitness for one discipline. A triathlete's cycling CTL and
               running CTL move independently, and the combined line hides
               which one is actually building. */}
-          <Segmented dense value={sportFilter} options={SPORT_FILTERS} onChange={setSportFilter} ariaLabel="Sport" />
+          <Segmented dense value={sportFilter} options={SPORT_FILTERS} onChange={setSportFilter} ariaLabel={tc('Sport')} />
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            aria-label="What Fitness, Fatigue and Form mean"
+            aria-label={tc('What Fitness, Fatigue and Form mean')}
             className="w-[26px] h-[26px] rounded-full flex items-center justify-center text-[13px] font-semibold touch-manipulation"
             style={{ background: IOS.fill, color: IOS.secondary }}
           >
@@ -450,19 +456,19 @@ export default function PmcCombinedChart({
         </div>
         <div className="mt-1 grid grid-cols-3 gap-3">
           <Stat
-            label="Fitness"
+            label={tc('Fitness')}
             value={Math.round(headline.fitness ?? 0)}
             sub={scrubbing ? '' : deltaText(restHeadline.fitnessChange)}
             color={PMC_COLORS.fitness}
           />
           <Stat
-            label="Form"
+            label={tc('Form')}
             value={fmtForm(headline.form)}
             sub={scrubbing ? '' : deltaText(restHeadline.formChange)}
             color={PMC_COLORS.form}
           />
           <Stat
-            label="Fatigue"
+            label={tc('Fatigue')}
             value={Math.round(headline.fatigue ?? 0)}
             sub={scrubbing ? '' : deltaText(restHeadline.fatigueChange)}
             color={PMC_COLORS.fatigue}
@@ -490,7 +496,7 @@ export default function PmcCombinedChart({
 
         {/* How far back the curve goes */}
         <div className="mt-2">
-          <Segmented value={viewDays} options={TIME_RANGES} onChange={setViewDays} ariaLabel="Range" />
+          <Segmented value={viewDays} options={TIME_RANGES} onChange={setViewDays} ariaLabel={tc('Range')} />
         </div>
       </div>
 

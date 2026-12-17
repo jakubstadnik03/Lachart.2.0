@@ -7,57 +7,72 @@ import { trackEvent } from '../../utils/analytics';
 import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
 import TrainingGlossary from '../DashboardPage/TrainingGlossary';
 import { sanitizeLactateInput } from '../../utils/lactateInput';
+import { shortenedLastLevel, shortenedLevelNote } from '../../utils/lactateThresholdEngine';
 import { usePremium } from '../../hooks/usePremium';
 import UpgradeModal from '../UpgradeModal';
 import { getUserTests } from '../../services/api';
+import TrackerConnectPrompt from './TrackerConnectPrompt';
+import { shouldPromptTrackerConnect, markTrackerPromptShown } from '../../utils/trackerConnectPrompt';
+import { useTranslation } from '../../i18n';
+import Trans from '../../i18n/Trans';
+import tc from '../../i18n/content';
 
 // Tutorial steps configuration
 const tutorialSteps = [
   {
     field: 'title',
-    message: 'Start by entering the test title',
-    example: 'Example: Lactate Test - Bike (15.3.2024)'
+    messageKey: 'form.tutorial.title',
+    exampleKey: 'form.tutorial.titleExample'
   },
   {
     field: 'sport',
-    message: 'Select the sport for your test',
-    example: 'Running, Cycling or Swimming'
+    messageKey: 'form.tutorial.sport',
+    exampleKey: 'form.tutorial.sportExample'
   },
   {
     field: 'weight',
-    message: 'Enter your weight',
-    example: 'Value in kg (e.g., 75)'
+    messageKey: 'form.tutorial.weight',
+    exampleKey: 'form.tutorial.weightExample'
   },
   {
     field: 'baseLa',
-    message: 'Enter your baseline lactate level',
-    example: 'Resting sample before warm-up (e.g., 1.2 mmol/L). Not the same as lactate from step 1 — see Protocol tips below.'
+    messageKey: 'form.tutorial.baseLa',
+    exampleKey: 'form.tutorial.baseLaExample'
   },
   {
     field: 'power_0',
-    message: 'Enter power/pace for the first interval',
-    example: 'For cycling: watts (e.g., 200W)\nFor running/swimming: pace (e.g., 4:30)'
+    messageKey: 'form.tutorial.power',
+    exampleKey: 'form.tutorial.powerExample'
   },
   {
     field: 'heartRate_0',
-    message: 'Enter heart rate',
-    example: 'Value in beats per minute (e.g., 150)'
+    messageKey: 'form.tutorial.heartRate',
+    exampleKey: 'form.tutorial.heartRateExample'
   },
   {
     field: 'lactate_0',
-    message: 'Enter measured lactate value',
-    example: 'Value at sampling time for this step (mmol/L, e.g. 2.5). Power/HR = full step intensity.'
+    messageKey: 'form.tutorial.lactate',
+    exampleKey: 'form.tutorial.lactateExample'
   }
 ];
 
 const PROTOCOL_TIPS = [
-  { label: 'Base La', text: 'at rest, before test' },
-  { label: 'Row 1', text: 'first workload step' },
-  { label: 'Lactate column', text: 'measured value at sampling time' },
-  { label: 'Power / HR', text: 'intensity of that step' },
+  { id: 'baseLa', labelKey: 'form.tips.baseLaLabel', textKey: 'form.tips.baseLaText' },
+  { id: 'row1', labelKey: 'form.tips.row1Label', textKey: 'form.tips.row1Text' },
+  { id: 'lactate', labelKey: 'form.tips.lactateLabel', textKey: 'form.tips.lactateText' },
+  { id: 'powerHr', labelKey: 'form.tips.powerHrLabel', textKey: 'form.tips.powerHrText' },
+  { id: 'stopped', labelKey: 'form.tips.stoppedLabel', textKey: 'form.tips.stoppedText' },
 ];
 
+// What the Protocol section edits and the test stores: numbers, or null when cleared.
+const PROTOCOL_FIELDS = [
+  'restingHR', 'preLoadHR', 'maxHR', 'maxLactate', 'recoveryHR3min', 'recoveryLactate3min',
+  'stageDurationSec', 'stageDistance', 'restBetweenStagesSec',
+];
+const protocolFieldsFrom = (test) => Object.fromEntries(PROTOCOL_FIELDS.map((f) => [f, test?.[f] ?? '']));
+
 const FieldHint = ({ children, wide = false }) => {
+  const { t } = useTranslation('testing');
   const [open, setOpen] = useState(false);
   const triggerRef = useRef(null);
   const [coords, setCoords] = useState({ top: 0, left: 0 });
@@ -123,7 +138,7 @@ const FieldHint = ({ children, wide = false }) => {
         type="button"
         ref={triggerRef}
         className="inline-flex items-center justify-center w-4 h-4 ml-0.5 align-middle rounded-full bg-primary/10 text-primary cursor-pointer flex-shrink-0 touch-manipulation"
-        aria-label="More info"
+        aria-label={t('form.fields.moreInfo')}
         aria-expanded={open}
         onClick={(e) => {
           e.preventDefault();
@@ -138,24 +153,28 @@ const FieldHint = ({ children, wide = false }) => {
   );
 };
 
-const ProtocolTipsPanel = ({ className = '' }) => (
+const ProtocolTipsPanel = ({ className = '' }) => {
+  const { t } = useTranslation('testing');
+  return (
   <details className={`rounded-lg border border-primary/15 bg-primary/5 ${className}`}>
     <summary className="cursor-pointer px-2.5 py-1.5 text-[11px] font-semibold text-primary select-none">
-      Protocol tips — how to enter your test
+      {t('form.tips.heading')}
     </summary>
     <ul className="px-3 pb-2 pt-0 text-[11px] text-gray-600 space-y-1">
-      {PROTOCOL_TIPS.map(({ label, text }) => (
-        <li key={label} className="flex gap-1.5">
-          <span className="text-primary font-semibold shrink-0">{label}</span>
-          <span>= {text}</span>
+      {PROTOCOL_TIPS.map(({ id, labelKey, textKey }) => (
+        <li key={id} className="flex gap-1.5">
+          <span className="text-primary font-semibold shrink-0">{t(labelKey)}</span>
+          <span>= {t(textKey)}</span>
         </li>
       ))}
     </ul>
   </details>
-);
+  );
+};
 
 // Portal-based Tutorial message component
 const TutorialMessagePortal = ({ step, onNext, onSkip, inputRef }) => {
+  const { t } = useTranslation('testing');
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
   const tooltipRef = useRef(null);
 
@@ -191,20 +210,20 @@ const TutorialMessagePortal = ({ step, onNext, onSkip, inputRef }) => {
           ?
         </div>
         <div className="flex-1">
-          <p className="text-gray-800 font-medium mb-1">{step.message}</p>
-          <p className="text-gray-500 text-sm whitespace-pre-line">{step.example}</p>
+          <p className="text-gray-800 font-medium mb-1">{t(step.messageKey)}</p>
+          <p className="text-gray-500 text-sm whitespace-pre-line">{t(step.exampleKey)}</p>
           <div className="flex items-center justify-between mt-3">
             <button
               onClick={onSkip}
               className="text-gray-500 hover:text-gray-700 text-sm"
             >
-              Skip tutorial
+              {t('form.tutorial.skip')}
             </button>
             <button
               onClick={onNext}
               className="flex items-center gap-1 text-primary hover:text-primary-dark font-medium"
             >
-              Next <ArrowRight size={16} />
+              {t('common:actions.next')} <ArrowRight size={16} />
             </button>
           </div>
         </div>
@@ -253,6 +272,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
   };
   const { addNotification } = useNotification();
   const { user } = useAuth();
+  const { t } = useTranslation('testing');
   // Real premium status for the post-save upgrade nudge (the `isPremium` prop
   // defaults to true for callers that don't gate, so it can't drive the upsell).
   const { isPremium: isPremiumResolved, gate: premiumGate, UpgradeModalProps } = usePremium();
@@ -272,6 +292,9 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     return 'rpe'; // Default to RPE scale
   });
   const [isSaving, setIsSaving] = useState(false);
+  // Post-save "connect a tracker" prompt — holds the test it was raised for so
+  // the modal can show that test's own thresholds.
+  const [trackerPromptTest, setTrackerPromptTest] = useState(null);
 
   const formatDate = (dateString) => {
     if (!dateString) return '';
@@ -356,15 +379,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     // Protocol metadata — saved alongside the test for cross-test comparison
     // and future use by improved LT analysis (Modified Dmax / IAT). None of
     // these influence the current curve fit directly.
-    restingHR: testData?.restingHR ?? '',
-    preLoadHR: testData?.preLoadHR ?? '',
-    maxHR: testData?.maxHR ?? '',
-    maxLactate: testData?.maxLactate ?? '',
-    recoveryHR3min: testData?.recoveryHR3min ?? '',
-    recoveryLactate3min: testData?.recoveryLactate3min ?? '',
-    stageDurationSec: testData?.stageDurationSec ?? '',
-    stageDistance: testData?.stageDistance ?? '',
-    restBetweenStagesSec: testData?.restBetweenStagesSec ?? '',
+    ...protocolFieldsFrom(testData),
   });
 
   useEffect(() => {
@@ -746,7 +761,8 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
           baseLa: baseLaValue,
         date: formatDate(testData.date),
         specifics: testData.specifics || { specific: '', weather: '' },
-        comments: testData.comments || ''
+        comments: testData.comments || '',
+        ...protocolFieldsFrom(testData),
         };
       });
       const resultsSignature = JSON.stringify(
@@ -932,6 +948,29 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     } catch { /* non-fatal — never block a save on the nudge */ }
   }, [demoMode, isPremiumResolved, premiumGate]);
 
+  // Post-save "connect a tracker" prompt. Saving a test produces LT1/LT2, but
+  // without a tracker there is no training for those numbers to govern — which
+  // is the state most accounts are stuck in. Returns true when it opened, so
+  // the caller can keep the history nudge from stacking on top of it.
+  const maybeTrackerPrompt = useCallback((savedTest) => {
+    try {
+      if (!shouldPromptTrackerConnect({
+        user,
+        demoMode,
+        testAthleteId: savedTest?.athleteId,
+      })) return false;
+      markTrackerPromptShown();
+      trackEvent('tracker_connect_prompt_shown', {
+        source: 'post_save',
+        sport: savedTest?.sport || null,
+      });
+      setTrackerPromptTest(savedTest);
+      return true;
+    } catch {
+      return false; // never let the nudge break a successful save
+    }
+  }, [user, demoMode]);
+
   const handleSaveChanges = async () => {
     if (!validateForm()) {
       return;
@@ -945,8 +984,12 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     const finalInputMode = inputMode;
     const finalUnitSystem = unitSystem;
     
+    // thresholdOverrides is the calculator's to write, not this form's: the
+    // copy in testData can be older than what was pinned since, and sending
+    // it back reset a saved LT1/LT2 to the auto values.
+    const { thresholdOverrides: _notThisFormsToSave, ...testBase } = testData || {};
     const updatedTest = {
-      ...testData,
+      ...testBase,
       title: formData.title.trim(),
       description: formData.description?.trim() || '',
       weight: parseLocalizedNumber(formData.weight, 0),
@@ -958,6 +1001,14 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       unitSystem: finalUnitSystem,
       inputMode: finalInputMode,
       rpeScale: rpeScale,
+      // From the form, not testBase. A saved test's parent ignores form edits, so
+      // reading these from testData silently threw away what was typed here.
+      ...Object.fromEntries(
+        PROTOCOL_FIELDS
+          .filter((f) => formData[f] !== undefined)
+          .map((f) => [f, parseLocalizedNumber(formData[f], null)])
+      ),
+      stageMeasureMode,
       results: rows
         .map((row, index) => {
           // Convert power to seconds for backend
@@ -1026,14 +1077,14 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
 
     if (!updatedTest.results || updatedTest.results.length === 0) {
       addNotification(
-        'Add at least one interval with power (or pace) and lactate before saving.',
+        t('form.notify.needInterval'),
         'error'
       );
       return;
     }
 
     if (!onSave) {
-      addNotification('Save is not available in this view.', 'error');
+      addNotification(t('form.notify.saveUnavailable'), 'error');
       return;
     }
 
@@ -1043,7 +1094,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       // Demo calculator: parent opens signup and saves after account creation.
       // Don't claim "saved" here — nothing hit the API yet.
       if (!demoMode) {
-        addNotification('Test data saved successfully', 'success');
+        addNotification(t('form.notify.saved'), 'success');
         trackEvent('test_saved', {
           sport: formData.sport,
           intervals: rows.length,
@@ -1051,7 +1102,10 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
         });
         setIsEditMode(false);
         setOriginalTestData(null); // Clear original data after successful save
-        void maybeHistoryUpsell();
+        // One prompt at a time. For someone with no tracker, connecting one is
+        // worth more than unlocking a history they have nothing to compare
+        // against, so it wins and the upsell waits for the next milestone.
+        if (!maybeTrackerPrompt(updatedTest)) void maybeHistoryUpsell();
       } else {
         trackEvent('calc_save_click', {
           sport: formData.sport,
@@ -1068,7 +1122,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
         if (!(error?.response?.status === 403 && (d?.code === 'QUOTA_EXCEEDED' || d?.error === 'FREE_PLAN_LIMIT'))) {
           const apiMsg = d?.error || d?.message;
           addNotification(
-            apiMsg || error?.message || 'Failed to save test data',
+            apiMsg || error?.message || t('form.notify.saveFailed'),
             'error'
           );
         }
@@ -1083,12 +1137,12 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     const baseLaRaw = formData.baseLa === null || formData.baseLa === undefined ? '' : String(formData.baseLa).trim();
     
     if (!formData.title?.trim()) {
-      errors.push('Test title is required');
+      errors.push(t('form.notify.titleRequired'));
       setHighlightedField('title');
     }
     
     if (!formData.sport) {
-      errors.push('Sport is required');
+      errors.push(t('form.notify.sportRequired'));
       setHighlightedField('sport');
     }
     
@@ -1098,7 +1152,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     if (baseLaRaw) {
       const baseLaNum = parseFloat(baseLaRaw.replace(',', '.'));
       if (isNaN(baseLaNum) || baseLaNum <= 0) {
-        errors.push('Base lactate must be a positive number (or leave empty).');
+        errors.push(t('form.notify.baseLaInvalid'));
         setHighlightedField('baseLa');
       }
     }
@@ -1266,10 +1320,17 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     return (testData?.sport === 'swim' || formData?.sport === 'swim') ? 'distance' : 'duration';
   });
   const isDistanceMode = stageMeasureMode === 'distance';
-  const stageColumnLabel = isDistanceMode ? 'Dist' : 'Dur';
+  // Another saved test in the same form brings its own values, not the last one's.
+  useEffect(() => {
+    if (!testData?._id) return;
+    setFormData((prev) => ({ ...prev, ...protocolFieldsFrom(testData) }));
+    if (testData.stageMeasureMode) setStageMeasureMode(testData.stageMeasureMode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [testData?._id]);
+  const stageColumnLabel = isDistanceMode ? t('form.columns.dist') : t('form.columns.dur');
   const stageColumnTooltip = isDistanceMode
-    ? 'Distance of this stage in meters. Leave blank to use the test-level default. Shorter stages are excluded from the curve so they don\'t pull the regression.'
-    : 'Duration from step start to blood sample (MM:SS). E.g. 5:00 if sampled at minute 5 of a 6 min stage. Leave blank to use test-level stage duration.';
+    ? t('form.columns.distTooltip')
+    : t('form.columns.durTooltip');
 
   const formatPaceSeconds = (totalSec) => {
     const s = Math.max(0, Math.round(Number(totalSec) || 0));
@@ -1277,6 +1338,26 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     const ss = s % 60;
     return `${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
   };
+
+  // Tell the reader, while they type, what a last level stopped early will count as.
+  const shortenedLevel = shortenedLastLevel({
+    sport: formData.sport,
+    stageDurationSec: formData.stageDurationSec,
+    stageDistance: formData.stageDistance,
+    results: rows.map((r) => ({ ...r, power: convertPowerToSeconds(r.power, inputMode, unitSystem, formData.sport) })),
+  });
+  const formatFormLoad = (stored) => {
+    if (formData.sport === 'bike') return `${Math.round(stored)} W`;
+    const imperial = unitSystem === 'imperial';
+    if (inputMode === 'speed') return `${convertSecondsToSpeed(stored, unitSystem, formData.sport).toFixed(1)} ${imperial ? 'mph' : 'km/h'}`;
+    const per = formData.sport === 'swim' ? (imperial ? '/100yd' : '/100m') : (imperial ? '/mi' : '/km');
+    return `${formatPaceSeconds(stored).replace(/^0/, '')}${per}`;
+  };
+  // A Dur on the last level with nothing to compare it to does nothing, so say what it needs.
+  const hasDur = (r) => String(r?.duration ?? '').trim() !== '';
+  const lastWorkRow = [...rows].reverse().find((r) => r.intervalType !== 'recovery' && String(r.power ?? '').trim() && String(r.lactate ?? '').trim());
+  const lastLevelNeedsLength = !shortenedLevel && !formData.stageDurationSec && hasDur(lastWorkRow)
+    && rows.filter((r) => r !== lastWorkRow && hasDur(r)).length < 2;
 
   const parsePaceInput = (val) => {
     if (val == null) return NaN;
@@ -1299,7 +1380,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     const startStr = String(stepWizard.start ?? '').trim();
     const incStr = String(stepWizard.increment ?? '').trim();
     if (!startStr || !incStr) {
-      addNotification('Fill in both Start and Step before generating.', 'warning');
+      addNotification(t('form.notify.wizardNeedStartStep'), 'warning');
       return;
     }
 
@@ -1319,11 +1400,11 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       incN = Number(incStr.replace(',', '.'));
     }
     if (!Number.isFinite(startN) || !Number.isFinite(incN) || stepsN < 1) {
-      addNotification('Fill in start, increment and step count first.', 'warning');
+      addNotification(t('form.notify.wizardNeedAll'), 'warning');
       return;
     }
     if (incN === 0) {
-      addNotification('Step can\'t be 0 — every stage would have the same value.', 'warning');
+      addNotification(t('form.notify.wizardZeroStep'), 'warning');
       return;
     }
     const stageSec = Number(stepWizard.stageDurationSec) || 0;
@@ -1366,6 +1447,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
     if (isPaceSport) {
       setInputMode(isSpeedInput ? 'speed' : 'pace');
     }
+    setFormData((prev) => ({ ...prev, stageDurationSec: Number(stepWizard.stageDurationSec) || '' }));
     // Also propagate stage duration AND the chosen inputMode to the
     // test-level metadata so the curve calculator (and exports) read the
     // right axis. Without `inputMode`, a saved test would forget whether
@@ -1378,14 +1460,14 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       results: generated.map(r => ({ ...r })),
     });
     setStepWizardOpen(false);
-    addNotification(`Generated ${stepsN} step intervals.`, 'success');
+    addNotification(t('form.notify.generated', { count: stepsN }), 'success');
   };
 
   const handleDeleteTest = () => {
-    if (window.confirm('Are you sure you want to delete this test? This action cannot be undone.')) {
+    if (window.confirm(t('form.notify.confirmDelete'))) {
       if (onDelete) {
         onDelete(testData);
-        addNotification('Test deleted successfully', 'success');
+        addNotification(t('form.notify.deleted'), 'success');
       }
     }
   };
@@ -1453,7 +1535,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       const mins = Number(colonMatch[1]);
       const secs = Number(colonMatch[2]);
       if (secs > 59) {
-        setPaceInputErrors(prev => ({ ...prev, [index]: `Seconds must be 0–59 (got "${colonMatch[2]}")` }));
+        setPaceInputErrors(prev => ({ ...prev, [index]: t('form.notify.secondsRange', { value: colonMatch[2] }) }));
         return;
       }
       const padded = `${mins}:${String(secs).padStart(2, '0')}`;
@@ -1468,7 +1550,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       const mins = Number(sepMatch[1]);
       const secs = Number(sepMatch[2]);
       if (secs > 59) {
-        setPaceInputErrors(prev => ({ ...prev, [index]: `Seconds must be 0–59 (got "${sepMatch[2]}")` }));
+        setPaceInputErrors(prev => ({ ...prev, [index]: t('form.notify.secondsRange', { value: sepMatch[2] }) }));
         return;
       }
       const fixed = `${mins}:${String(secs).padStart(2, '0')}`;
@@ -1484,7 +1566,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       const secs = Number(digits.slice(-2));
       const mins = Number(digits.slice(0, -2));
       if (secs > 59) {
-        setPaceInputErrors(prev => ({ ...prev, [index]: `Seconds must be 0–59 (got "${String(secs)}")` }));
+        setPaceInputErrors(prev => ({ ...prev, [index]: t('form.notify.secondsRange', { value: String(secs) }) }));
         return;
       }
       const fixed = `${mins}:${String(secs).padStart(2, '0')}`;
@@ -1495,7 +1577,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
 
     // Anything else — flag as error so the input lights up red and the
     // user sees WHY before the lactate curve breaks
-    setPaceInputErrors(prev => ({ ...prev, [index]: `Use MM:SS format (e.g. 5:30) — "${raw}" isn't valid pace` }));
+    setPaceInputErrors(prev => ({ ...prev, [index]: t('form.notify.paceFormat', { value: raw }) }));
   };
 
   // Detect rows whose POWER (or pace) is non-monotonic compared to the
@@ -1582,7 +1664,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
             }
           }}
           disabled={!isNewTest && !isEditMode}
-          title={paceErr || (isAnomalous ? 'This value is lower than an earlier stage — likely a typo (e.g. 196 typed instead of 296). It will be excluded from the lactate curve.' : undefined)}
+          title={paceErr || (isAnomalous ? t('form.notify.anomalousRow') : undefined)}
           className={`w-full min-w-0 max-w-full box-border p-0.5 text-xs border rounded-lg text-center focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${
             (!isNewTest && !isEditMode) ? 'bg-gray-50' : ''
           } ${isTutorialField ? 'ring-2 ring-primary border-primary' : ''} ${
@@ -1615,6 +1697,13 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       {/* Post-save "unlock your history" nudge for free athletes (see maybeHistoryUpsell). */}
       <UpgradeModal {...UpgradeModalProps} />
 
+      {/* Post-save "connect a tracker" prompt (see maybeTrackerPrompt). */}
+      <TrackerConnectPrompt
+        isOpen={Boolean(trackerPromptTest)}
+        test={trackerPromptTest}
+        onClose={() => setTrackerPromptTest(null)}
+      />
+
       {/* Single Tutorial Message Portal */}
       {demoMode && currentTutorialStep >= 0 && (
         <TutorialMessagePortal
@@ -1631,8 +1720,8 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
           <button
             onClick={() => setCurrentTutorialStep(0)}
             className="text-primary hover:text-primary-dark transition-colors p-1 rounded-lg hover:bg-gray-100"
-            aria-label="Start tutorial"
-            title="Tutorial"
+            aria-label={t('form.tutorial.start')}
+            title={t('form.tutorial.label')}
             type="button"
           >
             <HelpCircle size={22} />
@@ -1644,9 +1733,9 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
             type="button"
             onClick={() => setShowFormSettings((v) => !v)}
             className={`text-gray-600 hover:text-gray-900 transition-colors p-1 rounded-lg hover:bg-gray-100 ${showFormSettings ? 'bg-gray-100 text-gray-900' : ''}`}
-            aria-label="Form display settings"
+            aria-label={t('form.settings.aria')}
             aria-expanded={showFormSettings}
-            title="Display settings"
+            title={t('form.settings.title')}
           >
             <Settings2 size={20} />
           </button>
@@ -1654,12 +1743,12 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
             <div
               className="absolute right-0 top-full mt-1 z-50 w-[min(calc(100vw-2rem),18rem)] rounded-xl border border-gray-200 bg-white shadow-lg p-3 space-y-3"
               role="dialog"
-              aria-label="Test form display settings"
+              aria-label={t('form.settings.dialogAria')}
             >
               {(formData.sport === 'run' || formData.sport === 'swim') && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Input mode</label>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">{t('form.settings.inputMode')}</label>
                     <div className="bg-gray-100 rounded-lg p-1 flex shadow-sm">
                       <button
                         type="button"
@@ -1667,7 +1756,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                         className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${inputMode === 'pace' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
                         disabled={!isNewTest && !isEditMode}
                       >
-                        Pace
+                        {t('common:metrics.pace')}
                       </button>
                       <button
                         type="button"
@@ -1675,12 +1764,12 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                         className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${inputMode === 'speed' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
                         disabled={!isNewTest && !isEditMode}
                       >
-                        Speed
+                        {t('common:metrics.speed')}
                       </button>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Unit system</label>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">{t('form.settings.unitSystem')}</label>
                     <div className="bg-gray-100 rounded-lg p-1 flex shadow-sm">
                       <button
                         type="button"
@@ -1688,7 +1777,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                         className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${unitSystem === 'metric' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
                         disabled={!isNewTest && !isEditMode}
                       >
-                        {inputMode === 'pace' ? 'pace/km' : 'km/h'}
+                        {inputMode === 'pace' ? t('form.settings.paceKm') : 'km/h'}
                       </button>
                       <button
                         type="button"
@@ -1696,7 +1785,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                         className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${unitSystem === 'imperial' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
                         disabled={!isNewTest && !isEditMode}
                       >
-                        {inputMode === 'pace' ? 'pace/mile' : 'mph'}
+                        {inputMode === 'pace' ? t('form.settings.paceMile') : 'mph'}
                       </button>
                     </div>
                   </div>
@@ -1704,15 +1793,15 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               )}
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Show columns</label>
+                <label className="block text-xs font-medium text-gray-700 mb-1">{t('form.settings.showColumns')}</label>
                 <div className="bg-gray-100 rounded-lg p-1 inline-flex flex-wrap gap-0 shadow-sm">
                   <button
                     type="button"
                     onClick={() => setShowStageCol(v => !v)}
                     className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${(showStageCol) ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
-                    title="Show or hide the Dur / Dist column on the intervals table"
+                    title={t('form.settings.stageColTitle')}
                   >
-                    {isDistanceMode ? 'Dist' : 'Dur'}
+                    {isDistanceMode ? t('form.columns.dist') : t('form.columns.dur')}
                   </button>
                   {!hasGlucoseData && (
                     <button
@@ -1721,7 +1810,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                       disabled={!isNewTest && !isEditMode}
                       className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${showGlucose ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
                     >
-                      Glucose
+                      {t('form.settings.glucose')}
                     </button>
                   )}
                   {!hasVO2Data && (
@@ -1740,16 +1829,16 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                       onClick={() => setShowRunPower(!showRunPower)}
                       disabled={!isNewTest && !isEditMode}
                       className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${showRunPower ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
-                      title="Show or hide the running Power (watts) column — e.g. Stryd"
+                      title={t('form.settings.runPowerTitle')}
                     >
-                      Power
+                      {t('form.columns.power')}
                     </button>
                   )}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">RPE scale</label>
+                <label className="block text-xs font-medium text-gray-700 mb-1">{t('form.settings.rpeScale')}</label>
                 <div className="bg-gray-100 rounded-lg p-1 flex flex-col sm:flex-row shadow-sm gap-0.5">
                   <button
                     type="button"
@@ -1764,7 +1853,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                     className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${rpeScale === 'rpe' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
                     disabled={!isNewTest && !isEditMode}
                   >
-                    RPE (1–10)
+                    {t('form.settings.rpe')}
                   </button>
                   <button
                     type="button"
@@ -1779,7 +1868,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                     className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${rpeScale === 'borg' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}
                     disabled={!isNewTest && !isEditMode}
                   >
-                    Borg (6–20)
+                    {t('form.settings.borg')}
                   </button>
                 </div>
               </div>
@@ -1790,8 +1879,8 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
         <button
           onClick={() => setShowGlossary(true)}
           className="text-gray-500 hover:text-gray-700 transition-colors p-1 rounded-lg hover:bg-gray-100"
-          aria-label="Show glossary"
-          title="Training Glossary"
+          aria-label={t('form.settings.showGlossary')}
+          title={t('form.settings.glossaryTitle')}
           type="button"
         >
           <Info size={20} />
@@ -1819,7 +1908,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               className={`test-title-input w-full p-1.5 border rounded-lg text-sm ${
                 highlightedField === 'title' ? 'border-red-500 ring-2 ring-red-200' : ''
               } ${(!isNewTest && !isEditMode) ? 'bg-gray-50' : ''}`}
-              placeholder="Test Title *"
+              placeholder={t('form.fields.titlePlaceholder')}
               required
             />
           </div>
@@ -1841,8 +1930,10 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                       baseLa: originalTestData.baseLactate?.toString() || '',
                       date: formatDate(originalTestData.date),
                       specifics: originalTestData.specifics || { specific: '', weather: '' },
-                      comments: originalTestData.comments || ''
+                      comments: originalTestData.comments || '',
+                      ...protocolFieldsFrom(originalTestData),
                     });
+                    if (originalTestData.stageMeasureMode) setStageMeasureMode(originalTestData.stageMeasureMode);
                     
                     // Restore inputMode and unitSystem first (before restoring rows)
                     const restoredInputMode = originalTestData.inputMode || inputMode;
@@ -1910,12 +2001,12 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               {isEditMode ? (
                 <>
                   <X size={14} />
-                  Cancel
+                  {t('common:actions.cancel')}
                 </>
               ) : (
                 <>
                   <Edit size={14} />
-                  Edit
+                  {t('common:actions.edit')}
                 </>
               )}
             </button>
@@ -1927,13 +2018,13 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
         onChange={(e) => handleFormDataChange('description', e.target.value)} 
           className="w-full p-1.5 border rounded-lg text-sm flex-shrink-0"
           disabled={!isNewTest && !isEditMode}
-        placeholder="Description of this testing..." 
+        placeholder={t('form.fields.descriptionPlaceholder')} 
           rows={2}
       />
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 min-w-0">
           <div className="relative min-w-0">
-            <label className="block text-xs font-medium text-gray-700 mb-0.5">Date</label>
+            <label className="block text-xs font-medium text-gray-700 mb-0.5">{t('common:time.date')}</label>
         <input
               ref={el => inputRefs.current['date'] = el}
           type="date"
@@ -1947,7 +2038,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
           </div>
 
           <div className="relative min-w-0">
-            <label className="block text-xs font-medium text-gray-700 mb-0.5">Weight</label>
+            <label className="block text-xs font-medium text-gray-700 mb-0.5">{t('common:metrics.weight')}</label>
         <input 
               ref={el => inputRefs.current['weight'] = el}
           type="text" 
@@ -1963,9 +2054,9 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
 
           <div className="relative min-w-0">
             <label className="flex items-center text-xs font-medium text-gray-700 mb-0.5">
-              Base La
+              {t('form.fields.baseLa')}
               <FieldHint>
-                Before warm-up — not step 1 lactate
+                {t('form.fields.baseLaHint')}
               </FieldHint>
               {isBaseLaInvalid && (
                 <span className="text-red-500 ml-1">*</span>
@@ -1992,8 +2083,8 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 <div className="absolute left-0 top-full mt-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none max-w-xs">
                   <div className="bg-red-600 text-white text-xs rounded-lg px-3 py-2 shadow-lg relative">
                     <div className="space-y-1">
-                      <p>⚠️ <strong>Must be a positive number</strong></p>
-                      <p>Leave blank if you didn't measure resting lactate.</p>
+                      <p>⚠️ <strong>{t('form.fields.mustBePositive')}</strong></p>
+                      <p>{t('form.fields.leaveBlank')}</p>
                     </div>
                     <div className="absolute -top-1 left-4 w-2 h-2 bg-red-600 transform rotate-45"></div>
                   </div>
@@ -2004,7 +2095,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
 
           <div className="relative min-w-0">
             <label className="block text-xs font-medium text-gray-700 mb-0.5">
-              Sport
+              {t('common:people.sport')}
               {!formData.sport && (
                 <span className="text-red-500 ml-1">*</span>
               )}
@@ -2025,10 +2116,10 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 style={{ WebkitAppearance: 'none', appearance: 'none' }}
                 disabled={!isNewTest && !isEditMode}
               >
-                <option value="">Sport *</option>
-                <option value="run">Run</option>
-                <option value="bike">Bike</option>
-                <option value="swim">Swim</option>
+                <option value="">{t('form.fields.sportPlaceholder')}</option>
+                <option value="run">{t('form.sports.run')}</option>
+                <option value="bike">{t('form.sports.bike')}</option>
+                <option value="swim">{t('form.sports.swim')}</option>
               </select>
               <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
                 <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2039,8 +2130,8 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 <div className="absolute left-0 top-full mt-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none max-w-xs">
                   <div className="bg-red-600 text-white text-xs rounded-lg px-3 py-2 shadow-lg relative">
                     <div className="space-y-1">
-                      <p>⚠️ <strong>Sport is required</strong></p>
-                      <p>Please select a sport for this test</p>
+                      <p>⚠️ <strong>{t('form.notify.sportRequired')}</strong></p>
+                      <p>{t('form.fields.selectSport')}</p>
                     </div>
                     <div className="absolute -top-1 left-4 w-2 h-2 bg-red-600 transform rotate-45"></div>
                   </div>
@@ -2052,7 +2143,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0">
           <div className="min-w-0">
-            <label className="block text-xs font-medium text-gray-700 mb-0.5">Conditions</label>
+            <label className="block text-xs font-medium text-gray-700 mb-0.5">{t('form.fields.conditions')}</label>
         <input 
               ref={el => inputRefs.current['specifics'] = el}
               type="text"
@@ -2065,11 +2156,11 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               onBlur={handleInputBlur}
               className="w-full p-1 border rounded-lg text-sm"
               disabled={!isNewTest && !isEditMode}
-              placeholder="e.g., Indoor"
+              placeholder={t('form.fields.conditionsPlaceholder')}
             />
           </div>
           <div className="min-w-0">
-            <label className="block text-xs font-medium text-gray-700 mb-0.5">Weather</label>
+            <label className="block text-xs font-medium text-gray-700 mb-0.5">{t('form.fields.weather')}</label>
         <input
               ref={el => inputRefs.current['specifics'] = el}
               type="text"
@@ -2082,7 +2173,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               onBlur={handleInputBlur}
               className="w-full p-1 border rounded-lg text-sm"
               disabled={!isNewTest && !isEditMode}
-              placeholder="e.g., 20°C"
+              placeholder={t('form.fields.weatherPlaceholder')}
         />
       </div>
       </div>
@@ -2093,11 +2184,11 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       {(isNewTest || isEditMode) && (
         <details className="mt-2 rounded-lg border border-gray-100 bg-gray-50/40">
           <summary className="cursor-pointer px-2 py-1.5 text-xs font-semibold text-gray-700 select-none">
-            Protocol & pre/post values <span className="text-gray-400 font-normal">(optional)</span>
+            <Trans i18nKey="testing:form.protocol.heading" components={{ opt: <span className="text-gray-400 font-normal" /> }} />
           </summary>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2 pt-1">
             <div className="min-w-0">
-              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">Resting HR</label>
+              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.restingHr')}</label>
               <input
                 type="number"
                 value={formData.restingHR ?? ''}
@@ -2107,7 +2198,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               />
             </div>
             <div className="min-w-0">
-              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">Pre-load HR</label>
+              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.preLoadHr')}</label>
               <input
                 type="number"
                 value={formData.preLoadHR ?? ''}
@@ -2117,7 +2208,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               />
             </div>
             <div className="min-w-0">
-              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">Max HR</label>
+              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.maxHr')}</label>
               <input
                 type="number"
                 value={formData.maxHR ?? ''}
@@ -2127,7 +2218,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               />
             </div>
             <div className="min-w-0">
-              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">Max Lactate</label>
+              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.maxLactate')}</label>
               <input
                 type="text"
                 inputMode="decimal"
@@ -2138,7 +2229,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               />
             </div>
             <div className="min-w-0">
-              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">Recovery HR +3min</label>
+              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.recoveryHr')}</label>
               <input
                 type="number"
                 value={formData.recoveryHR3min ?? ''}
@@ -2148,7 +2239,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               />
             </div>
             <div className="min-w-0">
-              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">Recovery La +3min</label>
+              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.recoveryLa')}</label>
               <input
                 type="text"
                 inputMode="decimal"
@@ -2160,9 +2251,9 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
             </div>
             <div className="min-w-0">
               <label className="flex items-center text-[11px] font-medium text-gray-600 mb-0.5">
-                Stage duration
+                {t('form.protocol.stageDuration')}
                 <FieldHint wide>
-                  Time from step start to blood sample. For 6 min stages sampled at min 5, enter 5:00 (300 s). Stages ≥ 4 min do not change threshold math.
+                  {t('form.protocol.stageDurationHint')}
                 </FieldHint>
               </label>
               <input
@@ -2173,11 +2264,11 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 value={formData.stageDurationSec ?? ''}
                 onChange={(e) => handleFormDataChange('stageDurationSec', e.target.value)}
                 className="w-full p-1 border rounded-lg text-sm"
-                placeholder="e.g. 300 (5 min)"
+                placeholder={t('form.protocol.stageDurationPlaceholder')}
               />
             </div>
             <div className="min-w-0">
-              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">Stage distance</label>
+              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.stageDistance')}</label>
               <input
                 type="number"
                 min={25}
@@ -2186,11 +2277,11 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 value={formData.stageDistance ?? ''}
                 onChange={(e) => handleFormDataChange('stageDistance', e.target.value)}
                 className="w-full p-1 border rounded-lg text-sm"
-                placeholder="meters"
+                placeholder={t('form.protocol.meters')}
               />
             </div>
             <div className="min-w-0">
-              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">Rest between</label>
+              <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.restBetween')}</label>
               <input
                 type="number"
                 min={0}
@@ -2199,7 +2290,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 value={formData.restBetweenStagesSec ?? ''}
                 onChange={(e) => handleFormDataChange('restBetweenStagesSec', e.target.value)}
                 className="w-full p-1 border rounded-lg text-sm"
-                placeholder="seconds"
+                placeholder={t('form.protocol.seconds')}
               />
             </div>
           </div>
@@ -2258,7 +2349,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               <div className="flex flex-col flex-1 min-h-0 min-w-0">
                 <div className="w-full min-w-0 max-w-full flex-shrink-0 overflow-x-hidden touch-manipulation" style={{ WebkitOverflowScrolling: 'touch' }}>
                   <div className="grid gap-0.5 items-center p-1 text-xs font-semibold bg-gray-100 rounded-lg w-full min-w-0" style={{ gridTemplateColumns }}>
-                    <div className="text-center min-w-0 truncate">Int.</div>
+                    <div className="text-center min-w-0 truncate">{t('form.columns.int')}</div>
                     {shouldShowStageCol && ((isNewTest || isEditMode) ? (
                       <button
                         type="button"
@@ -2269,7 +2360,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                           onTestDataChange({ ...testData, ...formData, stageMeasureMode: next, results: rows });
                         }}
                         className="mx-auto px-1 py-0.5 rounded-md text-[10px] font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 transition-colors flex items-center gap-0.5"
-                        title={`${stageColumnTooltip}\n\nClick to switch to ${isDistanceMode ? 'duration (MM:SS)' : 'distance (meters)'}.`}
+                        title={`${stageColumnTooltip}\n\n${isDistanceMode ? t('form.columns.switchToDuration') : t('form.columns.switchToDistance')}`}
                       >
                         {stageColumnLabel}
                         <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -2286,8 +2377,8 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                       const isPaceSport = formData.sport === 'run' || formData.sport === 'swim';
                       const speedUnit = unitSystem === 'imperial' ? 'mph' : 'km/h';
                       const label = formData.sport === 'bike'
-                        ? 'Power'
-                        : inputMode === 'speed' ? 'Speed' : 'Pace';
+                        ? t('form.columns.power')
+                        : inputMode === 'speed' ? t('form.columns.speed') : t('form.columns.pace');
                       const togglable = isPaceSport && (isNewTest || isEditMode);
                       if (!togglable) {
                         return <div className="text-center min-w-0 truncate">{label}</div>;
@@ -2301,7 +2392,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                             onTestDataChange({ ...testData, ...formData, inputMode: next, results: rows });
                           }}
                           className="mx-auto px-1 py-0.5 rounded-md text-[10px] font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 transition-colors flex items-center gap-0.5"
-                          title={`Currently showing ${label} (${inputMode === 'speed' ? speedUnit : 'MM:SS'}). Click to switch to ${inputMode === 'pace' ? `speed (${speedUnit})` : 'pace (MM:SS)'}.`}
+                          title={inputMode === 'speed' ? t('form.columns.showingSpeed', { unit: speedUnit }) : t('form.columns.showingPace', { unit: speedUnit })}
                         >
                           {label}
                           <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -2310,13 +2401,13 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                         </button>
                       );
                     })()}
-                    {shouldShowRunPower && <div className="text-center min-w-0 truncate" title="Running power (watts) — e.g. Stryd">Pwr</div>}
-                    <div className="text-center min-w-0 truncate">HR</div>
+                    {shouldShowRunPower && <div className="text-center min-w-0 truncate" title={t('form.columns.runPowerTitle')}>{t('form.columns.runPower')}</div>}
+                    <div className="text-center min-w-0 truncate">{t('form.columns.hr')}</div>
                     <div className="text-center min-w-0 truncate flex items-center justify-center">
-                      La
-                      <FieldHint>Measured at sampling time for this step (mmol/L).</FieldHint>
+                      {t('form.columns.la')}
+                      <FieldHint>{t('form.columns.laHint')}</FieldHint>
                     </div>
-                    {(hasGlucoseData || showGlucose) && <div className="text-center min-w-0 truncate">Glu</div>}
+                    {(hasGlucoseData || showGlucose) && <div className="text-center min-w-0 truncate">{t('form.columns.glu')}</div>}
                     {(hasVO2Data || showVO2) && <div className="text-center min-w-0 truncate">VO₂</div>}
                     {/* RPE / Borg toggle — RPE is 1–10, Borg is 6–20. Persisted
                         on the test via testData.rpeScale so reopening keeps
@@ -2331,20 +2422,20 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                             onTestDataChange({ ...testData, ...formData, rpeScale: next, results: rows });
                           }}
                           className="mx-auto px-1 py-0.5 rounded-md text-[10px] font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 transition-colors flex items-center gap-0.5"
-                          title={`Currently using ${rpeScale === 'borg' ? 'Borg (6–20)' : 'RPE (1–10)'} scale. Click to switch.`}
+                          title={rpeScale === 'borg' ? t('form.columns.usingBorg') : t('form.columns.usingRpe')}
                         >
-                          {rpeScale === 'borg' ? 'Borg' : 'RPE'}
+                          {rpeScale === 'borg' ? 'Borg' : t('form.columns.rpe')}
                           <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M7 10l5-5 5 5M7 14l5 5 5-5" />
                           </svg>
                         </button>
                       ) : (
                         <div className="text-center min-w-0 truncate">
-                          {rpeScale === 'borg' ? 'Borg' : 'RPE'}
+                          {rpeScale === 'borg' ? 'Borg' : t('form.columns.rpe')}
                         </div>
                       )
                     )}
-                    {(isNewTest || isEditMode) && <div className="text-center min-w-0 truncate">Del</div>}
+                    {(isNewTest || isEditMode) && <div className="text-center min-w-0 truncate">{t('form.columns.del')}</div>}
                   </div>
                 </div>
                 <div className="relative flex-1 min-h-0 min-w-0 max-h-full overflow-x-hidden touch-manipulation" style={{ WebkitOverflowScrolling: 'touch' }}>
@@ -2359,14 +2450,14 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                       key={index}
                       className={`grid gap-0.5 items-center mt-0.5 p-0.5 sm:p-1 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors w-full min-w-0 max-w-full ${isRecovery ? 'bg-amber-50/60 italic opacity-80' : 'bg-white'}`}
                       style={{ gridTemplateColumns }}
-                      title={isRecovery ? 'Recovery sample — excluded from the lactate curve' : undefined}
+                      title={isRecovery ? t('form.columns.recoveryRowTitle') : undefined}
                     >
                       {(isNewTest || isEditMode) ? (
                         <button
                           type="button"
                           onClick={() => handleToggleRecoveryRow(index)}
                           className={`mx-auto w-6 h-6 flex items-center justify-center rounded-full text-[10px] font-bold transition-colors ${isRecovery ? 'bg-amber-200 text-amber-800' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
-                          title={isRecovery ? 'Recovery row — click to mark as work' : 'Click to mark as recovery (excluded from curve)'}
+                          title={isRecovery ? t('form.columns.markWork') : t('form.columns.markRecovery')}
                         >
                           {isRecovery ? 'R' : index + 1}
                         </button>
@@ -2437,9 +2528,9 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                       type="button"
                       onClick={handleScrollHintClick}
                       className="absolute bottom-1 left-1/2 -translate-x-1/2 text-xs text-gray-600 bg-white/95 px-2 py-0.5 rounded-full border border-gray-200 hover:bg-white hover:text-gray-800 transition-colors"
-                      title="Scroll down"
+                      title={t('form.columns.scrollDown')}
                     >
-                      Scroll for more rows
+                      {t('form.columns.scrollMore')}
                     </button>
                   </>
                 )}
@@ -2448,6 +2539,17 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
             );
           })()}
         </div>
+
+        {shortenedLevel && (
+          <p className="mt-2 flex-shrink-0 text-xs text-gray-500 leading-snug">
+            {shortenedLevelNote(shortenedLevel, formatFormLoad, tc)}
+          </p>
+        )}
+        {lastLevelNeedsLength && (isNewTest || isEditMode) && (
+          <p className="mt-2 flex-shrink-0 text-xs text-amber-700 leading-snug">
+            {t('form.columns.lastLevelNeedsLength')}
+          </p>
+        )}
 
         {/* Action buttons only when editing — wrap onto multiple rows on
             narrow viewports so they never overflow the form card. */}
@@ -2462,7 +2564,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               }}
               className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm text-white bg-emerald-500 rounded-lg hover:bg-emerald-600 transition-colors whitespace-nowrap"
             >
-              <Plus size={14} /> Add Interval
+              <Plus size={14} /> {t('form.actions.addInterval')}
             </button>
             <button
               type="button"
@@ -2547,9 +2649,9 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 setStepWizardOpen(true);
               }}
               className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm text-white bg-indigo-500 rounded-lg hover:bg-indigo-600 transition-colors whitespace-nowrap"
-              title="Generate a step-test ladder of intervals"
+              title={t('form.actions.stepWizardTitle')}
             >
-              <Settings2 size={14} /> Step wizard
+              <Settings2 size={14} /> {t('form.actions.stepWizard')}
             </button>
 
             {/* Spacer pushes Delete + Save to the right on wide rows but
@@ -2565,7 +2667,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 }}
                 className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors whitespace-nowrap"
               >
-                <Trash size={14} /> Delete Test
+                <Trash size={14} /> {t('form.actions.deleteTest')}
               </button>
             )}
 
@@ -2582,7 +2684,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
               className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm text-white bg-primary rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-60 disabled:pointer-events-none whitespace-nowrap"
             >
               <Save size={14} />{' '}
-              {isSaving ? 'Saving…' : demoMode ? 'Save Test' : (isNewTest ? 'Save Test' : 'Save Changes')}
+              {isSaving ? t('common:actions.saving') : demoMode ? t('form.actions.saveTest') : (isNewTest ? t('form.actions.saveTest') : t('form.actions.saveChanges'))}
             </button>
           </div>
         )}
@@ -2590,7 +2692,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       {/* Field Validation Messages */}
       {highlightedField && (
         <div className="mt-2 text-red-500 text-sm flex-shrink-0">
-          Please fill in the {highlightedField} field
+          {t('form.fields.fillField', { field: ({ title: t('form.fields.fieldTitle'), sport: t('form.fields.fieldSport'), baseLa: t('form.fields.fieldBaseLa') })[highlightedField] || highlightedField })}
         </div>
       )}
 
@@ -2614,12 +2716,12 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-gray-900">Step-test wizard</h3>
+              <h3 className="text-base font-bold text-gray-900">{t('form.wizard.title')}</h3>
               <button
                 type="button"
                 onClick={() => setStepWizardOpen(false)}
                 className="text-gray-400 hover:text-gray-600"
-                aria-label="Close"
+                aria-label={t('common:actions.close')}
               >
                 <X size={18} />
               </button>
@@ -2703,13 +2805,13 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                   {noSport && (
                     <div className="mb-3 px-3 py-2.5 rounded-lg bg-amber-50 border border-amber-200">
                       <p className="text-[12px] text-amber-900 leading-snug mb-2">
-                        <strong>Pick a sport first.</strong> The wizard adapts its units (watts vs pace) to the sport.
+                        <Trans i18nKey="testing:form.wizard.pickSport" components={{ b: <strong /> }} />
                       </p>
                       <div className="flex gap-1.5">
                         {[
-                          { id: 'run',  label: 'Run' },
-                          { id: 'bike', label: 'Bike' },
-                          { id: 'swim', label: 'Swim' },
+                          { id: 'run',  label: t('form.sports.run') },
+                          { id: 'bike', label: t('form.sports.bike') },
+                          { id: 'swim', label: t('form.sports.swim') },
                         ].map(s => (
                           <button
                             key={s.id}
@@ -2724,12 +2826,12 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                     </div>
                   )}
                   <p className="text-xs text-gray-500 mb-3">
-                    Generates intervals automatically. Existing rows will be replaced.
+                    {t('form.wizard.intro')}{' '}
                     {!isPaceSport
-                      ? ' Start watts + increment in watts.'
+                      ? t('form.wizard.hintWatts')
                       : isSpeed
-                        ? ` Speed in ${speedUnit}; increment positive = getting faster.`
-                        : ' Pace as MM:SS; increment in seconds (negative = getting faster).'}
+                        ? t('form.wizard.hintSpeed', { unit: speedUnit })
+                        : t('form.wizard.hintPace')}
                   </p>
 
                   {/* Pace ↔ Speed toggle for run/swim — bike has no equivalent.
@@ -2753,7 +2855,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                         }}
                         className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${wizardInputMode === 'pace' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900'}`}
                       >
-                        Pace (MM:SS)
+                        {t('form.wizard.paceMode')}
                       </button>
                       <button
                         type="button"
@@ -2768,7 +2870,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                         }}
                         className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${wizardInputMode === 'speed' ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900'}`}
                       >
-                        Speed ({speedUnit})
+                        {t('form.wizard.speedMode', { unit: speedUnit })}
                       </button>
                     </div>
                   )}
@@ -2779,7 +2881,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                        Start {!isPaceSport ? '(W)' : isSpeed ? `(${speedUnit})` : '(MM:SS)'}
+                        {t('form.wizard.start', { unit: !isPaceSport ? '(W)' : isSpeed ? `(${speedUnit})` : '(MM:SS)' })}
                       </label>
                       <input
                         type="text"
@@ -2802,10 +2904,10 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                     <div>
                       <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                         {!isPaceSport
-                          ? 'Power step (W)'
+                          ? t('form.wizard.powerStep')
                           : isSpeed
-                            ? `Speed step (${speedUnit})`
-                            : 'Pace step (Δs)'}
+                            ? t('form.wizard.speedStep', { unit: speedUnit })
+                            : t('form.wizard.paceStep')}
                       </label>
                       <input
                         type="text"
@@ -2820,12 +2922,12 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                           + = harder which matches the usual mental model. */}
                       {isPaceSport && !isSpeed && (
                         <p className="text-[10.5px] text-gray-400 mt-1 leading-tight">
-                          <span className="font-semibold">−</span> faster · <span className="font-semibold">+</span> slower
+                          <Trans i18nKey="testing:form.wizard.direction" components={{ b: <span className="font-semibold" /> }} />
                         </p>
                       )}
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">Number of stages</label>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">{t('form.wizard.stages')}</label>
                       <input
                         type="number"
                         min={1}
@@ -2836,7 +2938,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">Stage duration (sec)</label>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">{t('form.wizard.stageDuration')}</label>
                       <input
                         type="number"
                         min={30}
@@ -2865,17 +2967,17 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 // first so leading/trailing spaces don't masquerade as data.
                 const startStr = String(stepWizard.start ?? '').trim();
                 const incStr = String(stepWizard.increment ?? '').trim();
-                if (!startStr) return 'Enter a start value to preview.';
-                if (!incStr) return 'Enter a step/increment to preview.';
+                if (!startStr) return t('form.wizard.previewStart');
+                if (!incStr) return t('form.wizard.previewStep');
                 const startN = (isPaceSport && !isSpeed)
                   ? parsePaceInput(startStr)
                   : Number(startStr.replace(',', '.'));
                 const incN = Number(incStr.replace(',', '.'));
-                if (!Number.isFinite(startN) || !Number.isFinite(incN)) return 'Fill all fields to preview.';
+                if (!Number.isFinite(startN) || !Number.isFinite(incN)) return t('form.wizard.previewAll');
                 // A zero step is technically "finite" but produces an
                 // identical ladder — refuse it so users don't ship a flat
                 // step-test by accident.
-                if (incN === 0) return 'Step can\'t be 0 — stages would all be the same.';
+                if (incN === 0) return t('form.wizard.previewZero');
 
                 const fmt = (n) => {
                   if (!isPaceSport) return `${Math.round(n)} W`;
@@ -2890,7 +2992,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 };
                 const first = fmt(startN);
                 const last = fmt(startN + incN * (stepsN - 1));
-                return `Preview: ${stepsN} stages, ${first} → ${last}, ${stepWizard.stageDurationSec || 180}s each.`;
+                return t('form.wizard.preview', { count: stepsN, first, last, seconds: stepWizard.stageDurationSec || 180 });
               })()}
             </div>
 
@@ -2900,7 +3002,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                 onClick={() => setStepWizardOpen(false)}
                 className="flex-1 px-3 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
               >
-                Cancel
+                {t('common:actions.cancel')}
               </button>
               {/* Generate is gated on a sport being set in the parent form —
                   without it we can't reliably interpret the values (watts vs
@@ -2914,9 +3016,9 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
                     ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
                     : 'text-white bg-indigo-500 hover:bg-indigo-600'
                 }`}
-                title={!formData.sport ? 'Pick a sport in the form first' : 'Replace existing rows with the generated ladder'}
+                title={!formData.sport ? t('form.wizard.needSport') : t('form.wizard.replaceRows')}
               >
-                Generate
+                {t('form.wizard.generate')}
               </button>
             </div>
           </div>

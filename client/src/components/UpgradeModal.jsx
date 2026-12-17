@@ -12,6 +12,11 @@ import { PLAN_FEATURES, trackLabel } from '../constants/planFeatures';
 import { createCheckoutSession } from '../services/api';
 import { useAuth } from '../context/AuthProvider';
 import { planForUser } from '../utils/planForUser';
+import { useStorePurchase } from '../hooks/useStorePurchase';
+import StorePurchaseFooter, { StorePriceBlock, storeButtonLabel } from './StorePurchaseFooter';
+import { useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
+import tc from '../i18n/content';
 
 const SWIPE_THRESHOLD = 80;
 const SWIPE_VEL_THRESHOLD = 400;
@@ -122,6 +127,9 @@ function useSwipeDismiss(onClose) {
 export default function UpgradeModal({ isOpen, onClose, feature = 'This feature', requiredPlan: requiredPlanProp = 'pro' }) {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
+  const { t } = useTranslation('nav');
+  // The default stays English for analytics and callers; only what is shown is translated.
+  const shownFeature = feature === 'This feature' ? t('upgrade.thisFeature') : tc(feature);
   // A coach hitting a locked feature was offered the Athlete plan at €6.99 —
   // the wrong plan, and one that would not unlock coach features anyway.
   const requiredPlan = planForUser(requiredPlanProp, user);
@@ -132,6 +140,18 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
 
   const swipe = useSwipeDismiss(onClose);
   useNativeModalScrollLock(isOpen);
+
+  // iOS sells in-app; without the RevenueCat key the sheet points at the website.
+  const store = useStorePurchase(requiredPlan, 'upgrade_modal', { loadOffer: isNative && isOpen });
+  const useStore = isNative && store.available;
+  const nativePrice = store.priceLabel || plan.price;
+
+  // Bought (or restored) from inside the sheet: the server now says premium,
+  // so the reason for the sheet is gone.
+  const nowPremium = user?.isPremium === true;
+  useEffect(() => {
+    if (isOpen && nowPremium && useStore) onClose?.();
+  }, [isOpen, nowPremium, useStore, onClose]);
 
   useEffect(() => {
     if (isOpen) swipe.reset();
@@ -168,7 +188,7 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
       console.error('UpgradeModal checkout error:', err);
       const debug = err?.response?.data?.debug;
       const msg = debug?.hint || debug?.message || err?.response?.data?.message ||
-                  err?.response?.data?.error || err?.message || 'Checkout failed';
+                  err?.response?.data?.error || err?.message || t('upgrade.checkoutFailed');
       setError(msg);
     } finally {
       setLoading(false);
@@ -244,17 +264,17 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
               </div>
               <div>
                 <p style={{ margin: 0, fontSize: 11, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Premium feature
+                  {t('upgrade.premiumFeature')}
                 </p>
                 <h2 id="upgrade-modal-title" style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#111827', lineHeight: 1.25 }}>
-                  {feature}
+                  {shownFeature}
                 </h2>
               </div>
             </div>
             <button
               type="button"
               onClick={swipe.triggerClose}
-              aria-label="Close"
+              aria-label={t('common:actions.close')}
               style={{
                 width: 32, height: 32, borderRadius: 999, border: 'none',
                 background: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -266,30 +286,32 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
 
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '0 20px' }}>
             <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.5, color: '#4b5563' }}>
-              This is included with <strong style={{ color: '#111827' }}>LaChart {plan.name}</strong>.
-              If you already have access from your account on{' '}
-              <button type="button" onClick={openWebsite} style={{ color: '#2563eb', fontWeight: 600, background: 'none', border: 'none', padding: 0, textDecoration: 'underline' }}>
-                lachart.net
-              </button>
-              , make sure you&apos;re signed in here with the same email.
+              <Trans
+                i18nKey={useStore ? 'nav:upgrade.includedStore' : 'nav:upgrade.includedWeb'}
+                values={{ plan: plan.name }}
+                components={{
+                  b: <strong style={{ color: '#111827' }} />,
+                  site: <button type="button" onClick={openWebsite} style={{ color: '#2563eb', fontWeight: 600, background: 'none', border: 'none', padding: 0, textDecoration: 'underline' }} />,
+                }}
+              />
             </p>
 
             {plan.valueLines.map((line) => (
               <p key={line.track} style={{ margin: '0 0 8px', fontSize: 14, lineHeight: 1.45, color: '#111827' }}>
-                {line.text}
+                {tc(line.text)}
               </p>
             ))}
 
             {plan.groups.map((group) => (
               <div key={group.track} style={{ marginTop: 14 }}>
                 <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {trackLabel(group.track)}
+                  {tc(trackLabel(group.track))}
                 </p>
                 <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                   {group.items.map((f) => (
                     <li key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 8, fontSize: 14, color: '#374151' }}>
                       <SparklesIcon style={{ width: 16, height: 16, color: '#2563eb', flexShrink: 0, marginTop: 2 }} />
-                      <span>{f}</span>
+                      <span>{tc(f)}</span>
                     </li>
                   ))}
                 </ul>
@@ -297,27 +319,49 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
             ))}
             <div style={{ height: 20 }} />
 
-            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: '#9ca3af' }}>
-              Subscriptions are managed outside the iOS app. Apple In-App Purchase is not used for LaChart plans.
-            </p>
+            {!useStore && (
+              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: '#9ca3af' }}>
+                {t('upgrade.managedOnWeb')}
+              </p>
+            )}
           </div>
 
           <div style={{ padding: '12px 20px 16px', flexShrink: 0, borderTop: '1px solid #f3f4f6' }}>
-            <button
-              type="button"
-              onClick={openWebsite}
-              className="w-full py-3 rounded-xl text-sm font-semibold text-white mb-2"
-              style={{ background: '#2563eb' }}
-            >
-              Open lachart.net
-            </button>
+            {useStore ? (
+              <>
+                <div style={{ marginBottom: 10 }}>
+                  <StorePriceBlock price={nativePrice} trialEligible={store.trialEligible} />
+                </div>
+                <button
+                  type="button"
+                  onClick={store.buy}
+                  disabled={Boolean(store.busy)}
+                  className="w-full py-3 rounded-xl text-sm font-semibold text-white mb-2"
+                  style={{ background: '#5E6590', opacity: store.busy ? 0.7 : 1 }}
+                >
+                  {storeButtonLabel(store)}
+                </button>
+                <div style={{ marginBottom: 10 }}>
+                  <StorePurchaseFooter store={store} price={nativePrice} trialEligible={store.trialEligible} />
+                </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={openWebsite}
+                className="w-full py-3 rounded-xl text-sm font-semibold text-white mb-2"
+                style={{ background: '#2563eb' }}
+              >
+                {t('upgrade.openWebsite')}
+              </button>
+            )}
             <button
               type="button"
               onClick={swipe.triggerClose}
               className="w-full py-3 rounded-xl text-sm font-semibold text-gray-700"
               style={{ background: '#f3f4f6' }}
             >
-              Close
+              {t('common:actions.close')}
             </button>
           </div>
         </div>
@@ -350,20 +394,20 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
               <LockClosedIcon className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-white/70 text-xs font-medium uppercase tracking-wide">Premium feature</p>
-              <h2 className="text-lg font-bold leading-tight">{feature}</h2>
+              <p className="text-white/70 text-xs font-medium uppercase tracking-wide">{t('upgrade.premiumFeature')}</p>
+              <h2 className="text-lg font-bold leading-tight">{shownFeature}</h2>
             </div>
           </div>
 
           <p className="text-white/80 text-sm">
-            Unlock this with <span className="font-semibold text-white">LaChart {plan.name}</span> — start with 2 weeks free, no charge today.
+            <Trans i18nKey="nav:upgrade.unlockWith" values={{ plan: plan.name }} components={{ b: <span className="font-semibold text-white" /> }} />
           </p>
         </div>
 
         <div className="px-6 py-4 overflow-y-auto">
           <div className="flex items-end gap-1 mb-3">
             <span className="text-3xl font-bold text-gray-900">{plan.price}</span>
-            <span className="text-gray-400 text-sm mb-1">/ month after 2-week free trial</span>
+            <span className="text-gray-400 text-sm mb-1">{t('upgrade.perMonthAfterTrial')}</span>
           </div>
 
           {/* Two value lines, then the same promise as checkable items. People
@@ -372,7 +416,7 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
           <div className="mb-4 space-y-1.5">
             {plan.valueLines.map((line) => (
               <p key={line.track} className="text-sm text-gray-800 leading-snug">
-                {line.text}
+                {tc(line.text)}
               </p>
             ))}
           </div>
@@ -381,13 +425,13 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
             {plan.groups.map((group) => (
               <div key={group.track}>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-1.5">
-                  {trackLabel(group.track)}
+                  {tc(trackLabel(group.track))}
                 </p>
                 <ul className="space-y-1.5">
                   {group.items.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-sm text-gray-700">
                       <SparklesIcon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                      <span>{f}</span>
+                      <span>{tc(f)}</span>
                     </li>
                   ))}
                 </ul>
@@ -401,7 +445,7 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
             disabled={loading}
             className="w-full py-3 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-60 disabled:cursor-wait"
           >
-            {loading ? 'Redirecting to checkout…' : `🎁 Try ${plan.name} free for 2 weeks`}
+            {loading ? t('upgrade.redirecting') : t('upgrade.tryFree', { plan: plan.name })}
           </button>
           {error && (
             <p className="mt-2 text-xs text-red-600 text-center">
@@ -411,7 +455,7 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
                 onClick={() => { onClose(); navigate('/settings?tab=subscription'); }}
                 className="underline hover:text-red-700"
               >
-                Go to subscription settings
+                {t('upgrade.subscriptionSettings')}
               </button>
             </p>
           )}
@@ -421,7 +465,7 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
             onClick={onClose}
             className="w-full mt-2 py-2 text-sm text-gray-400 hover:text-gray-600 transition-colors"
           >
-            Maybe later
+            {t('upgrade.maybeLater')}
           </button>
         </div>
       </div>

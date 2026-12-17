@@ -50,6 +50,11 @@ import { resolveDistanceUnitSystem } from '../utils/unitsConverter';
 import { MapContainer, TileLayer, Polyline, CircleMarker, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { getFixedT, useTranslation } from '../i18n';
+import { getLocale } from '../i18n/format';
+import tc from '../i18n/content';
+
+const tr = getFixedT('training');
 
 /** Calls map.invalidateSize() after mount + after a short delay — fixes blank map on mobile */
 function MapInvalidator({ positions }) {
@@ -307,6 +312,7 @@ const LACTATE_STATS_STYLE_POWER_ZONES = [
 
 // Strava Laps Table Component
 const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaChartRef, maxTime, loadStravaDetail, loadExternalActivities, onExportToTraining, onAddLactate = null, user = null, userProfile = null, selectedLapNumber = null, onSelectLapNumber = null }) => {
+  useTranslation('training'); // re-render on a language change
   const [saving, setSaving] = useState(false);
   const [deletingAll, setDeletingAll] = useState(false);
   const [editingMode, setEditingMode] = useState(false); // Mode for selecting intervals to merge
@@ -631,13 +637,13 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
     if (desc && String(desc).trim()) return String(desc).trim();
     const n = parseInt(String(zKey).replace('zone', ''), 10);
     const row = LACTATE_STATS_STYLE_POWER_ZONES.find((z) => z.zone === n);
-    return row?.description || zKey.replace('zone', 'Zone ');
+    return row?.description || zKey.replace('zone', `${tr('watch.zone')} `);
   };
 
   const zoneLabelForHr = (zKey) => {
     const desc = hrZonesForSport?.[zKey]?.description;
     if (desc && String(desc).trim()) return String(desc).trim();
-    return zKey.replace('zone', 'Zone ');
+    return zKey.replace('zone', `${tr('watch.zone')} `);
   };
 
   const renderZoneTooltipPortal = () =>
@@ -679,7 +685,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
                     : 'bg-white/5 text-gray-700 hover:bg-white/15 border border-transparent'
                 }`}
               >
-                Heart rate
+                {tr('heartRate')}
               </button>
               <button
                 type="button"
@@ -698,7 +704,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
 
         {showHr && (
           <div className={`bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-md ${isMobileTable ? 'p-2' : 'p-2'}`}>
-            <h4 className={`font-semibold text-gray-900 ${isMobileTable ? 'text-[11px] mb-1.5' : 'text-xs sm:text-sm mb-2'}`}>Time in Heart Rate Zone</h4>
+            <h4 className={`font-semibold text-gray-900 ${isMobileTable ? 'text-[11px] mb-1.5' : 'text-xs sm:text-sm mb-2'}`}>{tr('fa.timeInHr')}</h4>
             <div className={isMobileTable ? 'space-y-1.5' : 'space-y-2'}>
               {zoneKeys.map((zKey) => {
                 const percent = timeInZones.hrPercents[zKey] ?? 0;
@@ -709,11 +715,11 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
                 const tooltipContent = (
                   <div className="space-y-1">
                     <div className="font-semibold text-gray-900">{zoneLabel}</div>
-                    <div className="text-gray-600">Time: {formatDuration(zoneTimeSec)}</div>
+                    <div className="text-gray-600">{tr('time')}: {formatDuration(zoneTimeSec)}</div>
                     {avgHr > 0 && (
-                      <div className="text-red-500 font-medium">Avg HR: {Math.round(avgHr)} bpm</div>
+                      <div className="text-red-500 font-medium">{tr('avgHr')}: {Math.round(avgHr)} bpm</div>
                     )}
-                    <div className="text-gray-600">Percentage: {percent.toFixed(1)}%</div>
+                    <div className="text-gray-600">{tr('fa.percentage')}: {percent.toFixed(1)}%</div>
                   </div>
                 );
                 const barTrack = (
@@ -768,7 +774,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
         {showPower && (
           <div className={`bg-white/10 backdrop-blur-xl rounded-lg border border-white/20 shadow-md ${isMobileTable ? 'p-2' : 'p-2'}`}>
             <h4 className={`font-semibold text-gray-900 ${isMobileTable ? 'text-[11px] mb-1.5' : 'text-xs sm:text-sm mb-2'}`}>
-              Time in {stravaSportType === 'cycling' ? 'Power' : 'Pace'} Zone
+              {tr(stravaSportType === 'cycling' ? 'fa.timeInPower' : 'fa.timeInPace')}
             </h4>
             <div className={isMobileTable ? 'space-y-1.5' : 'space-y-2'}>
               {zoneKeys.map((zKey) => {
@@ -781,16 +787,16 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
                 const tooltipContent = (
                   <div className="space-y-1">
                     <div className="font-semibold text-gray-900">{zoneLabel}</div>
-                    <div className="text-gray-600">Time: {formatDuration(zoneTimeSec)}</div>
+                    <div className="text-gray-600">{tr('time')}: {formatDuration(zoneTimeSec)}</div>
                     {stravaSportType === 'cycling' && avgP > 0 && (
-                      <div className="text-purple-600 font-medium">Avg Power: {Math.round(avgP)} W</div>
+                      <div className="text-purple-600 font-medium">{tr('avgPower')}: {Math.round(avgP)} W</div>
                     )}
                     {(stravaSportType === 'running' || stravaSportType === 'swimming') && avgP > 0 && (
                       <div className="text-blue-600 font-medium">
-                        Avg Pace: {formatPaceSeconds(avgP)} {paceUnit}
+                        {tr('avgPace')}: {formatPaceSeconds(avgP)} {paceUnit}
                       </div>
                     )}
-                    <div className="text-gray-600">Percentage: {percent.toFixed(1)}%</div>
+                    <div className="text-gray-600">{tr('fa.percentage')}: {percent.toFixed(1)}%</div>
                   </div>
                 );
                 const barTrack = (
@@ -926,17 +932,17 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
       await deleteStravaLap(selectedStrava.id, indexToDelete);
       await loadStravaDetail(selectedStrava.id);
       await loadExternalActivities(); // Reload to update calendar
-      alert('Interval deleted successfully!');
+      alert(tr('fa.intDeleted'));
     } catch (error) {
       console.error('Error deleting lap:', error);
-      alert('Error deleting interval: ' + (error.response?.data?.error || error.message));
+      alert(tr('fa.intDeleteErr', { error: error.response?.data?.error || error.message }));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDeleteAllLaps = async () => {
-    if (!window.confirm(`Are you sure you want to delete ALL ${uniqueLaps.length} intervals? This action cannot be undone.`)) {
+    if (!window.confirm(tr('fa.intDeleteAll', { n: uniqueLaps.length }))) {
       return;
     }
 
@@ -971,11 +977,11 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
       if (errorCount > 0) {
         alert(`Deleted ${deletedCount} intervals. ${errorCount} intervals could not be deleted.`);
       } else {
-        alert(`Successfully deleted all ${deletedCount} intervals!`);
+        alert(tr('fa.intAllDeleted', { n: deletedCount }));
       }
     } catch (error) {
       console.error('Error deleting all laps:', error);
-      alert('Error deleting intervals: ' + (error.response?.data?.error || error.message));
+      alert(tr('fa.intsDeleteErr', { error: error.response?.data?.error || error.message }));
     } finally {
       setDeletingAll(false);
     }
@@ -995,12 +1001,12 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
 
   const handleMergeSelectedLaps = async () => {
     if (selectedLapIndices.size < 2) {
-      alert('Please select at least 2 intervals to merge.');
+      alert(tr('fa.mergeMin'));
       return;
     }
 
     const mergeCount = selectedLapIndices.size; // Save count before resetting
-    if (!window.confirm(`Are you sure you want to merge ${mergeCount} intervals into one? This action cannot be undone.`)) {
+    if (!window.confirm(tr('fa.mergeConfirm', { n: mergeCount }))) {
       return;
     }
 
@@ -1053,7 +1059,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
 
       // Find min start and max end time
       if (selectedLaps.length === 0) {
-        alert('No valid intervals found to merge.');
+        alert(tr('fa.mergeNone'));
         return;
       }
 
@@ -1105,7 +1111,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
       alert(`Successfully merged ${mergeCount} intervals into one!`);
     } catch (error) {
       console.error('Error merging laps:', error);
-      alert('Error merging intervals: ' + (error.response?.data?.error || error.message));
+      alert(tr('fa.mergeErr', { error: error.response?.data?.error || error.message }));
     } finally {
       setSaving(false);
     }
@@ -1114,8 +1120,8 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
   if (!selectedStrava?.laps || uniqueLaps.length === 0) {
     return (
       <div>
-        <h3 className="text-lg font-semibold mb-4">Intervals</h3>
-        <p className="text-sm text-gray-600">No intervals available</p>
+        <h3 className="text-lg font-semibold mb-4">{tr('intervals')}</h3>
+        <p className="text-sm text-gray-600">{tr('fa.noIntervals')}</p>
       </div>
     );
   }
@@ -1139,18 +1145,18 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
       <>
       <div>
         <div className="flex justify-between items-center mb-3">
-          <h3 className="text-sm font-bold text-gray-900">Laps</h3>
+          <h3 className="text-sm font-bold text-gray-900">{tr('laps.title')}</h3>
           <div className="flex gap-1.5">
             {onAddLactate && (
               <button
                 onClick={() => onAddLactate(selectedStrava)}
                 className="px-2.5 py-1 bg-primary text-white rounded-lg text-xs shadow-sm active:bg-primary-dark"
               >
-                + Lactate
+                {tr('fa.plusLactate')}
               </button>
             )}
             {onExportToTraining && (
-              <button onClick={() => onExportToTraining()} className="px-2.5 py-1 bg-greenos text-white rounded-lg text-xs shadow-sm active:opacity-90">Export</button>
+              <button onClick={() => onExportToTraining()} className="px-2.5 py-1 bg-greenos text-white rounded-lg text-xs shadow-sm active:opacity-90">{tr('fa.export')}</button>
             )}
           </div>
         </div>
@@ -1236,7 +1242,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
         </div>
         <div className="mt-3 flex gap-2">
           <button onClick={handleDeleteAllLaps} disabled={deletingAll || saving || uniqueLaps.length === 0} className="flex-1 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-xs border border-red-200 active:bg-red-100 disabled:opacity-50">
-            {deletingAll ? 'Deleting...' : 'Delete All'}
+            {deletingAll ? tr('log.deleting') : tr('fa.deleteAll')}
           </button>
         </div>
         {renderTimeInZonesBlock()}
@@ -1250,14 +1256,14 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
     <>
     <div>
       <div className="flex sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-        <h3 className="text-base sm:text-lg font-semibold">Intervals</h3>
+        <h3 className="text-base sm:text-lg font-semibold">{tr('intervals')}</h3>
         <div className="flex gap-1.5 sm:gap-2 w-full sm:w-auto flex-wrap">
         {onAddLactate && (
           <button
             onClick={() => onAddLactate(selectedStrava)}
             className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-primary text-white rounded-xl hover:bg-primary-dark shadow-md transition-colors w-full sm:w-auto"
           >
-            Add Lactate
+            {tr('laps.addLactate')}
           </button>
         )}
      
@@ -1267,7 +1273,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
             disabled={saving}
             className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition-colors w-full sm:w-auto"
           >
-            {saving ? 'Merging...' : `Merge ${selectedLapIndices.size} Selected`}
+            {saving ? tr('fa.merging') : tr('fa.mergeN', { n: selectedLapIndices.size })}
           </button>
         )}
         <button
@@ -1275,7 +1281,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
           disabled={deletingAll || saving || uniqueLaps.length === 0 || editingMode}
           className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-red-600 text-white rounded-xl hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition-colors w-full sm:w-auto"
         >
-          {deletingAll ? 'Deleting...' : 'Delete All Intervals'}
+          {deletingAll ? tr('log.deleting') : tr('fa.deleteAllInts')}
         </button>
         {onExportToTraining && (
           <button
@@ -1283,7 +1289,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
             disabled={editingMode}
             className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-greenos text-white rounded-xl hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition-colors w-full sm:w-auto"
           >
-            Export to Training
+            {tr('fa.exportTraining')}
           </button>
         )}
         </div>
@@ -1310,21 +1316,21 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
                 </th>
               )}
               <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">#</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">Time</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">Distance</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">{tr('time')}</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">{tr('distance')}</th>
               <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">
                 {(() => {
                   const sportRaw = (selectedStrava?.sport || selectedStrava?.sport_type || selectedStrava?.type || '').toLowerCase();
                   const isSwim = sportRaw.includes('swim');
                   const isRun = sportRaw.includes('run') || sportRaw === 'walk' || sportRaw === 'hike';
-                  return (isRun || isSwim) ? 'Avg Pace' : 'Avg Speed';
+                  return (isRun || isSwim) ? tr('avgPace') : tr('avgSpeed');
                 })()}
               </th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">Avg HR</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">Avg Power</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">Elevation</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">Lactate</th>
-              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">{tr('avgHr')}</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">{tr('avgPower')}</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">{tr('elevation')}</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">{tr('lactate')}</th>
+              <th className="px-2 sm:px-3 md:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase">{tr('fa.actions')}</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
@@ -1443,7 +1449,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
                       onClick={() => handleDeleteLap(index)}
                       disabled={saving}
                       className="p-1 text-gray-500 hover:text-gray-700 disabled:opacity-50 transition-colors"
-                      title="Delete interval"
+                      title={tr('fa.deleteInt')}
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -1465,6 +1471,7 @@ const StravaLapsTable = ({ selectedStrava, selectedStravaStreams = null, stravaC
 };
 
 const FitAnalysisPage = () => {
+  useTranslation('training'); // re-render on a language change
   const { user } = useAuth();
   const { addNotification } = useNotification();
   const { categories, getCategoryStyle } = useCategories();
@@ -1705,7 +1712,7 @@ const FitAnalysisPage = () => {
   const formatDateTime = useCallback((dateStr) => {
     if (!dateStr) return '-';
     try {
-      return new Date(dateStr).toLocaleString(undefined, {
+      return new Date(dateStr).toLocaleString(getLocale([]), {
         dateStyle: 'medium',
         timeStyle: 'short'
       });
@@ -2533,7 +2540,7 @@ const FitAnalysisPage = () => {
   }, [planModal, selectedAthleteId, user?.role]);
 
   const handlePlanDelete = useCallback(async (pw) => {
-    if (!window.confirm('Delete this planned workout?')) return;
+    if (!window.confirm(tr('fa.planDelete'))) return;
     try {
       const role = String(user?.role || '').toLowerCase();
       const isCoachLike = ['coach', 'tester', 'testing', 'admin'].includes(role);
@@ -3379,7 +3386,7 @@ const FitAnalysisPage = () => {
       console.error('Error loading training from Training model:', error);
       console.error('Error details:', error.response?.data || error.message);
       localStorage.removeItem('fitAnalysis_selectedTrainingModelId');
-      alert('Error loading training: ' + (error.response?.data?.error || error.message));
+      alert(tr('fa.loadErr', { error: error.response?.data?.error || error.message }));
     }
   }, [loadRegularTrainings, loadStravaDetail, healthAthleteId]);
   
@@ -3415,10 +3422,10 @@ const FitAnalysisPage = () => {
         setSelectedTraining(null);
         localStorage.removeItem('fitAnalysis_selectedTrainingId');
       }
-      alert('Training deleted successfully');
+      alert(tr('fa.deleted'));
     } catch (error) {
       console.error('Error deleting training:', error);
-      alert('Error deleting training');
+      alert(tr('fa.deleteErr'));
     }
   };
 
@@ -4031,7 +4038,7 @@ const FitAnalysisPage = () => {
   // Handle export to training - show duration type selection modal first
   const handleExportToTraining = () => {
     if (!selectedStrava || !selectedStrava.laps || selectedStrava.laps.length === 0) {
-      alert('No intervals available to export');
+      alert(tr('fa.noExport'));
       return;
     }
     performExportToTraining('auto');
@@ -4233,9 +4240,9 @@ const FitAnalysisPage = () => {
         await updateTraining(existing._id, trainingData);
         savedTrainingId = existing._id;
         if (similarTrainings.length > 0) {
-          alert(`Training updated successfully! Found ${similarTrainings.length} similar training(s) with similar power/pace and duration.`);
+          alert(tr('fa.updatedSimilar', { n: similarTrainings.length }));
         } else {
-        alert('Training updated successfully!');
+        alert(tr('fa.updated'));
         }
       } else {
         // Create new training
@@ -4243,11 +4250,11 @@ const FitAnalysisPage = () => {
         savedTrainingId = resp?.data?._id || null;
         if (similarTrainings.length > 0) {
           const similarList = similarTrainings.map(t => 
-            `${t.title} (${new Date(t.date).toLocaleDateString('cs-CZ')})`
+            `${t.title} (${new Date(t.date).toLocaleDateString(getLocale('en-GB'))})`
           ).join(', ');
-          alert(`Training created successfully! Found ${similarTrainings.length} similar training(s): ${similarList}`);
+          alert(tr('fa.createdSimilar', { n: similarTrainings.length, list: similarList }));
         } else {
-        alert('Training created successfully!');
+        alert(tr('fa.created'));
         }
       }
       
@@ -4287,7 +4294,7 @@ const FitAnalysisPage = () => {
       setTrainingFormData(null);
     } catch (error) {
       console.error('Error saving training:', error);
-      alert('Error saving training: ' + (error.response?.data?.error || error.message));
+      alert(tr('fa.saveErr', { error: error.response?.data?.error || error.message }));
     } finally {
       setIsExporting(false);
     }
@@ -4299,7 +4306,7 @@ const FitAnalysisPage = () => {
     const rawId = String(activity.id || activity.stravaId || '');
     const stravaNumericId = rawId.replace(/^strava-/i, '');
     if (!stravaNumericId) {
-      setCalendarLactateError('Lactate entry is only available for Strava activities.');
+      setCalendarLactateError(tr('fa.lacStravaOnly'));
       return;
     }
     setCalendarLactateError(null);
@@ -4320,7 +4327,7 @@ const FitAnalysisPage = () => {
         laps: data.laps || [],
       };
       if (!stravaActivity.laps || stravaActivity.laps.length === 0) {
-        setCalendarLactateError('No intervals found for this activity.');
+        setCalendarLactateError(tr('fa.lacNoInts'));
         return;
       }
       // Open the same full export form, optionally scroll to a specific lap
@@ -4330,7 +4337,7 @@ const FitAnalysisPage = () => {
       }
     } catch (err) {
       setCalendarLactateError(
-        err.response?.data?.message || err.response?.data?.error || err.message || 'Could not open form'
+        err.response?.data?.message || err.response?.data?.error || err.message || tr('fa.formErr')
       );
     } finally {
       setCalendarLactateLoading(false);
@@ -4490,7 +4497,7 @@ const FitAnalysisPage = () => {
         await loadRegularTrainingDetail(formData._id);
       }
     } catch (err) {
-      setManualFormError(err.response?.data?.error || err.message || 'Save failed');
+      setManualFormError(err.response?.data?.error || err.message || tr('fa.saveFailed'));
     } finally {
       setManualFormSubmitting(false);
     }
@@ -4576,48 +4583,48 @@ const FitAnalysisPage = () => {
       <div className={isMobile ? 'w-full flex flex-col flex-1 min-h-0' : 'max-w-[1600px] mx-auto'}>
         {!isMobile && (
           <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.05 }} className="flex items-center justify-between mb-4 md:mb-6">
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">Training Calendar</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">{tr('fa.title')}</h1>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowAutoClassify(true)}
                 className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 text-gray-600 text-sm font-medium rounded-xl hover:bg-gray-50 transition-all shadow-sm"
-                title="Auto-categorize activities"
+                title={tr('fa.autoTip')}
               >
                 <SparklesIcon className="w-4 h-4 text-primary" />
-                Auto-categorize
+                {tr('fa.auto')}
               </button>
               <button
                 onClick={() => navigate('/workout-planner')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-primary/30 text-primary text-sm font-semibold rounded-xl hover:bg-primary/5 transition-all shadow-sm"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
-                Plan workout
+                {tr('fa.plan')}
               </button>
               <button
                 onClick={handleOpenAddTraining}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all shadow-sm"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-                Add Training
+                {tr('fa.addTraining')}
               </button>
             </div>
           </motion.div>
         )}
         {isMobile && !(selectedTraining || selectedStrava) && (
           <div className="flex-shrink-0 px-4 pt-4 pb-2 flex items-center justify-between">
-            <h1 className="text-xl font-bold text-gray-900">Training Calendar</h1>
+            <h1 className="text-xl font-bold text-gray-900">{tr('fa.title')}</h1>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setShowAutoClassify(true)}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-medium rounded-lg hover:bg-gray-50 transition-all shadow-sm"
-                title="Auto-categorize activities"
+                title={tr('fa.autoTip')}
               >
                 <SparklesIcon className="w-3.5 h-3.5 text-primary" />
               </button>
               <button
                 onClick={() => navigate('/workout-planner')}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-primary/30 text-primary text-xs font-semibold rounded-lg hover:bg-primary/5 transition-all shadow-sm"
-                title="Plan workout"
+                title={tr('fa.plan')}
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
               </button>
@@ -4626,7 +4633,7 @@ const FitAnalysisPage = () => {
                 className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:opacity-90 transition-all shadow-sm"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-                Add
+                {tr('add')}
               </button>
             </div>
           </div>
@@ -4638,7 +4645,7 @@ const FitAnalysisPage = () => {
           String(selectedAthleteId) !== String(user?._id || '') &&
           pendingAthleteIds.includes(String(selectedAthleteId)) && (
             <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-              This athlete is waiting for invitation confirmation. Training history and integrations will be available after acceptance.
+              {tr('fa.pending')}
             </div>
           )}
 
@@ -4673,18 +4680,18 @@ const FitAnalysisPage = () => {
               onClick={() => loadExternalActivities(selectedAthleteId || user?._id || null)}
               className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
             >
-              Retry
+              {tr('fa.retry')}
             </button>
           </div>
         )}
         {!externalActivitiesLoading && !externalActivitiesError && calendarMergedActivities.length === 0 && (
           <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <div className="font-semibold">No calendar activities loaded yet</div>
+              <div className="font-semibold">{tr('fa.nothingLoaded')}</div>
               <div className="text-xs mt-0.5">
                 {(stravaConnected || garminLinked(user))
-                  ? `${stravaConnected ? 'Strava' : 'Garmin'} is connected. Try refreshing activities if a new upload is missing.`
-                  : 'Connect Strava or Garmin, or upload a FIT file to populate the analysis calendar.'}
+                  ? tr('fa.connected', { name: stravaConnected ? 'Strava' : 'Garmin' })
+                  : tr('fa.connectHint')}
               </div>
             </div>
             <div className="flex gap-2">
@@ -4693,7 +4700,7 @@ const FitAnalysisPage = () => {
                 onClick={() => loadExternalActivities(selectedAthleteId || user?._id || null)}
                 className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
               >
-                Refresh
+                {tr('fa.refresh')}
               </button>
               {!stravaConnected && !garminLinked(user) && (
                 <button
@@ -4701,7 +4708,7 @@ const FitAnalysisPage = () => {
                   onClick={() => navigate('/settings?tab=integrations')}
                   className="shrink-0 rounded-lg bg-orange-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-700"
                 >
-                  Connect Strava
+                  {tr('fa.connectStrava')}
                 </button>
               )}
             </div>
@@ -4715,11 +4722,11 @@ const FitAnalysisPage = () => {
           >
             <span className="text-base shrink-0" aria-hidden>🔒</span>
             <p className="text-xs sm:text-sm text-gray-700 flex-1 min-w-0">
-              <span className="font-semibold text-gray-900">You're viewing the last 30 days.</span>{' '}
-              Upgrade to Pro for your full training history and load charts.
+              <span className="font-semibold text-gray-900">{tr('fa.last30')}</span>{' '}
+              {tr('fa.upgrade')}
             </p>
             <span className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold shrink-0">
-              Unlock full history →
+              {tr('fa.unlock')}
             </span>
           </div>
         )}
@@ -4897,7 +4904,7 @@ const FitAnalysisPage = () => {
                   style={{ WebkitTapHighlightColor: 'transparent' }}
                 >
                   <ChevronLeftIcon className="w-4 h-4" />
-                  <span>Calendar</span>
+                  <span>{tr('fa.calendar')}</span>
                 </button>
                 {selectedTraining.isRegularTraining && (
                   <button
@@ -4907,7 +4914,7 @@ const FitAnalysisPage = () => {
                     style={{ WebkitTapHighlightColor: 'transparent' }}
                   >
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                    Edit
+                    {tr('edit')}
                   </button>
                 )}
               </div>
@@ -4919,7 +4926,7 @@ const FitAnalysisPage = () => {
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 shadow-sm transition-colors"
                 >
                   <ChevronLeftIcon className="w-4 h-4" />
-                  Back to Calendar
+                  {tr('fa.back')}
                 </button>
                 <div className="flex items-center gap-2">
                   {selectedTraining.isRegularTraining && (
@@ -4929,7 +4936,7 @@ const FitAnalysisPage = () => {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-primary border border-primary/30 bg-primary/5 hover:bg-primary/10 shadow-sm transition-colors"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                      Edit Training
+                      {tr('fa.editTraining')}
                     </button>
                   )}
                 </div>
@@ -4988,14 +4995,14 @@ const FitAnalysisPage = () => {
                             radius={7}
                             pathOptions={{ color: '#fff', weight: 2.5, fillColor: '#22c55e', fillOpacity: 1 }}
                           >
-                            <Tooltip permanent direction="top" offset={[0, -10]} className="leaflet-tooltip-clean">Start</Tooltip>
+                            <Tooltip permanent direction="top" offset={[0, -10]} className="leaflet-tooltip-clean">{tr('fa.start')}</Tooltip>
                           </CircleMarker>
                           <CircleMarker
                             center={getGpsData[getGpsData.length - 1]}
                             radius={7}
                             pathOptions={{ color: '#fff', weight: 2.5, fillColor: '#ef4444', fillOpacity: 1 }}
                           >
-                            <Tooltip permanent direction="top" offset={[0, -10]} className="leaflet-tooltip-clean">Finish</Tooltip>
+                            <Tooltip permanent direction="top" offset={[0, -10]} className="leaflet-tooltip-clean">{tr('fa.finish')}</Tooltip>
                           </CircleMarker>
                         </MapContainer>
                         {/* subtle vignette */}
@@ -5007,10 +5014,10 @@ const FitAnalysisPage = () => {
                   {highlightMetric && (
                     <div className="mb-3 flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-2 text-sm text-indigo-800">
                       <span>
-                        <span className="font-semibold">From Power Radar</span>
+                        <span className="font-semibold">{tr('fa.fromRadar')}</span>
                         {radarWatts > 0 && (
                           <span className="ml-2">
-                            — Best {highlightMetric === 'sprint5s' ? '5s' : highlightMetric === 'attack1min' ? '1min' : highlightMetric === 'vo2max5min' ? '5min' : highlightMetric === 'threshold20min' ? '20min' : '60min'}: <span className="font-bold">{radarWatts} W</span>
+                            — {tr('fa.bestX', { label: highlightMetric === 'sprint5s' ? '5s' : highlightMetric === 'attack1min' ? '1min' : highlightMetric === 'vo2max5min' ? '5min' : highlightMetric === 'threshold20min' ? '20min' : '60min' })}: <span className="font-bold">{radarWatts} W</span>
                           </span>
                         )}
                       </span>
@@ -5025,7 +5032,7 @@ const FitAnalysisPage = () => {
                         }}
                         className="text-xs font-medium text-indigo-600 hover:text-indigo-900 underline underline-offset-2"
                       >
-                        Clear highlight
+                        {tr('fa.clearHl')}
                       </button>
                     </div>
                   )}
@@ -5034,7 +5041,7 @@ const FitAnalysisPage = () => {
                   {selectedTraining && selectedTraining.records && selectedTraining.records.length > 0 && (
                     <div className={`${isMobile ? 'mb-2' : 'mb-4 md:mb-6'}`}>
                       {/* Statistics - hidden on mobile (already shown in TrainingStats above) */}
-                      <h3 className={`${isMobile ? 'text-sm' : 'text-base font-semibold'} font-semibold text-gray-800 ${isMobile ? 'mb-2' : 'mb-3'}`}>Training Overview</h3>
+                      <h3 className={`${isMobile ? 'text-sm' : 'text-base font-semibold'} font-semibold text-gray-800 ${isMobile ? 'mb-2' : 'mb-3'}`}>{tr('fa.overview')}</h3>
                       <div className={`${isMobile ? '-mx-4' : ''}`}>
                         <TrainingChart
                           training={selectedTraining}
@@ -5235,27 +5242,27 @@ const FitAnalysisPage = () => {
                         setSelectionStats(null);
                       } catch (error) {
                         console.error('Error creating lap:', error);
-                        alert('Error creating interval: ' + (error.response?.data?.error || error.message));
+                        alert(tr('fa.intCreateErr', { error: error.response?.data?.error || error.message }));
                       }
                     };
 
                     return (
                       <div className="mb-4 md:mb-6">
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-                          <h3 className="text-lg md:text-xl font-semibold text-gray-900">Training Overview</h3>
+                          <h3 className="text-lg md:text-xl font-semibold text-gray-900">{tr('fa.overview')}</h3>
                           <div className="flex gap-2 items-center">
                             <button
                               onClick={handleResetZoom}
                               className="px-4 py-2 text-sm bg-primary text-white rounded-xl shadow-md transition-colors hover:bg-primary-dark"
                             >
-                              Reset Zoom
+                              {tr('ch.resetZoom')}
                             </button>
                           </div>
                         </div>
                         {showCreateLapButton && selectionStats && (
                           <div className={`mb-4 bg-gradient-to-r from-primary/10 to-secondary/10 backdrop-blur-sm border-2 border-primary/30 rounded-2xl shadow-lg ${isMobile ? 'p-2.5' : 'p-4 md:p-6'}`}>
                             <div className="flex items-center justify-between mb-3 md:mb-4">
-                              <h4 className="text-base md:text-lg font-semibold text-gray-900">Selected Interval Statistics</h4>
+                              <h4 className="text-base md:text-lg font-semibold text-gray-900">{tr('fa.selStats')}</h4>
                               <button
                                 onClick={() => {
                                   setShowCreateLapButton(false);
@@ -5269,18 +5276,18 @@ const FitAnalysisPage = () => {
                             </div>
                             <div className={`grid ${isMobile ? 'grid-cols-3 gap-1.5' : 'grid-cols-2 md:grid-cols-4 gap-3 md:gap-4'}`}>
                               <div className={`bg-white/80 backdrop-blur-sm border border-primary/30 shadow-sm ${isMobile ? 'rounded-lg p-2' : 'rounded-xl p-3 md:p-4'}`}>
-                                <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>Duration</div>
+                                <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>{tr('duration')}</div>
                                 <div className={`font-bold text-primary ${isMobile ? 'text-xs' : 'text-base md:text-lg'}`}>{formatDuration(selectionStats.duration)}</div>
                               </div>
                               {selectionStats.totalDistance && (
                                 <div className={`bg-white/80 backdrop-blur-sm border border-primary/30 shadow-sm ${isMobile ? 'rounded-lg p-2' : 'rounded-xl p-3 md:p-4'}`}>
-                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>Distance</div>
+                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>{tr('distance')}</div>
                                   <div className={`font-bold text-primary ${isMobile ? 'text-xs' : 'text-base md:text-lg'}`}>{formatDistance(selectionStats.totalDistance, user)}</div>
                                 </div>
                               )}
                               {selectionStats.avgSpeed != null && (
                                 <div className={`bg-white/80 backdrop-blur-sm border border-primary/30 shadow-sm ${isMobile ? 'rounded-lg p-2' : 'rounded-xl p-3 md:p-4'}`}>
-                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>Avg Speed</div>
+                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>{tr('avgSpeed')}</div>
                                   <div className={`font-bold text-primary ${isMobile ? 'text-xs' : 'text-base md:text-lg'}`}>{selectionStats.avgSpeed} km/h</div>
                                   {selectionStats.maxSpeed != null && (
                                     <div className={`text-gray-500 ${isMobile ? 'text-[11px] mt-0.5' : 'text-xs mt-1'}`}>Max: {selectionStats.maxSpeed} km/h</div>
@@ -5289,7 +5296,7 @@ const FitAnalysisPage = () => {
                               )}
                               {selectionStats.avgHeartRate && (
                                 <div className={`bg-white/80 backdrop-blur-sm border border-primary/30 shadow-sm ${isMobile ? 'rounded-lg p-2' : 'rounded-xl p-3 md:p-4'}`}>
-                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>Avg HR</div>
+                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>{tr('avgHr')}</div>
                                   <div className={`font-bold text-red-600 ${isMobile ? 'text-xs' : 'text-base md:text-lg'}`}>{selectionStats.avgHeartRate} bpm</div>
                                   {selectionStats.maxHeartRate && (
                                     <div className={`text-gray-500 ${isMobile ? 'text-[11px] mt-0.5' : 'text-xs mt-1'}`}>Max: {selectionStats.maxHeartRate} bpm</div>
@@ -5298,7 +5305,7 @@ const FitAnalysisPage = () => {
                               )}
                               {selectionStats.avgPower && (
                                 <div className={`bg-white/80 backdrop-blur-sm border border-primary/30 shadow-sm ${isMobile ? 'rounded-lg p-2' : 'rounded-xl p-3 md:p-4'}`}>
-                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>Avg Power</div>
+                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>{tr('avgPower')}</div>
                                   <div className={`font-bold text-primary-dark ${isMobile ? 'text-xs' : 'text-base md:text-lg'}`}>{selectionStats.avgPower} W</div>
                                   {selectionStats.maxPower && (
                                     <div className={`text-gray-500 ${isMobile ? 'text-[11px] mt-0.5' : 'text-xs mt-1'}`}>Max: {selectionStats.maxPower} W</div>
@@ -5307,7 +5314,7 @@ const FitAnalysisPage = () => {
                               )}
                               {selectionStats.avgCadence && (
                                 <div className={`bg-white/80 backdrop-blur-sm border border-primary/30 shadow-sm ${isMobile ? 'rounded-lg p-2' : 'rounded-xl p-3 md:p-4'}`}>
-                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>Avg Cadence</div>
+                                  <div className={`text-gray-600 ${isMobile ? 'text-xs mb-0.5' : 'text-xs md:text-sm mb-1'}`}>{tr('avgCadence')}</div>
                                   <div className={`font-bold text-greenos ${isMobile ? 'text-xs' : 'text-base md:text-lg'}`}>{selectionStats.avgCadence} rpm</div>
                                 </div>
                               )}
@@ -5317,7 +5324,7 @@ const FitAnalysisPage = () => {
                                 onClick={handleCreateLap}
                                 className="px-5 md:px-6 py-2 bg-primary text-white rounded-xl font-semibold shadow-md transition-colors flex items-center gap-2 hover:bg-primary-dark"
                               >
-                                <span>✓</span> Create Interval
+                                <span>✓</span> {tr('fa.createInt')}
                               </button>
                             </div>
                           </div>
@@ -5753,7 +5760,7 @@ const FitAnalysisPage = () => {
                               fill="rgba(120, 90, 160, 0.9)"
                               fontWeight="600"
                             >
-                              Time
+                              {tr('time')}
                             </text>
                           </svg>
                           
@@ -5887,7 +5894,7 @@ const FitAnalysisPage = () => {
                     style={{ WebkitTapHighlightColor: 'transparent' }}
                   >
                     <ChevronLeftIcon className="w-4 h-4" />
-                    <span>Calendar</span>
+                    <span>{tr('fa.calendar')}</span>
                   </button>
                   <div className="ml-auto flex items-center">
                     <button
@@ -5908,7 +5915,7 @@ const FitAnalysisPage = () => {
                       }}
                       className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-sm font-semibold text-blue-600 active:bg-blue-50"
                     >
-                      <PencilIcon className="w-4 h-4" /> Edit plan
+                      <PencilIcon className="w-4 h-4" /> {tr('fa.editPlan')}
                     </button>
                   </div>
                 </div>
@@ -5921,7 +5928,7 @@ const FitAnalysisPage = () => {
                         mobileStravaTab === t ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-400'
                       }`}
                     >
-                      {t === 'summary' ? 'Summary' : 'Laps'}
+                      {t === 'summary' ? tr('fa.summary') : tr('laps.title')}
                     </button>
                   ))}
                 </div>
@@ -5934,7 +5941,7 @@ const FitAnalysisPage = () => {
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-medium text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 shadow-sm transition-colors"
                 >
                   <ChevronLeftIcon className="w-4 h-4" />
-                  Back to Calendar
+                  {tr('fa.back')}
                 </button>
               </div>
             )}
@@ -6067,7 +6074,7 @@ const FitAnalysisPage = () => {
                 }
                       } catch (error) {
                 console.error('Error saving title:', error);
-                alert('Error saving title');
+                alert(tr('fa.titleErr'));
               } finally {
                 setSaving(false);
               }
@@ -6081,7 +6088,7 @@ const FitAnalysisPage = () => {
                 await loadStravaDetail(selectedStrava.id);
               } catch (error) {
                 console.error('Error saving description:', error);
-                alert('Error saving description');
+                alert(tr('fa.descErr'));
               } finally {
                 setSaving(false);
               }
@@ -6107,14 +6114,14 @@ const FitAnalysisPage = () => {
                 }));
               } catch (error) {
                 console.error('Error saving category:', error);
-                alert('Error saving category');
+                alert(tr('fa.catErr'));
               } finally {
                 setSaving(false);
               }
             };
 
             // Use linked training title if available, otherwise use titleManual or name
-            const displayTitle = selectedStrava?.linkedTrainingTitle || selectedStrava?.titleManual || selectedStrava?.name || 'Untitled Activity';
+            const displayTitle = selectedStrava?.linkedTrainingTitle || selectedStrava?.titleManual || selectedStrava?.name || tr('fa.untitledAct');
             const stravaSport = selectedStrava?.sport_type || selectedStrava?.sport || selectedStrava?.type || '';
             const stravaDate = selectedStrava?.start_date || selectedStrava?.startDate || null;
             const getSportEmoji = (s) => {
@@ -6132,7 +6139,7 @@ const FitAnalysisPage = () => {
               try {
                 const date = new Date(d);
                 if (isNaN(date.getTime())) return '';
-                return date.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+                return date.toLocaleDateString(getLocale('en-US'), { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
               } catch { return ''; }
             };
 
@@ -6173,7 +6180,7 @@ const FitAnalysisPage = () => {
                                 onClick={() => { setCategory(''); handleSaveCategory(''); }}
                                 className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[13px] font-medium border transition-all ${!category ? 'bg-gray-100 border-gray-400 text-gray-700' : 'border-gray-200 text-gray-400 hover:bg-gray-50'}`}
                               >
-                                <span>✕</span> None
+                                <span>✕</span> {tr('none')}
                               </button>
                               {categories.map(cat => {
                                 const isActive = category === cat.id;
@@ -6189,7 +6196,7 @@ const FitAnalysisPage = () => {
                                     }
                                   >
                                     {icon && <span className="flex-shrink-0">{icon}</span>}
-                                    <span>{cat.label}</span>
+                                    <span>{tc(cat.label)}</span>
                                   </button>
                                 );
                               })}
@@ -6198,14 +6205,14 @@ const FitAnalysisPage = () => {
                               onClick={() => { setIsEditingCategory(false); setCategory(selectedStrava?.category || ''); }}
                               className="w-full text-xs text-gray-400 hover:text-gray-600 py-0.5 text-center"
                             >
-                              Cancel
+                              {tr('cancel')}
                             </button>
                           </div>
                           {/* backdrop */}
                           <div className="fixed inset-0 z-40" onClick={() => { setIsEditingCategory(false); setCategory(selectedStrava?.category || ''); }} />
                         </div>
                       ) : (
-                        <button onClick={() => setIsEditingCategory(true)} title="Click to set category" className="flex items-center gap-1">
+                        <button onClick={() => setIsEditingCategory(true)} title={tr('fa.setCat')} className="flex items-center gap-1">
                           <span
                             className="px-2 py-0.5 text-xs rounded-md font-medium border transition-opacity hover:opacity-80 flex items-center gap-1"
                             style={getCategoryStyle(category)}
@@ -6214,8 +6221,8 @@ const FitAnalysisPage = () => {
                               <span className="flex-shrink-0">{CATEGORY_ICONS[category]}</span>
                             )}
                             {category
-                              ? (categories.find(c => c.id === category)?.label || category)
-                              : '+ Category'}
+                              ? (tc(categories.find(c => c.id === category)?.label) || category)
+                              : tr('fa.plusCat')}
                           </span>
                         </button>
                       );
@@ -6238,7 +6245,7 @@ const FitAnalysisPage = () => {
                                 }
                               }}
                             className={`w-full ${isMobile ? 'text-base' : 'text-xl'} font-bold border-2 border-primary/50 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary bg-white/90 shadow-sm`}
-                              placeholder="Enter title..."
+                              placeholder={tr('fa.enterTitle')}
                               autoFocus
                             />
                             {showSuggestions && filteredTitles.length > 0 && (
@@ -6266,7 +6273,7 @@ const FitAnalysisPage = () => {
                             onClick={handleSaveTitle}
                             disabled={saving}
                             className="p-1.5 bg-emerald-500 text-white rounded-md hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow-md"
-                            title="Save title"
+                            title={tr('fa.saveTitle')}
                           >
                             <CheckIcon className="w-3.5 h-3.5" />
                           </button>
@@ -6276,7 +6283,7 @@ const FitAnalysisPage = () => {
                             setTitle(displayTitle);
                           }}
                           className="p-1.5 bg-gray-400 text-white rounded-md hover:bg-gray-500 transition-all shadow-sm hover:shadow-md"
-                            title="Cancel"
+                            title={tr('cancel')}
                           >
                             <XMarkIcon className="w-3.5 h-3.5" />
                           </button>
@@ -6288,7 +6295,7 @@ const FitAnalysisPage = () => {
                         <button
                           onClick={() => setIsEditingTitle(true)}
                           className={`${isMobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all flex-shrink-0`}
-                          title="Edit title"
+                          title={tr('fa.editTitle')}
                         >
                           <PencilIcon className="w-4 h-4" />
                         </button>
@@ -6306,7 +6313,7 @@ const FitAnalysisPage = () => {
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
                           className={`flex-1 ${isMobile ? 'px-2 py-1.5 text-xs min-h-[60px]' : 'px-3 py-2 text-sm min-h-[80px]'} border border-gray-300 ${isMobile ? 'rounded-md' : 'rounded-lg'} bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-y`}
-                          placeholder="Enter description..."
+                          placeholder={tr('fa.enterDesc')}
                           autoFocus
                         />
                         <div className={`flex ${isMobile ? 'flex-row gap-1.5 w-full' : 'flex-col gap-1.5'} flex-shrink-0`}>
@@ -6314,7 +6321,7 @@ const FitAnalysisPage = () => {
                             onClick={handleSaveDescription}
                             disabled={saving}
                             className={`${isMobile ? 'p-1.5' : 'p-2'} bg-emerald-500 text-white ${isMobile ? 'rounded-md' : 'rounded-lg'} hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm hover:shadow-md`}
-                            title="Save description"
+                            title={tr('fa.saveDesc')}
                           >
                             <CheckIcon className={isMobile ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
                         </button>
@@ -6324,7 +6331,7 @@ const FitAnalysisPage = () => {
                               setDescription(selectedStrava?.description || '');
                             }}
                             className={`${isMobile ? 'p-1.5' : 'p-2'} bg-gray-400 text-white ${isMobile ? 'rounded-md' : 'rounded-lg'} hover:bg-gray-500 transition-all shadow-sm hover:shadow-md`}
-                            title="Cancel"
+                            title={tr('cancel')}
                           >
                             <XMarkIcon className={isMobile ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
                           </button>
@@ -6340,14 +6347,14 @@ const FitAnalysisPage = () => {
                               onClick={() => setIsEditingDescription(true)}
                               className={`text-gray-400 hover:text-gray-600 w-full text-left py-1 transition-colors ${isMobile ? 'text-xs' : 'text-sm'}`}
                           >
-                              Click to add description...
+                              {tr('fa.addDesc')}
                           </button>
                           )}
                         </div>
                         <button
                           onClick={() => setIsEditingDescription(true)}
                           className={`${isMobile ? 'opacity-100 p-1' : 'opacity-0 group-hover:opacity-100 p-1.5'} text-gray-500 hover:text-gray-700 hover:bg-gray-200 ${isMobile ? 'rounded-md' : 'rounded-lg'} transition-all flex-shrink-0`}
-                          title="Edit description"
+                          title={tr('fa.editDesc')}
                         >
                           <PencilIcon className={isMobile ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
                         </button>
@@ -6391,14 +6398,14 @@ const FitAnalysisPage = () => {
                         radius={7}
                         pathOptions={{ color: '#fff', weight: 2.5, fillColor: '#22c55e', fillOpacity: 1 }}
                       >
-                        <Tooltip permanent direction="top" offset={[0, -10]} className="leaflet-tooltip-clean">Start</Tooltip>
+                        <Tooltip permanent direction="top" offset={[0, -10]} className="leaflet-tooltip-clean">{tr('fa.start')}</Tooltip>
                       </CircleMarker>
                       <CircleMarker
                         center={getGpsData[getGpsData.length - 1]}
                         radius={7}
                         pathOptions={{ color: '#fff', weight: 2.5, fillColor: '#ef4444', fillOpacity: 1 }}
                       >
-                        <Tooltip permanent direction="top" offset={[0, -10]} className="leaflet-tooltip-clean">Finish</Tooltip>
+                        <Tooltip permanent direction="top" offset={[0, -10]} className="leaflet-tooltip-clean">{tr('fa.finish')}</Tooltip>
                       </CircleMarker>
                     </MapContainer>
                     {/* subtle vignette */}
@@ -6424,24 +6431,24 @@ const FitAnalysisPage = () => {
                 
                 if (isMobile) {
                   const items = [
-                    { label: 'Distance', value: formatDistance(selectedStrava.distance, user) },
-                    { label: 'Duration', value: formatDuration(selectedStrava.elapsed_time) },
+                    { label: tr('distance'), value: formatDistance(selectedStrava.distance, user) },
+                    { label: tr('duration'), value: formatDuration(selectedStrava.elapsed_time) },
                     ...(avgPace ? [] : !isStravaRun && stravaAvgSpeedKmh ? [{
-                      label: 'Avg Speed',
+                      label: tr('avgSpeed'),
                       value: `${stravaAvgSpeedKmh} km/h`,
                       sub: stravaMaxSpeedKmh ? `Max ${stravaMaxSpeedKmh} km/h` : null
                     }] : []),
-                    ...(avgPace ? [{ label: 'Avg Pace', value: `${avgPace} /100m`, sub: maxPace ? `Max ${maxPace}` : null }] : []),
-                    ...(selectedStrava.average_heartrate ? [{ label: 'Avg Heart Rate', value: `${Math.round(selectedStrava.average_heartrate)} bpm`, sub: maxHR ? `Max ${maxHR} bpm` : null }] : []),
-                    ...(selectedStrava.average_watts ? [{ label: 'Avg Power', value: `${Math.round(selectedStrava.average_watts)} W` }] : []),
-                    ...(!isStravaRun && stravaWorkKj != null ? [{ label: 'Work', value: `${Math.round(stravaWorkKj)} kJ` }] : []),
+                    ...(avgPace ? [{ label: tr('avgPace'), value: `${avgPace} /100m`, sub: maxPace ? `Max ${maxPace}` : null }] : []),
+                    ...(selectedStrava.average_heartrate ? [{ label: tr('fa.avgHrLong'), value: `${Math.round(selectedStrava.average_heartrate)} bpm`, sub: maxHR ? `Max ${maxHR} bpm` : null }] : []),
+                    ...(selectedStrava.average_watts ? [{ label: tr('avgPower'), value: `${Math.round(selectedStrava.average_watts)} W` }] : []),
+                    ...(!isStravaRun && stravaWorkKj != null ? [{ label: tr('fa.work'), value: `${Math.round(stravaWorkKj)} kJ` }] : []),
                     ...(!isStravaRun && stravaNp != null ? [{ label: 'NP', value: `${Math.round(stravaNp)} W` }] : []),
                     ...(!isStravaRun && stravaPwHrPct != null ? [{ label: 'Pw:Hr', value: `${Number(stravaPwHrPct).toFixed(2)}%` }] : []),
                     ...(!isStravaRun && stravaWkg != null ? [{ label: 'W/kg', value: `${Number(stravaWkg).toFixed(2)} W/kg` }] : []),
                     ...(!isStravaRun && stravaVI != null ? [{ label: 'VI', value: `${Number(stravaVI).toFixed(2)}` }] : []),
                     ...(!isStravaRun && stravaEF != null ? [{ label: 'EF', value: `${Number(stravaEF).toFixed(2)}` }] : []),
-                    ...(elevation && elevation > 0 ? [{ label: 'Elevation', value: `+${elevation} m` }] : []),
-                    ...(stravaAvgCadence ? [{ label: 'Cadence', value: `${Math.round(stravaAvgCadence)} rpm` }] : []),
+                    ...(elevation && elevation > 0 ? [{ label: tr('elevation'), value: `+${elevation} m` }] : []),
+                    ...(stravaAvgCadence ? [{ label: tr('cadence'), value: `${Math.round(stravaAvgCadence)} rpm` }] : []),
                     ...(calculateStravaTSS ? [{ label: 'TSS', value: String(calculateStravaTSS.value), sub: calculateStravaIF ? `IF ${calculateStravaIF}` : null }] : []),
                   ];
                   return (
@@ -6468,28 +6475,28 @@ const FitAnalysisPage = () => {
                   return (
                     <div className="flex flex-nowrap gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
                       <div className="shrink-0 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 shadow-sm">
-                        <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">Duration</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">{tr('duration')}</div>
                         <div className="text-sm font-bold text-gray-900">{formatDuration(selectedStrava.elapsed_time)}</div>
                       </div>
                       <div className="shrink-0 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 shadow-sm">
-                        <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">Distance</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">{tr('distance')}</div>
                         <div className="text-sm font-bold text-gray-900">{formatDistance(selectedStrava.distance, user)}</div>
                       </div>
                       {avgPace && (
                         <div className="shrink-0 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 shadow-sm">
-                          <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">Avg Pace</div>
+                          <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">{tr('avgPace')}</div>
                           <div className="text-sm font-bold text-gray-900">{avgPace} /km</div>
                           <div className="text-[10px] text-gray-400">{maxPace ? `Max ${maxPace} /km` : '\u00A0'}</div>
                         </div>
                       )}
                       <div className="shrink-0 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 shadow-sm">
-                        <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">Avg Heart Rate</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">{tr('fa.avgHrLong')}</div>
                         <div className="text-sm font-bold text-gray-900">{selectedStrava.average_heartrate ? `${Math.round(selectedStrava.average_heartrate)} bpm` : '-'}</div>
                         <div className="text-[10px] text-gray-400">{maxHR ? `Max ${maxHR} bpm` : '\u00A0'}</div>
                       </div>
                       {elevation && elevation > 0 && (
                         <div className="shrink-0 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 shadow-sm">
-                          <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">Elevation</div>
+                          <div className="text-[10px] font-semibold text-gray-500 uppercase mb-0.5">{tr('elevation')}</div>
                           <div className="text-sm font-bold text-gray-900">+{elevation} m</div>
                         </div>
                       )}
@@ -6505,11 +6512,11 @@ const FitAnalysisPage = () => {
                   <div className="flex flex-nowrap gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
                     {/* Core stats — always shown */}
                     <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Duration</div>
+                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('duration')}</div>
                       <div className="text-sm font-semibold text-gray-900">{formatDuration(selectedStrava.elapsed_time)}</div>
                     </div>
                     <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Distance</div>
+                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('distance')}</div>
                       <div className="text-sm font-semibold text-gray-900">{formatDistance(selectedStrava.distance, user)}</div>
                     </div>
                     {isStravaRun && stravaAvgSpeed > 0 && (() => {
@@ -6518,14 +6525,14 @@ const FitAnalysisPage = () => {
                       const mp = fmtP(selectedStrava?.max_speed);
                       return ap ? (
                         <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                          <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Avg Pace</div>
+                          <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('avgPace')}</div>
                           <div className="text-sm font-semibold text-gray-900">{ap} /km</div>
                           {mp && <div className="text-xs text-gray-400 mt-0.5">Max {mp} /km</div>}
                         </div>
                       ) : null;
                     })()}
                     <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Avg HR</div>
+                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('avgHr')}</div>
                       <div className="text-sm font-semibold text-gray-900">
                         {selectedStrava.average_heartrate ? `${Math.round(selectedStrava.average_heartrate)} bpm` : '-'}
                       </div>
@@ -6533,30 +6540,30 @@ const FitAnalysisPage = () => {
                     </div>
                     {isStravaRun && (hasStravaElevation) && (
                       <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Elevation</div>
+                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('elevation')}</div>
                         <div className="text-sm font-semibold text-gray-900">+{Math.round(stravaElevationGain)} m</div>
                       </div>
                     )}
                     {/* Date & Sport — always shown */}
                     <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Date</div>
+                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('date')}</div>
                       <div className="text-sm font-semibold text-gray-900">{formatDateTime(stravaActivityDate)}</div>
                     </div>
                     <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Sport</div>
+                      <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('sport')}</div>
                       <div className="text-sm font-semibold text-gray-900">{stravaActivitySport || '-'}</div>
                     </div>
                     {/* Bike-specific stats */}
                     {!isStravaRun && stravaAvgSpeedKmh && (
                       <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Avg Speed</div>
+                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('avgSpeed')}</div>
                         <div className="text-sm font-semibold text-gray-900">{stravaAvgSpeedKmh} km/h</div>
                         {stravaMaxSpeedKmh && <div className="text-xs text-gray-400 mt-0.5">Max: {stravaMaxSpeedKmh} km/h</div>}
                       </div>
                     )}
                     {!isStravaRun && stravaWorkKj != null && (
                       <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Work</div>
+                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('fa.work')}</div>
                         <div className="text-sm font-semibold text-gray-900">{Math.round(stravaWorkKj)} kJ</div>
                       </div>
                     )}
@@ -6586,14 +6593,14 @@ const FitAnalysisPage = () => {
                     )}
                     {stravaAvgPower && (
                       <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Avg Power</div>
+                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('avgPower')}</div>
                         <div className="text-sm font-semibold text-gray-900">{Math.round(stravaAvgPower)} W</div>
                         {stravaMaxPower && <div className="text-xs text-gray-400 mt-0.5">Max: {Math.round(stravaMaxPower)} W</div>}
                       </div>
                     )}
                     {stravaAvgCadence && (
                       <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Avg Cadence</div>
+                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('avgCadence')}</div>
                         <div className="text-sm font-semibold text-gray-900">{Math.round(stravaAvgCadence)} rpm</div>
                       </div>
                     )}
@@ -6612,7 +6619,7 @@ const FitAnalysisPage = () => {
                     )}
                     {!isStravaRun && hasStravaElevation && (
                       <div className="shrink-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl shadow-sm">
-                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">Elevation</div>
+                        <div className="text-[11px] uppercase tracking-wide text-gray-500 mb-1">{tr('elevation')}</div>
                         <div className="text-sm font-semibold text-gray-900">{Math.round(stravaElevationGain)} m</div>
                       </div>
                     )}
@@ -6623,10 +6630,10 @@ const FitAnalysisPage = () => {
               {highlightMetric && (
                 <div className="mb-3 flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-2 text-sm text-indigo-800">
                   <span>
-                    <span className="font-semibold">From Power Radar</span>
+                    <span className="font-semibold">{tr('fa.fromRadar')}</span>
                     {radarWatts > 0 && (
                       <span className="ml-2">
-                        — Best {highlightMetric === 'sprint5s' ? '5s' : highlightMetric === 'attack1min' ? '1min' : highlightMetric === 'vo2max5min' ? '5min' : highlightMetric === 'threshold20min' ? '20min' : '60min'}: <span className="font-bold">{radarWatts} W</span>
+                        — {tr('fa.bestX', { label: highlightMetric === 'sprint5s' ? '5s' : highlightMetric === 'attack1min' ? '1min' : highlightMetric === 'vo2max5min' ? '5min' : highlightMetric === 'threshold20min' ? '20min' : '60min' })}: <span className="font-bold">{radarWatts} W</span>
                       </span>
                     )}
                   </span>
@@ -6641,7 +6648,7 @@ const FitAnalysisPage = () => {
                     }}
                     className="text-xs font-medium text-indigo-600 hover:text-indigo-900 underline underline-offset-2"
                   >
-                    Clear highlight
+                    {tr('fa.clearHl')}
                   </button>
                 </div>
               )}
@@ -6711,7 +6718,7 @@ const FitAnalysisPage = () => {
                 if (trainingData.records && trainingData.records.length > 0) {
                   return (
                     <div className={`${isMobile ? 'mb-2' : 'mb-3 sm:mb-4 md:mb-6'}`}>
-                      <h3 className={`${isMobile ? 'text-sm' : 'text-base sm:text-lg md:text-xl'} font-semibold text-gray-900 ${isMobile ? 'mb-2' : 'mb-3 sm:mb-4'}`}>Training Chart</h3>
+                      <h3 className={`${isMobile ? 'text-sm' : 'text-base sm:text-lg md:text-xl'} font-semibold text-gray-900 ${isMobile ? 'mb-2' : 'mb-3 sm:mb-4'}`}>{tr('fa.chart')}</h3>
                       <div className=" -mx-2 sm:-mx-3 md:mx-0 px-2 sm:px-3 md:px-0">
                       <TrainingChart
                         training={trainingData}
@@ -6890,7 +6897,7 @@ const FitAnalysisPage = () => {
               {showStravaCreateLapButton && stravaSelectionStats && (
                 <div className={`${isMobile ? 'mt-2' : 'mt-3 sm:mt-4'} bg-gradient-to-r from-primary/10 to-secondary/10 backdrop-blur-sm border-2 border-primary/30 ${isMobile ? 'rounded-lg' : 'rounded-xl sm:rounded-2xl'} ${isMobile ? 'p-1.5' : 'p-2 sm:p-3 md:p-4 lg:p-6'} shadow-lg`}>
                   <div className={`flex items-center justify-between ${isMobile ? 'mb-1.5' : 'mb-2 sm:mb-3 md:mb-4'}`}>
-                    <h4 className={`${isMobile ? 'text-[10px]' : 'text-xs sm:text-sm md:text-base lg:text-lg'} font-semibold text-gray-900`}>Selected Interval Statistics</h4>
+                    <h4 className={`${isMobile ? 'text-[10px]' : 'text-xs sm:text-sm md:text-base lg:text-lg'} font-semibold text-gray-900`}>{tr('fa.selStats')}</h4>
                     <button
                       onClick={() => {
                         setShowStravaCreateLapButton(false);
@@ -6906,7 +6913,7 @@ const FitAnalysisPage = () => {
                     <div className={`bg-white/90 border border-primary/20 ${isMobile ? 'rounded-md p-1.5' : 'rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4'} shadow-sm`}>
                       <div className="flex items-center justify-between">
                         <div>
-                          <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>Duration</div>
+                          <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>{tr('duration')}</div>
                           <div className={`${isMobile ? 'text-[10px]' : 'text-sm sm:text-base md:text-lg lg:text-xl'} font-bold text-primary`}>{formatDuration(stravaSelectionStats.duration)}</div>
                         </div>
                         <div className={`${isMobile ? 'text-sm' : 'text-lg sm:text-xl md:text-2xl'}`}>⏱️</div>
@@ -6916,7 +6923,7 @@ const FitAnalysisPage = () => {
                       <div className={`bg-white/90 border border-primary/20 ${isMobile ? 'rounded-md p-1.5' : 'rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4'} shadow-sm`}>
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>Distance</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>{tr('distance')}</div>
                             <div className={`${isMobile ? 'text-[10px]' : 'text-sm sm:text-base md:text-lg lg:text-xl'} font-bold text-primary`}>{formatDistance(stravaSelectionStats.totalDistance, user)}</div>
                           </div>
                           <div className={`${isMobile ? 'text-sm' : 'text-lg sm:text-xl md:text-2xl'}`}>📏</div>
@@ -6927,7 +6934,7 @@ const FitAnalysisPage = () => {
                       <div className={`bg-white/90 border border-primary/20 ${isMobile ? 'rounded-md p-1.5' : 'rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4'} shadow-sm`}>
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>Avg Speed</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>{tr('avgSpeed')}</div>
                             <div className={`${isMobile ? 'text-[10px]' : 'text-sm sm:text-base md:text-lg lg:text-xl'} font-bold text-primary`}>{stravaSelectionStats.avgSpeed} km/h</div>
                         {stravaSelectionStats.maxSpeed != null && (
                           <div className={`${isMobile ? 'text-[7px]' : 'text-[9px] sm:text-[10px] md:text-xs'} text-gray-500 ${isMobile ? 'mt-0.5' : 'mt-0.5 sm:mt-1'}`}>Max: {stravaSelectionStats.maxSpeed} km/h</div>
@@ -6941,7 +6948,7 @@ const FitAnalysisPage = () => {
                       <div className={`bg-white/90 border border-rose-200 ${isMobile ? 'rounded-md p-1.5' : 'rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4'} shadow-sm`}>
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>Avg HR</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>{tr('avgHr')}</div>
                             <div className={`${isMobile ? 'text-[10px]' : 'text-sm sm:text-base md:text-lg lg:text-xl'} font-bold text-rose-500`}>{stravaSelectionStats.avgHeartRate} bpm</div>
                         {stravaSelectionStats.maxHeartRate && (
                           <div className={`${isMobile ? 'text-[7px]' : 'text-[9px] sm:text-[10px] md:text-xs'} text-gray-500 ${isMobile ? 'mt-0.5' : 'mt-0.5 sm:mt-1'}`}>Max: {stravaSelectionStats.maxHeartRate} bpm</div>
@@ -6955,7 +6962,7 @@ const FitAnalysisPage = () => {
                       <div className={`bg-white/90 border border-indigo-200 ${isMobile ? 'rounded-md p-1.5' : 'rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4'} shadow-sm`}>
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>Avg Power</div>
+                            <div className={`${isMobile ? 'text-[8px]' : 'text-[9px] sm:text-[10px] md:text-[11px]'} uppercase tracking-wide text-gray-500`}>{tr('avgPower')}</div>
                             <div className={`${isMobile ? 'text-[10px]' : 'text-sm sm:text-base md:text-lg lg:text-xl'} font-bold text-indigo-600`}>{stravaSelectionStats.avgPower} W</div>
                         {stravaSelectionStats.maxPower && (
                           <div className={`${isMobile ? 'text-[7px]' : 'text-[9px] sm:text-[10px] md:text-xs'} text-gray-500 ${isMobile ? 'mt-0.5' : 'mt-0.5 sm:mt-1'}`}>Max: {stravaSelectionStats.maxPower} W</div>
@@ -6980,15 +6987,15 @@ const FitAnalysisPage = () => {
                           setShowStravaCreateLapButton(false);
                           setStravaSelectedTimeRange({ start: 0, end: 0 });
                           setStravaSelectionStats(null);
-                          alert('Interval created successfully!');
+                          alert(tr('fa.intCreated'));
                         } catch (error) {
                           console.error('Error creating Strava lap:', error);
-                          alert('Error creating interval: ' + (error.response?.data?.error || error.message));
+                          alert(tr('fa.intCreateErr', { error: error.response?.data?.error || error.message }));
                         }
                       }}
                       className={`${isMobile ? 'px-2.5 py-1.5 text-xs w-full' : 'px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 sm:py-2 text-xs sm:text-sm md:text-base w-full sm:w-auto'} bg-primary text-white ${isMobile ? 'rounded-md' : 'rounded-lg sm:rounded-xl'} font-semibold shadow-md transition-colors flex items-center justify-center gap-2 hover:bg-primary-dark`}
                     >
-                      <span>✓</span> Create Interval
+                      <span>✓</span> {tr('fa.createInt')}
                     </button>
                   </div>
                 </div>
@@ -7078,7 +7085,7 @@ const FitAnalysisPage = () => {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[1050]">
           <div className="bg-white rounded-xl p-6 flex items-center gap-3 shadow-xl">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />
-            <span className="text-sm text-gray-700">Loading lactate form…</span>
+            <span className="text-sm text-gray-700">{tr('fa.loadingLac')}</span>
           </div>
         </div>
       )}

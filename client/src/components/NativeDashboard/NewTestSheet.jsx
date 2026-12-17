@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import NewTestingComponent from '../Testing-page/NewTestingComponent';
 import { addTest } from '../../services/api';
+import { useTranslation } from '../../i18n';
 
 const SHEET_KEYFRAMES = `
 @keyframes ndSheetIn  { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -27,6 +28,7 @@ export default function NewTestSheet({
   athleteId,
   user,
 }) {
+  const { t } = useTranslation('nativeDashboard');
   const [error, setError]   = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -102,13 +104,13 @@ export default function NewTestSheet({
       if (role === 'athlete') athleteIdForSave = user?._id;
       else if (role === 'tester' || role === 'testing') {
         if (!athleteId || String(athleteId) === String(user?._id)) {
-          throw new Error('Select an athlete first — tester accounts cannot save tests to themselves.');
+          throw new Error(t('newTest.selectAthlete'));
         }
         athleteIdForSave = athleteId;
       } else {
         athleteIdForSave = athleteId || user?._id;
       }
-      if (!athleteIdForSave) throw new Error('Could not determine athlete for this test.');
+      if (!athleteIdForSave) throw new Error(t('newTest.noAthlete'));
 
       const processedTest = {
         ...newTest,
@@ -129,7 +131,7 @@ export default function NewTestSheet({
       triggerClose();
       return created;
     } catch (e) {
-      const msg = e?.response?.data?.error || e?.message || 'Failed to save test';
+      const msg = e?.response?.data?.error || e?.message || t('newTest.saveFailed');
       setError(msg);
       throw e;
     } finally {
@@ -224,13 +226,13 @@ export default function NewTestSheet({
               fontSize: 11, fontWeight: 800, color: '#7C3AED',
               letterSpacing: '0.06em', textTransform: 'uppercase',
             }}>
-              Lab test
+              {t('newTest.eyebrow')}
             </div>
             <div style={{
               fontSize: 17, fontWeight: 800, color: '#0A0E1A',
               letterSpacing: '-0.02em', marginTop: 1,
             }}>
-              New test
+              {t('newTest.title')}
             </div>
           </div>
           <button
@@ -243,7 +245,7 @@ export default function NewTestSheet({
               color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
               WebkitTapHighlightColor: 'transparent',
             }}
-            aria-label="Close"
+            aria-label={t('common:actions.close')}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
@@ -282,7 +284,7 @@ export default function NewTestSheet({
                   <line x1="4.93" y1="19.07" x2="7.76" y2="16.24" />
                   <line x1="16.24" y1="7.76" x2="19.07" y2="4.93" />
                 </svg>
-                <span>Saving test…</span>
+                <span>{t('newTest.saving')}</span>
               </>
             )}
           </div>

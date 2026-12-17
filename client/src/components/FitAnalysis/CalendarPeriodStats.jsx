@@ -23,13 +23,19 @@ import {
   SPORT_ICON_COLORS,
   SPORT_TOGGLE_ORDER,
 } from '../shared/SportIcon';
+import tc from '../../i18n/content';
+import { getFixedT, useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
+import Trans from '../../i18n/Trans';
+
+const tr = getFixedT('training');
 
 const ReactECharts = EChartsModule?.default ?? EChartsModule;
 
 const ZONE_KEYS = ['zone1', 'zone2', 'zone3', 'zone4', 'zone5'];
 const PROFILE_SPORTS = ['cycling', 'running', 'swimming'];
-const SPORT_WORD = { cycling: 'the bike', running: 'running', swimming: 'swimming' };
-const SPORT_LABEL = { cycling: 'Bike', running: 'Run', swimming: 'Swim' };
+
+const SPORT_LABEL_KEY = { cycling: 'bike', running: 'run', swimming: 'swim' };
 
 // Total time in zones → "Xh Ym" / "Ym".
 function fmtZoneTotal(sec) {
@@ -262,47 +268,47 @@ function SportSplitTooltip({ bucket, cur, prev, prevLabel, user }) {
 
   const metricRows = [];
   if (bucket === 'bike') {
-    if (cur.avgPower) metricRows.push({ label: 'Avg power', value: `${Math.round(cur.avgPower)} W` });
+    if (cur.avgPower) metricRows.push({ label: tr('log.avgPowerLc'), value: `${Math.round(cur.avgPower)} W` });
     if (cur.avgNp && (!cur.avgPower || Math.abs(cur.avgNp - cur.avgPower) > 1)) {
-      metricRows.push({ label: 'Norm. power', value: `${Math.round(cur.avgNp)} W` });
+      metricRows.push({ label: tr('ps.normPower'), value: `${Math.round(cur.avgNp)} W` });
     }
   }
   if (bucket === 'swim' && cur.avgPace) {
-    metricRows.push({ label: 'Avg pace', value: `${fmtPaceFromSec(cur.avgPace, 'swim')} ${viewerPaceSuffix('swim')}` });
+    metricRows.push({ label: tr('log.avgPaceLc'), value: `${fmtPaceFromSec(cur.avgPace, 'swim')} ${viewerPaceSuffix('swim')}` });
   }
   if (['run', 'hike', 'walk', 'ski'].includes(bucket) && cur.avgPace) {
-    metricRows.push({ label: 'Avg pace', value: `${fmtPaceFromSec(cur.avgPace, 'run')} ${viewerPaceSuffix('run')}` });
+    metricRows.push({ label: tr('log.avgPaceLc'), value: `${fmtPaceFromSec(cur.avgPace, 'run')} ${viewerPaceSuffix('run')}` });
   }
-  if (cur.avgHr) metricRows.push({ label: 'Avg HR', value: `${Math.round(cur.avgHr)} bpm` });
+  if (cur.avgHr) metricRows.push({ label: tr('avgHr'), value: `${Math.round(cur.avgHr)} bpm` });
   if (cur.tss > 0) metricRows.push({ label: 'TSS', value: String(Math.round(cur.tss)) });
-  if (cur.count > 0) metricRows.push({ label: 'Activities', value: String(cur.count) });
+  if (cur.count > 0) metricRows.push({ label: tr('ps.activities'), value: String(cur.count) });
 
   const cmpRows = [];
   if (prev?.sec > 0) {
     const timePct = ((cur.sec - prev.sec) / prev.sec) * 100;
     cmpRows.push({
-      label: 'Time',
+      label: tr('time'),
       value: `${fmtSportDuration(prev.sec)} → ${fmtSportDuration(cur.sec)}`,
       pct: timePct,
     });
     if (cur.dist > 0 || prev.dist > 0) {
       const distPct = prev.dist > 0 ? ((cur.dist - prev.dist) / prev.dist) * 100 : null;
       cmpRows.push({
-        label: 'Distance',
+        label: tr('distance'),
         value: `${prev.dist > 0 ? formatDistance(prev.dist, user) : '—'} → ${cur.dist > 0 ? formatDistance(cur.dist, user) : '—'}`,
         pct: distPct,
       });
     }
     if (bucket === 'bike' && cur.avgPower && prev.avgPower) {
       cmpRows.push({
-        label: 'Avg power',
+        label: tr('log.avgPowerLc'),
         value: `${Math.round(prev.avgPower)} → ${Math.round(cur.avgPower)} W`,
         pct: ((cur.avgPower - prev.avgPower) / prev.avgPower) * 100,
       });
     }
     if (bucket === 'bike' && cur.avgNp && prev.avgNp) {
       cmpRows.push({
-        label: 'Norm. power',
+        label: tr('ps.normPower'),
         value: `${Math.round(prev.avgNp)} → ${Math.round(cur.avgNp)} W`,
         pct: ((cur.avgNp - prev.avgNp) / prev.avgNp) * 100,
       });
@@ -310,7 +316,7 @@ function SportSplitTooltip({ bucket, cur, prev, prevLabel, user }) {
     if (cur.avgPace && prev.avgPace) {
       const pacePct = ((cur.avgPace - prev.avgPace) / prev.avgPace) * 100;
       cmpRows.push({
-        label: 'Avg pace',
+        label: tr('log.avgPaceLc'),
         value: bucket === 'swim'
           ? `${fmtPaceFromSec(prev.avgPace, 'swim')} → ${fmtPaceFromSec(cur.avgPace, 'swim')} ${viewerPaceSuffix('swim')}`
           : `${fmtPaceFromSec(prev.avgPace, 'run')} → ${fmtPaceFromSec(cur.avgPace, 'run')} ${viewerPaceSuffix('run')}`,
@@ -331,7 +337,7 @@ function SportSplitTooltip({ bucket, cur, prev, prevLabel, user }) {
 
   return (
     <div className="absolute left-1/2 -translate-x-1/2 bottom-full z-50 mb-1.5 w-60 rounded-xl bg-white border border-gray-200 text-gray-900 text-[11px] shadow-lg p-3 pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-150">
-      <div className="font-semibold text-gray-900 mb-1.5">{SPORT_LABELS[bucket] || bucket}</div>
+      <div className="font-semibold text-gray-900 mb-1.5">{tc(SPORT_LABELS[bucket]) || bucket}</div>
       {metricRows.length > 0 && (
         <div className="space-y-0.5">
           {metricRows.map((row) => (
@@ -344,7 +350,7 @@ function SportSplitTooltip({ bucket, cur, prev, prevLabel, user }) {
       )}
       {cmpRows.length > 0 && (
         <div className={metricRows.length > 0 ? 'border-t border-gray-100 mt-2 pt-2' : ''}>
-          <div className="text-[10px] uppercase tracking-wide text-gray-400 mb-1.5">vs {prevLabel}</div>
+          <div className="text-[10px] uppercase tracking-wide text-gray-400 mb-1.5">{tr('ps.vs', { label: prevLabel })}</div>
           <div className="space-y-1">
             {cmpRows.map((row) => (
               <div key={row.label}>
@@ -386,10 +392,10 @@ function isoWeekNumber(date) {
 // useCategories(), the dynamic label is read from there — so renames from
 // Settings → Categories propagate here automatically.
 function categoryLabel(category, getCategory = null) {
-  if (!category) return 'Uncategorized';
+  if (!category) return tr('uncategorized');
   if (getCategory) {
     const cat = getCategory(category);
-    if (cat?.label) return cat.label;
+    if (cat?.label) return tc(cat.label);
   }
   const fallback = {
     endurance: 'Endurance',
@@ -429,7 +435,7 @@ function makeGroupedBar(labels, curData, lyData, colorA = '#3b82f6') {
         return html + '</div>';
       },
     },
-    legend: { data: ['This year', 'Last year'], textStyle: { fontSize: 10, color: '#6b7280' }, top: 2, right: 0 },
+    legend: { data: [tr('ps.thisYear'), tr('ps.lastYear')], textStyle: { fontSize: 10, color: '#6b7280' }, top: 2, right: 0 },
     grid: { left: 0, right: 0, top: 32, bottom: 20, containLabel: true },
     xAxis: {
       type: 'category',
@@ -451,14 +457,14 @@ function makeGroupedBar(labels, curData, lyData, colorA = '#3b82f6') {
       // default palette when there is none. Per-point colours left the legend
       // showing blue and green over bars that were two shades of one colour.
       {
-        name: 'This year',
+        name: tr('ps.thisYear'),
         type: 'bar',
         barMaxWidth: 22,
         itemStyle: { color: colorA, borderRadius: [3, 3, 0, 0] },
         data: curData,
       },
       {
-        name: 'Last year',
+        name: tr('ps.lastYear'),
         type: 'bar',
         barMaxWidth: 22,
         itemStyle: { color: colorA + '66', borderRadius: [3, 3, 0, 0] },
@@ -473,7 +479,7 @@ function ZoneRows({ secMap, colors, zoneNames }) {
   if (total <= 0)
     return (
       <p className="text-xs text-gray-400 text-center py-4">
-        No data — add zones in profile
+        {tr('ps.noZones')}
       </p>
     );
   return (
@@ -487,7 +493,7 @@ function ZoneRows({ secMap, colors, zoneNames }) {
         return (
           <div key={zk} className="flex items-center gap-2">
             <span className="w-6 text-sm font-bold text-gray-400 shrink-0">Z{zi + 1}</span>
-            <span className="w-16 text-xs text-gray-500 shrink-0">{zoneNames[zi]}</span>
+            <span className="w-16 text-xs text-gray-500 shrink-0">{tc(zoneNames[zi])}</span>
             <div className="flex-1 h-2 rounded-full bg-gray-100 overflow-hidden">
               <div
                 className="h-full rounded-full transition-all"
@@ -528,7 +534,7 @@ function shiftPeriod(period, steps) {
       ...period,
       periodStart: start,
       periodEnd: end,
-      label: `${start.toLocaleDateString(undefined, opt)} – ${end.toLocaleDateString(undefined, { ...opt, year: 'numeric' })}`,
+      label: `${start.toLocaleDateString(getLocale([]), opt)} – ${end.toLocaleDateString(getLocale([]), { ...opt, year: 'numeric' })}`,
     };
   }
   const shifted = new Date(start.getFullYear(), start.getMonth() + steps, 1);
@@ -538,7 +544,7 @@ function shiftPeriod(period, steps) {
     ...period,
     periodStart: shifted,
     periodEnd: monthEnd,
-    label: shifted.toLocaleString(undefined, { month: 'long', year: 'numeric' }),
+    label: shifted.toLocaleString(getLocale('en-GB'), { month: 'long', year: 'numeric' }),
   };
 }
 
@@ -551,6 +557,7 @@ export default function CalendarPeriodStats({
   onSelectActivity = null,
   athleteId = null,
 }) {
+  const { language } = useTranslation('training');
   /**
    * The summary opens on whatever the calendar is showing, and can then walk
    * back through the season on its own — comparing this month with the three
@@ -991,7 +998,7 @@ export default function CalendarPeriodStats({
       const ws = new Date(`${wk}T12:00:00`);
       const label = Number.isNaN(ws.getTime())
         ? wk
-        : ws.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        : ws.toLocaleDateString(getLocale('en-US'), { month: 'short', day: 'numeric' });
       return {
         weekKey: wk,
         label,
@@ -1000,53 +1007,93 @@ export default function CalendarPeriodStats({
         isCurrent: wk === currentPeriodWeekKey,
       };
     });
-  }, [activities, tssProfile, user, period?.periodStart]);
+  }, [activities, tssProfile, user, period?.periodStart, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
+  /**
+   * This week against the one before it.
+   *
+   * It only worked in the Week view, so in Month — where Charts opens — the
+   * "Week vs week" tab showed the overview's stat cards and nothing else. A
+   * month has no single "this week", so take the week holding today when today
+   * is inside the month, and the month's last Monday–Sunday otherwise.
+   */
   const weekComparison = useMemo(() => {
-    if (periodView !== 'week') return null;
     if (!period?.periodStart || !period?.periodEnd) return null;
-
-    const prevStart = new Date(period.periodStart);
+    const monday = (d) => {
+      const x = new Date(d);
+      x.setHours(0, 0, 0, 0);
+      x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+      return x;
+    };
+    let curStart;
+    if (periodView === 'week') {
+      curStart = new Date(period.periodStart);
+      curStart.setHours(0, 0, 0, 0);
+    } else {
+      const today = new Date();
+      const pS = new Date(period.periodStart);
+      const pE = new Date(period.periodEnd);
+      curStart = today >= pS && today <= pE ? monday(today) : monday(pE);
+    }
+    const prevStart = new Date(curStart);
     prevStart.setDate(prevStart.getDate() - 7);
-    const prevEnd = new Date(period.periodEnd);
-    prevEnd.setDate(prevEnd.getDate() - 7);
 
-    const startK = getLocalDateString(prevStart);
-    const endK = getLocalDateString(prevEnd);
-    if (!startK || !endK) return null;
-
-    const prevActs = activities.filter((act) => {
-      const raw = act.date || act.timestamp || act.startDate || act.start_time;
-      if (!raw) return false;
-      const k = getLocalDateString(raw);
-      return k && k >= startK && k <= endK;
+    const dayKeys = (start) => Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(start);
+      d.setDate(d.getDate() + i);
+      return getLocalDateString(d);
     });
+    const curKeys = dayKeys(curStart);
+    const prevKeys = dayKeys(prevStart);
 
-    let prevTss = 0;
-    const prevDistByProfileSport = { cycling: 0, running: 0, swimming: 0, other: 0 };
+    const sumWeek = (keys) => {
+      const byDay = Object.fromEntries(keys.map((k) => [k, 0]));
+      const dist = { cycling: 0, running: 0, swimming: 0, other: 0 };
+      let tss = 0;
+      let count = 0;
+      activities.forEach((act) => {
+        const raw = act.date || act.timestamp || act.startDate || act.start_time;
+        const k = raw ? getLocalDateString(raw) : null;
+        if (!k || !(k in byDay)) return;
+        count += 1;
+        const dd = Number(act.distance || 0);
+        const ps = profileSportFromActivity(act.sport) || 'other';
+        if (dd > 0) dist[ps] = (dist[ps] || 0) + dd;
+        const t = computeTssForAct(act, tssProfile, user);
+        if (t > 0) { tss += t; byDay[k] += t; }
+      });
+      return { tss, dist, count, byDay: keys.map((k) => byDay[k]) };
+    };
+    const cur = sumWeek(curKeys);
+    const prev = sumWeek(prevKeys);
 
-    prevActs.forEach((act) => {
-      const dist = Number(act.distance || 0);
-      const ps = profileSportFromActivity(act.sport) || 'other';
-      if (dist > 0) prevDistByProfileSport[ps] = (prevDistByProfileSport[ps] || 0) + dist;
+    // A week still in progress is compared with the same days of the week
+    // before — Monday to Wednesday against Monday to Wednesday — or a
+    // Wednesday always reads as a collapse.
+    const todayKey = getLocalDateString(new Date());
+    const daysIn = curKeys.indexOf(todayKey) + 1; // 0 when the week is not the current one
+    const prevSameDays = daysIn > 0 ? prev.byDay.slice(0, daysIn).reduce((a, b) => a + b, 0) : prev.tss;
 
-      const tssVal = computeTssForAct(act, tssProfile, user);
-      if (tssVal > 0) prevTss += tssVal;
-    });
-
-    const deltaTss = (aggregates.totalTss || 0) - prevTss;
-    const ratio = prevTss > 0 ? (aggregates.totalTss || 0) / prevTss : null;
-    const overload = ratio != null ? ratio >= 1.35 : false;
-
+    const deltaTss = cur.tss - prevSameDays;
+    const ratio = prevSameDays > 0 ? cur.tss / prevSameDays : null;
+    const fmt = (d) => d.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' });
+    const curEnd = new Date(curStart); curEnd.setDate(curEnd.getDate() + 6);
     return {
-      prevCount: prevActs.length,
-      prevTss,
+      curTss: cur.tss,
+      curDistByProfileSport: cur.dist,
+      curByDay: cur.byDay,
+      curLabel: `${fmt(curStart)} – ${fmt(curEnd)}`,
+      prevCount: prev.count,
+      prevTss: prev.tss,
+      prevSameDays,
+      daysIn,
+      prevByDay: prev.byDay,
       deltaTss,
       ratio,
-      overload,
-      prevDistByProfileSport,
+      overload: ratio != null ? ratio >= 1.35 : false,
+      prevDistByProfileSport: prev.dist,
     };
-  }, [periodView, period?.periodStart, period?.periodEnd, activities, tssProfile, user, aggregates.totalTss]);
+  }, [periodView, period?.periodStart, period?.periodEnd, activities, tssProfile, user, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const prevPeriodBounds = useMemo(() => {
     if (!period?.periodStart || !period?.periodEnd) return null;
@@ -1055,13 +1102,13 @@ export default function CalendarPeriodStats({
       prevStart.setDate(prevStart.getDate() - 7);
       const prevEnd = new Date(period.periodEnd);
       prevEnd.setDate(prevEnd.getDate() - 7);
-      return { start: prevStart, end: prevEnd, label: 'last week' };
+      return { start: prevStart, end: prevEnd, label: tr('ps.lastWeek') };
     }
     const anchor = new Date(period.periodStart);
     const prevStart = new Date(anchor.getFullYear(), anchor.getMonth() - 1, 1);
     const prevEnd = new Date(anchor.getFullYear(), anchor.getMonth(), 0);
-    return { start: prevStart, end: prevEnd, label: 'last month' };
-  }, [period?.periodStart, period?.periodEnd, periodView]);
+    return { start: prevStart, end: prevEnd, label: tr('ps.lastMonth') };
+  }, [period?.periodStart, period?.periodEnd, periodView, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const filteredPrevPeriod = useMemo(() => {
     if (!prevPeriodBounds) return [];
@@ -1177,7 +1224,7 @@ export default function CalendarPeriodStats({
             // Stacked by sport, like the hours view. Same colours, so a day
             // reads the same whichever unit you switch to.
             {
-              name: 'Bike',
+              name: tr('planner:sports.bike'),
               type: 'bar',
               stack: 'd',
               barMaxWidth: 14,
@@ -1185,7 +1232,7 @@ export default function CalendarPeriodStats({
               data: aggregates.dailyTssBike,
             },
             {
-              name: 'Run',
+              name: tr('planner:sports.run'),
               type: 'bar',
               stack: 'd',
               barMaxWidth: 14,
@@ -1193,7 +1240,7 @@ export default function CalendarPeriodStats({
               data: aggregates.dailyTssRun,
             },
             {
-              name: 'Swim',
+              name: tr('planner:sports.swim'),
               type: 'bar',
               stack: 'd',
               barMaxWidth: 14,
@@ -1201,7 +1248,7 @@ export default function CalendarPeriodStats({
               data: aggregates.dailyTssSwim,
             },
             {
-              name: 'Other',
+              name: tr('planner:sports.other'),
               type: 'bar',
               stack: 'd',
               barMaxWidth: 14,
@@ -1211,7 +1258,7 @@ export default function CalendarPeriodStats({
           ]
         : [
             {
-              name: 'Bike',
+              name: tr('planner:sports.bike'),
               type: 'bar',
               stack: 'd',
               barMaxWidth: 14,
@@ -1219,7 +1266,7 @@ export default function CalendarPeriodStats({
               data: aggregates.dailyHoursBike,
             },
             {
-              name: 'Run',
+              name: tr('planner:sports.run'),
               type: 'bar',
               stack: 'd',
               barMaxWidth: 14,
@@ -1227,7 +1274,7 @@ export default function CalendarPeriodStats({
               data: aggregates.dailyHoursRun,
             },
             {
-              name: 'Swim',
+              name: tr('planner:sports.swim'),
               type: 'bar',
               stack: 'd',
               barMaxWidth: 14,
@@ -1236,9 +1283,9 @@ export default function CalendarPeriodStats({
             },
           ],
     };
-  }, [aggregates.dayKeys, aggregates.dailyHoursBike, aggregates.dailyHoursRun, aggregates.dailyHoursSwim,
+  }, [aggregates.dayKeys, aggregates.dailyHoursBike, aggregates.dailyHoursRun, aggregates.dailyHoursSwim, // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
     aggregates.dailyTssBike, aggregates.dailyTssRun, aggregates.dailyTssSwim,
-    aggregates.dailyTssOther, dailyLoadMode, periodView]);
+    aggregates.dailyTssOther, dailyLoadMode, periodView, language]);
 
   // Weekly trend chart option
   const weeklyTrendOption = useMemo(() => {
@@ -1261,7 +1308,7 @@ export default function CalendarPeriodStats({
         formatter(params) {
           if (!Array.isArray(params)) return '';
           const tssP = params.find((p) => p.seriesName === 'TSS');
-          const hrP = params.find((p) => p.seriesName === 'Hours');
+          const hrP = params.find((p) => p.seriesName === tr('ps.hours'));
           const label = params[0]?.axisValueLabel || '';
           let html = `<div style="font-size:11px"><b>${label}</b>`;
           if (tssP) html += `<br/>${tssP.marker}TSS: ${tssP.value}`;
@@ -1307,7 +1354,7 @@ export default function CalendarPeriodStats({
           data: tssData,
         },
         {
-          name: 'Hours',
+          name: tr('ps.hours'),
           type: 'line',
           yAxisIndex: 1,
           smooth: true,
@@ -1319,7 +1366,7 @@ export default function CalendarPeriodStats({
         },
       ],
     };
-  }, [weeklyTrend]);
+  }, [weeklyTrend, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   /**
    * Seconds per zone for one sport and one metric — the single place both the
@@ -1389,9 +1436,9 @@ export default function CalendarPeriodStats({
 
   /** What the non-HR axis is actually called for this sport. */
   const paceOrPowerLabel = (sport) => (
-    sport === 'cycling' ? 'Power'
-      : sport === 'running' || sport === 'swimming' ? 'Pace'
-        : 'Power / Pace'
+    sport === 'cycling' ? tr('power')
+      : sport === 'running' || sport === 'swimming' ? tr('pace')
+        : tr('ps.powerOrPace')
   );
 
   // Which sport+metric combinations the period actually has time in, so the
@@ -1422,14 +1469,14 @@ export default function CalendarPeriodStats({
   const intensityDonutOption = useMemo(() => {
     const secMap = zoneSecFor(donutSport, donutMetric);
     const isHr = donutMetric === 'hr';
-    const names = isHr ? HR_ZONE_NAMES : POWER_ZONE_NAMES;
+    const names = (isHr ? HR_ZONE_NAMES : POWER_ZONE_NAMES).map((n) => tc(n));
     const donutPaceSport = !isHr && donutSport !== 'cycling' ? (donutSport === 'swimming' ? 'swim' : 'run') : null;
     const unit = isHr ? 'bpm' : (donutSport === 'cycling' ? 'W' : viewerPaceSuffix(donutPaceSport));
     // Ranges are only meaningful for one sport — "all" mixes three zone tables.
     const zoneDefs = donutSport === 'all'
       ? null
       : (isHr ? effectiveProfile?.heartRateZones?.[donutSport] : effectiveProfile?.powerZones?.[donutSport]) || null;
-    const sourceLabel = isHr ? 'Heart rate zones' : `${paceOrPowerLabel(donutSport)} zones`;
+    const sourceLabel = isHr ? tr('ps.hrZones') : tr(donutSport === 'cycling' ? 'ps.powerZones' : donutSport === 'running' || donutSport === 'swimming' ? 'ps.paceZones' : 'ps.powerPaceZones');
     const fills = isHr
       ? ['#86efac', '#4ade80', '#f97316', '#dc2626', '#991b1b']
       : ['#22c55e', '#84cc16', '#facc15', '#f97316', '#ef4444'];
@@ -1461,8 +1508,8 @@ export default function CalendarPeriodStats({
           let html = `<div style="font-weight:600;margin-bottom:4px;color:#111827">${params.name}</div>`;
           html += `<div style="color:#6b7280;font-size:10px">${sourceLabel}${range ? ` · ${range}` : ''}</div>`;
           html += `<div style="margin-top:6px"><span style="font-weight:600;color:#111827">${timeStr}</span>`;
-          html += `<span style="color:#6b7280"> · ${pct}% of zone time</span></div>`;
-          html += `<div style="color:#9ca3af;font-size:10px;margin-top:4px">${totalStr} total across Z1–Z5</div>`;
+          html += `<span style="color:#6b7280"> · ${tr('ps.ofZoneTime', { pct })}</span></div>`;
+          html += `<div style="color:#9ca3af;font-size:10px;margin-top:4px">${tr('ps.totalAcross', { time: totalStr })}</div>`;
           return html;
         },
       },
@@ -1477,7 +1524,7 @@ export default function CalendarPeriodStats({
         },
       ],
     };
-  }, [zoneSecFor, donutSport, donutMetric, effectiveProfile]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [zoneSecFor, donutSport, donutMetric, effectiveProfile, language]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ask for exactly what is being looked at, in both panels.
   useEffect(() => {
@@ -1501,13 +1548,13 @@ export default function CalendarPeriodStats({
     const zoneRoot = metric === 'power' ? effectiveProfile?.powerZones : effectiveProfile?.heartRateZones;
     const hasAnyZones = sports.some((ps) => hasZoneDefinitions(zoneRoot?.[ps]));
     const label = metric === 'power'
-      ? (sport === 'cycling' ? 'power' : sport === 'all' ? 'power or pace' : 'pace')
-      : 'heart rate';
+      ? (sport === 'cycling' ? 'power' : sport === 'all' ? 'any' : 'pace')
+      : 'hr';
     if (!hasAnyZones) {
-      return `No ${label} zones set for ${sport === 'all' ? 'any sport' : SPORT_WORD[sport]} — a lactate test sets them.`;
+      return tr(`ps.unset.${label}`, { sport: tr(`ps.sport.${sport === 'all' ? 'any' : sport}`) });
     }
-    return `Nothing recorded ${label === 'heart rate' ? 'with heart rate' : `with ${label}`} in this period.`;
-  }, [donutAvailable, effectiveProfile]);
+    return tr(`ps.nothing.${label}`);
+  }, [donutAvailable, effectiveProfile, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   /** How long the chosen sport was actually trained for in this period. */
   const donutSportSec = useMemo(() => {
@@ -1656,7 +1703,7 @@ export default function CalendarPeriodStats({
           const m = Math.floor((sec % 3600) / 60);
           const timeStr = h > 0 ? `${h}h ${m}m` : `${m}m`;
           const dateStr = getLocalDateString(raw.date || raw.timestamp || raw.startDate) || '';
-          let html = `<div style="font-size:11px"><b>${raw.title || 'Activity'}</b><br/>${dateStr}`;
+          let html = `<div style="font-size:11px"><b>${raw.title || tr('log.activity')}</b><br/>${dateStr}`;
           if (tss > 0) html += `<br/>TSS: ${Math.round(tss)}`;
           html += `<br/>${timeStr}`;
           html += '</div>';
@@ -1690,7 +1737,7 @@ export default function CalendarPeriodStats({
         },
       ],
     };
-  }, [filtered, tssProfile, user]);
+  }, [filtered, tssProfile, user, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   // --- Zone polarization computation ---
   const zonePolarization = useMemo(() => {
@@ -1704,11 +1751,11 @@ export default function CalendarPeriodStats({
     const easyPct = ((secMap.zone1 || 0) + (secMap.zone2 || 0)) / totalSec * 100;
     const midPct = (secMap.zone3 || 0) / totalSec * 100;
     const hardPct = ((secMap.zone4 || 0) + (secMap.zone5 || 0)) / totalSec * 100;
-    let badge = { label: 'Balanced', color: 'bg-blue-100 text-blue-800' };
-    if (easyPct > 75 && hardPct >= 5) badge = { label: 'Polarized', color: 'bg-green-100 text-green-800' };
-    else if (midPct > 40) badge = { label: 'High threshold load', color: 'bg-yellow-100 text-yellow-800' };
+    let badge = { label: tr('ps.balanced'), color: 'bg-blue-100 text-blue-800' };
+    if (easyPct > 75 && hardPct >= 5) badge = { label: tr('ps.polarized'), color: 'bg-green-100 text-green-800' };
+    else if (midPct > 40) badge = { label: tr('ps.highThreshold'), color: 'bg-yellow-100 text-yellow-800' };
     return { easyPct, midPct, hardPct, badge };
-  }, [zoneSport, zoneSecFor]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [zoneSport, zoneSecFor, language]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
   // ── Independent compare-tab navigation ──────────────────────────────────
@@ -1791,8 +1838,8 @@ export default function CalendarPeriodStats({
       const wn = isoWeekNumber(d);
       return `W${wn} · ${d.getDate()}.${d.getMonth() + 1} – ${e.getDate()}.${e.getMonth() + 1}.${e.getFullYear()}`;
     }
-    return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  }, [compareBounds, compareMode]);
+    return d.toLocaleDateString(getLocale('en-GB'), { month: 'long', year: 'numeric' });
+  }, [compareBounds, compareMode, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const cmpLYLabel = useMemo(() => {
     const d = compareBoundsLY.start;
@@ -1800,8 +1847,8 @@ export default function CalendarPeriodStats({
       const e = compareBoundsLY.end;
       return `${d.getDate()}.${d.getMonth() + 1} – ${e.getDate()}.${e.getMonth() + 1}.${e.getFullYear()}`;
     }
-    return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  }, [compareBoundsLY, compareMode]);
+    return d.toLocaleDateString(getLocale('en-GB'), { month: 'long', year: 'numeric' });
+  }, [compareBoundsLY, compareMode, language]); // eslint-disable-line react-hooks/exhaustive-deps -- texts follow the language
 
   const cmpBreakdownOption = useMemo(() => {
     if (compareMode === 'week') {
@@ -1887,7 +1934,7 @@ export default function CalendarPeriodStats({
     const raw = act.date || act.timestamp || act.startDate;
     if (!raw) return '';
     try {
-      return new Date(raw).toLocaleDateString(undefined, {
+      return new Date(raw).toLocaleDateString(getLocale([]), {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -1914,15 +1961,15 @@ export default function CalendarPeriodStats({
    * take it out of the row entirely.
    */
   const ALL_PANELS = [
-    { id: 'overview', label: 'Overview', fixed: true },
-    { id: 'fitness', label: 'Form & Fitness' },
-    { id: 'week', label: 'Week vs week' },
-    { id: 'split', label: 'Sport split' },
-    { id: 'daily', label: 'Daily load' },
-    { id: 'trend', label: 'Load trend' },
-    { id: 'zones', label: 'Zones' },
-    { id: 'activities', label: 'Activities' },
-    { id: 'compare', label: 'vs Last Year' },
+    { id: 'overview', label: tr('ps.tab.overview'), fixed: true },
+    { id: 'fitness', label: tr('ps.tab.fitness') },
+    { id: 'week', label: tr('ps.tab.week') },
+    { id: 'split', label: tr('ps.sportSplit') },
+    { id: 'daily', label: tr('ps.tab.daily') },
+    { id: 'trend', label: tr('ps.tab.trend') },
+    { id: 'zones', label: tr('peaks.zones') },
+    { id: 'activities', label: tr('ps.activities') },
+    { id: 'compare', label: tr('ps.tab.compare') },
   ];
   const tabs = ALL_PANELS.filter((t) => t.fixed || !hiddenPanels.includes(t.id));
 
@@ -1937,12 +1984,12 @@ export default function CalendarPeriodStats({
         {!isMobile && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-bold text-gray-900">Period summary</h2>
+            <h2 className="text-sm sm:text-base font-bold text-gray-900">{tr('ps.title')}</h2>
             <div className="flex items-center gap-1 mt-0.5">
               <button
                 type="button"
                 onClick={() => setPeriodOffset((v) => v - 1)}
-                aria-label={periodView === 'week' ? 'Previous week' : 'Previous month'}
+                aria-label={periodView === 'week' ? tr('ps.prevWeek') : tr('ps.prevMonth')}
                 className="w-6 h-6 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
               >
                 <ChevronLeftIcon className="w-4 h-4" />
@@ -1956,7 +2003,7 @@ export default function CalendarPeriodStats({
               <button
                 type="button"
                 onClick={() => setPeriodOffset((v) => v + 1)}
-                aria-label={periodView === 'week' ? 'Next week' : 'Next month'}
+                aria-label={periodView === 'week' ? tr('ps.nextWeek') : tr('ps.nextMonth')}
                 className="w-6 h-6 rounded-lg flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
               >
                 <ChevronRightIcon className="w-4 h-4" />
@@ -1965,10 +2012,10 @@ export default function CalendarPeriodStats({
                 <button
                   type="button"
                   onClick={() => setPeriodOffset(0)}
-                  title="Back to the period the calendar is showing"
+                  title={tr('ps.backTip')}
                   className="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                 >
-                  Back to calendar
+                  {tr('ps.back')}
                 </button>
               )}
             </div>
@@ -2002,7 +2049,7 @@ export default function CalendarPeriodStats({
             <button
               type="button"
               onClick={() => setPickerOpen((v) => !v)}
-              title="Choose which panels appear"
+              title={tr('ps.panelsTip')}
               aria-expanded={pickerOpen}
               className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
                 pickerOpen ? 'bg-primary text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
@@ -2015,7 +2062,7 @@ export default function CalendarPeriodStats({
                 <div className="fixed inset-0 z-20" onClick={() => setPickerOpen(false)} />
                 <div className="absolute right-0 top-full mt-1.5 z-30 w-52 rounded-xl border border-gray-200 bg-white shadow-xl p-1.5">
                   <div className="px-2 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wide">
-                    Panels
+                    {tr('ps.panels')}
                   </div>
                   {ALL_PANELS.filter((t) => !t.fixed).map((t) => {
                     const on = !hiddenPanels.includes(t.id);
@@ -2055,40 +2102,42 @@ export default function CalendarPeriodStats({
             decides for itself whether it is the one being asked for. */}
         {(activeTab === 'overview' || OVERVIEW_PANELS.includes(activeTab)) && (
           <div className="space-y-5">
-            {/* Stat cards */}
+            {/* Stat cards — the overview's header; a single picked panel
+                stands on its own instead of under them. */}
+            {activeTab === 'overview' && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {[
                 {
-                  label: 'Total time',
+                  label: tr('ps.totalTime'),
                   value: formatDuration(aggregates.totalSec),
                 },
                 {
-                  label: 'Distance',
+                  label: tr('distance'),
                   value:
                     aggregates.totalDist > 0
                       ? formatDistance(aggregates.totalDist, user)
                       : '—',
                 },
                 {
-                  label: 'Total TSS',
+                  label: tr('ps.totalTss'),
                   value:
                     aggregates.totalTss > 0
                       ? Math.round(aggregates.totalTss)
                       : '—',
                 },
                 {
-                  label: 'Activities',
+                  label: tr('ps.activities'),
                   value: aggregates.count,
                 },
                 {
-                  label: 'Avg / activity',
+                  label: tr('ps.avgActivity'),
                   value:
                     aggregates.count > 0
                       ? formatDuration(Math.round(aggregates.totalSec / aggregates.count))
                       : '—',
                 },
                 {
-                  label: 'Peak TSS',
+                  label: tr('ps.peakTss'),
                   value: aggregates.maxTssAct
                     ? Math.round(
                         Number(
@@ -2115,6 +2164,7 @@ export default function CalendarPeriodStats({
                 </div>
               ))}
             </div>
+            )}
 
             {/* Form & Fitness — combined zoomable chart, same PMC source as dashboard */}
             {showPanel('fitness') && effectiveAthleteId && (
@@ -2133,23 +2183,23 @@ export default function CalendarPeriodStats({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div className="bg-gray-50 rounded-xl p-3">
                     <div className="text-xs uppercase tracking-wide text-gray-400 font-semibold">
-                      Current TSS
+                      {tr('ps.thisWeek')}
                     </div>
                     <div className="text-sm font-bold text-gray-900 mt-1 tabular-nums">
-                      {Math.round(aggregates.totalTss || 0)}
+                      {Math.round(weekComparison.curTss || 0)} TSS
                     </div>
                   </div>
                   <div className="bg-gray-50 rounded-xl p-3">
                     <div className="text-xs uppercase tracking-wide text-gray-400 font-semibold">
-                      Previous TSS
+                      {tr('ps.weekBefore')}
                     </div>
                     <div className="text-sm font-bold text-gray-900 mt-1 tabular-nums">
-                      {Math.round(weekComparison.prevTss || 0)}
+                      {Math.round(weekComparison.prevTss || 0)} TSS
                     </div>
                   </div>
                   <div className="bg-gray-50 rounded-xl p-3">
                     <div className="text-xs uppercase tracking-wide text-gray-400 font-semibold">
-                      Delta
+                      {weekComparison.daysIn > 0 ? tr('ps.deltaFirst', { count: weekComparison.daysIn }) : tr('ps.delta')}
                     </div>
                     <div
                       className={`text-sm font-bold mt-1 tabular-nums ${
@@ -2162,11 +2212,11 @@ export default function CalendarPeriodStats({
                   </div>
                   <div className="bg-gray-50 rounded-xl p-3">
                     <div className="text-xs uppercase tracking-wide text-gray-400 font-semibold">
-                      Overload risk
+                      {tr('ps.overload')}
                     </div>
                     <div className="text-sm font-bold mt-1">
                       {weekComparison.overload ? (
-                        <span className="text-red-600">Risk</span>
+                        <span className="text-red-600">{tr('ps.risk')}</span>
                       ) : (
                         <span className="text-green-600">OK</span>
                       )}
@@ -2174,10 +2224,37 @@ export default function CalendarPeriodStats({
                   </div>
                 </div>
 
+                {/* Day by day: this week's TSS beside the same weekday a week earlier */}
+                {(() => {
+                  const max = Math.max(1, ...weekComparison.curByDay, ...weekComparison.prevByDay);
+                  return (
+                    <div className="bg-gray-50 rounded-xl p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs uppercase tracking-wide text-gray-500 font-semibold">{tr('ps.tssByDay', { week: weekComparison.curLabel })}</span>
+                        <span className="flex items-center gap-2 text-[11px] text-gray-500">
+                          <span className="inline-flex items-center gap-1"><i className="inline-block w-2.5 h-2.5 rounded-sm bg-primary" />{tr('ps.thisWeek')}</span>
+                          <span className="inline-flex items-center gap-1"><i className="inline-block w-2.5 h-2.5 rounded-sm bg-primary/30" />{tr('ps.weekBefore')}</span>
+                        </span>
+                      </div>
+                      <div className="flex items-end gap-2" style={{ height: 120 }}>
+                        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+                          <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                            <div className="w-full flex items-end gap-0.5 flex-1">
+                              <div className="flex-1 rounded-t bg-primary/30" style={{ height: `${(weekComparison.prevByDay[i] / max) * 100}%` }} title={`${Math.round(weekComparison.prevByDay[i])} TSS`} />
+                              <div className="flex-1 rounded-t bg-primary" style={{ height: `${(weekComparison.curByDay[i] / max) * 100}%` }} title={`${Math.round(weekComparison.curByDay[i])} TSS`} />
+                            </div>
+                            <span className="text-[10px] font-semibold text-gray-400">{d}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Sport mileage comparison */}
                 <div className="space-y-1.5">
                   {['cycling', 'running', 'swimming'].map((ps) => {
-                    const cur = aggregates.distByProfileSport?.[ps] || 0;
+                    const cur = weekComparison.curDistByProfileSport?.[ps] || 0;
                     const prev = weekComparison.prevDistByProfileSport?.[ps] || 0;
                     if (cur === 0 && prev === 0) return null;
                     const bucket = ps === 'cycling' ? 'bike' : ps === 'running' ? 'run' : 'swim';
@@ -2186,9 +2263,9 @@ export default function CalendarPeriodStats({
                       <div key={ps} className="bg-gray-50 rounded-xl px-3 py-2">
                         <div className="flex items-center gap-2 mb-1">
                           <img src={`/icon/${bucket}.svg`} alt={bucket} className="w-3.5 h-3.5 object-contain shrink-0" />
-                          <span className="text-xs uppercase tracking-wide text-gray-500 font-semibold">{SPORT_LABEL[ps]}</span>
+                          <span className="text-xs uppercase tracking-wide text-gray-500 font-semibold">{tr(`planner:sports.${SPORT_LABEL_KEY[ps]}`)}</span>
                           <span className="ml-auto text-sm font-bold text-gray-900 tabular-nums">{cur > 0 ? formatDistance(cur, user) : '—'}</span>
-                          <span className="text-xs text-gray-400 tabular-nums">vs {prev > 0 ? formatDistance(prev, user) : '—'}</span>
+                          <span className="text-xs text-gray-400 tabular-nums">{tr('ps.vs', { label: prev > 0 ? formatDistance(prev, user) : '—' })}</span>
                         </div>
                         <div className="flex gap-1 items-center">
                           <div className="flex-1 h-1.5 rounded-full bg-gray-200 overflow-hidden">
@@ -2212,7 +2289,7 @@ export default function CalendarPeriodStats({
               {aggregates.totalSec > 0 && (
                 <div className="bg-gray-50 rounded-xl p-4 overflow-visible">
                   <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    Sport split
+                    {tr('ps.sportSplit')}
                   </div>
                   <div className="space-y-2.5">
                     {SPORT_TOGGLE_ORDER.filter((b) => (aggregates.bySportSec[b] || 0) > 0).map((b) => {
@@ -2237,7 +2314,7 @@ export default function CalendarPeriodStats({
                             <SportGlyph sport={b} size={16} color={BUCKET_COLOR[b] || BUCKET_COLOR.other} />
                           </div>
                           <span className="w-10 text-sm text-gray-500 shrink-0">
-                            {SPORT_LABELS[b] || b}
+                            {tc(SPORT_LABELS[b]) || b}
                           </span>
                           <div className="flex-1 h-1.5 rounded-full bg-gray-200 overflow-hidden">
                             <div
@@ -2267,7 +2344,7 @@ export default function CalendarPeriodStats({
                 <div className="bg-gray-50 rounded-xl p-4">
                   <div className="flex items-baseline justify-between gap-2 mb-2">
                     <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                      Intensity distribution
+                      {tr('ps.intensity')}
                     </span>
                     {/* Placed time against the sport's actual time. They part
                         company when a session has no power meter or no strap,
@@ -2276,16 +2353,16 @@ export default function CalendarPeriodStats({
                     <span className="text-[11px] font-medium text-gray-400 tabular-nums flex-shrink-0">
                       {fmtZoneTotal(intensityDonutTotalSec)}
                       {donutSportSec > 0 && Math.abs(donutSportSec - intensityDonutTotalSec) > 120 && (
-                        <span className="text-gray-300"> of {fmtZoneTotal(donutSportSec)}</span>
+                        <span className="text-gray-300"> {tr('ps.ofTime', { time: fmtZoneTotal(donutSportSec) })}</span>
                       )}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1 mb-2">
                     {[
-                      { id: 'all', label: 'All', bucket: null },
-                      { id: 'cycling', label: 'Bike', bucket: 'bike' },
-                      { id: 'running', label: 'Run', bucket: 'run' },
-                      { id: 'swimming', label: 'Swim', bucket: 'swim' },
+                      { id: 'all', label: tr('all'), bucket: null },
+                      { id: 'cycling', label: tr('planner:sports.bike'), bucket: 'bike' },
+                      { id: 'running', label: tr('planner:sports.run'), bucket: 'run' },
+                      { id: 'swimming', label: tr('planner:sports.swim'), bucket: 'swim' },
                     ].map((opt) => {
                       const avail = donutAvailable[opt.id];
                       const hasData = !!(avail?.power || avail?.hr);
@@ -2314,7 +2391,7 @@ export default function CalendarPeriodStats({
                     <span className="w-px h-4 bg-gray-200 mx-0.5" />
                     {[
                       { id: 'power', label: paceOrPowerLabel(donutSport) },
-                      { id: 'hr', label: 'HR' },
+                      { id: 'hr', label: tr('hr') },
                     ].map((opt) => {
                       const hasData = !!donutAvailable[donutSport]?.[opt.id];
                       const isActive = donutMetric === opt.id;
@@ -2357,10 +2434,10 @@ export default function CalendarPeriodStats({
               <div style={{ scrollSnapAlign: 'start', scrollMarginTop: 12 }}>
                 <div className="flex items-center justify-between mb-2">
                   <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                    Daily training load ({dailyLoadMode === 'tss' ? 'TSS' : 'h'})
+                    {tr('ps.dailyLoad', { unit: dailyLoadMode === 'tss' ? 'TSS' : 'h' })}
                   </div>
                   <div className="flex bg-gray-100 rounded-lg p-0.5 gap-0.5">
-                    {[['time', 'Time'], ['tss', 'TSS']].map(([m, lbl]) => (
+                    {[['time', tr('time')], ['tss', 'TSS']].map(([m, lbl]) => (
                       <button
                         key={m}
                         onClick={() => setDailyLoadMode(m)}
@@ -2382,20 +2459,20 @@ export default function CalendarPeriodStats({
             {showPanel('trend') && Chart && weeklyTrendOption && weeklyTrend.length >= 2 && (
               <div style={{ scrollSnapAlign: 'start', scrollMarginTop: 12 }}>
                 <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                  Load trend (last 12 weeks)
+                  {tr('ps.trend12')}
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3">
                   <div className="flex gap-3 mb-1 text-xs text-gray-400">
                     <span>
                       <span className="inline-block w-2.5 h-2.5 rounded-sm mr-1" style={{ backgroundColor: '#3b82f6' }} />
-                      TSS (bars)
+                      {tr('ps.tssBars')}
                     </span>
                     <span>
                       <span className="inline-block w-2.5 h-2.5 rounded-full mr-1" style={{ backgroundColor: '#f97316' }} />
-                      Volume h (line)
+                      {tr('ps.volLine')}
                     </span>
                     <span className="text-[11px] text-gray-300">
-                      Current period highlighted
+                      {tr('ps.highlighted')}
                     </span>
                   </div>
                   <Chart
@@ -2421,29 +2498,29 @@ export default function CalendarPeriodStats({
                 // The numbers move when the traces land, so say so rather than
                 // letting them change under the reader without explanation.
                 if (zonesLoading) {
-                  return <>Reading your per-second traces — the numbers below are counted lap by lap until that lands.</>;
+                  return tr('ps.src.loading');
                 }
                 const sources = [zoneSourceFor(zoneSport, 'power'), zoneSourceFor(zoneSport, 'hr')];
                 if (sources.includes('average')) {
-                  return <>Mostly <span className="font-semibold text-gray-500">estimated</span>: these sessions have no per-second trace stored, so each is counted whole at its average against your zones.</>;
+                  return <Trans i18nKey="training:ps.src.average" components={{ 0: <span className="font-semibold text-gray-500" /> }} />;
                 }
                 if (sources.includes('laps')) {
-                  return <>Counted <span className="font-semibold text-gray-500">lap by lap</span> against your profile zones — each rep in the zone it was done at, rather than the session at its average.</>;
+                  return <Trans i18nKey="training:ps.src.laps" components={{ 0: <span className="font-semibold text-gray-500" /> }} />;
                 }
                 if (sources.includes('mixed')) {
-                  return <>Computed <span className="font-semibold text-gray-500">second-by-second</span> from your activity records, with a few sessions that have no trace counted at their average.</>;
+                  return <Trans i18nKey="training:ps.src.mixed" components={{ 0: <span className="font-semibold text-gray-500" /> }} />;
                 }
-                return <>Computed <span className="font-semibold text-gray-500">second-by-second</span> from your activity records — same data as the Home "Time in Zones" card.</>;
+                return <Trans i18nKey="training:ps.src.records" components={{ 0: <span className="font-semibold text-gray-500" /> }} />;
               })()}
             </p>
 
             {/* Sport toggle — always show All + all 3 sports */}
             {(() => {
               const zoneSportOptions = [
-                { id: 'all', label: 'All', bucket: null },
-                { id: 'cycling', label: 'Bike', bucket: 'bike' },
-                { id: 'running', label: 'Run', bucket: 'run' },
-                { id: 'swimming', label: 'Swim', bucket: 'swim' },
+                { id: 'all', label: tr('all'), bucket: null },
+                { id: 'cycling', label: tr('planner:sports.bike'), bucket: 'bike' },
+                { id: 'running', label: tr('planner:sports.run'), bucket: 'run' },
+                { id: 'swimming', label: tr('planner:sports.swim'), bucket: 'swim' },
               ];
               return (
                 <div className="flex gap-1.5 flex-wrap">
@@ -2489,7 +2566,7 @@ export default function CalendarPeriodStats({
                 {zoneBarOptions.power && (
                   <div className="bg-gray-50 rounded-xl p-4">
                     <div className="flex items-baseline justify-between mb-2">
-                      <span className="text-xs font-semibold text-gray-600">Power / Pace</span>
+                      <span className="text-xs font-semibold text-gray-600">{tr('ps.powerOrPace')}</span>
                       <span className="text-[11px] font-medium text-gray-400 tabular-nums">{fmtZoneTotal(zoneBarOptions.powerTotalSec)}</span>
                     </div>
                     <Chart
@@ -2498,14 +2575,14 @@ export default function CalendarPeriodStats({
                       notMerge
                     />
                     <p className="text-[10px] text-gray-400 mt-1">
-                      Tap a bar for the zone range &amp; time{zoneSport === 'all' ? ' · pick a sport for W/bpm ranges' : ''}.
+                      {tr(zoneSport === 'all' ? 'ps.tapBarAll' : 'ps.tapBar')}
                     </p>
                   </div>
                 )}
                 {zoneBarOptions.hr && (
                   <div className="bg-gray-50 rounded-xl p-4">
                     <div className="flex items-baseline justify-between mb-2">
-                      <span className="text-xs font-semibold text-gray-600">Heart Rate</span>
+                      <span className="text-xs font-semibold text-gray-600">{tr('log.heartRateCol')}</span>
                       <span className="text-[11px] font-medium text-gray-400 tabular-nums">{fmtZoneTotal(zoneBarOptions.hrTotalSec)}</span>
                     </div>
                     <Chart
@@ -2521,9 +2598,9 @@ export default function CalendarPeriodStats({
             {/* Sport breakdown table — only shown in "All" mode */}
             {zoneSport === 'all' && (() => {
               const sportRows = [
-                { id: 'cycling', label: 'Bike', bucket: 'bike', isHr: false },
-                { id: 'running', label: 'Run', bucket: 'run', isHr: false },
-                { id: 'swimming', label: 'Swim', bucket: 'swim', isHr: false },
+                { id: 'cycling', label: tr('planner:sports.bike'), bucket: 'bike', isHr: false },
+                { id: 'running', label: tr('planner:sports.run'), bucket: 'run', isHr: false },
+                { id: 'swimming', label: tr('planner:sports.swim'), bucket: 'swim', isHr: false },
               ].map(row => {
                 const powerTotal = ZONE_KEYS.reduce((s, zk) => s + (aggregates.powerZoneSec?.[row.id]?.[zk] || 0), 0);
                 const hrTotal = ZONE_KEYS.reduce((s, zk) => s + (aggregates.hrZoneSec?.[row.id]?.[zk] || 0), 0);
@@ -2534,7 +2611,7 @@ export default function CalendarPeriodStats({
               if (sportRows.length === 0) return null;
               return (
                 <div className="bg-gray-50 rounded-xl p-4">
-                  <div className="text-xs font-semibold text-gray-600 mb-3">Time by sport</div>
+                  <div className="text-xs font-semibold text-gray-600 mb-3">{tr('ps.timeBySport')}</div>
                   <div className="space-y-2">
                     {sportRows.map(row => {
                       const h = Math.floor(row.total / 3600);
@@ -2561,7 +2638,7 @@ export default function CalendarPeriodStats({
                 onClick={() => setShowZoneDetails((v) => !v)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors mb-3"
               >
-                {showZoneDetails ? 'Hide details' : 'Show details'}
+                {showZoneDetails ? tr('vs.hideDetails') : tr('ps.showDetails')}
                 <span className="text-[10px] text-gray-400">
                   {showZoneDetails ? '▲' : '▼'}
                 </span>
@@ -2571,7 +2648,7 @@ export default function CalendarPeriodStats({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="bg-gray-50 rounded-xl p-4">
                     <div className="text-xs font-semibold text-gray-600 mb-3">
-                      Power / Pace zones
+                      {tr('ps.powerPaceZones')}
                     </div>
                     <ZoneRows
                       secMap={zoneSecFor(zoneSport, 'power')}
@@ -2580,7 +2657,7 @@ export default function CalendarPeriodStats({
                     />
                   </div>
                   <div className="bg-gray-50 rounded-xl p-4">
-                    <div className="text-xs font-semibold text-gray-600 mb-3">Heart Rate zones</div>
+                    <div className="text-xs font-semibold text-gray-600 mb-3">{tr('ps.hrZonesCap')}</div>
                     <ZoneRows
                       secMap={zoneSecFor(zoneSport, 'hr')}
                       colors={HR_ZONE_FILL}
@@ -2594,7 +2671,7 @@ export default function CalendarPeriodStats({
             {/* Polarization badge */}
             {zonePolarization && (
               <div className="bg-gray-50 rounded-xl p-4 space-y-2">
-                <div className="text-xs font-semibold text-gray-600">Training polarization</div>
+                <div className="text-xs font-semibold text-gray-600">{tr('ps.polarization')}</div>
                 {/* Stacked bar */}
                 <div className="flex h-3 rounded-full overflow-hidden gap-px">
                   <div
@@ -2622,15 +2699,15 @@ export default function CalendarPeriodStats({
                 <div className="flex gap-3 text-xs text-gray-500">
                   <span>
                     <span className="inline-block w-2 h-2 rounded-full bg-blue-500 mr-1" />
-                    Easy {zonePolarization.easyPct.toFixed(0)}%
+                    {tr('ps.easy', { pct: zonePolarization.easyPct.toFixed(0) })}
                   </span>
                   <span>
                     <span className="inline-block w-2 h-2 rounded-full bg-orange-500 mr-1" />
-                    Tempo {zonePolarization.midPct.toFixed(0)}%
+                    {tr('ps.tempo', { pct: zonePolarization.midPct.toFixed(0) })}
                   </span>
                   <span>
                     <span className="inline-block w-2 h-2 rounded-full bg-red-500 mr-1" />
-                    Hard {zonePolarization.hardPct.toFixed(0)}%
+                    {tr('ps.hard', { pct: zonePolarization.hardPct.toFixed(0) })}
                   </span>
                 </div>
                 <span
@@ -2648,7 +2725,7 @@ export default function CalendarPeriodStats({
           <div className="space-y-5">
             {byCategory.keys.length === 0 && (
               <p className="text-sm text-gray-400 text-center py-8">
-                No activities in this period
+                {tr('ps.noActivities')}
               </p>
             )}
 
@@ -2712,7 +2789,7 @@ export default function CalendarPeriodStats({
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="text-sm font-semibold text-gray-900 truncate">
-                                {act.title || 'Activity'}
+                                {act.title || tr('log.activity')}
                               </div>
                               <div className="text-[13px] text-gray-400 mt-0.5">
                                 {fmtActDate(act)}
@@ -2745,7 +2822,7 @@ export default function CalendarPeriodStats({
                       }
                       className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors"
                     >
-                      Show more ({hiddenCount})
+                      {tr('ps.showMore', { n: hiddenCount })}
                     </button>
                   )}
                   {acts.length > MAX_ACTIVITIES_PER_CATEGORY && isExpanded && (
@@ -2760,7 +2837,7 @@ export default function CalendarPeriodStats({
                       }
                       className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors"
                     >
-                      Show fewer
+                      {tr('tc.fewer')}
                     </button>
                   )}
                 </div>
@@ -2773,7 +2850,7 @@ export default function CalendarPeriodStats({
                 onClick={() => setShowAllCategories(true)}
                 className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors"
               >
-                Show more ({byCategory.keys.length - MAX_CATEGORIES_VISIBLE})
+                {tr('ps.showMore', { n: byCategory.keys.length - MAX_CATEGORIES_VISIBLE })}
               </button>
             )}
 
@@ -2783,7 +2860,7 @@ export default function CalendarPeriodStats({
                 onClick={() => setShowAllCategories(false)}
                 className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors"
               >
-                Show fewer
+                {tr('tc.fewer')}
               </button>
             )}
 
@@ -2791,14 +2868,14 @@ export default function CalendarPeriodStats({
             {Chart && effortTimelineOption && (
               <div>
                 <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                  Effort timeline
+                  {tr('ps.timeline')}
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3">
                   <div className="flex gap-3 mb-1 text-xs text-gray-400">
                     {SPORT_TOGGLE_ORDER.filter((b) => (aggregates.bySportSec[b] || 0) > 0).map((b) => (
                       <span key={b} className="flex items-center gap-1">
                         <SportGlyph sport={b} size={12} color={BUCKET_COLOR[b] || BUCKET_COLOR.other} />
-                        {SPORT_LABELS[b] || b}
+                        {tc(SPORT_LABELS[b]) || b}
                       </span>
                     ))}
                   </div>
@@ -2842,7 +2919,7 @@ export default function CalendarPeriodStats({
                   }}
                   className="ml-auto shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors whitespace-nowrap"
                 >
-                  ↵ Current period
+                  {tr('ps.current')}
                 </button>
               </div>
 
@@ -2887,20 +2964,20 @@ export default function CalendarPeriodStats({
             {/* Year labels */}
             <div className="flex items-stretch gap-3">
               <div className="flex-1 bg-primary/10 border border-primary/20 rounded-xl px-3 py-2">
-                <div className="text-xs uppercase tracking-wide font-semibold text-primary">This year</div>
+                <div className="text-xs uppercase tracking-wide font-semibold text-primary">{tr('ps.thisYear')}</div>
                 <div className="text-sm font-bold text-gray-900 mt-0.5">{cmpLabel}</div>
-                <div className="text-xs text-gray-500">{aggCmpThis.count} {aggCmpThis.count === 1 ? 'activity' : 'activities'}</div>
+                <div className="text-xs text-gray-500">{tr('ps.nAct', { count: aggCmpThis.count })}</div>
               </div>
-              <div className="flex items-center text-gray-300 text-xs shrink-0">vs</div>
+              <div className="flex items-center text-gray-300 text-xs shrink-0">{tr('ps.vsShort')}</div>
               <div className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
-                <div className="text-xs uppercase tracking-wide font-semibold text-gray-400">Last year</div>
+                <div className="text-xs uppercase tracking-wide font-semibold text-gray-400">{tr('ps.lastYear')}</div>
                 <div className="text-sm font-bold text-gray-600 mt-0.5">{cmpLYLabel}</div>
-                <div className="text-xs text-gray-400">{aggCmpPrev.count} {aggCmpPrev.count === 1 ? 'activity' : 'activities'}</div>
+                <div className="text-xs text-gray-400">{tr('ps.nAct', { count: aggCmpPrev.count })}</div>
               </div>
             </div>
 
             {aggCmpThis.count === 0 && aggCmpPrev.count === 0 && (
-              <p className="text-sm text-gray-400 text-center py-6">No activities in either period.</p>
+              <p className="text-sm text-gray-400 text-center py-6">{tr('ps.noneEither')}</p>
             )}
 
             {(aggCmpThis.count > 0 || aggCmpPrev.count > 0) && (
@@ -2908,9 +2985,9 @@ export default function CalendarPeriodStats({
                 {/* Metric cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
-                    { label: 'Activities', cur: aggCmpThis.count, ly: aggCmpPrev.count, fmt: (v) => v },
-                    { label: 'Total time', cur: aggCmpThis.totalSec, ly: aggCmpPrev.totalSec, fmt: (v) => v > 0 ? formatDuration(v) : '—' },
-                    { label: 'Distance', cur: aggCmpThis.totalDist, ly: aggCmpPrev.totalDist, fmt: (v) => v > 0 ? formatDistance(v, user) : '—' },
+                    { label: tr('ps.activities'), cur: aggCmpThis.count, ly: aggCmpPrev.count, fmt: (v) => v },
+                    { label: tr('ps.totalTime'), cur: aggCmpThis.totalSec, ly: aggCmpPrev.totalSec, fmt: (v) => v > 0 ? formatDuration(v) : '—' },
+                    { label: tr('distance'), cur: aggCmpThis.totalDist, ly: aggCmpPrev.totalDist, fmt: (v) => v > 0 ? formatDistance(v, user) : '—' },
                     { label: 'TSS', cur: aggCmpThis.totalTss, ly: aggCmpPrev.totalTss, fmt: (v) => v > 0 ? Math.round(v) : '—' },
                   ].map((card) => {
                     const delta = card.ly > 0 ? ((card.cur - card.ly) / card.ly) * 100 : null;
@@ -2918,7 +2995,7 @@ export default function CalendarPeriodStats({
                       <div key={card.label} className="bg-gray-50 rounded-xl p-3">
                         <div className="text-xs uppercase tracking-wide text-gray-400 font-semibold mb-1">{card.label}</div>
                         <div className="text-sm font-bold text-gray-900 tabular-nums">{card.fmt(card.cur)}</div>
-                        <div className="text-xs text-gray-400 mt-0.5">LY: {card.fmt(card.ly)}</div>
+                        <div className="text-xs text-gray-400 mt-0.5">{tr('ps.ly', { value: card.fmt(card.ly) })}</div>
                         {delta !== null && (
                           <div className={`text-[13px] font-semibold mt-1 ${delta > 2 ? 'text-green-600' : delta < -2 ? 'text-red-500' : 'text-gray-400'}`}>
                             {delta > 0 ? '↑' : delta < 0 ? '↓' : ''}{Math.abs(delta).toFixed(0)}%
@@ -2946,7 +3023,7 @@ export default function CalendarPeriodStats({
                   (b) => (aggCmpThis.bySportSec[b] || 0) > 0 || (aggCmpPrev.bySportSec[b] || 0) > 0
                 ) && (
                   <div className="bg-gray-50 rounded-xl p-4">
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Volume by sport</div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">{tr('ps.volBySport')}</div>
                     <div className="space-y-3">
                       {SPORT_TOGGLE_ORDER.map((b) => {
                         const curSec = aggCmpThis.bySportSec[b] || 0;
@@ -2963,7 +3040,7 @@ export default function CalendarPeriodStats({
                           <div key={b}>
                             <div className="flex items-center gap-2 mb-1">
                               <SportGlyph sport={b} size={16} color={BUCKET_COLOR[b] || BUCKET_COLOR.other} />
-                              <span className="text-xs font-semibold text-gray-600">{SPORT_LABELS[b] || b}</span>
+                              <span className="text-xs font-semibold text-gray-600">{tc(SPORT_LABELS[b]) || b}</span>
                               {delta !== null && (
                                 <span className={`text-xs font-semibold ml-auto ${delta > 2 ? 'text-green-600' : delta < -2 ? 'text-red-500' : 'text-gray-400'}`}>
                                   {delta > 0 ? '↑' : delta < 0 ? '↓' : ''}{Math.abs(delta).toFixed(0)}%
@@ -2972,14 +3049,14 @@ export default function CalendarPeriodStats({
                             </div>
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
-                                <span className="w-14 text-xs text-gray-500 shrink-0">This year</span>
+                                <span className="w-14 text-xs text-gray-500 shrink-0">{tr('ps.thisYear')}</span>
                                 <div className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden">
                                   <div className="h-full rounded-full" style={{ width: `${(curSec / maxSec) * 100}%`, backgroundColor: BUCKET_COLOR[b] }} />
                                 </div>
                                 <span className="w-14 text-xs text-right font-semibold text-gray-700 shrink-0 tabular-nums">{curSec > 0 ? fmtH(curSec) : '—'}</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="w-14 text-xs text-gray-400 shrink-0">Last year</span>
+                                <span className="w-14 text-xs text-gray-400 shrink-0">{tr('ps.lastYear')}</span>
                                 <div className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden">
                                   <div className="h-full rounded-full" style={{ width: `${(lySec / maxSec) * 100}%`, backgroundColor: BUCKET_COLOR[b] + '66' }} />
                                 </div>
@@ -3021,7 +3098,7 @@ export default function CalendarPeriodStats({
                       >
                         <img src={`/icon/${b}.svg`} alt={b} className="w-4 h-4 object-contain shrink-0" onError={(e) => { e.target.style.display = 'none'; }} />
                         <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-gray-900 truncate">{act.title || 'Activity'}</div>
+                          <div className="text-xs font-semibold text-gray-900 truncate">{act.title || tr('log.activity')}</div>
                           <div className="text-xs text-gray-400">{fmtActDate(act)}</div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0 text-xs text-gray-500">
@@ -3041,7 +3118,7 @@ export default function CalendarPeriodStats({
                       <div className="space-y-1.5">
                         {acts.length === 0 && (
                           <div className="text-xs text-gray-300 border border-dashed border-gray-100 rounded-xl px-3 py-4 text-center">
-                            Nothing this period
+                            {tr('ps.nothingPeriod')}
                           </div>
                         )}
                         {[...acts].sort(byNewest).map((act, idx) => (
@@ -3053,10 +3130,10 @@ export default function CalendarPeriodStats({
 
                   return (
                     <div>
-                      <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Activities this period</div>
+                      <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{tr('ps.actsPeriod')}</div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <Column label="This year" acts={filteredCmpThis} muted={false} onClick={onSelectActivity} />
-                        <Column label="Last year" acts={filteredCmpPrev} muted onClick={null} />
+                        <Column label={tr('ps.thisYear')} acts={filteredCmpThis} muted={false} onClick={onSelectActivity} />
+                        <Column label={tr('ps.lastYear')} acts={filteredCmpPrev} muted onClick={null} />
                       </div>
                     </div>
                   );

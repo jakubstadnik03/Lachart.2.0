@@ -29,6 +29,15 @@ import {
   deletePlannedWorkout, getWorkoutTemplates, deleteWorkoutTemplate,
 } from '../services/workoutPlannerApi';
 import api from '../services/api';
+import { useTranslation } from '../i18n';
+import Trans from '../i18n/Trans';
+import { getLocale } from '../i18n/format';
+// Every other screen that changes a plan announces it; this page was the one
+// that did not, so a workout saved here stayed invisible everywhere else —
+// see the note on dropCalendarCaches for what that cost.
+import {
+  notifyPlannedWorkoutUpdated, notifyPlannedWorkoutDeleted,
+} from '../utils/activityEventPatches';
 import {
   fetchCalendarActivitiesForPmc,
   readCalendarActivitiesCache,
@@ -58,13 +67,13 @@ const NAV_SHIFT_WEEKS = 4;
  * The edge a hidden panel folds to: a slim tab where the panel was, so the
  * way back is where the panel went — not only a button in the page header.
  */
-function PanelRail({ side, label, Icon, onClick }) {
+function PanelRail({ side, label, title, Icon, onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      title={`Show ${label.toLowerCase()}`}
-      aria-label={`Show ${label.toLowerCase()}`}
+      title={title}
+      aria-label={title}
       className={`shrink-0 w-9 sticky top-0 h-screen flex flex-col items-center gap-2 pt-4 bg-white/70 text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors ${
         side === 'left' ? 'border-r border-slate-200/70' : 'border-l border-slate-200/70'
       }`}
@@ -82,6 +91,7 @@ export default function WorkoutPlannerPage() {
   const { user } = useAuth();
   const { selectedAthleteId: globalAthleteId } = useAthleteSelection();
   const { addNotification } = useNotification();
+  const { t: tr } = useTranslation('planner');
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -325,11 +335,11 @@ export default function WorkoutPlannerPage() {
       setTrainings(rangeTrainings);
       setChartActivities(chartList);
     } catch {
-      addNotification('Failed to load workout plan', 'error');
+      addNotification(tr('page.loadFailed'), 'error');
     } finally {
       setLoading(false);
     }
-  }, [athleteId, globalAthleteId, isCoachLike, user?._id, addNotification]);
+  }, [athleteId, globalAthleteId, isCoachLike, user?._id, addNotification, tr]);
 
   useEffect(() => { loadRange(anchorWeek); }, [anchorWeek, loadRange]);
 
@@ -384,18 +394,18 @@ export default function WorkoutPlannerPage() {
       name: '6-week block',
     });
     if (!built) {
-      addNotification('Could not build a block from those numbers', 'error');
+      addNotification(tr('page.blockBuildFailed'), 'error');
       return;
     }
     setIntakeOpen(false);
     updateDraft(built);
-  }, [anchorWeek, updateDraft, addNotification]);
+  }, [anchorWeek, updateDraft, addNotification, tr]);
 
   const discardDraft = useCallback(() => {
-    if (draft && !window.confirm('Discard this draft block?')) return;
+    if (draft && !window.confirm(tr('page.discardDraftConfirm'))) return;
     if (draft) deleteDraft(draft.id);
     setDraft(null);
-  }, [draft]);
+  }, [draft, tr]);
 
   const commitDraft = useCallback(async () => {
     if (!draft) return;
@@ -416,26 +426,28 @@ export default function WorkoutPlannerPage() {
         setCommitting({ done: created.length, total: payloads.length });
       }
       setPlanned((prev) => [...prev, ...created]);
+      created.forEach(notifyPlannedWorkoutUpdated);
       // Keep what was created, and the draft that produced it, so the whole
       // block can be taken back off the calendar in one action. Forty sessions
       // deleted one at a time is not an undo.
       setLastCommit({ draft, ids: created.map((c) => c._id).filter(Boolean), at: Date.now() });
       deleteDraft(draft.id);
       setDraft(null);
-      addNotification(`${created.length} sessions added to your calendar`, 'success');
+      addNotification(tr('page.sessionsAdded', { count: created.length }), 'success');
     } catch {
       setPlanned((prev) => [...prev, ...created]);
+      created.forEach(notifyPlannedWorkoutUpdated);
       setLastCommit(created.length
         ? { draft, ids: created.map((c) => c._id).filter(Boolean), at: Date.now(), partial: true }
         : null);
       addNotification(
-        `Saved ${created.length} of ${payloads.length} sessions — the rest are still in the draft`,
+        tr('page.savedPartial', { done: created.length, total: payloads.length }),
         'error',
       );
     } finally {
       setCommitting(null);
     }
-  }, [draft, coachAthleteId, addNotification]);
+  }, [draft, coachAthleteId, addNotification, tr]);
 
   /**
    * Take the whole block back off the calendar.
@@ -459,6 +471,7 @@ export default function WorkoutPlannerPage() {
         }
       }
       setPlanned((prev) => prev.filter((p) => !removed.has(String(p._id))));
+      removed.forEach(notifyPlannedWorkoutDeleted);
       if (lastCommit.draft) {
         saveDraft(lastCommit.draft);
         setDraft(lastCommit.draft);
@@ -466,15 +479,15 @@ export default function WorkoutPlannerPage() {
       const missed = lastCommit.ids.length - removed.size;
       addNotification(
         missed === 0
-          ? `${removed.size} sessions removed — the block is back as a draft`
-          : `${removed.size} removed, ${missed} could not be (already changed). The block is back as a draft`,
+          ? tr('page.undoDone', { count: removed.size })
+          : tr('page.undoPartial', { removed: removed.size, missed }),
         missed === 0 ? 'success' : 'warning',
       );
       setLastCommit(null);
     } finally {
       setUndoing(false);
     }
-  }, [lastCommit, coachAthleteId, addNotification]);
+  }, [lastCommit, coachAthleteId, addNotification, tr]);
 
   // ── CRUD handlers ─────────────────────────────────────────────────────────
   const handleSave = async (data) => {
@@ -484,12 +497,14 @@ export default function WorkoutPlannerPage() {
     if (modal.workout?._id) {
       const updated = await updatePlannedWorkout(modal.workout._id, data, coachAthleteId, { inline: true });
       setPlanned(prev => prev.map(p => p._id === updated._id ? updated : p));
+      notifyPlannedWorkoutUpdated(updated);
     } else {
       const created = await createPlannedWorkout(data, coachAthleteId, { inline: true });
       setPlanned(prev => [...prev, created]);
+      notifyPlannedWorkoutUpdated(created);
     }
     setModal(null);
-    addNotification(modal.workout?._id ? 'Workout updated' : 'Workout planned', 'success');
+    addNotification(modal.workout?._id ? tr('page.workoutUpdated') : tr('page.workoutPlanned'), 'success');
   };
 
   // Drag-and-drop a template onto a day → save it straight away, no modal.
@@ -507,21 +522,23 @@ export default function WorkoutPlannerPage() {
       };
       const created = await createPlannedWorkout(payload, coachAthleteId);
       setPlanned(prev => [...prev, created]);
-      addNotification('Workout planned', 'success');
+      notifyPlannedWorkoutUpdated(created);
+      addNotification(tr('page.workoutPlanned'), 'success');
     } catch {
-      addNotification('Failed to plan workout', 'error');
+      addNotification(tr('page.planFailed'), 'error');
     }
   };
 
   const handleDelete = async (pw) => {
-    if (!window.confirm('Delete this planned workout?')) return;
+    if (!window.confirm(tr('page.deleteConfirm'))) return;
     try {
       await deletePlannedWorkout(pw._id, coachAthleteId);
       setPlanned(prev => prev.filter(p => p._id !== pw._id));
+      notifyPlannedWorkoutDeleted(pw._id);
       setModal(null);
-      addNotification('Deleted', 'success');
+      addNotification(tr('page.deleted'), 'success');
     } catch {
-      addNotification('Failed to delete', 'error');
+      addNotification(tr('page.deleteFailed'), 'error');
     }
   };
 
@@ -552,9 +569,10 @@ export default function WorkoutPlannerPage() {
     try {
       const updated = await updatePlannedWorkout(pw._id, { status: 'completed' }, coachAthleteId);
       setPlanned(prev => prev.map(p => p._id === updated._id ? updated : p));
-      addNotification('Marked as completed', 'success');
+      notifyPlannedWorkoutUpdated(updated);
+      addNotification(tr('page.markedCompleted'), 'success');
     } catch {
-      addNotification('Failed to update', 'error');
+      addNotification(tr('page.updateFailed'), 'error');
     }
   };
 
@@ -579,18 +597,18 @@ export default function WorkoutPlannerPage() {
             },
           })}
           onDeleteTemplate={async (tpl) => {
-            if (!window.confirm(`Delete the template “${tpl.name}”?`)) return;
+            if (!window.confirm(tr('page.deleteTemplateConfirm', { name: tpl.name }))) return;
             try {
               await deleteWorkoutTemplate(tpl.id);
               setTemplates((prev) => prev.filter((t) => t._id !== tpl.id));
-              addNotification('Template deleted', 'success');
+              addNotification(tr('page.templateDeleted'), 'success');
             } catch {
-              addNotification('Failed to delete the template', 'error');
+              addNotification(tr('page.templateDeleteFailed'), 'error');
             }
           }}
         />
       ) : (
-        <PanelRail side="left" label="Library" Icon={RectangleStackIcon} onClick={() => togglePanel('library')} />
+        <PanelRail side="left" label={tr('page.library')} title={tr('page.showLibrary')} Icon={RectangleStackIcon} onClick={() => togglePanel('library')} />
       ))}
 
       {/* Planner + progress charts */}
@@ -602,7 +620,7 @@ export default function WorkoutPlannerPage() {
       {isMobile && (
         <div ref={stickyRef} className="sticky top-0 z-20 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200/80">
           <div className="flex bg-gray-100 rounded-xl p-0.5 mx-3 mt-2 mb-2">
-            {[['calendar', 'Calendar'], ['charts', 'Charts'], ['planner', 'Planner']].map(([tab, label]) => (
+            {[['calendar', tr('page.tabCalendar')], ['charts', tr('page.tabCharts')], ['planner', tr('page.tabPlanner')]].map(([tab, label]) => (
               <button
                 key={tab}
                 onClick={() => {
@@ -641,13 +659,13 @@ export default function WorkoutPlannerPage() {
       {/* Header */}
       <div className={`mb-4 ${isMobile ? 'flex flex-col items-start gap-3' : 'flex items-end justify-between gap-4'}`}>
         <div className="min-w-0">
-          <h1 className={`font-bold text-slate-900 leading-tight ${isMobile ? 'text-xl' : 'text-2xl'}`}>Workout Planner</h1>
+          <h1 className={`font-bold text-slate-900 leading-tight ${isMobile ? 'text-xl' : 'text-2xl'}`}>{tr('page.title')}</h1>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             <p className="text-sm font-medium text-slate-500 tabular-nums">
-              {rangeStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} –{' '}
-              {rangeEnd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+              {rangeStart.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short' })} –{' '}
+              {rangeEnd.toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' })}
             </p>
-            <span className="text-xs text-slate-400">· {PAST_WEEKS + VISIBLE_WEEKS} weeks</span>
+            <span className="text-xs text-slate-400">· {tr('common:time.weeks', { count: PAST_WEEKS + VISIBLE_WEEKS })}</span>
             {loading && <div className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />}
           </div>
         </div>
@@ -655,8 +673,8 @@ export default function WorkoutPlannerPage() {
         {!isMobile && (
           <div className="flex items-center gap-0.5 bg-white rounded-xl ring-1 ring-slate-200 shadow-sm p-1">
             {[
-              ['library', 'Library', RectangleStackIcon, 'Workout library — drag a template onto a day'],
-              ['progress', 'Progress', ChartBarIcon, 'Training progress — plan vs done, load, form'],
+              ['library', tr('page.library'), RectangleStackIcon, tr('page.libraryHint')],
+              ['progress', tr('page.progress'), ChartBarIcon, tr('page.progressHint')],
             ].map(([key, label, Icon, title]) => (
               <button
                 key={key}
@@ -678,7 +696,7 @@ export default function WorkoutPlannerPage() {
           <button
             type="button"
             onClick={() => setAnchorWeek((d) => startOfWeek(addDays(d, -NAV_SHIFT_WEEKS * 7)))}
-            aria-label="Previous weeks"
+            aria-label={tr('page.prevWeeks')}
             className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors"
           >
             <ChevronLeftIcon className="w-4 h-4" />
@@ -694,12 +712,12 @@ export default function WorkoutPlannerPage() {
             }}
             className="text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors"
           >
-            Today
+            {tr('common:time.today')}
           </button>
           <button
             type="button"
             onClick={() => setAnchorWeek((d) => startOfWeek(addDays(d, NAV_SHIFT_WEEKS * 7)))}
-            aria-label="Next weeks"
+            aria-label={tr('page.nextWeeks')}
             className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors"
           >
             <ChevronRightIcon className="w-4 h-4" />
@@ -748,8 +766,11 @@ export default function WorkoutPlannerPage() {
            hand, which is not an undo. */
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2.5">
           <div className="text-sm text-emerald-900 min-w-0">
-            <span className="font-semibold">{lastCommit.ids.length} sessions</span> added to your calendar
-            {lastCommit.partial ? ' (some of the block did not save)' : ''}.
+            <Trans
+              i18nKey={lastCommit.partial ? 'planner:page.committedPartial' : 'planner:page.committed'}
+              count={lastCommit.ids.length}
+              components={{ b: <span className="font-semibold" /> }}
+            />
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -758,7 +779,7 @@ export default function WorkoutPlannerPage() {
               disabled={undoing}
               className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
             >
-              {undoing ? 'Removing…' : 'Undo — remove them again'}
+              {undoing ? tr('page.removing') : tr('page.undoRemove')}
             </button>
             <button
               type="button"
@@ -766,7 +787,7 @@ export default function WorkoutPlannerPage() {
               disabled={undoing}
               className="px-2 py-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
             >
-              Keep
+              {tr('page.keep')}
             </button>
           </div>
         </div>
@@ -786,7 +807,7 @@ export default function WorkoutPlannerPage() {
           onClick={() => setIntakeOpen(true)}
           className="mb-4 w-full rounded-2xl border-2 border-dashed border-gray-200 py-3 text-sm font-semibold text-gray-500 hover:border-primary/40 hover:text-primary transition-colors"
         >
-          + Plan a block — from what you have actually been training
+          {tr('page.planBlock')}
         </button>
       )}
 
@@ -874,7 +895,7 @@ export default function WorkoutPlannerPage() {
           onClose={() => togglePanel('progress')}
         />
       ) : (
-        <PanelRail side="right" label="Progress" Icon={ChartBarIcon} onClick={() => togglePanel('progress')} />
+        <PanelRail side="right" label={tr('page.progress')} title={tr('page.showProgress')} Icon={ChartBarIcon} onClick={() => togglePanel('progress')} />
       ))}
       </div>
     </div>

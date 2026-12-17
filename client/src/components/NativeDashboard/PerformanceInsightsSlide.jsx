@@ -9,6 +9,8 @@ import { resolveActivityTss } from '../../utils/computeTss';
 import { enrichProfileForTss, mergeProfileZones } from '../../utils/inferThresholdsFromActivities';
 import { requestTrainingZonesModal, profileNeedsTrainingZones } from '../../utils/trainingZonesSetup';
 import { useAuth } from '../../context/AuthProvider';
+import { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const CARD = {
   background: 'rgba(255,255,255,.65)',
@@ -58,8 +60,8 @@ function DeltaArrow({ value }) {
   );
 }
 
-function MetricTile({ label, value, color, delta, highlight = false, dimmed = false }) {
-  const display = typeof value === 'number' && label === 'Form' && value > 0 ? `+${value}` : value;
+function MetricTile({ label, value, color, delta, highlight = false, dimmed = false, signed = false }) {
+  const display = typeof value === 'number' && signed && value > 0 ? `+${value}` : value;
   return (
     <div
       style={{
@@ -105,12 +107,12 @@ function MetricTile({ label, value, color, delta, highlight = false, dimmed = fa
   );
 }
 
-function formatDayLabel(selectedDate, dayOffset, isProjected) {
-  if (dayOffset === 0) return 'Today';
-  if (dayOffset === -1) return 'Yesterday';
-  if (dayOffset === 1) return 'Tomorrow';
-  const base = selectedDate.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' });
-  return isProjected ? `${base} · planned` : base;
+function formatDayLabel(selectedDate, dayOffset, isProjected, t) {
+  if (dayOffset === 0) return t('common:time.today');
+  if (dayOffset === -1) return t('common:time.yesterday');
+  if (dayOffset === 1) return t('common:time.tomorrow');
+  const base = selectedDate.toLocaleDateString(getLocale('en'), { weekday: 'short', month: 'short', day: 'numeric' });
+  return isProjected ? t('insights.plannedDay', { date: base }) : base;
 }
 
 export default function PerformanceInsightsSlide({
@@ -122,6 +124,7 @@ export default function PerformanceInsightsSlide({
   loading = false,
 }) {
   const { user } = useAuth() || {};
+  const { t } = useTranslation('nativeDashboard');
   const profile = useMemo(
     () => mergeProfileZones(userProfile, user) || userProfile || user,
     [userProfile, user],
@@ -315,7 +318,7 @@ export default function PerformanceInsightsSlide({
             <rect x="17" y="3" width="4" height="18" rx="1" fill="#599FD0" opacity="0.55" />
           </svg>
           <span style={{ fontSize: 15, fontWeight: 800, color: '#0A0E1A', letterSpacing: '-0.02em' }}>
-            Performance Insights
+            {t('insights.title')}
           </span>
         </div>
 
@@ -324,7 +327,7 @@ export default function PerformanceInsightsSlide({
             type="button"
             onClick={() => canGoBack && shiftDay(-1)}
             disabled={!canGoBack}
-            aria-label="Previous day"
+            aria-label={t('insights.prevDay')}
             style={{ ...dateNavBtn, opacity: canGoBack ? 1 : 0.35, cursor: canGoBack ? 'pointer' : 'not-allowed' }}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
@@ -344,13 +347,13 @@ export default function PerformanceInsightsSlide({
               textOverflow: 'ellipsis',
             }}
           >
-            {formatDayLabel(selectedDate, dayOffset, isProjected)}
+            {formatDayLabel(selectedDate, dayOffset, isProjected, t)}
           </span>
           <button
             type="button"
             onClick={() => canGoForward && shiftDay(1)}
             disabled={!canGoForward}
-            aria-label="Next day"
+            aria-label={t('insights.nextDay')}
             style={{ ...dateNavBtn, opacity: canGoForward ? 1 : 0.35, cursor: canGoForward ? 'pointer' : 'not-allowed' }}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
@@ -377,28 +380,28 @@ export default function PerformanceInsightsSlide({
                 touchAction: 'manipulation',
               }}
             >
-              Today
+              {t('common:time.today')}
             </button>
           )}
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: 8 }}>
-        <MetricTile label="Fitness" value={fitness} color="#3b82f6" delta={fitnessDelta} dimmed={isProjected} />
-        <MetricTile label="Form" value={form} color="#f97316" delta={formDelta} highlight dimmed={isProjected} />
-        <MetricTile label="Fatigue" value={fatigue} color="#ec4899" delta={fatigueDelta} dimmed={isProjected} />
+        <MetricTile label={t('common:metrics.fitness')} value={fitness} color="#3b82f6" delta={fitnessDelta} dimmed={isProjected} />
+        <MetricTile label={t('common:metrics.form')} signed value={form} color="#f97316" delta={formDelta} highlight dimmed={isProjected} />
+        <MetricTile label={t('common:metrics.fatigue')} value={fatigue} color="#ec4899" delta={fatigueDelta} dimmed={isProjected} />
       </div>
 
       {isProjected && selectedPt?.PlannedTSS > 0 && (
         <p style={{ margin: '8px 0 0', fontSize: 10, lineHeight: 1.4, color: '#7c6cf0', textAlign: 'center', fontWeight: 600 }}>
-          Based on {Math.round(selectedPt.PlannedTSS)} planned TSS
+          {t('insights.basedOnPlanned', { tss: Math.round(selectedPt.PlannedTSS) })}
         </p>
       )}
 
       {noData && profileNeedsTrainingZones(profile) && (
         <div style={{ margin: '10px 0 0', textAlign: 'center' }}>
           <p style={{ margin: 0, fontSize: 11, lineHeight: 1.4, color: '#6b7280' }}>
-            Set FTP / LT2 and heart-rate zones to unlock Form &amp; Fitness from your workouts.
+            {t('insights.needZones')}
           </p>
           <button
             type="button"
@@ -414,7 +417,7 @@ export default function PerformanceInsightsSlide({
               padding: '6px 14px',
             }}
           >
-            Set up zones
+            {t('insights.setUpZones')}
           </button>
         </div>
       )}

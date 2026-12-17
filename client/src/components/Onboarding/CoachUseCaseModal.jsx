@@ -18,35 +18,37 @@
 
 import React from 'react';
 import { BeakerIcon, UserGroupIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from '../../i18n';
 
 const CHOICES = [
   {
     id: 'testing',
     icon: BeakerIcon,
     accent: '#7c3aed',
-    title: 'I test people',
-    body: 'Step tests for clients — curve, thresholds and a PDF to hand back.',
-    aside: 'No device to connect. The test is the job.',
+    titleKey: 'coachUseCase.testing.title',
+    bodyKey: 'coachUseCase.testing.body',
+    asideKey: 'coachUseCase.testing.aside',
   },
   {
     id: 'coaching',
     icon: UserGroupIcon,
     accent: '#0ea5e9',
-    title: 'I coach athletes',
-    body: 'Plan their weeks and follow what they actually did.',
-    aside: 'Their Strava or Garmin syncs in on its own.',
+    titleKey: 'coachUseCase.coaching.title',
+    bodyKey: 'coachUseCase.coaching.body',
+    asideKey: 'coachUseCase.coaching.aside',
   },
 ];
 
 export default function CoachUseCaseModal({ isOpen, onChoose, onSkip }) {
+  const { t } = useTranslation('onboarding');
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl">
-        <h2 className="text-[19px] font-bold text-gray-900">What will you use LaChart for?</h2>
+        <h2 className="text-[19px] font-bold text-gray-900">{t('coachUseCase.title')}</h2>
         <p className="mt-1 text-[13px] leading-relaxed text-gray-500">
-          It only decides where we drop you first — everything stays in the menu either way.
+          {t('coachUseCase.lead')}
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -64,10 +66,10 @@ export default function CoachUseCaseModal({ isOpen, onChoose, onSkip }) {
                   style={{ background: `${c.accent}15` }}>
                   <Icon className="h-5 w-5" style={{ color: c.accent }} />
                 </span>
-                <span className="mt-2 text-[15px] font-bold text-gray-900">{c.title}</span>
-                <span className="mt-1 text-[13px] leading-relaxed text-gray-600">{c.body}</span>
+                <span className="mt-2 text-[15px] font-bold text-gray-900">{t(c.titleKey)}</span>
+                <span className="mt-1 text-[13px] leading-relaxed text-gray-600">{t(c.bodyKey)}</span>
                 <span className="mt-1.5 text-[11px] font-semibold" style={{ color: c.accent }}>
-                  {c.aside}
+                  {t(c.asideKey)}
                 </span>
               </button>
             );
@@ -79,7 +81,7 @@ export default function CoachUseCaseModal({ isOpen, onChoose, onSkip }) {
           onClick={onSkip}
           className="mt-4 w-full text-[12px] font-semibold text-gray-400 hover:text-gray-600"
         >
-          I'll decide later
+          {t('coachUseCase.later')}
         </button>
       </div>
     </div>

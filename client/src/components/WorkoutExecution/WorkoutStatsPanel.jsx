@@ -12,6 +12,10 @@
  *   • HR zone distribution
  */
 import React, { useMemo } from 'react';
+import { getFixedT, useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+
+const tr = getFixedT('workout');
 
 // ─── Zone definitions ────────────────────────────────────────────────────────
 
@@ -121,7 +125,7 @@ function ZoneBar({ label, zoneDefs, counts, total }) {
             <div
               key={z.id}
               style={{ width: `${pct}%`, background: z.color, minWidth: 2 }}
-              title={`${z.label}: ${fmtSecs(counts[i])} (${pct.toFixed(1)}%)`}
+              title={`${tc(z.label)}: ${fmtSecs(counts[i])} (${pct.toFixed(1)}%)`}
             />
           );
         })}
@@ -152,6 +156,7 @@ function ZoneBar({ label, zoneDefs, counts, total }) {
 // ─── Main component ────────────────────────────────────────────────────────────
 
 export default function WorkoutStatsPanel({ samplesRef, context, totalElapsed, tick }) {
+  useTranslation('workout'); // re-render on a language change
   const stats = useMemo(() => {
     const samples = samplesRef?.current || [];
     if (!samples.length) return null;
@@ -220,7 +225,7 @@ export default function WorkoutStatsPanel({ samplesRef, context, totalElapsed, t
         <svg className="w-10 h-10 opacity-30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M3 3v18h18" /><path d="m7 16 4-8 4 4 4-6" />
         </svg>
-        <p className="text-sm">Start recording to see statistics</p>
+        <p className="text-sm">{tr('st.start')}</p>
       </div>
     );
   }
@@ -243,26 +248,26 @@ export default function WorkoutStatsPanel({ samplesRef, context, totalElapsed, t
     >
       {/* ── Key metrics grid ─────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-2">
-        <StatCard label="Time"        value={fmtSecs(totalElapsed)} unit=""     color="#a78bfa" />
-        <StatCard label="Distance"    value={distDisplay.val}       unit={distDisplay.unit} color="#34d399" />
-        <StatCard label="Avg Power"   value={avgPower  ?? '—'}      unit={avgPower  ? 'W'   : ''} color="#a78bfa" />
-        <StatCard label="Norm Power"  value={np        ?? '—'}      unit={np        ? 'W'   : ''} color="#fbbf24" />
-        <StatCard label="Avg HR"      value={avgHr     ?? '—'}      unit={avgHr     ? 'bpm' : ''} color="#fb7185" />
-        <StatCard label="Avg Cadence" value={avgCadence ?? '—'}     unit={avgCadence ? 'rpm' : ''} color="#38bdf8" />
+        <StatCard label={tr('st.time')}        value={fmtSecs(totalElapsed)} unit=""     color="#a78bfa" />
+        <StatCard label={tr('st.distance')}    value={distDisplay.val}       unit={distDisplay.unit} color="#34d399" />
+        <StatCard label={tr('st.avgPower')}   value={avgPower  ?? '—'}      unit={avgPower  ? 'W'   : ''} color="#a78bfa" />
+        <StatCard label={tr('st.np')}  value={np        ?? '—'}      unit={np        ? 'W'   : ''} color="#fbbf24" />
+        <StatCard label={tr('st.avgHr')}      value={avgHr     ?? '—'}      unit={avgHr     ? 'bpm' : ''} color="#fb7185" />
+        <StatCard label={tr('st.avgCad')} value={avgCadence ?? '—'}     unit={avgCadence ? 'rpm' : ''} color="#38bdf8" />
         {avgSpeedKmh != null && (
-          <StatCard label="Avg Speed" value={avgSpeedKmh.toFixed(1)} unit="km/h" color="#34d399" />
+          <StatCard label={tr('st.avgSpeed')} value={avgSpeedKmh.toFixed(1)} unit="km/h" color="#34d399" />
         )}
         {IF && (
-          <StatCard label="Int. Factor" value={IF}  unit="IF"  color="#f97316" />
+          <StatCard label={tr('st.if')} value={IF}  unit="IF"  color="#f97316" />
         )}
         {TSS != null && (
-          <StatCard label="TSS (est.)" value={TSS} unit="pts" color="#e879f9" />
+          <StatCard label={tr('st.tss')} value={TSS} unit="pts" color="#e879f9" />
         )}
       </div>
 
       {/* ── Power zone distribution ──────────────────────────────── */}
       <ZoneBar
-        label="Power Zones"
+        label={tr('st.powerZones')}
         zoneDefs={POWER_ZONE_DEFS}
         counts={powerZoneCounts}
         total={totalPowerSamples}
@@ -270,7 +275,7 @@ export default function WorkoutStatsPanel({ samplesRef, context, totalElapsed, t
 
       {/* ── HR zone distribution ─────────────────────────────────── */}
       <ZoneBar
-        label="HR Zones"
+        label={tr('st.hrZones')}
         zoneDefs={HR_ZONE_DEFS}
         counts={hrZoneCounts}
         total={totalHrSamples}

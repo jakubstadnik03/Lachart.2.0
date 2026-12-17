@@ -10,8 +10,14 @@ import { useAuth } from '../../context/AuthProvider';
 import { syncRaceLocalNotifications } from '../../utils/raceLocalNotifications';
 import { daysUntilRace, recommendedTaperTss, sumWeekPlannedTss } from '../../utils/trainingInsights';
 import RaceDetailModal from '../Calendar/RaceDetailModal';
+import i18n, { useTranslation } from '../../i18n';
+import { getLocale } from '../../i18n/format';
 
 const SPORTS = ['run', 'bike', 'swim', 'triathlon', 'hyrox', 'other'];
+/** Label for a race's stored sport; values outside the closed set are shown as stored. */
+function sportLabel(sport, t) {
+  return SPORTS.includes(sport) ? t(`race.sports.${sport}`) : sport;
+}
 const PRIORITY_COLOR = { A: '#E05347', B: '#F59E0B', C: '#599FD0' };
 
 function daysUntil(dateStr) {
@@ -19,7 +25,7 @@ function daysUntil(dateStr) {
 }
 
 function fmtDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(dateStr).toLocaleDateString(getLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function formatForm(tsb) {
@@ -38,6 +44,7 @@ function formPillStyle(form) {
 }
 
 function FormPill({ form }) {
+  const { t } = useTranslation('dashboard');
   const label = formatForm(form);
   if (!label) return null;
   const style = formPillStyle(form);
@@ -53,7 +60,7 @@ function FormPill({ form }) {
         flexShrink: 0,
       }}
     >
-      Form {label}
+      {t('race.form', { value: label })}
     </span>
   );
 }
@@ -84,6 +91,7 @@ export default function RaceCountdownCard({
   compact = false,
 }) {
   const { user } = useAuth();
+  const { t } = useTranslation('dashboard');
   const [races, setRaces] = useState([]);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -135,20 +143,20 @@ export default function RaceCountdownCard({
     const out = [];
     if (next.targetCTL != null && currentCTL != null) {
       const gap = Math.round(Number(next.targetCTL) - Number(currentCTL));
-      if (gap > 3) out.push({ kind: 'ctl', text: `+${gap} CTL to target` });
-      else if (gap < -3) out.push({ kind: 'ctl', text: `CTL ${Math.round(currentCTL)} (target ${Math.round(next.targetCTL)})` });
+      if (gap > 3) out.push({ kind: 'ctl', text: t('race.hints.ctlToTarget', { gap }) });
+      else if (gap < -3) out.push({ kind: 'ctl', text: t('race.hints.ctlAboveTarget', { ctl: Math.round(currentCTL), target: Math.round(next.targetCTL) }) });
     }
     if (next.priority === 'A' && days != null && days <= 14 && days >= 0) {
       const weekTss = sumWeekPlannedTss(plannedWorkouts);
       if (weekTss > 0) {
         const rec = recommendedTaperTss(weekTss);
         if (weekTss > rec * 1.1) {
-          out.push({ kind: 'taper', text: `Week ${Math.round(weekTss)} TSS → taper ~${rec}` });
+          out.push({ kind: 'taper', text: t('race.hints.taper', { tss: Math.round(weekTss), rec }) });
         }
       }
     }
     return out;
-  }, [next, currentCTL, days, plannedWorkouts]);
+  }, [next, currentCTL, days, plannedWorkouts, t]);
 
   const showTaperCta = next?.priority === 'A' && days != null && days > 0 && days <= 21;
 
@@ -236,6 +244,120 @@ export default function RaceCountdownCard({
   // Hide the whole card when there are no races (users can add from Calendar).
   if (races.length === 0 && !adding) return null;
 
+  const addForm = adding && (
+        <form
+          onSubmit={submit}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            marginBottom: 12,
+            padding: 12,
+            background: '#F8F9FC',
+            borderRadius: 12,
+          }}
+        >
+          <input
+            required
+            placeholder={t('race.addForm.name')}
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            style={inputStyle}
+          />
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <input
+              required
+              type="date"
+              value={form.date}
+              onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+              style={{ ...inputStyle, flex: '1 1 140px', minWidth: 0 }}
+            />
+            <select
+              value={form.sport}
+              onChange={(e) => setForm((f) => ({ ...f, sport: e.target.value }))}
+              style={{ ...inputStyle, flex: '1 1 120px', minWidth: 0 }}
+            >
+              {SPORTS.map((s) => (
+                <option key={s} value={s}>
+                  {sportLabel(s, t)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <select
+              value={form.priority}
+              onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))}
+              style={inputStyle}
+            >
+              <option value="A">{t('race.addForm.priorityA')}</option>
+              <option value="B">{t('race.addForm.priorityB')}</option>
+              <option value="C">{t('race.addForm.priorityC')}</option>
+            </select>
+            <input
+              type="number"
+              placeholder={t('race.addForm.targetCtl')}
+              value={form.targetCTL}
+              onChange={(e) => setForm((f) => ({ ...f, targetCTL: e.target.value }))}
+              style={inputStyle}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            style={{
+              fontSize: 13,
+              fontWeight: 700,
+              color: '#fff',
+              background: '#767EB5',
+              border: 'none',
+              borderRadius: 10,
+              padding: '8px',
+              cursor: 'pointer',
+              opacity: saving ? 0.6 : 1,
+            }}
+          >
+            {saving ? t('common:actions.saving') : t('race.addRace')}
+          </button>
+        </form>
+  );
+
+  const raceModal = selectedRace && (
+    <RaceDetailModal
+      race={selectedRace}
+      activities={activities}
+      serverCtl={currentCTL}
+      serverForm={currentForm}
+      plannedWorkouts={plannedWorkouts}
+      userProfile={userProfile}
+      user={user}
+      editable={editable}
+      onClose={() => setSelectedRace(null)}
+      onSave={saveRace}
+      onDelete={() => remove(selectedRace._id)}
+    />
+  );
+
+  if (compact && !loading && next) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <CompactRaceHero
+          race={next}
+          days={days}
+          currentForm={currentForm}
+          onOpen={() => setSelectedRace(next)}
+          onAdd={() => setAdding((v) => !v)}
+          adding={adding}
+          editable={editable}
+          rest={rest}
+          onOpenRace={setSelectedRace}
+        />
+        {addForm && <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #E5E7EB', padding: 4 }}>{addForm}</div>}
+        {raceModal}
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
@@ -266,7 +388,7 @@ export default function RaceCountdownCard({
             textTransform: 'uppercase',
           }}
         >
-          Upcoming races
+          {t('race.upcoming')}
         </span>
         {editable && (
           <button
@@ -282,94 +404,18 @@ export default function RaceCountdownCard({
               cursor: 'pointer',
             }}
           >
-            {adding ? 'Cancel' : '+ Add race'}
+            {adding ? t('common:actions.cancel') : t('race.addRacePlus')}
           </button>
         )}
       </div>
 
-      {adding && (
-        <form
-          onSubmit={submit}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-            marginBottom: 12,
-            padding: 12,
-            background: '#F8F9FC',
-            borderRadius: 12,
-          }}
-        >
-          <input
-            required
-            placeholder="Race name"
-            value={form.name}
-            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            style={inputStyle}
-          />
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <input
-              required
-              type="date"
-              value={form.date}
-              onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-              style={{ ...inputStyle, flex: '1 1 140px', minWidth: 0 }}
-            />
-            <select
-              value={form.sport}
-              onChange={(e) => setForm((f) => ({ ...f, sport: e.target.value }))}
-              style={{ ...inputStyle, flex: '1 1 120px', minWidth: 0 }}
-            >
-              {SPORTS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <select
-              value={form.priority}
-              onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))}
-              style={inputStyle}
-            >
-              <option value="A">A — goal race</option>
-              <option value="B">B race</option>
-              <option value="C">C race</option>
-            </select>
-            <input
-              type="number"
-              placeholder="Target CTL (optional)"
-              value={form.targetCTL}
-              onChange={(e) => setForm((f) => ({ ...f, targetCTL: e.target.value }))}
-              style={inputStyle}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={saving}
-            style={{
-              fontSize: 13,
-              fontWeight: 700,
-              color: '#fff',
-              background: '#767EB5',
-              border: 'none',
-              borderRadius: 10,
-              padding: '8px',
-              cursor: 'pointer',
-              opacity: saving ? 0.6 : 1,
-            }}
-          >
-            {saving ? 'Saving…' : 'Add race'}
-          </button>
-        </form>
-      )}
+      {addForm}
 
       {loading ? (
-        <div style={{ fontSize: 12, color: '#9CA3AF', padding: '8px 0' }}>Loading…</div>
+        <div style={{ fontSize: 12, color: '#9CA3AF', padding: '8px 0' }}>{t('common:status.loading')}</div>
       ) : !next ? (
         <div style={{ fontSize: 12.5, color: '#9CA3AF', padding: '6px 0' }}>
-          No races planned. {editable ? 'Add one to see your countdown.' : ''}
+          {editable ? t('race.noRacesEditable') : t('race.noRaces')}
         </div>
       ) : (
         <>
@@ -401,7 +447,7 @@ export default function RaceCountdownCard({
                   {Math.max(0, days)}
                 </span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#6B7280' }}>
-                  {days === 0 ? 'race day' : 'days until'}
+                  {days === 0 ? t('race.raceDayLower') : t('race.daysUntil', { count: Math.max(0, days) })}
                 </span>
               </div>
               <div className="min-w-0 lg:flex-1">
@@ -418,7 +464,7 @@ export default function RaceCountdownCard({
                 >
                   <span style={{ fontSize: 11.5, color: '#6B7280' }}>
                     {fmtDate(next.date)}
-                    {next.sport ? ` · ${next.sport}` : ''}
+                    {next.sport ? ` · ${sportLabel(next.sport, t)}` : ''}
                     {next.location ? ` · ${next.location}` : ''}
                   </span>
                   <FormPill form={currentForm} />
@@ -438,12 +484,12 @@ export default function RaceCountdownCard({
                 >
                   {currentCTL != null && (
                     <span style={{ color: '#6B7280', whiteSpace: 'nowrap' }}>
-                      Fitness <b style={{ color: '#0A0E1A' }}>{Math.round(currentCTL)}</b>
+                      {t('common:metrics.fitness')} <b style={{ color: '#0A0E1A' }}>{Math.round(currentCTL)}</b>
                       <span style={{ margin: '0 3px' }}>→</span>
                     </span>
                   )}
                   <span style={{ fontWeight: 700, color: '#767EB5', whiteSpace: 'nowrap' }}>
-                    Target {Math.round(next.targetCTL)} CTL
+                    {t('race.targetCtl', { ctl: Math.round(next.targetCTL) })}
                   </span>
                 </div>
               )}
@@ -488,16 +534,16 @@ export default function RaceCountdownCard({
                     cursor: 'pointer',
                   }}
                 >
-                  Apply taper to plan
+                  {t('race.taper.apply')}
                 </button>
               ) : (
                 <div style={{ padding: 10, background: '#FFFBEB', borderRadius: 10, border: '1px solid #FDE68A' }}>
                   {taperLoading ? (
-                    <div style={{ fontSize: 12, color: '#92400E' }}>Calculating suggestion…</div>
+                    <div style={{ fontSize: 12, color: '#92400E' }}>{t('race.taper.calculating')}</div>
                   ) : taperPreview?.changes?.length ? (
                     <>
                       <div style={{ fontSize: 12, fontWeight: 700, color: '#92400E', marginBottom: 6 }}>
-                        {taperPreview.summary.workouts} workout(s) · {taperPreview.summary.tssBefore} → {taperPreview.summary.tssAfter} TSS
+                        {t('race.taper.summary', { count: Number(taperPreview.summary.workouts) || 0, before: taperPreview.summary.tssBefore, after: taperPreview.summary.tssAfter })}
                       </div>
                       <ul style={{ margin: '0 0 8px', paddingLeft: 16, fontSize: 11, color: '#78350F' }}>
                         {taperPreview.changes.slice(0, 4).map((c) => (
@@ -508,7 +554,7 @@ export default function RaceCountdownCard({
                       </ul>
                       {taperPreview.suggestedPeriod && (
                         <div style={{ fontSize: 10.5, color: '#A16207', marginBottom: 8 }}>
-                          + Taper period ({taperPreview.suggestedPeriod.startDate} – {taperPreview.suggestedPeriod.endDate})
+                          {t('race.taper.period', { start: taperPreview.suggestedPeriod.startDate, end: taperPreview.suggestedPeriod.endDate })}
                         </div>
                       )}
                       <div style={{ display: 'flex', gap: 8 }}>
@@ -529,7 +575,7 @@ export default function RaceCountdownCard({
                             opacity: taperApplying ? 0.6 : 1,
                           }}
                         >
-                          {taperApplying ? 'Saving…' : 'Reschedule'}
+                          {taperApplying ? t('common:actions.saving') : t('race.taper.reschedule')}
                         </button>
                         <button
                           type="button"
@@ -545,14 +591,14 @@ export default function RaceCountdownCard({
                             cursor: 'pointer',
                           }}
                         >
-                          Cancel
+                          {t('common:actions.cancel')}
                         </button>
                       </div>
                     </>
                   ) : (
                     <div style={{ fontSize: 12, color: '#92400E' }}>
-                      No upcoming planned workouts to adjust — add workouts to the calendar.
-                      <button type="button" onClick={() => setTaperOpen(false)} style={{ marginLeft: 8, fontWeight: 700, background: 'none', border: 'none', color: '#B45309', cursor: 'pointer' }}>OK</button>
+                      {t('race.taper.nothing')}
+                      <button type="button" onClick={() => setTaperOpen(false)} style={{ marginLeft: 8, fontWeight: 700, background: 'none', border: 'none', color: '#B45309', cursor: 'pointer' }}>{t('common:actions.ok')}</button>
                     </div>
                   )}
                 </div>
@@ -610,13 +656,13 @@ export default function RaceCountdownCard({
                       {r.name}
                     </span>
                     <span style={{ fontSize: 11, color: '#9CA3AF', flexShrink: 0, whiteSpace: 'nowrap' }}>
-                      {Math.max(0, daysUntil(r.date))}d
+                      {t('race.daysShort', { n: Math.max(0, daysUntil(r.date)) })}
                     </span>
                   </button>
                   {editable && (
                     <button
                       onClick={() => remove(r._id)}
-                      aria-label="Delete"
+                      aria-label={t('common:actions.delete')}
                       style={{
                         background: 'transparent',
                         border: 'none',
@@ -638,21 +684,7 @@ export default function RaceCountdownCard({
         </>
       )}
 
-      {selectedRace && (
-        <RaceDetailModal
-          race={selectedRace}
-          activities={activities}
-          serverCtl={currentCTL}
-          serverForm={currentForm}
-          plannedWorkouts={plannedWorkouts}
-          userProfile={userProfile}
-          user={user}
-          editable={editable}
-          onClose={() => setSelectedRace(null)}
-          onSave={saveRace}
-          onDelete={() => remove(selectedRace._id)}
-        />
-      )}
+      {raceModal}
     </div>
   );
 }
@@ -670,3 +702,124 @@ const inputStyle = {
   width: '100%',
   maxWidth: '100%',
 };
+
+// ─── Compact hero (phone) ─────────────────────────────────────────────────────
+
+/** Where the athlete is on the road to the race, by days left. */
+export function racePhase(days) {
+  if (days == null) return null;
+  if (days <= 0) return { key: 'race', label: i18n.t('dashboard:race.phase.raceDay'), note: i18n.t('dashboard:race.phase.raceDayNote') };
+  if (days <= 7) return { key: 'raceweek', label: i18n.t('dashboard:race.phase.raceWeek'), note: i18n.t('dashboard:race.phase.raceWeekNote') };
+  if (days <= 14) return { key: 'taper', label: i18n.t('dashboard:race.phase.taper'), note: i18n.t('dashboard:race.phase.taperNote', { count: days - 7 }) };
+  return { key: 'build', label: i18n.t('dashboard:race.phase.build'), note: i18n.t('dashboard:race.phase.buildNote', { count: days - 14 }) };
+}
+
+/** "2 weeks 4 days", or just days under a week. */
+export function weeksAndDays(days) {
+  if (days == null || days < 7) return null;
+  const w = Math.floor(days / 7);
+  const d = days % 7;
+  return `${i18n.t('common:time.weeks', { count: w })}${d ? ` ${i18n.t('common:time.days', { count: d })}` : ''}`;
+}
+
+const HERO_ACCENT = { A: ['#F97362', '#E05347'], B: ['#FBBF24', '#F59E0B'], C: ['#7BC2EB', '#599FD0'] };
+const TRACK_DAYS = 42; // the last six weeks — the part of a block a phone needs to show
+
+/**
+ * The next race, quietly: days to go, the race, and where today sits between
+ * build, taper and race week. Same glass card as everything around it — the
+ * number carries it, the card does not need to shout. A race has a date but
+ * no start time, so it counts days; hours would be invented.
+ */
+function CompactRaceHero({ race, days, currentForm, onOpen, onAdd, adding, editable, rest, onOpenRace }) {
+  const { t } = useTranslation('dashboard');
+  const [c1] = HERO_ACCENT[race.priority] || ['#9AA1D6'];
+  const phase = racePhase(days);
+  const left = Math.max(0, days);
+  const pos = Math.min(1, Math.max(0, 1 - left / TRACK_DAYS)); // 0 = six weeks out, 1 = race day
+  const segments = [
+    { key: 'build', flex: TRACK_DAYS - 14 },
+    { key: 'taper', flex: 7 },
+    { key: 'raceweek', flex: 7 },
+  ];
+  const form = formatForm(currentForm);
+  const activeKey = phase?.key === 'race' ? 'raceweek' : phase?.key;
+
+  return (
+    <div style={{
+      background: 'rgba(255,255,255,.65)',
+      backdropFilter: 'blur(22px) saturate(170%)', WebkitBackdropFilter: 'blur(22px) saturate(170%)',
+      border: '1px solid rgba(255,255,255,.7)',
+      boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+      borderRadius: 18, padding: '14px 16px',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <button type="button" onClick={onOpen} style={{
+          display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 0, background: 'transparent',
+          border: 'none', padding: 0, textAlign: 'left', color: 'inherit', cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
+        }}>
+          <div style={{ textAlign: 'center', flexShrink: 0, minWidth: 48 }}>
+            <div style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>
+              {left}
+            </div>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: '#9CA3AF', marginTop: 3 }}>
+              {left === 0 ? t('race.todayLower') : t('race.daysUnit', { count: left })}
+            </div>
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ width: 7, height: 7, borderRadius: 4, background: c1, flexShrink: 0 }} />
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {race.name}
+              </span>
+            </div>
+            <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {fmtDate(race.date)}{race.sport ? ` · ${sportLabel(race.sport, t)}` : ''}{form ? ` · ${t('race.form', { value: form })}` : ''}
+            </div>
+          </div>
+        </button>
+        {editable && (
+          <button type="button" onClick={onAdd} aria-label={adding ? t('common:actions.cancel') : t('race.addRace')} style={{
+            flexShrink: 0, width: 28, height: 28, borderRadius: 14, border: '1px solid #E5E7EB',
+            background: '#fff', color: '#5E6590', fontSize: 16, lineHeight: '24px', padding: 0,
+            cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
+          }}>
+            {adding ? '×' : '+'}
+          </button>
+        )}
+      </div>
+
+      {/* Road to the race: build → taper → race week, today marked */}
+      <div style={{ position: 'relative', display: 'flex', gap: 3, height: 4, marginTop: 14 }}>
+        {segments.map((sg) => (
+          <div key={sg.key} style={{
+            flex: sg.flex, borderRadius: 2,
+            background: sg.key === activeKey ? '#5E6590' : '#E5E7EB',
+          }} />
+        ))}
+        <div aria-hidden="true" style={{
+          position: 'absolute', top: -3, left: `calc(${pos * 100}% - 5px)`, width: 10, height: 10,
+          borderRadius: 5, background: '#fff', border: '2px solid #5E6590', boxSizing: 'border-box',
+        }} />
+      </div>
+      <div style={{ fontSize: 12, color: '#6B7280', marginTop: 8, lineHeight: 1.4 }}>
+        <b style={{ color: '#0A0E1A', fontWeight: 600 }}>{phase?.label}</b> · {phase?.note}
+      </div>
+
+      {rest.length > 0 && (
+        <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(15,23,42,.06)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {rest.map((r) => (
+            <button key={r._id} type="button" onClick={() => onOpenRace(r)} style={{
+              display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'transparent', border: 'none',
+              padding: 0, color: '#0A0E1A', cursor: 'pointer', textAlign: 'left', WebkitTapHighlightColor: 'transparent',
+            }}>
+              <span style={{ width: 6, height: 6, borderRadius: 3, flexShrink: 0, background: (HERO_ACCENT[r.priority] || ['#9AA1D6'])[0] }} />
+              <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
+              <span style={{ fontSize: 12, color: '#9CA3AF', fontVariantNumeric: 'tabular-nums' }}>{t('race.daysShortSpaced', { n: Math.max(0, daysUntil(r.date)) })}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

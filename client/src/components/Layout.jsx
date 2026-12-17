@@ -12,6 +12,8 @@ import { isCapacitorNative } from "../utils/isNativeApp";
 import { athleteIdInPath, useAthleteSelection } from "../context/AthleteSelectionContext";
 import NativeLayout from "./native/NativeLayout";
 import { shouldShowOnboarding } from "./Onboarding/OnboardingFlow";
+import TrackerConnectPrompt from "./Testing-page/TrackerConnectPrompt";
+import { shouldRaiseStandingTrackerPrompt, shouldRaiseUntestedTrackerPrompt, markStandingTrackerPromptShown } from "../utils/trackerConnectPrompt";
 import {
   OPEN_TRAINING_ZONES_MODAL_EVENT,
   profileNeedsTrainingZones,
@@ -25,6 +27,7 @@ import { nudgeStravaHistoryImport } from "../utils/stravaHistoryCatchUp";
 import { setupGarminOAuthReturnListener } from "../utils/garminOAuthReturn";
 import { setupWatchOAuthReturnListener } from "../utils/watchOAuthReturn";
 import { hasSyncSource } from "../utils/syncSources";
+import { useTranslation } from '../i18n';
 
 // Admin sees coach UI only when their role is not 'athlete'.
 const isCoachRole = (user) =>
@@ -61,11 +64,74 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
   /** Numbers to start the editor with — an estimate the athlete is reviewing. */
   const [zonesPrefill, setZonesPrefill] = useState(null);
   const [showStravaModal, setShowStravaModal] = useState(false);
+  /** A standing "connect a tracker" ask: the test it leads with, or null. */
+  const [standingTrackerTest, setStandingTrackerTest] = useState(null);
+  /** The same standing ask, for someone who has no test to lead with. */
+  const [standingTrackerUntested, setStandingTrackerUntested] = useState(false);
   const [showWalkthrough, setShowWalkthrough] = useState(false);
   const walkthroughTimerRef = useRef(null);
   const [hasCheckedProfile, setHasCheckedProfile] = useState(false);
   const [profileForModal, setProfileForModal] = useState(null); // fresh profile when showing BasicProfileModal
   const { addNotification } = useNotification();
+  const { t: tr } = useTranslation('nav');
+
+
+  // A standing "connect a tracker" ask for someone who has a lactate test and
+  // still nothing measuring against it.
+  //
+  // The onboarding chain above offers Strava exactly once and then sets
+  // `stravaConnectModalDone_<id>` forever, so an athlete who skipped it in
+  // their first week is never asked again — and most of the accounts in this
+  // state are exactly those people, with a curve and no training. This comes
+  // back for them, at a month's distance and three times at most, and leads
+  // with their own thresholds rather than a generic pitch.
+  //
+  // Requiring the onboarding flag keeps the two from ever stacking.
+  useEffect(() => {
+    if (!user?._id) return undefined;
+    if (isCapacitorNative()) return undefined; // the native dashboard has its own
+    let onboardingAskSpent = false;
+    try { onboardingAskSpent = localStorage.getItem(`stravaConnectModalDone_${user._id}`) === 'true'; } catch { /* storage blocked */ }
+    if (!onboardingAskSpent) return undefined;
+    // Everything except "do they have a test" is free to check, so check it
+    // first and only pay for the lookup when the answer could matter. The two
+    // variants share one budget, so either being available means the lookup is
+    // worth doing.
+    if (!shouldRaiseStandingTrackerPrompt({ user, hasTest: true })
+      && !shouldRaiseUntestedTrackerPrompt({ user })) return undefined;
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api.get(`/test/list/${user._id}`)
+        .then((res) => {
+          if (cancelled) return;
+          const list = Array.isArray(res?.data) ? res.data : [];
+
+          // No test at all. This used to be where the ask gave up — and on the
+          // web that meant giving up for good, because onboarding had already
+          // spent its single localStorage-backed ask on the day they signed up
+          // and had nothing to connect a watch to. 317 of 741 real accounts on
+          // 2026-11-18 were in exactly this state, converting at 6.6 % against
+          // 22.3 % for accounts with a tracker. Same ask, same budget, no test
+          // to lead with — so the modal pitches the other direction instead.
+          if (!list.length) {
+            if (!shouldRaiseUntestedTrackerPrompt({ user })) return;
+            markStandingTrackerPromptShown();
+            setStandingTrackerUntested(true);
+            return;
+          }
+
+          const latest = [...list].sort(
+            (a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0)
+          )[0];
+          if (!shouldRaiseStandingTrackerPrompt({ user, hasTest: true })) return;
+          markStandingTrackerPromptShown();
+          setStandingTrackerTest(latest);
+        })
+        .catch(() => { /* no test list, no ask */ });
+    }, 4000); // after the onboarding chain has had its say
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [user]);
 
   // ── Native: athletes for coach athlete bar ──────────────────────────────────
   const [athletes, setAthletes] = useState([]);
@@ -79,7 +145,8 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
       setAthletes(list);
       if (list.length > 0) {
         Promise.allSettled(
-          list.slice(0, 15).map(a =>
+          // An athlete who has not accepted the invitation shares no tests yet.
+          list.filter(a => a.coachLinkStatus !== 'pending').slice(0, 15).map(a =>
             api.get(`/test/list/${a._id}`).then(r => ({ id: a._id, tests: r.data || [] }))
           )
         ).then(results => {
@@ -375,11 +442,11 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
   const submitAthleteZones = async (formData) => {
     try {
       await saveAthleteZones(zonesForAthlete.athleteId, formData);
-      addNotification('Training zones saved for your athlete', 'success');
+      addNotification(tr('toasts.zonesSavedAthlete'), 'success');
       setZonesForAthlete(null);
       setShowTrainingZonesModal(false);
     } catch {
-      addNotification('Error saving the athlete\u2019s training zones', 'error');
+      addNotification(tr('toasts.zonesSaveAthleteError'), 'error');
     }
   };
 
@@ -664,7 +731,7 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
         <div className="flex items-center justify-center min-h-screen bg-gray-100">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-            <p className="mt-4 text-gray-600">Loading...</p>
+            <p className="mt-4 text-gray-600">{tr('layout.loading')}</p>
           </div>
         </div>
       }>
@@ -711,10 +778,10 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                     setProfileForModal(null);
                     window.dispatchEvent(new CustomEvent('userUpdated', { detail: response.data }));
                     setShowBasicProfileModal(false);
-                    addNotification('Profile updated successfully', 'success');
+                    addNotification(tr('toasts.profileUpdated'), 'success');
                   }
                 } catch {
-                  addNotification('Error updating profile', 'error');
+                  addNotification(tr('toasts.profileUpdateError'), 'error');
                 }
               }}
               userData={profileForModal || user}
@@ -739,10 +806,10 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                     localStorage.setItem(`unitsPreferencesModalDone_${response.data._id}`, 'true');
                     window.dispatchEvent(new CustomEvent('userUpdated', { detail: response.data }));
                     setShowUnitsPreferencesModal(false);
-                    addNotification('Units saved', 'success');
+                    addNotification(tr('toasts.unitsSaved'), 'success');
                   }
                 } catch {
-                  addNotification('Error updating units', 'error');
+                  addNotification(tr('toasts.unitsError'), 'error');
                 }
               }}
               userData={user}
@@ -768,14 +835,14 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                   if (response.data) {
                     window.dispatchEvent(new CustomEvent('userUpdated', { detail: response.data }));
                     setShowTrainingZonesModal(false);
-                    addNotification('Training zones updated successfully', 'success');
+                    addNotification(tr('toasts.zonesUpdatedOk'), 'success');
                   }
                 } catch {
-                  addNotification('Error updating training zones', 'error');
+                  addNotification(tr('toasts.zonesUpdateError'), 'error');
                 }
               }}
               userData={zonesUserData}
-          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, 'your athlete') : null}
+          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, tr('toasts.yourAthlete')) : null}
             />
           )}
           {user && !isCoachRole(user) && (
@@ -788,8 +855,28 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
               onSuccess={() => {
                 setShowStravaModal(false);
                 if (user?._id) localStorage.setItem(`stravaConnectModalDone_${user._id}`, 'true');
-                addNotification('Strava connected successfully', 'success');
+                addNotification(tr('toasts.stravaConnected'), 'success');
               }}
+            />
+          )}
+          {user && (
+            <TrackerConnectPrompt
+              isOpen={Boolean(standingTrackerTest)}
+              test={standingTrackerTest}
+              variant="standing"
+              onClose={() => setStandingTrackerTest(null)}
+            />
+          )}
+          {/* Same ask, same budget, for someone with neither a test nor a
+              tracker — so it has no thresholds to show and pitches the other
+              direction: connect first, and LaChart can estimate a curve from
+              the training itself. */}
+          {user && (
+            <TrackerConnectPrompt
+              isOpen={standingTrackerUntested}
+              test={null}
+              variant="untested"
+              onClose={() => setStandingTrackerUntested(false)}
             />
           )}
           {user && (
@@ -893,11 +980,11 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                 } else {
                   setShowUnitsPreferencesModal(true);
                 }
-                addNotification('Profile updated successfully', 'success');
+                addNotification(tr('toasts.profileUpdated'), 'success');
               }
             } catch (error) {
               console.error('Error updating profile:', error);
-              addNotification('Error updating profile', 'error');
+              addNotification(tr('toasts.profileUpdateError'), 'error');
             }
           }}
           userData={profileForModal || user}
@@ -937,11 +1024,11 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                 } else if (!hasSyncSource(response.data) && localStorage.getItem(`stravaConnectModalDone_${response.data._id}`) !== 'true') {
                   setShowStravaModal(true);
                 }
-                addNotification('Units saved', 'success');
+                addNotification(tr('toasts.unitsSaved'), 'success');
               }
             } catch (error) {
               console.error('Error updating units:', error);
-              addNotification('Error updating units', 'error');
+              addNotification(tr('toasts.unitsError'), 'error');
             }
           }}
           userData={user}
@@ -976,15 +1063,15 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
                 if (!hasSyncSource(response.data) && localStorage.getItem(`stravaConnectModalDone_${response.data._id}`) !== 'true') {
                   setShowStravaModal(true);
                 }
-                addNotification('Training zones updated successfully', 'success');
+                addNotification(tr('toasts.zonesUpdatedOk'), 'success');
               }
             } catch (error) {
               console.error('Error updating training zones:', error);
-              addNotification('Error updating training zones', 'error');
+              addNotification(tr('toasts.zonesUpdateError'), 'error');
             }
           }}
           userData={zonesUserData}
-          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, 'your athlete') : null}
+          forAthlete={zonesForAthlete ? formatProfileFullName(zonesForAthlete.profile, tr('toasts.yourAthlete')) : null}
         />
       )}
 
@@ -999,7 +1086,7 @@ const Layout = ({ isMenuOpen, setIsMenuOpen }) => {
           onSuccess={() => {
             setShowStravaModal(false);
             if (user?._id) localStorage.setItem(`stravaConnectModalDone_${user._id}`, 'true');
-            addNotification('Strava connected successfully', 'success');
+            addNotification(tr('toasts.stravaConnected'), 'success');
           }}
         />
       )}

@@ -351,6 +351,16 @@ export const getTestById = (id) => api.get(`/test/${id}`);
 export const addTest = (testData) => api.post('/test', testData, { handlesPremiumInline: true }).then(r => { invalidateTestCaches(); return r; });
 export const updateTest = (id, testData) => api.put(`/test/${id}`, testData).then(r => { invalidateTestCaches(); return r; });
 export const deleteTest = (id) => api.delete(`/test/${id}`).then(r => { invalidateTestCaches(); return r; });
+/**
+ * Schedule / reschedule / dismiss the retest that follows a test.
+ *
+ * `body` is one of { intervalDays }, { dueAt }, { dismiss: true }, { clear: true }.
+ * Repeat testing is the strongest predictor of paying in the data (2 tests →
+ * 15.7 % ever paid, 3+ → 37.3 %, against 9.0 % for one) and the rarest thing
+ * people do — see server/utils/retestPlan.js.
+ */
+export const setTestRetest = (id, body) => api.patch(`/test/${id}/retest`, body)
+  .then(r => { invalidateTestCaches(); return r; });
 export const sendDemoTestEmail = (testData, email, name, userId = null) => api.post('/test/send-demo-email', { testData, email, name, userId });
 
 export const getTestingsByAthleteId = async (athleteId) => {
@@ -421,6 +431,14 @@ api.interceptors.response.use(
             || body.includes('trainingPreferences')) {
           invalidateTrainingCaches();
         }
+      }
+      // Same for tests. The threshold override panel and others call
+      // api.put('/test/:id') directly; the test list is persisted for two
+      // hours, so a reload served the test from before the save and a pinned
+      // LT1/LT2 snapped back to the auto values.
+      if (['put', 'post', 'patch', 'delete'].includes(method) && /^\/?test(\/|$)/.test(url)
+          && !/\/(send-report-email|ai-coach)$/.test(url)) {
+        invalidateTestCaches();
       }
     } catch { /* never let cache bookkeeping break a response */ }
 
@@ -899,6 +917,27 @@ export const getAdminBilling = async () => {
     console.error('Error fetching admin billing:', error);
     throw error;
   }
+};
+
+/**
+ * Why subscribers left — the read side of the question the cancel dialog asks.
+ * Only cancellations since that shipped carry a reason; everything older
+ * counts as `skipped`, which the endpoint reports as its own category.
+ */
+export const getAdminCancellations = async (days = 180) => {
+  const { data } = await api.get('/user/admin/subscriptions/cancellations', { params: { days } });
+  return data;
+};
+
+/** Compare local subscription rows against Stripe. GET reports, POST writes. */
+export const getSubscriptionReconcile = async (all = false) => {
+  const { data } = await api.get('/user/admin/subscriptions/reconcile', { params: all ? { all: 'true' } : {} });
+  return data;
+};
+
+export const applySubscriptionReconcile = async (all = false) => {
+  const { data } = await api.post('/user/admin/subscriptions/reconcile', all ? { all: true } : {});
+  return data;
 };
 
 export const getAdminHealth = async () => {
@@ -2408,8 +2447,16 @@ export const getSubscriptionPortalUrl = async () => {
 };
 
 /** Cancel subscription at period end */
-export const cancelSubscription = async () => {
-  const { data } = await api.post('/api/subscription/cancel');
+/**
+ * Cancel at period end. `reason` / `note` are the optional answer to "why are
+ * you leaving" — the server drops anything it doesn't recognise rather than
+ * refusing, so the question can never block the cancellation.
+ */
+export const cancelSubscription = async ({ reason, note } = {}) => {
+  const { data } = await api.post('/api/subscription/cancel', {
+    ...(reason ? { reason } : {}),
+    ...(note ? { note } : {}),
+  });
   return data;
 };
 

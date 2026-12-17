@@ -20,6 +20,10 @@ const { blacklistToken } = require("../middleware/authManager");
 const UserDao = require("../dao/userDao");
 const TrainingDao = require("../dao/trainingDao");
 const forgotPasswordAbl = require("../abl/user-abl/forgot-password-abl");
+const { toCoachSafeAthlete } = require("../utils/coachSafeAthlete");
+const { athleteIdentityFields } = require("../utils/coachAthleteProfile");
+const { findRecentDuplicateAthlete } = require("../utils/recentDuplicateAthlete");
+const { normalizeSignupRole } = require("../utils/signupRole");
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
@@ -40,6 +44,7 @@ const LactateSession = require("../models/lactateSession");
 const Event = require("../models/Event");
 const User = require("../models/UserModel");
 const { resolvePremiumForUserDocument } = require("../utils/premiumAccess");
+const { resolveCoachedAccess, coachedAccessPayload } = require("../utils/coachedAccess");
 const CoachOutreachLead = require("../models/CoachOutreachLead");
 const { sendLactateTestReportEmail } = require("../services/lactateTestReportEmailService");
 const {
@@ -50,6 +55,7 @@ const {
   coachLinkFields,
   removeCoachFromAthleteIds,
   athleteCoachIdSet,
+  mayActForAthlete,
 } = require("../utils/athleteCoachAccess");
 const { linkAthleteToCoach, clearStalePendingFlags, claimPreRegisteredStub } = require("../services/coachAthleteLinkService");
 const { requireQuotaSlot } = require("../middleware/featureGate");
@@ -302,7 +308,7 @@ function resolveMobileAppFields(user) {
     };
 }
 
-async function touchMobileAppUsage(userId, { platform, appVersion } = {}) {
+async function touchMobileAppUsage(userId, { platform, appVersion, language } = {}) {
     const now = new Date();
     const validPlatform = platform === 'ios' || platform === 'android' ? platform : null;
     const $set = { 'mobileApp.lastSeenAt': now };
@@ -310,6 +316,7 @@ async function touchMobileAppUsage(userId, { platform, appVersion } = {}) {
     if (appVersion && typeof appVersion === 'string') {
         $set['mobileApp.appVersion'] = appVersion.trim().slice(0, 32);
     }
+    if (['en', 'pt-BR', 'de', 'es', 'cs'].includes(language)) $set['mobileApp.language'] = language;
 
     const existing = await User.findById(userId).select('mobileApp.firstSeenAt').lean();
     if (!existing?.mobileApp?.firstSeenAt) {
@@ -322,7 +329,7 @@ async function touchMobileAppUsage(userId, { platform, appVersion } = {}) {
 // Register Expo push token for the logged-in user (mobile app)
 router.post("/push-token", verifyToken, async (req, res) => {
     try {
-        const { expoPushToken, platform, appVersion } = req.body || {};
+        const { expoPushToken, platform, appVersion, language } = req.body || {};
         if (!expoPushToken || typeof expoPushToken !== "string") {
             return res.status(400).json({ error: "expoPushToken is required" });
         }
@@ -344,7 +351,7 @@ router.post("/push-token", verifyToken, async (req, res) => {
         if (releasedFrom > 0) {
             console.log(`[Push] device token moved to ${req.user.userId}, released from ${releasedFrom} other account(s)`);
         }
-        await touchMobileAppUsage(req.user.userId, { platform, appVersion });
+        await touchMobileAppUsage(req.user.userId, { platform, appVersion, language });
 
         res.status(200).json({ ok: true });
     } catch (error) {
@@ -373,8 +380,8 @@ router.delete("/push-token", verifyToken, async (req, res) => {
 // Native app heartbeat — called on launch / foreground so admin can see who uses the mobile app.
 router.post("/mobile-app-ping", verifyToken, async (req, res) => {
     try {
-        const { platform, appVersion } = req.body || {};
-        await touchMobileAppUsage(req.user.userId, { platform, appVersion });
+        const { platform, appVersion, language } = req.body || {};
+        await touchMobileAppUsage(req.user.userId, { platform, appVersion, language });
         res.status(200).json({ ok: true });
     } catch (error) {
         console.error("Error saving mobile app ping:", error);
@@ -455,7 +462,7 @@ router.get("/coach/athletes", verifyToken, async (req, res) => {
             if (!athlete?._id) return;
             const key = String(athlete._id);
             byId.set(key, {
-                ...athlete.toObject?.() || athlete,
+                ...toCoachSafeAthlete(athlete),
                 ...displayNameForCoach(athlete),
                 ...coachLinkFields(athlete, coach),
             });
@@ -485,7 +492,7 @@ router.post(
   ),
   async (req, res) => {
     try {
-        console.log("Received add-athlete request:", req.body);
+        console.log("Received add-athlete request from", req.user?.userId);
         const { 
             name, 
             surname, 
@@ -513,7 +520,7 @@ router.post(
         const isCoachLikeAdd = ['coach', 'tester', 'testing', 'admin'].includes(addAthleteRole) ||
           (coach?.admin === true && addAthleteRole !== 'athlete');
         if (!coach || !isCoachLikeAdd) {
-            console.log("User is not in coach-like role:", coach);
+            console.log("User is not in coach-like role:", coach?._id, coach?.role);
             return res.status(403).json({ error: "Access allowed only for coach/tester roles" });
         }
 
@@ -527,6 +534,27 @@ router.post(
             console.log("Email already registered:", email);
             return res.status(400).json({ error: "Email is already registered" });
             }
+        }
+
+        // The same athlete again within minutes is a repeated tap, not a new
+        // person: answer with the one already created (see the helper).
+        const duplicate = await findRecentDuplicateAthlete(mongoose.model('User'), {
+            coachId: coach._id, name, surname, email,
+        });
+        if (duplicate) {
+            console.log("add-athlete: repeat of", String(duplicate._id), "— not creating another");
+            return res.status(200).json({
+                message: "Athlete already added",
+                athlete: {
+                    _id: duplicate._id,
+                    name: duplicate.name,
+                    surname: duplicate.surname,
+                    email: duplicate.email,
+                    sport: duplicate.sport,
+                    isRegistrationComplete: false,
+                    ...coachLinkFields(duplicate, coach),
+                },
+            });
         }
 
         // Generate temporary password
@@ -984,6 +1012,8 @@ router.put("/edit-profile", verifyToken, async (req, res) => {
             if (req.body.heartRateZones) updateData.heartRateZones = req.body.heartRateZones;
         }
         if (req.body.units) updateData.units = req.body.units;
+        // null = "Automatic": every device follows its own language again.
+        if (['en', 'pt-BR', 'de', 'es', 'cs', null].includes(req.body.language)) updateData.language = req.body.language;
         // Merge rather than replace: callers now send partial notification
         // objects (the daily card writes only its own five keys), and a
         // wholesale overwrite would silently reset every other push preference.
@@ -1055,6 +1085,7 @@ router.put("/edit-profile", verifyToken, async (req, res) => {
         }
 
         const premiumState = await resolvePremiumForUserDocument(updatedUser);
+        const coachedAccess = coachedAccessPayload(await resolveCoachedAccess(updatedUser));
 
         // Return updated data without sensitive information
         const userResponse = {
@@ -1067,6 +1098,7 @@ router.put("/edit-profile", verifyToken, async (req, res) => {
             premium: updatedUser.premium === true,
             isPremium: premiumState.isPremium,
             premiumSource: premiumState.source,
+            coachedAccess,
             dateOfBirth: updatedUser.dateOfBirth,
             address: updatedUser.address,
             phone: updatedUser.phone,
@@ -1082,6 +1114,7 @@ router.put("/edit-profile", verifyToken, async (req, res) => {
             powerZones: updatedUser.powerZones, // Include power zones
             heartRateZones: updatedUser.heartRateZones, // Include heart rate zones
             units: updatedUser.units || { distance: 'metric', weight: 'kg', temperature: 'celsius' }, // Include units
+            language: updatedUser.language || null,
             trainingPreferences: updatedUser.trainingPreferences || {
                 rpeScale: 'rpe',
                 paceDisplay: 'minpkm',
@@ -1415,18 +1448,7 @@ router.get("/athlete/:athleteId", verifyToken, async (req, res) => {
         const athleteResponse = {
             _id: athlete._id,
             ...displayNameForCoach(athlete),
-            email: athlete.email,
-            role: athlete.role,
-            dateOfBirth: athlete.dateOfBirth,
-            address: athlete.address,
-            phone: athlete.phone,
-            height: athlete.height,
-            weight: athlete.weight,
-            sport: athlete.sport,
-            specialization: athlete.specialization,
-            bio: athlete.bio,
-            avatar: athlete.avatar, // Include avatar
-            coachId: athlete.coachId
+            ...athleteIdentityFields(athlete),
         };
 
         res.status(200).json(athleteResponse);
@@ -1472,18 +1494,7 @@ router.get("/athlete/:athleteId/profile", verifyToken, async (req, res) => {
         const athleteResponse = {
             _id: athlete._id,
             ...displayNameForCoach(athlete),
-            email: athlete.email,
-            role: athlete.role,
-            dateOfBirth: athlete.dateOfBirth,
-            address: athlete.address,
-            phone: athlete.phone,
-            height: athlete.height,
-            weight: athlete.weight,
-            sport: athlete.sport,
-            specialization: athlete.specialization,
-            bio: athlete.bio,
-            avatar: athlete.avatar,
-            coachId: athlete.coachId,
+            ...athleteIdentityFields(athlete),
             powerZones: athlete.powerZones,
             heartRateZones: athlete.heartRateZones,
             units: athlete.units || { distance: 'metric', weight: 'kg', temperature: 'celsius' },
@@ -1540,6 +1551,7 @@ router.get("/profile", verifyToken, async (req, res) => {
         const regLoc = publicRegistrationLocation(user);
 
         const premiumState = await resolvePremiumForUserDocument(user);
+        const coachedAccess = coachedAccessPayload(await resolveCoachedAccess(user));
 
         // Return data without sensitive information
         const userResponse = {
@@ -1552,6 +1564,7 @@ router.get("/profile", verifyToken, async (req, res) => {
             premium: user.premium === true,
             isPremium: premiumState.isPremium,
             premiumSource: premiumState.source,
+            coachedAccess,
             createdAt: user.createdAt || null,
             signupMethod: signup.method,
             signupMethodSource: signup.source,
@@ -1572,6 +1585,7 @@ router.get("/profile", verifyToken, async (req, res) => {
             powerZones: user.powerZones, // Include power zones
             heartRateZones: user.heartRateZones, // Include heart rate zones
             units: user.units || { distance: 'metric', weight: 'kg', temperature: 'celsius' }, // Include units
+            language: user.language || null,
             trainingPreferences: user.trainingPreferences || {
               rpeScale: 'rpe',
               paceDisplay: 'minpkm',
@@ -1655,7 +1669,7 @@ router.get("/athlete/:athleteId/tests", verifyToken, async (req, res) => {
         console.log('Fetching tests for athlete:', athleteId); // Debug log
 
         const tests = await userDao.getAthleteTests(athleteId);
-        console.log('Found tests:', tests); // Debug log
+        console.log('Found tests:', Array.isArray(tests) ? tests.length : tests); // Debug log
 
         res.status(200).json(tests);
     } catch (error) {
@@ -1736,7 +1750,12 @@ router.post('/coach/resend-invitation/:athleteId', verifyToken, async (req, res)
     if (pending || athlete.isPreRegistered) {
       const invitationToken = crypto.randomBytes(32).toString('hex');
       const invitationTokenExpires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-      await userDao.updateUser(athlete._id, { invitationToken, invitationTokenExpires });
+      // One invitation slot per athlete: if another coach invited them since,
+      // the slot names that coach, and the fresh token would link the athlete
+      // to them from an e-mail that says it is from this coach. Claim it back.
+      const update = { invitationToken, invitationTokenExpires };
+      if (pending) update.pendingCoachId = coach._id;
+      await userDao.updateUser(athlete._id, update);
       const isNewUser = !athleteHasOwnAccount(athlete);
       const sent = await sendTeamInvitationEmail({ coach, athlete, invitationToken, isNewUser, again: true });
       return respond(isNewUser ? 'create-account' : 'team-invitation', sent);
@@ -2244,17 +2263,17 @@ router.get("/user/:userId", verifyToken, async (req, res) => {
         const { userId } = req.params;
         const requesterId  = String(req.user.userId);
         const requesterDoc = await userDao.findById(requesterId);
-        const role         = String(requesterDoc?.role || '').toLowerCase();
-        const isPrivileged = ['admin', 'coach', 'tester', 'testing'].includes(role) || requesterDoc?.admin === true;
-
-        if (!isPrivileged && requesterId !== String(userId)) {
-            return res.status(403).json({ error: 'Access denied' });
-        }
 
         const user = await userDao.findById(userId);
 
         if (!user) {
             return res.status(404).json({ error: "User not found" });
+        }
+
+        // Contact details and date of birth: the user, a linked coach or an
+        // admin — a coach role alone is not a link.
+        if (!mayActForAthlete(requesterDoc, user)) {
+            return res.status(403).json({ error: 'Access denied' });
         }
 
         // Return data without sensitive information
@@ -2315,7 +2334,7 @@ router.post('/athlete/invite-coach', verifyToken, async (req, res) => {
 
         // The requester, whatever their role — a coach may be coached too.
         const athlete = await userDao.findById(athleteId);
-        console.log('Found athlete:', athlete);
+        console.log('Found athlete:', athlete?._id);
 
         if (!athlete) {
             console.log('Athlete not found for ID:', athleteId);
@@ -2324,7 +2343,7 @@ router.post('/athlete/invite-coach', verifyToken, async (req, res) => {
 
         // Find coach by email
         const coach = await userDao.findByEmail(email);
-        console.log('Found coach:', coach);
+        console.log('Found coach:', coach?._id);
 
         if (!coach) {
             console.log('Coach not found for email:', email);
@@ -2368,7 +2387,6 @@ router.post('/athlete/invite-coach', verifyToken, async (req, res) => {
         // Save token and athlete ID to database
         console.log('Saving invitation data:', {
             coachId: coach._id,
-            invitationToken,
             invitationTokenExpires,
             pendingAthleteId: athleteId
         });
@@ -2577,7 +2595,7 @@ router.post("/google-auth", async (req, res) => {
             return res.status(400).json({ error: "Missing Google credential" });
         }
 
-        const normalizedRole = role && ['coach', 'athlete', 'tester', 'testing'].includes(role) ? role : 'athlete';
+        const normalizedRole = normalizeSignupRole(role);
 
         // Accept both web and iOS client IDs as valid audiences
         // iOS native sign-in produces tokens with the iOS client ID as `aud`
@@ -2608,6 +2626,18 @@ router.post("/google-auth", async (req, res) => {
 
         // Find or create user
         let user = await userDao.findByEmail(email);
+
+        // Signing in to an existing LaChart account by its e-mail needs Google
+        // to vouch for that address (an account already linked to this Google
+        // identity is proven by the link). A Google account can carry an address it
+        // never proved; without this, it would open whoever owns it here.
+        const alreadyLinked = !!user && String(user.googleId || '') === String(googleId);
+        if (user && !alreadyLinked && payload.email_verified !== true) {
+            return res.status(401).json({
+                error: "Google has not verified this e-mail address. Verify it with Google, or sign in with your password.",
+                code: "GOOGLE_EMAIL_UNVERIFIED",
+            });
+        }
         
         if (!user) {
             const emailVerificationToken = crypto.randomBytes(32).toString('hex');
@@ -2780,7 +2810,7 @@ router.post("/apple-auth", async (req, res) => {
             return res.status(400).json({ error: 'Apple token missing subject (user ID)' });
         }
 
-        const normalizedRole = role && ['coach', 'athlete', 'tester', 'testing'].includes(role) ? role : 'athlete';
+        const normalizedRole = normalizeSignupRole(role);
 
         // Apple only provides email on first sign-in. After that, look up by appleId.
         let user;
@@ -3154,6 +3184,7 @@ router.get("/admin/users", verifyToken, async (req, res) => {
                     expiresAt: user.garmin.expiresAt
                 } : null,
                 units: user.units || { distance: 'metric', weight: 'kg', temperature: 'celsius' },
+                language: user.language || null,
                 isActive: user.isActive !== false, // Default to true if not set
                 notifications: user.notifications || {
                     emailNotifications: true,
@@ -3684,6 +3715,72 @@ router.post("/admin/subscriptions/reconcile", verifyToken, async (req, res) => {
             onlyMissingPeriodEnd: req.body?.all !== true,
         }));
     } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+/**
+ * GET /api/user/admin/subscriptions/cancellations — why subscribers left.
+ *
+ * The cancel dialog asks, optionally, and this is where the answers are read.
+ * It reports the breakdown and the notes rather than a single churn number,
+ * because "too expensive", "something was missing" and "I never got it set up"
+ * are three different problems that a churn rate cannot tell apart.
+ *
+ * `skipped` counts people who cancelled without answering — that is a real
+ * category, not missing data, and it has to stay visible so the breakdown is
+ * never read as if everyone had replied.
+ */
+router.get("/admin/subscriptions/cancellations", verifyToken, async (req, res) => {
+    try {
+        const currentUser = await userDao.findById(req.user.userId);
+        if (!currentUser || !currentUser.admin) {
+            return res.status(403).json({ error: "Access denied. Admin privileges required." });
+        }
+        const Subscription = require("../models/SubscriptionModel");
+        const { CANCEL_REASONS } = require("../constants/cancelReasons");
+
+        const days = Math.min(Math.max(Number(req.query.days) || 180, 1), 1000);
+        const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+        // Anyone on their way out: already cancelled, or flagged to end.
+        const leaving = await Subscription.find({
+            plan: { $nin: ["free", null] },
+            $or: [{ status: "canceled" }, { cancelAtPeriodEnd: true }],
+            $and: [{ $or: [
+                { canceledAt: { $gte: since } },
+                { canceledAt: null, updatedAt: { $gte: since } },
+            ] }],
+        }).populate("userId", "email name surname").lean();
+
+        const byReason = Object.fromEntries(CANCEL_REASONS.map((r) => [r, 0]));
+        byReason.skipped = 0;
+        const notes = [];
+        for (const s of leaving) {
+            byReason[s.cancelReason || "skipped"] = (byReason[s.cancelReason || "skipped"] || 0) + 1;
+            if (s.cancelNote) {
+                notes.push({
+                    reason: s.cancelReason || null,
+                    note: s.cancelNote,
+                    plan: s.plan,
+                    at: s.cancelReasonAt || s.canceledAt || s.updatedAt,
+                    email: s.userId?.email || null,
+                });
+            }
+        }
+        notes.sort((a, b) => new Date(b.at) - new Date(a.at));
+
+        const answered = leaving.length - byReason.skipped;
+        res.json({
+            windowDays: days,
+            leaving: leaving.length,
+            answered,
+            answerRate: leaving.length ? Math.round((answered / leaving.length) * 100) : 0,
+            byReason,
+            notes: notes.slice(0, 100),
+        });
+    } catch (e) {
+        console.error("Error fetching cancellations:", e);
         res.status(500).json({ error: e.message });
     }
 });
@@ -4509,7 +4606,7 @@ router.post("/admin/send-feature-announcement-email/:userId", verifyToken, async
                 const safeNum = (v, d = 2) => (Number.isFinite(Number(v)) ? Number(v).toFixed(d) : '—');
                 const fmtDate = (v) => {
                     try {
-                        return new Date(v).toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                        return new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
                     } catch {
                         return '—';
                     }
@@ -5693,6 +5790,20 @@ router.delete("/admin/athlete/:athleteId/delete-with-tests", verifyToken, async 
         // Check permissions (coach/tester/testing + multi-coach)
         if (!isAdmin && (!isCoachLikeRole(currentUser.role) || !athleteHasCoachUser(athlete, currentUser._id))) {
             return res.status(403).json({ error: "Access denied. You can only delete your own athletes." });
+        }
+
+        // A coach may delete only a record they created that nobody logs into.
+        // An athlete with their own account (perhaps paying, perhaps with
+        // other coaches) is unlinked, never deleted, by a coach.
+        // add-athlete only started marking its records coach_invite in March
+        // 2026; an older one has no sign-up method and nobody ever logged in.
+        const legacyCoachRecord = !athlete.signupMethod && athlete.isRegistrationComplete !== true
+            && !athlete.lastLogin && !athlete.googleId && !athlete.appleId;
+        if (!isAdmin && athleteHasOwnAccount(athlete) && !legacyCoachRecord) {
+            return res.status(403).json({
+                error: "This athlete has their own LaChart account. Remove them from your team instead.",
+                code: "ATHLETE_HAS_OWN_ACCOUNT",
+            });
         }
 
         // Prevent self-deletion

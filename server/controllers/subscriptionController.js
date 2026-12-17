@@ -4,9 +4,15 @@ const stripe = process.env.SUBSCRIPTION_ENABLED === 'true' && process.env.STRIPE
   : null;
 const User = require('../models/UserModel');
 const Subscription = require('../models/SubscriptionModel');
+const { canStartCheckout, manageBilling, providerOf, STRIPE } = require('../utils/billingProvider');
+const { planForStripePrice, checkoutOverExisting } = require('../utils/stripePlan');
+const { canBindStoreTransaction, APPLE } = require('../utils/billingProvider');
+const { mapRevenueCatEvent } = require('../utils/revenueCatEvent');
+const crypto = require('crypto');
 const { resolvePremiumAccess } = require('../utils/premiumAccess');
 const { createEmailTransporter } = require('../utils/createEmailTransporter');
 const { sendPremiumActivationEmail } = require('../services/premiumActivationEmailService');
+const { normalizeCancelReason, normalizeCancelNote } = require('../constants/cancelReasons');
 const {
   sendTrialEndingEmail,
   sendPaymentReceiptEmail,
@@ -66,7 +72,7 @@ const PLANS = {
     // Keep in step with QUOTA_LIMITS in server/middleware/featureGate.js
     // (the gate that enforces it) and client/src/constants/planLimits.js.
     limits: {
-      tests: 3,
+      tests: 2,
       athletes: 1
     }
   },
@@ -151,6 +157,28 @@ exports.getPlans = async (req, res) => {
  * Get current user's subscription
  * NOTE: Works even when subscription system is inactive (for UI display)
  */
+/**
+ * Apple and Google subscriptions can only be cancelled or changed in the
+ * store's own UI. Marking one cancelled here would tell the subscriber they
+ * are done while the store keeps charging them, so refuse and say where to go.
+ * Returns true when it has answered.
+ */
+function refuseStoreBilled(subscription, res) {
+  const where = manageBilling(subscription);
+  if (where.selfServe) return false;
+  const provider = providerOf(subscription);
+  res.status(409).json({
+    error: 'Managed by the store',
+    reason: 'managed_by_store',
+    provider,
+    manageUrl: where.url,
+    message: provider === 'apple'
+      ? 'This subscription is billed through the App Store. Manage or cancel it on your iPhone: Settings → your name → Subscriptions.'
+      : 'This subscription is billed through Google Play. Manage or cancel it in the Play Store.',
+  });
+  return true;
+}
+
 exports.getCurrentSubscription = async (req, res) => {
   try {
     const user = await User.findById(req.user.userId).populate('subscriptionId');
@@ -179,6 +207,7 @@ exports.getCurrentSubscription = async (req, res) => {
         ? subscription.toObject()
         : subscription;
     const premiumState = resolvePremiumAccess(user, subPlain);
+    const billing = manageBilling(subPlain);
 
     res.json({
       subscription: {
@@ -190,7 +219,11 @@ exports.getCurrentSubscription = async (req, res) => {
         cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
         isActive: subscription.isActive(),
         planDetails: plan,
-        systemEnabled: process.env.SUBSCRIPTION_ENABLED === 'true'
+        systemEnabled: process.env.SUBSCRIPTION_ENABLED === 'true',
+        // Where it is billed, and where to manage it when that is not us.
+        provider: providerOf(subPlain),
+        manageUrl: billing.url,
+        selfServe: billing.selfServe,
       },
       premium: user.premium === true,
       isPremium: premiumState.isPremium,
@@ -250,6 +283,78 @@ exports.createCheckoutSession = async (req, res) => {
     // so users never see the error.
     let customerId = null;
     let subscription = await Subscription.findOne({ userId: user._id });
+
+    // Refuse to sell a second subscription to somebody already paying through
+    // a store. Rows are one per user, so going ahead would overwrite theirs
+    // and leave them billed by two systems that cannot see each other — and
+    // we cannot cancel the store's side for them. See utils/billingProvider.
+    const gate = canStartCheckout({ subscription, provider: STRIPE });
+    if (!gate.allowed && gate.reason === 'active_elsewhere') {
+      const where = manageBilling(subscription);
+      return res.status(409).json({
+        error: 'Subscription active elsewhere',
+        reason: gate.reason,
+        activeProvider: gate.activeProvider,
+        manageUrl: where.url,
+        message: gate.activeProvider === 'apple'
+          ? 'Your LaChart subscription is billed through the App Store. Cancel it in iPhone Settings before subscribing here, or manage it from your iPhone.'
+          : 'Your LaChart subscription is billed through Google Play. Cancel it in the Play Store before subscribing here, or manage it from your phone.',
+      });
+    }
+
+    // Already paying through Stripe: never open a second Checkout on top.
+    // Ask Stripe rather than trusting the row, which drifts when a webhook
+    // is missed — a subscription Stripe has already ended falls through to
+    // a normal checkout below.
+    if (!gate.allowed && gate.reason === 'already_subscribed' && subscription.stripeSubscriptionId) {
+      let live = null;
+      try {
+        live = await stripe.subscriptions.retrieve(subscription.stripeSubscriptionId);
+      } catch (err) {
+        if (err?.code !== 'resource_missing' && err?.statusCode !== 404) throw err;
+      }
+      const step = checkoutOverExisting(live, planId);
+
+      if (step === 'already_subscribed') {
+        return res.status(409).json({
+          error: 'Already subscribed',
+          reason: 'already_subscribed',
+          message: `You already have the ${plan.name} plan.`,
+        });
+      }
+      if (step === 'reactivate') {
+        return res.status(409).json({
+          error: 'Cancellation scheduled',
+          reason: 'cancel_scheduled',
+          message: `Your ${plan.name} plan is set to end. Use Reactivate under Settings → Subscription to keep it.`,
+        });
+      }
+      if (step === 'past_due') {
+        return res.status(409).json({
+          error: 'Payment past due',
+          reason: 'payment_past_due',
+          message: 'Your last payment failed. Update your card under Settings → Subscription → Manage billing, then change plan.',
+        });
+      }
+      if (step === 'switch') {
+        // Prorated onto the next invoice: no surprise charge now, and a
+        // trial keeps running on the new price.
+        const updated = await stripe.subscriptions.update(live.id, {
+          items: [{ id: live.items.data[0].id, price: plan.stripePriceId }],
+          proration_behavior: 'create_prorations',
+          cancel_at_period_end: false,
+        });
+        subscription.plan = planId;
+        subscription.status = updated.status;
+        subscription.stripePriceId = plan.stripePriceId;
+        subscription.cancelAtPeriodEnd = false;
+        await subscription.save();
+        await syncRoleWithPlan(user, planId);
+        await user.save();
+        console.log(`[Checkout] switched ${user.email} to ${planId} on ${live.id}`);
+        return res.json({ switched: true, plan: planId, url: successUrl || null });
+      }
+    }
 
     if (subscription?.stripeCustomerId) {
       try {
@@ -594,23 +699,53 @@ async function handleSubscriptionUpdate(stripeSubscription) {
     subscription.canceledAt = new Date(stripeSubscription.canceled_at * 1000);
   }
 
-  // If subscription is canceled or past_due, downgrade to free
-  if (stripeSubscription.status === 'canceled' || stripeSubscription.status === 'past_due') {
+  // Only a canceled subscription goes back to free. past_due is Stripe still
+  // retrying the card: the plan stays (premiumAccess gives that grace), so a
+  // payment that goes through later restores everything by itself. Setting
+  // it to free here left paying customers on free for good.
+  if (stripeSubscription.status === 'canceled') {
     subscription.plan = 'free';
+  } else {
+    const plan = planForStripePrice(stripeSubscription.items?.data?.[0]?.price);
+    if (plan) subscription.plan = plan;
   }
 
   await subscription.save();
 }
 
 async function handlePaymentSucceeded(invoice) {
-  const subscriptionId = invoice.subscription;
+  const subscriptionId = invoiceSubscriptionId(invoice);
   if (!subscriptionId) return;
 
   const subscription = await Subscription.findOne({ stripeSubscriptionId: subscriptionId });
   if (subscription) {
     subscription.status = 'active';
+    // A plan lost to the old past_due → free downgrade comes back with the
+    // money. The invoice line says what was paid for.
+    if (!subscription.plan || subscription.plan === 'free') {
+      const line = invoice.lines?.data?.find((l) => l.price) || invoice.lines?.data?.[0];
+      const plan = planForStripePrice(line?.price || line?.pricing?.price_details?.price);
+      if (plan) subscription.plan = plan;
+    }
     await subscription.save();
   }
+}
+
+/**
+ * The subscription an invoice belongs to. Stripe API 2025-03-31 (basil) moved
+ * it from invoice.subscription to invoice.parent.subscription_details; on the
+ * newer shape every invoice handler here silently found nothing — no
+ * past_due, no receipt, no payment-failed e-mail.
+ */
+function invoiceSubscriptionId(invoice) {
+  const v = invoice?.subscription || invoice?.parent?.subscription_details?.subscription;
+  if (!v) return null;
+  return typeof v === 'string' ? v : v.id || null;
+}
+
+/** Paid after at least one failed attempt: a recovered payment. */
+function isRecoveredPayment(invoice) {
+  return Number(invoice?.attempt_count) > 1;
 }
 
 /**
@@ -655,10 +790,13 @@ async function handleInvoicePaidEmail(invoice) {
   try {
     // Skip zero-amount invoices (the trial-activation $0 invoice).
     if (!invoice.amount_paid || invoice.amount_paid === 0) return;
-    const { user, plan } = await resolveUserAndPlanFromStripeSub(invoice.subscription);
+    const { user, plan } = await resolveUserAndPlanFromStripeSub(invoiceSubscriptionId(invoice));
     if (!user) return;
     await sendPaymentReceiptEmail(user, {
       plan,
+      // After failed attempts this is the "it went through, Premium is back"
+      // note rather than a plain receipt.
+      recovered: isRecoveredPayment(invoice),
       amount: invoice.amount_paid, // minor units
       currency: invoice.currency,
       periodEnd: invoice.lines?.data?.[0]?.period?.end
@@ -677,7 +815,7 @@ async function handleInvoicePaidEmail(invoice) {
  */
 async function handleInvoiceFailedEmail(invoice) {
   try {
-    const { user, plan } = await resolveUserAndPlanFromStripeSub(invoice.subscription);
+    const { user, plan } = await resolveUserAndPlanFromStripeSub(invoiceSubscriptionId(invoice));
     if (!user) return;
     await sendPaymentFailedEmail(user, {
       plan,
@@ -711,7 +849,7 @@ async function handleSubscriptionCanceledEmail(stripeSubscription) {
 }
 
 async function handlePaymentFailed(invoice) {
-  const subscriptionId = invoice.subscription;
+  const subscriptionId = invoiceSubscriptionId(invoice);
   if (!subscriptionId) return;
 
   const subscription = await Subscription.findOne({ stripeSubscriptionId: subscriptionId });
@@ -867,6 +1005,7 @@ exports.cancelSubscription = async (req, res) => {
     }
 
     const subscription = user.subscriptionId;
+    if (refuseStoreBilled(subscription, res)) return;
 
     if (subscription.stripeSubscriptionId && stripe) {
       await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
@@ -879,6 +1018,19 @@ exports.cancelSubscription = async (req, res) => {
     const alreadyScheduled = subscription.cancelAtPeriodEnd === true;
 
     subscription.cancelAtPeriodEnd = true;
+
+    // Why they left, if they chose to say. The question is optional and must
+    // never stand between someone and cancelling: anything we don't recognise
+    // is dropped silently rather than rejected. A second click doesn't erase
+    // the answer the first one gave.
+    const reason = normalizeCancelReason(req.body?.reason);
+    const note = normalizeCancelNote(req.body?.note);
+    if (reason || note) {
+      if (reason) subscription.cancelReason = reason;
+      if (note) subscription.cancelNote = note;
+      subscription.cancelReasonAt = new Date();
+    }
+
     await subscription.save();
 
     if (!alreadyScheduled) {
@@ -908,6 +1060,7 @@ exports.reactivateSubscription = async (req, res) => {
     }
 
     const subscription = user.subscriptionId;
+    if (refuseStoreBilled(subscription, res)) return;
 
     // Only email if there was actually a pending cancel to undo. Clicking
     // 'Reactivate' on an already-active subscription shouldn't trigger spam.
@@ -949,6 +1102,7 @@ exports.getPortalUrl = async (req, res) => {
     }
 
     const user = await User.findById(req.user.userId).populate('subscriptionId');
+    if (user?.subscriptionId && refuseStoreBilled(user.subscriptionId, res)) return;
     
     if (!user || !user.subscriptionId?.stripeCustomerId) {
       return res.status(404).json({ error: 'No subscription found' });
@@ -1087,3 +1241,106 @@ exports.sendPromoEmail = async (req, res) => {
   }
 };
 
+
+/**
+ * POST /api/subscription/revenuecat/webhook
+ *
+ * The store side of billing, for App Store and Play Store subscriptions that
+ * RevenueCat relays to us in one shape. The decisions all live in
+ * utils/revenueCatEvent, which is pure and tested; this is the part that
+ * touches the database.
+ *
+ * Always answers 200 once the caller is authenticated, including for events
+ * we decline to act on. RevenueCat retries a non-2xx for hours, and retrying
+ * an unmappable product or a transfer that needs a human will not make either
+ * of them mappable — so those are logged loudly instead.
+ */
+exports.revenueCatWebhook = async (req, res) => {
+  const secret = process.env.REVENUECAT_WEBHOOK_SECRET;
+  if (!secret) {
+    console.error('[revenuecat] REVENUECAT_WEBHOOK_SECRET is not set — refusing every delivery');
+    return res.status(503).json({ error: 'Webhook not configured' });
+  }
+
+  // RevenueCat sends whatever Authorization value is configured on the
+  // integration, verbatim. Accept it with or without a Bearer prefix, and
+  // compare in constant time so the endpoint cannot be used as an oracle.
+  const header = String(req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const a = Buffer.from(header);
+  const b = Buffer.from(secret);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    console.warn('[revenuecat] rejected a delivery with a bad Authorization header');
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  try {
+    const event = req.body?.event;
+    const mapped = mapRevenueCatEvent(event, {
+      planMapRaw: process.env.REVENUECAT_PLAN_MAP,
+      allowSandbox: process.env.REVENUECAT_ALLOW_SANDBOX === 'true',
+    });
+
+    if (mapped.action === 'ignore') {
+      console.log('[revenuecat] ignored:', mapped.reason, '| event', event?.type, event?.id);
+      return res.json({ received: true, applied: false, reason: mapped.reason });
+    }
+    if (mapped.action === 'reject') {
+      // Worth a look by a person: a product that is not mapped, a transfer
+      // between accounts, or a purchase made before anybody logged in.
+      console.error('[revenuecat] REJECTED:', mapped.reason, '| event', event?.type, event?.id,
+        '| app_user_id', event?.app_user_id);
+      return res.json({ received: true, applied: false, reason: mapped.reason });
+    }
+
+    const { userId, patch, provider } = mapped;
+    const user = await User.findById(userId);
+    if (!user) {
+      console.error('[revenuecat] no such user', userId, '| event', event?.id);
+      return res.json({ received: true, applied: false, reason: 'unknown_user' });
+    }
+
+    // One store purchase pays for one account. Check before writing, because
+    // the unique index would otherwise reject the save with a duplicate-key
+    // error that says nothing about why.
+    const storeKey = provider === APPLE
+      ? { appleOriginalTransactionId: patch.appleOriginalTransactionId }
+      : { googlePurchaseToken: patch.googlePurchaseToken };
+    const storeId = Object.values(storeKey)[0];
+    if (storeId) {
+      const owner = await Subscription.findOne(storeKey).select('userId').lean();
+      const bind = canBindStoreTransaction({ existingUserId: owner?.userId, userId });
+      if (!bind.allowed) {
+        console.error('[revenuecat] REFUSED to bind', storeId, 'to', userId,
+          '— already owned by', String(owner?.userId), '| event', event?.id);
+        return res.json({ received: true, applied: false, reason: bind.reason });
+      }
+    }
+
+    const subscription = await Subscription.findOneAndUpdate(
+      { userId: user._id },
+      { $set: { userId: user._id, ...patch } },
+      { new: true, upsert: true, setDefaultsOnInsert: true },
+    );
+
+    // Premium is read through user.subscriptionId (premiumAccess), so the row
+    // must be linked to the account — most accounts have never had one. And
+    // the same role sync the Stripe path does: buying the Coach plan is how
+    // somebody becomes a coach, whichever till the money went through.
+    const roleChanged = await syncRoleWithPlan(user, patch.plan);
+    if (roleChanged || String(user.subscriptionId || '') !== String(subscription._id)) {
+      user.subscriptionId = subscription._id;
+      await user.save();
+    }
+
+    console.log('[revenuecat] applied', event?.type, '→', patch.plan, patch.status,
+      'for', userId, '| until', patch.currentPeriodEnd);
+    return res.json({ received: true, applied: true, plan: subscription.plan, status: subscription.status });
+  } catch (error) {
+    console.error('[revenuecat] handler threw:', error);
+    // A 500 here does earn a retry — this one might genuinely be transient.
+    return res.status(500).json({ error: 'Webhook handler failed' });
+  }
+};
+
+// Exposed for tests.
+exports.invoiceSubscriptionId = invoiceSubscriptionId;

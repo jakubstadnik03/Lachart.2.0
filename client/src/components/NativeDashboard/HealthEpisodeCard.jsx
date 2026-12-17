@@ -22,6 +22,9 @@ import {
   formatDuration,
   formatPace,
 } from '../../services/healthApi';
+import { useTranslation } from '../../i18n';
+import tc from '../../i18n/content';
+import ht from '../Health/healthText';
 
 const SEVERITY = { red: 3, amber: 2, green: 1 };
 
@@ -45,9 +48,9 @@ function writeHint(athleteId, hasOpen) {
 }
 
 /** Today's ceiling, in the unit the sport is actually capped in. */
-function ceilingValue(caps) {
+function ceilingValue(caps, t) {
   if (!caps) return '-';
-  if (caps.runningAllowed === false) return 'No running';
+  if (caps.runningAllowed === false) return t('healthEpisode.noRunning');
   if (caps.weeklyDistanceCapM != null) return formatDistance(caps.weeklyDistanceCapM);
   if (caps.weeklyDurationCapS != null) return formatDuration(caps.weeklyDurationCapS);
   return '-';
@@ -73,6 +76,7 @@ export default function HealthEpisodeCard({
   style,
 }) {
   const navigate = useNavigate();
+  const { t } = useTranslation('nativeDashboard');
   const [items, setItems] = useState([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -143,11 +147,11 @@ export default function HealthEpisodeCard({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
         <HeartPulse size={16} color="#F43F5E" />
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>Health</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>{t('healthEpisode.title')}</span>
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
           {extra > 0 && (
             <span style={{ fontSize: 10.5, fontWeight: 800, color: '#5E6590', background: 'rgba(118,126,181,.12)', borderRadius: 8, padding: '3px 8px' }}>
-              +{extra} more
+              {t('healthEpisode.more', { count: extra })}
             </span>
           )}
           <ChevronRight size={14} color="#9CA3AF" />
@@ -161,20 +165,20 @@ export default function HealthEpisodeCard({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span className={colors.dot} style={{ width: 8, height: 8, borderRadius: 999, flexShrink: 0 }} />
-          <span className={colors.text} style={{ fontSize: 12.5, fontWeight: 700 }}>{LIGHT_LABELS[light]}</span>
+          <span className={colors.text} style={{ fontSize: 12.5, fontWeight: 700 }}>{tc(LIGHT_LABELS[light])}</span>
         </div>
 
         {reason && (
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 7 }}>
             <AlertTriangle size={13} className={colors.text} style={{ flexShrink: 0, marginTop: 1 }} />
             <div style={{ minWidth: 0 }}>
-              <div className={colors.text} style={{ fontSize: 11.5, fontWeight: 700 }}>{reason.title}</div>
+              <div className={colors.text} style={{ fontSize: 11.5, fontWeight: 700 }}>{ht(reason.title)}</div>
               {reason.body && (
                 <div style={{
                   fontSize: 11, color: '#6B7280', lineHeight: 1.35, marginTop: 1,
                   display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden',
                 }}>
-                  {reason.body}
+                  {ht(reason.body)}
                 </div>
               )}
             </div>
@@ -183,7 +187,7 @@ export default function HealthEpisodeCard({
 
         {gate?.requiresMedicalAttention && (
           <div style={{ fontSize: 11, fontWeight: 600, color: '#B91C1C', marginTop: 7 }}>
-            Get this looked at before your next session.
+            {t('healthEpisode.medical')}
           </div>
         )}
       </div>
@@ -191,7 +195,7 @@ export default function HealthEpisodeCard({
       {/* Which episode, and where it is in the protocol */}
       <div style={{ marginTop: 11 }}>
         <div style={{ fontSize: 12.5, fontWeight: 800, color: '#0A0E1A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {catalogEntry.shortLabel || catalogEntry.label}{side}
+          {ht(catalogEntry.shortLabel || catalogEntry.label)}{side}
         </div>
 
         {stages.length > 0 && (
@@ -212,13 +216,13 @@ export default function HealthEpisodeCard({
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
             {stage && (
               <span style={{ fontSize: 11.5, fontWeight: 700, color: '#111827', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {stage.name}
+                {ht(stage.name)}
                 <span style={{ fontWeight: 500, color: '#9CA3AF' }}> · {stageIndex + 1}/{stages.length}</span>
               </span>
             )}
             {gate?.volumePctOfBaseline != null && (
               <span style={{ marginLeft: 'auto', flexShrink: 0, fontSize: 10.5, color: '#6B7280', fontVariantNumeric: 'tabular-nums' }}>
-                {gate.volumePctOfBaseline}% of pre-injury volume
+                {t('healthEpisode.volumePct', { pct: gate.volumePctOfBaseline })}
               </span>
             )}
           </div>
@@ -227,9 +231,9 @@ export default function HealthEpisodeCard({
 
       {caps && (
         <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-          <CeilingTile label="Weekly ceiling" value={ceilingValue(caps)} />
+          <CeilingTile label={t('healthEpisode.weeklyCeiling')} value={ceilingValue(caps, t)} />
           <CeilingTile
-            label={caps.speedCapMps != null ? `Speed cap ${caps.speedCapPct}%` : 'Sessions / week'}
+            label={caps.speedCapMps != null ? t('healthEpisode.speedCap', { pct: caps.speedCapPct }) : t('healthEpisode.sessionsPerWeek')}
             value={caps.speedCapMps != null ? formatPace(caps.speedCapMps) : (caps.maxSessionsPerWeek ?? '-')}
           />
         </div>
@@ -245,7 +249,7 @@ export default function HealthEpisodeCard({
             fontFamily: 'inherit', cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
           }}
         >
-          Check in
+          {t('healthEpisode.checkIn')}
         </button>
       )}
     </GlassCard>
