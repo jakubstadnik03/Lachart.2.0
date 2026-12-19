@@ -35,7 +35,7 @@ const CARD = {
   border: '1px solid rgba(var(--lc-glass-rgb),.7)',
   boxShadow: 'var(--lc-card-shadow)',
   borderRadius: 18,
-  padding: '10px 14px 18px',   // compact; bottom leaves room for the dots
+  padding: '10px 14px 14px',
   width: '100%',
   height: '100%',
   boxSizing: 'border-box',
@@ -357,12 +357,12 @@ export default function WeeklySummaryCarousel({
         {leadSlides.map((slide, i) => (
           // eslint-disable-next-line react/no-array-index-key -- fixed positions, never reordered
           <div key={i} style={SLIDE}>
-            <div style={{ width: '100%' }}>{slide}</div>
+            <div style={{ width: '100%', display: 'flex' }}>{slide}</div>
           </div>
         ))}
 
         {/* ── Card 0: Performance Insights (Fitness / Form / Fatigue) ─── */}
-        <div style={{ ...SLIDE, alignSelf: 'flex-start' }}>
+        <div style={SLIDE}>
           <PerformanceInsightsSlide
             activities={activities}
             userProfile={profile}
@@ -394,12 +394,12 @@ export default function WeeklySummaryCarousel({
             <WeekNav label={tr('carousel.bySport', { week: data.label })} offset={weekOffset} onPrev={prevWeek} onNext={nextWeek} onReset={goCurrent} trailing={shareBtn} />
             <div key={weekOffset} style={contentAnim} className="grid grid-cols-3 gap-2">
               {data.bySport.map((s) => (
-                <div key={s.key} className="rounded-xl px-2 py-2" style={{ background: `${s.color}12` }}>
-                  <div className="flex items-center gap-1 mb-1">
+                <div key={s.key} className="rounded-xl px-2 py-1.5" style={{ background: `${s.color}12` }}>
+                  <div className="flex items-center gap-1 mb-0.5">
                     <SportIcon sport={s.key} className="w-3.5 h-3.5" />
                     <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: s.color }}>{tr(s.labelKey)}</span>
                   </div>
-                  <div className="text-lg font-black text-gray-900 tabular-nums leading-tight">{fmtDistValue(s.dist, user)}</div>
+                  <div className="text-base font-black text-gray-900 tabular-nums leading-tight">{fmtDistValue(s.dist, user)}</div>
                   <div className="text-[10px] text-gray-400 tabular-nums">{s.count} · {fmtTime(s.secs)}</div>
                 </div>
               ))}
@@ -422,8 +422,8 @@ export default function WeeklySummaryCarousel({
         </div>
       </div>
 
-      {/* Dots — inside the box, pinned to the bottom centre */}
-      <div className="absolute left-0 right-0 flex items-center justify-center gap-1.5" style={{ bottom: 6 }}>
+      {/* Dots — under the cards, the same place on every page */}
+      <div className="flex items-center justify-center gap-1.5" style={{ marginTop: 9 }}>
         {Array.from({ length: PAGES }, (_, i) => (
           <button
             key={i}

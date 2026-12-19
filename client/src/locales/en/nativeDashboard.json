@@ -477,5 +477,48 @@
       "above": "{{dur}} above LT2"
     },
     "noZones": "No zone data for this session yet"
+  },
+  "energy": {
+    "title": "Calories",
+    "aria": "{{kcal}} kcal burned — open the calorie detail",
+    "burned": "burned",
+    "soFar": "so far today",
+    "basal": "Basal",
+    "everyday": "Everyday",
+    "training": "Training",
+    "estimated": "Estimate",
+    "partEstimated": "Part estimate",
+    "sheetTitle": "Daily calories",
+    "close": "Close",
+    "fromWatch": "from your watch",
+    "fromProfile": "estimated from your profile",
+    "estimate": "estimate",
+    "fromSessions": "from your sessions",
+    "noData": "Nothing to count yet — connect a watch or add your weight in the profile.",
+    "twoWeeks": "Last 14 days",
+    "avg": "Average {{kcal}} kcal",
+    "how": "Basal is what your body burns at rest; everyday is movement outside training; training is your logged sessions. Where Apple Health or Garmin measured a part, LaChart uses it; otherwise basal is estimated from your weight, height, age and sex, and everyday movement as a light allowance on top.",
+    "session": "Session",
+    "basis": {
+      "recorded": "recorded",
+      "power": "from power",
+      "estimate": "estimate"
+    },
+    "body": {
+      "edit": "Edit",
+      "height": "Height (cm)",
+      "weight": "Weight (kg)",
+      "birth": "Date of birth",
+      "sex": "Sex",
+      "male": "Male",
+      "female": "Female",
+      "preview": "Basal ≈ {{kcal}} kcal a day",
+      "needWeight": "Weight is enough to start",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "invalid": "Check the weight (30–250 kg) and height (120–230 cm).",
+      "failed": "Could not save — try again."
+    }
   }
 }

@@ -21,6 +21,7 @@ const CARD = {
   borderRadius: 18,
   padding: '12px 14px 14px',
   width: '100%',
+  height: '100%',
   boxSizing: 'border-box',
 };
 
@@ -68,7 +69,7 @@ function MetricTile({ label, value, color, delta, highlight = false, dimmed = fa
         flex: 1,
         minWidth: 0,
         borderRadius: 12,
-        padding: '10px 8px 8px',
+        padding: '8px 8px 6px',
         background: 'rgba(var(--lc-glass-rgb),.55)',
         border: highlight ? `1.5px solid ${color}` : '1px solid rgba(var(--lc-brand-rgb),.14)',
         textAlign: 'center',
@@ -310,7 +311,7 @@ export default function PerformanceInsightsSlide({
 
   return (
     <div style={CARD}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 9 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
             <rect x="3" y="12" width="4" height="9" rx="1" fill="#599FD0" />

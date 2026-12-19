@@ -1141,6 +1141,11 @@ function mapGarminDaily(entry) {
   if (Number.isFinite(minHr) && minHr >= 25 && minHr <= 120) patch.sleepingHeartRate = Math.round(minHr);
   const resp = Number(entry.averageRespirationValue ?? entry.avgRespirationValue);
   if (Number.isFinite(resp) && resp > 0) patch.respiratoryRate = Math.round(resp * 10) / 10;
+  // Energy: Garmin splits the day into active and BMR kilocalories.
+  const activeKcal = Number(entry.activeKilocalories);
+  if (Number.isFinite(activeKcal) && activeKcal >= 0 && activeKcal < 20000) patch.activeKcal = Math.round(activeKcal);
+  const bmrKcal = Number(entry.bmrKilocalories);
+  if (Number.isFinite(bmrKcal) && bmrKcal > 0 && bmrKcal < 10000) patch.basalKcal = Math.round(bmrKcal);
   return patch;
 }
 
@@ -9068,6 +9073,8 @@ function appleWellnessPatch(row) {
   setNumber('sleepMinutes', row.sleepMinutes);
   setNumber('hrvMs', row.hrvMs);
   setNumber('respiratoryRate', row.respiratoryRate);
+  setNumber('activeKcal', row.activeKcal);
+  setNumber('basalKcal', row.basalKcal);
   if (row.sleepStages && typeof row.sleepStages === 'object') patch.sleepStages = row.sleepStages;
   if (Array.isArray(row.sleepSegments) && row.sleepSegments.length > 0) {
     patch.sleepSegments = row.sleepSegments;
@@ -9153,6 +9160,8 @@ router.get('/apple-health/wellness', verifyToken, async (req, res) => {
         sleepSegments: r.sleepSegments || null,
         hrvMs: r.hrvMs,
         respiratoryRate: r.respiratoryRate ?? null,
+        activeKcal: r.activeKcal ?? null,
+        basalKcal: r.basalKcal ?? null,
       })),
     });
   } catch (err) {
@@ -9204,6 +9213,8 @@ router.get('/garmin/wellness', verifyToken, async (req, res) => {
         hrvMs: r.hrvMs,
         sleepScore: r.sleepScore ?? null,
         respiratoryRate: r.respiratoryRate ?? null,
+        activeKcal: r.activeKcal ?? null,
+        basalKcal: r.basalKcal ?? null,
       })),
     });
   } catch (err) {
@@ -9305,6 +9316,7 @@ module.exports.GARMIN_BACKFILL_ENDPOINTS = GARMIN_BACKFILL_ENDPOINTS;
 // Exported for unit testing the wellness upsert — specifically that a day the
 // payload says nothing about is left alone rather than blanked.
 module.exports.appleWellnessPatch = appleWellnessPatch;
+module.exports.mapGarminDaily = mapGarminDaily;
 
 // Exported for unit testing the Field Lactate feed — in particular that a
 // Garmin activity reaches it on the same terms as a Strava one, and that a

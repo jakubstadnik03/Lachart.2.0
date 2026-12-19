@@ -32,12 +32,14 @@ public class LaChartHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Shown on Home / Settings wellness sync — must be requested from the iPhone app.
     private let wellnessReadIds = [
         "restingHeartRate", "sleep", "heartRateVariability",
+        "activeEnergyBurned", "basalEnergyBurned",
     ]
 
     /// Wellness + workouts — always requested so they appear under Health → Apps → LaChart.
     private let requiredReadIds = [
         "restingHeartRate", "sleep", "heartRateVariability",
         "respiratoryRate", "workouts", "heartRate",
+        "activeEnergyBurned", "basalEnergyBurned",
     ]
 
     private let store = HKHealthStore()
@@ -78,6 +80,10 @@ public class LaChartHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             return HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN)
         case "respiratoryRate":
             return HKObjectType.quantityType(forIdentifier: .respiratoryRate)
+        case "activeEnergyBurned":
+            return HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)
+        case "basalEnergyBurned":
+            return HKObjectType.quantityType(forIdentifier: .basalEnergyBurned)
         case "sleep":
             return HKObjectType.categoryType(forIdentifier: .sleepAnalysis)
         case "workouts":
@@ -392,6 +398,8 @@ public class LaChartHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         case "heartRate": return .heartRate
         case "heartRateVariability": return .heartRateVariabilitySDNN
         case "respiratoryRate": return .respiratoryRate
+        case "activeEnergyBurned": return .activeEnergyBurned
+        case "basalEnergyBurned": return .basalEnergyBurned
         default: return nil
         }
     }
@@ -400,6 +408,8 @@ public class LaChartHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         switch dataType {
         case "heartRateVariability":
             return HKUnit.secondUnit(with: .milli)
+        case "activeEnergyBurned", "basalEnergyBurned":
+            return HKUnit.kilocalorie()
         case "restingHeartRate", "heartRate", "respiratoryRate":
             return HKUnit.count().unitDivided(by: .minute())
         default:

@@ -18,6 +18,8 @@ import AppleHealthWellnessCard from '../components/NativeDashboard/AppleHealthWe
 import WellnessCheckInCard from '../components/Wellness/WellnessCheckInCard';
 import HealthEpisodeCard from '../components/NativeDashboard/HealthEpisodeCard';
 import WellnessDetailSheet from '../components/shared/WellnessDetailSheet';
+import { DayEnergyStrip, EnergySheet } from '../components/NativeDashboard/DayEnergy';
+import { buildDailyEnergy } from '../utils/dailyEnergy';
 import OnboardingChecklist from '../components/NativeDashboard/OnboardingChecklist';
 import DailyCoachCard from '../components/DashboardPage/DailyCoachCard';
 import { PlanMiniChart } from '../components/training/WorkoutProfile';
@@ -169,7 +171,7 @@ function NdCommentBadge({ count }) {
   );
 }
 
-function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], periods = [], races = [], onEditTheme = null, onEditPeriod = null, onOpenActivity, onOpenPlanned, onPlanWorkout, onOpenRace = null, userProfile = null, commentCounts = {}, wellness = null, onOpenWellness = null }) {
+function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], periods = [], races = [], onEditTheme = null, onEditPeriod = null, onOpenActivity, onOpenPlanned, onPlanWorkout, onOpenRace = null, userProfile = null, commentCounts = {}, wellness = null, onOpenWellness = null, onOpenEnergy = null, energyProfile = null }) {
   const { user } = useAuth() || {};
   const { t: tr } = useTranslation('nativeDashboard');
   const profile = mergeProfileZones(userProfile, user) || userProfile || user;
@@ -225,6 +227,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
   };
 
   const hasContent = dayActs.length > 0 || dayPlanned.length > 0 || dayRaces.length > 0;
+  const energy = buildDailyEnergy({ dayKey: dateStr, wellness, activities: dayActs, profile: energyProfile || profile });
   const label = isToday
     ? tr('common:time.today')
     : date.toLocaleDateString(getLocale('en'), { weekday: 'long', day: 'numeric', month: 'short' });
@@ -687,6 +690,8 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
           {tr('day.restDay')}
         </div>
       )}
+
+      <DayEnergyStrip energy={energy} onOpen={onOpenEnergy ? () => onOpenEnergy(date) : undefined} />
     </div>
   );
 }
@@ -793,6 +798,12 @@ export default function NativeDashboardPage({
   // athleteId is the athlete's own id on their own Home, so compare it.
   const isCoachViewingOther = Boolean(
     athleteId && user && String(athleteId) !== String(user._id || user.id || ''),
+  );
+  // Body data for the calorie estimate: the signed-in user's own record (it
+  // follows profile edits live), the athlete's profile on a coach's view.
+  const energyProfile = useMemo(
+    () => (isCoachViewingOther ? fitnessProfile : { ...(fitnessProfile || {}), ...(user || {}) }),
+    [isCoachViewingOther, fitnessProfile, user],
   );
   useEffect(() => {
     if (isCoachViewingOther || metricsLoading) return;
@@ -1151,6 +1162,7 @@ export default function NativeDashboardPage({
   const [races, setRaces] = useState([]);
   const [selectedRace, setSelectedRace] = useState(null); // day-card ribbon → detail modal
   const [wellnessDetailMetric, setWellnessDetailMetric] = useState(null); // TODAY-card wellness → detail sheet
+  const [energyDate, setEnergyDate] = useState(null); // day card calories → two-week sheet
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -1683,6 +1695,8 @@ export default function NativeDashboardPage({
                 commentCounts={commentCounts}
                 wellness={wellnessByDate[toLocalDateStr(selectedDate)] || null}
                 onOpenWellness={(m) => setWellnessDetailMetric(m || 'sleep')}
+                onOpenEnergy={(d) => setEnergyDate(d)}
+                energyProfile={energyProfile}
                 onOpenRace={setSelectedRace}
                 userProfile={fitnessProfile}
                 onEditTheme={onDayPlanSave ? (d) => setThemeEditDate(toLocalDateStr(d)) : null}
@@ -1966,6 +1980,17 @@ export default function NativeDashboardPage({
         initialMetric={wellnessDetailMetric || 'sleep'}
         athleteId={athleteId}
         onClose={() => setWellnessDetailMetric(null)}
+      />
+
+      {/* Daily calories, two weeks, from the day card's energy strip */}
+      <EnergySheet
+        open={Boolean(energyDate)}
+        initialDate={energyDate}
+        onClose={() => setEnergyDate(null)}
+        wellnessByDate={wellnessByDate}
+        activities={activities}
+        profile={energyProfile}
+        canEditBody={!isCoachViewingOther}
       />
 
       {/* Error toast for lactate-from-dashboard failures (no laps, network, etc.) */}

@@ -477,5 +477,48 @@
       "above": "{{dur}} über LT2"
     },
     "noZones": "Noch keine Zonendaten für diese Einheit"
+  },
+  "energy": {
+    "title": "Kalorien",
+    "aria": "{{kcal}} kcal verbrannt — Kaloriendetails öffnen",
+    "burned": "verbrannt",
+    "soFar": "bisher heute",
+    "basal": "Grundumsatz",
+    "everyday": "Alltag",
+    "training": "Training",
+    "estimated": "Schätzung",
+    "partEstimated": "Teils geschätzt",
+    "sheetTitle": "Tageskalorien",
+    "close": "Schließen",
+    "fromWatch": "von deiner Uhr",
+    "fromProfile": "aus deinem Profil geschätzt",
+    "estimate": "Schätzung",
+    "fromSessions": "aus deinen Einheiten",
+    "noData": "Noch nichts zu zählen — verbinde eine Uhr oder trage dein Gewicht im Profil ein.",
+    "twoWeeks": "Letzte 14 Tage",
+    "avg": "Schnitt {{kcal}} kcal",
+    "how": "Der Grundumsatz ist, was dein Körper in Ruhe verbrennt; Alltag ist Bewegung außerhalb des Trainings; Training sind deine erfassten Einheiten. Wo Apple Health oder Garmin einen Teil gemessen hat, nutzt LaChart ihn; sonst wird der Grundumsatz aus Gewicht, Größe, Alter und Geschlecht geschätzt und Alltagsbewegung als leichter Zuschlag addiert.",
+    "session": "Einheit",
+    "basis": {
+      "recorded": "aufgezeichnet",
+      "power": "aus Leistung",
+      "estimate": "Schätzung"
+    },
+    "body": {
+      "edit": "Bearbeiten",
+      "height": "Größe (cm)",
+      "weight": "Gewicht (kg)",
+      "birth": "Geburtsdatum",
+      "sex": "Geschlecht",
+      "male": "Mann",
+      "female": "Frau",
+      "preview": "Grundumsatz ≈ {{kcal}} kcal pro Tag",
+      "needWeight": "Das Gewicht reicht für den Anfang",
+      "save": "Speichern",
+      "saving": "Speichert…",
+      "cancel": "Abbrechen",
+      "invalid": "Prüfe Gewicht (30–250 kg) und Größe (120–230 cm).",
+      "failed": "Speichern fehlgeschlagen — bitte erneut versuchen."
+    }
   }
 }

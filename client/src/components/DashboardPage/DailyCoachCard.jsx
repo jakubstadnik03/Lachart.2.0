@@ -557,7 +557,7 @@ export default function DailyCoachCard({
           border: '1px solid rgba(var(--lc-glass-rgb),.7)',
           boxShadow: 'var(--lc-card-shadow)',
           borderRadius: 18,
-          padding: '10px 14px 18px',
+          padding: '10px 14px 14px',
           height: '100%',
           boxSizing: 'border-box',
           display: 'flex',

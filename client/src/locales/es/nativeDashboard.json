@@ -477,5 +477,48 @@
       "above": "{{dur}} sobre LT2"
     },
     "noZones": "Aún no hay datos de zonas para esta sesión"
+  },
+  "energy": {
+    "title": "Calorías",
+    "aria": "{{kcal}} kcal quemadas — abrir el detalle de calorías",
+    "burned": "quemadas",
+    "soFar": "hoy hasta ahora",
+    "basal": "Basal",
+    "everyday": "Día a día",
+    "training": "Entreno",
+    "estimated": "Estimación",
+    "partEstimated": "Estimación parcial",
+    "sheetTitle": "Calorías diarias",
+    "close": "Cerrar",
+    "fromWatch": "de tu reloj",
+    "fromProfile": "estimado con tu perfil",
+    "estimate": "estimación",
+    "fromSessions": "de tus sesiones",
+    "noData": "Aún no hay nada que contar: conecta un reloj o añade tu peso en el perfil.",
+    "twoWeeks": "Últimos 14 días",
+    "avg": "Media {{kcal}} kcal",
+    "how": "La basal es lo que tu cuerpo quema en reposo; el día a día es el movimiento fuera del entreno; el entreno son tus sesiones registradas. Donde Apple Health o Garmin midieron una parte, LaChart la usa; si no, la basal se estima con tu peso, altura, edad y sexo, y el movimiento diario se suma como un margen ligero.",
+    "session": "Sesión",
+    "basis": {
+      "recorded": "registrado",
+      "power": "por potencia",
+      "estimate": "estimación"
+    },
+    "body": {
+      "edit": "Editar",
+      "height": "Altura (cm)",
+      "weight": "Peso (kg)",
+      "birth": "Fecha de nacimiento",
+      "sex": "Sexo",
+      "male": "Hombre",
+      "female": "Mujer",
+      "preview": "Basal ≈ {{kcal}} kcal al día",
+      "needWeight": "Con el peso basta para empezar",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "invalid": "Revisa el peso (30–250 kg) y la altura (120–230 cm).",
+      "failed": "No se pudo guardar; inténtalo de nuevo."
+    }
   }
 }

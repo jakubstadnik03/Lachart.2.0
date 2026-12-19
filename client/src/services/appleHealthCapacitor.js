@@ -6,6 +6,8 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { getFixedT } from '../i18n';
 import tc from '../i18n/content';
 
+import { saveLocalEnergy } from './wellnessData';
+
 const tr = getFixedT('settings');
 
 export const LaChartHealth = registerPlugin('LaChartHealth');
@@ -17,7 +19,24 @@ export const APPLE_HEALTH_READ_TYPES = [
   'respiratoryRate',
   'workouts',
   'heartRate',
+  'activeEnergyBurned',
+  'basalEnergyBurned',
 ];
+
+/** Energy types added after launch — asked for once on their own (see appleHealthAutoSync). */
+export const ENERGY_PERMISSION_IDS = ['activeEnergyBurned', 'basalEnergyBurned'];
+
+/** One prompt for the energy types; iOS shows nothing for types already answered. */
+export async function requestEnergyAuthorization() {
+  if (!isAppleHealthSupported()) return { ok: false, reason: 'not_ios' };
+  const { plugin: Health } = await getHealth();
+  const result = await withTimeout(
+    Health.requestAuthorization({ read: ENERGY_PERMISSION_IDS, write: [] }),
+    12000,
+    'Energy permission',
+  );
+  return { ok: true, ...result };
+}
 
 export function isAppleHealthSupported() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios';
@@ -332,7 +351,13 @@ export async function collectAppleHealthWellness(days = 14) {
     `Read ${dataType}`,
   ).catch(() => ({ samples: [] }));
 
-  const [rhrRes, sleepRes, hrvRes, minHrRes] = await Promise.all([
+  const sumQuery = (dataType) => withTimeout(
+    Health.queryAggregated({ dataType, startDate: startIso, endDate: endIso, bucket: 'day', aggregation: 'sum' }),
+    30000,
+    `Read ${dataType}`,
+  ).catch(() => ({ samples: [] }));
+
+  const [rhrRes, sleepRes, hrvRes, minHrRes, activeRes, basalRes] = await Promise.all([
     query('restingHeartRate'),
     query('sleep'),
     query('heartRateVariability'),
@@ -348,6 +373,8 @@ export async function collectAppleHealthWellness(days = 14) {
       30000,
       'Read heartRate min',
     ).catch(() => ({ samples: [] })),
+    sumQuery('activeEnergyBurned'),
+    sumQuery('basalEnergyBurned'),
   ]);
 
   const byDate = new Map();
@@ -395,8 +422,17 @@ export async function collectAppleHealthWellness(days = 14) {
     // Sanity band: a daily HR minimum outside 25–120 bpm is sensor noise.
     if (s.value >= 25 && s.value <= 120) touch(s.startDate, { sleepingHeartRate: Math.round(s.value) });
   }
+  // Energy, kcal per calendar day. Sanity caps drop a broken source, not a big day.
+  for (const s of activeRes?.samples || []) {
+    if (s.value > 0 && s.value < 20000) touch(s.startDate, { activeKcal: Math.round(s.value) });
+  }
+  for (const s of basalRes?.samples || []) {
+    if (s.value > 0 && s.value < 10000) touch(s.startDate, { basalKcal: Math.round(s.value) });
+  }
 
-  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+  const rows = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+  saveLocalEnergy(rows);
+  return rows;
 }
 
 const WORKOUT_TYPE_MAP = {

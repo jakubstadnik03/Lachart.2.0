@@ -21,7 +21,7 @@ export const SLIDE_CARD = {
   border: '1px solid rgba(var(--lc-glass-rgb),.7)',
   boxShadow: 'var(--lc-card-shadow)',
   borderRadius: 18,
-  padding: '10px 14px 18px',
+  padding: '10px 14px 12px',
   width: '100%',
   height: '100%',
   boxSizing: 'border-box',
@@ -33,9 +33,9 @@ export const SLIDE_BODY = {
   flex: 1,
   display: 'flex',
   alignItems: 'center',
-  gap: 12,
-  marginTop: 8,
-  padding: '8px 12px',
+  gap: 10,
+  marginTop: 7,
+  padding: '6px 10px',
   borderRadius: 12,
   background: 'rgba(var(--lc-glass-rgb),.55)',
   border: '1px solid rgba(var(--lc-brand-rgb),.14)',
@@ -53,9 +53,9 @@ function bandColors(band, score) {
 
 const TONE = { good: 'var(--lc-green-ink)', bad: 'var(--lc-red-ink)', neutral: 'var(--lc-text-500)' };
 
-export function ScoreRing({ score, colors, size = 56 }) {
+export function ScoreRing({ score, colors, size = 48 }) {
   const reduce = useReducedMotion();
-  const stroke = 6;
+  const stroke = 5;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const gid = `nd-rs-${colors.from.slice(1)}`;
@@ -81,7 +81,7 @@ export function ScoreRing({ score, colors, size = 56 }) {
       </svg>
       <div style={{
         position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 19, fontWeight: 800, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em',
+        fontSize: 17, fontWeight: 800, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em',
       }}>
         {score == null ? '–' : shown}
       </div>
@@ -99,8 +99,8 @@ function MarkerLine({ markers, tr }) {
   if (!markers?.length) return null;
   return (
     <div style={{
-      fontSize: 11, color: 'var(--lc-text-500)', marginTop: 4, lineHeight: 1.35,
-      display: 'flex', flexWrap: 'wrap', columnGap: 9, rowGap: 1, fontVariantNumeric: 'tabular-nums',
+      fontSize: 10.5, color: 'var(--lc-text-500)', marginTop: 3, lineHeight: 1.3,
+      display: 'flex', flexWrap: 'wrap', columnGap: 7, rowGap: 1, fontVariantNumeric: 'tabular-nums',
     }}>
       {markers.map((m) => {
         const value = m.key === 'sleep' ? formatSleep(m.value)
@@ -152,11 +152,11 @@ export default function ReadinessSlide({ model, onOpenTesting = null }) {
       <div style={SLIDE_BODY}>
         <ScoreRing score={model.score} colors={colors} />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2, color: colors.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {tr(`morning.band.${model.band}`)}
           </div>
           {ceiling ? (
-            <div style={{ fontSize: 12, color: 'var(--lc-text-700)', marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--lc-text-700)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {tr(`morning.ceiling.${ceiling.band}`, { sport: tr(`morning.sport.${ceiling.sport}`), threshold: ceiling.threshold })}{' '}
               <span style={{ fontWeight: 800, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' }}>{ceiling.value}</span>
             </div>
@@ -172,7 +172,8 @@ export default function ReadinessSlide({ model, onOpenTesting = null }) {
               {tr('morning.noZones')}
             </button>
           ) : null}
-          <MarkerLine markers={model.markers} tr={tr} />
+          {/* Form has its own page next door; keep it only when nothing else is measured. */}
+          <MarkerLine markers={model.markers?.some((m) => m.key !== 'form') ? model.markers.filter((m) => m.key !== 'form') : model.markers} tr={tr} />
         </div>
       </div>
     </div>
