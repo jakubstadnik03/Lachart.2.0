@@ -502,7 +502,8 @@
     "basis": {
       "recorded": "registrado",
       "power": "pela potência",
-      "estimate": "estimativa"
+      "estimate": "estimativa",
+      "device": "do relógio"
     },
     "body": {
       "edit": "Editar",

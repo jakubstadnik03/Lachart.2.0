@@ -24,13 +24,14 @@ const num = (v) => {
 
 /**
  * Metabolic kcal of one session and what the number rests on:
- *   'recorded'  the calories the device or Strava stored
+ *   'device'    the kcal the watch recorded (Garmin / Strava detail)
+ *   'recorded'  the calories stored on the activity (or typed in)
  *   'power'     mechanical work — kJ of work ≈ kcal burned (the cyclists'
  *               rule: ~24 % muscle efficiency cancels the 4.184 kJ/kcal)
  *   'estimate'  MET × body weight × time for the sport
  * A recorded figure far below the estimate is not trusted: Strava stores
  * 142 kcal for a 47-minute 10 km run when it has no weight to go on.
- * @returns {{ kcal: number, basis: 'recorded'|'power'|'estimate'|null }}
+ * @returns {{ kcal: number, basis: 'device'|'recorded'|'power'|'estimate'|null }}
  */
 export function sessionEnergy(activity, weightKg = 70) {
   if (!activity || typeof activity !== 'object') return { kcal: 0, basis: null };
@@ -50,8 +51,14 @@ export function sessionEnergy(activity, weightKg = 70) {
     : (secs ? (SPORT_MET[sport] ?? 6) * kg * (secs / 3600) : 0);
   const reference = kj || estimate;
 
+  // What the watch measured (Garmin active kcal, Strava's detail calories).
+  const device = num(activity.deviceCalories);
   const recorded = num(activity.calories ?? activity.totalCalories ?? activity.kcal);
-  if (recorded && !(reference && recorded < reference * 0.4)) return { kcal: Math.round(recorded), basis: 'recorded' };
+  const anchor = device || reference;
+  if (recorded && !(anchor && recorded < anchor * 0.4)) {
+    return { kcal: Math.round(recorded), basis: device && Math.round(recorded) === Math.round(device) ? 'device' : 'recorded' };
+  }
+  if (device) return { kcal: Math.round(device), basis: 'device' };
   if (kj) return { kcal: Math.round(kj), basis: 'power' };
   if (estimate) return { kcal: Math.round(estimate), basis: 'estimate' };
   return { kcal: 0, basis: null };

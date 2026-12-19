@@ -1,4 +1,4 @@
-import { buildDailyEnergy, estimateBasalKcal, dayFraction, sessionKcal } from './dailyEnergy';
+import { buildDailyEnergy, estimateBasalKcal, dayFraction, sessionKcal, sessionEnergy } from './dailyEnergy';
 
 const NOW = new Date(2026, 11, 19, 12, 0, 0); // 19 Dec 2026, noon local
 const PROFILE = { weight: 70, height: 180, dateOfBirth: '1996-01-01', gender: 'male' };
@@ -65,6 +65,17 @@ describe('sessionKcal', () => {
   it('does not trust a recorded figure far below the effort', () => {
     // Strava: 142 kcal for 47 min / 10 km of running
     expect(sessionKcal({ sport: 'Run', calories: 142, movingTime: 2826, distance: 10000 }, 83)).toBe(830);
+  });
+
+  it('uses what the watch recorded over a bad stored figure', () => {
+    // Stored 142 (kJ ÷ 4.184 slip), Strava detail says 692.
+    expect(sessionEnergy({ sport: 'Run', calories: 142, deviceCalories: 692, movingTime: 2826, distance: 10000 }, 83))
+      .toEqual({ kcal: 692, basis: 'device' });
+    expect(sessionEnergy({ sport: 'Swim', deviceCalories: 917, movingTime: 3908 }, 83)).toEqual({ kcal: 917, basis: 'device' });
+  });
+
+  it('keeps a typed-in figure that is in the watch\'s range', () => {
+    expect(sessionEnergy({ sport: 'Swim', calories: 850, deviceCalories: 917, movingTime: 3908 }, 83)).toEqual({ kcal: 850, basis: 'recorded' });
   });
 
   it('trusts recorded calories first', () => {

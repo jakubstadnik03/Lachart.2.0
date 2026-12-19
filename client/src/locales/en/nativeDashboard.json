@@ -502,7 +502,8 @@
     "basis": {
       "recorded": "recorded",
       "power": "from power",
-      "estimate": "estimate"
+      "estimate": "estimate",
+      "device": "from your watch"
     },
     "body": {
       "edit": "Edit",

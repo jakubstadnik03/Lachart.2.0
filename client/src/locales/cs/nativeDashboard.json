@@ -524,7 +524,8 @@
     "basis": {
       "recorded": "zaznamenáno",
       "power": "z výkonu",
-      "estimate": "odhad"
+      "estimate": "odhad",
+      "device": "z hodinek"
     },
     "body": {
       "edit": "Upravit",

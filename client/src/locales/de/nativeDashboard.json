@@ -502,7 +502,8 @@
     "basis": {
       "recorded": "aufgezeichnet",
       "power": "aus Leistung",
-      "estimate": "Schätzung"
+      "estimate": "Schätzung",
+      "device": "von der Uhr"
     },
     "body": {
       "edit": "Bearbeiten",

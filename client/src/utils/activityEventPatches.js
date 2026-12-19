@@ -60,6 +60,9 @@ export function resolveActivityCaloriesKcal(activity) {
   const explicit = Number(activity.calories ?? activity.totalCalories ?? 0);
   if (Number.isFinite(explicit) && explicit > 0) return Math.round(explicit);
 
+  const device = Number(activity.deviceCalories ?? activity.raw?.calories ?? 0);
+  if (Number.isFinite(device) && device > 0) return Math.round(device);
+
   const kj = Number(
     activity.kilojoules
     ?? activity.workout_kilojoules
@@ -68,7 +71,10 @@ export function resolveActivityCaloriesKcal(activity) {
     ?? activity.raw?.kilojoules
     ?? 0,
   );
-  if (Number.isFinite(kj) && kj > 0) return Math.round(kj / 4.184);
+  // kJ of pedalling work ≈ kcal burned (~24 % muscle efficiency cancels the
+  // 4.184 kJ/kcal). Dividing by 4.184 gave a quarter of the real figure and
+  // was saved back as the activity's calories (142 for a 692 kcal run).
+  if (Number.isFinite(kj) && kj > 0) return Math.round(kj);
 
   const power = Number(
     activity.avgPower
@@ -86,7 +92,7 @@ export function resolveActivityCaloriesKcal(activity) {
     ?? activity.elapsedTime
     ?? 0,
   );
-  if (power > 0 && dur > 0) return Math.round((power * dur) / 4184);
+  if (power > 0 && dur > 0) return Math.round((power * dur) / 1000);
 
   return 0;
 }

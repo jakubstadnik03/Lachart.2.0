@@ -5776,8 +5776,8 @@ router.get('/activities', verifyToken, activitiesCacheMiddleware, async (req, re
       dateFilter.$lte = requestedTo;
     }
     const stravaSelect = summaryOnly
-      ? 'stravaId name titleManual category sport startDate elapsedTime movingTime distance averageSpeed averageHeartRate average_heartrate averagePower average_watts weightedAveragePower weighted_average_watts lactate manualTss tssDisplayMode metricsManualized calories rpe'
-      : 'stravaId name titleManual category sport startDate elapsedTime movingTime distance averageSpeed averageHeartRate average_heartrate averagePower average_watts weightedAveragePower weighted_average_watts lactate manualTss tssDisplayMode metricsManualized calories rpe laps.lactate';
+      ? 'stravaId name titleManual category sport startDate elapsedTime movingTime distance averageSpeed averageHeartRate average_heartrate averagePower average_watts weightedAveragePower weighted_average_watts lactate manualTss tssDisplayMode metricsManualized calories raw.calories rpe'
+      : 'stravaId name titleManual category sport startDate elapsedTime movingTime distance averageSpeed averageHeartRate average_heartrate averagePower average_watts weightedAveragePower weighted_average_watts lactate manualTss tssDisplayMode metricsManualized calories raw.calories rpe laps.lactate';
     // raw.activityType rides along (a few bytes) so a row stored as "other"
     // before the gym family was mapped still reads back as strength / yoga.
     // Lap watts and lengths ride along only so a ride whose summary has no
@@ -5785,8 +5785,8 @@ router.get('/activities', verifyToken, activitiesCacheMiddleware, async (req, re
     // are stripped again before the list goes out.
     const GARMIN_LAP_POWER = 'laps.average_watts laps.avgPower laps.moving_time laps.elapsed_time';
     const garminSelect = summaryOnly
-      ? `garminId name titleManual category sport raw.activityType startDate elapsedTime movingTime distance averageSpeed averageHeartRate averagePower lactate manualTss tssDisplayMode metricsManualized ${GARMIN_LAP_POWER}`
-      : `garminId name titleManual category sport raw.activityType startDate elapsedTime movingTime distance averageSpeed averageHeartRate averagePower lactate manualTss tssDisplayMode metricsManualized laps.lactate ${GARMIN_LAP_POWER}`;
+      ? `garminId name titleManual category sport raw.activityType raw.activeKilocalories startDate elapsedTime movingTime distance averageSpeed averageHeartRate averagePower lactate manualTss tssDisplayMode metricsManualized ${GARMIN_LAP_POWER}`
+      : `garminId name titleManual category sport raw.activityType raw.activeKilocalories startDate elapsedTime movingTime distance averageSpeed averageHeartRate averagePower lactate manualTss tssDisplayMode metricsManualized laps.lactate ${GARMIN_LAP_POWER}`;
     const appleSelect = summaryOnly
       ? 'healthKitId title name category sport startDate durationSeconds distanceMeters avgHeartRate lactate'
       : null;
@@ -5832,6 +5832,21 @@ router.get('/activities', verifyToken, activitiesCacheMiddleware, async (req, re
         .select(watchSelect)
         .lean(),
     ]);
+
+    // The kcal the device recorded live only in raw: Strava's detail payload
+    // (raw.calories) and Garmin's summary (raw.activeKilocalories). Lift them
+    // to deviceCalories so the client's daily energy can use the real figure
+    // rather than estimate it, and keep the rest of raw out of the response.
+    for (const a of stravaActs) {
+      const kcal = Number(a.raw?.calories);
+      if (Number.isFinite(kcal) && kcal > 0) a.deviceCalories = Math.round(kcal);
+      delete a.raw;
+    }
+    for (const a of garminActs) {
+      const kcal = Number(a.raw?.activeKilocalories);
+      if (Number.isFinite(kcal) && kcal > 0) a.deviceCalories = Math.round(kcal);
+      if (a.raw) delete a.raw.activeKilocalories;
+    }
 
     // Opt-in: only the callers that score sessions for structure pay for this
     // extra pass. The calendar asks for a list and gets exactly what it always
