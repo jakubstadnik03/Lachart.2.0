@@ -631,10 +631,14 @@ export default function DashboardPage() {
     const onTitleUpdated = (e) => {
       const { id, title } = e?.detail || {};
       if (!id || !title) return;
-      const matches = buildMatcher(id);
+      // buildActivityMatcher also knows garmin- ids. calendarData is what Home's
+      // week strip and day card read, so a rename has to land there too.
+      const matches = buildActivityMatcher(id);
       const patch = (t) => ({ ...t, title, titleManual: title });
       setTrainings(prev => prev.map(t => matches(t) ? patch(t) : t));
+      setCalendarData(prev => prev.map(t => matches(t) ? patch(t) : t));
       cachePatch(matches, patch);
+      patchCalendarCache(matches, { title, titleManual: title });
     };
     const onCategoryUpdated = (e) => {
       const { id, category } = e?.detail || {};
