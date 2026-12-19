@@ -12,7 +12,7 @@ import { resolveDistanceUnitSystem, paceUnit } from '../../utils/unitsConverter'
 import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
 
-const PRIMARY = '#767EB5';
+const PRIMARY = 'var(--lc-brand-ink-2)';
 
 /**
  * Estimate LT2 from a test's results array.

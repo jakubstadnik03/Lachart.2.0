@@ -24,17 +24,18 @@ import { TSS_DISPLAY_MODE_EVENT } from '../../utils/uiPrefs';
 import { completedSecs } from '../../utils/completedSessionStats';
 import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
+import { haptic } from '../../utils/haptics';
 const ActivityShareSheet = lazy(() => import('../sharing/ActivityShareSheet'));
 
 // ─── glass card look (matches the rest of the dashboard) ─────────────────────
 const CARD = {
-  background: 'rgba(255,255,255,.65)',
+  background: 'rgba(var(--lc-glass-rgb),.65)',
   backdropFilter: 'blur(22px) saturate(170%)',
   WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-  border: '1px solid rgba(255,255,255,.7)',
-  boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+  border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+  boxShadow: 'var(--lc-card-shadow)',
   borderRadius: 18,
-  padding: '10px 14px 18px',   // compact; bottom leaves room for the dots
+  padding: '10px 14px 14px',
   width: '100%',
   height: '100%',
   boxSizing: 'border-box',
@@ -116,7 +117,7 @@ function Delta({ value, unit = '', fmt = null }) {
   const up = value > 0;
   const text = fmt ? fmt(Math.abs(value)) : `${Math.abs(value)}${unit ? ` ${unit}` : ''}`;
   return (
-    <span className="text-[10px] font-bold tabular-nums" style={{ color: up ? '#10b981' : '#9ca3af' }}>
+    <span className="text-[10px] font-bold tabular-nums" style={{ color: up ? '#10b981' : 'var(--lc-text-400)' }}>
       {up ? '▲' : '▼'} {text}
     </span>
   );
@@ -144,7 +145,7 @@ function WeekNav({ label, offset = 0, onPrev, onNext, onReset, trailing = null }
   const btn = 'w-6 h-6 rounded-full flex items-center justify-center text-gray-500 text-sm font-bold active:bg-black/5 shrink-0';
   return (
     <div className="flex items-center justify-between mb-2 gap-1 min-h-[28px]">
-      <button onClick={onPrev} className={btn} style={{ background: 'rgba(10,14,26,.05)' }} aria-label={t('weekStrip.prevWeek')}>‹</button>
+      <button onClick={onPrev} className={btn} style={{ background: 'rgba(var(--lc-ink-rgb),.05)' }} aria-label={t('weekStrip.prevWeek')}>‹</button>
       {offset === 0 ? (
         <span className="text-[13px] font-bold text-gray-900 truncate text-center flex-1 min-w-0 px-1">{label}</span>
       ) : (
@@ -155,7 +156,7 @@ function WeekNav({ label, offset = 0, onPrev, onNext, onReset, trailing = null }
       )}
       <div className="flex items-center gap-1 shrink-0">
         {trailing}
-        <button onClick={onNext} className={btn} style={{ background: 'rgba(10,14,26,.05)' }} aria-label={t('weekStrip.nextWeek')}>›</button>
+        <button onClick={onNext} className={btn} style={{ background: 'rgba(var(--lc-ink-rgb),.05)' }} aria-label={t('weekStrip.nextWeek')}>›</button>
       </div>
     </div>
   );
@@ -176,13 +177,15 @@ export default function WeeklySummaryCarousel({
   todayMetrics = {},
   loading = false,
   userProfile = null,
-  /** Optional first card (Home puts today's coaching card here), swiped past like the rest. */
+  /** Optional first card(s) (Home puts today's coaching card and readiness here), swiped past like the rest. */
   leadingSlide = null,
 }) {
+  const leadSlides = (Array.isArray(leadingSlide) ? leadingSlide : [leadingSlide]).filter(Boolean);
   const { t: tr } = useTranslation('nativeDashboard');
   const [shareOpen, setShareOpen] = useState(false);
   const scrollRef = useRef(null);
   const [page, setPage] = useState(0);
+  const pageRef = useRef(0);
   const [weekOffset, setWeekOffset] = useState(0);
   const [dir, setDir] = useState(1); // 1 = moved forward, -1 = back (drives the slide-in direction)
   const { user } = useAuth() || {};
@@ -265,7 +268,14 @@ export default function WeeklySummaryCarousel({
   const onScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    setPage(Math.round(el.scrollLeft / (el.clientWidth || 1)));
+    const next = Math.round(el.scrollLeft / (el.clientWidth || 1));
+    // A tick as each page settles, the way native pagers feel. Only on a
+    // real change: onScroll fires dozens of times per swipe.
+    if (next !== pageRef.current) {
+      pageRef.current = next;
+      haptic('selection');
+    }
+    setPage(next);
   };
   const goTo = (i) => {
     const el = scrollRef.current;
@@ -278,7 +288,7 @@ export default function WeeklySummaryCarousel({
   // Re-keyed + re-animated whenever the week changes, so the figures slide in.
   const contentAnim = { animation: `${dir >= 0 ? 'ndWkInR' : 'ndWkInL'} .3s cubic-bezier(.22,1,.36,1) both` };
 
-  const PAGES = 4 + (leadingSlide ? 1 : 0);
+  const PAGES = 4 + leadSlides.length;
 
   // Build the shareable weekly-summary payload (IG-story card) from the
   // currently-selected week. KPIs (Fitness/Form/Fatigue) come from the parent.
@@ -311,7 +321,7 @@ export default function WeeklySummaryCarousel({
       onClick={() => setShareOpen(true)}
       aria-label={tr('carousel.shareAria')}
       className="flex items-center justify-center w-6 h-6 rounded-full active:scale-95 transition-transform shrink-0"
-      style={{ background: 'rgba(10,14,26,.05)' }}
+      style={{ background: 'rgba(var(--lc-ink-rgb),.05)' }}
     >
       <Share2 className="w-3 h-3 text-gray-500" strokeWidth={2.2} />
     </button>
@@ -321,7 +331,7 @@ export default function WeeklySummaryCarousel({
     <div style={{ position: 'relative' }}>
       {shareOpen && (
         <Suspense fallback={null}>
-          <ActivityShareSheet open={shareOpen} summary={shareSummary} accent="#5E6590" onClose={() => setShareOpen(false)} />
+          <ActivityShareSheet open={shareOpen} summary={shareSummary} accent="var(--lc-brand-ink)" onClose={() => setShareOpen(false)} />
         </Suspense>
       )}
       <style>{`
@@ -344,14 +354,15 @@ export default function WeeklySummaryCarousel({
           gap: 10,
         }}
       >
-        {leadingSlide && (
-          <div style={SLIDE}>
-            <div style={{ width: '100%' }}>{leadingSlide}</div>
+        {leadSlides.map((slide, i) => (
+          // eslint-disable-next-line react/no-array-index-key -- fixed positions, never reordered
+          <div key={i} style={SLIDE}>
+            <div style={{ width: '100%', display: 'flex' }}>{slide}</div>
           </div>
-        )}
+        ))}
 
         {/* ── Card 0: Performance Insights (Fitness / Form / Fatigue) ─── */}
-        <div style={{ ...SLIDE, alignSelf: 'flex-start' }}>
+        <div style={SLIDE}>
           <PerformanceInsightsSlide
             activities={activities}
             userProfile={profile}
@@ -383,12 +394,12 @@ export default function WeeklySummaryCarousel({
             <WeekNav label={tr('carousel.bySport', { week: data.label })} offset={weekOffset} onPrev={prevWeek} onNext={nextWeek} onReset={goCurrent} trailing={shareBtn} />
             <div key={weekOffset} style={contentAnim} className="grid grid-cols-3 gap-2">
               {data.bySport.map((s) => (
-                <div key={s.key} className="rounded-xl px-2 py-2" style={{ background: `${s.color}12` }}>
-                  <div className="flex items-center gap-1 mb-1">
+                <div key={s.key} className="rounded-xl px-2 py-1.5" style={{ background: `${s.color}12` }}>
+                  <div className="flex items-center gap-1 mb-0.5">
                     <SportIcon sport={s.key} className="w-3.5 h-3.5" />
                     <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: s.color }}>{tr(s.labelKey)}</span>
                   </div>
-                  <div className="text-lg font-black text-gray-900 tabular-nums leading-tight">{fmtDistValue(s.dist, user)}</div>
+                  <div className="text-base font-black text-gray-900 tabular-nums leading-tight">{fmtDistValue(s.dist, user)}</div>
                   <div className="text-[10px] text-gray-400 tabular-nums">{s.count} · {fmtTime(s.secs)}</div>
                 </div>
               ))}
@@ -411,8 +422,8 @@ export default function WeeklySummaryCarousel({
         </div>
       </div>
 
-      {/* Dots — inside the box, pinned to the bottom centre */}
-      <div className="absolute left-0 right-0 flex items-center justify-center gap-1.5" style={{ bottom: 6 }}>
+      {/* Dots — under the cards, the same place on every page */}
+      <div className="flex items-center justify-center gap-1.5" style={{ marginTop: 9 }}>
         {Array.from({ length: PAGES }, (_, i) => (
           <button
             key={i}
@@ -422,7 +433,7 @@ export default function WeeklySummaryCarousel({
             style={{
               width: page === i ? 18 : 6,
               height: 6,
-              background: page === i ? '#7c6cf0' : 'rgba(10,14,26,.18)',
+              background: page === i ? '#7c6cf0' : 'rgba(var(--lc-ink-rgb),.18)',
             }}
           />
         ))}

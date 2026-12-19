@@ -39,8 +39,8 @@ export const SERIES_COLORS = {
   heartRate: '#F43F5E',
   lactate: '#7C3AED',
   cadence: '#0EA5E9',
-  altitude: '#94A3B8',
-  default: '#475569',
+  altitude: 'var(--lc-slate-400)',
+  default: 'var(--lc-slate-600)',
 };
 
 function fmt(value, decimals = 0) {
@@ -259,7 +259,7 @@ export default function InteractiveChart({
                 y={PAD.top}
                 width={Math.max(0, Math.min(x + w, W - PAD.right) - Math.max(PAD.left, x))}
                 height={plotH}
-                fill={b.hard ? '#F97316' : '#94A3B8'}
+                fill={b.hard ? '#F97316' : 'var(--lc-slate-400)'}
                 opacity={b.number % 2 ? 0.07 : 0.03}
               />
               {w > 26 ? (
@@ -267,7 +267,7 @@ export default function InteractiveChart({
                   x={Math.max(PAD.left, x) + 3}
                   y={PAD.top + 9}
                   fontSize="9"
-                  fill="#94A3B8"
+                  fill="var(--lc-slate-400)"
                   fontWeight="700"
                 >
                   {b.number}
@@ -282,8 +282,8 @@ export default function InteractiveChart({
           const y = PAD.top + (1 - (t - primary.min) / ySpan) * plotH;
           return (
             <g key={t}>
-              <line x1={PAD.left} y1={y} x2={W - PAD.right} y2={y} stroke="#E5E7EB" strokeWidth="0.5" />
-              <text x={PAD.left - 4} y={y + 3} fontSize="9" fill="#9CA3AF" textAnchor="end">
+              <line x1={PAD.left} y1={y} x2={W - PAD.right} y2={y} stroke="var(--lc-line-200)" strokeWidth="0.5" />
+              <text x={PAD.left - 4} y={y + 3} fontSize="9" fill="var(--lc-text-400)" textAnchor="end">
                 {fmt(t, primary.decimals ?? 0)}
               </text>
             </g>
@@ -308,16 +308,16 @@ export default function InteractiveChart({
             y1={PAD.top}
             x2={PAD.left + cursor * plotW}
             y2={PAD.top + plotH}
-            stroke="#111827"
+            stroke="var(--lc-text-900)"
             strokeWidth="0.6"
             strokeDasharray="2 2"
           />
         ) : null}
 
-        <text x={PAD.left} y={H - 5} fontSize="9" fill="#9CA3AF">
+        <text x={PAD.left} y={H - 5} fontSize="9" fill="var(--lc-text-400)">
           {xFormat(windowToDomain(win, 0, domain))}
         </text>
-        <text x={W - PAD.right} y={H - 5} fontSize="9" fill="#9CA3AF" textAnchor="end">
+        <text x={W - PAD.right} y={H - 5} fontSize="9" fill="var(--lc-text-400)" textAnchor="end">
           {xFormat(windowToDomain(win, 1, domain))}
         </text>
       </svg>

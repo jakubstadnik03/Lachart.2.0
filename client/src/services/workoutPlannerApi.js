@@ -42,18 +42,25 @@ export const getWorkoutTemplate = async (id) => {
   return data;
 };
 
+// A list fetched a moment ago would otherwise come back from the GET cache
+// without the template just saved, and the Templates tab would miss it.
+const dropTemplateCache = () => clearGetCacheMatching(`${BASE}/templates`);
+
 export const createWorkoutTemplate = async (payload) => {
   const { data } = await api.post(`${BASE}/templates`, payload);
+  dropTemplateCache();
   return data;
 };
 
 export const updateWorkoutTemplate = async (id, payload) => {
   const { data } = await api.put(`${BASE}/templates/${id}`, payload);
+  dropTemplateCache();
   return data;
 };
 
 export const deleteWorkoutTemplate = async (id) => {
   const { data } = await api.delete(`${BASE}/templates/${id}`);
+  dropTemplateCache();
   return data;
 };
 

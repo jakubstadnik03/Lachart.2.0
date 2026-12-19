@@ -317,7 +317,12 @@
     "trainingOverview": "Přehled tréninku",
     "loadingStrava": "Načítám data ze Stravy…",
     "loadStrava": "Načíst podrobná data ze Stravy",
-    "compareWithPast": "Porovnat s dřívějšími tréninky"
+    "compareWithPast": "Porovnat s dřívějšími tréninky",
+    "saveTemplate": {
+      "button": "Uložit jako šablonu",
+      "saved": "Uloženo mezi šablony",
+      "failed": "Šablonu se nepodařilo uložit"
+    }
   },
   "editor": {
     "errors": {

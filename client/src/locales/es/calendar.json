@@ -299,7 +299,12 @@
     "trainingOverview": "Resumen del entrenamiento",
     "loadingStrava": "Cargando datos de Strava…",
     "loadStrava": "Cargar datos detallados de Strava",
-    "compareWithPast": "Comparar con sesiones anteriores"
+    "compareWithPast": "Comparar con sesiones anteriores",
+    "saveTemplate": {
+      "button": "Guardar como plantilla",
+      "saved": "Guardada en tus plantillas",
+      "failed": "No se pudo guardar la plantilla"
+    }
   },
   "editor": {
     "errors": {

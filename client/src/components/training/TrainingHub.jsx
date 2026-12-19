@@ -41,14 +41,14 @@ const GROUPS_SHOWN = 8;
 const ONE_OFFS_SHOWN = 6;
 
 const C = {
-  ink: '#0A0E1A', muted: '#6B7280', faint: '#9CA3AF', accent: '#5E6590',
-  good: '#16A34A', goodBg: '#ECFDF3', warn: '#B45309', warnBg: '#FFFBEB', la: '#7C3AED', laBg: '#F3E8FF',
+  ink: 'var(--lc-ink)', muted: 'var(--lc-text-500)', faint: 'var(--lc-text-400)', accent: 'var(--lc-brand-ink)',
+  good: '#16A34A', goodBg: 'var(--lc-green-tint-4)', warn: 'var(--lc-amber-ink)', warnBg: 'var(--lc-amber-tint)', la: '#7C3AED', laBg: 'var(--lc-purple-tint)',
 };
 const glass = {
-  background: 'rgba(255,255,255,.65)',
+  background: 'rgba(var(--lc-glass-rgb),.65)',
   backdropFilter: 'blur(22px) saturate(170%)', WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-  border: '1px solid rgba(255,255,255,.7)',
-  boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+  border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+  boxShadow: 'var(--lc-card-shadow)',
   borderRadius: 18,
 };
 const tap = { cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' };
@@ -124,7 +124,7 @@ function why(group, fmt) {
 
 function Chip({ chip }) {
   if (!chip) return null;
-  const tone = chip.tone === 'better' ? [C.good, C.goodBg] : chip.tone === 'worse' ? [C.warn, C.warnBg] : [C.muted, '#F3F4F6'];
+  const tone = chip.tone === 'better' ? [C.good, C.goodBg] : chip.tone === 'worse' ? [C.warn, C.warnBg] : [C.muted, 'var(--lc-fill-100)'];
   return (
     <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 999, whiteSpace: 'nowrap', color: tone[0], background: tone[1] }}>
       {chip.text}
@@ -171,7 +171,7 @@ function Row({ s, onOpen, right, sub, id, highlight = false }) {
     <button id={id} type="button" onClick={onOpen} style={{
       ...tap, display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left',
       padding: '11px 14px', border: 'none', borderBottom: '1px solid rgba(15,23,42,.06)', color: C.ink,
-      background: highlight ? 'rgba(94,101,144,.12)' : 'transparent', transition: 'background .3s',
+      background: highlight ? 'rgba(var(--lc-brand2-rgb),.12)' : 'transparent', transition: 'background .3s',
     }}>
       <Dot sport={s.sport} />
       <div style={{ minWidth: 0, flex: 1 }}>
@@ -179,7 +179,7 @@ function Row({ s, onOpen, right, sub, id, highlight = false }) {
         <div style={{ fontSize: 12, color: C.muted, marginTop: 1 }}>{sub || shortDate(s.date)}</div>
       </div>
       {right}
-      <span style={{ color: '#C4C7D4', fontSize: 18 }}>›</span>
+      <span style={{ color: 'var(--lc-line-indigo)', fontSize: 18 }}>›</span>
     </button>
   );
 }
@@ -210,7 +210,7 @@ function GroupChart({ group, metric, fmt, picked = null, onPick = null }) {
       </defs>
       {[min, (min + max) / 2, max].map((v) => (
         <g key={v}>
-          <line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="#E9EBF1" />
+          <line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="var(--lc-line-soft)" />
           <text x={L - 6} y={Y(v) + 4} fontSize="10" textAnchor="end" fill={C.faint}>{lab(v)}</text>
         </g>
       ))}
@@ -222,7 +222,7 @@ function GroupChart({ group, metric, fmt, picked = null, onPick = null }) {
           <g key={i} onClick={onPick ? () => onPick(i) : undefined} style={onPick ? { cursor: 'pointer' } : undefined}>
             {on && <line x1={X(i)} x2={X(i)} y1={T} y2={H - B} stroke={col} strokeOpacity=".25" strokeDasharray="3 3" />}
             <circle cx={X(i)} cy={Y(v)} r={on ? 6 : k === pts.length - 1 ? 4.5 : 3}
-              fill={on || k === pts.length - 1 ? col : '#fff'} stroke={col} strokeWidth="2" />
+              fill={on || k === pts.length - 1 ? col : 'var(--lc-surface)'} stroke={col} strokeWidth="2" />
             {/* A finger-sized target around a 3 px dot. */}
             {onPick && <circle cx={X(i)} cy={Y(v)} r="16" fill="transparent" />}
           </g>
@@ -302,7 +302,7 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
     intervalType: l.type || undefined,
   }));
   const stat = (k, v, color) => (
-    <div style={{ background: '#fff', borderRadius: 12, padding: '9px 10px', border: '1px solid #EEF0F4', minWidth: 0 }}>
+    <div style={{ background: 'var(--lc-surface)', borderRadius: 12, padding: '9px 10px', border: '1px solid var(--lc-page-a)', minWidth: 0 }}>
       <div style={{ fontSize: 10.5, fontWeight: 700, color: C.faint, textTransform: 'uppercase', letterSpacing: '.05em' }}>{k}</div>
       <div style={{ fontSize: 16, fontWeight: 800, marginTop: 2, color: color || C.ink, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v}</div>
     </div>
@@ -320,11 +320,11 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
         style={{
         overscrollBehaviorY: 'none',
         position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '88vh', overflowY: 'auto',
-        background: '#F7F8FB', borderRadius: '22px 22px 0 0', padding: '8px 16px calc(24px + env(safe-area-inset-bottom))',
+        background: 'var(--lc-fill-soft-5)', borderRadius: '22px 22px 0 0', padding: '8px 16px calc(24px + env(safe-area-inset-bottom))',
         fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif', color: C.ink,
         animation: 'thSheetIn .28s cubic-bezier(.2,.8,.2,1)', boxSizing: 'border-box',
       }}>
-        <div style={{ width: 38, height: 5, borderRadius: 3, background: '#D1D5DB', margin: '0 auto 12px' }} />
+        <div style={{ width: 38, height: 5, borderRadius: 3, background: 'var(--lc-line-300)', margin: '0 auto 12px' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Dot sport={s.sport} size={10} />
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -334,7 +334,7 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
               {group?.shape ? ` · ${group.shape}` : ''}
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label={tr('close')} style={{ ...tap, width: 30, height: 30, borderRadius: 15, border: 'none', background: 'rgba(94,101,144,.1)', color: C.accent, fontSize: 14 }}>✕</button>
+          <button type="button" onClick={onClose} aria-label={tr('close')} style={{ ...tap, width: 30, height: 30, borderRadius: 15, border: 'none', background: 'rgba(var(--lc-brand2-rgb),.1)', color: C.accent, fontSize: 14 }}>✕</button>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginTop: 12 }}>
@@ -349,18 +349,18 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
         {group && group.sessions.length > 1 && (
           <button type="button" onClick={onOpenGroup} style={{
             ...tap, display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', marginTop: 12,
-            padding: '12px 14px', background: '#fff', borderRadius: 14, border: '1px solid #EEF0F4', fontSize: 13, color: '#374151',
+            padding: '12px 14px', background: 'var(--lc-surface)', borderRadius: 14, border: '1px solid var(--lc-page-a)', fontSize: 13, color: 'var(--lc-text-700)',
           }}>
             <span style={{ flex: 1 }}>
               <Trans i18nKey="training:hub.partOf" values={{ label: group.label, n: group.sessions.length }} components={{ 0: <b style={{ color: C.ink }} /> }} />{' '}
               {rank === 1 ? <b style={{ color: C.good }}>{tr('hub.bestOne')}</b> : rank > 0 ? tr('hub.rank', { rank, n: group.sessions.length }) : ''}
             </span>
-            <span style={{ color: '#C4C7D4', fontSize: 18 }}>›</span>
+            <span style={{ color: 'var(--lc-line-indigo)', fontSize: 18 }}>›</span>
           </button>
         )}
 
         {laps.length >= 2 && (
-          <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #EEF0F4', marginTop: 12, padding: '12px 0 6px', overflow: 'hidden' }}>
+          <div style={{ background: 'var(--lc-surface)', borderRadius: 14, border: '1px solid var(--lc-page-a)', marginTop: 12, padding: '12px 0 6px', overflow: 'hidden' }}>
             <Suspense fallback={<div style={{ height: 232 }} />}>
               <LapChart
                 laps={chartLaps}
@@ -379,7 +379,7 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
         )}
 
         {laps.length >= 2 && (
-          <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #EEF0F4', marginTop: 12, overflow: 'hidden' }}>
+          <div style={{ background: 'var(--lc-surface)', borderRadius: 14, border: '1px solid var(--lc-page-a)', marginTop: 12, overflow: 'hidden' }}>
             <div style={lapRowStyle(true)}>
               <span>{tr('lap')}</span><span>{s.sport === 'bike' ? tr('power') : tr('pace')}</span><span>{tr('dist')}</span><span>{tr('time')}</span><span>{tr('hr')}</span><span>{tr('la')}</span>
             </div>
@@ -389,7 +389,7 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
                 <div key={k} onClick={() => setPicked(k)} style={{
                   ...lapRowStyle(false), ...tap,
                   fontWeight: isWork ? 600 : 400, color: isWork ? C.ink : C.faint,
-                  background: picked === k ? '#EEF0FA' : 'transparent',
+                  background: picked === k ? 'var(--lc-brand-tint-2)' : 'transparent',
                 }}>
                   <span>{k + 1}</span>
                   <span>{fmt(l.num, s.sport, true)}</span>
@@ -407,10 +407,10 @@ function SessionSheet({ s, group, onClose, onOpenFull, onAddLactate, onOpenGroup
         )}
 
         <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-          <button type="button" onClick={() => onAddLactate(s.raw)} style={{ ...tap, flex: 1, padding: 12, borderRadius: 13, border: 'none', background: 'rgba(94,101,144,.1)', color: C.accent, fontSize: 14, fontWeight: 700 }}>
+          <button type="button" onClick={() => onAddLactate(s.raw)} style={{ ...tap, flex: 1, padding: 12, borderRadius: 13, border: 'none', background: 'rgba(var(--lc-brand2-rgb),.1)', color: C.accent, fontSize: 14, fontWeight: 700 }}>
             {s.summary.lactate != null ? tr('editLactate') : tr('addLactate')}
           </button>
-          <button type="button" onClick={() => onOpenFull(s.raw)} style={{ ...tap, flex: 1, padding: 12, borderRadius: 13, border: 'none', background: C.accent, color: '#fff', fontSize: 14, fontWeight: 700 }}>
+          <button type="button" onClick={() => onOpenFull(s.raw)} style={{ ...tap, flex: 1, padding: 12, borderRadius: 13, border: 'none', background: '#5E6590', color: '#fff', fontSize: 14, fontWeight: 700 }}>
             {tr('openFull')}
           </button>
         </div>
@@ -425,7 +425,7 @@ const lapRowStyle = (head) => ({
   padding: head ? '8px 12px' : '9px 12px', fontSize: head ? 10.5 : 13,
   fontWeight: head ? 700 : 400, color: head ? C.faint : C.ink,
   textTransform: head ? 'uppercase' : 'none', letterSpacing: head ? '.05em' : 0,
-  background: head ? '#FAFAFC' : 'transparent', borderBottom: '1px solid #F1F2F5',
+  background: head ? 'var(--lc-fill-soft-6)' : 'transparent', borderBottom: '1px solid var(--lc-fill-soft-3)',
   fontVariantNumeric: 'tabular-nums',
 });
 
@@ -500,7 +500,7 @@ function GroupDetail({ group, onBack, onOpenSession, fmt }) {
       <div style={{ ...glass, padding: '14px 16px' }}>
         <Chip chip={trendChip(group.trend, group.sport)} />
         <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.35, marginTop: group.trend ? 8 : 0 }}>{verdict(group, fmt)}</div>
-        {whyText && <div style={{ fontSize: 13, color: '#4B5563', marginTop: 6, lineHeight: 1.45 }}>{whyText}</div>}
+        {whyText && <div style={{ fontSize: 13, color: 'var(--lc-text-600)', marginTop: 6, lineHeight: 1.45 }}>{whyText}</div>}
       </div>
 
       {/* Pinned: the chart stays on screen while the session list scrolls under it. */}
@@ -512,7 +512,7 @@ function GroupDetail({ group, onBack, onOpenSession, fmt }) {
         <div style={{ display: 'flex', gap: 6, marginBottom: 6, flexWrap: 'wrap' }}>
           {tabs.map(([k, l]) => (
             <button key={k} type="button" onClick={() => setMetric(k)} style={{
-              ...tap, border: `1px solid ${metric === k ? C.accent : '#E5E7EB'}`, background: metric === k ? C.accent : '#fff',
+              ...tap, border: `1px solid ${metric === k ? C.accent : 'var(--lc-line-200)'}`, background: metric === k ? '#5E6590' : 'var(--lc-surface)',
               color: metric === k ? '#fff' : C.muted, borderRadius: 999, padding: '5px 11px', fontSize: 12, fontWeight: 600,
             }}>{l}</button>
           ))}
@@ -709,7 +709,7 @@ export default function TrainingHub({
           </div>
         ) : pending ? (
           <div style={{ marginTop: 10 }}>
-            <div aria-label={tr('hub.readingLapsAria')} style={{ height: 22, width: 92, borderRadius: 6, background: 'rgba(118,126,181,.14)', animation: 'thPulse 1.2s ease-in-out infinite alternate' }} />
+            <div aria-label={tr('hub.readingLapsAria')} style={{ height: 22, width: 92, borderRadius: 6, background: 'rgba(var(--lc-brand-rgb),.14)', animation: 'thPulse 1.2s ease-in-out infinite alternate' }} />
             <div style={{ fontSize: 11, color: C.faint, marginTop: 4 }}>{tr('hub.readingLaps')}</div>
           </div>
         ) : shownValue ? (
@@ -739,7 +739,7 @@ export default function TrainingHub({
 
       {/* search */}
       <div style={{ position: 'relative' }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E93A8" strokeWidth="2.4" strokeLinecap="round"
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--lc-muted-indigo-2)" strokeWidth="2.4" strokeLinecap="round"
           style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }}>
           <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
         </svg>
@@ -753,24 +753,24 @@ export default function TrainingHub({
           autoCorrect="off"
           spellCheck={false}
           style={{
-            width: '100%', boxSizing: 'border-box', border: 'none', borderRadius: 12, background: 'rgba(118,126,181,.12)',
+            width: '100%', boxSizing: 'border-box', border: 'none', borderRadius: 12, background: 'rgba(var(--lc-brand-rgb),.12)',
             padding: '10px 34px', fontSize: 16, color: C.ink, outline: 'none', fontFamily: 'inherit',
           }}
         />
         {query && (
           <button type="button" aria-label={tr('clear')} onClick={() => setQuery('')} style={{
             ...tap, position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 20, height: 20,
-            borderRadius: 10, border: 'none', background: '#A3A8BF', color: '#fff', fontSize: 11, lineHeight: '20px', padding: 0,
+            borderRadius: 10, border: 'none', background: 'var(--lc-muted-indigo-3)', color: '#fff', fontSize: 11, lineHeight: '20px', padding: 0,
           }}>✕</button>
         )}
       </div>
 
       {/* sport */}
-      <div style={{ display: 'flex', background: 'rgba(118,126,181,.12)', borderRadius: 12, padding: 3, gap: 2 }}>
+      <div style={{ display: 'flex', background: 'rgba(var(--lc-brand-rgb),.12)', borderRadius: 12, padding: 3, gap: 2 }}>
         {[['all', tr('all')], ['run', tr('planner:sports.run')], ['bike', tr('planner:sports.bike')], ['swim', tr('planner:sports.swim')]].map(([k, l]) => (
           <button key={k} type="button" onClick={() => onSport(k)} style={{
             ...tap, flex: 1, border: 'none', padding: '8px 0', borderRadius: 9, fontSize: 13, fontWeight: 600,
-            background: sport === k ? '#fff' : 'transparent', color: sport === k ? C.ink : C.muted,
+            background: sport === k ? 'var(--lc-surface)' : 'transparent', color: sport === k ? C.ink : C.muted,
             boxShadow: sport === k ? '0 1px 3px rgba(0,0,0,.08)' : 'none',
           }}>{l}</button>
         ))}
@@ -785,8 +785,8 @@ export default function TrainingHub({
               <button key={c.id} type="button" onClick={() => onCategory(c.id)} style={{
                 ...tap, flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6,
                 padding: '6px 11px', borderRadius: 999, fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap',
-                border: `1px solid ${on ? c.color : 'rgba(118,126,181,.18)'}`,
-                background: on ? `${c.color}22` : 'rgba(255,255,255,.6)', color: on ? C.ink : C.muted,
+                border: `1px solid ${on ? c.color : 'rgba(var(--lc-brand-rgb),.18)'}`,
+                background: on ? `${c.color}22` : 'rgba(var(--lc-glass-rgb),.6)', color: on ? C.ink : C.muted,
               }}>
                 <span style={{ width: 7, height: 7, borderRadius: 4, background: c.color }} />
                 {c.label}
@@ -839,7 +839,7 @@ export default function TrainingHub({
           )}
 
           {categoryCompared.length === 0 && active.length > 0 && !headlineSettling && (
-            <div style={{ ...glass, padding: '13px 16px', fontSize: 13, color: '#374151', lineHeight: 1.45 }}>
+            <div style={{ ...glass, padding: '13px 16px', fontSize: 13, color: 'var(--lc-text-700)', lineHeight: 1.45 }}>
               {/* Says which groups it counts: the list below shows every
                   session repeated twice, this only the ones done three times
                   or more, the latest within three months — "1 of 1" above a
@@ -855,7 +855,7 @@ export default function TrainingHub({
             <div style={{ ...glass, overflow: 'hidden' }}>
               <button type="button" onClick={() => setShowLactate((v) => !v)} style={{
                 ...tap, display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '11px 14px',
-                background: 'transparent', border: 'none', textAlign: 'left', fontSize: 13, color: '#374151',
+                background: 'transparent', border: 'none', textAlign: 'left', fontSize: 13, color: 'var(--lc-text-700)',
               }}>
                 <span style={{ width: 8, height: 8, borderRadius: 4, background: C.la }} />
                 <span style={{ flex: 1 }}><Trans i18nKey="training:hub.canTake" count={lactateReady.length} components={{ 0: <b style={{ color: C.ink }} /> }} /></span>

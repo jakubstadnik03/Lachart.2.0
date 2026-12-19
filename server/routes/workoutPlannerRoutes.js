@@ -8,6 +8,8 @@ const express    = require('express');
 const router     = express.Router();
 const verifyToken = require('../middleware/verifyToken');
 const WorkoutTemplate = require('../models/WorkoutTemplate');
+
+const TEMPLATE_DIFFICULTIES = ['easy', 'moderate', 'hard'];
 const PlannedWorkout  = require('../models/PlannedWorkout');
 const DayPlan         = require('../models/DayPlan');
 const CalendarPeriod  = require('../models/CalendarPeriod');
@@ -148,10 +150,11 @@ router.post('/templates', verifyToken, requirePlanWorkouts, async (req, res) => 
   try {
     const { name, sport, description, comment, tags, steps, isPublic } = req.body;
     if (!name || !sport) return res.status(400).json({ error: 'name and sport are required' });
+    const difficulty = TEMPLATE_DIFFICULTIES.includes(req.body.difficulty) ? req.body.difficulty : undefined;
 
     const tpl = await WorkoutTemplate.create({
       createdBy:   String(req.user.userId),
-      name, sport, description, comment, tags, steps,
+      name, sport, description, comment, tags, steps, difficulty,
       isPublic:    Boolean(isPublic),
     });
     res.status(201).json(tpl);
@@ -176,6 +179,9 @@ router.put('/templates/:id', verifyToken, requirePlanWorkouts, async (req, res) 
     if (comment !== undefined) tpl.comment = comment;
     if (tags)        tpl.tags        = tags;
     if (steps)       tpl.steps       = steps;
+    if (req.body.difficulty !== undefined) {
+      tpl.difficulty = TEMPLATE_DIFFICULTIES.includes(req.body.difficulty) ? req.body.difficulty : undefined;
+    }
     if (isPublic !== undefined) tpl.isPublic = Boolean(isPublic);
     await tpl.save();
     res.json(tpl);

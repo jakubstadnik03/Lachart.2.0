@@ -148,7 +148,7 @@ function PeakSegmentChart({ records, startIndex, endIndex, metric, color }) {
     <div className="rounded-xl border border-gray-200 bg-white p-2 overflow-x-auto">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-md mx-auto block" style={{ minWidth: 260 }}>
         <rect x={x0} y={pad.t} width={Math.max(2, x1 - x0)} height={innerH} fill={color} fillOpacity="0.18" rx={2} />
-        <polyline points={linePts.join(' ')} fill="none" stroke="#e2e8f0" strokeWidth="1.5" />
+        <polyline points={linePts.join(' ')} fill="none" stroke="var(--lc-slate-200)" strokeWidth="1.5" />
         {segPts.length > 1 && (
           <polyline points={segPts.join(' ')} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
         )}
@@ -316,8 +316,8 @@ function PeakCurveSection({
           {/* Y-axis */}
           {yTicks.map((t, i) => (
             <g key={i}>
-              <line x1={pad.l} y1={t.y} x2={W - pad.r} y2={t.y} stroke="#f1f5f9" strokeWidth="1" />
-              <text x={pad.l - 4} y={t.y + 4} textAnchor="end" fontSize="9" fill="#94a3b8" fontFamily="system-ui">
+              <line x1={pad.l} y1={t.y} x2={W - pad.r} y2={t.y} stroke="var(--lc-slate-100)" strokeWidth="1" />
+              <text x={pad.l - 4} y={t.y + 4} textAnchor="end" fontSize="9" fill="var(--lc-slate-400)" fontFamily="system-ui">
                 {formatTick(t.val)}
               </text>
             </g>
@@ -326,7 +326,7 @@ function PeakCurveSection({
             x={10}
             y={pad.t + innerH / 2}
             fontSize="8"
-            fill="#94a3b8"
+            fill="var(--lc-slate-400)"
             fontFamily="system-ui"
             fontWeight="600"
             transform={`rotate(-90, 10, ${pad.t + innerH / 2})`}
@@ -362,7 +362,7 @@ function PeakCurveSection({
           {xTickLabels.map((t) => {
             const x = pad.l + ((logT(t.s) - tMin) / tSpan) * innerW;
             return (
-              <text key={t.s} x={x} y={H - 6} textAnchor="middle" fontSize="9" fill="#94a3b8" fontFamily="system-ui">
+              <text key={t.s} x={x} y={H - 6} textAnchor="middle" fontSize="9" fill="var(--lc-slate-400)" fontFamily="system-ui">
                 {t.label}
               </text>
             );

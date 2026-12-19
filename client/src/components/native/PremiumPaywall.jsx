@@ -15,6 +15,7 @@ import StorePurchaseFooter, { StorePriceBlock, storeButtonLabel } from '../Store
 import { PremiumButton, PREMIUM_DEEP, PREMIUM_GRADIENT } from '../PremiumButton';
 import { useTranslation } from '../../i18n';
 import Trans from '../../i18n/Trans';
+import { applyStatusBar } from '../../utils/themeMode';
 
 const BENEFITS = {
   pro: [
@@ -95,7 +96,7 @@ export default function PremiumPaywall() {
     import('@capacitor/status-bar')
       .then(({ StatusBar, Style }) => { sb = { StatusBar, Style }; return StatusBar.setStyle({ style: Style.Dark }); })
       .catch(() => {});
-    return () => { if (sb) sb.StatusBar.setStyle({ style: sb.Style.Light }).catch(() => {}); };
+    return () => { if (sb) applyStatusBar(); };
   }, [open]);
 
   if (!open) return null;

@@ -13,12 +13,18 @@ import Trans from '../../i18n/Trans';
 export default function SaveTemplateDialog({
   initialName = '', initialCategory = '', initialDescription = '', initialComment = '',
   categories = [], saving = false, onSave, onClose,
+  // Saving from a finished activity also files the template by difficulty and
+  // lets the sport be corrected; the plan modal knows both and passes neither.
+  initialDifficulty = null, difficulties = [], initialSport = '', sportOptions = [],
+  note = null,
 }) {
   const { t } = useTranslation('planner');
   const [name, setName] = useState(initialName);
   const [category, setCategory] = useState(initialCategory || '');
   const [description, setDescription] = useState(initialDescription || '');
   const [comment, setComment] = useState(initialComment || '');
+  const [difficulty, setDifficulty] = useState(initialDifficulty || '');
+  const [sport, setSport] = useState(initialSport || '');
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
@@ -29,7 +35,11 @@ export default function SaveTemplateDialog({
   const submit = (e) => {
     e?.preventDefault?.();
     if (!name.trim() || saving) return;
-    onSave?.({ name: name.trim(), category: category || '', description: description.trim(), comment: comment.trim() });
+    onSave?.({
+      name: name.trim(), category: category || '', description: description.trim(), comment: comment.trim(),
+      ...(difficulties.length ? { difficulty: difficulty || '' } : {}),
+      ...(sportOptions.length ? { sport: sport || initialSport } : {}),
+    });
   };
 
   const field = 'w-full text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 outline-none focus:border-primary/40 focus:ring-2 focus:ring-primary/20';
@@ -44,7 +54,7 @@ export default function SaveTemplateDialog({
       aria-label={t('saveTemplate.title')}
     >
       <form
-        className="w-full max-w-sm rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200"
+        className="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200"
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
       >
@@ -60,6 +70,33 @@ export default function SaveTemplateDialog({
             <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">{t('common:people.name')}</span>
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t('saveTemplate.namePlaceholder')} className={field} />
           </label>
+          {sportOptions.length > 0 && (
+            <label className="block">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">{t('saveTemplate.sport')}</span>
+              <select value={sport} onChange={(e) => setSport(e.target.value)} className={field}>
+                {sportOptions.map((s) => <option key={s} value={s}>{t(`sports.${s}`)}</option>)}
+              </select>
+            </label>
+          )}
+          {difficulties.length > 0 && (
+            <div>
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">{t('saveTemplate.difficulty')}</span>
+              <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t('saveTemplate.difficulty')}>
+                {difficulties.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    role="radio"
+                    aria-checked={difficulty === d}
+                    onClick={() => setDifficulty(difficulty === d ? '' : d)}
+                    className={`px-2 py-2 rounded-xl border text-xs font-semibold ${difficulty === d ? 'border-primary bg-primary/10 text-primary' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    {t(`saveTemplate.difficulties.${d}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <label className="block">
             <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">{t('saveTemplate.category')}</span>
             <select value={category} onChange={(e) => setCategory(e.target.value)} className={field}>
@@ -89,6 +126,7 @@ export default function SaveTemplateDialog({
             />
           </label>
         </div>
+        {note && <p className="px-4 pb-2 text-[11px] text-slate-500">{note}</p>}
         <div className="px-4 pb-4 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">{t('common:actions.cancel')}</button>
           <button type="submit" disabled={!name.trim() || saving} className="px-3 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:opacity-90 disabled:opacity-40">

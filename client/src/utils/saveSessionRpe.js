@@ -6,6 +6,7 @@
  * shouldn't have to know which; they have an activity and a number.
  */
 import { updateFitTraining, updateStravaActivity, updateTraining } from '../services/api';
+import { haptic } from './haptics';
 
 /** Mirrors the kind detection the dashboard uses when routing to a detail page. */
 export function detectActivityKind(activity) {
@@ -37,8 +38,11 @@ export async function saveSessionRpe(activity, rpe, athleteId = null) {
   const { kind, id } = detectActivityKind(activity);
   if (!kind || !id) throw new Error('Unknown activity type');
 
-  if (kind === 'fit') return updateFitTraining(id, { rpe: value });
-  if (kind === 'strava') return updateStravaActivity(id, { rpe: value }, athleteId);
+  let res;
+  if (kind === 'fit') res = await updateFitTraining(id, { rpe: value });
+  else if (kind === 'strava') res = await updateStravaActivity(id, { rpe: value }, athleteId);
   // Manual trainings store it capitalised, matching the per-interval field.
-  return updateTraining(id, { RPE: value });
+  else res = await updateTraining(id, { RPE: value });
+  haptic('success');
+  return res;
 }

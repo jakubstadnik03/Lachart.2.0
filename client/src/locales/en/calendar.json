@@ -299,7 +299,12 @@
     "trainingOverview": "Training Overview",
     "loadingStrava": "Loading Strava data…",
     "loadStrava": "Load detailed Strava data",
-    "compareWithPast": "Compare with past sessions"
+    "compareWithPast": "Compare with past sessions",
+    "saveTemplate": {
+      "button": "Save as template",
+      "saved": "Saved to your templates",
+      "failed": "Could not save the template"
+    }
   },
   "editor": {
     "errors": {

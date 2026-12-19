@@ -58,7 +58,7 @@ const METRIC_LABELS = {
 };
 
 // ── Interval-type colour coding (mirrors CalendarView heuristic) ──
-const LAP_TYPE_COLORS = { warmup: '#fbbf24', work: '#767EB5', recovery: '#6ee7b7', cooldown: '#38bdf8', rest: '#d1d5db' };
+const LAP_TYPE_COLORS = { warmup: '#fbbf24', work: 'var(--lc-brand-ink-2)', recovery: '#6ee7b7', cooldown: '#38bdf8', rest: 'var(--lc-line-300)' };
 
 function detectLapTypeLocal(lap, index, total) {
   const it = lap?.intervalType;
@@ -278,7 +278,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
               const lapNumber = lap?.lapNumber ?? (index + 1);
               const isSelected = effectiveSelectedLap != null && String(lapNumber) === String(effectiveSelectedLap);
               const lapType = detectLapTypeLocal(lap, index, uniqueLaps.length);
-              const lapTypeColor = LAP_TYPE_COLORS[lapType] || '#d1d5db';
+              const lapTypeColor = LAP_TYPE_COLORS[lapType] || 'var(--lc-line-300)';
               const time = formatDuration(lap.moving_time || lap.totalTimerTime || lap.totalElapsedTime || lap.elapsed_time);
               const distanceMeters =
                 lap.totalDistance ?? lap.total_distance ?? lap.distance ?? lap.distanceMeters ?? lap.distance_meters ?? 0;
@@ -328,7 +328,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
                         ? 'bg-primary/5'
                         : 'active:bg-gray-50'
                   }`}
-                  style={{ WebkitTapHighlightColor: 'transparent', borderLeft: `4px solid ${isSelected ? 'var(--color-primary, #767EB5)' : lapTypeColor}` }}
+                  style={{ WebkitTapHighlightColor: 'transparent', borderLeft: `4px solid ${isSelected ? 'var(--color-primary, var(--lc-brand-ink-2))' : lapTypeColor}` }}
                 >
                   {/* Lap number + type dot */}
                   <div className="w-8 shrink-0 text-center">
@@ -493,7 +493,7 @@ const LapsTable = ({ training, onUpdate, user, selectedLapNumber = null, onSelec
               const lapNumber = lap?.lapNumber ?? (index + 1);
               const isSelected = effectiveSelectedLap != null && String(lapNumber) === String(effectiveSelectedLap);
               const lapType = detectLapTypeLocal(lap, index, uniqueLaps.length);
-              const lapTypeColor = LAP_TYPE_COLORS[lapType] || '#d1d5db';
+              const lapTypeColor = LAP_TYPE_COLORS[lapType] || 'var(--lc-line-300)';
 
               const distanceMeters =
                 lap.totalDistance ??

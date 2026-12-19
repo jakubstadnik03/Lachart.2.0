@@ -20,6 +20,7 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
+import { resolveThemeColors } from '../../utils/themeColors';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
@@ -30,7 +31,7 @@ ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, 
  * radar used to be green and the comparison red — two colours that mean
  * nothing here and clash with every sport chip on the same screen.
  */
-const RADAR_REF = { line: '#94a3b8', fill: 'rgba(148,163,184,0.12)' };
+const RADAR_REF = { line: 'var(--lc-slate-400)', fill: 'rgba(148,163,184,0.12)' };
 const radarSportColor = (s) => SPORT_ICON_COLORS[s] || SPORT_ICON_COLORS.other;
 const withAlpha = (hex, a) => {
   const h = String(hex).replace('#', '');
@@ -744,11 +745,11 @@ export default function SpiderChart({
           font: { size: 9 },
           callback: v => v + '%',
           backdropPadding: 0,
-          color: '#9ca3af',
+          color: 'var(--lc-text-400)',
         },
         pointLabels: {
           font: { size: 11, weight: '600' },
-          color: '#374151',
+          color: 'var(--lc-text-700)',
           padding: 4,
           // The polygon is normalised against the athlete's own best, so on its
           // own it is the same shape for everyone. The numbers are the content;
@@ -772,12 +773,12 @@ export default function SpiderChart({
       tooltip: {
         mode: 'index',
         intersect: false,
-        backgroundColor: 'rgba(255,255,255,0.97)',
-        titleColor: '#111827',
+        backgroundColor: 'rgba(var(--lc-glass-rgb),0.97)',
+        titleColor: 'var(--lc-text-900)',
         titleFont: { weight: '700', size: 12 },
-        bodyColor: '#374151',
+        bodyColor: 'var(--lc-text-700)',
         bodyFont: { size: 12 },
-        borderColor: '#e5e7eb',
+        borderColor: 'var(--lc-line-200)',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 10,
@@ -1184,7 +1185,7 @@ export default function SpiderChart({
             )}
             <div className="w-full relative mt-2" style={{ height: '280px' }}>
               {chartData && (
-                <Radar data={chartData} options={chartOptions} />
+                <Radar data={resolveThemeColors(chartData)} options={resolveThemeColors(chartOptions)} />
               )}
               {(!chartData && comparePeriod === 'monthly' && selectedMonths.length === 0) && (
                 <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">

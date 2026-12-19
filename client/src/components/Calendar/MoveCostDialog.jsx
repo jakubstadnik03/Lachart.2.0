@@ -21,13 +21,13 @@ import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
 
 const SEVERITY = {
-  high: { accent: '#B91C1C', bg: '#FEF2F2', border: '#FECACA', ctaKey: 'moveCost.moveAnyway' },
-  medium: { accent: '#B45309', bg: '#FFFBEB', border: '#FDE68A', ctaKey: 'moveCost.move' },
-  low: { accent: '#475569', bg: '#F8FAFC', border: '#E2E8F0', ctaKey: 'moveCost.move' },
-  none: { accent: '#047857', bg: '#ECFDF5', border: '#A7F3D0', ctaKey: 'moveCost.move' },
+  high: { accent: 'var(--lc-red-ink)', bg: 'var(--lc-red-tint)', border: 'var(--lc-red-line)', ctaKey: 'moveCost.moveAnyway' },
+  medium: { accent: 'var(--lc-amber-ink)', bg: 'var(--lc-amber-tint)', border: 'var(--lc-amber-line)', ctaKey: 'moveCost.move' },
+  low: { accent: 'var(--lc-slate-600)', bg: 'var(--lc-slate-50)', border: 'var(--lc-slate-200)', ctaKey: 'moveCost.move' },
+  none: { accent: 'var(--lc-green-ink)', bg: 'var(--lc-green-tint)', border: '#A7F3D0', ctaKey: 'moveCost.move' },
 };
 
-const DOT = { high: '#DC2626', medium: '#F59E0B', low: '#94A3B8' };
+const DOT = { high: '#DC2626', medium: '#F59E0B', low: 'var(--lc-slate-400)' };
 
 /**
  * Only interrupt when there is something worth reading. A move with no

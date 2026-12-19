@@ -1141,6 +1141,11 @@ function mapGarminDaily(entry) {
   if (Number.isFinite(minHr) && minHr >= 25 && minHr <= 120) patch.sleepingHeartRate = Math.round(minHr);
   const resp = Number(entry.averageRespirationValue ?? entry.avgRespirationValue);
   if (Number.isFinite(resp) && resp > 0) patch.respiratoryRate = Math.round(resp * 10) / 10;
+  // Energy: Garmin splits the day into active and BMR kilocalories.
+  const activeKcal = Number(entry.activeKilocalories);
+  if (Number.isFinite(activeKcal) && activeKcal >= 0 && activeKcal < 20000) patch.activeKcal = Math.round(activeKcal);
+  const bmrKcal = Number(entry.bmrKilocalories);
+  if (Number.isFinite(bmrKcal) && bmrKcal > 0 && bmrKcal < 10000) patch.basalKcal = Math.round(bmrKcal);
   return patch;
 }
 
@@ -5771,8 +5776,8 @@ router.get('/activities', verifyToken, activitiesCacheMiddleware, async (req, re
       dateFilter.$lte = requestedTo;
     }
     const stravaSelect = summaryOnly
-      ? 'stravaId name titleManual category sport startDate elapsedTime movingTime distance averageSpeed averageHeartRate average_heartrate averagePower average_watts weightedAveragePower weighted_average_watts lactate manualTss tssDisplayMode metricsManualized calories rpe'
-      : 'stravaId name titleManual category sport startDate elapsedTime movingTime distance averageSpeed averageHeartRate average_heartrate averagePower average_watts weightedAveragePower weighted_average_watts lactate manualTss tssDisplayMode metricsManualized calories rpe laps.lactate';
+      ? 'stravaId name titleManual category sport startDate elapsedTime movingTime distance averageSpeed averageHeartRate average_heartrate averagePower average_watts weightedAveragePower weighted_average_watts lactate manualTss tssDisplayMode metricsManualized calories raw.calories rpe'
+      : 'stravaId name titleManual category sport startDate elapsedTime movingTime distance averageSpeed averageHeartRate average_heartrate averagePower average_watts weightedAveragePower weighted_average_watts lactate manualTss tssDisplayMode metricsManualized calories raw.calories rpe laps.lactate';
     // raw.activityType rides along (a few bytes) so a row stored as "other"
     // before the gym family was mapped still reads back as strength / yoga.
     // Lap watts and lengths ride along only so a ride whose summary has no
@@ -5780,8 +5785,8 @@ router.get('/activities', verifyToken, activitiesCacheMiddleware, async (req, re
     // are stripped again before the list goes out.
     const GARMIN_LAP_POWER = 'laps.average_watts laps.avgPower laps.moving_time laps.elapsed_time';
     const garminSelect = summaryOnly
-      ? `garminId name titleManual category sport raw.activityType startDate elapsedTime movingTime distance averageSpeed averageHeartRate averagePower lactate manualTss tssDisplayMode metricsManualized ${GARMIN_LAP_POWER}`
-      : `garminId name titleManual category sport raw.activityType startDate elapsedTime movingTime distance averageSpeed averageHeartRate averagePower lactate manualTss tssDisplayMode metricsManualized laps.lactate ${GARMIN_LAP_POWER}`;
+      ? `garminId name titleManual category sport raw.activityType raw.activeKilocalories startDate elapsedTime movingTime distance averageSpeed averageHeartRate averagePower lactate manualTss tssDisplayMode metricsManualized ${GARMIN_LAP_POWER}`
+      : `garminId name titleManual category sport raw.activityType raw.activeKilocalories startDate elapsedTime movingTime distance averageSpeed averageHeartRate averagePower lactate manualTss tssDisplayMode metricsManualized laps.lactate ${GARMIN_LAP_POWER}`;
     const appleSelect = summaryOnly
       ? 'healthKitId title name category sport startDate durationSeconds distanceMeters avgHeartRate lactate'
       : null;
@@ -5827,6 +5832,21 @@ router.get('/activities', verifyToken, activitiesCacheMiddleware, async (req, re
         .select(watchSelect)
         .lean(),
     ]);
+
+    // The kcal the device recorded live only in raw: Strava's detail payload
+    // (raw.calories) and Garmin's summary (raw.activeKilocalories). Lift them
+    // to deviceCalories so the client's daily energy can use the real figure
+    // rather than estimate it, and keep the rest of raw out of the response.
+    for (const a of stravaActs) {
+      const kcal = Number(a.raw?.calories);
+      if (Number.isFinite(kcal) && kcal > 0) a.deviceCalories = Math.round(kcal);
+      delete a.raw;
+    }
+    for (const a of garminActs) {
+      const kcal = Number(a.raw?.activeKilocalories);
+      if (Number.isFinite(kcal) && kcal > 0) a.deviceCalories = Math.round(kcal);
+      if (a.raw) delete a.raw.activeKilocalories;
+    }
 
     // Opt-in: only the callers that score sessions for structure pay for this
     // extra pass. The calendar asks for a list and gets exactly what it always
@@ -9068,6 +9088,8 @@ function appleWellnessPatch(row) {
   setNumber('sleepMinutes', row.sleepMinutes);
   setNumber('hrvMs', row.hrvMs);
   setNumber('respiratoryRate', row.respiratoryRate);
+  setNumber('activeKcal', row.activeKcal);
+  setNumber('basalKcal', row.basalKcal);
   if (row.sleepStages && typeof row.sleepStages === 'object') patch.sleepStages = row.sleepStages;
   if (Array.isArray(row.sleepSegments) && row.sleepSegments.length > 0) {
     patch.sleepSegments = row.sleepSegments;
@@ -9153,6 +9175,8 @@ router.get('/apple-health/wellness', verifyToken, async (req, res) => {
         sleepSegments: r.sleepSegments || null,
         hrvMs: r.hrvMs,
         respiratoryRate: r.respiratoryRate ?? null,
+        activeKcal: r.activeKcal ?? null,
+        basalKcal: r.basalKcal ?? null,
       })),
     });
   } catch (err) {
@@ -9204,6 +9228,8 @@ router.get('/garmin/wellness', verifyToken, async (req, res) => {
         hrvMs: r.hrvMs,
         sleepScore: r.sleepScore ?? null,
         respiratoryRate: r.respiratoryRate ?? null,
+        activeKcal: r.activeKcal ?? null,
+        basalKcal: r.basalKcal ?? null,
       })),
     });
   } catch (err) {
@@ -9305,6 +9331,7 @@ module.exports.GARMIN_BACKFILL_ENDPOINTS = GARMIN_BACKFILL_ENDPOINTS;
 // Exported for unit testing the wellness upsert — specifically that a day the
 // payload says nothing about is left alone rather than blanked.
 module.exports.appleWellnessPatch = appleWellnessPatch;
+module.exports.mapGarminDaily = mapGarminDaily;
 
 // Exported for unit testing the Field Lactate feed — in particular that a
 // Garmin activity reaches it on the same terms as a Strava one, and that a

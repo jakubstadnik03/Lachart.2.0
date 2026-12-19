@@ -152,13 +152,13 @@ export default function OnboardingChecklist({
     <GlassCard style={{ padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
         <span style={{ fontSize: 16 }}>🚀</span>
-        <span style={{ fontSize: 13, fontWeight: 800, color: '#0A0E1A' }}>{t('checklist.title')}</span>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#6B7280' }}>{doneCount}/{steps.length}</span>
+        <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--lc-ink)' }}>{t('checklist.title')}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--lc-text-500)' }}>{doneCount}/{steps.length}</span>
         <button
           type="button"
           onClick={dismiss}
           aria-label={t('dismiss')}
-          style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#9CA3AF', cursor: 'pointer', padding: 2, WebkitTapHighlightColor: 'transparent' }}
+          style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--lc-text-400)', cursor: 'pointer', padding: 2, WebkitTapHighlightColor: 'transparent' }}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
             <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
@@ -167,7 +167,7 @@ export default function OnboardingChecklist({
       </div>
 
       {/* Progress bar */}
-      <div style={{ height: 6, borderRadius: 999, background: 'rgba(94,101,144,.12)', overflow: 'hidden', marginBottom: 12 }}>
+      <div style={{ height: 6, borderRadius: 999, background: 'rgba(var(--lc-brand2-rgb),.12)', overflow: 'hidden', marginBottom: 12 }}>
         <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg,#5E6590,#767EB5)', borderRadius: 999, transition: 'width .3s ease' }} />
       </div>
 
@@ -181,8 +181,8 @@ export default function OnboardingChecklist({
             style={{
               display: 'flex', alignItems: 'center', gap: 11, width: '100%', textAlign: 'left',
               padding: '8px 10px', borderRadius: 12,
-              background: s.done ? 'rgba(16,185,129,.06)' : 'rgba(118,126,181,.06)',
-              border: `1px solid ${s.done ? 'rgba(16,185,129,.18)' : 'rgba(118,126,181,.14)'}`,
+              background: s.done ? 'rgba(16,185,129,.06)' : 'rgba(var(--lc-brand-rgb),.06)',
+              border: `1px solid ${s.done ? 'rgba(16,185,129,.18)' : 'rgba(var(--lc-brand-rgb),.14)'}`,
               cursor: s.done ? 'default' : 'pointer', fontFamily: 'inherit',
               WebkitTapHighlightColor: 'transparent',
             }}
@@ -190,7 +190,7 @@ export default function OnboardingChecklist({
             <span style={{
               flexShrink: 0, width: 22, height: 22, borderRadius: '50%',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: s.done ? '#10b981' : '#fff',
+              background: s.done ? '#10b981' : 'var(--lc-surface)',
               border: s.done ? 'none' : '2px solid #C7CBE0',
             }}>
               {s.done && (
@@ -200,8 +200,8 @@ export default function OnboardingChecklist({
               )}
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: s.done ? '#6B7280' : '#0A0E1A', textDecoration: s.done ? 'line-through' : 'none' }}>{s.label}</span>
-              {!s.done && <span style={{ display: 'block', fontSize: 10.5, color: '#9CA3AF' }}>{s.desc}</span>}
+              <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: s.done ? 'var(--lc-text-500)' : 'var(--lc-ink)', textDecoration: s.done ? 'line-through' : 'none' }}>{s.label}</span>
+              {!s.done && <span style={{ display: 'block', fontSize: 10.5, color: 'var(--lc-text-400)' }}>{s.desc}</span>}
             </span>
             {!s.done && (
               <span style={{ flexShrink: 0, fontSize: 11, fontWeight: 800, color: '#fff', background: '#767EB5', borderRadius: 8, padding: '5px 11px' }}>

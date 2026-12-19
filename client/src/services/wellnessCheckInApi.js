@@ -6,6 +6,7 @@
  * and renders what comes back.
  */
 import api, { clearGetCacheMatching } from './api';
+import { haptic } from '../utils/haptics';
 
 const BASE = '/api/wellness-check-ins';
 
@@ -37,6 +38,7 @@ export async function fetchWellnessSummary(athleteId = null) {
 export async function saveWellnessCheckIn(payload) {
   const { data } = await api.put(BASE, { today: localTodayKey(), ...payload });
   invalidate();
+  haptic('success');
   return data;
 }
 

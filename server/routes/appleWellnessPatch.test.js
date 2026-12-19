@@ -18,7 +18,7 @@
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 
 const assert = require('assert');
-const { appleWellnessPatch } = require('./integrationsRoutes');
+const { appleWellnessPatch, mapGarminDaily } = require('./integrationsRoutes');
 
 let passed = 0;
 const test = (name, fn) => {
@@ -83,6 +83,27 @@ test('refuses a value that is not a number rather than storing NaN', () => {
 test('keeps a real zero — it is a reading, not a gap', () => {
   const p = appleWellnessPatch({ date: '2026-09-04', respiratoryRate: 0 });
   assert.strictEqual(p.respiratoryRate, 0);
+});
+
+
+test('carries the day\'s active and basal energy', () => {
+  const p = appleWellnessPatch({ date: '2026-12-19', activeKcal: 1180, basalKcal: 1765 });
+  assert.deepStrictEqual(p, { source: 'apple_health', activeKcal: 1180, basalKcal: 1765 });
+});
+
+console.log('mapGarminDaily');
+
+test('maps Garmin active and BMR kilocalories', () => {
+  const p = mapGarminDaily({ restingHeartRateInBeatsPerMinute: 44, activeKilocalories: 950, bmrKilocalories: 1810 });
+  assert.strictEqual(p.restingHeartRate, 44);
+  assert.strictEqual(p.activeKcal, 950);
+  assert.strictEqual(p.basalKcal, 1810);
+});
+
+test('leaves energy out when Garmin does not send it', () => {
+  const p = mapGarminDaily({ restingHeartRateInBeatsPerMinute: 44 });
+  assert.ok(!('activeKcal' in p));
+  assert.ok(!('basalKcal' in p));
 });
 
 console.log(`\n${passed} passed`);

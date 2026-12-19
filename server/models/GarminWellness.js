@@ -22,6 +22,9 @@ const garminWellnessSchema = new mongoose.Schema(
     /** Time-ordered hypnogram: [{ stage, start, end }] with epoch-ms boundaries. */
     sleepSegments: { type: [mongoose.Schema.Types.Mixed], default: null },
     hrvMs: { type: Number, default: null },
+    /** Energy burned that day, kcal: active (movement + training) and basal (resting metabolism). */
+    activeKcal: { type: Number, default: null },
+    basalKcal: { type: Number, default: null },
     /** Garmin's own 0–100 sleep score (`overallSleepScore` on the sleeps summary). */
     sleepScore: { type: Number, default: null },
     respiratoryRate: { type: Number, default: null },

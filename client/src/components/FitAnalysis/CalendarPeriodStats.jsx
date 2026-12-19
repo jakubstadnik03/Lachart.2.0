@@ -27,6 +27,7 @@ import tc from '../../i18n/content';
 import { getFixedT, useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
 import Trans from '../../i18n/Trans';
+import { resolveThemeColors } from '../../utils/themeColors';
 
 const tr = getFixedT('training');
 
@@ -45,7 +46,7 @@ function fmtZoneTotal(sec) {
 }
 
 const POWER_ZONE_FILL = ['#7dd3fc', '#38bdf8', '#0ea5e9', '#0369a1', '#082f49'];
-const HR_ZONE_FILL = ['#fecaca', '#f87171', '#ef4444', '#dc2626', '#991b1b'];
+const HR_ZONE_FILL = ['var(--lc-red-line)', '#f87171', '#ef4444', '#dc2626', 'var(--lc-red-ink-2)'];
 
 const POWER_ZONE_NAMES = ['Endurance', 'Moderate', 'Tempo', 'Threshold', 'VO₂max'];
 const HR_ZONE_NAMES = ['Easy', 'Aerobic', 'Tempo', 'Threshold', 'Max'];
@@ -435,19 +436,19 @@ function makeGroupedBar(labels, curData, lyData, colorA = '#3b82f6') {
         return html + '</div>';
       },
     },
-    legend: { data: [tr('ps.thisYear'), tr('ps.lastYear')], textStyle: { fontSize: 10, color: '#6b7280' }, top: 2, right: 0 },
+    legend: { data: [tr('ps.thisYear'), tr('ps.lastYear')], textStyle: { fontSize: 10, color: 'var(--lc-text-500)' }, top: 2, right: 0 },
     grid: { left: 0, right: 0, top: 32, bottom: 20, containLabel: true },
     xAxis: {
       type: 'category',
       data: labels,
-      axisLabel: { fontSize: 9, color: '#6b7280' },
-      axisLine: { lineStyle: { color: '#f3f4f6' } },
+      axisLabel: { fontSize: 9, color: 'var(--lc-text-500)' },
+      axisLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
       axisTick: { show: false },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { fontSize: 9, color: '#9ca3af', formatter: (v) => v + 'h' },
-      splitLine: { lineStyle: { color: '#f3f4f6' } },
+      axisLabel: { fontSize: 9, color: 'var(--lc-text-400)', formatter: (v) => v + 'h' },
+      splitLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
       axisLine: { show: false },
       axisTick: { show: false },
     },
@@ -1206,16 +1207,16 @@ export default function CalendarPeriodStats({
         data: labels,
         axisLabel: {
           fontSize: 9,
-          color: '#9ca3af',
+          color: 'var(--lc-text-400)',
           rotate: periodView === 'month' ? 35 : 0,
         },
-        axisLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
         axisTick: { show: false },
       },
       yAxis: {
         type: 'value',
-        axisLabel: { fontSize: 9, color: '#9ca3af' },
-        splitLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLabel: { fontSize: 9, color: 'var(--lc-text-400)' },
+        splitLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
         axisLine: { show: false },
         axisTick: { show: false },
       },
@@ -1321,25 +1322,25 @@ export default function CalendarPeriodStats({
       xAxis: {
         type: 'category',
         data: labels,
-        axisLabel: { fontSize: 9, color: '#9ca3af', rotate: 0 },
-        axisLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLabel: { fontSize: 9, color: 'var(--lc-text-400)', rotate: 0 },
+        axisLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
         axisTick: { show: false },
       },
       yAxis: [
         {
           type: 'value',
           name: 'TSS',
-          nameTextStyle: { fontSize: 8, color: '#9ca3af' },
-          axisLabel: { fontSize: 8, color: '#9ca3af' },
-          splitLine: { lineStyle: { color: '#f3f4f6' } },
+          nameTextStyle: { fontSize: 8, color: 'var(--lc-text-400)' },
+          axisLabel: { fontSize: 8, color: 'var(--lc-text-400)' },
+          splitLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
           axisLine: { show: false },
           axisTick: { show: false },
         },
         {
           type: 'value',
           name: 'h',
-          nameTextStyle: { fontSize: 8, color: '#9ca3af' },
-          axisLabel: { fontSize: 8, color: '#9ca3af' },
+          nameTextStyle: { fontSize: 8, color: 'var(--lc-text-400)' },
+          axisLabel: { fontSize: 8, color: 'var(--lc-text-400)' },
           splitLine: { show: false },
           axisLine: { show: false },
           axisTick: { show: false },
@@ -1478,7 +1479,7 @@ export default function CalendarPeriodStats({
       : (isHr ? effectiveProfile?.heartRateZones?.[donutSport] : effectiveProfile?.powerZones?.[donutSport]) || null;
     const sourceLabel = isHr ? tr('ps.hrZones') : tr(donutSport === 'cycling' ? 'ps.powerZones' : donutSport === 'running' || donutSport === 'swimming' ? 'ps.paceZones' : 'ps.powerPaceZones');
     const fills = isHr
-      ? ['#86efac', '#4ade80', '#f97316', '#dc2626', '#991b1b']
+      ? ['#86efac', '#4ade80', '#f97316', '#dc2626', 'var(--lc-red-ink-2)']
       : ['#22c55e', '#84cc16', '#facc15', '#f97316', '#ef4444'];
     const total = zoneSecTotal(secMap);
     if (total <= 0) return null;
@@ -1492,11 +1493,11 @@ export default function CalendarPeriodStats({
     return {
       backgroundColor: 'transparent',
       tooltip: {
-        backgroundColor: '#ffffff',
-        borderColor: '#e5e7eb',
+        backgroundColor: 'var(--lc-surface)',
+        borderColor: 'var(--lc-line-200)',
         borderWidth: 1,
         padding: [10, 12],
-        textStyle: { color: '#111827', fontSize: 11 },
+        textStyle: { color: 'var(--lc-text-900)', fontSize: 11 },
         extraCssText: 'box-shadow: 0 4px 12px rgba(15,23,42,.08); border-radius: 12px;',
         formatter(params) {
           const sec = params.value;
@@ -1622,15 +1623,15 @@ export default function CalendarPeriodStats({
         xAxis: {
           type: 'value',
           max: 100,
-          axisLabel: { formatter: (v) => v + '%', fontSize: 9, color: '#9ca3af' },
-          splitLine: { lineStyle: { color: '#f3f4f6' } },
+          axisLabel: { formatter: (v) => v + '%', fontSize: 9, color: 'var(--lc-text-400)' },
+          splitLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
           axisLine: { show: false },
           axisTick: { show: false },
         },
         yAxis: {
           type: 'category',
           data: reversed.map((_, i) => `Z${5 - i}`),
-          axisLabel: { fontSize: 9, color: '#9ca3af' },
+          axisLabel: { fontSize: 9, color: 'var(--lc-text-400)' },
           axisLine: { show: false },
           axisTick: { show: false },
         },
@@ -1646,7 +1647,7 @@ export default function CalendarPeriodStats({
               show: true,
               position: 'right',
               fontSize: 9,
-              color: '#6b7280',
+              color: 'var(--lc-text-500)',
               formatter: (v) => (v.value > 0 ? v.value + '%' : ''),
             },
           },
@@ -1679,7 +1680,7 @@ export default function CalendarPeriodStats({
       return {
         value: [d.getTime(), yVal],
         symbolSize: size,
-        itemStyle: { color: BUCKET_COLOR[bucket] || '#9ca3af', opacity: 0.85 },
+        itemStyle: { color: BUCKET_COLOR[bucket] || 'var(--lc-text-400)', opacity: 0.85 },
         _act: act,
         _tss: tss,
         _sec: sec,
@@ -1713,20 +1714,20 @@ export default function CalendarPeriodStats({
       grid: { left: 40, right: 10, top: 8, bottom: 28, containLabel: false },
       xAxis: {
         type: 'time',
-        axisLabel: { fontSize: 9, color: '#9ca3af', formatter: (v) => {
+        axisLabel: { fontSize: 9, color: 'var(--lc-text-400)', formatter: (v) => {
           const d = new Date(v);
           return `${d.getDate()}.${d.getMonth() + 1}`;
         }},
         splitLine: { show: false },
-        axisLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
         axisTick: { show: false },
       },
       yAxis: {
         type: 'value',
         name: hasTss ? 'TSS' : 'h',
-        nameTextStyle: { fontSize: 8, color: '#9ca3af' },
-        axisLabel: { fontSize: 9, color: '#9ca3af' },
-        splitLine: { lineStyle: { color: '#f3f4f6' } },
+        nameTextStyle: { fontSize: 8, color: 'var(--lc-text-400)' },
+        axisLabel: { fontSize: 9, color: 'var(--lc-text-400)' },
+        splitLine: { lineStyle: { color: 'var(--lc-fill-100)' } },
         axisLine: { show: false },
         axisTick: { show: false },
       },
@@ -2420,7 +2421,7 @@ export default function CalendarPeriodStats({
                     </p>
                   )}
                   <Chart
-                    option={intensityDonutOption}
+                    option={resolveThemeColors(intensityDonutOption)}
                     style={{ height: isMobile ? 130 : 160, width: '100%' }}
                     notMerge
                   />
@@ -2448,7 +2449,7 @@ export default function CalendarPeriodStats({
                   </div>
                 </div>
                 <Chart
-                  option={dailyStackedOption}
+                  option={resolveThemeColors(dailyStackedOption)}
                   style={{ height: isMobile ? 140 : 180, width: '100%' }}
                   notMerge
                 />
@@ -2476,7 +2477,7 @@ export default function CalendarPeriodStats({
                     </span>
                   </div>
                   <Chart
-                    option={weeklyTrendOption}
+                    option={resolveThemeColors(weeklyTrendOption)}
                     style={{ height: isMobile ? 140 : 180, width: '100%' }}
                     notMerge
                   />
@@ -2570,7 +2571,7 @@ export default function CalendarPeriodStats({
                       <span className="text-[11px] font-medium text-gray-400 tabular-nums">{fmtZoneTotal(zoneBarOptions.powerTotalSec)}</span>
                     </div>
                     <Chart
-                      option={zoneBarOptions.power}
+                      option={resolveThemeColors(zoneBarOptions.power)}
                       style={{ height: isMobile ? 110 : 130, width: '100%' }}
                       notMerge
                     />
@@ -2586,7 +2587,7 @@ export default function CalendarPeriodStats({
                       <span className="text-[11px] font-medium text-gray-400 tabular-nums">{fmtZoneTotal(zoneBarOptions.hrTotalSec)}</span>
                     </div>
                     <Chart
-                      option={zoneBarOptions.hr}
+                      option={resolveThemeColors(zoneBarOptions.hr)}
                       style={{ height: isMobile ? 110 : 130, width: '100%' }}
                       notMerge
                     />
@@ -2880,7 +2881,7 @@ export default function CalendarPeriodStats({
                     ))}
                   </div>
                   <Chart
-                    option={effortTimelineOption}
+                    option={resolveThemeColors(effortTimelineOption)}
                     style={{ height: isMobile ? 110 : 140, width: '100%' }}
                     notMerge
                   />

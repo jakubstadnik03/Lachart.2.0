@@ -260,8 +260,8 @@ export default function SimilarWorkoutsPanel({ training, onSelectWorkout, isMobi
           <ResponsiveContainer width="100%" height={isMobile ? 160 : 200}>
             <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -16 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#9ca3af' }} />
-              <YAxis tick={{ fontSize: 10, fill: '#9ca3af' }} />
+              <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--lc-text-400)' }} />
+              <YAxis tick={{ fontSize: 10, fill: 'var(--lc-text-400)' }} />
               <Tooltip content={<CustomTooltip />} />
               {hasPower && activeMetrics.power && (
                 <Line

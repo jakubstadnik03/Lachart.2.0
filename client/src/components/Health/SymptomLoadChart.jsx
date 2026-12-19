@@ -77,11 +77,11 @@ export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
       <div style={{ width: '100%', height: 180 }}>
         <ResponsiveContainer>
           <ComposedChart data={data} margin={{ top: 5, right: 8, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--lc-fill-100)" vertical={false} />
             <XAxis
               dataKey="date"
               tickFormatter={fmtDay}
-              tick={{ fontSize: 10, fill: '#9CA3AF' }}
+              tick={{ fontSize: 10, fill: 'var(--lc-text-400)' }}
               axisLine={false}
               tickLine={false}
               minTickGap={24}
@@ -89,7 +89,7 @@ export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
             <YAxis
               yAxisId="pain"
               domain={[0, 10]}
-              tick={{ fontSize: 10, fill: '#9CA3AF' }}
+              tick={{ fontSize: 10, fill: 'var(--lc-text-400)' }}
               axisLine={false}
               tickLine={false}
               width={28}
@@ -98,7 +98,7 @@ export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
               <YAxis
                 yAxisId="hallmark"
                 orientation="right"
-                tick={{ fontSize: 10, fill: '#9CA3AF' }}
+                tick={{ fontSize: 10, fill: 'var(--lc-text-400)' }}
                 axisLine={false}
                 tickLine={false}
                 width={32}
@@ -106,7 +106,7 @@ export default function SymptomLoadChart({ checkIns = [], catalogEntry }) {
             )}
             <Tooltip
               labelFormatter={fmtDay}
-              contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #E5E7EB' }}
+              contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--lc-line-200)' }}
               formatter={(value, name) => [value, name]}
             />
             <Line

@@ -45,26 +45,26 @@ export function bestSessionFor(trainings, sport, { getSecs, getDist }) {
   return { count, best };
 }
 
-export function TeaserStat({ value, label, headline, hint, color = '#5E6590' }) {
+export function TeaserStat({ value, label, headline, hint, color = 'var(--lc-brand-ink)' }) {
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 14,
-      background: '#F7F8FA', borderRadius: 14, padding: '12px 14px',
+      background: 'var(--lc-fill-soft)', borderRadius: 14, padding: '12px 14px',
     }}>
       <div style={{ textAlign: 'center', minWidth: 56 }}>
         <div style={{ fontSize: 24, fontWeight: 800, color, lineHeight: 1, whiteSpace: 'nowrap' }}>
           {value}
         </div>
         <div style={{
-          fontSize: 10, fontWeight: 700, color: '#9CA3AF', marginTop: 4,
+          fontSize: 10, fontWeight: 700, color: 'var(--lc-text-400)', marginTop: 4,
           textTransform: 'uppercase', letterSpacing: '.05em',
         }}>
           {label}
         </div>
       </div>
       <div style={{ minWidth: 0 }}>
-        {headline && <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>{headline}</div>}
-        {hint && <div style={{ fontSize: 12, color: '#4B5563', lineHeight: 1.4, marginTop: 2 }}>{hint}</div>}
+        {headline && <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--lc-ink)' }}>{headline}</div>}
+        {hint && <div style={{ fontSize: 12, color: 'var(--lc-text-600)', lineHeight: 1.4, marginTop: 2 }}>{hint}</div>}
       </div>
     </div>
   );
@@ -122,7 +122,7 @@ export function BenchmarkTeaser({ lt1Label, lt2Label, sport }) {
   const hasLt2 = lt2Label && lt2Label !== '—';
   if (!hasLt2) {
     return (
-      <div style={{ fontSize: 13, color: '#6B7280', lineHeight: 1.45 }}>
+      <div style={{ fontSize: 13, color: 'var(--lc-text-500)', lineHeight: 1.45 }}>
         {tr(BENCH_EMPTY[sportWord(sport)])}
       </div>
     );
@@ -143,7 +143,7 @@ export function PerformanceProfileTeaser({ sport, count, bestLabel, bestDate }) 
   const { t: tr } = useTranslation('nativeDashboard');
   if (!count) {
     return (
-      <div style={{ fontSize: 13, color: '#6B7280', lineHeight: 1.45 }}>
+      <div style={{ fontSize: 13, color: 'var(--lc-text-500)', lineHeight: 1.45 }}>
         {tr('teasers.profileEmpty')}
       </div>
     );

@@ -196,8 +196,8 @@ function SpeedLadder({ ladder, reached, onClear, busy }) {
               key={pct}
               className="flex-1 text-center py-1 rounded text-[10px] font-bold"
               style={{
-                background: done ? '#16A34A' : isNext ? '#DBEAFE' : '#F3F4F6',
-                color: done ? '#fff' : isNext ? '#1D4ED8' : '#9CA3AF',
+                background: done ? '#16A34A' : isNext ? 'var(--lc-blue-tint-2)' : 'var(--lc-fill-100)',
+                color: done ? '#fff' : isNext ? '#1D4ED8' : 'var(--lc-text-400)',
               }}
             >
               {pct}%
@@ -228,7 +228,7 @@ function StageTrack({ stages = [], currentIndex = 0 }) {
         <div
           key={s.id}
           className="flex-1 h-1.5 rounded-full"
-          style={{ background: i < currentIndex ? '#16A34A' : i === currentIndex ? '#2563EB' : '#E5E7EB' }}
+          style={{ background: i < currentIndex ? '#16A34A' : i === currentIndex ? '#2563EB' : 'var(--lc-line-200)' }}
           title={ht(s.name)}
         />
       ))}

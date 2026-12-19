@@ -6,6 +6,9 @@ import { useTranslation } from '../i18n';
 import { getLocale } from '../i18n/format';
 
 import StatusHeroCard    from '../components/NativeDashboard/StatusHeroCard';
+import ReadinessSlide    from '../components/NativeDashboard/ReadinessSlide';
+import { buildMorningReadiness } from '../utils/morningReadiness';
+import { writeReadinessToWidget } from '../utils/widgetReadiness';
 import WeekStrip         from '../components/NativeDashboard/WeekStrip';
 import WeeklySummaryCard from '../components/NativeDashboard/WeeklySummaryCard';
 import WeeklySummaryCarousel from '../components/NativeDashboard/WeeklySummaryCarousel';
@@ -15,6 +18,8 @@ import AppleHealthWellnessCard from '../components/NativeDashboard/AppleHealthWe
 import WellnessCheckInCard from '../components/Wellness/WellnessCheckInCard';
 import HealthEpisodeCard from '../components/NativeDashboard/HealthEpisodeCard';
 import WellnessDetailSheet from '../components/shared/WellnessDetailSheet';
+import { DayEnergyStrip, EnergySheet } from '../components/NativeDashboard/DayEnergy';
+import { buildDailyEnergy } from '../utils/dailyEnergy';
 import OnboardingChecklist from '../components/NativeDashboard/OnboardingChecklist';
 import DailyCoachCard from '../components/DashboardPage/DailyCoachCard';
 import { PlanMiniChart } from '../components/training/WorkoutProfile';
@@ -156,7 +161,7 @@ function NdCommentBadge({ count }) {
   return (
     <span
       title={tr('day.comments', { count: Number(count) })}
-      style={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0, fontSize: 10, fontWeight: 800, color: '#767EB5', lineHeight: 1 }}
+      style={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0, fontSize: 10, fontWeight: 800, color: 'var(--lc-brand-ink-2)', lineHeight: 1 }}
     >
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
@@ -166,7 +171,7 @@ function NdCommentBadge({ count }) {
   );
 }
 
-function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], periods = [], races = [], onEditTheme = null, onEditPeriod = null, onOpenActivity, onOpenPlanned, onPlanWorkout, onOpenRace = null, userProfile = null, commentCounts = {}, wellness = null, onOpenWellness = null }) {
+function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], periods = [], races = [], onEditTheme = null, onEditPeriod = null, onOpenActivity, onOpenPlanned, onPlanWorkout, onOpenRace = null, userProfile = null, commentCounts = {}, wellness = null, onOpenWellness = null, onOpenEnergy = null, energyProfile = null }) {
   const { user } = useAuth() || {};
   const { t: tr } = useTranslation('nativeDashboard');
   const profile = mergeProfileZones(userProfile, user) || userProfile || user;
@@ -222,6 +227,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
   };
 
   const hasContent = dayActs.length > 0 || dayPlanned.length > 0 || dayRaces.length > 0;
+  const energy = buildDailyEnergy({ dayKey: dateStr, wellness, activities: dayActs, profile: energyProfile || profile });
   const label = isToday
     ? tr('common:time.today')
     : date.toLocaleDateString(getLocale('en'), { weekday: 'long', day: 'numeric', month: 'short' });
@@ -235,7 +241,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
           reads as the obvious place to add a workout for this day. */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: hasContent ? 10 : 4, gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: '#0A0E1A', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--lc-ink)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             {label}
           </span>
           {onEditTheme && dayTheme && (dayTheme.title || dayTheme.category) && (
@@ -248,8 +254,8 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                     const themeColor = dayThemePresetColor(dayTheme.title);
                     if (themeColor) return { background: hexToRgba(themeColor, 0.14), color: themeColor, border: `1px solid ${hexToRgba(themeColor, 0.32)}` };
                     return catStyle(dayTheme.category) || {
-                      background: 'rgba(94,101,144,0.12)', color: '#5E6590',
-                      border: '1px solid rgba(94,101,144,0.25)',
+                      background: 'rgba(var(--lc-brand2-rgb),0.12)', color: 'var(--lc-brand-ink)',
+                      border: '1px solid rgba(var(--lc-brand2-rgb),0.25)',
                     };
                   })()),
                   fontSize: 9.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em',
@@ -292,7 +298,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               WebkitTapHighlightColor: 'transparent',
             };
             return (
-              <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 10.5, fontWeight: 700, color: '#6B7280', fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 10.5, fontWeight: 700, color: 'var(--lc-text-500)', fontVariantNumeric: 'tabular-nums' }}>
                 {sleep && (
                   <button type="button" onClick={open('sleep')} style={itemStyle}>
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="#8b5cf6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>{sleep}
@@ -317,9 +323,9 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 4,
                 padding: '4px 9px', borderRadius: 999,
-                background: 'rgba(94,101,144,0.12)',
-                color: '#5E6590',
-                border: '1px solid rgba(94,101,144,0.22)',
+                background: 'rgba(var(--lc-brand2-rgb),0.12)',
+                color: 'var(--lc-brand-ink)',
+                border: '1px solid rgba(var(--lc-brand2-rgb),0.22)',
                 fontSize: 11, fontWeight: 800, lineHeight: 1,
                 cursor: 'pointer',
                 WebkitTapHighlightColor: 'transparent',
@@ -368,7 +374,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                 {race.name}
               </span>
               <span style={{
-                fontSize: 10, fontWeight: 800, background: 'rgba(255,255,255,0.25)',
+                fontSize: 10, fontWeight: 800, background: 'rgba(var(--lc-glass-rgb),0.25)',
                 borderRadius: 6, padding: '2px 6px', lineHeight: 1, flexShrink: 0,
               }}>
                 {race.priority || 'A'}
@@ -386,7 +392,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                 {fb ? (
                   <>
                     {(fb.finishTime || fb.result || fb.distanceKm != null || fb.swimKm != null || fb.bikeKm != null || fb.runKm != null) && (
-                      <div style={{ fontSize: 12, color: '#7c2d12', fontWeight: 800, marginBottom: 2 }}>
+                      <div style={{ fontSize: 12, color: 'var(--lc-orange-ink)', fontWeight: 800, marginBottom: 2 }}>
                         🏁 {[
                           fb.finishTime,
                           (fb.swimKm != null || fb.bikeKm != null || fb.runKm != null)
@@ -396,18 +402,18 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                         ].filter(Boolean).join(' · ')}
                       </div>
                     )}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#7c2d12', fontWeight: 600 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--lc-orange-ink)', fontWeight: 600 }}>
                       {feel && <span>{feel.emoji} {feel.label}</span>}
                       {fb.rpe != null && <span>{tr('day.rpe', { rpe: fb.rpe })}</span>}
                     </div>
                     {fb.notes && (
-                      <div style={{ marginTop: 3, fontSize: 12, color: '#78350f', fontStyle: 'italic', whiteSpace: 'pre-wrap' }}>
+                      <div style={{ marginTop: 3, fontSize: 12, color: 'var(--lc-amber-ink-3)', fontStyle: 'italic', whiteSpace: 'pre-wrap' }}>
                         “{fb.notes}”
                       </div>
                     )}
                   </>
                 ) : (
-                  <div style={{ fontSize: 11, color: '#b45309' }}>
+                  <div style={{ fontSize: 11, color: 'var(--lc-amber-ink)' }}>
                     {tr('day.noReflection')}
                   </div>
                 )}
@@ -445,8 +451,8 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                 position: 'relative',
                 display: 'flex', alignItems: 'center', gap: 10,
                 width: '100%', padding: '10px 11px', borderRadius: 13,
-                background: 'rgba(255,255,255,.55)',
-                border: '1px solid rgba(255,255,255,.6)',
+                background: 'rgba(var(--lc-glass-rgb),.55)',
+                border: '1px solid rgba(var(--lc-glass-rgb),.6)',
                 borderLeft: `3px solid ${color}`,
                 marginBottom: pi < dayItems.length - 1 ? 6 : 0,
                 cursor: 'pointer',
@@ -465,7 +471,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
               <SportIcon sport={sport} size={22} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#0A0E1A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--lc-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
                     {title}
                   </div>
                   {act.category && catStyle(act.category) && (
@@ -479,11 +485,11 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                     </span>
                   )}
                 </div>
-                <div style={{ fontSize: 11, color: '#6B7280', marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ fontSize: 11, color: 'var(--lc-text-500)', marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>
                   {[dur, distStr, paceOrPowerStr, tssStr].filter(Boolean).join(' · ') || tr('common:status.completed')}
                 </div>
               </div>
-              <span style={{ fontSize: 13, color: '#9CA3AF', flexShrink: 0 }}>›</span>
+              <span style={{ fontSize: 13, color: 'var(--lc-text-400)', flexShrink: 0 }}>›</span>
             </button>
           );
         }
@@ -504,7 +510,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
         const pwTitle   = pw.title || pw.name || tr('day.plannedWorkout');
 
         const compliance = linkedAct ? findCompliance(pw, [linkedAct]) : null;
-        const cc = compliance || (isPaired ? { color: '#22c55e', bg: '#f0fdf4', label: tr('day.done') } : null);
+        const cc = compliance || (isPaired ? { color: '#22c55e', bg: 'var(--lc-green-tint-2)', label: tr('day.done') } : null);
 
         const pwSecs = pw.plannedDuration || 0;
         const actSecs = linkedAct
@@ -512,10 +518,10 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
           : 0;
 
         const isPurelyPlanned = !isPaired && !isMissed;
-        const bg = isPaired && cc ? cc.bg : isMissed ? '#fef2f2' : color + '0d';
-        const borderColor = isPaired && cc ? cc.color : isMissed ? '#fecaca' : color + '55';
+        const bg = isPaired && cc ? cc.bg : isMissed ? 'var(--lc-red-tint)' : color + '0d';
+        const borderColor = isPaired && cc ? cc.color : isMissed ? 'var(--lc-red-line)' : color + '55';
         const borderStyle = isPurelyPlanned ? 'dashed' : 'solid';
-        const titleC = isPaired ? planColor : isMissed ? '#991b1b' : color;
+        const titleC = isPaired ? planColor : isMissed ? 'var(--lc-red-ink-2)' : color;
         const hasSteps = isPurelyPlanned && Array.isArray(pw.steps) && pw.steps.length > 0;
 
         const dur     = fmtDuration(pwSecs);
@@ -599,14 +605,14 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                 </>
               )}
               {linkedAct && isPaired && cc && (
-                <span style={{ fontSize: 13, color: '#9CA3AF', flexShrink: 0 }}>›</span>
+                <span style={{ fontSize: 13, color: 'var(--lc-text-400)', flexShrink: 0 }}>›</span>
               )}
             </div>
 
             {isPaired && pairedStats && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, paddingLeft: 0 }}>
                 <SportIcon sport={sport} size={18} />
-                <div style={{ fontSize: 12, color: '#4B5563', fontWeight: 600, fontVariantNumeric: 'tabular-nums', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <div style={{ fontSize: 12, color: 'var(--lc-text-600)', fontWeight: 600, fontVariantNumeric: 'tabular-nums', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {pairedStats}
                 </div>
                 {(linkedAct?.category || pw.category) && catStyle(linkedAct?.category || pw.category) && (
@@ -637,7 +643,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                         </span>
                       </div>
                     )}
-                    <div style={{ fontSize: 11, color: isPurelyPlanned ? color + 'cc' : '#6B7280', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                    <div style={{ fontSize: 11, color: isPurelyPlanned ? color + 'cc' : 'var(--lc-text-500)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                       {[
                         !isPaired && dur ? (isPurelyPlanned ? dur : tr('day.planDur', { dur })) : null,
                         !isPaired && pwDistStr ? pwDistStr : null,
@@ -660,7 +666,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                     <span style={{
                       fontSize: 9.5, fontWeight: 700,
                       padding: '2px 7px', borderRadius: 9999,
-                      background: '#fee2e2', color: '#dc2626',
+                      background: 'var(--lc-red-tint-2)', color: '#dc2626',
                     }}>
                       {tr('common:status.missed')}
                     </span>
@@ -675,7 +681,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
       {/* Empty — moon icon for rest day */}
       {!hasContent && (
         <div style={{
-          textAlign: 'center', padding: '12px 0', color: '#9CA3AF', fontSize: 12, fontWeight: 600,
+          textAlign: 'center', padding: '12px 0', color: 'var(--lc-text-400)', fontSize: 12, fontWeight: 600,
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
         }}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -684,6 +690,8 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
           {tr('day.restDay')}
         </div>
       )}
+
+      <DayEnergyStrip energy={energy} onOpen={onOpenEnergy ? () => onOpenEnergy(date) : undefined} />
     </div>
   );
 }
@@ -740,14 +748,22 @@ export default function NativeDashboardPage({
   const [wellnessByDate, setWellnessByDate] = useState({});
   useEffect(() => {
     let cancelled = false;
-    const load = () => fetchWellness(90, athleteId || null)
-      .then((w) => {
-        if (cancelled) return;
-        const map = {};
-        (w.days || []).forEach((d) => { if (d?.date) map[d.date] = d; });
-        setWellnessByDate(map);
-      })
-      .catch(() => { if (!cancelled) setWellnessByDate({}); });
+    // A sync can land while the first load is still in flight; only the newest
+    // request may write, or the older answer (a Garmin-only morning row, say)
+    // lands last and the Home keeps showing it.
+    let latestReq = 0;
+    const load = () => {
+      latestReq += 1;
+      const req = latestReq;
+      return fetchWellness(90, athleteId || null)
+        .then((w) => {
+          if (cancelled || req !== latestReq) return;
+          const map = {};
+          (w.days || []).forEach((d) => { if (d?.date) map[d.date] = d; });
+          setWellnessByDate(map);
+        })
+        .catch(() => { if (!cancelled && req === latestReq) setWellnessByDate({}); });
+    };
     load();
     window.addEventListener('appleHealth:synced', load);
     window.addEventListener('garmin:synced', load);
@@ -757,6 +773,42 @@ export default function NativeDashboardPage({
       window.removeEventListener('garmin:synced', load);
     };
   }, [athleteId]);
+  // The same rows as a chronological list, for the morning readiness score.
+  const wellnessDays = useMemo(
+    () => Object.values(wellnessByDate).sort((a, b) => String(a.date).localeCompare(String(b.date))),
+    [wellnessByDate],
+  );
+  // Morning readiness: the score, its markers and today's ceiling from the
+  // athlete's thresholds. Null when there is nothing to say, and then the
+  // carousel simply has no readiness page.
+  const readinessModel = useMemo(
+    () => buildMorningReadiness({
+      wellness: wellnessDays,
+      todayMetrics,
+      plannedWorkouts,
+      activities,
+      userProfile: fitnessProfile,
+      imperial: String(user?.units?.distance || user?.distanceUnit || '').toLowerCase() === 'mi',
+      now: new Date(),
+    }),
+    [wellnessDays, todayMetrics, plannedWorkouts, activities, fitnessProfile, user],
+  );
+  // Mirror it to the iOS Readiness widget — the athlete's own Home only, and
+  // not before the load has arrived (an empty first render would clear it).
+  // athleteId is the athlete's own id on their own Home, so compare it.
+  const isCoachViewingOther = Boolean(
+    athleteId && user && String(athleteId) !== String(user._id || user.id || ''),
+  );
+  // Body data for the calorie estimate: the signed-in user's own record (it
+  // follows profile edits live), the athlete's profile on a coach's view.
+  const energyProfile = useMemo(
+    () => (isCoachViewingOther ? fitnessProfile : { ...(fitnessProfile || {}), ...(user || {}) }),
+    [isCoachViewingOther, fitnessProfile, user],
+  );
+  useEffect(() => {
+    if (isCoachViewingOther || metricsLoading) return;
+    writeReadinessToWidget(readinessModel, tr);
+  }, [readinessModel, isCoachViewingOther, metricsLoading, tr]);
 
   // Track viewport width so the phone-first dashboard centres into a
   // comfortable column on iPad instead of stretching its cards (and the
@@ -1110,6 +1162,7 @@ export default function NativeDashboardPage({
   const [races, setRaces] = useState([]);
   const [selectedRace, setSelectedRace] = useState(null); // day-card ribbon → detail modal
   const [wellnessDetailMetric, setWellnessDetailMetric] = useState(null); // TODAY-card wellness → detail sheet
+  const [energyDate, setEnergyDate] = useState(null); // day card calories → two-week sheet
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -1367,7 +1420,7 @@ export default function NativeDashboardPage({
       {/* Inject keyframes once (shared across all native dashboard components) */}
       <style>{SLIDE_IN_STYLE + NATIVE_DASHBOARD_KEYFRAMES}</style>
 
-      <div ref={pageRef} style={styles.page}>
+      <div ref={pageRef} className="lc-themed" style={styles.page}>
         {/* ── Pull-to-refresh indicator — shows while user drags down or syncing ── */}
         {(pullDist > 0 || refreshing) && (
           <div style={{
@@ -1380,12 +1433,12 @@ export default function NativeDashboardPage({
           }}>
             <div style={{
               width: 28, height: 28, borderRadius: 14,
-              background: 'rgba(255,255,255,.85)',
+              background: 'rgba(var(--lc-glass-rgb),.85)',
               backdropFilter: 'blur(10px) saturate(170%)',
               WebkitBackdropFilter: 'blur(10px) saturate(170%)',
-              border: '1px solid rgba(255,255,255,.7)',
+              border: '1px solid rgba(var(--lc-glass-rgb),.7)',
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              color: '#5E6590',
+              color: 'var(--lc-brand-ink)',
             }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                    strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
@@ -1577,21 +1630,25 @@ export default function NativeDashboardPage({
                 loading={metricsLoading}
                 userProfile={fitnessProfile}
                 kpis={{ fitness: todayMetrics?.fitness, form: todayMetrics?.form, fatigue: todayMetrics?.fatigue }}
-                leadingSlide={(
-                <DailyCoachCard
-                  key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
-                  athleteId={athleteId || user?._id || user?.id}
-                  user={user}
-                  todayMetrics={todayMetrics}
-                  plannedWorkouts={plannedWorkouts}
-                  activities={activities}
-                  userProfile={fitnessProfile}
-                  loading={metricsLoading}
-                  compact
+                // Readiness leads; on a day with neither training load nor last
+                // night's wearable there is none, and today's coaching stands in.
+                leadingSlide={readinessModel ? (
+                  <ReadinessSlide key="readiness" model={readinessModel} onOpenTesting={() => navigate('/testing')} />
+                ) : (
+                  <DailyCoachCard
+                    key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
+                    athleteId={athleteId || user?._id || user?.id}
+                    user={user}
+                    todayMetrics={todayMetrics}
+                    plannedWorkouts={plannedWorkouts}
+                    activities={activities}
+                    userProfile={fitnessProfile}
+                    loading={metricsLoading}
+                    compact
                     variant="slide"
-                  onOpenActivity={(act, pw) => openActivity(act, pw || null)}
-                  onOpenPlanned={(pw) => openPlanned(pw, null)}
-                />
+                    onOpenActivity={(act, pw) => openActivity(act, pw || null)}
+                    onOpenPlanned={(pw) => openPlanned(pw, null)}
+                  />
                 )}
               />
             ) : (
@@ -1638,6 +1695,8 @@ export default function NativeDashboardPage({
                 commentCounts={commentCounts}
                 wellness={wellnessByDate[toLocalDateStr(selectedDate)] || null}
                 onOpenWellness={(m) => setWellnessDetailMetric(m || 'sleep')}
+                onOpenEnergy={(d) => setEnergyDate(d)}
+                energyProfile={energyProfile}
                 onOpenRace={setSelectedRace}
                 userProfile={fitnessProfile}
                 onEditTheme={onDayPlanSave ? (d) => setThemeEditDate(toLocalDateStr(d)) : null}
@@ -1712,12 +1771,12 @@ export default function NativeDashboardPage({
           {/* Everything else lives one tap away */}
           <button type="button" onClick={() => setOverview(true)} style={styles.overviewLink}>
             <div style={{ minWidth: 0, textAlign: 'left' }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>{tr('page.overview')}</div>
-              <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--lc-ink)' }}>{tr('page.overview')}</div>
+              <div style={{ fontSize: 12, color: 'var(--lc-text-500)', marginTop: 2 }}>
                 {tr('page.overviewHint')}
               </div>
             </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF"
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--lc-text-400)"
                  strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
               <path d="M9 18l6-6-6-6" />
             </svg>
@@ -1731,11 +1790,11 @@ export default function NativeDashboardPage({
               <LastTestCard tests={tests} />
             ) : !loading && (
               <button type="button" onClick={() => navigate('/testing')} style={styles.emptyZones}>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#0A0E1A' }}>{tr('page.noTest.title')}</div>
-                <div style={{ fontSize: 13, color: '#6B7280', marginTop: 4, lineHeight: 1.4 }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--lc-ink)' }}>{tr('page.noTest.title')}</div>
+                <div style={{ fontSize: 13, color: 'var(--lc-text-500)', marginTop: 4, lineHeight: 1.4 }}>
                   {tr('page.noTest.body')}
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#5E6590', marginTop: 10 }}>{tr('page.noTest.cta')}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--lc-brand-ink)', marginTop: 10 }}>{tr('page.noTest.cta')}</div>
               </button>
             )}
           </div>
@@ -1923,13 +1982,24 @@ export default function NativeDashboardPage({
         onClose={() => setWellnessDetailMetric(null)}
       />
 
+      {/* Daily calories, two weeks, from the day card's energy strip */}
+      <EnergySheet
+        open={Boolean(energyDate)}
+        initialDate={energyDate}
+        onClose={() => setEnergyDate(null)}
+        wellnessByDate={wellnessByDate}
+        activities={activities}
+        profile={energyProfile}
+        canEditBody={!isCoachViewingOther}
+      />
+
       {/* Error toast for lactate-from-dashboard failures (no laps, network, etc.) */}
       {lactateError && (
         <div
           role="alert"
           style={{
             position: 'fixed', left: 12, right: 12, bottom: 92, zIndex: 9998,
-            background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b',
+            background: 'var(--lc-red-tint)', border: '1px solid var(--lc-red-line)', color: 'var(--lc-red-ink-2)',
             borderRadius: 12, padding: '10px 12px', fontSize: 13,
             display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
           }}
@@ -1938,7 +2008,7 @@ export default function NativeDashboardPage({
           <button
             type="button"
             onClick={() => setLactateError(null)}
-            style={{ background: '#fff', border: '1px solid #fecaca', borderRadius: 8, padding: '4px 8px', fontSize: 12, color: '#991b1b' }}
+            style={{ background: 'var(--lc-surface)', border: '1px solid var(--lc-red-line)', borderRadius: 8, padding: '4px 8px', fontSize: 12, color: 'var(--lc-red-ink-2)' }}
           >
             {tr('dismiss')}
           </button>
@@ -1986,11 +2056,11 @@ export default function NativeDashboardPage({
 // ─── shared card style ────────────────────────────────────────────────────────
 
 const cardStyle = {
-  background: 'rgba(255,255,255,.65)',
+  background: 'rgba(var(--lc-glass-rgb),.65)',
   backdropFilter: 'blur(22px) saturate(170%)',
   WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-  border: '1px solid rgba(255,255,255,.7)',
-  boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+  border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+  boxShadow: 'var(--lc-card-shadow)',
   borderRadius: 18,
   padding: '13px 13px',
 };
@@ -2001,7 +2071,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     minHeight: '100%',
-    background: 'linear-gradient(160deg, #EEF0F4 0%, #E8EAF0 100%)',
+    background: 'linear-gradient(160deg, var(--lc-page-a) 0%, var(--lc-page-b) 100%)',
     fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
   },
   greetingRow: {
@@ -2009,11 +2079,11 @@ const styles = {
     padding: '20px 18px 6px',
   },
   greetingText: {
-    fontSize: 19, fontWeight: 800, color: '#0A0E1A',
+    fontSize: 19, fontWeight: 800, color: 'var(--lc-ink)',
     letterSpacing: '-0.02em', lineHeight: 1.25,
   },
   dateText: {
-    fontSize: 13, fontWeight: 600, color: '#6B7280', letterSpacing: '-0.01em',
+    fontSize: 13, fontWeight: 600, color: 'var(--lc-text-500)', letterSpacing: '-0.01em',
   },
   body: {
     flex: 1,
@@ -2023,7 +2093,7 @@ const styles = {
     gap: 10,
   },
   sectionLabel: {
-    fontSize: 13, fontWeight: 700, color: '#6B7280',
+    fontSize: 13, fontWeight: 700, color: 'var(--lc-text-500)',
     letterSpacing: '.02em', margin: '10px 4px -2px',
   },
   overviewLink: {
@@ -2040,11 +2110,11 @@ const styles = {
   backBtn: {
     display: 'inline-flex', alignItems: 'center', gap: 2,
     border: 'none', background: 'transparent', padding: '4px 4px 4px 0',
-    fontSize: 15, fontWeight: 600, color: '#5E6590', cursor: 'pointer',
+    fontSize: 15, fontWeight: 600, color: 'var(--lc-brand-ink)', cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent',
   },
   overviewTitle: {
-    fontSize: 24, fontWeight: 800, color: '#0A0E1A',
+    fontSize: 24, fontWeight: 800, color: 'var(--lc-ink)',
     letterSpacing: '-0.02em', margin: '0 2px 4px',
   },
 };

@@ -45,7 +45,7 @@ const PHASE_COLOR = {
  */
 const PHASE_COLOR_HARD = {
   base: '#1D4ED8',
-  build: '#047857',
+  build: 'var(--lc-green-ink)',
   peak: '#C2410C',
   taper: '#6D28D9',
 };
@@ -91,7 +91,7 @@ function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
                 <div
                   className="absolute inset-0 rounded-t"
                   style={{
-                    background: PHASE_COLOR[week.phase] || '#94A3B8',
+                    background: PHASE_COLOR[week.phase] || 'var(--lc-slate-400)',
                     opacity: active ? 0.35 : 0.22,
                   }}
                 />
@@ -99,7 +99,7 @@ function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
                   className="absolute bottom-0 left-0 right-0"
                   style={{
                     height: `${(hardH / Math.max(h, 0.001)) * 100}%`,
-                    background: PHASE_COLOR_HARD[week.phase] || '#475569',
+                    background: PHASE_COLOR_HARD[week.phase] || 'var(--lc-slate-600)',
                     opacity: active ? 1 : 0.85,
                   }}
                 />
@@ -167,7 +167,7 @@ function ProjectionChart({ projection }) {
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full" style={{ height: 130 }}>
         {/* Form crossing zero is the line that matters: below it is fatigue
             carried, above it is freshness. */}
-        <line x1="0" y1={zeroY} x2={W} y2={zeroY} stroke="#CBD5E1" strokeWidth="0.4" strokeDasharray="2 2" />
+        <line x1="0" y1={zeroY} x2={W} y2={zeroY} stroke="var(--lc-line-slate)" strokeWidth="0.4" strokeDasharray="2 2" />
         <path d={path('Fitness')} fill="none" stroke="#2563EB" strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
         <path d={path('Fatigue')} fill="none" stroke="#F97316" strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
         <path d={path('Form')} fill="none" stroke="#059669" strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
@@ -238,7 +238,7 @@ function DatesPreview({ draft, collisionsByDate }) {
                       ? 'text-white'
                       : 'bg-gray-50 text-gray-300'
                   } ${clash ? 'ring-2 ring-amber-400' : ''}`}
-                  style={sessions.length ? { background: PHASE_COLOR[week.phase] || '#94A3B8' } : undefined}
+                  style={sessions.length ? { background: PHASE_COLOR[week.phase] || 'var(--lc-slate-400)' } : undefined}
                 >
                   {sessions.length ? Math.round(sessions.reduce((s, x) => s + (x.targetTss || 0), 0)) : ''}
                 </div>

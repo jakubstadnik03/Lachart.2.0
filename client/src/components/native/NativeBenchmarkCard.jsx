@@ -15,13 +15,13 @@ import { useTranslation } from '../../i18n';
 const INSUFFICIENT_KEY = { bike: 'benchmark.insufficientBike', run: 'benchmark.insufficientRun', swim: 'benchmark.insufficientSwim' };
 
 const C = {
-  primary: '#767EB5',
+  primary: 'var(--lc-brand-ink-2)',
   red: '#E05347',
   green: '#4BA87D',
   blue: '#599FD0',
-  text: '#1D2C4C',
-  lighter: '#4A5E82',
-  grey: '#9CA3AF',
+  text: 'var(--lc-navy-text)',
+  lighter: 'var(--lc-navy-muted)',
+  grey: 'var(--lc-text-400)',
 };
 
 function fmtPace(sec, sport) {
@@ -180,14 +180,14 @@ export default function NativeBenchmarkCard({ athleteId, sport, user }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
         <SectionTitle>{t('benchmark.title')}</SectionTitle>
         {/* Gender segment */}
-        <div style={{ display: 'flex', borderRadius: 9, overflow: 'hidden', border: '1px solid #E5E7EB' }}>
+        <div style={{ display: 'flex', borderRadius: 9, overflow: 'hidden', border: '1px solid var(--lc-line-200)' }}>
           {[['all', t('benchmark.all')], ['male', '♂'], ['female', '♀']].map(([g, label]) => (
             <button
               key={g}
               onClick={() => setGender(g)}
               style={{
                 padding: '4px 10px', fontSize: 10.5, fontWeight: 700, border: 'none',
-                background: gender === g ? C.primary : '#F9FAFB',
+                background: gender === g ? '#767EB5' : 'var(--lc-fill-50)',
                 color: gender === g ? '#fff' : C.lighter,
               }}
             >
@@ -212,7 +212,7 @@ export default function NativeBenchmarkCard({ athleteId, sport, user }) {
 
       {!loading && insufficient && (
         <div style={{ padding: '10px 0 4px', textAlign: 'center' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>{t('benchmark.notEnough')}</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--lc-text-500)' }}>{t('benchmark.notEnough')}</div>
           <div style={{ fontSize: 10.5, color: C.grey, marginTop: 3 }}>
             {t(INSUFFICIENT_KEY[sport === 'bike' ? 'bike' : sport === 'run' ? 'run' : 'swim'], { count: Number(n) || 0, min: stats?.minSampleSize || 10 })}
           </div>

@@ -423,5 +423,103 @@
       "u2": "Tu tendencia de 90 días, para ver venir un pico",
       "u3": "Cualquier día pasado, para comparar un bloque con otro"
     }
+  },
+  "morning": {
+    "title": "Disposición",
+    "aria": "Disposición matinal {{score}} de 100",
+    "band": {
+      "ready": "Listo para calidad",
+      "steady": "Según el plan",
+      "easy": "Día suave"
+    },
+    "sport": {
+      "bike": "Bici",
+      "run": "Carrera",
+      "swim": "Natación"
+    },
+    "ceiling": {
+      "ready": "{{sport}}: intervalos hasta {{threshold}}",
+      "steady": "{{sport}}: lo suave bajo {{threshold}}",
+      "easy": "{{sport}}: solo suave bajo {{threshold}}"
+    },
+    "short": {
+      "hrv": "VFC",
+      "rhr": "FCR",
+      "sleep": "Sueño",
+      "form": "Forma"
+    },
+    "noZones": "Haz un test de lactato para tu techo",
+    "loadOnly": "Solo carga",
+    "widgetOpen": "Abre LaChart para hoy"
+  },
+  "session": {
+    "title": "Última sesión",
+    "aria": "{{title}}, puntuación {{score}} de 100",
+    "when": {
+      "today": "Hoy",
+      "yesterday": "Ayer"
+    },
+    "band": {
+      "onPlan": "Según el plan",
+      "good": "Bien",
+      "partial": "En parte",
+      "off": "Fuera del plan"
+    },
+    "plan": {
+      "easy": "Plan: {{dur}} bajo LT1",
+      "hard": "Plan: {{dur}} con trabajo sobre LT1",
+      "test": "Test de lactato",
+      "none": "Sin plan · {{dur}}"
+    },
+    "done": {
+      "below": "{{dur}} bajo LT1",
+      "between": "{{dur}} LT1–LT2",
+      "above": "{{dur}} sobre LT2"
+    },
+    "noZones": "Aún no hay datos de zonas para esta sesión"
+  },
+  "energy": {
+    "title": "Calorías",
+    "aria": "{{kcal}} kcal quemadas — abrir el detalle de calorías",
+    "burned": "quemadas",
+    "soFar": "hoy hasta ahora",
+    "basal": "Basal",
+    "everyday": "Día a día",
+    "training": "Entreno",
+    "estimated": "Estimación",
+    "partEstimated": "Estimación parcial",
+    "sheetTitle": "Calorías diarias",
+    "close": "Cerrar",
+    "fromWatch": "de tu reloj",
+    "fromProfile": "estimado con tu perfil",
+    "estimate": "estimación",
+    "fromSessions": "de tus sesiones",
+    "noData": "Aún no hay nada que contar: conecta un reloj o añade tu peso en el perfil.",
+    "twoWeeks": "Últimos 14 días",
+    "avg": "Media {{kcal}} kcal",
+    "how": "La basal es lo que tu cuerpo quema en reposo; el día a día es el movimiento fuera del entreno; el entreno son tus sesiones registradas. Donde Apple Health o Garmin midieron una parte, LaChart la usa; si no, la basal se estima con tu peso, altura, edad y sexo, y el movimiento diario se suma como un margen ligero.",
+    "session": "Sesión",
+    "basis": {
+      "recorded": "registrado",
+      "power": "por potencia",
+      "estimate": "estimación",
+      "device": "del reloj"
+    },
+    "body": {
+      "edit": "Editar",
+      "height": "Altura (cm)",
+      "weight": "Peso (kg)",
+      "birth": "Fecha de nacimiento",
+      "sex": "Sexo",
+      "male": "Hombre",
+      "female": "Mujer",
+      "preview": "Basal ≈ {{kcal}} kcal al día",
+      "needWeight": "Con el peso basta para empezar",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "invalid": "Revisa el peso (30–250 kg) y la altura (120–230 cm).",
+      "failed": "No se pudo guardar; inténtalo de nuevo."
+    }
   }
 }

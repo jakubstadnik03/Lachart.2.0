@@ -16,8 +16,8 @@ function DeltaPill({ value }) {
   const n = Number(value);
   const isUp   = n > 0;
   const isDown = n < 0;
-  const bg    = isUp ? '#ECFDF5' : isDown ? '#FEF2F2' : '#F3F4F6';
-  const color = isUp ? '#047857' : isDown ? '#B84238' : '#6B7280';
+  const bg    = isUp ? 'var(--lc-green-tint)' : isDown ? 'var(--lc-red-tint)' : 'var(--lc-fill-100)';
+  const color = isUp ? 'var(--lc-green-ink)' : isDown ? 'var(--lc-red-ink-3)' : 'var(--lc-text-500)';
   const sign  = isUp ? '▲' : isDown ? '▼' : '—';
   return (
     <span style={{
@@ -297,7 +297,7 @@ export default function StatusHeroCard({
                 onClick={() => { setDayOffset(0); setAnimTick(t => t + 1); }}
                 style={{
                   fontSize: 9, fontWeight: 800, padding: '2px 6px', borderRadius: 9999,
-                  background: 'rgba(118,126,181,.12)', color: '#5E6590', border: 'none',
+                  background: 'rgba(var(--lc-brand-rgb),.12)', color: 'var(--lc-brand-ink)', border: 'none',
                   cursor: 'pointer', fontFamily: 'inherit',
                   letterSpacing: '0.04em', textTransform: 'uppercase', marginLeft: 2,
                   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -344,7 +344,7 @@ export default function StatusHeroCard({
           <div style={{ display: 'grid', gridTemplateColumns: `${RING}px 1fr`, gap: 10, alignItems: 'center', marginBottom: 6 }}>
             <div style={{ position: 'relative', width: RING, height: RING }}>
               <svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`}>
-                <circle cx={RING / 2} cy={RING / 2} r={r} fill="none" stroke="rgba(118,126,181,.12)" strokeWidth="6" />
+                <circle cx={RING / 2} cy={RING / 2} r={r} fill="none" stroke="rgba(var(--lc-brand-rgb),.12)" strokeWidth="6" />
                 <circle
                   cx={RING / 2} cy={RING / 2} r={r}
                   fill="none"
@@ -363,12 +363,12 @@ export default function StatusHeroCard({
                 alignItems: 'center', justifyContent: 'center',
               }}>
                 <span style={{
-                  fontSize: 18, fontWeight: 700, color: '#0A0E1A',
+                  fontSize: 18, fontWeight: 700, color: 'var(--lc-ink)',
                   fontVariantNumeric: 'tabular-nums', lineHeight: 1, letterSpacing: '-0.02em',
                 }}>
                   {form >= 0 ? `+${form}` : form}
                 </span>
-                <span style={{ fontSize: 9, fontWeight: 700, color: '#6B7280', letterSpacing: '0.08em', marginTop: 1 }}>TSB</span>
+                <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--lc-text-500)', letterSpacing: '0.08em', marginTop: 1 }}>TSB</span>
               </div>
             </div>
 
@@ -404,12 +404,12 @@ export default function StatusHeroCard({
                     >
                       <span style={{
                         fontSize: 9, fontWeight: 700,
-                        color: on ? color : '#9CA3AF',
+                        color: on ? color : 'var(--lc-text-400)',
                         letterSpacing: '0.05em', textTransform: 'uppercase',
                       }}>{label}</span>
                       <span style={{
                         fontSize: isForm ? 14 : 15, fontWeight: 700,
-                        color: on ? color : '#0A0E1A',
+                        color: on ? color : 'var(--lc-ink)',
                         fontVariantNumeric: 'tabular-nums',
                       }}>{val}</span>
                       <DeltaPill value={delta} />
@@ -500,7 +500,7 @@ export default function StatusHeroCard({
                 { l: 'TSB', v: form,    c: PMC_COLORS.form },
               ].map(({ l, v, c }) => (
                 <div key={l} style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                  <span style={{ fontSize: 8.5, color: '#6B7280', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{l}</span>
+                  <span style={{ fontSize: 8.5, color: 'var(--lc-text-500)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{l}</span>
                   <span style={{ fontSize: 15, fontWeight: 800, color: c, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
                     {l === 'TSB' && v >= 0 ? `+${v}` : v}
                   </span>
@@ -545,11 +545,11 @@ export default function StatusHeroCard({
                 {/* Left axis — TSS/d */}
                 {tssAxisTicks(tssMax).map((tick) => (
                   <text key={`tss-lbl-${tick}`} x={AXIS_L - 4} y={yTss(tick) + 3}
-                    textAnchor="end" fontSize="8" fill="#9CA3AF" fontWeight="600">
+                    textAnchor="end" fontSize="8" fill="var(--lc-text-400)" fontWeight="600">
                     {tick}
                   </text>
                 ))}
-                <text x={6} y={H_FORM / 2} textAnchor="middle" fontSize="7.5" fill="#9CA3AF" fontWeight="700"
+                <text x={6} y={H_FORM / 2} textAnchor="middle" fontSize="7.5" fill="var(--lc-text-400)" fontWeight="700"
                   transform={`rotate(-90 6 ${H_FORM / 2})`}>
                   TSS/d
                 </text>
@@ -591,21 +591,21 @@ export default function StatusHeroCard({
               {/* X-axis date labels */}
               {firstLabel && lastLabel && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 3 }}>
-                  <span style={{ fontSize: 9.5, color: '#9CA3AF', fontWeight: 600 }}>{firstLabel}</span>
-                  <span style={{ fontSize: 9.5, color: '#9CA3AF', fontWeight: 600 }}>{lastLabel}</span>
+                  <span style={{ fontSize: 9.5, color: 'var(--lc-text-400)', fontWeight: 600 }}>{firstLabel}</span>
+                  <span style={{ fontSize: 9.5, color: 'var(--lc-text-400)', fontWeight: 600 }}>{lastLabel}</span>
                 </div>
               )}
             </>
           ) : (
             <div style={{ height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: 12, color: '#9CA3AF', fontWeight: 600 }}>{tr('hero.noData')}</span>
+              <span style={{ fontSize: 12, color: 'var(--lc-text-400)', fontWeight: 600 }}>{tr('hero.noData')}</span>
             </div>
           )}
 
           {/* Legend */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6, alignItems: 'center' }}>
             {[['#2563eb', tr('hero.legendCtl'), false], [PMC_COLORS.fatigue, tr('hero.legendAtl'), false], [PMC_COLORS.form, tr('hero.legendTsb'), false]].map(([c, l, dashed]) => (
-              <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: '#6B7280', fontWeight: 600 }}>
+              <span key={l} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, color: 'var(--lc-text-500)', fontWeight: 600 }}>
                 <span style={{
                   display: 'inline-block', width: 12, height: 2, borderRadius: 1,
                   background: dashed ? 'transparent' : c,
@@ -619,7 +619,7 @@ export default function StatusHeroCard({
               onClick={() => setHelpOpen(true)}
               style={{
                 marginLeft: 'auto', border: 'none', background: 'transparent', padding: 0,
-                fontSize: 10, fontWeight: 700, color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
+                fontSize: 10, fontWeight: 700, color: 'var(--lc-brand-ink)', cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
               {tr('common:actions.learnMore')}
@@ -637,8 +637,8 @@ export default function StatusHeroCard({
 // Compact circular chevron button used by the day navigator at the top.
 const infoBtn = {
   width: 28, height: 28, borderRadius: '50%',
-  background: 'rgba(118,126,181,.1)', border: 'none',
-  color: '#5E6590', fontFamily: 'inherit',
+  background: 'rgba(var(--lc-brand-rgb),.1)', border: 'none',
+  color: 'var(--lc-brand-ink)', fontFamily: 'inherit',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   padding: 0, flexShrink: 0, cursor: 'pointer',
   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -646,8 +646,8 @@ const infoBtn = {
 
 const dateNavBtn = {
   width: 22, height: 22, borderRadius: '50%',
-  background: 'rgba(118,126,181,.12)', border: 'none',
-  color: '#5E6590', fontFamily: 'inherit',
+  background: 'rgba(var(--lc-brand-rgb),.12)', border: 'none',
+  color: 'var(--lc-brand-ink)', fontFamily: 'inherit',
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   padding: 0, flexShrink: 0,
   WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -655,19 +655,19 @@ const dateNavBtn = {
 
 const styles = {
   card: {
-    background: 'rgba(255,255,255,.65)',
+    background: 'rgba(var(--lc-glass-rgb),.65)',
     backdropFilter: 'blur(22px) saturate(170%)',
     WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-    border: '1px solid rgba(255,255,255,.7)',
-    boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+    border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+    boxShadow: 'var(--lc-card-shadow)',
     borderRadius: 22,
     padding: '12px 14px',
     marginBottom: 0,
   },
   headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 },
-  eyebrow: { fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#6B7280' },
-  seg: { display: 'inline-flex', padding: 3, borderRadius: 10, background: 'rgba(118,126,181,.12)' },
-  segBtn: { border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 11, fontWeight: 700, color: '#6B7280', padding: '4px 10px', borderRadius: 8, cursor: 'pointer' },
-  segBtnSm: { border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700, color: '#6B7280', padding: '4px 9px', borderRadius: 8, cursor: 'pointer' },
+  eyebrow: { fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--lc-text-500)' },
+  seg: { display: 'inline-flex', padding: 3, borderRadius: 10, background: 'rgba(var(--lc-brand-rgb),.12)' },
+  segBtn: { border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 11, fontWeight: 700, color: 'var(--lc-text-500)', padding: '4px 10px', borderRadius: 8, cursor: 'pointer' },
+  segBtnSm: { border: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 10.5, fontWeight: 700, color: 'var(--lc-text-500)', padding: '4px 9px', borderRadius: 8, cursor: 'pointer' },
   segBtnOn: { background: '#5E6590', color: '#fff', boxShadow: '0 2px 6px -2px rgba(94,101,144,.5)' },
 };

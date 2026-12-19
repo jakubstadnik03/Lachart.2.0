@@ -52,7 +52,7 @@ function formStatus(form) {
   if (Number.isNaN(n)) return null;
   if (n <= -30) return { labelKey: 'race.formStatus.overloading', color: '#dc2626' };
   if (n <= -10) return { labelKey: 'race.formStatus.fatigued', color: '#ea580c' };
-  if (n < 10) return { labelKey: 'race.formStatus.building', color: '#6b7280' };
+  if (n < 10) return { labelKey: 'race.formStatus.building', color: 'var(--lc-text-500)' };
   return { labelKey: 'race.formStatus.fresh', color: '#16a34a' };
 }
 
@@ -384,7 +384,7 @@ export default function RaceDetailModal({
           onTouchEnd={onHeaderTouchEnd}
           style={{ touchAction: 'none' }}
         >
-          <div className="mx-auto mb-2 sm:hidden" style={{ width: 44, height: 5, borderRadius: 999, background: '#d1d5db' }} />
+          <div className="mx-auto mb-2 sm:hidden" style={{ width: 44, height: 5, borderRadius: 999, background: 'var(--lc-line-300)' }} />
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 mb-1">
@@ -703,17 +703,17 @@ export default function RaceDetailModal({
                         <stop offset="95%" stopColor={PMC_COLORS.form} stopOpacity={0.02} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" yAxisId="tsb" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--lc-fill-100)" yAxisId="tsb" />
                     <XAxis
                       dataKey="dateLabel"
-                      tick={{ fontSize: 10, fill: '#9ca3af' }}
+                      tick={{ fontSize: 10, fill: 'var(--lc-text-400)' }}
                       interval="preserveStartEnd"
                       minTickGap={28}
                     />
                     <YAxis
                       yAxisId="tsb"
                       domain={[axisDomains.min, axisDomains.max]}
-                      tick={{ fontSize: 10, fill: '#9ca3af' }}
+                      tick={{ fontSize: 10, fill: 'var(--lc-text-400)' }}
                       width={36}
                       tickFormatter={(v) => (v > 0 ? `+${v}` : v)}
                     />
@@ -721,11 +721,11 @@ export default function RaceDetailModal({
                       yAxisId="tss"
                       orientation="right"
                       domain={[0, axisDomains.tssMax]}
-                      tick={{ fontSize: 10, fill: '#9ca3af' }}
+                      tick={{ fontSize: 10, fill: 'var(--lc-text-400)' }}
                       width={32}
                     />
                     <Tooltip
-                      contentStyle={{ fontSize: 12, borderRadius: 10, border: '1px solid #e5e7eb' }}
+                      contentStyle={{ fontSize: 12, borderRadius: 10, border: '1px solid var(--lc-line-200)' }}
                       formatter={(val, name) => {
                         if (name === t('race.chart.form') || name === t('race.chart.formPlanned')) return [fmtForm(val), name];
                         return [val, name];
@@ -744,9 +744,9 @@ export default function RaceDetailModal({
                       <ReferenceLine
                         yAxisId="tsb"
                         x={todayLabel}
-                        stroke="#94a3b8"
+                        stroke="var(--lc-slate-400)"
                         strokeDasharray="4 3"
-                        label={{ value: t('common:time.today'), position: 'insideTopLeft', fontSize: 10, fill: '#64748b' }}
+                        label={{ value: t('common:time.today'), position: 'insideTopLeft', fontSize: 10, fill: 'var(--lc-slate-500)' }}
                       />
                     )}
                     {raceDateLabel && (
@@ -758,7 +758,7 @@ export default function RaceDetailModal({
                         label={<RaceDayChartLabel fill={priorityColor} />}
                       />
                     )}
-                    <ReferenceLine yAxisId="tsb" y={0} stroke="#d1d5db" strokeDasharray="3 3" />
+                    <ReferenceLine yAxisId="tsb" y={0} stroke="var(--lc-line-300)" strokeDasharray="3 3" />
                     <Area
                       yAxisId="tsb"
                       type="monotone"
@@ -811,13 +811,13 @@ export default function RaceDetailModal({
                       <ReferenceLine
                         yAxisId="tss"
                         y={Number(race.targetCTL)}
-                        stroke="#767EB5"
+                        stroke="var(--lc-brand-ink-2)"
                         strokeDasharray="6 4"
                         label={{
                           value: t('race.chart.targetCtl', { value: Math.round(race.targetCTL) }),
                           position: 'insideBottomRight',
                           fontSize: 10,
-                          fill: '#767EB5',
+                          fill: 'var(--lc-brand-ink-2)',
                         }}
                       />
                     )}
@@ -982,7 +982,7 @@ function MetricBox({ label, value, sub, subColor, projected }) {
       </div>
       <div className="text-lg font-extrabold text-gray-900 leading-tight mt-0.5">{value}</div>
       {sub && (
-        <div className="text-[10px] font-semibold mt-0.5 truncate" style={{ color: subColor || '#9ca3af' }}>
+        <div className="text-[10px] font-semibold mt-0.5 truncate" style={{ color: subColor || 'var(--lc-text-400)' }}>
           {sub}
         </div>
       )}

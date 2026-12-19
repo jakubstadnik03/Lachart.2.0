@@ -627,7 +627,7 @@ const IntervalChart = ({
       case 'power': return '#a855f7'; // lighter purple (purple-500)
       case 'heartRate': return '#E05347'; // red
       case 'speed': return '#599FD0'; // secondary
-      case 'cadence': return '#6b7280'; // gray
+      case 'cadence': return 'var(--lc-text-500)'; // gray
       case 'pace': return '#4BA87D'; // greenos
       default: return '#a855f7'; // lighter purple
     }
@@ -637,7 +637,7 @@ const IntervalChart = ({
   const getBarColor = (bar, maxValue, minValue, groups) => {
     const baseColor = getMetricColor();
     if (bar.value <= 0 || bar.groupId === -1) {
-      return '#e5e7eb'; // gray for zero/negative values
+      return 'var(--lc-line-200)'; // gray for zero/negative values
     }
     
     // Find the group this bar belongs to
@@ -1267,7 +1267,7 @@ const IntervalChart = ({
                   y1={lineStartY}
                   x2={lineEndX}
                   y2={lineEndY}
-                  stroke="#d1d5db"
+                  stroke="var(--lc-line-300)"
                   strokeWidth="1"
                   opacity="0.5"
                 />

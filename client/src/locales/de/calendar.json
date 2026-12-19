@@ -299,7 +299,12 @@
     "trainingOverview": "Trainingsübersicht",
     "loadingStrava": "Strava-Daten werden geladen…",
     "loadStrava": "Detaillierte Strava-Daten laden",
-    "compareWithPast": "Mit früheren Einheiten vergleichen"
+    "compareWithPast": "Mit früheren Einheiten vergleichen",
+    "saveTemplate": {
+      "button": "Als Vorlage speichern",
+      "saved": "Bei deinen Vorlagen gespeichert",
+      "failed": "Die Vorlage konnte nicht gespeichert werden"
+    }
   },
   "editor": {
     "errors": {

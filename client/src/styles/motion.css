@@ -1,0 +1,36 @@
+/*
+ * Touch feedback for the native app (html.lc-motion is set by
+ * utils/liveMotion.js, and never with Reduce Motion on). A pressed button or
+ * tappable card sinks a little, as native controls do. `scale` is its own
+ * property, so it never fights a component's `transform`; :where() keeps the
+ * specificity at zero, so any component's own transition still wins.
+ */
+:where(html.lc-motion) :where(button, [role="button"], a[href]) {
+  transition: scale 0.18s cubic-bezier(.2, .8, .2, 1);
+}
+:where(html.lc-motion) :where(button, [role="button"]):where(:active:not(:disabled)) {
+  scale: 0.97;
+}
+:where(html.lc-motion) :where(#nl-content-scroll [style*="--lc-card-shadow"][style*="cursor: pointer"]):active {
+  scale: 0.985;
+}
+
+/* Today's ring and "live" dots breathe gently. Opt in with .lc-breathe. */
+@keyframes lc-breathe {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(124, 108, 240, 0)); }
+  50% { filter: drop-shadow(0 0 8px rgba(124, 108, 240, 0.45)); }
+}
+html.lc-motion .lc-breathe { animation: lc-breathe 3.2s ease-in-out infinite; }
+
+@keyframes lc-pulse-dot {
+  0% { box-shadow: 0 0 0 0 currentColor; }
+  70% { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+html.lc-motion .lc-pulse-dot { animation: lc-pulse-dot 2s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.lc-motion .lc-breathe,
+  html.lc-motion .lc-pulse-dot { animation: none; }
+  :where(html.lc-motion) :where(button, [role="button"]):where(:active) { scale: none; }
+}

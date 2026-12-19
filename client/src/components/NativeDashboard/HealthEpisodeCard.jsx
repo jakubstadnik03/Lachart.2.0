@@ -58,11 +58,11 @@ function ceilingValue(caps, t) {
 
 function CeilingTile({ label, value }) {
   return (
-    <div style={{ flex: 1, minWidth: 0, background: 'rgba(118,126,181,.06)', borderRadius: 12, padding: '7px 10px' }}>
-      <div style={{ fontSize: 9.5, fontWeight: 700, color: '#9CA3AF', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+    <div style={{ flex: 1, minWidth: 0, background: 'rgba(var(--lc-brand-rgb),.06)', borderRadius: 12, padding: '7px 10px' }}>
+      <div style={{ fontSize: 9.5, fontWeight: 700, color: 'var(--lc-text-400)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
         {label}
       </div>
-      <div style={{ fontSize: 13.5, fontWeight: 800, color: '#0A0E1A', fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--lc-ink)', fontVariantNumeric: 'tabular-nums' }}>
         {value}
       </div>
     </div>
@@ -147,14 +147,14 @@ export default function HealthEpisodeCard({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
         <HeartPulse size={16} color="#F43F5E" />
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>{t('healthEpisode.title')}</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--lc-text-900)' }}>{t('healthEpisode.title')}</span>
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
           {extra > 0 && (
-            <span style={{ fontSize: 10.5, fontWeight: 800, color: '#5E6590', background: 'rgba(118,126,181,.12)', borderRadius: 8, padding: '3px 8px' }}>
+            <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--lc-brand-ink)', background: 'rgba(var(--lc-brand-rgb),.12)', borderRadius: 8, padding: '3px 8px' }}>
               {t('healthEpisode.more', { count: extra })}
             </span>
           )}
-          <ChevronRight size={14} color="#9CA3AF" />
+          <ChevronRight size={14} color="var(--lc-text-400)" />
         </span>
       </div>
 
@@ -175,7 +175,7 @@ export default function HealthEpisodeCard({
               <div className={colors.text} style={{ fontSize: 11.5, fontWeight: 700 }}>{ht(reason.title)}</div>
               {reason.body && (
                 <div style={{
-                  fontSize: 11, color: '#6B7280', lineHeight: 1.35, marginTop: 1,
+                  fontSize: 11, color: 'var(--lc-text-500)', lineHeight: 1.35, marginTop: 1,
                   display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden',
                 }}>
                   {ht(reason.body)}
@@ -186,7 +186,7 @@ export default function HealthEpisodeCard({
         )}
 
         {gate?.requiresMedicalAttention && (
-          <div style={{ fontSize: 11, fontWeight: 600, color: '#B91C1C', marginTop: 7 }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--lc-red-ink)', marginTop: 7 }}>
             {t('healthEpisode.medical')}
           </div>
         )}
@@ -194,7 +194,7 @@ export default function HealthEpisodeCard({
 
       {/* Which episode, and where it is in the protocol */}
       <div style={{ marginTop: 11 }}>
-        <div style={{ fontSize: 12.5, fontWeight: 800, color: '#0A0E1A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <div style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--lc-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {ht(catalogEntry.shortLabel || catalogEntry.label)}{side}
         </div>
 
@@ -205,7 +205,7 @@ export default function HealthEpisodeCard({
                 key={s.id}
                 style={{
                   flex: 1, height: 4, borderRadius: 999,
-                  background: i < stageIndex ? '#16A34A' : i === stageIndex ? '#767EB5' : '#E5E7EB',
+                  background: i < stageIndex ? '#16A34A' : i === stageIndex ? 'var(--lc-brand-ink-2)' : 'var(--lc-line-200)',
                 }}
               />
             ))}
@@ -215,13 +215,13 @@ export default function HealthEpisodeCard({
         {(stage || gate?.volumePctOfBaseline != null) && (
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 6 }}>
             {stage && (
-              <span style={{ fontSize: 11.5, fontWeight: 700, color: '#111827', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--lc-text-900)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {ht(stage.name)}
-                <span style={{ fontWeight: 500, color: '#9CA3AF' }}> · {stageIndex + 1}/{stages.length}</span>
+                <span style={{ fontWeight: 500, color: 'var(--lc-text-400)' }}> · {stageIndex + 1}/{stages.length}</span>
               </span>
             )}
             {gate?.volumePctOfBaseline != null && (
-              <span style={{ marginLeft: 'auto', flexShrink: 0, fontSize: 10.5, color: '#6B7280', fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ marginLeft: 'auto', flexShrink: 0, fontSize: 10.5, color: 'var(--lc-text-500)', fontVariantNumeric: 'tabular-nums' }}>
                 {t('healthEpisode.volumePct', { pct: gate.volumePctOfBaseline })}
               </span>
             )}

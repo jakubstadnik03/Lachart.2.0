@@ -28,11 +28,11 @@ import { getFixedT, useTranslation } from '../../i18n';
 const tr = getFixedT('training');
 
 const STEP_META = {
-  warmup: { label: 'Warm-up', color: '#16a34a', bg: '#dcfce7' },
-  work: { label: 'Work', color: '#dc2626', bg: '#fee2e2' },
+  warmup: { label: 'Warm-up', color: '#16a34a', bg: 'var(--lc-green-tint-3)' },
+  work: { label: 'Work', color: '#dc2626', bg: 'var(--lc-red-tint-2)' },
   recovery: { label: 'Recovery', color: '#d97706', bg: '#fef3c7' },
-  cooldown: { label: 'Cool-down', color: '#0284c7', bg: '#e0f2fe' },
-  rest: { label: 'Rest', color: '#64748b', bg: '#f1f5f9' },
+  cooldown: { label: 'Cool-down', color: '#0284c7', bg: 'var(--lc-sky-tint-2)' },
+  rest: { label: 'Rest', color: 'var(--lc-slate-500)', bg: 'var(--lc-slate-100)' },
 };
 
 const fmtClock = (s) => {
@@ -233,7 +233,7 @@ export default function WorkoutStepsCompliance({ steps, records, sport, context,
           </div>
           {actual != null && (
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[13px] font-bold tabular-nums" style={{ color: v ? v.color : '#374151' }}>
+              <span className="text-[13px] font-bold tabular-nums" style={{ color: v ? v.color : 'var(--lc-text-700)' }}>
                 {fmtValue(actual)} <span className="text-[10px] font-semibold">{unit}</span>
               </span>
               {v && (

@@ -159,8 +159,8 @@ function DeltaPill({ value, sport }) {
   const isPace = isPaceSport(sport);
   // For pace sports, lower value is better → flip sign for display
   const isImprovement = isPace ? value < 0 : value > 0;
-  const bg = isImprovement ? '#ECFDF5' : '#FEF2F2';
-  const fg = isImprovement ? '#047857' : '#B84238';
+  const bg = isImprovement ? 'var(--lc-green-tint)' : 'var(--lc-red-tint)';
+  const fg = isImprovement ? 'var(--lc-green-ink)' : 'var(--lc-red-ink-3)';
   const sign = isImprovement ? '▲' : '▼';
   const display = isPace
     ? `${Math.abs(Math.round(value))}s`
@@ -184,7 +184,7 @@ function MiniSpark({ values, color, height = 36, width = 130, fillOpacity = 0.18
   const valid = values.filter(v => v != null && Number.isFinite(v));
   if (valid.length < 2) {
     return (
-      <div style={{ height, color: '#D1D5DB', fontSize: 9.5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ height, color: 'var(--lc-line-300)', fontSize: 9.5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {tr('lastTest.notEnoughData')}
       </div>
     );
@@ -200,15 +200,17 @@ function MiniSpark({ values, color, height = 36, width = 130, fillOpacity = 0.18
   });
   const linePath = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
   const fillPath = `${linePath} L ${pts[pts.length - 1][0]},${height} L ${pts[0][0]},${height} Z`;
-  const gradId = `mini-${color.replace('#','')}`;
+  // An id is letters and digits only: a token colour ("var(--lc-…)") would
+  // break the url(#…) reference and the fill would fall back to black.
+  const gradId = `mini-${String(color).replace(/[^a-zA-Z0-9-]/g, '')}`;
 
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}
       style={{ width: '100%', height, display: 'block' }}>
       <defs>
         <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor={color} stopOpacity={fillOpacity} />
-          <stop offset="1" stopColor={color} stopOpacity="0" />
+          <stop offset="0" style={{ stopColor: color }} stopOpacity={fillOpacity} />
+          <stop offset="1" style={{ stopColor: color }} stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={fillPath} fill={`url(#${gradId})`} style={{ animation: 'ndFadeIn .55s ease both' }} />
@@ -237,7 +239,7 @@ function LactateCurve({ thresholds }) {
   const [wrapRef, measuredW] = useElementWidth(320);
   const { t: tr } = useTranslation('nativeDashboard');
   if (!thresholds || !thresholds.points || thresholds.points.length < 2) {
-    return <div style={{ height: 130, color: '#9CA3AF', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{tr('lastTest.noCurve')}</div>;
+    return <div style={{ height: 130, color: 'var(--lc-text-400)', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{tr('lastTest.noCurve')}</div>;
   }
   const W = measuredW > 0 ? measuredW : 320, H = 130, padX = 14, padY = 12;
 
@@ -277,14 +279,14 @@ function LactateCurve({ thresholds }) {
       style={{ width: '100%', height: H, display: 'block' }}>
       <defs>
         <linearGradient id="curve-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#5E6590" stopOpacity=".18" />
-          <stop offset="1" stopColor="#5E6590" stopOpacity="0" />
+          <stop offset="0" style={{ stopColor: 'var(--lc-brand-ink)' }} stopOpacity=".18" />
+          <stop offset="1" style={{ stopColor: 'var(--lc-brand-ink)' }} stopOpacity="0" />
         </linearGradient>
       </defs>
 
       {/* X baseline */}
       <line x1={padX} y1={H - padY} x2={W - padX} y2={H - padY}
-        stroke="rgba(118,126,181,.18)" />
+        stroke="rgba(var(--lc-brand-rgb),.18)" />
 
       {/* Threshold vertical guides */}
       {lt1X != null && (
@@ -304,7 +306,7 @@ function LactateCurve({ thresholds }) {
       <path
         d={linePath}
         fill="none"
-        stroke="#5E6590"
+        stroke="var(--lc-brand-ink)"
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -320,7 +322,7 @@ function LactateCurve({ thresholds }) {
         <circle
           key={i}
           cx={x} cy={y} r="3"
-          fill="#fff" stroke="#5E6590" strokeWidth="1.5"
+          fill="#fff" stroke="var(--lc-brand-ink)" strokeWidth="1.5"
           style={{ animation: `ndPopIn .35s ${300 + i * 40}ms cubic-bezier(.22,1.4,.36,1) both` }}
         />
       ))}
@@ -445,7 +447,7 @@ export default function LastTestCard({ tests = [] }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <span style={styles.sectionTitle}>{tr('lastTest.emptyTitle')}</span>
         </div>
-        <div style={{ textAlign: 'center', padding: '18px 0', color: '#9CA3AF', fontSize: 12, fontWeight: 600 }}>
+        <div style={{ textAlign: 'center', padding: '18px 0', color: 'var(--lc-text-400)', fontSize: 12, fontWeight: 600 }}>
           {tr('lastTest.empty')}
         </div>
       </div>
@@ -541,8 +543,8 @@ export default function LastTestCard({ tests = [] }) {
           }}>
             <div style={styles.subCardLabel}>
               <span style={{ color: '#E05347' }}>LT2</span>
-              <span style={{ color: '#9CA3AF' }}>·</span>
-              <span style={{ color: '#9CA3AF' }}>{tr('lastTest.thresholdCaps')}</span>
+              <span style={{ color: 'var(--lc-text-400)' }}>·</span>
+              <span style={{ color: 'var(--lc-text-400)' }}>{tr('lastTest.thresholdCaps')}</span>
             </div>
             <div style={styles.subCardValueRow}>
               <span style={styles.subCardValue}>
@@ -551,7 +553,7 @@ export default function LastTestCard({ tests = [] }) {
               <DeltaPill value={lt2Delta} sport={last.sport} />
             </div>
             <div style={{ marginTop: 6 }}>
-              <MiniSpark values={lt2Series} color="#5E6590" />
+              <MiniSpark values={lt2Series} color="var(--lc-brand-ink)" />
             </div>
           </div>
 
@@ -562,8 +564,8 @@ export default function LastTestCard({ tests = [] }) {
           }}>
             <div style={styles.subCardLabel}>
               <span style={{ color: '#4BA87D' }}>LT1</span>
-              <span style={{ color: '#9CA3AF' }}>·</span>
-              <span style={{ color: '#9CA3AF' }}>{tr('lastTest.aerobicCaps')}</span>
+              <span style={{ color: 'var(--lc-text-400)' }}>·</span>
+              <span style={{ color: 'var(--lc-text-400)' }}>{tr('lastTest.aerobicCaps')}</span>
             </div>
             <div style={styles.subCardValueRow}>
               <span style={styles.subCardValue}>
@@ -584,7 +586,7 @@ export default function LastTestCard({ tests = [] }) {
               i18nKey="nativeDashboard:lastTest.trendFooter"
               count={trendStats.count}
               values={{ pct: `${trendStats.pct >= 0 ? '+' : ''}${trendStats.pct.toFixed(1)}%` }}
-              components={{ b: <span style={{ color: trendStats.pct >= 0 ? '#047857' : '#B84238', fontWeight: 700 }} /> }}
+              components={{ b: <span style={{ color: trendStats.pct >= 0 ? 'var(--lc-green-ink)' : 'var(--lc-red-ink-3)', fontWeight: 700 }} /> }}
             />
           </div>
         )}
@@ -631,7 +633,7 @@ export default function LastTestCard({ tests = [] }) {
             <span style={{
               fontSize: 10.5, fontWeight: 700,
               padding: '4px 10px', borderRadius: 9999,
-              background: '#ECFDF5', color: '#047857',
+              background: 'var(--lc-green-tint)', color: 'var(--lc-green-ink)',
               display: 'inline-flex', alignItems: 'center', gap: 4,
               animation: 'ndPopIn .5s .3s cubic-bezier(.22,1.4,.36,1) both',
             }}>
@@ -681,29 +683,29 @@ export default function LastTestCard({ tests = [] }) {
                 letterSpacing: '0.06em', textTransform: 'uppercase',
               }}>{lbl}</span>
               <span style={{
-                fontSize: 16, fontWeight: 800, color: '#0A0E1A',
+                fontSize: 16, fontWeight: 800, color: 'var(--lc-ink)',
                 fontVariantNumeric: 'tabular-nums', lineHeight: 1.15,
                 letterSpacing: '-0.01em',
               }}>{val}</span>
               {(lac != null || hr != null) && (
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 5,
-                  marginTop: 2, fontSize: 10, fontWeight: 600, color: '#6B7280',
+                  marginTop: 2, fontSize: 10, fontWeight: 600, color: 'var(--lc-text-500)',
                   fontVariantNumeric: 'tabular-nums',
                 }}>
                   {lac != null && (
                     <span>
                       <span style={{ color: col, fontWeight: 700 }}>{Number(lac).toFixed(1)}</span>
-                      <span style={{ color: '#9CA3AF' }}> mmol</span>
+                      <span style={{ color: 'var(--lc-text-400)' }}> mmol</span>
                     </span>
                   )}
                   {lac != null && hr != null && (
-                    <span style={{ color: '#D1D5DB' }}>·</span>
+                    <span style={{ color: 'var(--lc-line-300)' }}>·</span>
                   )}
                   {hr != null && (
                     <span>
-                      <span style={{ color: '#0A0E1A', fontWeight: 700 }}>{hr}</span>
-                      <span style={{ color: '#9CA3AF' }}> bpm</span>
+                      <span style={{ color: 'var(--lc-ink)', fontWeight: 700 }}>{hr}</span>
+                      <span style={{ color: 'var(--lc-text-400)' }}> bpm</span>
                     </span>
                   )}
                 </div>
@@ -724,16 +726,16 @@ export default function LastTestCard({ tests = [] }) {
             <div key={lbl} style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6,
               padding: '6px 10px', borderRadius: 9,
-              background: 'rgba(255,255,255,.5)',
-              border: '1px solid rgba(118,126,181,.12)',
+              background: 'rgba(var(--lc-glass-rgb),.5)',
+              border: '1px solid rgba(var(--lc-brand-rgb),.12)',
               animation: `ndPopIn .4s ${(idx + 2) * 70}ms cubic-bezier(.22,1.4,.36,1) both`,
             }}>
               <span style={{
-                fontSize: 9, fontWeight: 800, color: '#9CA3AF',
+                fontSize: 9, fontWeight: 800, color: 'var(--lc-text-400)',
                 letterSpacing: '0.06em', textTransform: 'uppercase',
               }}>{lbl}</span>
               <span style={{
-                fontSize: 12, fontWeight: 800, color: '#0A0E1A',
+                fontSize: 12, fontWeight: 800, color: 'var(--lc-ink)',
                 fontVariantNumeric: 'tabular-nums',
               }}>{val}</span>
             </div>
@@ -760,8 +762,8 @@ export default function LastTestCard({ tests = [] }) {
               marginTop: 6, marginBottom: 8,
               padding: '6px 8px',
               borderRadius: 10,
-              background: 'rgba(255,255,255,.5)',
-              border: '1px solid rgba(118,126,181,.12)',
+              background: 'rgba(var(--lc-glass-rgb),.5)',
+              border: '1px solid rgba(var(--lc-brand-rgb),.12)',
             }}>
               {/* Header row: title + Edit pill */}
               <div style={{
@@ -769,7 +771,7 @@ export default function LastTestCard({ tests = [] }) {
                 marginBottom: 3,
               }}>
                 <span style={{
-                  fontSize: 9.5, fontWeight: 800, color: '#0A0E1A',
+                  fontSize: 9.5, fontWeight: 800, color: 'var(--lc-ink)',
                   letterSpacing: '0.06em', textTransform: 'uppercase',
                 }}>
                   {tr('lastTest.zonesHeader', { metric: primaryHeader })}
@@ -815,9 +817,9 @@ export default function LastTestCard({ tests = [] }) {
                     gridTemplateColumns: '38px 1fr 64px',
                     gap: 4, alignItems: 'center',
                     padding: '2px 0',
-                    borderTop: i === 0 ? '1px solid rgba(118,126,181,.1)' : 'none',
+                    borderTop: i === 0 ? '1px solid rgba(var(--lc-brand-rgb),.1)' : 'none',
                     borderBottom: i < ZONE_DEFS.length - 1
-                      ? '1px solid rgba(118,126,181,.07)'
+                      ? '1px solid rgba(var(--lc-brand-rgb),.07)'
                       : 'none',
                   }}>
                     <span style={{
@@ -831,11 +833,11 @@ export default function LastTestCard({ tests = [] }) {
                       Z{i + 1}
                     </span>
                     <span style={{
-                      fontSize: 10.5, fontWeight: 700, color: '#0A0E1A',
+                      fontSize: 10.5, fontWeight: 700, color: 'var(--lc-ink)',
                       fontVariantNumeric: 'tabular-nums', textAlign: 'right',
                     }}>{primary}</span>
                     <span style={{
-                      fontSize: 10.5, fontWeight: 700, color: '#B84238',
+                      fontSize: 10.5, fontWeight: 700, color: 'var(--lc-red-ink-3)',
                       fontVariantNumeric: 'tabular-nums', textAlign: 'right',
                     }}>{hrCell}</span>
                   </div>
@@ -869,11 +871,11 @@ export default function LastTestCard({ tests = [] }) {
 
 const styles = {
   card: {
-    background: 'rgba(255,255,255,.65)',
+    background: 'rgba(var(--lc-glass-rgb),.65)',
     backdropFilter: 'blur(22px) saturate(170%)',
     WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-    border: '1px solid rgba(255,255,255,.7)',
-    boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+    border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+    boxShadow: 'var(--lc-card-shadow)',
     borderRadius: 18,
     padding: '14px 14px',
   },
@@ -881,20 +883,20 @@ const styles = {
     display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8,
   },
   sectionTitle: {
-    fontSize: 15, fontWeight: 800, color: '#0A0E1A',
+    fontSize: 15, fontWeight: 800, color: 'var(--lc-ink)',
     letterSpacing: '-0.01em',
   },
   subtitle: {
-    fontSize: 11, fontWeight: 600, color: '#6B7280',
+    fontSize: 11, fontWeight: 600, color: 'var(--lc-text-500)',
     marginTop: 1,
   },
   seg: {
     display: 'inline-flex', padding: 2, borderRadius: 10,
-    background: 'rgba(118,126,181,.12)',
+    background: 'rgba(var(--lc-brand-rgb),.12)',
   },
   segBtn: {
     border: 'none', background: 'transparent', fontFamily: 'inherit',
-    fontSize: 11, fontWeight: 700, color: '#6B7280',
+    fontSize: 11, fontWeight: 700, color: 'var(--lc-text-500)',
     padding: '4px 12px', borderRadius: 8, cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
   },
@@ -905,8 +907,8 @@ const styles = {
   subCard: {
     display: 'flex', flexDirection: 'column', gap: 2,
     padding: '10px 11px', borderRadius: 13,
-    background: 'rgba(255,255,255,.6)',
-    border: '1px solid rgba(118,126,181,.14)',
+    background: 'rgba(var(--lc-glass-rgb),.6)',
+    border: '1px solid rgba(var(--lc-brand-rgb),.14)',
   },
   subCardLabel: {
     display: 'flex', alignItems: 'center', gap: 5,
@@ -916,22 +918,22 @@ const styles = {
     display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4,
   },
   subCardValue: {
-    fontSize: 22, fontWeight: 800, color: '#0A0E1A',
+    fontSize: 22, fontWeight: 800, color: 'var(--lc-ink)',
     fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', lineHeight: 1,
   },
   trendFooter: {
-    fontSize: 11, color: '#6B7280', fontWeight: 600,
+    fontSize: 11, color: 'var(--lc-text-500)', fontWeight: 600,
     marginTop: 11,
     paddingTop: 10,
-    borderTop: '1px solid rgba(118,126,181,.12)',
+    borderTop: '1px solid rgba(var(--lc-brand-rgb),.12)',
   },
   openBtn: {
     width: '100%',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     padding: '11px 16px', borderRadius: 12,
-    background: 'rgba(255,255,255,.55)',
-    border: '1.5px solid #767EB5',
-    color: '#5E6590',
+    background: 'rgba(var(--lc-glass-rgb),.55)',
+    border: '1.5px solid var(--lc-brand-ink-2)',
+    color: 'var(--lc-brand-ink)',
     fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700,
     cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',

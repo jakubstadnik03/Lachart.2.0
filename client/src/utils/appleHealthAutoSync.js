@@ -2,7 +2,8 @@
  * Automatic, silent Apple Health sync.
  *
  * Runs on app launch + foreground (see initCapacitorShell). Unlike the manual
- * "Sync now" button in Settings, this never prompts for permission — it only
+ * "Sync now" button in Settings, this never prompts for permission (bar one
+ * ask for the energy types added later, see askForEnergyOnce) — it only
  * proceeds when the user has already granted HealthKit access AND connected
  * Apple Health on the server. Throttled so we don't hammer the native APIs or
  * the backend on every resume.
@@ -11,11 +12,23 @@ import {
   isAppleHealthSupported,
   collectAppleHealthWellness,
   collectAppleHealthWorkouts,
+  requestEnergyAuthorization,
 } from '../services/appleHealthCapacitor';
 import { getAppleHealthPrefs } from './appleHealthPrefs';
 import { maybeNotifyAppleHealthWorkoutsImported } from './appleHealthImportLocalNotification';
 
 const THROTTLE_KEY = 'appleHealth_autoSync_ts';
+// Daily calories came after Apple Health did: people who connected before
+// have never been asked for the energy types, so ask them once.
+const ENERGY_ASKED_KEY = 'appleHealth_energyAsked_v1';
+
+async function askForEnergyOnce() {
+  try {
+    if (localStorage.getItem(ENERGY_ASKED_KEY)) return;
+    localStorage.setItem(ENERGY_ASKED_KEY, String(Date.now()));
+  } catch { return; }
+  await requestEnergyAuthorization().catch(() => {});
+}
 const MIN_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
 let inFlight = false;
@@ -60,6 +73,7 @@ export async function autoSyncAppleHealth({ force = false } = {}) {
     // ends — the overnight low arrives the same morning, sleep and resting HR
     // can be a week or more behind — and a day the window has passed is never
     // revisited. Re-reading them costs one aggregate bucket each.
+    if (syncWellness) await askForEnergyOnce();
     const wellness = syncWellness ? await collectAppleHealthWellness(21).catch(() => []) : [];
 
     if (wellness.length > 0) {

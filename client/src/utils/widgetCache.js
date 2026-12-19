@@ -13,13 +13,15 @@
  *   • the App Group isn't configured → "App Group … not configured" reject
  *   • the call succeeded             → `[widgetCache] wrote N bytes`
  */
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { getTodayMetrics, getFormFitnessData, getRaceEvents } from '../services/api';
 import { resolveWidgetWorkoutLists } from './widgetWorkoutLists';
 
-// Single shared plugin proxy — re-exported so other modules don't call
-// registerPlugin('LaChartShared') again (Capacitor warns "registered twice").
-export const LaChartShared = registerPlugin('LaChartShared');
+// Single shared plugin proxy, registered in its own module and re-exported here
+// for the callers that already import it from widgetCache.
+import { LaChartShared } from './laChartSharedPlugin';
+
+export { LaChartShared };
 
 /**
  * The last workout lists anybody actually looked up, and the day they describe.

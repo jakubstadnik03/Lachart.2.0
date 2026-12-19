@@ -192,14 +192,14 @@ export default function PeakValuesChart({
       >
         {yTicks.map((v, i) => (
           <g key={i}>
-            <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="#f1f5f9" strokeWidth={1} />
-            <text x={padL - 5} y={y(v) + 3} textAnchor="end" fontSize={8} fill="#94a3b8">{fmtTick(v)}</text>
+            <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="var(--lc-slate-100)" strokeWidth={1} />
+            <text x={padL - 5} y={y(v) + 3} textAnchor="end" fontSize={8} fill="var(--lc-slate-400)">{fmtTick(v)}</text>
           </g>
         ))}
         <path d={area} fill={color} opacity={0.14} />
         <path d={line} fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round" />
         {ticks.map(t => (
-          <text key={t.s} x={x(t.s)} y={H - 5} textAnchor="middle" fontSize={8} fill="#94a3b8">{t.label}</text>
+          <text key={t.s} x={x(t.s)} y={H - 5} textAnchor="middle" fontSize={8} fill="var(--lc-slate-400)">{t.label}</text>
         ))}
         {hover && (
           <g>
@@ -298,13 +298,13 @@ export function PeakValuesPanel({
   if (active === 'power') {
     chartProps = {
       read: readPower,
-      color: '#767EB5',
+      color: 'var(--lc-brand-ink-2)',
       unit: 'W',
     };
   } else if (active === 'pace') {
     chartProps = {
       read: isSwim ? readSwimSpeed : readRunSpeed,
-      color: '#767EB5',
+      color: 'var(--lc-brand-ink-2)',
       unit: paceUnitShort(unitSystem, paceSport),
       bestLabel: 'best',
       minDuration: 5,

@@ -12,10 +12,10 @@ import { getLocale } from '../../i18n/format';
 
 const STEP_COLORS = {
   warmup:   '#fbbf24',
-  work:     '#767EB5',
+  work:     'var(--lc-brand-ink-2)',
   recovery: '#6ee7b7',
   cooldown: '#38bdf8',
-  rest:     '#d1d5db',
+  rest:     'var(--lc-line-300)',
 };
 
 /** Stable empty steps array so useMemo deps do not change every render when missing. */
@@ -38,7 +38,7 @@ function ComplianceBadge({ pct }) {
     <div className="flex flex-col items-center gap-1">
       <div className="relative w-20 h-20">
         <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90">
-          <circle cx="40" cy="40" r="32" fill="none" stroke="#e5e7eb" strokeWidth="8" />
+          <circle cx="40" cy="40" r="32" fill="none" stroke="var(--lc-line-200)" strokeWidth="8" />
           <circle
             cx="40" cy="40" r="32" fill="none" stroke={color} strokeWidth="8"
             strokeLinecap="round"
@@ -164,7 +164,7 @@ export default function WorkoutCompareModal({ pw, onClose }) {
                 className="rounded-xl overflow-hidden"
                 style={{ display: 'block' }}
               >
-                <rect width="600" height="100" fill="#f9fafb" />
+                <rect width="600" height="100" fill="var(--lc-fill-50)" />
                 {chartData.map((s, i) => {
                   const svgX = s.x * 600;
                   const svgW = Math.max(1, s.w * 600 - 1);
@@ -172,7 +172,7 @@ export default function WorkoutCompareModal({ pw, onClose }) {
 
                   const targetH = s.targetWatts != null ? (s.targetWatts / maxW) * 85 : 0;
                   const actualH = s.actualAvgWatts != null ? (s.actualAvgWatts / maxW) * 85 : 0;
-                  const color = STEP_COLORS[s.stepType] || '#767EB5';
+                  const color = STEP_COLORS[s.stepType] || 'var(--lc-brand-ink-2)';
 
                   // compliance coloring for actual bar
                   let actualColor = color;
@@ -192,7 +192,7 @@ export default function WorkoutCompareModal({ pw, onClose }) {
                           y={100 - targetH}
                           width={svgW}
                           height={targetH}
-                          fill="#d1d5db"
+                          fill="var(--lc-line-300)"
                           opacity={0.7}
                           rx={1}
                         />
@@ -233,7 +233,7 @@ export default function WorkoutCompareModal({ pw, onClose }) {
                   </thead>
                   <tbody>
                     {steps.map((s, i) => {
-                      const color = STEP_COLORS[s.stepType] || '#767EB5';
+                      const color = STEP_COLORS[s.stepType] || 'var(--lc-brand-ink-2)';
                       let statusIcon = null;
                       if (s.stepType === 'work' && s.targetWatts && s.actualAvgWatts) {
                         const diff = (s.actualAvgWatts - s.targetWatts) / s.targetWatts;
@@ -252,7 +252,7 @@ export default function WorkoutCompareModal({ pw, onClose }) {
                           </td>
                           <td className="px-3 py-2 text-center text-gray-600">{fmtTime(s.durationSeconds || 0)}</td>
                           <td className="px-3 py-2 text-center text-gray-500">{s.targetWatts ? `${s.targetWatts} W` : '-'}</td>
-                          <td className="px-3 py-2 text-center font-semibold" style={{ color: s.actualAvgWatts ? color : '#9ca3af' }}>
+                          <td className="px-3 py-2 text-center font-semibold" style={{ color: s.actualAvgWatts ? color : 'var(--lc-text-400)' }}>
                             {s.actualAvgWatts ? `${s.actualAvgWatts} W` : '-'}
                           </td>
                           <td className="px-3 py-2 text-center">{statusIcon || <span className="text-gray-300">-</span>}</td>

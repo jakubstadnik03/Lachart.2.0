@@ -180,7 +180,7 @@ export default function NewTestSheet({
         style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
           top: 'env(safe-area-inset-top, 44px)',
-          background: 'linear-gradient(180deg, rgba(255,255,255,.97), rgba(238,240,244,.99))',
+          background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.97), rgba(238,240,244,.99))',
           backdropFilter: 'blur(28px) saturate(170%)',
           WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           borderTopLeftRadius: 22, borderTopRightRadius: 22,
@@ -203,7 +203,7 @@ export default function NewTestSheet({
         >
           <div style={{
             width: 44, height: 4, borderRadius: 9999,
-            background: 'rgba(118,126,181,.3)', margin: '0 auto',
+            background: 'rgba(var(--lc-brand-rgb),.3)', margin: '0 auto',
           }} />
         </div>
 
@@ -215,7 +215,7 @@ export default function NewTestSheet({
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             padding: '4px 18px 12px',
-            borderBottom: '1px solid rgba(118,126,181,.12)',
+            borderBottom: '1px solid rgba(var(--lc-brand-rgb),.12)',
             flexShrink: 0,
             touchAction: 'none',
             cursor: 'grab',
@@ -229,7 +229,7 @@ export default function NewTestSheet({
               {t('newTest.eyebrow')}
             </div>
             <div style={{
-              fontSize: 17, fontWeight: 800, color: '#0A0E1A',
+              fontSize: 17, fontWeight: 800, color: 'var(--lc-ink)',
               letterSpacing: '-0.02em', marginTop: 1,
             }}>
               {t('newTest.title')}
@@ -240,9 +240,9 @@ export default function NewTestSheet({
             onTouchStart={(e) => e.stopPropagation()}
             style={{
               width: 34, height: 34, borderRadius: '50%',
-              background: 'rgba(118,126,181,.12)', border: 'none',
+              background: 'rgba(var(--lc-brand-rgb),.12)', border: 'none',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#5E6590', cursor: 'pointer', fontFamily: 'inherit',
+              color: 'var(--lc-brand-ink)', cursor: 'pointer', fontFamily: 'inherit',
               WebkitTapHighlightColor: 'transparent',
             }}
             aria-label={t('common:actions.close')}
@@ -257,10 +257,10 @@ export default function NewTestSheet({
         {(saving || error) && (
           <div style={{
             padding: '8px 18px',
-            background: error ? '#FEF2F2' : '#F0F9FF',
-            color: error ? '#B91C1C' : '#075985',
+            background: error ? 'var(--lc-red-tint)' : 'var(--lc-sky-tint)',
+            color: error ? 'var(--lc-red-ink)' : '#075985',
             fontSize: 12, fontWeight: 600,
-            borderBottom: `1px solid ${error ? '#FECACA' : '#BAE6FD'}`,
+            borderBottom: `1px solid ${error ? 'var(--lc-red-line)' : '#BAE6FD'}`,
             flexShrink: 0,
             display: 'flex', alignItems: 'center', gap: 6,
           }}>

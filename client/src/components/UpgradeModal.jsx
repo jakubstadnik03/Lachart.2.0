@@ -234,7 +234,7 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
           style={{
             position: 'absolute',
             inset: 0,
-            background: '#fff',
+            background: 'var(--lc-surface)',
             display: 'flex',
             flexDirection: 'column',
             paddingTop: 'env(safe-area-inset-top, 0px)',
@@ -250,7 +250,7 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
             onTouchEnd={swipe.handleTouchEnd}
             style={{ padding: '10px 0 4px', touchAction: 'none', flexShrink: 0 }}
           >
-            <div style={{ width: 44, height: 5, borderRadius: 999, background: '#d1d5db', margin: '0 auto' }} />
+            <div style={{ width: 44, height: 5, borderRadius: 999, background: 'var(--lc-line-300)', margin: '0 auto' }} />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 20px 12px', flexShrink: 0 }}>
@@ -263,10 +263,10 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
                 <LockClosedIcon style={{ width: 18, height: 18, color: '#2563eb' }} />
               </div>
               <div>
-                <p style={{ margin: 0, fontSize: 11, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <p style={{ margin: 0, fontSize: 11, fontWeight: 600, color: 'var(--lc-text-500)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   {t('upgrade.premiumFeature')}
                 </p>
-                <h2 id="upgrade-modal-title" style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#111827', lineHeight: 1.25 }}>
+                <h2 id="upgrade-modal-title" style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--lc-text-900)', lineHeight: 1.25 }}>
                   {shownFeature}
                 </h2>
               </div>
@@ -277,39 +277,39 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
               aria-label={t('common:actions.close')}
               style={{
                 width: 32, height: 32, borderRadius: 999, border: 'none',
-                background: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                background: 'var(--lc-fill-100)', display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}
             >
-              <XMarkIcon style={{ width: 18, height: 18, color: '#6b7280' }} />
+              <XMarkIcon style={{ width: 18, height: 18, color: 'var(--lc-text-500)' }} />
             </button>
           </div>
 
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '0 20px' }}>
-            <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.5, color: '#4b5563' }}>
+            <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.5, color: 'var(--lc-text-600)' }}>
               <Trans
                 i18nKey={useStore ? 'nav:upgrade.includedStore' : 'nav:upgrade.includedWeb'}
                 values={{ plan: plan.name }}
                 components={{
-                  b: <strong style={{ color: '#111827' }} />,
+                  b: <strong style={{ color: 'var(--lc-text-900)' }} />,
                   site: <button type="button" onClick={openWebsite} style={{ color: '#2563eb', fontWeight: 600, background: 'none', border: 'none', padding: 0, textDecoration: 'underline' }} />,
                 }}
               />
             </p>
 
             {plan.valueLines.map((line) => (
-              <p key={line.track} style={{ margin: '0 0 8px', fontSize: 14, lineHeight: 1.45, color: '#111827' }}>
+              <p key={line.track} style={{ margin: '0 0 8px', fontSize: 14, lineHeight: 1.45, color: 'var(--lc-text-900)' }}>
                 {tc(line.text)}
               </p>
             ))}
 
             {plan.groups.map((group) => (
               <div key={group.track} style={{ marginTop: 14 }}>
-                <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: 'var(--lc-text-500)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   {tc(trackLabel(group.track))}
                 </p>
                 <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                   {group.items.map((f) => (
-                    <li key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 8, fontSize: 14, color: '#374151' }}>
+                    <li key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 8, fontSize: 14, color: 'var(--lc-text-700)' }}>
                       <SparklesIcon style={{ width: 16, height: 16, color: '#2563eb', flexShrink: 0, marginTop: 2 }} />
                       <span>{tc(f)}</span>
                     </li>
@@ -320,13 +320,13 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
             <div style={{ height: 20 }} />
 
             {!useStore && (
-              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: '#9ca3af' }}>
+              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--lc-text-400)' }}>
                 {t('upgrade.managedOnWeb')}
               </p>
             )}
           </div>
 
-          <div style={{ padding: '12px 20px 16px', flexShrink: 0, borderTop: '1px solid #f3f4f6' }}>
+          <div style={{ padding: '12px 20px 16px', flexShrink: 0, borderTop: '1px solid var(--lc-fill-100)' }}>
             {useStore ? (
               <>
                 <div style={{ marginBottom: 10 }}>
@@ -359,7 +359,7 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
               type="button"
               onClick={swipe.triggerClose}
               className="w-full py-3 rounded-xl text-sm font-semibold text-gray-700"
-              style={{ background: '#f3f4f6' }}
+              style={{ background: 'var(--lc-fill-100)' }}
             >
               {t('common:actions.close')}
             </button>

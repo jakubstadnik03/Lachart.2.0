@@ -13,14 +13,15 @@ import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
 
 const CARD = {
-  background: 'rgba(255,255,255,.65)',
+  background: 'rgba(var(--lc-glass-rgb),.65)',
   backdropFilter: 'blur(22px) saturate(170%)',
   WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-  border: '1px solid rgba(255,255,255,.7)',
-  boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+  border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+  boxShadow: 'var(--lc-card-shadow)',
   borderRadius: 18,
   padding: '12px 14px 14px',
   width: '100%',
+  height: '100%',
   boxSizing: 'border-box',
 };
 
@@ -28,9 +29,9 @@ const dateNavBtn = {
   width: 22,
   height: 22,
   borderRadius: '50%',
-  background: 'rgba(118,126,181,.12)',
+  background: 'rgba(var(--lc-brand-rgb),.12)',
   border: 'none',
-  color: '#5E6590',
+  color: 'var(--lc-brand-ink)',
   fontFamily: 'inherit',
   display: 'flex',
   alignItems: 'center',
@@ -52,7 +53,7 @@ function readField(d, ...keys) {
 function DeltaArrow({ value }) {
   if (value == null || value === 0) return null;
   const up = value > 0;
-  const color = up ? '#10b981' : '#9ca3af';
+  const color = up ? '#10b981' : 'var(--lc-text-400)';
   return (
     <span style={{ fontSize: 10, fontWeight: 800, color, marginLeft: 2 }} aria-hidden>
       {up ? '▲' : '▼'}
@@ -68,9 +69,9 @@ function MetricTile({ label, value, color, delta, highlight = false, dimmed = fa
         flex: 1,
         minWidth: 0,
         borderRadius: 12,
-        padding: '10px 8px 8px',
-        background: 'rgba(255,255,255,.55)',
-        border: highlight ? `1.5px solid ${color}` : '1px solid rgba(118,126,181,.14)',
+        padding: '8px 8px 6px',
+        background: 'rgba(var(--lc-glass-rgb),.55)',
+        border: highlight ? `1.5px solid ${color}` : '1px solid rgba(var(--lc-brand-rgb),.14)',
         textAlign: 'center',
         opacity: dimmed ? 0.72 : 1,
       }}
@@ -310,14 +311,14 @@ export default function PerformanceInsightsSlide({
 
   return (
     <div style={CARD}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 9 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
             <rect x="3" y="12" width="4" height="9" rx="1" fill="#599FD0" />
-            <rect x="10" y="7" width="4" height="14" rx="1" fill="#5E6590" />
+            <rect x="10" y="7" width="4" height="14" rx="1" fill="var(--lc-brand-ink)" />
             <rect x="17" y="3" width="4" height="18" rx="1" fill="#599FD0" opacity="0.55" />
           </svg>
-          <span style={{ fontSize: 15, fontWeight: 800, color: '#0A0E1A', letterSpacing: '-0.02em' }}>
+          <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--lc-ink)', letterSpacing: '-0.02em' }}>
             {t('insights.title')}
           </span>
         </div>
@@ -340,7 +341,7 @@ export default function PerformanceInsightsSlide({
               fontWeight: 700,
               letterSpacing: '0.06em',
               textTransform: 'uppercase',
-              color: isProjected ? '#7c6cf0' : '#6B7280',
+              color: isProjected ? '#7c6cf0' : 'var(--lc-text-500)',
               whiteSpace: 'nowrap',
               maxWidth: 118,
               overflow: 'hidden',
@@ -369,8 +370,8 @@ export default function PerformanceInsightsSlide({
                 fontWeight: 800,
                 padding: '2px 6px',
                 borderRadius: 9999,
-                background: 'rgba(118,126,181,.12)',
-                color: '#5E6590',
+                background: 'rgba(var(--lc-brand-rgb),.12)',
+                color: 'var(--lc-brand-ink)',
                 border: 'none',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
@@ -400,7 +401,7 @@ export default function PerformanceInsightsSlide({
 
       {noData && profileNeedsTrainingZones(profile) && (
         <div style={{ margin: '10px 0 0', textAlign: 'center' }}>
-          <p style={{ margin: 0, fontSize: 11, lineHeight: 1.4, color: '#6b7280' }}>
+          <p style={{ margin: 0, fontSize: 11, lineHeight: 1.4, color: 'var(--lc-text-500)' }}>
             {t('insights.needZones')}
           </p>
           <button
@@ -410,8 +411,8 @@ export default function PerformanceInsightsSlide({
               marginTop: 8,
               fontSize: 12,
               fontWeight: 700,
-              color: '#5E6590',
-              background: 'rgba(118,126,181,.12)',
+              color: 'var(--lc-brand-ink)',
+              background: 'rgba(var(--lc-brand-rgb),.12)',
               border: 'none',
               borderRadius: 999,
               padding: '6px 14px',

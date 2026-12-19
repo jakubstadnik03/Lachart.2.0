@@ -400,7 +400,16 @@
     "descriptionHint": "Kept with the template and filled in whenever it is planned.",
     "commentLabel": "Comment <hint>· shown on the calendar card</hint>",
     "commentPlaceholder": "Short note that lands on the day card…",
-    "save": "Save template"
+    "save": "Save template",
+    "sport": "Sport",
+    "difficulty": "Difficulty",
+    "difficulties": {
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "hard": "Hard"
+    },
+    "stepsFromLaps": "Steps taken from the laps: {{count}}",
+    "noLaps": "No laps to build steps from — the template is saved without steps and you can add them in the builder."
   },
   "stepsPreview": {
     "noSteps": "No structured steps — {{note}}.",

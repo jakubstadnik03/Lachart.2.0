@@ -6,7 +6,7 @@ const open = (url) => () => window.open(url, '_blank', 'noopener,noreferrer');
 
 const linkStyle = {
   background: 'none', border: 'none', padding: 0, margin: 0,
-  color: '#9CA3AF', fontSize: 11, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer',
+  color: 'var(--lc-text-400)', fontSize: 11, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer',
 };
 
 /**
@@ -22,11 +22,11 @@ export default function StorePurchaseFooter({ store, price, trialEligible = true
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, textAlign: align }}>
       {store.message && (
-        <p role="status" style={{ margin: '0 0 2px', fontSize: 12, color: '#4B5563', lineHeight: 1.45 }}>
+        <p role="status" style={{ margin: '0 0 2px', fontSize: 12, color: 'var(--lc-text-600)', lineHeight: 1.45 }}>
           {store.message}
         </p>
       )}
-      <p style={{ margin: 0, fontSize: 11, color: '#9CA3AF', lineHeight: 1.45 }}>
+      <p style={{ margin: 0, fontSize: 11, color: 'var(--lc-text-400)', lineHeight: 1.45 }}>
         {trialEligible
           ? t('store.renewsAfterTrial', { price, days: TRIAL_DAYS })
           : t('store.renews', { price })}
@@ -58,12 +58,12 @@ export function StorePriceBlock({ price, trialEligible = true, align = 'center',
   const dark = tone === 'dark';
   return (
     <div style={{ textAlign: align, display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <div style={{ color: dark ? '#fff' : '#0F1729', lineHeight: 1.1 }}>
+      <div style={{ color: dark ? '#fff' : 'var(--lc-indigo-ink-3)', lineHeight: 1.1 }}>
         <span style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em' }}>{price}</span>
-        <span style={{ fontSize: 15, fontWeight: 600, color: dark ? 'rgba(255,255,255,.75)' : '#4B5563' }}>{t('store.perMonth')}</span>
+        <span style={{ fontSize: 15, fontWeight: 600, color: dark ? 'rgba(255,255,255,.75)' : 'var(--lc-text-600)' }}>{t('store.perMonth')}</span>
       </div>
       {trialEligible && (
-        <div style={{ fontSize: 12.5, color: dark ? 'rgba(255,255,255,.7)' : '#6B7280' }}>
+        <div style={{ fontSize: 12.5, color: dark ? 'rgba(255,255,255,.7)' : 'var(--lc-text-500)' }}>
           {t('store.trialFirst', { days: TRIAL_DAYS })}
         </div>
       )}

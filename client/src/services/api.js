@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL, API_ENDPOINTS } from '../config/api.config';
+import { haptic } from '../utils/haptics';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -348,7 +349,7 @@ export const getTestById = (id) => api.get(`/test/${id}`);
 // handlesPremiumInline: this page catches the quota 403 itself and shows a
 // contextual upgrade modal, so the global interceptor must NOT hijack it with
 // a redirect to /settings (that would unmount the page before the modal shows).
-export const addTest = (testData) => api.post('/test', testData, { handlesPremiumInline: true }).then(r => { invalidateTestCaches(); return r; });
+export const addTest = (testData) => api.post('/test', testData, { handlesPremiumInline: true }).then(r => { invalidateTestCaches(); haptic('success'); return r; });
 export const updateTest = (id, testData) => api.put(`/test/${id}`, testData).then(r => { invalidateTestCaches(); return r; });
 export const deleteTest = (id) => api.delete(`/test/${id}`).then(r => { invalidateTestCaches(); return r; });
 /**

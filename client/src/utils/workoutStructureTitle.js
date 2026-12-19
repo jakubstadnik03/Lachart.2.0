@@ -18,7 +18,7 @@
  */
 import { classifyLaps } from './lapClassify';
 
-const lapDurSec = (l) =>
+export const lapDurSec = (l) =>
   Number(l?.elapsed_time || l?.totalElapsedTime || l?.durationSeconds || l?.duration || l?.moving_time || 0) || 0;
 
 /**
@@ -30,7 +30,7 @@ const lapDurSec = (l) =>
  * measurement written the other way round, not a guess, and without it a
  * 6×100 came out titled in minutes.
  */
-const lapDistM = (l) => {
+export const lapDistM = (l) => {
   const stated = Number(l?.distance || l?.totalDistance || l?.distanceMeters || 0) || 0;
   if (stated > 0) return stated;
   const mps = Number(l?.average_speed || l?.averageSpeed || l?.avgSpeed || 0) || 0;
@@ -39,7 +39,7 @@ const lapDistM = (l) => {
 };
 
 /** Round a work-lap duration to a clean value so 478s reads as "8min". */
-function roundDur(s) {
+export function roundDur(s) {
   if (s < 90) return Math.round(s / 5) * 5;      // nearest 5s
   return Math.round(s / 30) * 30;                // nearest 30s
 }
@@ -56,7 +56,7 @@ function fmtDur(s) {
  * Pool lengths make swimming a 25 m grid all the way up; on land the grid
  * opens out with the distance, because nobody sets a rep at 2.15 km.
  */
-function roundDist(m, isSwim) {
+export function roundDist(m, isSwim) {
   if (isSwim) return Math.max(25, Math.round(m / 25) * 25);
   if (m < 2000) return Math.max(50, Math.round(m / 50) * 50);
   if (m < 10000) return Math.round(m / 500) * 500;
@@ -72,7 +72,7 @@ function fmtDist(m, isSwim) {
 }
 
 /** Coefficient of variation — how tightly a set of numbers agrees. */
-function cv(values) {
+export function cv(values) {
   const usable = values.filter((v) => v > 0);
   if (usable.length < 2) return Infinity;
   const mean = usable.reduce((a, b) => a + b, 0) / usable.length;

@@ -1279,9 +1279,9 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
               title={tr('ch.zonesTip')}
             >
               <div className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} rounded-sm overflow-hidden flex flex-col`}>
-                <span className="flex-1" style={{ backgroundColor: showZones ? '#f87171' : '#9ca3af' }} />
-                <span className="flex-1" style={{ backgroundColor: showZones ? '#fbbf24' : '#9ca3af' }} />
-                <span className="flex-1" style={{ backgroundColor: showZones ? '#34d399' : '#9ca3af' }} />
+                <span className="flex-1" style={{ backgroundColor: showZones ? '#f87171' : 'var(--lc-text-400)' }} />
+                <span className="flex-1" style={{ backgroundColor: showZones ? '#fbbf24' : 'var(--lc-text-400)' }} />
+                <span className="flex-1" style={{ backgroundColor: showZones ? '#34d399' : 'var(--lc-text-400)' }} />
               </div>
               <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} ${showZones ? 'text-gray-700' : 'text-gray-400'}`}>{tr('peaks.zones')}</span>
             </button>
@@ -1470,7 +1470,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                 y1={y}
                 x2={padding.left + graphWidth}
                 y2={y}
-                stroke="#e5e7eb"
+                stroke="var(--lc-line-200)"
                 strokeWidth="1"
                 strokeDasharray="2,2"
               />
@@ -1492,7 +1492,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
               <g key={`zone-band-${i}`}>
                 <rect x={padding.left} y={yTop} width={graphWidth} height={h} fill={ZONE_FILLS[i - 1]} />
                 {h > 12 && (
-                  <text x={padding.left + 4} y={yTop + 11} fontSize={isMobile ? 8 : 10} fontWeight="700" fill="#64748b" opacity="0.7">
+                  <text x={padding.left + 4} y={yTop + 11} fontSize={isMobile ? 8 : 10} fontWeight="700" fill="var(--lc-slate-500)" opacity="0.7">
                     Z{i}
                   </text>
                 )}
@@ -1534,7 +1534,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
                 y1={padding.top}
                 x2={x}
                 y2={padding.top + graphHeight}
-                stroke="#e5e7eb"
+                stroke="var(--lc-line-200)"
                 strokeWidth="1"
                 strokeDasharray="2,2"
               />
@@ -1586,8 +1586,8 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
               <stop offset="100%" stopColor="#9333ea" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="elevationGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#6b7280" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#9ca3af" stopOpacity="0.2" />
+              <stop offset="0%" stopColor="var(--lc-text-500)" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="var(--lc-text-400)" stopOpacity="0.2" />
             </linearGradient>
           </defs>
 
@@ -1620,7 +1620,7 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             <path
               d={cadencePath}
               fill="none"
-              stroke="#374151"
+              stroke="var(--lc-text-700)"
               strokeWidth="2.5"
               opacity="0.9"
             />
@@ -1713,9 +1713,9 @@ const TrainingChart = ({ training, userProfile, onHover, onLeave, user, highligh
             className="absolute left-0 right-0 z-50 pointer-events-none flex items-center gap-3 px-2 py-1 flex-wrap"
             style={{
               top: 0,
-              background: 'rgba(255,255,255,0.92)',
+              background: 'rgba(var(--lc-glass-rgb),0.92)',
               backdropFilter: 'blur(4px)',
-              borderBottom: '1px solid #e5e7eb',
+              borderBottom: '1px solid var(--lc-line-200)',
               borderRadius: '6px 6px 0 0',
               minHeight: 28,
             }}

@@ -18,8 +18,36 @@ const cache = new Map(); // key -> { ts, promise }
 const WELLNESS_FIELDS = [
   'restingHeartRate', 'sleepingHeartRate', 'sleepMinutes',
   'sleepStages', 'sleepSegments', 'hrvMs', 'respiratoryRate',
-  'sleepScore',
+  'sleepScore', 'activeKcal', 'basalKcal',
 ];
+
+// ─── This device's own Apple Health energy ──────────────────────────────────
+// Kept on the phone as well as on the server, so the calories show the moment
+// HealthKit is read — also against a server that does not store them yet.
+const LOCAL_ENERGY_KEY = 'lc_apple_energy_v1';
+const LOCAL_ENERGY_DAYS = 120;
+
+/** Remember the active/basal kcal of the rows just read from HealthKit. */
+export function saveLocalEnergy(rows = []) {
+  try {
+    const store = JSON.parse(localStorage.getItem(LOCAL_ENERGY_KEY) || '{}');
+    for (const r of rows) {
+      if (!r?.date || (r.activeKcal == null && r.basalKcal == null)) continue;
+      store[r.date] = { ...store[r.date], ...(r.activeKcal != null ? { activeKcal: r.activeKcal } : {}), ...(r.basalKcal != null ? { basalKcal: r.basalKcal } : {}) };
+    }
+    const keep = Object.keys(store).sort().slice(-LOCAL_ENERGY_DAYS);
+    localStorage.setItem(LOCAL_ENERGY_KEY, JSON.stringify(Object.fromEntries(keep.map((k) => [k, store[k]]))));
+  } catch { /* storage full or blocked — the server copy still arrives */ }
+}
+
+function readLocalEnergyRows() {
+  try {
+    const store = JSON.parse(localStorage.getItem(LOCAL_ENERGY_KEY) || '{}');
+    return Object.entries(store).map(([date, v]) => ({ date, ...v }));
+  } catch {
+    return [];
+  }
+}
 
 /** Merge two per-day wellness lists into one sorted list, filling missing fields. */
 function mergeWellnessDays(a = [], b = []) {
@@ -45,6 +73,12 @@ function mergeWellnessDays(a = [], b = []) {
   return Array.from(byDate.values()).sort((x, y) => x.date.localeCompare(y.date));
 }
 
+function sinceKey(days) {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /**
  * @param {number} days
  * @param {string} [athleteId] coach viewing a linked athlete
@@ -62,7 +96,11 @@ export async function fetchWellness(days = 7, athleteId = null) {
   ])
     .then(([apple, garmin]) => ({
       connected: Boolean(apple?.connected) || Boolean(garmin?.connected),
-      days: mergeWellnessDays(apple?.days || [], garmin?.days || []),
+      // Own data only: the phone's HealthKit energy fills what the server lacks.
+      days: mergeWellnessDays(
+        mergeWellnessDays(apple?.days || [], garmin?.days || []),
+        athleteId ? [] : readLocalEnergyRows().filter((r) => r.date >= sinceKey(days)),
+      ),
     }))
     .catch((err) => {
       cache.delete(key);

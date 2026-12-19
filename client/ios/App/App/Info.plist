@@ -71,7 +71,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>LaChart uses the camera only if you choose "Take Photo or Video" while attaching a FIT/workout file. We don't capture photos for any other purpose.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>LaChart reads resting heart rate, sleep and heart-rate variability from Apple Health to show recovery on your dashboard and keep training data in one place.</string>
+	<string>LaChart reads resting heart rate, sleep, heart-rate variability and the energy you burn from Apple Health to show recovery and daily calories on your dashboard and keep training data in one place.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>LaChart does not write health data to Apple Health unless you explicitly save a metric.</string>
 	<key>NSMicrophoneUsageDescription</key>

@@ -299,7 +299,12 @@
     "trainingOverview": "Visão geral do treino",
     "loadingStrava": "Carregando dados do Strava…",
     "loadStrava": "Carregar dados detalhados do Strava",
-    "compareWithPast": "Comparar com sessões anteriores"
+    "compareWithPast": "Comparar com sessões anteriores",
+    "saveTemplate": {
+      "button": "Salvar como modelo",
+      "saved": "Salvo nos seus modelos",
+      "failed": "Não foi possível salvar o modelo"
+    }
   },
   "editor": {
     "errors": {

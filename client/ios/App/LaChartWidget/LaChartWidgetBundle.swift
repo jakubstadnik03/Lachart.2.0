@@ -10,5 +10,6 @@ import SwiftUI
 struct LaChartWidgetBundle: WidgetBundle {
     var body: some Widget {
         FormFitnessWidget()
+        ReadinessWidget()
     }
 }

@@ -1859,6 +1859,17 @@ export default function DashboardPage() {
   const rememberTemplate = useCallback((tpl) => {
     if (tpl?._id) setPlanTemplates((prev) => [tpl, ...prev.filter((t) => t._id !== tpl._id)]);
   }, []);
+
+  // "Save as template" on an activity files the template from inside the
+  // activity sheet; it lands here without a reload of the planner data.
+  useEffect(() => {
+    const onSaved = (e) => {
+      const tpl = e?.detail;
+      if (tpl?._id) setPlanTemplates((prev) => [tpl, ...prev.filter((t) => t._id !== tpl._id)]);
+    };
+    window.addEventListener('workoutTemplateSaved', onSaved);
+    return () => window.removeEventListener('workoutTemplateSaved', onSaved);
+  }, []);
   /**
    * @param {{ force?: boolean }} [opts]  force: bypass the planner caches.
    *

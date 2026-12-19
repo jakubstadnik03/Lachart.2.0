@@ -92,6 +92,10 @@ const workoutTemplateSchema = new mongoose.Schema({
   // so a session planned from it starts with the same note, not just the steps.
   comment:     String,
   tags:        [String],
+  // How hard the session is, as the athlete files it. Set when a session is
+  // saved from a finished activity ("Save as template"); the builder's own
+  // templates leave it empty. The category lives in tags[0], as before.
+  difficulty:  { type: String, enum: ['easy', 'moderate', 'hard'] },
   steps:       [workoutStepSchema],
   isPublic:    { type: Boolean, default: false },
 }, { timestamps: true });

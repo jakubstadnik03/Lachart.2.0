@@ -39,7 +39,7 @@ function PlannedCard({ pw, onEdit, onDelete, onComplete, onStart, isMissed = fal
       className={`group relative rounded-xl bg-white ring-1 shadow-sm cursor-pointer overflow-hidden transition-all hover:shadow-md
         ${isMissed ? 'ring-red-200 bg-red-50' : 'ring-slate-200/70'}
         ${isSkipped ? 'opacity-40' : ''}`}
-      style={{ borderWidth: 1, borderStyle: isMissed ? 'solid' : 'dashed', borderColor: isMissed ? '#fecaca' : col + '55' }}
+      style={{ borderWidth: 1, borderStyle: isMissed ? 'solid' : 'dashed', borderColor: isMissed ? 'var(--lc-red-line)' : col + '55' }}
       onClick={() => onEdit(pw)}
     >
       <span className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl" style={{ backgroundColor: col }} />
@@ -48,7 +48,7 @@ function PlannedCard({ pw, onEdit, onDelete, onComplete, onStart, isMissed = fal
           <span className="flex items-center justify-center w-5 h-5 rounded-md shrink-0" style={{ backgroundColor: (isMissed ? '#ef4444' : col) + '1a' }}>
             <PlannerSportIcon sport={pw.sport} size={12} color={isMissed ? '#ef4444' : col} />
           </span>
-          <span className="text-xs font-semibold truncate flex-1 leading-tight" style={{ color: isMissed ? '#991b1b' : '#334155' }}>
+          <span className="text-xs font-semibold truncate flex-1 leading-tight" style={{ color: isMissed ? 'var(--lc-red-ink-2)' : 'var(--lc-slate-700)' }}>
             {pw.title}
           </span>
           {isMissed && <span className="text-[9px] font-bold uppercase text-red-500 shrink-0">{t('common:status.missed')}</span>}

@@ -422,7 +422,16 @@
     "descriptionHint": "Zůstává u šablony a doplní se při každém naplánování.",
     "commentLabel": "Komentář <hint>· zobrazí se na kartě v kalendáři</hint>",
     "commentPlaceholder": "Krátká poznámka na kartu dne…",
-    "save": "Uložit šablonu"
+    "save": "Uložit šablonu",
+    "sport": "Sport",
+    "difficulty": "Obtížnost",
+    "difficulties": {
+      "easy": "Lehká",
+      "moderate": "Střední",
+      "hard": "Těžká"
+    },
+    "stepsFromLaps": "Kroky převzaté z kol: {{count}}",
+    "noLaps": "Aktivita nemá kola, ze kterých by šly sestavit kroky — šablona se uloží bez kroků a doplníte je v builderu."
   },
   "stepsPreview": {
     "noSteps": "Bez strukturovaných kroků – {{note}}.",

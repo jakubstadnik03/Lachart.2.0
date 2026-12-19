@@ -8,7 +8,7 @@ import WellnessDetailSheet from '../shared/WellnessDetailSheet';
 import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
 
-const STATUS_COLOR = { bad: '#e11d48', good: '#059669', normal: '#111827' };
+const STATUS_COLOR = { bad: '#e11d48', good: '#059669', normal: 'var(--lc-text-900)' };
 
 function fmtSleep(mins) {
   if (!mins || mins <= 0) return '—';
@@ -107,7 +107,7 @@ export default function AppleHealthWellnessCard({ loading: parentLoading = false
         onClick={() => openDetail(metricId)}
         style={{ background: 'none', border: 'none', padding: 0, textAlign: 'center', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
       >
-        <div style={{ fontSize: 10, color: '#6B7280' }}>{label}</div>
+        <div style={{ fontSize: 10, color: 'var(--lc-text-500)' }}>{label}</div>
         <div style={{ fontSize: 17, fontWeight: 800, color: STATUS_COLOR[status] }}>
           {value ?? '—'}
           {value != null && unit && <span style={{ fontSize: 10, fontWeight: 500 }}> {unit}</span>}
@@ -121,25 +121,25 @@ export default function AppleHealthWellnessCard({ loading: parentLoading = false
       <GlassCard style={{ padding: '14px 16px' }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <Heart size={16} color="#F43F5E" />
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>Apple Health</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--lc-text-900)' }}>Apple Health</span>
           {row?.date && (
             <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
               <button
                 type="button"
                 onClick={goPrev}
                 disabled={!canPrev}
-                style={{ background: 'none', border: 'none', padding: 2, color: canPrev ? '#6B7280' : '#E5E7EB', WebkitTapHighlightColor: 'transparent' }}
+                style={{ background: 'none', border: 'none', padding: 2, color: canPrev ? 'var(--lc-text-500)' : 'var(--lc-line-200)', WebkitTapHighlightColor: 'transparent' }}
               >
                 <ChevronLeft size={14} />
               </button>
-              <span style={{ fontSize: 11, fontWeight: 600, color: '#6B7280', minWidth: 64, textAlign: 'center' }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--lc-text-500)', minWidth: 64, textAlign: 'center' }}>
                 {fmtDayLabel(row.date, t)}
               </span>
               <button
                 type="button"
                 onClick={goNext}
                 disabled={!canNext}
-                style={{ background: 'none', border: 'none', padding: 2, color: canNext ? '#6B7280' : '#E5E7EB', WebkitTapHighlightColor: 'transparent' }}
+                style={{ background: 'none', border: 'none', padding: 2, color: canNext ? 'var(--lc-text-500)' : 'var(--lc-line-200)', WebkitTapHighlightColor: 'transparent' }}
               >
                 <ChevronRight size={14} />
               </button>
@@ -149,7 +149,7 @@ export default function AppleHealthWellnessCard({ loading: parentLoading = false
         {showSkeleton ? (
           <NativeSkeletonRows rows={1} height={48} />
         ) : !row ? (
-          <p style={{ fontSize: 12, color: '#6B7280', margin: 0 }}>
+          <p style={{ fontSize: 12, color: 'var(--lc-text-500)', margin: 0 }}>
             {t('appleHealth.connectHint')}
           </p>
         ) : (

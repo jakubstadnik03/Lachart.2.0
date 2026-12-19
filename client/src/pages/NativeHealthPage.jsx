@@ -174,10 +174,10 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                   </svg>
                 </div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: '#0A0E1A' }}>
+                <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--lc-ink)' }}>
                   {tr('nothingGood')}
                 </div>
-                <p style={{ fontSize: 12.5, color: '#6B7280', lineHeight: 1.55, marginTop: 8 }}>
+                <p style={{ fontSize: 12.5, color: 'var(--lc-text-500)', lineHeight: 1.55, marginTop: 8 }}>
                   {tr('logEarly')}
                 </p>
                 <button
@@ -186,7 +186,7 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
                   style={{
                     marginTop: 16, width: '100%',
                     padding: '13px 16px', borderRadius: 13,
-                    background: '#5E6590', border: '1px solid #5E6590', color: '#fff',
+                    background: '#5E6590', border: '1px solid var(--lc-brand-ink)', color: '#fff',
                     fontFamily: 'inherit', fontSize: 13.5, fontWeight: 800,
                     cursor: 'pointer',
                     boxShadow: '0 4px 12px -4px rgba(94,101,144,.5)',
@@ -226,19 +226,19 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
                       style={{
                         display: 'flex', alignItems: 'center', gap: 10,
                         padding: '11px 0',
-                        borderTop: i === 0 ? 'none' : '1px solid rgba(118,126,181,.12)',
+                        borderTop: i === 0 ? 'none' : '1px solid rgba(var(--lc-brand-rgb),.12)',
                       }}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{
-                          fontSize: 13, fontWeight: 700, color: '#0A0E1A',
+                          fontSize: 13, fontWeight: 700, color: 'var(--lc-ink)',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                         }}>
                           {ht(entry?.shortLabel || entry?.label || ep.catalogId)}
                           {ep.side !== 'n/a' ? ` · ${ep.side}` : ''}
                         </div>
                         <div style={{
-                          fontSize: 11, color: '#6B7280', marginTop: 2,
+                          fontSize: 11, color: 'var(--lc-text-500)', marginTop: 2,
                           fontVariantNumeric: 'tabular-nums',
                         }}>
                           {ep.startDate}
@@ -252,7 +252,7 @@ export default function NativeHealthPage({ user, athleteId: externalAthleteId })
                         fontSize: 9.5, fontWeight: 800,
                         letterSpacing: '0.05em', textTransform: 'uppercase',
                         padding: '4px 9px', borderRadius: 9999,
-                        background: 'rgba(118,126,181,.12)', color: '#5E6590',
+                        background: 'rgba(var(--lc-brand-rgb),.12)', color: 'var(--lc-brand-ink)',
                       }}>
                         {ep.status}
                       </span>
@@ -346,7 +346,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
               fontSize: 9.5, fontWeight: 800,
               letterSpacing: '0.05em', textTransform: 'uppercase',
               padding: '4px 8px', borderRadius: 9999,
-              background: 'rgba(255,255,255,.75)', color: '#6B7280',
+              background: 'rgba(var(--lc-glass-rgb),.75)', color: 'var(--lc-text-500)',
             }}>
               {tr('noCheckIn')}
             </span>
@@ -368,7 +368,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
                 </svg>
                 <div style={{ minWidth: 0 }}>
                   <div className={colors.text} style={{ fontSize: 12, fontWeight: 800 }}>{ht(r.title)}</div>
-                  <div style={{ fontSize: 11.5, color: '#4B5563', lineHeight: 1.45, marginTop: 1 }}>
+                  <div style={{ fontSize: 11.5, color: 'var(--lc-text-600)', lineHeight: 1.45, marginTop: 1 }}>
                     {ht(r.body)}
                   </div>
                 </div>
@@ -379,8 +379,8 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
 
         {gate?.requiresMedicalAttention && (
           <div style={{
-            marginTop: 9, fontSize: 11.5, lineHeight: 1.45, color: '#B91C1C',
-            background: 'rgba(255,255,255,.75)', borderRadius: 10, padding: '9px 11px',
+            marginTop: 9, fontSize: 11.5, lineHeight: 1.45, color: 'var(--lc-red-ink)',
+            background: 'rgba(var(--lc-glass-rgb),.75)', borderRadius: 10, padding: '9px 11px',
           }}>
             {tr('seeDoctor')}
           </div>
@@ -390,13 +390,13 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
       <div style={{ padding: '12px 14px 14px' }}>
         {/* Identity */}
         <div style={{
-          fontSize: 14, fontWeight: 800, color: '#0A0E1A',
+          fontSize: 14, fontWeight: 800, color: 'var(--lc-ink)',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>
           {ht(catalogEntry.shortLabel || catalogEntry.label)}
           {episode.side && episode.side !== 'n/a' ? ` · ${tc(episode.side)}` : ''}
         </div>
-        <div style={{ fontSize: 11, color: '#6B7280', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+        <div style={{ fontSize: 11, color: 'var(--lc-text-500)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
           {tr('day', { n: dayNumber })}
           {episode.isRecurrence && ` · ${tr('repeat')}`}
           {episode.stepBackCount > 0
@@ -411,7 +411,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
                 key={s.id}
                 style={{
                   flex: 1, height: 5, borderRadius: 9999,
-                  background: i < stageIndex ? '#16A34A' : i === stageIndex ? '#2563EB' : '#E5E7EB',
+                  background: i < stageIndex ? '#16A34A' : i === stageIndex ? '#2563EB' : 'var(--lc-line-200)',
                 }}
               />
             ))}
@@ -420,15 +420,15 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
             gap: 8, marginTop: 7,
           }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#0A0E1A', minWidth: 0 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--lc-ink)', minWidth: 0 }}>
               {ht(stage?.name)}
-              <span style={{ fontWeight: 600, color: '#9CA3AF' }}>
+              <span style={{ fontWeight: 600, color: 'var(--lc-text-400)' }}>
                 {' '}· {stageIndex + 1}/{stages.length}
               </span>
             </div>
             {gate?.volumePctOfBaseline != null && (
               <div style={{
-                fontSize: 11, color: '#6B7280', flexShrink: 0,
+                fontSize: 11, color: 'var(--lc-text-500)', flexShrink: 0,
                 fontVariantNumeric: 'tabular-nums',
               }}>
                 {tr('preInjury', { pct: gate.volumePctOfBaseline })}
@@ -439,14 +439,14 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
 
         {stage?.focus && (
           <div style={{
-            marginTop: 10, fontSize: 12, lineHeight: 1.5, color: '#374151',
-            background: 'rgba(118,126,181,.07)', borderRadius: 12, padding: '10px 12px',
+            marginTop: 10, fontSize: 12, lineHeight: 1.5, color: 'var(--lc-text-700)',
+            background: 'rgba(var(--lc-brand-rgb),.07)', borderRadius: 12, padding: '10px 12px',
           }}>
             {ht(stage.focus)}
           </div>
         )}
 
-        <div style={{ marginTop: 8, fontSize: 11.5, color: '#6B7280', fontStyle: 'italic', lineHeight: 1.45 }}>
+        <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--lc-text-500)', fontStyle: 'italic', lineHeight: 1.45 }}>
           {tc(loadResponseHeadline(catalogEntry))}
         </div>
 
@@ -499,7 +499,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             "not ready yet" - a visible "3 / 5 pain-free days" is what makes
             waiting feel like progress. */}
         {gate?.stageGate?.conditions?.length > 0 && (
-          <div style={{ marginTop: 14, paddingTop: 11, borderTop: '1px solid rgba(118,126,181,.14)' }}>
+          <div style={{ marginTop: 14, paddingTop: 11, borderTop: '1px solid rgba(var(--lc-brand-rgb),.14)' }}>
             <div style={styles.sectionLabel}>
               {gate.stageGate.met ? tr('ready') : tr('toUnlock')}
             </div>
@@ -514,7 +514,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
         {gate?.stageGate?.isFinalStage && (
           <div style={{
             marginTop: 12, display: 'flex', alignItems: 'flex-start', gap: 8,
-            fontSize: 11.5, lineHeight: 1.45, color: '#15803D',
+            fontSize: 11.5, lineHeight: 1.45, color: 'var(--lc-green-ink-2)',
             background: 'rgba(34,197,94,.08)', borderRadius: 12, padding: '10px 12px',
           }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}>
@@ -532,13 +532,13 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
 
         {/* Symptom trend */}
         {checkIns.length > 1 && (
-          <div style={{ marginTop: 14, paddingTop: 11, borderTop: '1px solid rgba(118,126,181,.14)' }}>
+          <div style={{ marginTop: 14, paddingTop: 11, borderTop: '1px solid rgba(var(--lc-brand-rgb),.14)' }}>
             <SymptomLoadChart checkIns={checkIns} catalogEntry={catalogEntry} />
           </div>
         )}
 
         {actionError && (
-          <div style={{ marginTop: 10, fontSize: 12, fontWeight: 600, color: '#B91C1C' }}>
+          <div style={{ marginTop: 10, fontSize: 12, fontWeight: 600, color: 'var(--lc-red-ink)' }}>
             {actionError}
           </div>
         )}
@@ -550,9 +550,9 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
           style={{
             marginTop: 14, width: '100%',
             padding: '14px 16px', borderRadius: 14,
-            background: checkedInToday ? 'rgba(118,126,181,.10)' : '#5E6590',
-            border: `1px solid ${checkedInToday ? 'rgba(118,126,181,.25)' : '#5E6590'}`,
-            color: checkedInToday ? '#5E6590' : '#fff',
+            background: checkedInToday ? 'rgba(var(--lc-brand-rgb),.10)' : '#5E6590',
+            border: `1px solid ${checkedInToday ? 'rgba(var(--lc-brand-rgb),.25)' : 'var(--lc-brand-ink)'}`,
+            color: checkedInToday ? 'var(--lc-brand-ink)' : '#fff',
             fontFamily: 'inherit', fontSize: 14, fontWeight: 800,
             cursor: 'pointer',
             boxShadow: checkedInToday ? 'none' : '0 4px 12px -4px rgba(94,101,144,.5)',
@@ -597,7 +597,7 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
                   flex: 1,
                   padding: '12px 14px', borderRadius: 12,
                   background: 'rgba(245,158,11,.12)', border: '1px solid rgba(245,158,11,.35)',
-                  color: '#B45309',
+                  color: 'var(--lc-amber-ink)',
                   fontFamily: 'inherit', fontSize: 13, fontWeight: 800,
                   cursor: 'pointer', opacity: busy ? 0.6 : 1,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
@@ -620,8 +620,8 @@ function EpisodeBlock({ item, checkIns, onCheckIn, onChanged, onResolve }) {
             style={{
               marginTop: 8, width: '100%',
               padding: '12px 14px', borderRadius: 12,
-              background: 'rgba(255,255,255,.6)', border: '1px solid rgba(118,126,181,.22)',
-              color: '#5E6590',
+              background: 'rgba(var(--lc-glass-rgb),.6)', border: '1px solid rgba(var(--lc-brand-rgb),.22)',
+              color: 'var(--lc-brand-ink)',
               fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700,
               cursor: 'pointer',
               WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -667,8 +667,8 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
 
   const rowStyle = {
     width: '100%', textAlign: 'left', padding: '11px 12px', borderRadius: 11,
-    background: 'rgba(255,255,255,.55)', border: '1px solid rgba(118,126,181,.18)',
-    fontFamily: 'inherit', fontSize: 13, fontWeight: 600, color: '#0A0E1A',
+    background: 'rgba(var(--lc-glass-rgb),.55)', border: '1px solid rgba(var(--lc-brand-rgb),.18)',
+    fontFamily: 'inherit', fontSize: 13, fontWeight: 600, color: 'var(--lc-ink)',
     cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
     marginBottom: 6,
   };
@@ -680,7 +680,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
         onClick={() => setMode('menu')}
         style={{
           marginTop: 8, width: '100%', padding: '10px 14px', borderRadius: 12,
-          background: 'transparent', border: 'none', color: '#8A90B8',
+          background: 'transparent', border: 'none', color: 'var(--lc-muted-indigo)',
           fontFamily: 'inherit', fontSize: 12, fontWeight: 700,
           cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
         }}
@@ -691,7 +691,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
   }
 
   return (
-    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(118,126,181,.16)' }}>
+    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(var(--lc-brand-rgb),.16)' }}>
       {mode === 'menu' && (
         <>
           <button type="button" style={rowStyle} onClick={() => setMode('date')}>
@@ -704,14 +704,14 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
           )}
           <button
             type="button"
-            style={{ ...rowStyle, color: '#B84238', borderColor: 'rgba(184,66,56,.28)' }}
+            style={{ ...rowStyle, color: 'var(--lc-red-ink-3)', borderColor: 'rgba(184,66,56,.28)' }}
             onClick={() => setMode('delete')}
           >
             {tr('deleteEpisode')}
           </button>
           <button
             type="button"
-            style={{ ...rowStyle, background: 'transparent', border: 'none', color: '#8A90B8', marginBottom: 0 }}
+            style={{ ...rowStyle, background: 'transparent', border: 'none', color: 'var(--lc-muted-indigo)', marginBottom: 0 }}
             onClick={() => setMode(null)}
           >
             {tr('common:actions.cancel')}
@@ -721,7 +721,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
 
       {mode === 'date' && (
         <div>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A', marginBottom: 7 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--lc-ink)', marginBottom: 7 }}>
             {tr('whenStart')}
           </div>
           <input
@@ -731,14 +731,14 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
             onChange={(e) => setStartDate(e.target.value)}
             style={{
               width: '100%', fontSize: 14, padding: '10px 11px', borderRadius: 11,
-              border: '1px solid rgba(118,126,181,.28)', background: 'rgba(255,255,255,.65)',
-              color: '#0A0E1A', fontFamily: 'inherit',
+              border: '1px solid rgba(var(--lc-brand-rgb),.28)', background: 'rgba(var(--lc-glass-rgb),.65)',
+              color: 'var(--lc-ink)', fontFamily: 'inherit',
             }}
           />
-          <div style={{ fontSize: 11, color: '#6B7280', marginTop: 6, lineHeight: 1.4 }}>
+          <div style={{ fontSize: 11, color: 'var(--lc-text-500)', marginTop: 6, lineHeight: 1.4 }}>
             {tr('recalc')}
           </div>
-          {error && <div style={{ fontSize: 11.5, color: '#B84238', marginTop: 6 }}>{error}</div>}
+          {error && <div style={{ fontSize: 11.5, color: 'var(--lc-red-ink-3)', marginTop: 6 }}>{error}</div>}
           <NativeAdminButtons
             busy={busy}
             onCancel={() => setMode('menu')}
@@ -750,7 +750,7 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
 
       {mode === 'stage' && (
         <div>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A', marginBottom: 7 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--lc-ink)', marginBottom: 7 }}>
             {tr('whichStage')}
           </div>
           {(catalogEntry.stages || []).map((s, i) => (
@@ -761,16 +761,16 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
               onClick={() => run(() => setStage(episode._id, i))}
               style={{
                 ...rowStyle,
-                background: i === episode.currentStageIndex ? 'rgba(118,126,181,.16)' : rowStyle.background,
+                background: i === episode.currentStageIndex ? 'rgba(var(--lc-brand-rgb),.16)' : rowStyle.background,
               }}
             >
               {i + 1}. {ht(s.name)}
             </button>
           ))}
-          {error && <div style={{ fontSize: 11.5, color: '#B84238', marginTop: 6 }}>{error}</div>}
+          {error && <div style={{ fontSize: 11.5, color: 'var(--lc-red-ink-3)', marginTop: 6 }}>{error}</div>}
           <button
             type="button"
-            style={{ ...rowStyle, background: 'transparent', border: 'none', color: '#8A90B8', marginBottom: 0 }}
+            style={{ ...rowStyle, background: 'transparent', border: 'none', color: 'var(--lc-muted-indigo)', marginBottom: 0 }}
             onClick={() => setMode('menu')}
           >
             {tr('common:actions.cancel')}
@@ -780,11 +780,11 @@ function NativeEpisodeAdmin({ episode, catalogEntry, onChanged }) {
 
       {mode === 'delete' && (
         <div>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0A0E1A' }}>{tr('deleteQ')}</div>
-          <div style={{ fontSize: 11, color: '#6B7280', marginTop: 5, lineHeight: 1.4 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--lc-ink)' }}>{tr('deleteQ')}</div>
+          <div style={{ fontSize: 11, color: 'var(--lc-text-500)', marginTop: 5, lineHeight: 1.4 }}>
             {tr('deleteHint')}
           </div>
-          {error && <div style={{ fontSize: 11.5, color: '#B84238', marginTop: 6 }}>{error}</div>}
+          {error && <div style={{ fontSize: 11.5, color: 'var(--lc-red-ink-3)', marginTop: 6 }}>{error}</div>}
           <NativeAdminButtons
             busy={busy}
             onCancel={() => setMode('menu')}
@@ -806,7 +806,7 @@ function NativeAdminButtons({ busy, onCancel, onConfirm, confirmLabel, danger })
         onClick={onCancel}
         style={{
           padding: '11px 14px', borderRadius: 11, background: 'transparent', border: 'none',
-          color: '#8A90B8', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700,
+          color: 'var(--lc-muted-indigo)', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700,
           cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
         }}
       >
@@ -818,7 +818,7 @@ function NativeAdminButtons({ busy, onCancel, onConfirm, confirmLabel, danger })
         onClick={onConfirm}
         style={{
           flex: 1, padding: '11px 14px', borderRadius: 11, border: 'none',
-          background: busy ? '#C7CBE0' : danger ? '#B84238' : '#767EB5',
+          background: busy ? 'var(--lc-line-indigo-2)' : danger ? '#B84238' : '#767EB5',
           color: '#fff', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 800,
           cursor: 'pointer', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
         }}
@@ -835,16 +835,16 @@ function CapTile({ label, value }) {
   return (
     <div style={{
       padding: '9px 11px', borderRadius: 12,
-      background: 'rgba(255,255,255,.55)', border: '1px solid rgba(255,255,255,.7)',
+      background: 'rgba(var(--lc-glass-rgb),.55)', border: '1px solid rgba(var(--lc-glass-rgb),.7)',
     }}>
       <div style={{
-        fontSize: 9, fontWeight: 800, color: '#6B7280',
+        fontSize: 9, fontWeight: 800, color: 'var(--lc-text-500)',
         letterSpacing: '0.06em', textTransform: 'uppercase',
       }}>
         {label}
       </div>
       <div style={{
-        fontSize: 13.5, fontWeight: 800, color: '#0A0E1A', marginTop: 2,
+        fontSize: 13.5, fontWeight: 800, color: 'var(--lc-ink)', marginTop: 2,
         fontVariantNumeric: 'tabular-nums',
       }}>
         {value}
@@ -856,7 +856,7 @@ function CapTile({ label, value }) {
 function SpeedLadder({ ladder, reached, onClear, busy }) {
   const next = ladder.find((v) => v > (reached || 0));
   return (
-    <div style={{ marginTop: 14, paddingTop: 11, borderTop: '1px solid rgba(118,126,181,.14)' }}>
+    <div style={{ marginTop: 14, paddingTop: 11, borderTop: '1px solid rgba(var(--lc-brand-rgb),.14)' }}>
       <div style={styles.sectionLabel}>{tr('speedProg')}</div>
       <div style={{ display: 'flex', gap: 4, margin: '7px 0 9px' }}>
         {ladder.map((pct) => {
@@ -870,8 +870,8 @@ function SpeedLadder({ ladder, reached, onClear, busy }) {
                 padding: '6px 0', borderRadius: 8,
                 fontSize: 10.5, fontWeight: 800,
                 fontVariantNumeric: 'tabular-nums',
-                background: done ? '#16A34A' : isNext ? '#DBEAFE' : '#F3F4F6',
-                color: done ? '#fff' : isNext ? '#1D4ED8' : '#9CA3AF',
+                background: done ? '#16A34A' : isNext ? 'var(--lc-blue-tint-2)' : 'var(--lc-fill-100)',
+                color: done ? '#fff' : isNext ? '#1D4ED8' : 'var(--lc-text-400)',
               }}
             >
               {pct}%
@@ -887,8 +887,8 @@ function SpeedLadder({ ladder, reached, onClear, busy }) {
           style={{
             width: '100%',
             padding: '12px 12px', borderRadius: 12,
-            background: 'rgba(118,126,181,.08)', border: '1px solid rgba(118,126,181,.22)',
-            color: '#5E6590',
+            background: 'rgba(var(--lc-brand-rgb),.08)', border: '1px solid rgba(var(--lc-brand-rgb),.22)',
+            color: 'var(--lc-brand-ink)',
             fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700,
             cursor: 'pointer', opacity: busy ? 0.6 : 1,
             WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation',
@@ -897,7 +897,7 @@ function SpeedLadder({ ladder, reached, onClear, busy }) {
           {tr('speedDone', { pct: next })}
         </button>
       ) : (
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#15803D' }}>{tr('fullSpeed')}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--lc-green-ink-2)' }}>{tr('fullSpeed')}</div>
       )}
     </div>
   );
@@ -909,7 +909,7 @@ function GateCondition({ condition }) {
       <span style={{
         width: 18, height: 18, borderRadius: 9999, flexShrink: 0, marginTop: 1,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: condition.met ? '#16A34A' : 'rgba(118,126,181,.16)',
+        background: condition.met ? '#16A34A' : 'rgba(var(--lc-brand-rgb),.16)',
       }}>
         {condition.met && (
           <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="2.6">
@@ -920,13 +920,13 @@ function GateCondition({ condition }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{
           fontSize: 12.5, lineHeight: 1.4,
-          color: condition.met ? '#9CA3AF' : '#374151',
+          color: condition.met ? 'var(--lc-text-400)' : 'var(--lc-text-700)',
           textDecoration: condition.met ? 'line-through' : 'none',
         }}>
           {ht(condition.label)}
         </div>
         {condition.detail && (
-          <div style={{ fontSize: 11, color: '#6B7280', marginTop: 2 }}>{ht(condition.detail)}</div>
+          <div style={{ fontSize: 11, color: 'var(--lc-text-500)', marginTop: 2 }}>{ht(condition.detail)}</div>
         )}
       </div>
     </div>
@@ -936,7 +936,7 @@ function GateCondition({ condition }) {
 const styles = {
   page: {
     display: 'flex', flexDirection: 'column', minHeight: '100%',
-    background: 'linear-gradient(160deg, #EEF0F4 0%, #E8EAF0 100%)',
+    background: 'linear-gradient(160deg, var(--lc-page-a) 0%, var(--lc-page-b) 100%)',
     fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
   },
   header: {
@@ -945,11 +945,11 @@ const styles = {
     padding: '22px 18px 10px',
   },
   title: {
-    fontSize: 19, fontWeight: 800, color: '#0A0E1A',
+    fontSize: 19, fontWeight: 800, color: 'var(--lc-ink)',
     letterSpacing: '-0.02em', lineHeight: 1.25,
   },
   subtitle: {
-    fontSize: 12, fontWeight: 600, color: '#6B7280', marginTop: 2,
+    fontSize: 12, fontWeight: 600, color: 'var(--lc-text-500)', marginTop: 2,
   },
   newBtn: {
     fontFamily: 'inherit', cursor: 'pointer',
@@ -967,12 +967,12 @@ const styles = {
     display: 'flex', flexDirection: 'column', gap: 10,
   },
   sectionLabel: {
-    fontSize: 10, fontWeight: 800, color: '#0A0E1A',
+    fontSize: 10, fontWeight: 800, color: 'var(--lc-ink)',
     letterSpacing: '0.06em', textTransform: 'uppercase',
   },
   errorBox: {
-    fontSize: 12.5, lineHeight: 1.5, color: '#B91C1C',
-    background: '#FEF2F2', border: '1px solid #FECACA',
+    fontSize: 12.5, lineHeight: 1.5, color: 'var(--lc-red-ink)',
+    background: 'var(--lc-red-tint)', border: '1px solid var(--lc-red-line)',
     borderRadius: 14, padding: '11px 13px',
   },
 };

@@ -53,8 +53,8 @@ export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
 
   return (
     <div style={{
-      background: '#fff',
-      border: '1px solid #E5E7EB',
+      background: 'var(--lc-surface)',
+      border: '1px solid var(--lc-line-200)',
       borderRadius: 18,
       padding: 18,
       display: 'flex',
@@ -65,11 +65,11 @@ export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
         <div style={{ minWidth: 0 }}>
           <div style={{
             fontSize: 10, fontWeight: 700, letterSpacing: '.06em',
-            textTransform: 'uppercase', color: '#9CA3AF', marginBottom: 4,
+            textTransform: 'uppercase', color: 'var(--lc-text-400)', marginBottom: 4,
           }}>
             LaChart {planName}
           </div>
-          <div style={{ fontSize: 17, fontWeight: 700, color: '#0A0E1A', lineHeight: 1.25 }}>
+          <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--lc-ink)', lineHeight: 1.25 }}>
             {hasTest
               ? t('trialOffer.headlineTest')
               : t('trialOffer.headlineNoTest')}
@@ -81,7 +81,7 @@ export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
           aria-label={t('dismiss')}
           style={{
             flexShrink: 0, width: 28, height: 28, borderRadius: 14,
-            border: 'none', background: '#F3F4F6', color: '#6B7280',
+            border: 'none', background: 'var(--lc-fill-100)', color: 'var(--lc-text-500)',
             fontSize: 16, lineHeight: '28px', padding: 0, cursor: 'pointer',
           }}
         >
@@ -89,7 +89,7 @@ export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
         </button>
       </div>
 
-      <ul style={{ margin: 0, paddingLeft: 18, color: '#4B5563', fontSize: 13, lineHeight: 1.65 }}>
+      <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--lc-text-600)', fontSize: 13, lineHeight: 1.65 }}>
         {hasTest
           ? <li>{t('trialOffer.bulletHistory')}</li>
           : <li>{t('trialOffer.bulletCalendar')}</li>}
@@ -116,7 +116,7 @@ export default function TrialOfferCard({ user, onDismiss, hasTest = true }) {
       {store.available ? (
         <StorePurchaseFooter store={store} price={price} trialEligible={store.trialEligible} />
       ) : (
-        <p style={{ margin: 0, fontSize: 11, color: '#9CA3AF', lineHeight: 1.5, textAlign: 'center' }}>
+        <p style={{ margin: 0, fontSize: 11, color: 'var(--lc-text-400)', lineHeight: 1.5, textAlign: 'center' }}>
           {t('trialOffer.terms', { days: TRIAL_DAYS, price })}
         </p>
       )}

@@ -137,7 +137,7 @@ function ReadinessGauge({ readiness, compact }) {
             </div>
             <div
               className={`${compact ? 'text-lg' : 'text-xl'} font-bold leading-tight`}
-              style={{ color: m.accent || '#111827' }}
+              style={{ color: m.accent || 'var(--lc-text-900)' }}
             >
               {m.value}
             </div>
@@ -158,7 +158,7 @@ function ReadinessGauge({ readiness, compact }) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(90deg,#FCA5A5 0%,#FCD34D 28%,#CBD5E1 52%,#6EE7B7 74%,#7DD3FC 100%)',
+              'linear-gradient(90deg,#FCA5A5 0%,#FCD34D 28%,var(--lc-line-slate) 52%,#6EE7B7 74%,#7DD3FC 100%)',
           }}
         />
       </div>
@@ -261,7 +261,7 @@ function FeltVsDataLine({ activity, userProfile }) {
   const { t } = useTranslation('dashboard');
   const felt = assessFeltVsData(activity, userProfile);
   if (!felt) return null;
-  const color = felt.direction === 'harder' ? '#B45309' : felt.direction === 'easier' ? '#047857' : '#6B7280';
+  const color = felt.direction === 'harder' ? 'var(--lc-amber-ink)' : felt.direction === 'easier' ? 'var(--lc-green-ink)' : 'var(--lc-text-500)';
   return (
     <div className="text-[11px] mt-0.5">
       <span style={{ color }} className="font-semibold">{felt.verdict}</span>
@@ -551,13 +551,13 @@ export default function DailyCoachCard({
         onClick={restore}
         className="w-full text-left"
         style={{
-          background: 'rgba(255,255,255,.65)',
+          background: 'rgba(var(--lc-glass-rgb),.65)',
           backdropFilter: 'blur(22px) saturate(170%)',
           WebkitBackdropFilter: 'blur(22px) saturate(170%)',
-          border: '1px solid rgba(255,255,255,.7)',
-          boxShadow: '0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px -10px rgba(10,14,26,.08)',
+          border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+          boxShadow: 'var(--lc-card-shadow)',
           borderRadius: 18,
-          padding: '10px 14px 18px',
+          padding: '10px 14px 14px',
           height: '100%',
           boxSizing: 'border-box',
           display: 'flex',
@@ -582,7 +582,7 @@ export default function DailyCoachCard({
         {/* Body fills the card so it is as tall as the other pages */}
         <div
           className="flex-1 flex flex-col justify-center mt-2 rounded-xl px-3 py-2.5"
-          style={{ background: 'rgba(255,255,255,.55)', border: '1px solid rgba(118,126,181,.14)' }}
+          style={{ background: 'rgba(var(--lc-glass-rgb),.55)', border: '1px solid rgba(var(--lc-brand-rgb),.14)' }}
         >
           <div className="text-[15px] font-bold leading-tight" style={{ color: card.readiness.color }}>{card.headline}</div>
           <p className="text-xs text-gray-600 leading-snug line-clamp-2 mt-1">

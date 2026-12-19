@@ -400,7 +400,16 @@
     "descriptionHint": "Fica no modelo e é preenchida sempre que ele for planejado.",
     "commentLabel": "Comentário <hint>· aparece no cartão do calendário</hint>",
     "commentPlaceholder": "Nota curta que vai para o cartão do dia…",
-    "save": "Salvar modelo"
+    "save": "Salvar modelo",
+    "sport": "Esporte",
+    "difficulty": "Dificuldade",
+    "difficulties": {
+      "easy": "Fácil",
+      "moderate": "Moderada",
+      "hard": "Difícil"
+    },
+    "stepsFromLaps": "Passos tirados das voltas: {{count}}",
+    "noLaps": "Não há voltas para montar os passos — o modelo é salvo sem passos e você pode adicioná-los no editor."
   },
   "stepsPreview": {
     "noSteps": "Sem etapas estruturadas — {{note}}.",

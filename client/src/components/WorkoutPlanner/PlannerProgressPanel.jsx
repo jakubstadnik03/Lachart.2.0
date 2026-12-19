@@ -21,7 +21,7 @@ import {
 import { buildWeeklyProgressPoints, samplePmcByWeek } from './plannerProgressUtils';
 import { useTranslation } from '../../i18n';
 
-const SPORT_COLORS = { bike: '#767EB5', run: '#f97316', swim: '#38bdf8', other: '#94a3b8' };
+const SPORT_COLORS = { bike: 'var(--lc-brand-ink-2)', run: '#f97316', swim: '#38bdf8', other: 'var(--lc-slate-400)' };
 
 function TrendIcon({ change, className = 'w-3 h-3' }) {
   if (change === 'up') return <ArrowTrendingUpIcon className={`${className} text-emerald-500`} />;
@@ -271,10 +271,10 @@ export default function PlannerProgressPanel({
         {pmcWeekPoints.some((p) => p.fitness != null) ? (
           <ResponsiveContainer width="100%" height={100}>
             <LineChart data={pmcWeekPoints} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
-              <XAxis dataKey="weekLabel" tick={{ fontSize: 8, fill: '#94a3b8' }} interval="preserveStartEnd" />
-              <YAxis tick={{ fontSize: 8, fill: '#94a3b8' }} width={28} />
+              <XAxis dataKey="weekLabel" tick={{ fontSize: 8, fill: 'var(--lc-slate-400)' }} interval="preserveStartEnd" />
+              <YAxis tick={{ fontSize: 8, fill: 'var(--lc-slate-400)' }} width={28} />
               <Tooltip content={<PmcTooltip />} />
-              <ReferenceLine y={0} stroke="#e2e8f0" />
+              <ReferenceLine y={0} stroke="var(--lc-slate-200)" />
               <Line type="monotone" dataKey="fitness" stroke="#3b82f6" strokeWidth={1.5} dot={false} connectNulls />
               <Line type="monotone" dataKey="fatigue" stroke="#9333ea" strokeWidth={1.5} dot={false} strokeDasharray="3 2" connectNulls />
               <Line type="monotone" dataKey="form" stroke="#f97316" strokeWidth={1.5} dot={false} connectNulls />
