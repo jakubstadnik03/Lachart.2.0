@@ -7,8 +7,6 @@ import { getLocale } from '../i18n/format';
 
 import StatusHeroCard    from '../components/NativeDashboard/StatusHeroCard';
 import ReadinessSlide    from '../components/NativeDashboard/ReadinessSlide';
-import LastSessionSlide  from '../components/NativeDashboard/LastSessionSlide';
-import { pickRecentSession } from '../utils/sessionVerdict';
 import { buildMorningReadiness } from '../utils/morningReadiness';
 import { writeReadinessToWidget } from '../utils/widgetReadiness';
 import WeekStrip         from '../components/NativeDashboard/WeekStrip';
@@ -789,12 +787,6 @@ export default function NativeDashboardPage({
       now: new Date(),
     }),
     [wellnessDays, todayMetrics, plannedWorkouts, activities, fitnessProfile, user],
-  );
-  // The latest session (today, else yesterday) and the plan it was paired to,
-  // for the "Last session" page of the carousel.
-  const recentSession = useMemo(
-    () => pickRecentSession({ activities, plannedWorkouts, now: new Date() }),
-    [activities, plannedWorkouts],
   );
   // Mirror it to the iOS Readiness widget — the athlete's own Home only, and
   // not before the load has arrived (an empty first render would clear it).
@@ -1626,30 +1618,26 @@ export default function NativeDashboardPage({
                 loading={metricsLoading}
                 userProfile={fitnessProfile}
                 kpis={{ fitness: todayMetrics?.fitness, form: todayMetrics?.form, fatigue: todayMetrics?.fatigue }}
-                // Today's coaching first, then the readiness behind it (absent
-                // on a day with neither training load nor last night's wearable).
-                leadingSlide={[
-                <DailyCoachCard
-                  key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
-                  athleteId={athleteId || user?._id || user?.id}
-                  user={user}
-                  todayMetrics={todayMetrics}
-                  plannedWorkouts={plannedWorkouts}
-                  activities={activities}
-                  userProfile={fitnessProfile}
-                  loading={metricsLoading}
-                  compact
-                    variant="slide"
-                  onOpenActivity={(act, pw) => openActivity(act, pw || null)}
-                  onOpenPlanned={(pw) => openPlanned(pw, null)}
-                />,
-                readinessModel ? (
+                // Readiness leads; on a day with neither training load nor last
+                // night's wearable there is none, and today's coaching stands in.
+                leadingSlide={readinessModel ? (
                   <ReadinessSlide key="readiness" model={readinessModel} onOpenTesting={() => navigate('/testing')} />
-                ) : null,
-                recentSession ? (
-                  <LastSessionSlide key="last-session" session={recentSession} athleteId={athleteId || null} />
-                ) : null,
-                ]}
+                ) : (
+                  <DailyCoachCard
+                    key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
+                    athleteId={athleteId || user?._id || user?.id}
+                    user={user}
+                    todayMetrics={todayMetrics}
+                    plannedWorkouts={plannedWorkouts}
+                    activities={activities}
+                    userProfile={fitnessProfile}
+                    loading={metricsLoading}
+                    compact
+                    variant="slide"
+                    onOpenActivity={(act, pw) => openActivity(act, pw || null)}
+                    onOpenPlanned={(pw) => openPlanned(pw, null)}
+                  />
+                )}
               />
             ) : (
             <DailyCoachCard

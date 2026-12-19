@@ -5890,7 +5890,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
           <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
             {/* Auto-lap bar — show only when records are available */}
             {chartTraining?.records?.length > 30 && (
-              <div className="flex-shrink-0 flex items-center gap-2 px-4 py-2 border-b border-gray-100 bg-gray-50/80">
+              <div className="flex-shrink-0 flex items-center gap-2 px-4 pt-2.5 pb-1.5 bg-transparent">
                 {autoLaps ? (
                   <>
                     <span className="text-[10px] font-bold text-primary">{t('laps.autoCount', { count: autoLaps.length })}</span>

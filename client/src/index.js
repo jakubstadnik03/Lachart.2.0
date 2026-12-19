@@ -11,8 +11,11 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import { initI18n } from './i18n';
 import { Capacitor } from '@capacitor/core';
 import { applyInitialTheme } from './utils/themeMode';
+import { installTapHaptics } from './utils/tapHaptics';
 
 applyInitialTheme(Capacitor.isNativePlatform());
+// Every tap in the iOS app answers with a light Taptic tick.
+if (Capacitor.getPlatform() === 'ios') installTapHaptics();
 
 setMockUser(); 
 const root = ReactDOM.createRoot(document.getElementById("root"));

@@ -39,6 +39,8 @@ export const SLIDE_BODY = {
   borderRadius: 12,
   background: 'rgba(var(--lc-glass-rgb),.55)',
   border: '1px solid rgba(var(--lc-brand-rgb),.14)',
+  minWidth: 0,
+  overflow: 'hidden',
 };
 
 /** Ring gradient and text colour per band; a very low score reads red, like the Overreaching chip. */
@@ -92,22 +94,21 @@ function formatSleep(minutes) {
   return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 }
 
-/** "HRV 72 ▲13% · Tep 46 · Spánek 7h55 · Forma +6" — one line, coloured where it matters. */
+/** "HRV 72 ▲13%  Tep 46  Spánek 7h55  Forma +6" — wraps to a second line rather than cut off, coloured where it matters. */
 function MarkerLine({ markers, tr }) {
   if (!markers?.length) return null;
   return (
     <div style={{
-      fontSize: 11, color: 'var(--lc-text-500)', marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden',
-      textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums',
+      fontSize: 11, color: 'var(--lc-text-500)', marginTop: 4, lineHeight: 1.35,
+      display: 'flex', flexWrap: 'wrap', columnGap: 9, rowGap: 1, fontVariantNumeric: 'tabular-nums',
     }}>
-      {markers.map((m, i) => {
+      {markers.map((m) => {
         const value = m.key === 'sleep' ? formatSleep(m.value)
           : m.key === 'form' ? `${m.value > 0 ? '+' : ''}${m.value}`
             : m.value;
         const delta = (m.key === 'hrv' || m.key === 'rhr') && m.deltaPct ? m.deltaPct : null;
         return (
-          <span key={m.key}>
-            {i > 0 ? ' · ' : null}
+          <span key={m.key} style={{ whiteSpace: 'nowrap' }}>
             {tr(`morning.short.${m.key}`)}{' '}
             <span style={{ fontWeight: 700, color: m.tone === 'neutral' ? 'var(--lc-ink)' : TONE[m.tone] }}>{value}</span>
             {delta ? (
