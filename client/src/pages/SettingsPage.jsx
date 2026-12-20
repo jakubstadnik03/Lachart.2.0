@@ -2876,7 +2876,7 @@ const SettingsPage = () => {
           <div className={`bg-white ${isMobile ? 'rounded-md' : 'rounded-lg'} shadow-md ${isMobile ? 'p-2.5' : 'p-6'}`}>
             <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-6'}`}>{t('notif.emailTitle')}</h3>
             <div className={`${isMobile ? 'space-y-1.5' : 'space-y-4'}`}>
-              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                 <div className="flex-1 min-w-0 pr-2">
                   <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.emailTitle')}</label>
                   <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.emailHint')}</p>
@@ -2905,7 +2905,7 @@ const SettingsPage = () => {
                 </label>
               </div>
 
-              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                 <div className="flex-1 min-w-0 pr-2">
                   <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.reminders')}</label>
                   <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.remindersHint')}</p>
@@ -2926,7 +2926,7 @@ const SettingsPage = () => {
                 </label>
               </div>
 
-              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                 <div className="flex-1 min-w-0 pr-2">
                   <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.weeklyReports')}</label>
                   <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.weeklyReportsHint')}</p>
@@ -2947,7 +2947,7 @@ const SettingsPage = () => {
                 </label>
               </div>
 
-              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                 <div className="flex-1 min-w-0 pr-2">
                   <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.achievements')}</label>
                   <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.achievementsHint')}</p>
@@ -2968,7 +2968,7 @@ const SettingsPage = () => {
                 </label>
               </div>
 
-              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-t mt-2 pt-2`}>
+              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-t border-gray-200 mt-2 pt-2`}>
                 <div className="flex-1 min-w-0 pr-2">
                   <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.comments')}</label>
                   <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.commentsHint')}</p>
@@ -2989,7 +2989,7 @@ const SettingsPage = () => {
                 </label>
               </div>
 
-              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-t`}>
+              <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-t border-gray-200`}>
                 <div className="flex-1 min-w-0 pr-2">
                   <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.marketing')}</label>
                   <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.marketingHint')}</p>
@@ -3011,7 +3011,7 @@ const SettingsPage = () => {
               </div>
             </div>
 
-            <div className={`${isMobile ? 'mt-4' : 'mt-8'} border-t ${isMobile ? 'pt-3' : 'pt-6'}`}>
+            <div className={`${isMobile ? 'mt-4' : 'mt-8'} border-t border-gray-200 ${isMobile ? 'pt-3' : 'pt-6'}`}>
               <h3 className={`${isMobile ? 'text-sm' : 'text-xl'} font-bold text-gray-900 ${isMobile ? 'mb-2' : 'mb-4'}`}>
                 {t('notif.pushTitle')}
               </h3>
@@ -3019,7 +3019,7 @@ const SettingsPage = () => {
                 {t('notif.pushHint')}
               </p>
               <div className={`${isMobile ? 'space-y-1.5' : 'space-y-4'}`}>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.stravaImports')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.stravaImportsHint')}</p>
@@ -3036,7 +3036,7 @@ const SettingsPage = () => {
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                   </label>
                 </div>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.coachUpdates')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
@@ -3055,7 +3055,7 @@ const SettingsPage = () => {
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                   </label>
                 </div>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.pushComments')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.pushCommentsHint')}</p>
@@ -3072,7 +3072,7 @@ const SettingsPage = () => {
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                   </label>
                 </div>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.overreaching')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
@@ -3091,7 +3091,7 @@ const SettingsPage = () => {
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                   </label>
                 </div>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.daily')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
@@ -3110,7 +3110,7 @@ const SettingsPage = () => {
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                   </label>
                 </div>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.digest')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
@@ -3129,7 +3129,7 @@ const SettingsPage = () => {
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                   </label>
                 </div>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.digestEmail')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
@@ -3153,7 +3153,7 @@ const SettingsPage = () => {
                     }`} />
                   </label>
                 </div>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.productUpdates')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>{t('notif.productUpdatesHint')}</p>
@@ -3170,7 +3170,7 @@ const SettingsPage = () => {
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                   </label>
                 </div>
-                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b`}>
+                <div className={`flex items-center justify-between ${isMobile ? 'py-1.5' : 'py-3'} border-b border-gray-200`}>
                   <div className="flex-1 min-w-0 pr-2">
                     <label className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-medium text-gray-900`}>{t('notif.race')}</label>
                     <p className={`${isMobile ? 'text-[9px]' : 'text-sm'} text-gray-500`}>
@@ -3210,7 +3210,7 @@ const SettingsPage = () => {
             </div>
 
             {(user?.admin || user?.role === 'admin') && (
-              <div className={`${isMobile ? 'mt-3' : 'mt-6'} border-t pt-4`}>
+              <div className={`${isMobile ? 'mt-3' : 'mt-6'} border-t border-gray-200 pt-4`}>
                 <h4 className={`${isMobile ? 'text-[10px]' : 'text-sm'} font-semibold text-gray-900 ${isMobile ? 'mb-2' : 'mb-3'}`}>{t('admin.tools')}</h4>
                 <button
                   onClick={async () => {
@@ -3977,7 +3977,7 @@ const SettingsPage = () => {
 
                                 {/* Everything technical lives here, collapsed, admin-only. */}
                                 {isAdminUser && (
-                                  <details className={`${isMobile ? 'text-[10px]' : 'text-xs'} rounded-lg bg-white/75 border border-current/20 px-2 py-1.5 ${toneCls}`}>
+                                  <details className={`${isMobile ? 'text-[10px]' : 'text-xs'} rounded-lg bg-white/75 border border-gray-200 px-2 py-1.5 ${toneCls}`}>
                                     <summary className="font-semibold cursor-pointer select-none">Diagnostics</summary>
                                     <div className="mt-1.5 space-y-1">
                                       <div><span className="font-semibold">Last webhook:</span> {formatRelativeSyncTime(stravaWebhookStatus.webhookLastEventAt)}</div>
@@ -4738,7 +4738,7 @@ const SettingsPage = () => {
     )}
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
+      <div className="bg-white shadow-sm border-b border-gray-200">
         <div className={`${isMobile ? 'px-2' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}`}>
           <div className={`${isMobile ? 'py-2' : 'py-6'}`}>
             <h1 className={`${isMobile ? 'text-base' : 'text-2xl sm:text-3xl'} font-bold text-gray-900`}>{t('page.title')}</h1>
@@ -4748,7 +4748,7 @@ const SettingsPage = () => {
               </div>
 
       {/* Tabs */}
-      <div className="bg-white border-b">
+      <div className="bg-white border-b border-gray-200">
         <div className={`${isMobile ? 'px-0' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}`}>
           <nav className={`flex ${isMobile ? 'space-x-0' : 'space-x-2 sm:space-x-8'} overflow-x-auto ${isMobile ? '-mx-2 px-2' : ''}`} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             <style>{`

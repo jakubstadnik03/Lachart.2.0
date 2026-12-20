@@ -239,3 +239,21 @@ html[data-theme="dark"] .ring-gray-200,
 html[data-theme="dark"] .ring-black\/10 { --tw-ring-color: rgba(255, 255, 255, 0.10); }
 html[data-theme="dark"] .ring-slate-300,
 html[data-theme="dark"] .ring-gray-300 { --tw-ring-color: rgba(255, 255, 255, 0.16); }
+
+/* Settings (dark-ready since 2026-12-20): the light tints and hovers its
+ * cards use that nothing above covered yet. */
+html[data-theme="dark"] .hover\:bg-red-50:hover { background-color: rgba(248, 113, 113, 0.12); }
+html[data-theme="dark"] .hover\:bg-amber-50:hover { background-color: rgba(251, 191, 36, 0.12); }
+html[data-theme="dark"] .hover\:bg-orange-50:hover { background-color: rgba(251, 146, 60, 0.12); }
+html[data-theme="dark"] .border-amber-300 { border-color: rgba(251, 191, 36, 0.35); }
+html[data-theme="dark"] .bg-white\/75 { background-color: rgba(23, 26, 33, 0.82); }
+html[data-theme="dark"] .bg-gray-200\/80 { background-color: rgba(255, 255, 255, 0.11); }
+html[data-theme="dark"] .to-purple-50 { --tw-gradient-to: rgba(167, 139, 250, 0.10) var(--tw-gradient-to-position); }
+/* Fields with no background class of their own fall back to the browser's
+ * dark Canvas, which is pure black — a hole in the card (Settings' password
+ * and email forms). Give them the same faint fill as the rest of the UI. */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([class*="bg-"]),
+html[data-theme="dark"] select:not([class*="bg-"]),
+html[data-theme="dark"] textarea:not([class*="bg-"]) {
+  background-color: rgba(255, 255, 255, 0.05);
+}
