@@ -105,6 +105,9 @@ const PRERENDER_ROUTES = [
   '/blog/what-is-vlamax',
   '/blog/critical-power-vs-ftp-vs-lthr',
   '/blog/trainingpeaks-alternatives',
+  '/blog/garmin-lactate-threshold-accuracy',
+  '/blog/blood-lactate-levels-during-exercise',
+  '/blog/how-often-lactate-test',
 ];
 
 async function startServer() {
