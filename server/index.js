@@ -317,6 +317,7 @@ app.use('/api/atp',               atpRoutes);
 app.use('/api/daily-card',        dailyCardRoutes);
 app.use('/api/timeline',          timelineRoutes);
 app.use('/api/daily-metrics',     dailyMetricRoutes);
+app.use('/api/analytics',         require('./routes/analyticsRoutes'));
 
 // Weekly Strava summary emails (Mondays) - controlled by env
 // Says whether the paywall is actually enforced. A disabled one is a valid

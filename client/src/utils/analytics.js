@@ -1,5 +1,8 @@
 // Enhanced Google Analytics (gtag) helper with comprehensive tracking
 
+import { API_BASE_URL } from '../config/api.config';
+import { installNativeGtag } from './nativeAnalyticsTransport';
+
 let initialized = false;
 
 /** 'ios' | 'android' | 'web' — Capacitor injects window.Capacitor in the app. */
@@ -20,7 +23,7 @@ function detectPlatform() {
  *    cookie behaviour on capacitor://localhost is unreliable, and without this
  *    every app launch can look like a brand-new user.
  */
-function applyPlatformConfig(measurementId) {
+function applyPlatformConfig() {
   const platform = detectPlatform();
   const isNativeApp = platform !== 'web';
   window.gtag('set', 'user_properties', {
@@ -35,11 +38,13 @@ function applyPlatformConfig(measurementId) {
         cid = (window.crypto?.randomUUID?.() || `${Date.now()}.${Math.floor(Math.random() * 1e9)}`);
         localStorage.setItem('lachart_ga_client_id', cid);
       }
-    } catch { /* private mode — fall back to cookie behaviour */ }
-    window.gtag('config', measurementId, {
-      send_page_view: false, // page views come from trackPageView on route change
-      ...(cid ? { client_id: cid } : {}),
-      cookie_flags: 'SameSite=None;Secure',
+    } catch { /* private mode — a per-launch id is still better than none */ }
+    // gtag.js cannot send from capacitor://localhost (0 iOS users in GA against
+    // 68 in the database), so the app's events go through our server instead.
+    installNativeGtag({
+      apiBaseUrl: API_BASE_URL,
+      clientId: cid || `${Date.now()}.${Math.floor(Math.random() * 1e9)}`,
+      userProperties: { app_platform: platform, app_mode: 'native_app' },
     });
   }
 }
@@ -73,7 +78,7 @@ export function initAnalytics(measurementId) {
       document.head.appendChild(script2);
     }
 
-    applyPlatformConfig(measurementId);
+    applyPlatformConfig();
     initialized = true;
   } catch (e) {
     console.error('Analytics initialization failed:', e);
