@@ -265,6 +265,7 @@
     "unauthorizedSince": "<b>Nesynchronizuje se.</b> {{provider}} už naše připojení nepřijímá, takže nové aktivity přestaly přicházet (od {{date}}). Připojte ho znovu a synchronizace bude pokračovat – vše, co už je importované, zůstává na místě.",
     "expired": "<b>Nesynchronizuje se.</b> Připojení ke službě {{provider}} vypršelo, takže nové aktivity přestaly přicházet. Připojte ho znovu a synchronizace bude pokračovat – vše, co už je importované, zůstává na místě.",
     "expiredSince": "<b>Nesynchronizuje se.</b> Připojení ke službě {{provider}} vypršelo, takže nové aktivity přestaly přicházet (od {{date}}). Připojte ho znovu a synchronizace bude pokračovat – vše, co už je importované, zůstává na místě.",
+    "permission": "<b>Aktivity nemůžou přicházet.</b> {{provider}} je připojená, ale bez oprávnění číst vaše aktivity. Připojte ji znovu a nechte zaškrtnuté <b>„Zobrazit data o vašich aktivitách“</b>.",
     "button": "Znovu připojit {{provider}}"
   },
   "notify": {

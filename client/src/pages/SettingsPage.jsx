@@ -162,11 +162,10 @@ function IntegrationReconnectBanner({ alert, provider, isMobile, onReconnect }) 
   const { t } = useTranslation('settings');
   if (!alert?.needsReconnect) return null;
   const label = { garmin: 'Garmin', polar: 'Polar', coros: 'COROS' }[provider] || 'Strava';
-  const causeKey = alert.reason === 'revoked'
-    ? (alert.since ? 'settings:reconnect.revokedSince' : 'settings:reconnect.revoked')
-    : alert.reason === 'unauthorized'
-      ? (alert.since ? 'settings:reconnect.unauthorizedSince' : 'settings:reconnect.unauthorized')
-      : (alert.since ? 'settings:reconnect.expiredSince' : 'settings:reconnect.expired');
+  // `permission`: connected, but activity access was left unticked on the
+  // provider's consent screen — the card says Connected and nothing arrives.
+  const cause = { permission: 'permission', revoked: 'revoked', unauthorized: 'unauthorized' }[alert.reason] || 'expired';
+  const causeKey = `settings:reconnect.${cause}${alert.since && cause !== 'permission' ? 'Since' : ''}`;
   return (
     <div className={`mb-2 rounded border border-red-200 bg-red-50 ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}`}>
       <p className={`flex gap-1.5 items-start ${isMobile ? 'text-[9px]' : 'text-xs'} text-red-700`}>

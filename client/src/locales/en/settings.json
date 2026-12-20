@@ -291,6 +291,7 @@
     "unauthorizedSince": "<b>Not syncing.</b> {{provider}} no longer accepts our connection, so new activities have stopped arriving (since {{date}}). Reconnect to resume — everything already imported stays where it is.",
     "expired": "<b>Not syncing.</b> The {{provider}} connection expired, so new activities have stopped arriving. Reconnect to resume — everything already imported stays where it is.",
     "expiredSince": "<b>Not syncing.</b> The {{provider}} connection expired, so new activities have stopped arriving (since {{date}}). Reconnect to resume — everything already imported stays where it is.",
+    "permission": "<b>No activities can arrive.</b> {{provider}} is connected, but without permission to read your activities. Reconnect and leave <b>“View data about your activities”</b> ticked.",
     "button": "Reconnect {{provider}}"
   },
   "notify": {
