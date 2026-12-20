@@ -664,6 +664,14 @@ const TestingWithoutLogin = () => {
     swim: { title:'Lactate Test - Swim (Demo)',description:'Demo',weight:'72',sport:'swim',baseLa:'1.0',baseLactate:'1.0',date:new Date().toISOString().split('T')[0],specifics:{specific:'Pool',weather:'26°C'},comments:'Demo',results:[{interval:1,power:'1:45',heartRate:'115',lactate:'1.3',glucose:'5.0',RPE:'3'},{interval:2,power:'1:35',heartRate:'140',lactate:'1.9',glucose:'5.2',RPE:'5'},{interval:3,power:'1:25',heartRate:'160',lactate:'2.8',glucose:'5.4',RPE:'7'},{interval:4,power:'1:15',heartRate:'175',lactate:'4.0',glucose:'5.6',RPE:'8'},{interval:5,power:'1:05',heartRate:'185',lactate:'6.2',glucose:'5.8',RPE:'9'}] },
   };
 
+  // Where the curve came from, for the funnel: demo data or the visitor's own.
+  const demoLoadedRef = useRef(false);
+  const loadDemo = (sport, source) => {
+    handleTestDataChange(mockData[sport]);
+    demoLoadedRef.current = true;
+    trackEvent('calc_demo_loaded', { sport, source });
+  };
+
   const hasValidData = testData.results.some(r => {
     if (!r) return false;
     let p = r.power?.toString();
@@ -675,6 +683,17 @@ const TestingWithoutLogin = () => {
     }
     return p && la && !isNaN(+p) && !isNaN(+la) && +p>0 && +la>0;
   });
+
+  // The middle of the funnel, which GA could not see: did the visitor get a
+  // curve at all, and was it theirs? Once per visit.
+  const curveReportedRef = useRef(false);
+  useEffect(() => {
+    if (!hasValidData || curveReportedRef.current) return;
+    curveReportedRef.current = true;
+    // A demo restored from the last visit still counts as a demo.
+    const demo = demoLoadedRef.current || /\(Demo\)/.test(testData.title || '');
+    trackEvent('calc_curve_shown', { data: demo ? 'demo' : 'own', sport: testData.sport || 'bike' });
+  }, [hasValidData, testData.sport, testData.title]);
 
   const prepareCalculatorData = () => {
     const baseLaStr = String(testData.baseLa ?? testData.baseLactate ?? '0');
@@ -950,7 +969,7 @@ const TestingWithoutLogin = () => {
                   {isDemoDropdownOpen && (
                     <motion.div initial={{opacity:0,y:-8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} className="absolute right-0 z-50 mt-2 w-40 rounded-xl bg-white py-1 shadow-xl ring-1 ring-slate-200">
                       {['bike','run','swim'].map(s=>(
-                        <button key={s} onClick={()=>{handleTestDataChange(mockData[s]);setIsDemoDropdownOpen(false);addNotification(`${s} demo data loaded`,'success');}} className="w-full px-4 py-2 text-left text-sm capitalize text-slate-700 hover:bg-slate-50">
+                        <button key={s} onClick={()=>{loadDemo(s,'menu');setIsDemoDropdownOpen(false);addNotification(`${s} demo data loaded`,'success');}} className="w-full px-4 py-2 text-left text-sm capitalize text-slate-700 hover:bg-slate-50">
                           {s.charAt(0).toUpperCase()+s.slice(1)}
                         </button>
                       ))}
@@ -1001,9 +1020,36 @@ const TestingWithoutLogin = () => {
                     </div>
                   </>
                 ) : (
+                  /* Most visitors arrive without a test in hand (304 visitors,
+                     28 unlock clicks in 30 days to 2026-12-20). Give them the
+                     result in one tap, and a way in if they have no test yet. */
                   <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-slate-200/70 shadow-sm">
-                    <p className="text-sm text-slate-600">Fill in your lactate test above — the curve and thresholds appear here.</p>
-                    <p className="mt-1 text-xs text-slate-400">Or load the demo data to see an example.</p>
+                    <p className="text-sm font-semibold text-slate-800">Fill in your lactate test above, and the curve and thresholds appear here.</p>
+                    <p className="mt-1 text-xs text-slate-500">No numbers to hand? See what you get with an example test:</p>
+                    <div className="mt-3 flex flex-wrap justify-center gap-2">
+                      {[['bike', 'Cycling example'], ['run', 'Running example'], ['swim', 'Swimming example']].map(([sport, label]) => (
+                        <button
+                          key={sport}
+                          onClick={() => loadDemo(sport, 'empty_state')}
+                          className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    {!isAuthenticated && (
+                      <div className="mx-auto mt-5 max-w-md border-t border-slate-100 pt-4">
+                        <p className="text-sm text-slate-600">
+                          <strong className="text-slate-800">Haven't tested yet?</strong> A free account gives you the step-test protocol for your sport, a place to log the test as you run it, and your zones the moment it is done.
+                        </p>
+                        <button
+                          onClick={() => { trackEvent('calc_unlock_click', { calc: 'lactate', source: 'no_test' }); setShowRegister(true); }}
+                          className="mt-3 rounded-xl px-4 py-2 text-sm font-semibold text-primary ring-1 ring-primary/30 transition hover:bg-primary/5"
+                        >
+                          Create a free account →
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
