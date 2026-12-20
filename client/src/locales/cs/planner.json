@@ -292,6 +292,7 @@
     "summary": "Souhrn",
     "lapsTotal": "celkem {{duration}}",
     "premiumRequired": "Plánování tréninků je součástí LaChart Athlete – prohlížení plánu je zdarma, pro úpravy je potřeba tarif.",
+    "planIsPro": "Plánování vlastních tréninků a jejich posílání do hodinek je součástí LaChart Athlete.",
     "saveFailed": "Trénink se nepodařilo uložit.",
     "lactateScheduled": "Laktátový test naplánován!",
     "lactatePrep": "Připravte si laktátoměr a záznamový arch. Doporučujeme testovat nalačno nebo 3+ hodiny po posledním jídle.",

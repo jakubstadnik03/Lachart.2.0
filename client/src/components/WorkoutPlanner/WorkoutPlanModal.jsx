@@ -17,7 +17,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { isCapacitorNative } from '../../utils/isNativeApp';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { XMarkIcon, TrashIcon, BookmarkIcon, MagnifyingGlassIcon, WrenchScrewdriverIcon, RectangleStackIcon, ArrowRightIcon, ArrowLeftIcon, BellIcon, CheckCircleIcon, PlayIcon, ChevronDownIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { Bike, WavesLadder, Dumbbell, PersonStanding, Repeat2, Sparkles, Waves, TestTube2, MoreHorizontal, Mountain, Snowflake } from 'lucide-react';
@@ -33,6 +32,9 @@ import { createWorkoutTemplate, exportPlannedWorkout } from '../../services/work
 import SaveTemplateDialog from './SaveTemplateDialog';
 import { useCategories } from '../../context/CategoryContext';
 import { useAuth } from '../../context/AuthProvider';
+import { usePremium } from '../../hooks/usePremium';
+import UpgradeModal from '../UpgradeModal';
+import { trackEvent } from '../../utils/analytics';
 import DailyMetricsCard from '../training/DailyMetricsCard';
 import { plannedDistanceMetres } from '../../utils/plannedWorkoutDistance';
 import { viewerPaceSuffix } from '../../utils/viewerUnits';
@@ -510,6 +512,20 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
   const isEdit = Boolean(workout?._id);
   const { t: tr } = useTranslation('planner');
   const { user: authUser } = useAuth() || {};
+  // Planning is the moment a free athlete wants the paid plan most: they have
+  // just built a session. A refused save used to end in a line of text — and
+  // on iOS in nothing at all, since the "see plans" link is web-only — so the
+  // one offer that matched what they were doing was never made.
+  const { isPremium, premiumResolved, gate: premiumGate, UpgradeModalProps } = usePremium();
+  const showPlanUpsell = useCallback((source) => {
+    if (premiumGate('Workout Planning', 'pro') === false) {
+      trackEvent('plan_upsell_shown', { source });
+    }
+  }, [premiumGate]);
+  // A free athlete creating their own session gets told before they invest in
+  // it, not only after Save is refused. Coaches planning for athletes are paid
+  // by definition, and edits of a coach's plan stay free (progress updates).
+  const planHintVisible = premiumResolved && !isPremium && !isEdit;
 
   // ── Self-loaded target context ─────────────────────────────────────────
   // Callers like the Dashboard pass only { athleteId } (or nothing), so the
@@ -724,6 +740,9 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
         ? { text: tr('modal.premiumRequired'), upgrade: true }
         : { text: err?.response?.data?.error || err?.message || tr('modal.saveFailed') });
       setSaving(false);
+      // Keep the session they built; the sheet sells (or, on iOS, buys) the
+      // plan on top of it, and Save works once they come back.
+      if (refused) showPlanUpsell('workout_save');
       return;
     }
     setSaving(false);
@@ -766,7 +785,8 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
 
   const selectedSportMeta = SPORT_OPTIONS.find(o => o.key === sport);
 
-  return ReactDOM.createPortal(
+  return (<>
+  {ReactDOM.createPortal(
     <motion.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
@@ -1465,15 +1485,27 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
             {saveError && (
               <p className="mx-4 mb-1 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800" role="alert">
                 {saveError.text}
-                {saveError.upgrade && !isCapacitorNative() && (
+                {saveError.upgrade && (
                   <button
                     type="button"
-                    onClick={() => { onClose && onClose(); navigate('/settings?tab=subscription'); }}
+                    onClick={() => showPlanUpsell('workout_save_link')}
                     className="ml-1.5 font-semibold text-primary underline underline-offset-2"
                   >
                     {tr('modal.seePlans')}
                   </button>
                 )}
+              </p>
+            )}
+            {planHintVisible && !saveError && (
+              <p className="mx-4 mb-1 rounded-lg bg-primary/5 border border-primary/15 px-3 py-2 text-xs text-slate-600">
+                {tr('modal.planIsPro')}
+                <button
+                  type="button"
+                  onClick={() => showPlanUpsell('workout_hint')}
+                  className="ml-1.5 font-semibold text-primary underline underline-offset-2"
+                >
+                  {tr('modal.seePlans')}
+                </button>
               </p>
             )}
             {/* Primary actions */}
@@ -1590,5 +1622,9 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
       )}
     </motion.div>,
     document.body
-  );
+  )}
+  {/* Outside the planner's portal and any AnimatePresence a caller wraps
+      this in — a portal there is silently dropped. */}
+  <UpgradeModal {...UpgradeModalProps} />
+  </>);
 }

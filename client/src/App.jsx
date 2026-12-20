@@ -13,9 +13,11 @@ import { AthleteSelectionProvider } from './context/AthleteSelectionContext';
 import Layout from './components/Layout';
 import ImpersonationBar from './components/ImpersonationBar';
 import ProtectedRoute from './components/ProtectedRoute';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { initAnalytics, initRedditPixel, trackPageView } from './utils/analytics';
 import { isCapacitorNative } from './utils/isNativeApp';
+import UpgradeModal from './components/UpgradeModal';
+import { trackEvent } from './utils/analytics';
 import { BRAND_LOGO_SRC } from './constants/brandLogo';
 import './App.css';
 
@@ -180,19 +182,26 @@ function RootRoute() {
 function AppRoutes() {
   const [isMenuOpen, setIsMenuOpen] = useState(true);
   const location = useLocation();
-  const navigate = useNavigate();
 
+  // A paid feature the server refused (services/api.js raises the event for
+  // any 403 the calling screen does not handle itself). This used to navigate
+  // the web to the subscription tab — throwing away whatever the athlete was
+  // in the middle of — and on iOS to do nothing at all, so the moment someone
+  // reached for a paid feature was the one moment no offer was made. The
+  // upgrade sheet now opens in place on both; on iOS it sells through the
+  // App Store.
+  const [premiumOffer, setPremiumOffer] = useState(null);
   React.useEffect(() => {
-    // App Store 3.1.1: on iOS native we don't surface the subscription tab,
-    // so swallow the premium-required event there instead of navigating
-    // to a page that no longer exists.
-    const goSettings = () => {
-      if (isCapacitorNative()) return;
-      navigate('/settings?tab=subscription');
+    const offer = (e) => {
+      const d = e?.detail || {};
+      const feature = premiumFeatureName(d);
+      const requiredPlan = d.suggestedPlan === 'pro' ? 'pro' : d.suggestedPlan ? 'coach' : 'pro';
+      setPremiumOffer({ feature, requiredPlan });
+      trackEvent('premium_gate_shown', { feature: d.feature || d.quota || 'unknown', code: d.code || null });
     };
-    window.addEventListener('app:premium-required', goSettings);
-    return () => window.removeEventListener('app:premium-required', goSettings);
-  }, [navigate]);
+    window.addEventListener('app:premium-required', offer);
+    return () => window.removeEventListener('app:premium-required', offer);
+  }, []);
 
   // Memoize the Layout component to prevent unnecessary re-renders
   const LayoutWithProps = useMemo(() => (
@@ -421,8 +430,33 @@ function AppRoutes() {
         {/* Fallback route */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <UpgradeModal
+        isOpen={premiumOffer != null}
+        onClose={() => setPremiumOffer(null)}
+        feature={premiumOffer?.feature}
+        requiredPlan={premiumOffer?.requiredPlan || 'pro'}
+      />
     </Suspense>
   );
+}
+
+/** Server gate key → the feature name UpgradeModal shows (keys in content.json). */
+const PREMIUM_FEATURE_NAMES = {
+  plan_workouts: 'Workout Planning',
+  plan_for_athletes: 'Workout Planning',
+  unlimited_tests: 'Unlimited lactate tests',
+  test_history: 'Test History',
+  pdf_export: 'PDF Report Export',
+  unlimited_pdf: 'Unlimited PDF report generation',
+  pdf_branding: 'PDF Report Branding',
+  manage_athletes: 'Multiple Athletes',
+  coach_dashboard: 'Multiple Athletes',
+};
+
+function premiumFeatureName(detail) {
+  return PREMIUM_FEATURE_NAMES[detail.feature]
+    || (detail.code === 'QUOTA_EXCEEDED' && /test/i.test(String(detail.quota || '')) ? 'Unlimited lactate tests' : null)
+    || 'This feature';
 }
 
 /**

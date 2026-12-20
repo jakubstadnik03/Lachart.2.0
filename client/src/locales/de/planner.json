@@ -278,6 +278,7 @@
     "summary": "Übersicht",
     "lapsTotal": "{{duration}} gesamt",
     "premiumRequired": "Trainingsplanung gehört zu LaChart Athlete – diesen Plan ansehen ist kostenlos, zum Ändern brauchst du den Tarif.",
+    "planIsPro": "Eigene Einheiten planen und an deine Uhr senden ist Teil von LaChart Athlete.",
     "saveFailed": "Die Einheit konnte nicht gespeichert werden.",
     "lactateScheduled": "Laktattest geplant!",
     "lactatePrep": "Leg Laktatmessgerät und Protokollblatt bereit. Am besten testest du nüchtern oder mindestens 3 Stunden nach der letzten Mahlzeit.",

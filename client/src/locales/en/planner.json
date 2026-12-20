@@ -278,6 +278,7 @@
     "summary": "Summary",
     "lapsTotal": "{{duration}} total",
     "premiumRequired": "Planning workouts is part of LaChart Athlete — reading this plan is free, changing it needs the plan.",
+    "planIsPro": "Planning your own sessions and sending them to your watch is part of LaChart Athlete.",
     "saveFailed": "Could not save the workout.",
     "lactateScheduled": "Lactate Test Scheduled!",
     "lactatePrep": "Prepare your lactate analyzer and recording sheet. We recommend testing fasted or 3+ hours after your last meal.",
