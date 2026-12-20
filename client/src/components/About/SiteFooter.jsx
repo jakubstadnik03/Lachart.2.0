@@ -24,6 +24,8 @@ const COLUMNS = [
       ['Pricing', '/about#pricing'],
       ['Calculator', '/lactate-curve-calculator'],
       ['Tutorials', '/how-to-use'],
+      ['For coaches', '/for-coaches'],
+      ['TrainingPeaks alternative', '/trainingpeaks-alternative'],
     ],
   },
   {

@@ -325,6 +325,28 @@ const ForCoaches = () => {
         </div>
       </section>
 
+      {/* Switching: the comparison pages had 10 visitors in 90 days because
+          nothing on the coach page pointed at them. */}
+      <section className="lc-sectpad" style={{ paddingTop: 12 }}>
+        <div ref={pushRef} className="lc-reveal" style={{ marginBottom: 22 }}>
+          <Eyebrow>Switching platforms</Eyebrow>
+          <h2 className="lc-big" style={{ margin: '14px 0 8px' }}>Coming from TrainingPeaks or Coachbox?</h2>
+          <p className="lc-lead">Your athletes&rsquo; history comes across through Strava or Garmin Connect, with the full streams. What changes, what you keep, and where we are honestly behind:</p>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+          {[
+            { to: '/trainingpeaks-alternative', t: 'Leaving TrainingPeaks', d: 'Calendar, structured workouts to Garmin, load and form, with zones from a measured lactate curve. One price for unlimited athletes.' },
+            { to: '/coachbox-alternative', t: 'Leaving Coachbox', d: 'Lactate testing that is never metered: no per-test charge and no test credits, however many athletes you test.' },
+            { to: '/lachart-vs-trainingpeaks', t: 'LaChart vs TrainingPeaks', d: 'A line-by-line feature and price comparison, including the things TrainingPeaks still does better.' },
+          ].map((c, i) => (
+            <Link key={c.to} to={c.to} ref={pushRef} className={`lc-reveal d${(i % 3) + 1} lc-card`} style={{ textDecoration: 'none' }}>
+              <h3 style={{ margin: '0 0 7px', fontSize: 17, color: LC.ink }}>{c.t} &rarr;</h3>
+              <p style={{ margin: 0, color: LC.muted, fontSize: 14.5, lineHeight: 1.55 }}>{c.d}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Pricing */}
       <section id="pricing" className="lc-sectpad" style={{ paddingTop: 12 }}>
         <div ref={pushRef} className="lc-reveal" style={{ textAlign: 'center', marginBottom: 28 }}>

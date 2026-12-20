@@ -266,6 +266,12 @@ const ForTesters = () => {
             today, cancel whenever.
           </p>
           <Link to="/signup?plan=coach" className="lc-btn-primary">Start testing</Link>
+          <p style={{ margin: '18px 0 0', fontSize: 14, color: LC.muted }}>
+            Paying per test today?{' '}
+            <Link to="/coachbox-alternative" style={{ color: LC.primaryDark, fontWeight: 600 }}>See how LaChart compares with Coachbox</Link>
+            {' '}or{' '}
+            <Link to="/trainingpeaks-alternative" style={{ color: LC.primaryDark, fontWeight: 600 }}>with TrainingPeaks</Link>.
+          </p>
         </div>
       </section>
 
