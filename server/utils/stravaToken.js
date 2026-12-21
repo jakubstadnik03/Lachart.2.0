@@ -120,4 +120,63 @@ async function getValidStravaToken(user) {
   }
 }
 
-module.exports = { getValidStravaToken, stravaExpiresAtSeconds };
+/**
+ * Tell Strava we are letting go of this athlete, so it stops pushing their
+ * activities to our webhook.
+ *
+ * Disconnecting used to only erase `user.strava` on our side. The athlete's
+ * authorisation stayed live at Strava, which went on delivering every new
+ * activity to a webhook that no longer knew whose it was: ~1300 events a
+ * month logged as "No LaChart user found", and athletes who believed they
+ * had unplugged LaChart were still sharing their training with it.
+ *
+ * Best effort and never throws: a failure here must not stop someone from
+ * disconnecting. Deliberately does NOT go through getValidStravaToken, which
+ * on a dead refresh token raises the "Strava disconnected — reconnect" alert;
+ * that would greet someone who just chose to disconnect with a nag to undo it.
+ *
+ * @returns {Promise<boolean>} whether Strava confirmed the revocation
+ */
+async function revokeStravaAccess(user, { http = axios } = {}) {
+  const s = user?.strava;
+  if (!s?.accessToken && !s?.refreshToken) return false;
+
+  const deauthorize = (token) => http.post(
+    'https://www.strava.com/oauth/deauthorize',
+    null,
+    { params: { access_token: token }, timeout: 15000 },
+  );
+
+  const now = Math.floor(Date.now() / 1000);
+  const exp = stravaExpiresAtSeconds(s.expiresAt);
+  let token = s.accessToken;
+
+  // An expired access token is refused, so refresh it first — directly,
+  // without touching the stored connection, which is about to be erased.
+  if ((!token || (exp != null && exp - 60 <= now)) && s.refreshToken
+    && process.env.STRAVA_CLIENT_ID && process.env.STRAVA_CLIENT_SECRET) {
+    try {
+      const resp = await http.post('https://www.strava.com/oauth/token', {
+        client_id: process.env.STRAVA_CLIENT_ID,
+        client_secret: process.env.STRAVA_CLIENT_SECRET,
+        grant_type: 'refresh_token',
+        refresh_token: s.refreshToken,
+      }, { timeout: 15000 });
+      token = resp.data?.access_token || token;
+    } catch (err) {
+      // invalid_grant here means Strava already dropped us — nothing to revoke.
+      console.warn('[stravaToken] refresh before deauthorize failed:', err.response?.status || err.message);
+    }
+  }
+  if (!token) return false;
+
+  try {
+    await deauthorize(token);
+    return true;
+  } catch (err) {
+    console.warn('[stravaToken] deauthorize failed:', err.response?.status || err.message);
+    return false;
+  }
+}
+
+module.exports = { getValidStravaToken, stravaExpiresAtSeconds, revokeStravaAccess };

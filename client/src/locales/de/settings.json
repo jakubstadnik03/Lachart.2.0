@@ -247,6 +247,7 @@
     "unauthorizedSince": "<b>Keine Synchronisierung.</b> {{provider}} akzeptiert unsere Verbindung nicht mehr, deshalb kommen keine neuen Aktivitäten mehr an (seit {{date}}). Verbinde neu, damit es weitergeht – alles bereits Importierte bleibt erhalten.",
     "expired": "<b>Keine Synchronisierung.</b> Die Verbindung zu {{provider}} ist abgelaufen, deshalb kommen keine neuen Aktivitäten mehr an. Verbinde neu, damit es weitergeht – alles bereits Importierte bleibt erhalten.",
     "expiredSince": "<b>Keine Synchronisierung.</b> Die Verbindung zu {{provider}} ist abgelaufen, deshalb kommen keine neuen Aktivitäten mehr an (seit {{date}}). Verbinde neu, damit es weitergeht – alles bereits Importierte bleibt erhalten.",
+    "permission": "<b>Es können keine Aktivitäten ankommen.</b> {{provider}} ist verbunden, aber ohne die Berechtigung, deine Aktivitäten zu lesen. Verbinde neu und lass <b>„Daten zu deinen Aktivitäten anzeigen“</b> angehakt.",
     "button": "{{provider}} neu verbinden"
   },
   "notify": {

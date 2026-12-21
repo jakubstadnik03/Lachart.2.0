@@ -57,4 +57,18 @@ function classifyStravaAuthError(error) {
   return { permanent: false, reason: 'auth_unclear' };
 }
 
-module.exports = { classifyStravaAuthError };
+/**
+ * Did the athlete untick activity access on Strava's consent screen?
+ *
+ * The OAuth callback carries the scopes actually granted, comma-separated
+ * (`read,activity:read_all`). With neither `activity:read` nor
+ * `activity:read_all` every activity request fails, however the connection
+ * looks. An absent parameter proves nothing, so it does not count.
+ */
+function stravaScopeMissesActivities(grantedScope) {
+  if (grantedScope == null || grantedScope === '') return false;
+  const granted = String(grantedScope).split(/[,\s]+/).map((x) => x.trim().toLowerCase());
+  return !granted.includes('activity:read') && !granted.includes('activity:read_all');
+}
+
+module.exports = { classifyStravaAuthError, stravaScopeMissesActivities };

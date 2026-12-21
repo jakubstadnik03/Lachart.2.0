@@ -247,6 +247,7 @@
     "unauthorizedSince": "<b>Sem sincronização.</b> O {{provider}} não aceita mais a nossa conexão, então novas atividades pararam de chegar (desde {{date}}). Reconecte para retomar — tudo o que já foi importado continua onde está.",
     "expired": "<b>Sem sincronização.</b> A conexão com o {{provider}} expirou, então novas atividades pararam de chegar. Reconecte para retomar — tudo o que já foi importado continua onde está.",
     "expiredSince": "<b>Sem sincronização.</b> A conexão com o {{provider}} expirou, então novas atividades pararam de chegar (desde {{date}}). Reconecte para retomar — tudo o que já foi importado continua onde está.",
+    "permission": "<b>Nenhuma atividade pode chegar.</b> O {{provider}} está conectado, mas sem permissão para ler suas atividades. Reconecte e deixe marcada a opção <b>“Ver dados sobre suas atividades”</b>.",
     "button": "Reconectar {{provider}}"
   },
   "notify": {

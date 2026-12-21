@@ -372,8 +372,10 @@ export default function UpgradeModal({ isOpen, onClose, feature = 'This feature'
 
   return ReactDOM.createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
-      style={{ pointerEvents: 'auto' }}
+      className="fixed inset-0 flex items-center justify-center p-4"
+      // Above every sheet that can open it — the workout planner sits at
+      // 99998, and a 9999 offer would open hidden underneath it.
+      style={{ pointerEvents: 'auto', zIndex: 100000 }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />

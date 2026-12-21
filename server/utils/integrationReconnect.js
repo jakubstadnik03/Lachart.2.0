@@ -27,7 +27,23 @@ const REASON_COPY = {
   revoked: 'access was revoked',
   refresh_failed: 'the connection expired',
   unauthorized: 'the connection is no longer authorised',
+  // Connected, but the athlete unticked "view data about your activities" on
+  // Strava's consent screen (or withdrew it later): the card says Connected
+  // and not one activity can be read.
+  permission: 'was connected without permission to read your activities',
 };
+
+/**
+ * Map a Strava auth failure (utils/stravaAuthError reason) to a reconnect
+ * reason. `scope_missing:*` is a permission the athlete did not grant;
+ * `token_invalid:*` is Strava refusing our token outright.
+ */
+function stravaReconnectReason(authReason) {
+  const r = String(authReason || '');
+  if (r.startsWith('scope_missing')) return 'permission';
+  if (r.startsWith('token_invalid')) return 'unauthorized';
+  return 'refresh_failed';
+}
 
 function idOf(userOrId) {
   if (!userOrId) return null;
@@ -86,7 +102,7 @@ async function flagNeedsReconnect(userOrId, provider, reason = 'refresh_failed')
     const { sendNotification } = require('./notificationHelper');
     await sendNotification(id, {
       type: 'integration_reconnect',
-      title: `${label} disconnected`,
+      title: reason === 'permission' ? `${label} can't share your activities` : `${label} disconnected`,
       body: `${label} ${REASON_COPY[reason] || REASON_COPY.refresh_failed}, so new activities are not arriving. `
         + 'Tap to reconnect — nothing already imported is lost.',
       resourceType: 'settings',
@@ -119,7 +135,20 @@ async function clearNeedsReconnect(userOrId, provider) {
 /** Shape for the status endpoints, so the Settings card can say it in place. */
 function reconnectState(userDoc, provider) {
   const a = userDoc?.integrationAlerts?.[provider] || {};
-  if (!a.needsReconnectAt) return { needsReconnect: false, reconnectReason: null, needsReconnectSince: null };
+  if (!a.needsReconnectAt) {
+    // A Strava backfill that stopped on a permanent auth error (state
+    // `needs_reauth`) is the same situation, recorded before that path raised
+    // the alert — read it here so those athletes see the banner too.
+    const s = provider === 'strava' ? userDoc?.strava : null;
+    if (s?.accessToken && s.backfillState === 'needs_reauth') {
+      return {
+        needsReconnect: true,
+        reconnectReason: stravaReconnectReason(s.backfillLastError),
+        needsReconnectSince: s.backfillLastProgressAt || null,
+      };
+    }
+    return { needsReconnect: false, reconnectReason: null, needsReconnectSince: null };
+  }
   return {
     needsReconnect: true,
     reconnectReason: a.reason || 'refresh_failed',
@@ -131,6 +160,7 @@ module.exports = {
   flagNeedsReconnect,
   clearNeedsReconnect,
   reconnectState,
+  stravaReconnectReason,
   isReconnectableAuthError,
   REASON_COPY,
 };

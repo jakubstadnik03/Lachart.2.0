@@ -27,6 +27,7 @@ export const DARK_READY_ROUTES = [
   /^\/profile(\/|$)/,
   /^\/health(\/|$)/,
   /^\/workout-planner(\/|$)/,
+  /^\/settings(\/|$)/,
 ];
 
 // The page colour behind everything, for the html background and iOS overscroll.

@@ -255,6 +255,40 @@ const ForCoaches = () => {
         </div>
       </section>
 
+      {/* The coach's first afternoon, step by step, in real screenshots of
+          the web app (taken from a demo roster with invented athletes). */}
+      <section className="lc-sectpad" style={{ paddingTop: 24 }}>
+        <div ref={pushRef} className="lc-reveal" style={{ marginBottom: 30 }}>
+          <Eyebrow>How it works</Eyebrow>
+          <h2 className="lc-big" style={{ margin: '14px 0 8px' }}>From your first athlete to their watch, in four steps</h2>
+          <p className="lc-lead">That is the whole setup. Everything else LaChart does is on the <Link to="/features" style={{ color: LC.primaryDark, fontWeight: 600 }}>features page</Link>.</p>
+        </div>
+        <div style={{ display: 'grid', gap: 40 }}>
+          {[
+            { n: 1, img: 'add-athlete', t: 'Add an athlete', d: 'Name, sport and, if you want, an email. With an email they get an invitation and see their own plan and zones; without one, you keep the profile yourself. Strava and Garmin sync start as soon as they connect.' },
+            { n: 2, img: 'testing', t: 'Enter their lactate test', d: 'Stage by stage: power or pace, heart rate, lactate. The curve, LT1, LT2 and their training zones appear as you type, and every earlier test sits one tab away for comparison.' },
+            { n: 3, img: 'planner', t: 'Plan the week', d: 'Drag a session from the library onto a day, or build your own. Targets come from the athlete’s own zones, the session goes to their Garmin, and what they actually did lands next to it.' },
+            { n: 4, img: 'athletes', t: 'Keep the whole roster in view', d: 'Every athlete in one bar at the top of every screen, with who is due a retest. Switch athlete and the calendar, tests and charts follow.' },
+          ].map((s) => (
+            <div key={s.n} ref={pushRef} className="lc-reveal" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 28, alignItems: 'center' }}>
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, borderRadius: '50%', background: LC.primary, color: '#fff', fontWeight: 700, fontSize: 15 }}>{s.n}</div>
+                <h3 style={{ color: LC.ink, fontSize: 22, fontWeight: 700, margin: '12px 0 8px' }}>{s.t}</h3>
+                <p style={{ color: LC.muted, fontSize: 15.5, lineHeight: 1.6, margin: 0 }}>{s.d}</p>
+              </div>
+              <img
+                src={`/screenshots/2026/coach-flow/${s.img}-960.webp`}
+                srcSet={`/screenshots/2026/coach-flow/${s.img}-960.webp 960w, /screenshots/2026/coach-flow/${s.img}-1600.webp 1600w`}
+                sizes="(max-width: 900px) 100vw, 640px"
+                alt={`LaChart coach workspace: ${s.t.toLowerCase()}`}
+                loading="lazy"
+                style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 12, border: '1px solid ' + LC.border, boxShadow: '0 24px 48px -28px rgba(15,23,41,.35)' }}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Product gallery */}
       <section className="lc-sectpad" style={{ paddingTop: 24 }}>
         <div ref={pushRef} className="lc-reveal" style={{ marginBottom: 30 }}>
@@ -322,6 +356,28 @@ const ForCoaches = () => {
             <img src="/images/coach-avatar.webp" alt="Markus B." loading="lazy" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', border: '2px solid #fff', boxShadow: '0 2px 8px rgba(15,23,41,.15)' }} />
             <div style={{ color: LC.muted, fontSize: 14, fontWeight: 600, textAlign: 'left' }}>Markus B.<br /><span style={{ fontWeight: 500 }}>Triathlon coach · Innsbruck</span></div>
           </div>
+        </div>
+      </section>
+
+      {/* Switching: the comparison pages had 10 visitors in 90 days because
+          nothing on the coach page pointed at them. */}
+      <section className="lc-sectpad" style={{ paddingTop: 12 }}>
+        <div ref={pushRef} className="lc-reveal" style={{ marginBottom: 22 }}>
+          <Eyebrow>Switching platforms</Eyebrow>
+          <h2 className="lc-big" style={{ margin: '14px 0 8px' }}>Coming from TrainingPeaks or Coachbox?</h2>
+          <p className="lc-lead">Your athletes&rsquo; history comes across through Strava or Garmin Connect, with the full streams. What changes, what you keep, and where we are honestly behind:</p>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+          {[
+            { to: '/trainingpeaks-alternative', t: 'Leaving TrainingPeaks', d: 'Calendar, structured workouts to Garmin, load and form, with zones from a measured lactate curve. One price for unlimited athletes.' },
+            { to: '/coachbox-alternative', t: 'Leaving Coachbox', d: 'Lactate testing that is never metered: no per-test charge and no test credits, however many athletes you test.' },
+            { to: '/lachart-vs-trainingpeaks', t: 'LaChart vs TrainingPeaks', d: 'A line-by-line feature and price comparison, including the things TrainingPeaks still does better.' },
+          ].map((c, i) => (
+            <Link key={c.to} to={c.to} ref={pushRef} className={`lc-reveal d${(i % 3) + 1} lc-card`} style={{ textDecoration: 'none' }}>
+              <h3 style={{ margin: '0 0 7px', fontSize: 17, color: LC.ink }}>{c.t} &rarr;</h3>
+              <p style={{ margin: 0, color: LC.muted, fontSize: 14.5, lineHeight: 1.55 }}>{c.d}</p>
+            </Link>
+          ))}
         </div>
       </section>
 

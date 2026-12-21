@@ -13,7 +13,7 @@ const StravaStream = require('../models/StravaStream');
 const GarminActivity = require('../models/GarminActivity');
 const WatchActivity = require('../models/WatchActivity');
 const { stravaAvatarUrlFrom } = require('../utils/stravaAvatar');
-const { classifyStravaAuthError } = require('../utils/stravaAuthError');
+const { classifyStravaAuthError, stravaScopeMissesActivities } = require('../utils/stravaAuthError');
 const {
   SIMILAR_SELECT,
   buildStructureFilter,
@@ -46,6 +46,7 @@ const {
   flagNeedsReconnect,
   clearNeedsReconnect,
   reconnectState,
+  stravaReconnectReason,
   isReconnectableAuthError,
 } = require('../utils/integrationReconnect');
 const router = express.Router();
@@ -1745,6 +1746,9 @@ async function startStravaHistoricalBackfill(userId, initialBefore = null, opts 
           } catch (e) {
             console.error('[StravaBackfill] could not record needs_reauth:', e?.message || e);
           }
+          // Recording the state was the end of it, and Settings never showed
+          // it: the card stayed "Connected" over an empty calendar. Say it.
+          await flagNeedsReconnect(userId, 'strava', stravaReconnectReason(auth.reason));
           stravaBackfillRelease(lockKey);
           return;
         }
@@ -2003,7 +2007,7 @@ router.get('/strava/auth-url', (req, res) => {
     protocol: req.protocol
   });
 
-  const url = `https://www.strava.com/oauth/authorize?client_id=${clientId}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&approval_prompt=auto&state=${state}`;
+  const url = `https://www.strava.com/oauth/authorize?client_id=${clientId}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&approval_prompt=force&state=${state}`;
   res.json({ url });
 });
 
@@ -2086,7 +2090,13 @@ router.get('/strava/callback', async (req, res) => {
     if (connectAvatar) user.avatar = connectAvatar;
     user.strava.avatarRefreshedAt = new Date();
     await user.save();
+    // Strava's consent screen lets the athlete untick "view data about your
+    // activities", and reports what was actually granted in `scope`. Without
+    // it every read fails, so say so now rather than after an empty backfill.
     await clearNeedsReconnect(user._id, 'strava');
+    if (stravaScopeMissesActivities(req.query.scope)) {
+      await flagNeedsReconnect(user._id, 'strava', 'permission');
+    }
 
     // Pull recent activities immediately so the calendar has data while the
     // year-long backfill runs progressively in the background.
@@ -2306,9 +2316,17 @@ router.post('/strava/disconnect', verifyToken, async (req, res) => {
     const user = await User.findById(req.user.userId);
     if (!user) return res.status(404).json({ error: 'User not found' });
 
+    // Revoke at Strava first — while we still hold the tokens. Only erasing
+    // them here left the authorisation live, and Strava kept pushing every
+    // new activity to a webhook that no longer knew whose it was.
+    const revoked = await revokeStravaAccess(user);
+
     // Remove Strava connection data (tokens, athleteId, autoSync, lastSyncDate)
     user.strava = undefined;
     await user.save();
+    // A deliberate disconnect is not a broken connection: drop any old alert.
+    await clearNeedsReconnect(user._id, 'strava');
+    console.log(`[Strava disconnect] user ${user._id} — revoked at Strava: ${revoked}`);
 
     res.json({ success: true, message: 'Strava disconnected' });
   } catch (error) {
@@ -2320,7 +2338,7 @@ router.post('/strava/disconnect', verifyToken, async (req, res) => {
 // Token-refresh logic moved to server/utils/stravaToken.js so the routes
 // and the auto-sync service share a single implementation. See that file
 // for the invariant that we only wipe user.strava on invalid_grant.
-const { getValidStravaToken, stravaExpiresAtSeconds } = require('../utils/stravaToken');
+const { getValidStravaToken, stravaExpiresAtSeconds, revokeStravaAccess } = require('../utils/stravaToken');
 
 /**
  * Streams often fail with 400 for some activity types or stream key combos; detail still loads.

@@ -278,6 +278,7 @@
     "summary": "Resumen",
     "lapsTotal": "{{duration}} en total",
     "premiumRequired": "Planificar entrenamientos forma parte de LaChart Athlete: ver este plan es gratis, pero para cambiarlo necesitas el plan.",
+    "planIsPro": "Planificar tus propias sesiones y enviarlas a tu reloj forma parte de LaChart Athlete.",
     "saveFailed": "No se pudo guardar el entrenamiento.",
     "lactateScheduled": "¡Test de lactato programado!",
     "lactatePrep": "Prepara el analizador de lactato y la hoja de registro. Recomendamos hacer el test en ayunas o 3+ horas después de la última comida.",
