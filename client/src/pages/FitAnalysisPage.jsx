@@ -9,7 +9,7 @@ import TrainingComments from '../components/TrainingComments';
 import { motion } from 'framer-motion';
 import CalendarView, { DayPlanEditSheet, PeriodEditSheet } from '../components/Calendar/CalendarView';
 import { Skeleton, SkeletonCard } from '../components/common/Skeleton';
-import { buildActivityMatcher, metricsPatchFromDetail, upsertPlannedWorkoutList, removePlannedWorkoutFromList, notifyPlannedWorkoutUpdated, notifyPlannedWorkoutDeleted } from '../utils/activityEventPatches';
+import { buildActivityMatcher, metricsPatchFromDetail, patchCalendarCache, upsertPlannedWorkoutList, removePlannedWorkoutFromList, notifyPlannedWorkoutUpdated, notifyPlannedWorkoutDeleted } from '../utils/activityEventPatches';
 import IntervalChart from '../components/FitAnalysis/IntervalChart';
 import { getIntegrationStatus } from '../services/api';
 import { listExternalActivities } from '../services/api';
@@ -1531,10 +1531,14 @@ const FitAnalysisPage = () => {
     const onTitleUpdated = (e) => {
       const { id, title } = e?.detail || {};
       if (!id || !title) return;
-      const matches = buildMatcher(id);
+      // The calendar grid draws externalActivities (Strava/Garmin), not
+      // trainings; patch both, and match garmin- ids as well.
+      const matches = buildActivityMatcher(id);
       const patch = (t) => ({ ...t, title, titleManual: title });
       setTrainings(prev => prev.map(t => matches(t) ? patch(t) : t));
+      setExternalActivities(prev => prev.map(t => matches(t) ? patch(t) : t));
       cachePatch(matches, patch);
+      patchCalendarCache(matches, { title, titleManual: title });
     };
     const onCategoryUpdated = (e) => {
       const { id, category } = e?.detail || {};
