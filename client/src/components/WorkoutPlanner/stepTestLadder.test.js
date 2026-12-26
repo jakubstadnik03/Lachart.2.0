@@ -43,7 +43,8 @@ describe('a build with a recovery is a step ladder', () => {
   test('a plain build without a recovery is still a warm-up ramp', () => {
     const steps = build('15min build');
     expect(steps.every((s) => s.stepType === 'warmup')).toBe(true);
-    expect(steps[0].rampSpec).toBeTruthy();
+    expect(new Set(steps.map((s) => s.blockId)).size).toBe(1);
+    expect(steps[0].blockKind).toBe('warmup');
   });
 
   test('in a lactate test any build is a ladder of stages', () => {

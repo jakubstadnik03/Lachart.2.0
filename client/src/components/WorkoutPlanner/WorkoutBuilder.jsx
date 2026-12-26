@@ -20,6 +20,10 @@ import { paceToViewer, paceFromViewer, viewerPaceSuffix } from '../../utils/view
 import { parseWorkoutText } from '../../utils/workoutText';
 import { zoneTargetFromThresholds, TOP_FACTOR } from '../../utils/trainingZoneBounds';
 import { useTranslation } from '../../i18n';
+import { readRamp, writeRamp, adoptOldRamps, rampKind } from './rampBlock';
+import RampBlockCard from './RampBlockCard';
+import useNarrow from './useNarrow';
+import { edgeScrollSpeed, scrollParentOf } from './dragScroll';
 import { PlusIcon, TrashIcon, ChevronDownIcon, ChevronUpIcon,
          ArrowPathIcon, XMarkIcon, Bars3Icon } from '@heroicons/react/24/outline';
 
@@ -80,14 +84,25 @@ export function repairGroupMembership(list) {
  * another one — so a mis-timed render could show a block that no longer
  * existed. Reordering by unit means the invalid states never occur.
  *
- * @returns {Array<{from:number, to:number, groupId:string|null}>} inclusive ranges
+ * A stepped warm-up is one thing too. Its steps share a blockId rather than a
+ * groupId, and leaving that out meant the arrows walked its four steps through
+ * the rest of the session one by one.
+ *
+ * @returns {Array<{from:number, to:number, groupId:string|null, blockId?:string}>} inclusive ranges
  */
 export function unitsOf(list) {
   const units = [];
   let i = 0;
   while (i < list.length) {
     const gid = list[i]?.groupId;
-    if (!gid) { units.push({ from: i, to: i, groupId: null }); i += 1; continue; }
+    if (!gid) {
+      const bid = list[i]?.blockId;
+      let j = i;
+      while (bid && j + 1 < list.length && !list[j + 1]?.groupId && list[j + 1]?.blockId === bid) j += 1;
+      units.push({ from: i, to: j, groupId: null, ...(bid && j > i ? { blockId: bid } : {}) });
+      i = j + 1;
+      continue;
+    }
     let j = i;
     while (j + 1 < list.length && list[j + 1]?.groupId === gid) j += 1;
     units.push({ from: i, to: j, groupId: gid });
@@ -118,6 +133,28 @@ export function moveGroup(list, groupId, dir) {
   return swapUnits(list, ui, dir);
 }
 
+/** Move whatever starts at `index` — a step, a repeat, a warm-up — one place. */
+export function moveUnitAt(list, index, dir) {
+  return swapUnits(list, unitsOf(list).findIndex((u) => index >= u.from && index <= u.to), dir);
+}
+
+/**
+ * Put one stretch of the list where another one is, and leave both whole.
+ *
+ * Dropped on something further down, it lands after it; further up, before it.
+ * It used to land before it either way, so dragging a block onto the one right
+ * below put it back where it had been, and nothing could be dragged to the end.
+ */
+export function dropRange(list, src, dst) {
+  if (!src?.length || !dst?.length) return list;
+  const moving = new Set(src);
+  if (dst.every((i) => moving.has(i))) return list;
+  const anchor = src[0] < dst[0] ? dst[dst.length - 1] + 1 : dst[0];
+  const remaining = list.filter((_, i) => !moving.has(i));
+  remaining.splice(anchor - src.filter((i) => i < anchor).length, 0, ...src.map((i) => list[i]));
+  return repairGroupMembership(remaining);
+}
+
 /**
  * Move one step, reading the arrow the way the athlete meant it.
  *
@@ -145,7 +182,6 @@ export function duplicateStepAt(list, index, nextId) {
   const copy = { ...src, clientId: nextId() };
   delete copy.isGroupHeader;
   delete copy.groupRepeat;
-  delete copy.rampSpec;
   const next = [...list];
   next.splice(index + 1, 0, copy);
   return next;
@@ -172,6 +208,10 @@ export function addStepAfter(list, index, nextId) {
       : { durationSeconds: src.durationSeconds || 300 }),
     powerTarget: src.stepType === 'work' ? { type: 'zone', value: 1 } : { type: 'lt2' },
     ...(src.groupId ? { groupId: src.groupId } : {}),
+    // Between two steps of a warm-up it belongs to the warm-up; after the last
+    // one it is the next thing in the session.
+    ...(!src.groupId && src.blockId && list[index + 1]?.blockId === src.blockId
+      ? { blockId: src.blockId, blockKind: src.blockKind } : {}),
   };
   const next = [...list];
   next.splice(index + 1, 0, step);
@@ -185,7 +225,7 @@ export function moveStepOrGroup(list, index, dir) {
   if (ui < 0) return list;
   const unit = units[ui];
 
-  if (unit.groupId && unit.to > unit.from) {
+  if (unit.to > unit.from) {
     const target = index + dir;
     if (target >= unit.from && target <= unit.to) {
       const out = [...list];
@@ -207,11 +247,8 @@ export function moveStepOrGroup(list, index, dir) {
  * interpolation in your head — for a shape whose entire definition is four
  * numbers.
  *
- * So the definition is kept on the block header and the steps are derived from
- * it. Editing the spec regenerates them; editing a step by hand detaches the
- * spec (see rampSpecOf), because a hand-tuned ramp is no longer described by
- * its endpoints and claiming otherwise would silently discard the edit on the
- * next regeneration.
+ * The steps it makes carry a shared blockId, and the builder shows such a run as
+ * one box with those four numbers in it (see rampBlock.js).
  *
  * @param {object} spec  {rampType, count, durationSeconds, from:{type,value}, to:{type,value}}
  * @param {object} context  zone/threshold context for resolveTargetWatts
@@ -304,48 +341,52 @@ export function materializeParsedWorkout(items, { context = {}, nextId }) {
           ? { distanceMeters: it.build.metres }
           : { durationSeconds: it.build.secs || 180 }),
       };
-      const gid = nextId();
       const ramp = buildRampSteps(spec, context);
-      ramp.forEach((st, i) => {
-        out.push({
-          ...st,
-          ...(isLadder ? { label: `Stage ${i + 1}` } : {}),
-          clientId: nextId(),
-          groupId: gid,
-          // The ramp spec cannot describe the pauses, so a ladder with
-          // recoveries is kept as ordinary steps (see rampSpecOf).
-          ...(i === 0 ? { isGroupHeader: true, groupRepeat: 1, ...(rec ? {} : { rampSpec: spec }) } : {}),
+      const label = (i) => (isLadder ? { label: `Stage ${i + 1}` } : {});
+      if (rec) {
+        // Stages with a pause between them are not one even line, so they stay
+        // a block of ordinary steps.
+        const gid = nextId();
+        ramp.forEach((st, i) => {
+          out.push({
+            ...withTime(st), ...label(i), groupId: gid,
+            ...(i === 0 ? { isGroupHeader: true, groupRepeat: 1 } : {}),
+          });
+          if (i < ramp.length - 1) out.push({ ...withTime(rec), groupId: gid });
         });
-        if (rec && i < ramp.length - 1) out.push({ ...withTime(rec), groupId: gid });
-      });
+        return;
+      }
+      const block = { blockId: nextId(), blockKind: isLadder ? 'rampup' : 'warmup' };
+      ramp.forEach((st, i) => out.push({ ...withTime(st), ...label(i), ...block }));
     }
   });
   return out;
 }
 
-/**
- * The ramp description on a block, if the block is still faithfully described
- * by it. A step edited by hand — a different duration, a target that is no
- * longer the plain watts the ramp produced — means the block has outgrown its
- * spec, and it is then shown and edited as ordinary steps.
- */
-export function rampSpecOf(members, context) {
-  const spec = members?.[0]?.rampSpec;
-  if (!spec) return null;
-  const generated = buildRampSteps({ ...spec, count: members.length }, context);
-  if (generated.length !== members.length) return null;
-  const matches = members.every((m, i) => (
-    m.durationSeconds === generated[i].durationSeconds
-    && m.powerTarget?.type === 'watts'
-    && Math.abs(Number(m.powerTarget.value) - generated[i].powerTarget.value) <= 1
-  ));
-  return matches ? { ...spec, count: members.length } : null;
+/** A target in the unit the sport is run in: watts, or seconds of pace. */
+export function resolveIntensity(target, context) {
+  if (context?.sport === 'run') return resolveTargetPace(target, context);
+  if (context?.sport === 'swim') return resolveTargetSwimPace(target, context);
+  return resolveTargetWatts(target, context);
+}
+
+const isPaceSport = (context) => context?.sport === 'run' || context?.sport === 'swim';
+
+/** What rampBlock.js needs to know about this athlete and sport. */
+function rampOptions(context) {
+  const isPace = isPaceSport(context);
+  return {
+    resolve: (t) => resolveIntensity(t, context),
+    nextId: uid,
+    isPace,
+    estimateSeconds: (m, t) => estimateSecondsFromDistance(m, t, context),
+  };
 }
 
 /** Normalize drag/drop ids — dataset attrs are always strings. */
 function normalizeReorderId(id) {
   if (id == null || id === '') return null;
-  if (typeof id === 'string' && id.startsWith('g:')) return id;
+  if (typeof id === 'string' && /^[gu]:/.test(id)) return id;
   const n = Number(id);
   return Number.isNaN(n) ? id : n;
 }
@@ -363,7 +404,7 @@ function DragHandle({ dragHandleProps = {}, label = 'Drag to reorder' }) {
         onTouchStart?.(e);
         onDragStart?.(e);
       }}
-      className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-400 shrink-0 touch-none select-none flex items-center justify-center w-8 h-8 -ml-1"
+      className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-400 shrink-0 touch-none select-none flex items-center justify-center w-11 h-11 -ml-2.5 -my-1.5 sm:w-8 sm:h-8 sm:-ml-1 sm:my-0"
       style={{ touchAction: 'none' }}
       title={label === 'Drag to reorder' ? tr('builder.dragToReorder') : label}
       aria-label={label === 'Drag to reorder' ? tr('builder.dragToReorder') : label}
@@ -373,26 +414,26 @@ function DragHandle({ dragHandleProps = {}, label = 'Drag to reorder' }) {
   );
 }
 
-function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete }) {
+function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete, deleteLabel = null }) {
   const { t: tr } = useTranslation('planner');
   return (
     <div className="flex items-center gap-0.5 shrink-0">
-      <div className="flex flex-col border border-slate-100 rounded-lg overflow-hidden bg-slate-50">
+      <div className="flex sm:flex-col border border-slate-100 rounded-lg overflow-hidden bg-slate-50">
         <button
           type="button"
           onClick={onMoveUp}
           disabled={index <= 0}
-          className="w-8 h-7 flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-25"
+          className="w-11 h-11 sm:w-8 sm:h-7 flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-25"
           aria-label={tr('builder.moveUp')}
         >
           <ChevronUpIcon className="w-4 h-4" />
         </button>
-        <div className="h-px bg-slate-100" />
+        <div className="w-px sm:w-auto sm:h-px bg-slate-100" />
         <button
           type="button"
           onClick={onMoveDown}
           disabled={index >= total - 1}
-          className="w-8 h-7 flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-25"
+          className="w-11 h-11 sm:w-8 sm:h-7 flex items-center justify-center text-slate-500 hover:bg-slate-100 disabled:opacity-25"
           aria-label={tr('builder.moveDown')}
         >
           <ChevronDownIcon className="w-4 h-4" />
@@ -401,8 +442,8 @@ function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete }) {
       <button
         type="button"
         onClick={onDelete}
-        className="w-8 h-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors flex items-center justify-center"
-        aria-label={tr('builder.deleteStep')}
+        className="w-11 h-11 sm:w-8 sm:h-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors flex items-center justify-center"
+        aria-label={deleteLabel || tr('builder.deleteStep')}
       >
         <TrashIcon className="w-4 h-4" />
       </button>
@@ -413,9 +454,9 @@ function ReorderButtons({ index, total, onMoveUp, onMoveDown, onDelete }) {
 // ─── Colours ────────────────────────────────────────────────────────────────
 const STEP_COLORS = {
   warmup:   { bg: '#fbbf24', light: '#fef3c7', text: 'var(--lc-amber-ink-2)' },
-  work:     { bg: '#767EB5', light: 'var(--lc-violet-tint-2)', text: '#4c1d95' },
+  work:     { bg: '#767EB5', light: 'var(--lc-violet-tint-2)', text: 'var(--lc-violet-ink)' },
   recovery: { bg: '#6ee7b7', light: '#d1fae5', text: 'var(--lc-green-ink-3)' },
-  cooldown: { bg: '#38bdf8', light: 'var(--lc-sky-tint-2)', text: '#0c4a6e' },
+  cooldown: { bg: '#38bdf8', light: 'var(--lc-sky-tint-2)', text: 'var(--lc-sky-ink-2)' },
   rest:     { bg: 'var(--lc-line-300)', light: 'var(--lc-fill-100)', text: 'var(--lc-text-700)' },
 };
 
@@ -424,6 +465,10 @@ const ZONE_COLORS = ['#93c5fd','#86efac','var(--lc-amber-line)','#fb923c','#f871
 /** Chart viewBox. Module-level so the window-drag handlers can use it without
  *  reaching forward to a const declared later in the component body. */
 const SVG_W = 600, SVG_H = 120;
+/** On a phone the same 600 units were squeezed to half size, which left the bars
+ *  65 px tall in a 120 px box and their labels at 5 px. Drawn at the width it is
+ *  shown at, the chart fills its box and can be read. */
+const SVG_W_NARROW = 340;
 
 /**
  * The block palette — the row of shapes at the top of the builder.
@@ -936,15 +981,36 @@ export function formatStepPreviewSubLabel(step, context, durationSeconds = null)
   return fmtDuration(dur);
 }
 
-export function formatTargetLabel(target) {
+export function formatTargetLabel(target, sport = 'run') {
   if (!target || target.type === 'open') return '';
   if (target.type === 'lt1') return 'LT1';
   if (target.type === 'lt2') return 'LT2';
   if (target.type === 'zone') return `Z${target.value}`;
   if (target.type === 'watts') return target.useRange ? `${target.rangeMin}-${target.rangeMax}W` : `${target.value}W`;
+  if (target.type === 'pace') return target.value > 0 ? fmtPace(target.value, sport) : '';
   const sfx = { percent_ftp:'FTP', percent_lt1:'LT1', percent_lt2:'LT2' }[target.type] || '';
   if (target.useRange) return `${target.rangeMin}-${target.rangeMax}%`;
   return `${target.value}%${sfx}`;
+}
+
+/**
+ * How hard an exact pace is, as a share of threshold. Null when the target is
+ * not a pace or the athlete has no threshold pace to hold it against.
+ */
+function paceIntensity(target, context) {
+  if (target?.type !== 'pace' || !isPaceSport(context)) return null;
+  const pace = resolveIntensity(target, context);
+  const lt2 = resolveIntensity({ type: 'lt2' }, context);
+  return pace > 0 && lt2 > 0 ? lt2 / pace : null;
+}
+
+/**
+ * Height of a bar. An exact pace has no watts, so it was drawn as a flat sliver
+ * next to zone steps of the same effort; it is scaled off threshold like them.
+ */
+export function barWatts(target, context) {
+  const share = paceIntensity(target, context);
+  return share ? share * resolveTargetWatts({ type: 'lt2' }, context) : resolveTargetWatts(target, context);
 }
 
 /** Compute estimated TSS for a set of steps given a context (ftp, lt1Power, lt2Power, cyclingZones…) */
@@ -954,8 +1020,8 @@ export function computeEstTSS(steps, context) {
   let tss = 0;
   exp.forEach(s => {
     const dur = s.durationSeconds || 0;
-    const w   = resolveTargetWatts(s.powerTarget, context);
-    tss += (dur / 3600) * (w / ftp) ** 2 * 100;
+    const share = paceIntensity(s.powerTarget, context) ?? resolveTargetWatts(s.powerTarget, context) / ftp;
+    tss += (dur / 3600) * share ** 2 * 100;
   });
   return Math.round(tss);
 }
@@ -1379,6 +1445,7 @@ export function targetTypesFor(sport) {
 export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStepPower, onStepMove }) {
   const { t: tr } = useTranslation('planner');
   const svgRef = useRef(null);
+  const chartW = useNarrow() ? SVG_W_NARROW : SVG_W;
   const [hoveredInfo, setHoveredInfo]   = useState(null);
   const [dragState,   setDragState]     = useState(null);  // { clientId, startX, startDur, initTotal, svgPxW }
   const [dragPreview, setDragPreview]   = useState(null);  // { clientId, newDur }
@@ -1431,7 +1498,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
     const barAt = (clientX) => {
       const rect = svgRef.current?.getBoundingClientRect();
       if (!rect || !rect.width) return null;
-      const xSvg = ((clientX - rect.left) / rect.width) * SVG_W;
+      const xSvg = ((clientX - rect.left) / rect.width) * chartW;
       const hit = barGeomRef.current.find((b) => xSvg >= b.x && xSvg <= b.x + b.w);
       return hit ? hit.clientId : null;
     };
@@ -1447,7 +1514,7 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
     window.addEventListener('mousemove', move);
     window.addEventListener('mouseup', up);
     return () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
-  }, [moveDrag, onStepMove]);
+  }, [moveDrag, onStepMove, chartW]);
 
   useEffect(() => {
     if (!powerDrag) return;
@@ -1474,8 +1541,8 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
     <div className="flex items-center justify-center h-24 text-xs text-slate-300">{tr('chart.empty')}</div>
   );
 
-  const W = SVG_W, H = SVG_H;
-  const allWatts = expanded.map(s => resolveTargetWatts(s.powerTarget, context));
+  const W = chartW, H = SVG_H;
+  const allWatts = expanded.map(s => barWatts(s.powerTarget, context));
   const maxW = Math.max(...allWatts, 1);
   const ltLabels = ltReferenceLabels(context);
   const FLOOR = 0.06;
@@ -1484,13 +1551,13 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
   const bars = expanded.map((s, i) => {
     const dur = getDur(s);
     const w   = Math.max(1, (dur / total) * W);
-    const watts = resolveTargetWatts(s.powerTarget, context);
+    const watts = barWatts(s.powerTarget, context);
     const barH  = Math.max(FLOOR, watts / maxW) * H;
     const x = cx; cx += w;
     const bw = Math.max(1, w - 1);
     let fill = STEP_COLORS[s.stepType]?.bg || 'var(--lc-slate-400)';
     if (s.powerTarget?.type === 'zone') fill = ZONE_COLORS[Math.min((s.powerTarget.value||1)-1, 4)];
-    return { s, i, x, w, bw, barH, watts: Math.round(watts), fill, dur, powerLabel: formatTargetLabel(s.powerTarget) };
+    return { s, i, x, w, bw, barH, watts: Math.round(watts), fill, dur, powerLabel: formatTargetLabel(s.powerTarget, context?.sport) };
   });
 
   // The window-level move handler runs outside React's render, so it reads the
@@ -1658,11 +1725,12 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
         {context.lt2Power && ltLabels.lt2 && (() => {
           const y = H - (context.lt2Power / maxW) * H;
           const lw = Math.max(50, ltLabels.lt2.length * 5.2 + 24);
+          const ly = Math.max(y, 9);   // at the very top the label was cut in half
           return (
             <g>
               <line x1={0} y1={y} x2={W} y2={y} stroke="#f87171" strokeWidth={1} strokeDasharray="5 4" opacity={0.7}/>
-              <rect x={W - lw - 2} y={y - 9} width={lw} height={12} rx={3} fill="var(--lc-red-tint)" opacity={0.9}/>
-              <text x={W - 2 - lw / 2} y={y + 0.5} textAnchor="middle" fontSize={8} fill="#ef4444" fontWeight="700" fontFamily="system-ui,sans-serif">
+              <rect x={W - lw - 2} y={ly - 9} width={lw} height={12} rx={3} fill="var(--lc-red-tint)" opacity={0.9}/>
+              <text x={W - 2 - lw / 2} y={ly + 0.5} textAnchor="middle" fontSize={8} fill="#ef4444" fontWeight="700" fontFamily="system-ui,sans-serif">
                 LT2 {ltLabels.lt2}
               </text>
             </g>
@@ -1671,11 +1739,12 @@ export function WorkoutChart({ steps, context, onStepResize, onStepClick, onStep
         {context.lt1Power && ltLabels.lt1 && (() => {
           const y = H - (context.lt1Power / maxW) * H;
           const lw = Math.max(50, ltLabels.lt1.length * 5.2 + 24);
+          const ly = Math.max(y, 9);   // at the very top the label was cut in half
           return (
             <g>
               <line x1={0} y1={y} x2={W} y2={y} stroke="#34d399" strokeWidth={1} strokeDasharray="5 4" opacity={0.7}/>
-              <rect x={W - lw - 2} y={y - 9} width={lw} height={12} rx={3} fill="var(--lc-green-tint-2)" opacity={0.9}/>
-              <text x={W - 2 - lw / 2} y={y + 0.5} textAnchor="middle" fontSize={8} fill="#16a34a" fontWeight="700" fontFamily="system-ui,sans-serif">
+              <rect x={W - lw - 2} y={ly - 9} width={lw} height={12} rx={3} fill="var(--lc-green-tint-2)" opacity={0.9}/>
+              <text x={W - 2 - lw / 2} y={ly + 0.5} textAnchor="middle" fontSize={8} fill="#16a34a" fontWeight="700" fontFamily="system-ui,sans-serif">
                 LT1 {ltLabels.lt1}
               </text>
             </g>
@@ -2188,12 +2257,9 @@ function QuickProgressiveAdder({ context, onAdd }) {
       from: { type: fromType, value: fromVal },
       to: { type: toType, value: toVal },
     };
-    const gid = uid();
-    const newSteps = buildRampSteps(spec, context).map((st, i) => ({
-      ...st,
-      clientId: uid(),
-      groupId: gid,
-      ...(i === 0 ? { isGroupHeader: true, groupRepeat: 1, rampSpec: spec } : {}),
+    const blockId = uid();
+    const newSteps = buildRampSteps(spec, context).map((st) => ({
+      ...st, clientId: uid(), blockId, blockKind: rampKind(rampType),
     }));
     if (!newSteps.length) return;
     onAdd(newSteps);
@@ -2301,7 +2367,7 @@ function QuickProgressiveAdder({ context, onAdd }) {
 }
 
 // ─── Inline power / zone editor ─────────────────────────────────────────────
-function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
+function InlinePowerEditor({ value = {}, onChange, onClose, context, focusFirst = true }) {
   const { t: tr } = useTranslation('planner');
   const t = value || {};
   const set = (k, v) => onChange({ ...t, [k]: v });
@@ -2343,8 +2409,8 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
       <select
         value={t.type || 'open'}
         onChange={e => onChange({ type: e.target.value, value: null, useRange: false })}
-        className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
-        autoFocus
+        className="text-xs border border-slate-200 rounded-lg px-2 py-2.5 sm:py-1 bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+        autoFocus={focusFirst}
       >
         {targetTypesFor(context.sport).map(tt => <option key={tt.value} value={tt.value}>{tr(`targetTypes.${tt.value}`)}</option>)}
       </select>
@@ -2354,7 +2420,7 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
         <div className="flex gap-1">
           {[1,2,3,4,5].map(z => (
             <button key={z} onClick={() => set('value', z)}
-              className={`w-7 h-7 rounded-lg text-xs font-bold border transition-all ${t.value===z ? 'bg-primary text-white border-primary' : 'bg-white border-slate-200 text-slate-600 hover:border-primary/50'}`}>
+              className={`w-11 h-11 sm:w-7 sm:h-7 rounded-lg text-sm sm:text-xs font-bold border transition-all ${t.value===z ? 'bg-primary text-white border-primary' : 'bg-white border-slate-200 text-slate-600 hover:border-primary/50'}`}>
               Z{z}
             </button>
           ))}
@@ -2366,17 +2432,17 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
         <div className="flex items-center gap-1.5">
           {t.useRange ? (
             <>
-              <input type="number" autoFocus value={t.rangeMin ? paceView(t.rangeMin) : ''} onChange={e=>set('rangeMin',paceStore(Number(e.target.value)))}
-                className="w-14 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white" placeholder="min"/>
+              <input type="number" autoFocus={focusFirst} value={t.rangeMin ? paceView(t.rangeMin) : ''} onChange={e=>set('rangeMin',paceStore(Number(e.target.value)))}
+                className="w-14 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-2.5 sm:py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white" placeholder="min"/>
               <span className="text-slate-400 text-xs">-</span>
               <input type="number" value={t.rangeMax ? paceView(t.rangeMax) : ''} onChange={e=>set('rangeMax',paceStore(Number(e.target.value)))}
-                className="w-14 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white" placeholder="max"/>
+                className="w-14 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-2.5 sm:py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white" placeholder="max"/>
               <span className="text-xs text-slate-400">%</span>
             </>
           ) : (
             <>
-              <input type="number" autoFocus value={t.value ? paceView(t.value) : ''} onChange={e=>set('value',paceStore(Number(e.target.value)))}
-                className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white" placeholder="%"/>
+              <input type="number" autoFocus={focusFirst} value={t.value ? paceView(t.value) : ''} onChange={e=>set('value',paceStore(Number(e.target.value)))}
+                className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-2.5 sm:py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white" placeholder="%"/>
               <span className="text-xs text-slate-400">%</span>
             </>
           )}
@@ -2394,14 +2460,14 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
           <input
             type="text"
             inputMode="numeric"
-            autoFocus
+            autoFocus={focusFirst}
             defaultValue={t.value ? fmtPace(t.value, isSwim ? 'swim' : 'run') : ''}
             onBlur={(e) => {
               const secs = parseDuration(e.target.value);
               if (secs > 0) set('value', paceStore(secs));
             }}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-            className="w-20 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white tabular-nums"
+            className="w-20 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-2.5 sm:py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white tabular-nums"
             placeholder="m:ss"
           />
           <span className="text-xs text-slate-400">{unitLabel}</span>
@@ -2413,19 +2479,19 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
         <div className="flex items-center gap-1.5">
           {t.useRange ? (
             <>
-              <input type="number" autoFocus value={t.rangeMin ? paceView(t.rangeMin) : ''} onChange={e=>set('rangeMin',paceStore(Number(e.target.value)))}
-                className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
+              <input type="number" autoFocus={focusFirst} value={t.rangeMin ? paceView(t.rangeMin) : ''} onChange={e=>set('rangeMin',paceStore(Number(e.target.value)))}
+                className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-2.5 sm:py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
                 placeholder={isSwim || isRun ? tr('builder.fast') : 'min W'}/>
               <span className="text-slate-400 text-xs">-</span>
               <input type="number" value={t.rangeMax ? paceView(t.rangeMax) : ''} onChange={e=>set('rangeMax',paceStore(Number(e.target.value)))}
-                className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
+                className="w-16 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-2.5 sm:py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
                 placeholder={isSwim || isRun ? tr('builder.slow') : 'max W'}/>
               <span className="text-xs text-slate-400">{unitLabel}</span>
             </>
           ) : (
             <>
-              <input type="number" autoFocus value={t.value ? paceView(t.value) : ''} onChange={e=>set('value',paceStore(Number(e.target.value)))}
-                className="w-20 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
+              <input type="number" autoFocus={focusFirst} value={t.value ? paceView(t.value) : ''} onChange={e=>set('value',paceStore(Number(e.target.value)))}
+                className="w-20 text-xs text-center border border-slate-200 rounded-lg px-1.5 py-2.5 sm:py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
                 placeholder={isSwim || isRun ? 'mm:ss' : tr('builder.wattsPlaceholder')}/>
               <span className="text-xs text-slate-400">{unitLabel}</span>
             </>
@@ -2448,7 +2514,7 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
             onBlur={e => commitOverride(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && commitOverride(overrideInput)}
             placeholder={isSwim || isRun ? 'mm:ss' : 'W'}
-            className="w-16 text-xs text-center border border-primary/30 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
+            className="w-16 text-xs text-center border border-primary/30 rounded-lg px-1.5 py-2.5 sm:py-1 focus:outline-none focus:ring-1 focus:ring-primary bg-white"
           />
           <span className="text-[10px] text-slate-400">{unitLabel}</span>
           {t.override != null && (
@@ -2467,11 +2533,36 @@ function InlinePowerEditor({ value = {}, onChange, onClose, context }) {
 
       {/* Done */}
       <button onClick={onClose}
-        className="ml-auto px-3 py-1 text-[10px] font-bold bg-primary text-white rounded-lg hover:opacity-90 transition-opacity">
+        className="ml-auto px-5 py-2.5 text-sm sm:px-3 sm:py-1 sm:text-[10px] font-bold bg-primary text-white rounded-lg hover:opacity-90 transition-opacity">
         {tr('common:actions.done')}
       </button>
     </div>
   );
+}
+
+// ─── Fields of the ramp box ─────────────────────────────────────────────────
+const RAMP_TIME_FIELD = {
+  format: fmtDuration, parse: parseDuration, isComplete: (t) => /^\d{1,3}:\d\d$/.test(t.trim()), step: 30, min: 30,
+};
+const RAMP_DISTANCE_FIELD = {
+  format: fmtDistance, parse: parseDistance, isComplete: (t) => /^\d+(\.\d+)?\s*(km|m)$/i.test(t.trim()), step: 100, min: 50,
+};
+
+/** Watts on the bike; a pace in the viewer's own unit for running and swimming. */
+function rampIntensityField(context) {
+  if (!isPaceSport(context)) {
+    return {
+      unit: 'W', inputMode: 'numeric', format: (v) => String(Math.round(v)),
+      parse: (t) => parseInt(t, 10) || 0, isComplete: (t) => /^\d{2,4}$/.test(t.trim()),
+    };
+  }
+  const kind = context.sport;
+  return {
+    unit: viewerPaceSuffix(kind), inputMode: 'text', format: (v) => fmtPace(v, kind),
+    // A bare "5" is five minutes per kilometre, the way it is said aloud.
+    parse: (t) => { const secs = parseDuration(t); return secs > 0 ? Math.round(paceFromViewer(secs, kind)) : 0; },
+    isComplete: (t) => /^\d{1,2}:\d\d$/.test(t.trim()),
+  };
 }
 
 // ─── Single step row ────────────────────────────────────────────────────────
@@ -2483,7 +2574,7 @@ function DurationStepper({ value, display, onDisplayChange, onCommit, onBump, is
         <button
           type="button"
           onClick={() => onBump(-30)}
-          className="px-2 py-2 text-sm font-bold text-slate-500 active:bg-slate-200 min-w-[36px]"
+          className="px-2 py-2.5 sm:py-2 text-lg sm:text-sm font-bold text-slate-500 active:bg-slate-200 min-w-[48px] sm:min-w-[36px]"
           aria-label={tr('builder.shorter')}
         >
           −
@@ -2512,7 +2603,7 @@ function DurationStepper({ value, display, onDisplayChange, onCommit, onBump, is
         <button
           type="button"
           onClick={() => onBump(30)}
-          className="px-2 py-2 text-sm font-bold text-slate-500 active:bg-slate-200 min-w-[36px]"
+          className="px-2 py-2.5 sm:py-2 text-lg sm:text-sm font-bold text-slate-500 active:bg-slate-200 min-w-[48px] sm:min-w-[36px]"
           aria-label={tr('builder.longer')}
         >
           +
@@ -2522,7 +2613,7 @@ function DurationStepper({ value, display, onDisplayChange, onCommit, onBump, is
         type="button"
         onClick={onToggleMode}
         title={isDistMode ? tr('builder.switchToTime') : tr('builder.switchToDistance')}
-        className={`text-[10px] font-bold px-2 py-1.5 rounded-lg border transition-all ${
+        className={`text-xs sm:text-[10px] font-bold px-3 py-3 sm:px-2 sm:py-1.5 rounded-lg border transition-all ${
           isDistMode ? 'bg-sky-50 border-sky-300 text-sky-600' : 'border-slate-200 text-slate-500'
         }`}
       >
@@ -2532,7 +2623,7 @@ function DurationStepper({ value, display, onDisplayChange, onCommit, onBump, is
   );
 }
 
-function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, onAddAfter = null, onMoveUp, onMoveDown, context, highlighted = false, dragHandleProps = {} }) {
+function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, onAddAfter = null, onMoveUp, onMoveDown, context, highlighted = false, dragHandleProps = {}, narrow = false, open = false, onToggle = null }) {
   const { t: tr } = useTranslation('planner');
   const [powerOpen, setPowerOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -2572,9 +2663,119 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
 
   const STEP_TYPES = ['warmup', 'work', 'recovery', 'cooldown', 'rest'];
   const watts = resolveTargetWatts(step.powerTarget, context);
-  const powerLabel = formatTargetLabel(step.powerTarget);
+  const powerLabel = formatTargetLabel(step.powerTarget, context.sport);
   const paceInfo = resolvePaceForSport(step.powerTarget, context);
   const isBike = context.sport === 'bike' || !context.sport;
+  const hasTarget = step.powerTarget && step.powerTarget.type !== 'open';
+  // On a phone the step is one line until it is tapped, and then everything
+  // about it is open at once: no second tap to reach the watts.
+  const showPower = narrow ? step.stepType !== 'rest' || hasTarget : powerOpen;
+  const targetHint = !hasTarget || step.powerTarget.type === 'watts' ? ''
+    : paceInfo ? `${step.powerTarget.type === 'pace' ? '' : `${paceInfo.label} `}${paceInfo.unit}`
+      : isBike && context.ftp ? `${Math.round(watts)} W` : '';
+
+  const line = narrow && (
+    <div className="flex items-center gap-1 pl-3 min-h-[56px]">
+      <DragHandle dragHandleProps={dragHandleProps} />
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex-1 min-w-0 self-stretch flex items-center gap-2 pr-3 text-left"
+      >
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-bold truncate" style={{ color: col.text }}>{tr(`stepTypes.${step.stepType}`)}</span>
+          {step.notes && !open && <span className="block text-xs text-slate-500 truncate">{step.notes}</span>}
+        </span>
+        <span className="text-base font-bold text-slate-800 tabular-nums shrink-0">
+          {isDistMode ? fmtDistance(step.distanceMeters || 0) : fmtDuration(step.durationSeconds)}
+        </span>
+        {hasTarget && (
+          <span className="text-right shrink-0 min-w-[56px]">
+            <span className="block text-sm font-semibold text-slate-800 tabular-nums">{powerLabel}</span>
+            {targetHint && <span className="block text-xs text-slate-500 tabular-nums">{targetHint}</span>}
+          </span>
+        )}
+        <ChevronDownIcon className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+    </div>
+  );
+
+  const extras = (
+    <>
+      {/* Optional note — collapsed by default */}
+      {(noteOpen || step.notes) && (
+        <div className="rounded-lg border border-amber-100 bg-amber-50/40 p-2">
+          {!noteOpen && step.notes ? (
+            <button type="button" onClick={() => setNoteOpen(true)} className="w-full text-left text-xs text-slate-500 truncate">
+              📝 {step.notes}
+            </button>
+          ) : (
+            <textarea
+              autoFocus={noteOpen}
+              value={step.notes || ''}
+              onChange={(e) => onUpdate({ ...step, notes: e.target.value })}
+              rows={2}
+              placeholder={tr('builder.notePlaceholder')}
+              className="w-full text-xs border border-amber-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-300 resize-none bg-white"
+            />
+          )}
+        </div>
+      )}
+      <div className="flex items-center gap-x-3 flex-wrap">
+        {!noteOpen && !step.notes && (
+          <button
+            type="button"
+            onClick={() => setNoteOpen(true)}
+            className="text-sm sm:text-[11px] py-2.5 sm:py-0 text-slate-500 sm:text-slate-400 hover:text-slate-600 text-left"
+          >
+            {tr('builder.addNote')}
+          </button>
+        )}
+        {/* A copy lands right under this step — the usual way a 5×5 gets typed. */}
+        {onDuplicate && (
+          <button
+            type="button"
+            onClick={onDuplicate}
+            className="text-sm sm:text-[11px] py-2.5 sm:py-0 text-slate-500 sm:text-slate-400 hover:text-slate-600 text-left inline-flex items-center gap-1"
+            title={tr('builder.duplicateTitle')}
+          >
+            <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6}>
+              <rect x="5" y="5" width="8" height="8" rx="1.5" /><path d="M3 11V4a1 1 0 0 1 1-1h7" strokeLinecap="round" />
+            </svg>
+            {tr('builder.duplicateInterval')}
+          </button>
+        )}
+        {onAddAfter && (
+          <button
+            type="button"
+            onClick={onAddAfter}
+            className="text-sm sm:text-[11px] py-2.5 sm:py-0 text-slate-500 sm:text-slate-400 hover:text-slate-600 text-left inline-flex items-center gap-1"
+            title={tr('builder.addAfterTitle')}
+          >
+            <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              <path d="M8 3v10M3 8h10" strokeLinecap="round" />
+            </svg>
+            {tr('builder.addAfter')}
+          </button>
+        )}
+      </div>
+    </>
+  );
+
+  if (narrow && !open) {
+    return (
+      <div
+        data-step-id={step.clientId}
+        className={`rounded-xl border bg-white overflow-hidden shadow-xs transition-all duration-300 ${
+          highlighted ? 'ring-2 ring-primary ring-offset-1' : 'border-slate-200'
+        }`}
+        style={{ borderLeft: `4px solid ${col.bg}` }}
+      >
+        {line}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -2584,14 +2785,16 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
       }`}
     >
       <div className="h-1" style={{ backgroundColor: col.bg }} />
-      <div className="px-3 py-2.5 flex flex-col gap-2">
+      {line}
+      <div className={`px-3 flex flex-col gap-2 ${narrow ? 'pt-1 pb-3' : 'py-2.5'}`}>
         {/* Row 1 — drag, type, reorder (duration on its own row so controls don't overlap) */}
         <div className="flex items-center gap-1.5 min-w-0">
-          <DragHandle dragHandleProps={dragHandleProps} />
+          {!narrow && <DragHandle dragHandleProps={dragHandleProps} />}
           <select
+            aria-label={tr('builder.stepType')}
             value={step.stepType}
             onChange={(e) => onUpdate({ ...step, stepType: e.target.value })}
-            className="text-xs font-semibold px-2.5 py-2 rounded-lg border-0 focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer flex-1 min-w-0 max-w-[8.5rem]"
+            className="text-xs font-semibold px-2.5 py-3 sm:py-2 rounded-lg border-0 focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer flex-1 min-w-0 sm:max-w-[8.5rem]"
             style={{ backgroundColor: col.light, color: col.text }}
           >
             {STEP_TYPES.map((t) => (
@@ -2624,7 +2827,7 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
         </div>
 
         {/* Row 2 — intensity target (full width, easy tap) */}
-        <button
+        {!narrow && <button
           type="button"
           onClick={() => { setPowerOpen((v) => !v); setNoteOpen(false); }}
           className={`w-full flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition-all ${
@@ -2644,7 +2847,7 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
                 {powerLabel}
                 {paceInfo && (
                   <span className={`font-normal ml-1 ${powerOpen ? 'text-white/70' : 'text-slate-400'}`}>
-                    · ~{paceInfo.label}{paceInfo.unit}
+                    {step.powerTarget?.type === 'pace' ? paceInfo.unit : <>· ~{paceInfo.label}{paceInfo.unit}</>}
                   </span>
                 )}
                 {!paceInfo && isBike && context.ftp && step.powerTarget?.type !== 'watts' && (
@@ -2658,75 +2861,21 @@ function StepRow({ step, index, total, onUpdate, onDelete, onDuplicate = null, o
             )}
           </span>
           <ChevronDownIcon className={`w-4 h-4 shrink-0 transition-transform ${powerOpen ? 'rotate-180 text-white' : 'text-slate-400'}`} />
-        </button>
+        </button>}
 
-        {/* Optional note — collapsed by default */}
-        {(noteOpen || step.notes) && (
-          <div className="rounded-lg border border-amber-100 bg-amber-50/40 p-2">
-            {!noteOpen && step.notes ? (
-              <button type="button" onClick={() => setNoteOpen(true)} className="w-full text-left text-xs text-slate-500 truncate">
-                📝 {step.notes}
-              </button>
-            ) : (
-              <textarea
-                autoFocus={noteOpen}
-                value={step.notes || ''}
-                onChange={(e) => onUpdate({ ...step, notes: e.target.value })}
-                rows={2}
-                placeholder={tr('builder.notePlaceholder')}
-                className="w-full text-xs border border-amber-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-300 resize-none bg-white"
-              />
-            )}
-          </div>
-        )}
-        <div className="flex items-center gap-3">
-          {!noteOpen && !step.notes && (
-            <button
-              type="button"
-              onClick={() => setNoteOpen(true)}
-              className="text-[11px] text-slate-400 hover:text-slate-600 text-left"
-            >
-              {tr('builder.addNote')}
-            </button>
-          )}
-          {/* A copy lands right under this step — the usual way a 5×5 gets typed. */}
-          {onDuplicate && (
-            <button
-              type="button"
-              onClick={onDuplicate}
-              className="text-[11px] text-slate-400 hover:text-slate-600 text-left inline-flex items-center gap-1"
-              title={tr('builder.duplicateTitle')}
-            >
-              <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6}>
-                <rect x="5" y="5" width="8" height="8" rx="1.5" /><path d="M3 11V4a1 1 0 0 1 1-1h7" strokeLinecap="round" />
-              </svg>
-              {tr('builder.duplicateInterval')}
-            </button>
-          )}
-          {onAddAfter && (
-            <button
-              type="button"
-              onClick={onAddAfter}
-              className="text-[11px] text-slate-400 hover:text-slate-600 text-left inline-flex items-center gap-1"
-              title={tr('builder.addAfterTitle')}
-            >
-              <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8}>
-                <path d="M8 3v10M3 8h10" strokeLinecap="round" />
-              </svg>
-              {tr('builder.addAfter')}
-            </button>
-          )}
-        </div>
+        {!narrow && extras}
       </div>
 
-      {powerOpen && (
+      {showPower && (
         <InlinePowerEditor
           value={step.powerTarget}
           onChange={(pt) => onUpdate({ ...step, powerTarget: pt })}
-          onClose={() => setPowerOpen(false)}
+          onClose={() => (narrow ? onToggle?.() : setPowerOpen(false))}
+          focusFirst={!narrow}
           context={context}
         />
       )}
+      {narrow && <div className="px-3 py-1 flex flex-col gap-1">{extras}</div>}
     </div>
   );
 }
@@ -2998,14 +3147,25 @@ function SessionComposer({ context, sport, onAdd, onDraft, defaultOpen }) {
 // ═══════════════════════════════════════════════════════════════════════════
 export default function WorkoutBuilder({ initialSteps = [], context = {}, sport = 'bike', onChange, onDraftChange, stickyPreview = true }) {
   const { t: tr } = useTranslation('planner');
-  const [steps, setSteps] = useState(initialSteps.length > 0 ? initialSteps : []);
   const [quickBlocksOpen, setQuickBlocksOpen] = useState(false);
   const [quickIntervalOpen, setQuickIntervalOpen] = useState(false);
   const quickBlocksRef = useRef(null);
   // Merge sport into context so sub-components can detect run/swim/bike
   const ctx = useMemo(() => ({ ...context, sport }), [context, sport]);
+  const [steps, setSteps] = useState(() => adoptOldRamps(initialSteps, rampOptions(ctx)));
 
   const notify = useCallback((newSteps) => { setSteps(newSteps); onChange?.(newSteps); }, [onChange]);
+
+  const narrow = useNarrow();
+  const listRef = useRef(null);
+  const chartBoxRef = useRef(null);
+  /** The one step whose controls are open on a phone. */
+  const [openStepId, setOpenStepId] = useState(null);
+  const lineProps = (step) => ({
+    narrow,
+    open: narrow && openStepId === step.clientId,
+    onToggle: () => setOpenStepId((id) => (id === step.clientId ? null : step.clientId)),
+  });
 
   /** Palette block being dragged, so the list can show where it would land. */
   const [paletteDrag, setPaletteDrag] = useState(null);
@@ -3027,6 +3187,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
   // `dragIdx` is either:
   //   • a number — dragging a single (non-group) step at that index
   //   • a string "g:<groupId>" — dragging an entire repeat block as one unit
+  //   • a string "u:<index>" — a warm-up or ramp box, by its first step
   //
   // Treating groups as a single draggable block keeps `groupId` cohesion
   // intact — if we only moved the header step, the recovery sibling would
@@ -3040,61 +3201,102 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
     const drop = normalizeReorderId(dropId);
     if (dragIdx == null || dragIdx === drop) { setDragIdx(null); setDragOverIdx(null); return; }
 
-    // Helper: contiguous indices for a given drag target. For a single step
-    // that's just [idx]; for a group it's every step sharing the groupId.
+    // Every index a drag target covers: one step, a repeat, or a ramp box.
     const idsOf = (target) => {
       if (typeof target === 'string' && target.startsWith('g:')) {
         const gid = target.slice(2);
         return steps.map((x, i) => x.groupId === gid ? i : -1).filter(i => i >= 0);
       }
+      if (typeof target === 'string' && target.startsWith('u:')) return unitIndicesAt(steps, Number(target.slice(2)));
       return [Number(target)];
     };
 
-    const srcIdxs = idsOf(dragIdx);
-    const dstIdxs = idsOf(drop);
-    if (srcIdxs.length === 0 || dstIdxs.length === 0) {
-      setDragIdx(null); setDragOverIdx(null); return;
+    const src = idsOf(dragIdx);
+    let dst = idsOf(drop);
+    // Something from outside dropped on a step of an opened-up warm-up goes
+    // beside the warm-up. Landing between its steps would cut it in two.
+    const target = steps[dst[0]];
+    if (target?.blockId && !target.groupId) {
+      const whole = unitIndicesAt(steps, dst[0]);
+      if (!whole.includes(src[0])) dst = whole;
     }
-
-    // Pull the moving slice out, then splice it back in at the destination.
-    // Destination is computed AFTER removal so the index lines up cleanly.
-    const moved = srcIdxs.map(i => steps[i]);
-    const remaining = steps.filter((_, i) => !srcIdxs.includes(i));
-    const dstFirst  = dstIdxs[0];
-    const removedBeforeDst = srcIdxs.filter(i => i < dstFirst).length;
-    const insertAt = dstFirst - removedBeforeDst;
-    remaining.splice(insertAt, 0, ...moved);
-    notify(repairGroupMembership(remaining));
+    const next = dropRange(steps, src, dst);
+    if (next !== steps) notify(next);
     setDragIdx(null);
     setDragOverIdx(null);
   }, [dragIdx, steps, notify]);
   const handleDragEnd   = useCallback(() => { setDragIdx(null); setDragOverIdx(null); }, []);
 
+  // What the finger is over, and what to do when it lifts. Read through refs so
+  // the listeners below stay put for the whole drag: re-attaching them on every
+  // new target forgot where the finger was and stopped the list scrolling.
+  const touchRef = useRef({});
+  touchRef.current = { dragIdx, dragOverIdx, handleDrop, handleDragEnd };
+
   // Touch drag on iOS — HTML5 draggable doesn't fire there; track finger globally.
+  const dragging = dragIdx != null;
   useEffect(() => {
-    if (dragIdx == null) return;
+    if (!dragging) return undefined;
+    let finger = null;
+    let frame = 0;
+    const scroller = scrollParentOf(listRef.current);
+    const markTarget = () => {
+      const el = document.elementFromPoint(finger.x, finger.y);
+      const zone = el?.closest('[data-reorder-id]');
+      if (zone) handleDragOver(zone.getAttribute('data-reorder-id'));
+    };
+    // Carried to the edge of the screen, the list follows. The chart is pinned
+    // over the top of it, so the visible part starts underneath the chart.
+    const follow = () => {
+      frame = 0;
+      if (!finger) return;
+      const page = scroller === document.scrollingElement;
+      const box = page ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
+      const top = Math.max(box.top, stickyPreview ? (chartBoxRef.current?.getBoundingClientRect().bottom ?? 0) : 0);
+      const speed = edgeScrollSpeed(finger.y, top, Math.min(box.bottom, window.innerHeight));
+      if (!speed) return;
+      const before = scroller.scrollTop;
+      scroller.scrollTop += speed;
+      if (scroller.scrollTop === before) return;
+      markTarget();
+      frame = requestAnimationFrame(follow);
+    };
     const onTouchMove = (e) => {
       const touch = e.touches[0];
       if (!touch) return;
       e.preventDefault();
-      const el = document.elementFromPoint(touch.clientX, touch.clientY);
-      const zone = el?.closest('[data-reorder-id]');
-      if (!zone) return;
-      handleDragOver(zone.getAttribute('data-reorder-id'));
+      finger = { x: touch.clientX, y: touch.clientY };
+      markTarget();
+      if (!frame) frame = requestAnimationFrame(follow);
     };
     const finishTouch = () => {
-      if (dragOverIdx != null && dragIdx !== dragOverIdx) handleDrop(dragOverIdx);
-      else handleDragEnd();
+      const now = touchRef.current;
+      if (now.dragOverIdx != null && now.dragIdx !== now.dragOverIdx) now.handleDrop(now.dragOverIdx);
+      else now.handleDragEnd();
     };
     document.addEventListener('touchmove', onTouchMove, { passive: false });
     document.addEventListener('touchend', finishTouch, { passive: true });
     document.addEventListener('touchcancel', finishTouch, { passive: true });
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener('touchmove', onTouchMove);
       document.removeEventListener('touchend', finishTouch);
       document.removeEventListener('touchcancel', finishTouch);
     };
-  }, [dragIdx, dragOverIdx, handleDrop, handleDragOver, handleDragEnd]);
+  }, [dragging, handleDragOver, stickyPreview]);
+
+  /** First step a drag id stands for, to tell whether a drop lands above or below. */
+  const firstIndexOf = (id) => {
+    if (typeof id === 'string' && id.startsWith('g:')) return steps.findIndex((x) => x.groupId === id.slice(2));
+    if (typeof id === 'string' && id.startsWith('u:')) return Number(id.slice(2));
+    return Number(id);
+  };
+  /** A line on the edge where the carried step would land. */
+  const dropMark = (id) => {
+    if (dragIdx == null || dragOverIdx !== id || dragIdx === id) return undefined;
+    const below = firstIndexOf(dragIdx) < firstIndexOf(id);
+    return { boxShadow: `0 ${below ? 5 : -5}px 0 0 var(--lc-brand-ink-2)`, borderRadius: 4 };
+  };
 
   const addStep = (type='work') => {
     // Swim and run default to distance-based steps; bike defaults to time
@@ -3123,23 +3325,11 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
       ) || newStep.durationSeconds;
     }
     notify([...steps, newStep]);
+    setOpenStepId(newStep.clientId);
   };
 
   const updateStep   = (idx, u)  => { const n=[...steps]; n[idx]=u; notify(n); };
 
-  /** Add one more step to a block, copying the last one so the ramp continues. */
-  const addStepToBlock = (blockId) => {
-    const idxs = steps.map((x, i) => (x.blockId === blockId ? i : -1)).filter((i) => i >= 0);
-    if (!idxs.length) return;
-    const lastIdx = idxs[idxs.length - 1];
-    const last = steps[lastIdx];
-    const copy = { ...last, clientId: uid() };
-    delete copy.isGroupHeader;
-    delete copy.groupRepeat;
-    const next = [...steps];
-    next.splice(lastIdx + 1, 0, copy);
-    notify(next);
-  };
   const deleteStep   = (idx)     => notify(steps.filter((_,i)=>i!==idx));
   // Steps the composer is still describing: drawn behind the real ones so the
   // chart answers "is this the session I meant" while it is still a question.
@@ -3155,7 +3345,11 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
   }, [draftSteps]);
   useEffect(() => () => onDraftChangeRef.current?.(null), []);
   const duplicateStep = (idx) => notify(duplicateStepAt(steps, idx, uid));
-  const addAfterStep = (idx) => notify(addStepAfter(steps, idx, uid));
+  const addAfterStep = (idx) => {
+    const next = addStepAfter(steps, idx, uid);
+    notify(next);
+    if (next !== steps) setOpenStepId(next[idx + 1].clientId);
+  };
   const moveStep = (idx, dir) => {
     const next = moveStepOrGroup(steps, idx, dir);
     if (next !== steps) notify(next);
@@ -3167,40 +3361,29 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
     if (next !== steps) notify(next);
   };
 
-  /**
-   * Edit a ramp by its description rather than step by step.
-   *
-   * The members are regenerated from the new spec, so changing the step count
-   * re-interpolates the whole line instead of appending a copy of the last
-   * step. Client ids are reused where they can be, so React keeps the rows it
-   * already has and the list does not visibly rebuild on every keystroke.
-   */
-  const updateRampSpec = (groupId, patch) => {
-    const idxs = steps.map((st, i) => (st.groupId === groupId ? i : -1)).filter((i) => i >= 0);
+  /** Edit a warm-up, cool-down or build by its description (see rampBlock.js). */
+  const updateRamp = useCallback((idxs, patch) => {
     if (!idxs.length) return;
-    const header = steps[idxs[0]];
-    const spec = { ...header.rampSpec, count: idxs.length, ...patch };
-    const built = buildRampSteps(spec, ctx);
-    if (!built.length) return;
+    const built = writeRamp(idxs.map((i) => steps[i]), patch, rampOptions(ctx));
+    notify([...steps.slice(0, idxs[0]), ...built, ...steps.slice(idxs[idxs.length - 1] + 1)]);
+  }, [steps, ctx, notify]);
 
-    const rebuilt = built.map((st, i) => ({
-      ...st,
-      clientId: steps[idxs[i]]?.clientId || uid(),
-      groupId,
-      ...(i === 0 ? { isGroupHeader: true, groupRepeat: header.groupRepeat || 1, rampSpec: spec } : {}),
-    }));
-
-    notify(repairGroupMembership([
-      ...steps.slice(0, idxs[0]),
-      ...rebuilt,
-      ...steps.slice(idxs[idxs.length - 1] + 1),
-    ]));
-  };
+  /** The even ramp a chart bar belongs to, or null when the bar stands for itself. */
+  const evenRampAt = useCallback((clientId) => {
+    const index = steps.findIndex((s) => s.clientId === clientId);
+    if (index < 0 || !steps[index].blockId || steps[index].groupId) return null;
+    const idxs = unitIndicesAt(steps, index);
+    const ramp = readRamp(idxs.map((i) => steps[i]), (t) => resolveIntensity(t, ctx));
+    return ramp?.even ? { ramp, idxs, at: idxs.indexOf(index) } : null;
+  }, [steps, ctx]);
 
   // Drag-resize callback from WorkoutChart
   const handleStepResize = useCallback((clientId, newDur) => {
+    const hit = evenRampAt(clientId);
+    // The steps of a warm-up are the same length; stretching one stretches all.
+    if (hit && !hit.ramp.byDistance) { updateRamp(hit.idxs, { each: newDur }); return; }
     notify(steps.map(s => s.clientId===clientId ? {...s, durationSeconds:newDur} : s));
-  }, [steps, notify]);
+  }, [steps, notify, evenRampAt, updateRamp]);
 
   /**
    * A lap pulled up or down in the chart.
@@ -3236,23 +3419,22 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
     const dst = unitIndicesAt(steps, to);
     if (!src.length || !dst.length) return;
     if (src[0] === dst[0]) return;   // same component — nothing to do
-
-    const moving = new Set(src);
-    const moved = src.map((i) => steps[i]);
-    const remaining = steps.filter((_, i) => !moving.has(i));
-
-    // Drop before the target when dragging backwards, after it when dragging
-    // forwards — otherwise a forward drag inserts ahead of the bar you aimed
-    // at, which for the block directly behind it means landing exactly where
-    // it started and looking like nothing happened.
-    const anchor = src[0] < dst[0] ? dst[dst.length - 1] + 1 : dst[0];
-    const removedBefore = src.filter((i) => i < anchor).length;
-    remaining.splice(anchor - removedBefore, 0, ...moved);
-    notify(repairGroupMembership(remaining));
+    notify(dropRange(steps, src, dst));
   }, [steps, notify]);
 
   const handleStepPower = useCallback((clientId, watts) => {
     const w = Math.max(1, Math.round(watts));
+    // Pulling the first or last bar of a ramp moves that end and the steps in
+    // between follow; pulling one from the middle lifts the whole line.
+    const hit = isPaceSport(ctx) ? null : evenRampAt(clientId);
+    if (hit && hit.ramp.from != null && hit.ramp.to != null) {
+      const { ramp, idxs, at } = hit;
+      if (at === 0) { updateRamp(idxs, { from: w }); return; }
+      if (at === idxs.length - 1) { updateRamp(idxs, { to: w }); return; }
+      const lift = w - resolveIntensity(steps[idxs[at]].powerTarget, ctx);
+      updateRamp(idxs, { from: Math.max(1, ramp.from + lift), to: Math.max(1, ramp.to + lift) });
+      return;
+    }
     notify(steps.map((s) => {
       if (s.clientId !== clientId) return s;
       const t = s.powerTarget || { type: 'open' };
@@ -3260,14 +3442,16 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
       if (t.type === 'open')  return { ...s, powerTarget: { type: 'watts', value: w } };
       return { ...s, powerTarget: { ...t, override: w } };
     }));
-  }, [steps, notify]);
+  }, [steps, notify, ctx, evenRampAt, updateRamp]);
 
   // Click-to-scroll: highlight the step row when clicking a chart bar
   const [highlightedStepId, setHighlightedStepId] = useState(null);
   const handleChartStepClick = useCallback((clientId) => {
     setHighlightedStepId(clientId);
+    setOpenStepId(clientId);
     // Find the step element and scroll it into view
-    const el = document.querySelector(`[data-step-id="${clientId}"]`);
+    const el = document.querySelector(`[data-step-id="${clientId}"]`)
+      || document.querySelector(`[data-block-steps~="${clientId}"]`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -3277,6 +3461,10 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
 
   // Repeat groups
   const [selectedIndices, setSelectedIndices] = useState(new Set());
+  // On a phone the tick boxes appear when somebody wants a repeat, instead of
+  // taking a column from every step all the time.
+  const [picking, setPicking] = useState(false);
+  const looseCount = steps.filter((x) => !x.groupId && !x.blockId).length;
   const toggleSelect = (idx) => setSelectedIndices(prev => { const n=new Set(prev); n.has(idx)?n.delete(idx):n.add(idx); return n; });
   const groupSelected = () => {
     if (selectedIndices.size < 2) return;
@@ -3284,8 +3472,9 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
     const sorted = [...selectedIndices].sort((a,b)=>a-b);
     notify(steps.map((s,i) => sorted.includes(i) ? {...s, groupId:gid, isGroupHeader:i===sorted[0], groupRepeat:i===sorted[0]?3:s.groupRepeat} : s));
     setSelectedIndices(new Set());
+    setPicking(false);
   };
-  const ungroupGroup     = (gid) => notify(steps.map(s=>s.groupId===gid?{...s,groupId:undefined,isGroupHeader:false,groupRepeat:1}:s));
+  const ungroupGroup     = (gid) => notify(steps.map(s=>s.groupId===gid?{...s,groupId:undefined,blockId:undefined,blockKind:undefined,isGroupHeader:false,groupRepeat:1}:s));
   const updateGroupRepeat = (gid,reps) => notify(steps.map(s=>s.groupId===gid&&s.isGroupHeader?{...s,groupRepeat:reps}:s));
 
   const totalSecs = useMemo(() => totalDuration(steps), [steps]);
@@ -3307,7 +3496,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
       <div className={stickyPreview
         ? 'sticky top-0 z-20 -mx-5 px-5 py-2 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm'
         : ''}>
-        <div className="rounded-xl border border-slate-100 bg-white p-3 shadow-xs">
+        <div ref={chartBoxRef} className="rounded-xl border border-slate-100 bg-white p-3 shadow-xs">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">{tr('builder.preview')}</span>
             <span className="text-[10px] text-slate-400">{previewTotalLabel}</span>
@@ -3318,7 +3507,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
           <WorkoutChart steps={draftSteps?.length ? [...steps, ...draftSteps.map((d) => ({ ...d, isDraft: true }))] : steps} context={ctx} onStepResize={handleStepResize}
             onStepClick={handleChartStepClick} onStepPower={handleStepPower}
             onStepMove={handleStepMove}/>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
+          <div className="hidden sm:flex flex-wrap gap-x-3 gap-y-1 mt-2">
             {Object.entries(STEP_COLORS).map(([k,v])=>(
               <span key={k} className="flex items-center gap-1 text-[10px] text-slate-500">
                 <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{backgroundColor:v.bg}}/>{tr(`stepLegend.${k}`)}
@@ -3396,8 +3585,21 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
         </div>
       </div>
 
+      {narrow && looseCount >= 2 && (
+        <div className="flex items-center justify-between gap-3 -mb-2">
+          <span className="text-xs text-slate-500">{picking ? tr('builder.pickHint') : ''}</span>
+          <button type="button"
+            onClick={() => { setPicking((v) => !v); setSelectedIndices(new Set()); setOpenStepId(null); }}
+            className="flex items-center gap-1.5 text-sm font-semibold text-violet-700 px-3 min-h-[44px] rounded-lg hover:bg-violet-50 shrink-0">
+            {!picking && <ArrowPathIcon className="w-4 h-4"/>}
+            {picking ? tr('common:actions.cancel') : tr('builder.makeRepeat')}
+          </button>
+        </div>
+      )}
+
       {/* Step list */}
       <div
+        ref={listRef}
         className="flex flex-col gap-2"
         onDragOver={(e) => { if (paletteDrag) e.preventDefault(); }}
         onDrop={(e) => {
@@ -3417,68 +3619,83 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
         {(() => {
           const rendered = [];
           const renderedGroups = new Set();
-          const renderedBlocks = new Set();
+          const units = unitsOf(steps);
           steps.forEach((s, idx) => {
-            // A run of steps from one palette pick is one card, not four rows:
-            // a warm-up is one thing the athlete added, and splitting it across
-            // the list made the shape impossible to read. Repeat groups keep
-            // their own card below — that one carries the repeat count.
-            if (s.blockId && !s.groupId) {
-              if (renderedBlocks.has(s.blockId)) return;
-              renderedBlocks.add(s.blockId);
-              const bIdxs = steps.map((x, i) => (x.blockId === s.blockId ? i : -1)).filter((i) => i >= 0);
-              if (bIdxs.length > 1) {
-                const blockSecs = bIdxs.reduce((sum, bi) => sum + (steps[bi].durationSeconds || 0), 0);
-                const col = STEP_COLORS[s.stepType] || STEP_COLORS.work;
-                rendered.push(
-                  <div
-                    key={`blk-${s.blockId}`}
-                    className="rounded-xl border-2 bg-white/60"
-                    style={{ borderColor: `${col.bg}66` }}
+            // A warm-up, cool-down or build is one box, not a row per step: it is
+            // one thing the athlete added and one thing they move. Repeat groups
+            // keep their own card below — that one carries the repeat count.
+            const ui = units.findIndex((u) => idx >= u.from && idx <= u.to);
+            const unit = units[ui];
+            if (unit?.blockId) {
+              if (idx !== unit.from) return;
+              const bIdxs = unitIndicesAt(steps, idx);
+              const members = bIdxs.map((bi) => steps[bi]);
+              const ramp = readRamp(members, (t) => resolveIntensity(t, ctx));
+              const dragId = `u:${idx}`;
+              const secs = members.reduce((sum, m) => sum + (m.durationSeconds || 0), 0);
+              const metres = ramp.byDistance ? members.reduce((sum, m) => sum + (m.distanceMeters || 0), 0) : 0;
+              const total = metres ? `${fmtDistance(metres)} · ${fmtDuration(secs)}` : fmtDuration(secs);
+              rendered.push(
+                <div
+                  key={`blk-${s.clientId || idx}`}
+                  data-reorder-id={dragId}
+                  className={`transition-opacity ${dragIdx === dragId ? 'opacity-40' : ''}`}
+                          style={dropMark(dragId)}
+                  onDragOver={(e) => { e.preventDefault(); handleDragOver(dragId); }}
+                  onDrop={() => handleDrop(dragId)}
+                >
+                  <RampBlockCard
+                    title={BLOCK_LABELS[s.blockKind] ? tr(`blocks.${s.blockKind}`) : tr('blocks.generic')}
+                    summary={tr('builder.durationTotal', { duration: total })}
+                    color={STEP_COLORS[s.stepType] || STEP_COLORS.work}
+                    ramp={ramp}
+                    intensity={rampIntensityField(ctx)}
+                    length={ramp.byDistance ? RAMP_DISTANCE_FIELD : RAMP_TIME_FIELD}
+                    onChange={(patch) => updateRamp(bIdxs, patch)}
+                    highlighted={members.some((m) => m.clientId === highlightedStepId)}
+                    stepIds={members.map((m) => m.clientId)}
+                    dragHandle={(
+                      <DragHandle dragHandleProps={{
+                        onDragStart: () => handleDragStart(dragId),
+                        onDragEnd: handleDragEnd,
+                        onTouchStart: (e) => { e.stopPropagation(); },
+                      }}/>
+                    )}
+                    reorder={(
+                      <ReorderButtons
+                        index={ui} total={units.length} deleteLabel={tr('builder.deleteBlock')}
+                        onMoveUp={() => notify(moveUnitAt(steps, idx, -1))}
+                        onMoveDown={() => notify(moveUnitAt(steps, idx, 1))}
+                        onDelete={() => notify(steps.filter((_, i) => !bIdxs.includes(i)))}
+                      />
+                    )}
                   >
-                    <div className="flex items-center gap-2 px-3 py-2 border-b" style={{ borderColor: `${col.bg}33` }}>
-                      <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: col.bg }}/>
-                      <span className="text-sm font-bold" style={{ color: col.text }}>
-                        {BLOCK_LABELS[s.blockKind] ? tr(`blocks.${s.blockKind}`) : tr('blocks.generic')}
-                      </span>
-                      <span className="text-xs text-slate-500">
-                        {tr('builder.stepsCount', { count: bIdxs.length })} · {fmtShort(blockSecs)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => addStepToBlock(s.blockId)}
-                        className="ml-auto flex items-center gap-1 text-xs font-semibold text-primary hover:bg-primary/5 px-2 py-1 rounded-lg"
+                    {bIdxs.map((bi) => (
+                      <div
+                        key={steps[bi].clientId || bi}
+                        data-reorder-id={bi}
+                        className={`transition-opacity ${dragIdx === bi ? 'opacity-40' : ''}`}
+                          style={dropMark(bi)}
+                        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); handleDragOver(bi); }}
+                        onDrop={(e) => { e.stopPropagation(); handleDrop(bi); }}
                       >
-                        <PlusIcon className="w-3.5 h-3.5"/> {tr('builder.addStep')}
-                      </button>
-                    </div>
-                    <div className="px-2 py-2 flex flex-col gap-1.5">
-                      {bIdxs.map((bi) => (
-                        <div
-                          key={steps[bi].clientId || bi}
-                          data-reorder-id={bi}
-                          className={`transition-opacity ${dragIdx === bi ? 'opacity-40' : ''} ${dragOverIdx === bi && dragIdx !== bi ? 'ring-2 ring-primary/40 rounded-xl' : ''}`}
-                          onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); handleDragOver(bi); }}
-                          onDrop={(e) => { e.stopPropagation(); handleDrop(bi); }}
-                        >
-                          <StepRow step={steps[bi]} index={bi} total={steps.length}
-                            onUpdate={u=>updateStep(bi,u)} onDelete={()=>deleteStep(bi)} onDuplicate={()=>duplicateStep(bi)} onAddAfter={()=>addAfterStep(bi)}
-                            onMoveUp={()=>moveStep(bi,-1)} onMoveDown={()=>moveStep(bi,1)} context={ctx}
-                            highlighted={highlightedStepId === steps[bi].clientId}
-                            dragHandleProps={{
-                              draggable: true,
-                              onDragStart: (e) => { e.stopPropagation(); handleDragStart(bi); },
-                              onDragEnd: handleDragEnd,
-                              onTouchStart: (e) => { e.stopPropagation(); handleDragStart(bi); },
-                            }}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-                return;
-              }
+                        <StepRow step={steps[bi]} index={bi} total={steps.length}
+                          onUpdate={u=>updateStep(bi,u)} onDelete={()=>deleteStep(bi)} onDuplicate={()=>duplicateStep(bi)} onAddAfter={()=>addAfterStep(bi)}
+                          onMoveUp={()=>moveStep(bi,-1)} onMoveDown={()=>moveStep(bi,1)} context={ctx}
+                          highlighted={highlightedStepId === steps[bi].clientId} {...lineProps(steps[bi])}
+                          dragHandleProps={{
+                            draggable: true,
+                            onDragStart: (e) => { e.stopPropagation(); handleDragStart(bi); },
+                            onDragEnd: handleDragEnd,
+                            onTouchStart: (e) => { e.stopPropagation(); handleDragStart(bi); },
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </RampBlockCard>
+                </div>
+              );
+              return;
             }
             if (s.groupId) {
               if (!renderedGroups.has(s.groupId)) {
@@ -3486,47 +3703,50 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                 const gIdxs = steps.map((x,i)=>x.groupId===s.groupId?i:-1).filter(i=>i>=0);
                 const reps  = steps.find(x=>x.groupId===s.groupId&&x.isGroupHeader)?.groupRepeat||1;
                 const lapSecs = gIdxs.reduce((sum,gi)=>sum+(steps[gi].durationSeconds||0),0);
-                // A block that still matches the ramp it was created from is
-                // edited as a ramp; one that has been hand-tuned falls back to
-                // the ordinary repeat header, because its endpoints no longer
-                // describe it and regenerating would throw the edits away.
-                const ramp = rampSpecOf(gIdxs.map((gi) => steps[gi]), ctx);
                 {
+                  const lapText = lapSecs > 0 && (
+                    <span className="text-xs text-slate-500">
+                      {tr('builder.perLap', { duration: fmtDuration(lapSecs) })} · <span className="font-semibold text-slate-700">{fmtShort(reps * lapSecs)}</span>{narrow ? '' : ` ${tr('builder.total')}`}
+                    </span>
+                  );
                   const dragId = `g:${s.groupId}`;
                   const isBeingDragged = dragIdx === dragId;
-                  const isDropTarget = dragOverIdx === dragId && dragIdx !== dragId;
                   rendered.push(
                   <div
                     key={`g-${s.groupId}`}
                     data-reorder-id={dragId}
-                    className={`rounded-xl border-2 border-dashed border-violet-200 bg-violet-50/20 transition-opacity ${isBeingDragged ? 'opacity-40' : ''} ${isDropTarget ? 'ring-2 ring-primary/40' : ''}`}
+                    className={`rounded-xl border-2 border-dashed border-violet-200 bg-violet-50/20 transition-opacity ${isBeingDragged ? 'opacity-40' : ''}`}
+                    style={dropMark(dragId)}
                     onDragOver={e => { e.preventDefault(); handleDragOver(dragId); }}
                     onDrop={() => handleDrop(dragId)}
                   >
-                    {/* Repeat header IS the drag handle for the whole group. */}
+                    {/* Repeat header IS the drag handle for the whole group with a mouse. */}
                     <div
                       className="flex flex-col gap-2 py-2 px-3 cursor-grab active:cursor-grabbing select-none border-b border-violet-100"
                       draggable
-                      style={{ touchAction: 'none' }}
                       onDragStart={() => handleDragStart(dragId)}
                       onDragEnd={handleDragEnd}
-                      onTouchStart={(e) => { e.stopPropagation(); handleDragStart(dragId); }}
                       title={tr('builder.dragRepeatBlock')}
                     >
                       <div className="flex items-center gap-2 flex-wrap">
-                        <Bars3Icon className="w-5 h-5 text-slate-300 shrink-0" aria-hidden />
+                        {/* By finger the block is carried by its grip only: with the
+                            whole header catching touches, the list could not be
+                            scrolled from here. */}
+                        <DragHandle label={tr('builder.dragRepeatBlock')} dragHandleProps={{
+                          onDragStart: (e) => { e.stopPropagation(); handleDragStart(dragId); },
+                          onDragEnd: handleDragEnd,
+                        }}/>
                         <ArrowPathIcon className="w-4 h-4 text-violet-500 shrink-0" />
                         <span className="text-sm font-bold text-violet-600">
-                          {ramp ? (ramp.rampType === 'cooldown' ? tr('builder.cooldownRamp') : tr('builder.warmupRamp')) : tr('common:metrics.repeat')}
+                          {tr('common:metrics.repeat')}
                         </span>
                         {/* A stepper, not a bare number field: a repeat count is
                             nudged far more often than typed, and the buttons
                             work on a phone without a number keypad. */}
-                        {!ramp && (
                         <div className="flex items-center gap-1 bg-white border border-violet-200 rounded-lg px-1 py-0.5" draggable={false}>
                           <button type="button" aria-label={tr('builder.repeatFewer')} disabled={reps <= 1}
                             onClick={() => updateGroupRepeat(s.groupId, Math.max(1, reps - 1))}
-                            className="w-7 h-7 rounded-md text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">
+                            className="w-10 h-10 sm:w-7 sm:h-7 rounded-md text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">
                             −
                           </button>
                           <input type="number" min={1} max={99} value={reps} aria-label={tr('builder.repeatCount')}
@@ -3534,22 +3754,22 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                             className="w-9 text-sm font-bold text-center text-violet-700 bg-transparent focus:outline-none"/>
                           <button type="button" aria-label={tr('builder.repeatMore')} disabled={reps >= 99}
                             onClick={() => updateGroupRepeat(s.groupId, Math.min(99, reps + 1))}
-                            className="w-7 h-7 rounded-md text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">
+                            className="w-10 h-10 sm:w-7 sm:h-7 rounded-md text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">
                             +
                           </button>
                         </div>
-                        )}
-                        {!ramp && <span className="text-sm font-bold text-violet-500">×</span>}
+                        <span className="text-sm font-bold text-violet-500">×</span>
                         {/* Dragging the header moves the block too, but a block
                             is a big target to drag on a phone and a nudge is
                             what people actually want. */}
-                        <div className="ml-auto flex items-center gap-1" draggable={false}>
+                        <div className="w-full sm:w-auto sm:ml-auto flex items-center gap-1 -my-1 sm:my-0" draggable={false}>
+                          <span className="flex-1 sm:hidden min-w-0">{lapText}</span>
                           <button
                             type="button"
                             aria-label={tr('builder.moveBlockUp')}
                             disabled={gIdxs[0] === 0}
                             onClick={() => moveWholeGroup(s.groupId, -1)}
-                            className="w-7 h-7 rounded-md flex items-center justify-center text-violet-600 hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent"
+                            className="w-11 h-11 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-violet-600 hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent"
                           >
                             <ChevronUpIcon className="w-4 h-4" />
                           </button>
@@ -3558,67 +3778,20 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                             aria-label={tr('builder.moveBlockDown')}
                             disabled={gIdxs[gIdxs.length - 1] === steps.length - 1}
                             onClick={() => moveWholeGroup(s.groupId, 1)}
-                            className="w-7 h-7 rounded-md flex items-center justify-center text-violet-600 hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent"
+                            className="w-11 h-11 sm:w-7 sm:h-7 rounded-md flex items-center justify-center text-violet-600 hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent"
                           >
                             <ChevronDownIcon className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
                             onClick={() => ungroupGroup(s.groupId)}
-                            className="text-xs font-semibold text-slate-400 hover:text-red-500 px-2 py-1 rounded-lg hover:bg-red-50"
+                            className="text-xs font-semibold text-slate-400 hover:text-red-500 px-2 min-h-[44px] sm:min-h-0 sm:py-1 rounded-lg hover:bg-red-50"
                           >
-                            {ramp ? tr('builder.split') : tr('builder.ungroup')}
+                            {tr('builder.ungroup')}
                           </button>
                         </div>
                       </div>
-                      {ramp ? (
-                        <div className="pl-7 flex flex-col gap-2" draggable={false}
-                          onPointerDown={(e) => e.stopPropagation()}>
-                          <div className="flex items-center gap-2 flex-wrap text-xs">
-                            <span className="text-slate-500">{tr('builder.steps')}</span>
-                            <div className="flex items-center gap-1 bg-white border border-violet-200 rounded-lg px-1 py-0.5">
-                              <button type="button" aria-label={tr('builder.rampStepFewer')} disabled={ramp.count <= 2}
-                                onClick={() => updateRampSpec(s.groupId, { count: ramp.count - 1 })}
-                                className="w-6 h-6 rounded text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">−</button>
-                              <span className="w-6 text-center font-bold text-violet-700">{ramp.count}</span>
-                              <button type="button" aria-label={tr('builder.rampStepMore')} disabled={ramp.count >= 12}
-                                onClick={() => updateRampSpec(s.groupId, { count: ramp.count + 1 })}
-                                className="w-6 h-6 rounded text-violet-600 font-bold hover:bg-violet-50 disabled:text-slate-300 disabled:hover:bg-transparent">+</button>
-                            </div>
-                            <span className="text-slate-500">×</span>
-                            <input
-                              type="text" inputMode="numeric" aria-label={tr('builder.rampStepDuration')}
-                              defaultValue={fmtDuration(ramp.durationSeconds)}
-                              onBlur={(e) => {
-                                const secs = parseDuration(e.target.value);
-                                if (secs && secs !== ramp.durationSeconds) updateRampSpec(s.groupId, { durationSeconds: secs });
-                                else e.target.value = fmtDuration(ramp.durationSeconds);
-                              }}
-                              className="w-16 text-center font-bold text-violet-700 bg-white border border-violet-200 rounded-lg px-1 py-1 focus:outline-none"
-                            />
-                          </div>
-                          <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500">
-                            {/* Endpoints, in the units the ramp was aimed in —
-                                changing one re-interpolates every step between. */}
-                            <span>{ramp.rampType === 'cooldown' ? tr('builder.from') : tr('builder.from')}</span>
-                            <span className="font-semibold text-slate-700">
-                              {Math.round(resolveTargetWatts(ramp.from, ctx))} W
-                            </span>
-                            <span>→</span>
-                            <span className="font-semibold text-slate-700">
-                              {Math.round(resolveTargetWatts(ramp.to, ctx))} W
-                            </span>
-                            <span className="text-slate-400">· {tr('builder.durationTotal', { duration: fmtShort(ramp.count * ramp.durationSeconds) })}</span>
-                          </div>
-                          <p className="text-[11px] text-slate-400">
-                            {tr('builder.rampEditNote')}
-                          </p>
-                        </div>
-                      ) : lapSecs > 0 && (
-                        <div className="text-xs text-slate-500 pl-7">
-                          {tr('builder.perLap', { duration: fmtDuration(lapSecs) })} · <span className="font-semibold text-slate-700">{fmtShort(reps * lapSecs)}</span> {tr('builder.total')}
-                        </div>
-                      )}
+                      {lapText && <div className="hidden sm:block pl-7">{lapText}</div>}
                     </div>
                     <div className="px-2 pb-2 flex flex-col gap-1.5">
                       {/* Steps inside a repeat block reorder by dragging too.
@@ -3629,14 +3802,15 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                         <div
                           key={steps[gi].clientId||gi}
                           data-reorder-id={gi}
-                          className={`transition-opacity ${dragIdx === gi ? 'opacity-40' : ''} ${dragOverIdx === gi && dragIdx !== gi ? 'ring-2 ring-primary/40 rounded-xl' : ''}`}
+                          className={`transition-opacity ${dragIdx === gi ? 'opacity-40' : ''}`}
+                          style={dropMark(gi)}
                           onDragOver={e => { e.preventDefault(); e.stopPropagation(); handleDragOver(gi); }}
                           onDrop={e => { e.stopPropagation(); handleDrop(gi); }}
                         >
                           <StepRow step={steps[gi]} index={gi} total={steps.length}
                             onUpdate={u=>updateStep(gi,u)} onDelete={()=>deleteStep(gi)} onDuplicate={()=>duplicateStep(gi)} onAddAfter={()=>addAfterStep(gi)}
                             onMoveUp={()=>moveStep(gi,-1)} onMoveDown={()=>moveStep(gi,1)} context={ctx}
-                            highlighted={highlightedStepId === steps[gi].clientId}
+                            highlighted={highlightedStepId === steps[gi].clientId} {...lineProps(steps[gi])}
                             dragHandleProps={{
                               draggable: true,
                               onDragStart: (e) => { e.stopPropagation(); handleDragStart(gi); },
@@ -3656,17 +3830,21 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                 <div
                   key={s.clientId||idx}
                   data-reorder-id={idx}
-                  className={`flex gap-2 items-start transition-opacity ${dragIdx === idx ? 'opacity-40' : ''} ${dragOverIdx === idx && dragIdx !== idx ? 'ring-2 ring-primary/40 rounded-xl' : ''}`}
+                  className={`flex gap-2 items-start transition-opacity ${dragIdx === idx ? 'opacity-40' : ''}`}
+                  style={dropMark(idx)}
                   onDragOver={e => { e.preventDefault(); handleDragOver(idx); }}
                   onDrop={() => handleDrop(idx)}
                 >
-                  <input type="checkbox" className="mt-3 w-3.5 h-3.5 accent-violet-500 shrink-0 cursor-pointer"
-                    checked={selectedIndices.has(idx)} onChange={()=>toggleSelect(idx)}/>
+                  {(!narrow || picking) && (
+                    <input type="checkbox" aria-label={tr('builder.pickStep', { number: idx + 1 })}
+                      className={`accent-violet-500 shrink-0 cursor-pointer ${narrow ? 'self-center w-6 h-6' : 'mt-3 w-3.5 h-3.5'}`}
+                      checked={selectedIndices.has(idx)} onChange={()=>toggleSelect(idx)}/>
+                  )}
                   <div className="flex-1 min-w-0">
                     <StepRow step={s} index={idx} total={steps.length}
                       onUpdate={u=>updateStep(idx,u)} onDelete={()=>deleteStep(idx)} onDuplicate={()=>duplicateStep(idx)} onAddAfter={()=>addAfterStep(idx)}
                       onMoveUp={()=>moveStep(idx,-1)} onMoveDown={()=>moveStep(idx,1)} context={ctx}
-                      highlighted={highlightedStepId === s.clientId}
+                      highlighted={highlightedStepId === s.clientId} {...lineProps(s)}
                       dragHandleProps={{
                         draggable: true,
                         onDragStart: () => handleDragStart(idx),
@@ -3686,7 +3864,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
       {selectedIndices.size >= 2 && (
         <div className="flex justify-center">
           <button onClick={groupSelected}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-50 border border-violet-200 text-violet-700 text-sm font-semibold hover:bg-violet-100 transition-colors">
+            className="flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-xl bg-violet-50 border border-violet-200 text-violet-700 text-sm font-semibold hover:bg-violet-100 transition-colors">
             <ArrowPathIcon className="w-4 h-4"/>
             {tr('builder.groupSelected', { count: selectedIndices.size })}
           </button>

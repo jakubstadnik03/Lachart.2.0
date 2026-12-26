@@ -282,7 +282,13 @@ function buildZwo(workout, ctx = {}) {
   const name = xmlEscape(workout.title || 'Workout');
   const desc = xmlEscape((workout.description || '') + (workout.coachNotes ? `\n\n${workout.coachNotes}` : ''));
 
-  const stepXml = steps.map((s) => {
+  // A warm-up planned in steps climbs by its steps. Each of them written as a
+  // Zwift ramp started again from half power, so 120-155-190 W came out as a
+  // saw: up to 120, back to 85, up to 155, back to 105. Only a warm-up that is
+  // a single step stands for a ramp.
+  const isStepped = (i) => steps[i - 1]?.stepType === steps[i].stepType || steps[i + 1]?.stepType === steps[i].stepType;
+
+  const stepXml = steps.map((s, i) => {
     const dur = Math.max(1, Number(s.durationSeconds) || 0);
     const target = s.powerTarget;
     if (!target || target.type === 'open') {
@@ -291,14 +297,15 @@ function buildZwo(workout, ctx = {}) {
     const w = resolveTargetWatts(target, ctx);
     if (w == null) return `    <FreeRide Duration="${dur}" FlatRoad="1"/>`;
     const power = (w / ftp).toFixed(2);
-    if (s.stepType === 'warmup') {
+    const asRamp = target.useRange || !isStepped(i);
+    if (s.stepType === 'warmup' && asRamp) {
       const lowW = target.useRange ? Number(target.rangeMin) : Math.round(w * 0.55);
       const highW = target.useRange ? Number(target.rangeMax) : w;
       const lowFrac = (lowW / ftp).toFixed(2);
       const highFrac = (highW / ftp).toFixed(2);
       return `    <Warmup Duration="${dur}" PowerLow="${lowFrac}" PowerHigh="${highFrac}"/>`;
     }
-    if (s.stepType === 'cooldown') {
+    if (s.stepType === 'cooldown' && asRamp) {
       const highW = target.useRange ? Number(target.rangeMax) : w;
       const lowW = target.useRange ? Number(target.rangeMin) : Math.round(w * 0.55);
       const highFrac = (highW / ftp).toFixed(2);
