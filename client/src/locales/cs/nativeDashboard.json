@@ -472,7 +472,29 @@
     },
     "noZones": "Udělej laktátový test a získej svůj strop",
     "loadOnly": "Jen ze zátěže",
-    "widgetOpen": "Otevři LaChart pro dnešek"
+    "widgetOpen": "Otevři LaChart pro dnešek",
+    "sheet": {
+      "open": "Ukázat, z čeho se skóre skládá",
+      "made": "Z čeho se skládá",
+      "share": "{{pct}} % skóre",
+      "above": "{{pct}} % nad tvým průměrem {{base}}",
+      "below": "{{pct}} % pod tvým průměrem {{base}}",
+      "level": "Na tvém průměru {{base}}",
+      "noBase": "Zatím není s čím porovnat",
+      "sleepGoal": "Plný počet bodů je od 8 h",
+      "sleepScore": "skóre spánku {{score}}",
+      "form": "Fitness {{fitness}} · Únava {{fatigue}}",
+      "missing": "V datech z dnešní noci chybí, takže se nepočítá",
+      "capTitle": "Dnes omezeno na {{limit}}",
+      "capBody": "Průměr hodnot níže je {{raw}}, ale je tu varovný signál: {{reasons}}.",
+      "how": "HRV a klidový tep se porovnávají s tvým vlastním průměrem až za 28 dní. Od 75 je den na kvalitu, 50–74 trénink podle plánu, pod 50 lehký den.",
+      "names": {
+        "hrv": "HRV",
+        "rhr": "Klidový tep",
+        "sleep": "Spánek",
+        "form": "Forma (TSB)"
+      }
+    }
   },
   "session": {
     "title": "Poslední trénink",

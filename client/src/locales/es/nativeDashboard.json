@@ -450,7 +450,29 @@
     },
     "noZones": "Haz un test de lactato para tu techo",
     "loadOnly": "Solo carga",
-    "widgetOpen": "Abre LaChart para hoy"
+    "widgetOpen": "Abre LaChart para hoy",
+    "sheet": {
+      "open": "Ver de qué se compone",
+      "made": "De qué se compone",
+      "share": "{{pct}} % del valor",
+      "above": "{{pct}} % por encima de tu media de {{base}}",
+      "below": "{{pct}} % por debajo de tu media de {{base}}",
+      "level": "En tu media de {{base}}",
+      "noBase": "Aún no hay con qué comparar",
+      "sleepGoal": "Puntuación completa desde 8 h",
+      "sleepScore": "puntuación de sueño {{score}}",
+      "form": "Fitness {{fitness}} · Fatiga {{fatigue}}",
+      "missing": "Falta en los datos de anoche, así que no cuenta",
+      "capTitle": "Hoy limitado a {{limit}}",
+      "capBody": "La media de los valores de abajo es {{raw}}, pero hay una señal de aviso: {{reasons}}.",
+      "how": "La VFC y la FC en reposo se comparan con tu propia media de hasta 28 días. Desde 75 es un día para calidad, 50–74 entrenar según el plan y por debajo de 50 un día suave.",
+      "names": {
+        "hrv": "VFC",
+        "rhr": "FC en reposo",
+        "sleep": "Sueño",
+        "form": "Forma (TSB)"
+      }
+    }
   },
   "session": {
     "title": "Última sesión",

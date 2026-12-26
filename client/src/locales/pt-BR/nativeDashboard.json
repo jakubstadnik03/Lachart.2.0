@@ -450,7 +450,29 @@
     },
     "noZones": "Faça um teste de lactato para seu teto",
     "loadOnly": "Só carga de treino",
-    "widgetOpen": "Abra o LaChart para hoje"
+    "widgetOpen": "Abra o LaChart para hoje",
+    "sheet": {
+      "open": "Ver do que a nota é feita",
+      "made": "Do que ela é feita",
+      "share": "{{pct}}% da nota",
+      "above": "{{pct}}% acima da sua média de {{base}}",
+      "below": "{{pct}}% abaixo da sua média de {{base}}",
+      "level": "Na sua média de {{base}}",
+      "noBase": "Ainda sem média para comparar",
+      "sleepGoal": "Pontuação máxima a partir de 8 h",
+      "sleepScore": "nota do sono {{score}}",
+      "form": "Fitness {{fitness}} · Fadiga {{fatigue}}",
+      "missing": "Não veio nos dados da última noite, então não conta",
+      "capTitle": "Hoje limitado a {{limit}}",
+      "capBody": "A média dos valores abaixo é {{raw}}, mas há um sinal de alerta: {{reasons}}.",
+      "how": "A VFC e a FC de repouso são comparadas com a sua própria média de até 28 dias. A partir de 75 é um dia para qualidade, 50–74 treino conforme o plano, abaixo de 50 um dia leve.",
+      "names": {
+        "hrv": "VFC",
+        "rhr": "FC de repouso",
+        "sleep": "Sono",
+        "form": "Forma (TSB)"
+      }
+    }
   },
   "session": {
     "title": "Último treino",

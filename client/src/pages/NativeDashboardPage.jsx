@@ -7,6 +7,7 @@ import { getLocale } from '../i18n/format';
 
 import StatusHeroCard    from '../components/NativeDashboard/StatusHeroCard';
 import ReadinessSlide    from '../components/NativeDashboard/ReadinessSlide';
+import ReadinessSheet    from '../components/NativeDashboard/ReadinessSheet';
 import { buildMorningReadiness } from '../utils/morningReadiness';
 import { writeReadinessToWidget } from '../utils/widgetReadiness';
 import WeekStrip         from '../components/NativeDashboard/WeekStrip';
@@ -1162,6 +1163,7 @@ export default function NativeDashboardPage({
   const [races, setRaces] = useState([]);
   const [selectedRace, setSelectedRace] = useState(null); // day-card ribbon → detail modal
   const [wellnessDetailMetric, setWellnessDetailMetric] = useState(null); // TODAY-card wellness → detail sheet
+  const [readinessOpen, setReadinessOpen] = useState(false); // readiness slide → what the score is made of
   const [energyDate, setEnergyDate] = useState(null); // day card calories → two-week sheet
   useEffect(() => {
     let cancelled = false;
@@ -1633,7 +1635,12 @@ export default function NativeDashboardPage({
                 // Readiness leads; on a day with neither training load nor last
                 // night's wearable there is none, and today's coaching stands in.
                 leadingSlide={readinessModel ? (
-                  <ReadinessSlide key="readiness" model={readinessModel} onOpenTesting={() => navigate('/testing')} />
+                  <ReadinessSlide
+                    key="readiness"
+                    model={readinessModel}
+                    onOpenTesting={() => navigate('/testing')}
+                    onOpen={() => setReadinessOpen(true)}
+                  />
                 ) : (
                   <DailyCoachCard
                     key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
@@ -1973,6 +1980,19 @@ export default function NativeDashboardPage({
           />
         </Suspense>
       )}
+
+      {/* What the readiness score is made of; each part opens its own detail */}
+      <ReadinessSheet
+        open={readinessOpen}
+        model={readinessModel}
+        todayMetrics={todayMetrics}
+        onClose={() => setReadinessOpen(false)}
+        onOpenMetric={(m) => setWellnessDetailMetric(m)}
+        onOpenForm={() => {
+          setReadinessOpen(false);
+          statusHeroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }}
+      />
 
       {/* Wellness trend detail from the TODAY-card sleep/RHR/HRV chips */}
       <WellnessDetailSheet
