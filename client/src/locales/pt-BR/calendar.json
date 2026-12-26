@@ -316,6 +316,7 @@
     },
     "title": "Editar atividade",
     "titlePlaceholder": "Título da atividade",
+    "suggestedTitles": "Nomes sugeridos",
     "commentCard": "Comentário · cartão do calendário",
     "commentPlaceholder": "Nota curta exibida no calendário…",
     "plannedPlaceholder": "Plano do treino, intervalos, instruções do treinador…",

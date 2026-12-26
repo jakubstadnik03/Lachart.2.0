@@ -205,7 +205,12 @@ export function intensityCeiling(band, sport, zones, opts = {}) {
  * @returns {null | {
  *   score:number, band:'ready'|'steady'|'easy', hasWearable:boolean,
  *   level:'ok'|'watch'|'high'|null,
- *   markers: Array<{ key:'hrv'|'rhr'|'sleep'|'form', value:number, base:number|null, deltaPct:number|null, tone:'good'|'bad'|'neutral' }>,
+ *   markers: Array<{ key:'hrv'|'rhr'|'sleep'|'form', value:number, base:number|null, deltaPct:number|null, tone:'good'|'bad'|'neutral', points:number, share:number }>,
+ *     points: what the marker scored, 0–100; share: its part of the mean, 0–1
+ *   missing: Array<'hrv'|'rhr'|'sleep'>  wearable markers last night did not bring
+ *   rawScore:number  the mean before any ceiling
+ *   cap: null | { limit:number, reasons:string[] }  set only when it lowered the score
+ *   night: null | { date, sleepScore, sleepStages, sources }
  *   ceiling: null | { sport, threshold, value, band },
  * }}
  */
@@ -269,6 +274,12 @@ export function buildMorningReadiness({
 
   const totalW = parts.reduce((a, p) => a + p.w, 0);
   let score = totalW ? parts.reduce((a, p) => a + p.w * p.v, 0) / totalW : 0;
+  // Every marker pushed its part right before itself, so the two line up.
+  markers.forEach((m, i) => {
+    m.points = Math.round(parts[i].v);
+    m.share = parts[i].w / totalW;
+  });
+  const rawScore = Math.round(clamp(score));
 
   // The recovery model's verdict is the ceiling, so the hero and the coach
   // card under it can never say "ready" and "back off" on the same morning.
@@ -276,12 +287,12 @@ export function buildMorningReadiness({
     ? assessReadiness(rows, { tsb: hasLoad ? form : null })
     : null;
   const level = rows.length ? (recovery?.level || null) : null;
-  const cap = level ? CAP_FOR_LEVEL[level] : null;
-  if (cap != null) score = Math.min(score, cap);
+  let limit = (level && CAP_FOR_LEVEL[level]) || null;
   // Without a wearable, deep negative Form is the only warning there is.
   if (!rows.length && hasLoad && readinessStateFrom(form, fitness) === 'strained') {
-    score = Math.min(score, CAP_FOR_LEVEL.high);
+    limit = CAP_FOR_LEVEL.high;
   }
+  if (limit != null) score = Math.min(score, limit);
 
   score = Math.round(clamp(score));
   const band = score >= SCORE_BANDS.ready ? 'ready' : score >= SCORE_BANDS.steady ? 'steady' : 'easy';
@@ -296,6 +307,15 @@ export function buildMorningReadiness({
     hasWearable: rows.length > 0,
     level,
     markers,
+    missing: latest ? ['hrv', 'rhr', 'sleep'].filter((k) => !markers.some((m) => m.key === k)) : [],
+    rawScore,
+    cap: limit != null && rawScore > limit ? { limit, reasons: recovery?.reasons || [] } : null,
+    night: latest ? {
+      date: String(latest.date).slice(0, 10),
+      sleepScore: latest.sleepScore > 0 ? latest.sleepScore : null,
+      sleepStages: latest.sleepStages || null,
+      sources: latest.sources || {},
+    } : null,
     ceiling,
     hasZones: !!(zones && (zones.lt1Power || zones.lt2Power || zones.lt1Pace || zones.lt2Pace || zones.lt1Swim || zones.lt2Swim)),
   };

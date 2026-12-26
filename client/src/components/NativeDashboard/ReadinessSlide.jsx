@@ -10,6 +10,7 @@
  */
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useTranslation } from '../../i18n';
 import { useCountUp } from '../../utils/liveMotion';
 
@@ -44,7 +45,7 @@ export const SLIDE_BODY = {
 };
 
 /** Ring gradient and text colour per band; a very low score reads red, like the Overreaching chip. */
-function bandColors(band, score) {
+export function bandColors(band, score) {
   if (band === 'ready') return { from: '#10B981', to: '#34D399', text: 'var(--lc-green-ink)' };
   if (band === 'steady') return { from: '#7C6CF0', to: '#A5B4FC', text: 'var(--lc-brand-ink)' };
   if (score < 35) return { from: '#EF4444', to: '#F97316', text: 'var(--lc-red-ink)' };
@@ -89,7 +90,7 @@ export function ScoreRing({ score, colors, size = 48 }) {
   );
 }
 
-function formatSleep(minutes) {
+export function formatSleep(minutes) {
   const m = Math.round(Number(minutes) || 0);
   return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 }
@@ -123,14 +124,20 @@ function MarkerLine({ markers, tr }) {
   );
 }
 
-export default function ReadinessSlide({ model, onOpenTesting = null }) {
+export default function ReadinessSlide({ model, onOpenTesting = null, onOpen = null }) {
   const { t: tr } = useTranslation('nativeDashboard');
   if (!model) return null;
   const colors = bandColors(model.band, model.score);
   const { ceiling } = model;
 
   return (
-    <div style={SLIDE_CARD} role="group" aria-label={tr('morning.aria', { score: model.score })}>
+    <div
+      style={{ ...SLIDE_CARD, ...(onOpen ? { cursor: 'pointer', WebkitTapHighlightColor: 'transparent' } : null) }}
+      role="group"
+      aria-label={tr('morning.aria', { score: model.score })}
+      // The whole card takes the tap; the chevron is the control a screen reader finds.
+      onClick={onOpen || undefined}
+    >
       {/* Header row, laid out like "Today" and "Performance Insights" next door */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -146,6 +153,19 @@ export default function ReadinessSlide({ model, onOpenTesting = null }) {
           <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--lc-text-400)', whiteSpace: 'nowrap' }}>
             {tr('morning.loadOnly')}
           </span>
+        ) : null}
+        {onOpen ? (
+          <button
+            type="button"
+            aria-label={tr('morning.sheet.open')}
+            onClick={(e) => { e.stopPropagation(); onOpen(); }}
+            style={{
+              marginLeft: model.hasWearable ? 'auto' : 0, width: 28, height: 28, marginTop: -4, marginBottom: -4, padding: 0, border: 0, background: 'none',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--lc-text-400)', flexShrink: 0,
+            }}
+          >
+            <ChevronRightIcon width={16} height={16} aria-hidden="true" />
+          </button>
         ) : null}
       </div>
 
@@ -163,7 +183,7 @@ export default function ReadinessSlide({ model, onOpenTesting = null }) {
           ) : !model.hasZones && onOpenTesting ? (
             <button
               type="button"
-              onClick={onOpenTesting}
+              onClick={(e) => { e.stopPropagation(); onOpenTesting(); }}
               style={{
                 display: 'block', padding: 0, marginTop: 3, border: 0, background: 'none', fontFamily: 'inherit',
                 fontSize: 12, fontWeight: 700, color: 'var(--lc-brand-ink)', cursor: 'pointer', WebkitTapHighlightColor: 'transparent',

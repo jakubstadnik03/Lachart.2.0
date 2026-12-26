@@ -20,6 +20,7 @@ const {
   applySimilarExcludeId,
   normalizeSimilarActivity,
 } = require('../utils/similarActivities');
+const { usedTitlesPipeline, mergeUsedTitles } = require('../utils/usedTitles');
 const GarminStream = require('../models/GarminStream');
 const GarminWellness = require('../models/GarminWellness');
 const { resolveUserPlan } = require('../middleware/featureGate');
@@ -5602,6 +5603,30 @@ function similarSportQuery(sport) {
   if (/swim/.test(s)) return { $in: ['swim', 'swimming', 'Swim', 'Swimming'] };
   return sport;
 }
+
+// GET /api/integrations/activities/titles?sport=bike&athleteId=...
+// The names the athlete has used, for the suggestions under the title field.
+router.get('/activities/titles', verifyToken, async (req, res) => {
+  try {
+    const resolved = await resolveIntegrationTargetUserId(req);
+    if (!resolved.ok) return res.status(resolved.status).json({ error: resolved.error });
+    const owner = userIdMatch(resolved.targetUserId);
+    const sport = req.query.sport ? similarSportQuery(String(req.query.sport)) : null;
+    const models = {
+      strava: StravaActivity,
+      garmin: GarminActivity,
+      watch: require('../models/WatchActivity'),
+      fit: require('../models/fitTraining'),
+      regular: Training,
+    };
+    const lists = await Promise.all(Object.entries(models).map(([source, Model]) => (
+      Model.aggregate(usedTitlesPipeline(source, owner, sport)).option({ maxTimeMS: 8000 }))));
+    return res.json(mergeUsedTitles(lists));
+  } catch (error) {
+    console.error('[integrations] activity titles:', error);
+    return res.status(500).json({ error: error.message || 'Server error' });
+  }
+});
 
 router.get('/activities/similar', verifyToken, async (req, res) => {
   try {

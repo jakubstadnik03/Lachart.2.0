@@ -450,7 +450,29 @@
     },
     "noZones": "Do a lactate test to get your ceiling",
     "loadOnly": "Training load only",
-    "widgetOpen": "Open LaChart for today"
+    "widgetOpen": "Open LaChart for today",
+    "sheet": {
+      "open": "Show what the score is made of",
+      "made": "What it is made of",
+      "share": "{{pct}}% of the score",
+      "above": "{{pct}}% above your usual {{base}}",
+      "below": "{{pct}}% below your usual {{base}}",
+      "level": "At your usual {{base}}",
+      "noBase": "No usual to compare with yet",
+      "sleepGoal": "8 h or more gets full points",
+      "sleepScore": "sleep score {{score}}",
+      "form": "Fitness {{fitness}} · Fatigue {{fatigue}}",
+      "missing": "Not in last night's data, so it does not count",
+      "capTitle": "Held at {{limit}} today",
+      "capBody": "The parts below average {{raw}}, but there is a warning sign: {{reasons}}.",
+      "how": "HRV and resting HR are compared with your own average of up to 28 days. 75 and more is a day for quality, 50–74 is training to plan, below 50 an easy day.",
+      "names": {
+        "hrv": "HRV",
+        "rhr": "Resting HR",
+        "sleep": "Sleep",
+        "form": "Form (TSB)"
+      }
+    }
   },
   "session": {
     "title": "Last session",

@@ -2518,6 +2518,15 @@ export const getFieldLactateMeasurements = (athleteId = null, status = null) => 
 export const deleteFieldLactateMeasurement = (id) => api.delete(`/api/field-lactate/${id}`).then(r => r.data);
 export const assignFieldLactateMeasurement = (id, assignment) => api.put(`/api/field-lactate/${id}/assign`, assignment).then(r => r.data);
 
+// Names the athlete has given their sessions, newest first ({ title, count, last })
+export const getUsedActivityTitles = async ({ sport, athleteId } = {}) => {
+  const params = {};
+  if (sport) params.sport = sport;
+  if (athleteId) params.athleteId = String(athleteId);
+  const { data } = await api.get('/api/integrations/activities/titles', { params });
+  return Array.isArray(data) ? data : [];
+};
+
 // Similar activities (for Compare tab in ActivityFullModal)
 export const getSimilarActivities = async ({
   title,

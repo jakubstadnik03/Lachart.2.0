@@ -49,27 +49,39 @@ function readLocalEnergyRows() {
   }
 }
 
-/** Merge two per-day wellness lists into one sorted list, filling missing fields. */
-function mergeWellnessDays(a = [], b = []) {
+/** The names behind a row's `sources`. */
+export const WELLNESS_SOURCE_NAMES = { apple: 'Apple Health', garmin: 'Garmin' };
+
+const isEmptyValue = (v) => v == null || (Array.isArray(v) && v.length === 0);
+
+/**
+ * Merge two per-day wellness lists into one sorted list, filling missing
+ * fields. Each row says where its values came from in `sources`
+ * ({ hrvMs: 'garmin', … }), so a screen can name the watch or the phone.
+ */
+export function mergeWellnessDays(a = [], b = [], sourceA = null, sourceB = null) {
   const byDate = new Map();
-  const add = (rows) => {
+  const add = (rows, source) => {
     for (const row of rows) {
       if (!row?.date) continue;
       const existing = byDate.get(row.date);
       if (!existing) {
-        byDate.set(row.date, { ...row });
+        const sources = { ...row.sources };
+        if (source) WELLNESS_FIELDS.forEach((f) => { if (!isEmptyValue(row[f])) sources[f] = source; });
+        byDate.set(row.date, { ...row, sources });
         continue;
       }
       // Fill only fields the first source left null/empty.
       for (const f of WELLNESS_FIELDS) {
-        const cur = existing[f];
-        const isEmpty = cur == null || (Array.isArray(cur) && cur.length === 0);
-        if (isEmpty && row[f] != null) existing[f] = row[f];
+        if (isEmptyValue(existing[f]) && row[f] != null) {
+          existing[f] = row[f];
+          if (source) existing.sources[f] = source;
+        }
       }
     }
   };
-  add(a);
-  add(b);
+  add(a, sourceA);
+  add(b, sourceB);
   return Array.from(byDate.values()).sort((x, y) => x.date.localeCompare(y.date));
 }
 
@@ -98,7 +110,7 @@ export async function fetchWellness(days = 7, athleteId = null) {
       connected: Boolean(apple?.connected) || Boolean(garmin?.connected),
       // Own data only: the phone's HealthKit energy fills what the server lacks.
       days: mergeWellnessDays(
-        mergeWellnessDays(apple?.days || [], garmin?.days || []),
+        mergeWellnessDays(apple?.days || [], garmin?.days || [], 'apple', 'garmin'),
         athleteId ? [] : readLocalEnergyRows().filter((r) => r.date >= sinceKey(days)),
       ),
     }))

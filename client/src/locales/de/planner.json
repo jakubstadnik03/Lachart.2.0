@@ -104,6 +104,7 @@
     "deleteBlock": "Block löschen",
     "editSteps": "Schritte einzeln bearbeiten",
     "hideSteps": "Schritte ausblenden",
+    "showSteps": "Schritte anzeigen",
     "rampTuned": "Schritte von Hand angepasst",
     "rampEven": "Zu gleichmäßiger Rampe machen",
     "perLap": "{{duration}} pro Runde",

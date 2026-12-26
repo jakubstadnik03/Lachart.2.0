@@ -450,7 +450,29 @@
     },
     "noZones": "Mach einen Laktattest für deine Grenze",
     "loadOnly": "Nur Trainingslast",
-    "widgetOpen": "Öffne LaChart für heute"
+    "widgetOpen": "Öffne LaChart für heute",
+    "sheet": {
+      "open": "Zeigen, woraus der Wert besteht",
+      "made": "Woraus er besteht",
+      "share": "{{pct}} % des Werts",
+      "above": "{{pct}} % über deinem Schnitt von {{base}}",
+      "below": "{{pct}} % unter deinem Schnitt von {{base}}",
+      "level": "Auf deinem Schnitt von {{base}}",
+      "noBase": "Noch kein Vergleichswert",
+      "sleepGoal": "Volle Punkte ab 8 h",
+      "sleepScore": "Schlafwert {{score}}",
+      "form": "Fitness {{fitness}} · Ermüdung {{fatigue}}",
+      "missing": "Fehlt in den Daten der letzten Nacht und zählt daher nicht",
+      "capTitle": "Heute auf {{limit}} begrenzt",
+      "capBody": "Der Schnitt der Werte unten ist {{raw}}, aber es gibt ein Warnzeichen: {{reasons}}.",
+      "how": "HRV und Ruhepuls werden mit deinem eigenen Schnitt aus bis zu 28 Tagen verglichen. Ab 75 ist ein Tag für Qualität, 50–74 Training nach Plan, unter 50 ein lockerer Tag.",
+      "names": {
+        "hrv": "HRV",
+        "rhr": "Ruhepuls",
+        "sleep": "Schlaf",
+        "form": "Form (TSB)"
+      }
+    }
   },
   "session": {
     "title": "Letzte Einheit",

@@ -121,6 +121,42 @@ describe('buildMorningReadiness', () => {
     expect(m.ceiling.value).toBe('240 W');
   });
 
+  test('says what each marker scored, and why the score is held down', () => {
+    const m = buildMorningReadiness({
+      // A good night on deep fatigue: the parts say "ready", the ceiling says otherwise.
+      wellness: rows(21, { hrvMs: 87, restingHeartRate: 48, sleepMinutes: 460 }, {
+        hrvMs: 98, restingHeartRate: 49, sleepMinutes: 459, sleepScore: 84, sources: { hrvMs: 'garmin' },
+      }),
+      todayMetrics: { fitness: 149, form: -26 },
+      activities: [ride],
+      userProfile: PROFILE,
+      now: NOW,
+    });
+    expect(m.score).toBe(69);
+    expect(m.rawScore).toBe(76);
+    expect(m.cap.limit).toBe(69);
+    expect(m.cap.reasons.join(' ')).toContain('-26');
+    const mean = m.markers.reduce((a, x) => a + x.points * x.share, 0);
+    expect(Math.abs(mean - m.rawScore)).toBeLessThan(1);
+    expect(m.markers.reduce((a, x) => a + x.share, 0)).toBeCloseTo(1);
+    expect(m.night).toMatchObject({ date: '2026-12-17', sleepScore: 84, sources: { hrvMs: 'garmin' } });
+    expect(m.missing).toEqual([]);
+  });
+
+  test('a marker the night did not bring is named, and its share goes to the others', () => {
+    const m = buildMorningReadiness({
+      wellness: rows(21, { hrvMs: 60, restingHeartRate: 48, sleepMinutes: 480 }, { restingHeartRate: 48, sleepMinutes: 480 }),
+      todayMetrics: { fitness: 60, form: 0 },
+      activities: [ride],
+      userProfile: PROFILE,
+      now: NOW,
+    });
+    expect(m.missing).toEqual(['hrv']);
+    expect(m.cap).toBeNull();
+    expect(m.score).toBe(m.rawScore);
+    expect(m.markers.reduce((a, x) => a + x.share, 0)).toBeCloseTo(1);
+  });
+
   test('load only: deep negative Form caps the day without a wearable', () => {
     const m = buildMorningReadiness({
       todayMetrics: { fitness: 60, form: -40 },

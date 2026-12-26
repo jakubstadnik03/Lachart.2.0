@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import EChartsModule from 'echarts-for-react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { fetchWellness } from '../../services/wellnessData';
+import { fetchWellness, WELLNESS_SOURCE_NAMES } from '../../services/wellnessData';
 import { metricDayStatus } from '../../utils/recovery';
 import { getFixedT, useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
@@ -447,7 +447,13 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
                 {fmtValue(metric, selVal)}
                 <span className="text-sm font-semibold text-gray-400 ml-1">{metric.id === 'sleep' ? 'h' : metric.unit}</span>
               </div>
-              {selDateLabel && <div className="text-xs text-gray-400 mt-0.5">{selDateLabel}</div>}
+              {selDateLabel && (
+                <div className="text-xs text-gray-400 mt-0.5">
+                  {selDateLabel}
+                  {selVal > 0 && WELLNESS_SOURCE_NAMES[selectedRow?.sources?.[metric.key]]
+                    ? ` · ${WELLNESS_SOURCE_NAMES[selectedRow.sources[metric.key]]}` : ''}
+                </div>
+              )}
             </div>
             {stats && stats.count >= 3 && selVal > 0 && (
               <div className="text-right">
