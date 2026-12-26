@@ -316,6 +316,7 @@
     },
     "title": "Edit activity",
     "titlePlaceholder": "Activity title",
+    "suggestedTitles": "Suggested names",
     "commentCard": "Comment · calendar card",
     "commentPlaceholder": "Short note shown on the calendar…",
     "plannedPlaceholder": "Workout plan, intervals, coach instructions…",

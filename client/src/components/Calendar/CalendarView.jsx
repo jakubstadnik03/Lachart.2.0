@@ -40,7 +40,7 @@ import SportIcon, { SportGlyph } from '../shared/SportIcon';
 import HoverCard from '../shared/HoverCard';
 import { DurationPickerField, DurationPickerSheet } from '../shared/DurationWheelPicker.jsx';
 import { zoneContextFromProfile } from '../../utils/zoneContext';
-import api, { getSimilarActivities, getRaceEvents, fetchWeeklyReviews, saveWeeklyReview , updateAthleteTraining } from '../../services/api';
+import api, { getSimilarActivities, getRaceEvents, getUsedActivityTitles, fetchWeeklyReviews, saveWeeklyReview , updateAthleteTraining } from '../../services/api';
 import {
   formatDistance,
   formatDistanceFieldDisplay,
@@ -63,6 +63,7 @@ import {
 import { resolveAvgPace, avgSpeedFrom } from '../../utils/activityAvgPace';
 import { distinctiveTitleTokens, isGenericTitle } from '../../utils/compareSimilarity';
 import { buildStructureTitle } from '../../utils/workoutStructureTitle';
+import { titleSuggestions } from '../../utils/titleSuggestions';
 import { lapsToTemplateSteps, suggestDifficulty, templateSportOf, TEMPLATE_DIFFICULTIES } from '../../utils/lapsToTemplateSteps';
 import SaveTemplateDialog from '../WorkoutPlanner/SaveTemplateDialog';
 import { createWorkoutTemplate } from '../../services/workoutPlannerApi';
@@ -3273,8 +3274,10 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
       for (const src of sources) {
         if (!src) continue;
         for (const key of keys) {
+          // A list row without a length carries null, which Number() reads as 0
+          // and which then hid the real one on the detail.
           const n = Number(src[key]);
-          if (Number.isFinite(n) && n >= 0) return n;
+          if (Number.isFinite(n) && n > 0) return n;
         }
       }
       return undefined;
@@ -4133,6 +4136,43 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [merged?.id, merged?._id, merged?.laps, merged?.titleManual, merged?.title, merged?.category, getCategory]);
 
+  // ── Names offered under the title field ──
+  // From the laps and from the names used before, whatever the session is
+  // called now. Picking one only fills the field; Save changes stores it.
+  const [titleQuery, setTitleQuery] = useState(null); // what was typed; null until then
+  const [usedTitles, setUsedTitles] = useState([]);
+  const titleFieldOpen = editingCompleted || mobileView === 'edit';
+  // Null for a gym session or yoga: those must not be offered "Bike 1h".
+  const titleSport = isSwim ? 'swim' : isRun ? 'run' : isBike ? 'bike' : null;
+  useEffect(() => { setTitleQuery(null); }, [activityKey, titleFieldOpen]);
+  useEffect(() => {
+    if (!titleFieldOpen) return undefined;
+    let cancelled = false;
+    getUsedActivityTitles({ sport: titleSport, athleteId })
+      .then((list) => { if (!cancelled) setUsedTitles(list); })
+      .catch(() => { if (!cancelled) setUsedTitles([]); }); // the ones from the laps still show
+    return () => { cancelled = true; };
+  }, [titleFieldOpen, titleSport, athleteId]);
+  const titleOptions = useMemo(() => {
+    if (!titleFieldOpen) return [];
+    return titleSuggestions({
+      current: completedForm.title,
+      query: titleQuery,
+      laps,
+      sport: titleSport,
+      categoryLabel: merged.category ? (getCategory?.(merged.category)?.label || null) : null,
+      durationSec: dur,
+      distanceM: dist,
+      planTitle: plannedWorkout?.title || null,
+      originalTitle: detail?.name || a?.name || null,
+      used: usedTitles,
+    });
+  }, [titleFieldOpen, completedForm.title, titleQuery, laps, titleSport, merged.category, getCategory, dur, dist, plannedWorkout?.title, detail?.name, a?.name, usedTitles]);
+  const setFormTitle = (v) => {
+    setCompletedForm((p) => ({ ...p, title: v }));
+    setPlanForm((p) => ({ ...p, title: v }));
+  };
+
   const applySuggestedTitle = async () => {
     const structured = suggestedTitle;
     if (!structured || applyingTitle) return;
@@ -4428,13 +4468,17 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     setCompletedForm((p) => {
       const next = { ...p };
       if (kcal > 0 && p.calories === '') next.calories = String(kcal);
+      if (dur > 0 && p.durationDisplay === '') next.durationDisplay = fmtDur(dur);
+      if (dist > 0 && p.distanceKm === '') {
+        next.distanceKm = formatDistanceFieldDisplay(dist, unitSystem, { isSwim: isSwimForm });
+      }
       if (detailRpe > 0 && p.rpe === '') next.rpe = String(detailRpe);
       if (detailLactate != null && Number.isFinite(detailLactate) && p.lactate === '') {
         next.lactate = String(detailLactate);
       }
       return next;
     });
-  }, [activityKey, detail, merged]);
+  }, [activityKey, detail, merged]); // eslint-disable-line react-hooks/exhaustive-deps -- dur and dist come from merged
 
   // Persist a category change immediately (no submit button — quick tag).
   const handleCategoryChange = useCallback(async (nextCategory) => {
@@ -4902,13 +4946,31 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             type="text"
             value={completedForm.title}
             onChange={(e) => {
-              const v = e.target.value;
-              setCompletedForm((p) => ({ ...p, title: v }));
-              setPlanForm((p) => ({ ...p, title: v }));
+              setTitleQuery(e.target.value);
+              setFormTitle(e.target.value);
             }}
             placeholder={t('editor.titlePlaceholder')}
             className={`w-full px-3 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${mobile ? 'py-2' : 'py-2.5'}`}
           />
+          {titleOptions.length > 0 && (
+            <div className="mt-1.5" role="group" aria-label={t('editor.suggestedTitles')}>
+              <div className="text-[11px] text-gray-500 mb-1">{t('editor.suggestedTitles')}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {titleOptions.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    // Keeps the keyboard up, so the name can be finished by hand.
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => { setTitleQuery(null); setFormTitle(name); }}
+                    className={`max-w-full truncate px-3 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-semibold hover:bg-primary/10 ${mobile ? 'min-h-[36px]' : 'py-1'}`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Date & time — one full-width row (no planned counterpart, so it
