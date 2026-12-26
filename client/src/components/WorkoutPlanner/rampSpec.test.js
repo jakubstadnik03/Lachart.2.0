@@ -1,4 +1,4 @@
-import { buildRampSteps, rampSpecOf } from './WorkoutBuilder';
+import { buildRampSteps } from './WorkoutBuilder';
 
 /**
  * A progressive ramp is four numbers — start, end, how many steps, how long
@@ -55,54 +55,5 @@ describe('buildRampSteps', () => {
     expect(buildRampSteps(spec({ durationSeconds: 0 }), ctx)).toEqual([]);
     expect(buildRampSteps({ ...spec(), from: null }, ctx)).toEqual([]);
     expect(buildRampSteps(null, ctx)).toEqual([]);
-  });
-});
-
-describe('rampSpecOf', () => {
-  /** What the builder stores: the spec on the header, the steps derived. */
-  const materialise = (sp) => {
-    const built = buildRampSteps(sp, ctx);
-    return built.map((s, i) => ({ ...s, clientId: `r${i}`, groupId: 'g1', ...(i === 0 ? { isGroupHeader: true, rampSpec: sp } : {}) }));
-  };
-
-  it('recognises a block that still matches its description', () => {
-    expect(rampSpecOf(materialise(spec()), ctx)).toMatchObject({ count: 4, rampType: 'warmup' });
-  });
-
-  it('reads the count off the block, so adding a step is not a mismatch', () => {
-    const six = materialise(spec({ count: 6 }));
-    // The stored spec still says 4; the block is the truth.
-    six[0].rampSpec = spec({ count: 4 });
-    expect(rampSpecOf(six, ctx)).toMatchObject({ count: 6 });
-  });
-
-  it('lets go once a step has been edited by hand', () => {
-    const members = materialise(spec());
-    members[2].powerTarget = { type: 'watts', value: 999 };
-    expect(rampSpecOf(members, ctx)).toBeNull();
-  });
-
-  it('lets go when a duration has been edited by hand', () => {
-    const members = materialise(spec());
-    members[1].durationSeconds = 600;
-    expect(rampSpecOf(members, ctx)).toBeNull();
-  });
-
-  it('lets go when a step has been re-aimed at a zone', () => {
-    const members = materialise(spec());
-    members[1].powerTarget = { type: 'zone', value: 3 };
-    expect(rampSpecOf(members, ctx)).toBeNull();
-  });
-
-  it('tolerates a watt of rounding', () => {
-    const members = materialise(spec());
-    members[1].powerTarget = { ...members[1].powerTarget, value: members[1].powerTarget.value + 1 };
-    expect(rampSpecOf(members, ctx)).not.toBeNull();
-  });
-
-  it('says nothing about a block that was never a ramp', () => {
-    expect(rampSpecOf([{ clientId: 'a', groupId: 'g1', isGroupHeader: true }], ctx)).toBeNull();
-    expect(rampSpecOf([], ctx)).toBeNull();
-    expect(rampSpecOf(null, ctx)).toBeNull();
   });
 });

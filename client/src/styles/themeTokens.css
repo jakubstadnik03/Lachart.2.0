@@ -88,6 +88,8 @@
   --lc-yellow-tint: #FEFCE8;
   --lc-green-ink-3: #065F46;
   --lc-sky-ink: #08263A;
+  --lc-sky-ink-2: #0C4A6E;
+  --lc-violet-ink: #4C1D95;
   --lc-page-a: #EEF0F4;
   --lc-page-b: #E8EAF0;
   --lc-glass-rgb: 255,255,255;
@@ -189,6 +191,8 @@ html[data-theme="dark"] {
   --lc-yellow-tint: rgba(250,204,21,.12);
   --lc-green-ink-3: #4ADE80;
   --lc-sky-ink: #BAE6FD;
+  --lc-sky-ink-2: #7DD3FC;
+  --lc-violet-ink: #C4B5FD;
   --lc-page-a: #0B0D12;
   --lc-page-b: #0E1016;
   --lc-glass-rgb: 28,31,40;

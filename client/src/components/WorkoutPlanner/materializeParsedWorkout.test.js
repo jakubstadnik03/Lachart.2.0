@@ -13,9 +13,9 @@ describe('materializeParsedWorkout', () => {
     // 5 ramp steps + easy + (work, rec) + cooldown
     expect(steps).toHaveLength(9);
     const ramp = steps.slice(0, 5);
-    expect(ramp[0].isGroupHeader).toBe(true);
-    expect(ramp[0].rampSpec).toMatchObject({ count: 5, durationSeconds: 180 });
-    expect(ramp.every((s) => s.groupId === ramp[0].groupId && s.stepType === 'warmup' && s.durationSeconds === 180)).toBe(true);
+    // One box in the builder: a shared blockId, and no repeat group around it.
+    expect(ramp[0].blockId).toBeTruthy();
+    expect(ramp.every((s) => s.blockId === ramp[0].blockId && s.blockKind === 'warmup' && !s.groupId && s.stepType === 'warmup' && s.durationSeconds === 180)).toBe(true);
     expect(ramp[4].powerTarget.value).toBeGreaterThan(ramp[0].powerTarget.value);
     const block = steps.slice(6, 8);
     expect(block[0]).toMatchObject({ stepType: 'work', durationSeconds: 600, powerTarget: { type: 'lt2' }, isGroupHeader: true, groupRepeat: 4 });
