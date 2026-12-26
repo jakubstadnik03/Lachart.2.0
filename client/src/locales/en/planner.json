@@ -104,6 +104,7 @@
     "deleteBlock": "Delete block",
     "editSteps": "Edit steps one by one",
     "hideSteps": "Hide steps",
+    "showSteps": "Show steps",
     "rampTuned": "Steps edited by hand",
     "rampEven": "Make it an even ramp",
     "perLap": "{{duration}} per lap",

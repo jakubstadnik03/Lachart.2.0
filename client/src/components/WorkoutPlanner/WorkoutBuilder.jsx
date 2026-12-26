@@ -3161,6 +3161,13 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
   const chartBoxRef = useRef(null);
   /** The one step whose controls are open on a phone. */
   const [openStepId, setOpenStepId] = useState(null);
+  /** Repeat blocks folded down to one line, by groupId. */
+  const [folded, setFolded] = useState(() => new Set());
+  const toggleFolded = (gid) => setFolded((prev) => {
+    const next = new Set(prev);
+    if (!next.delete(gid)) next.add(gid);
+    return next;
+  });
   const lineProps = (step) => ({
     narrow,
     open: narrow && openStepId === step.clientId,
@@ -3449,15 +3456,18 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
   const handleChartStepClick = useCallback((clientId) => {
     setHighlightedStepId(clientId);
     setOpenStepId(clientId);
-    // Find the step element and scroll it into view
-    const el = document.querySelector(`[data-step-id="${clientId}"]`)
-      || document.querySelector(`[data-block-steps~="${clientId}"]`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    // A bar of a folded repeat has no row to go to until the repeat is unfolded.
+    const gid = steps.find((x) => x.clientId === clientId)?.groupId;
+    if (gid) setFolded((prev) => (prev.has(gid) ? new Set([...prev].filter((x) => x !== gid)) : prev));
+    // Find the step element and scroll it into view, once it has been drawn
+    setTimeout(() => {
+      const el = document.querySelector(`[data-step-id="${clientId}"]`)
+        || document.querySelector(`[data-block-steps~="${clientId}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 0);
     // Clear highlight after 1.5s
     setTimeout(() => setHighlightedStepId(null), 1500);
-  }, []);
+  }, [steps]);
 
   // Repeat groups
   const [selectedIndices, setSelectedIndices] = useState(new Set());
@@ -3709,6 +3719,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                       {tr('builder.perLap', { duration: fmtDuration(lapSecs) })} · <span className="font-semibold text-slate-700">{fmtShort(reps * lapSecs)}</span>{narrow ? '' : ` ${tr('builder.total')}`}
                     </span>
                   );
+                  const isFolded = folded.has(s.groupId);
                   const dragId = `g:${s.groupId}`;
                   const isBeingDragged = dragIdx === dragId;
                   rendered.push(
@@ -3793,7 +3804,31 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                       </div>
                       {lapText && <div className="hidden sm:block pl-7">{lapText}</div>}
                     </div>
-                    <div className="px-2 pb-2 flex flex-col gap-1.5">
+                    {/* Folded, the block still says what is in it. */}
+                    <button
+                      type="button"
+                      aria-expanded={!isFolded}
+                      onClick={() => toggleFolded(s.groupId)}
+                      className="w-full flex items-center gap-x-3 gap-y-1 px-3 py-2 min-h-[44px] sm:min-h-[36px] text-left rounded-lg hover:bg-violet-50"
+                    >
+                      <span className="flex-1 min-w-0 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {isFolded && gIdxs.map((gi) => {
+                          const m = steps[gi];
+                          const size = m.durationType === 'distance' ? fmtDistance(m.distanceMeters || 0) : fmtDuration(m.durationSeconds);
+                          return (
+                            <span key={m.clientId || gi} className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 tabular-nums">
+                              <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: (STEP_COLORS[m.stepType] || STEP_COLORS.work).bg }}/>
+                              {size} {formatTargetLabel(m.powerTarget, ctx.sport) || tr(`stepTypes.${m.stepType}`)}
+                            </span>
+                          );
+                        })}
+                      </span>
+                      <span className="flex items-center gap-1 shrink-0 text-xs font-semibold text-violet-700">
+                        {isFolded ? tr('builder.showSteps') : tr('builder.hideSteps')}
+                        <ChevronDownIcon className={`w-4 h-4 transition-transform ${isFolded ? '' : 'rotate-180'}`} />
+                      </span>
+                    </button>
+                    {!isFolded && <div className="px-2 pb-2 flex flex-col gap-1.5">
                       {/* Steps inside a repeat block reorder by dragging too.
                           They used to render without dragHandleProps, so the
                           grip appeared and did nothing — the one place in the
@@ -3820,7 +3855,7 @@ export default function WorkoutBuilder({ initialSteps = [], context = {}, sport 
                           />
                         </div>
                       ))}
-                    </div>
+                    </div>}
                   </div>
                 );
                 }

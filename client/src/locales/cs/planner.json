@@ -110,6 +110,7 @@
     "deleteBlock": "Smazat blok",
     "editSteps": "Upravit kroky jednotlivě",
     "hideSteps": "Skrýt kroky",
+    "showSteps": "Zobrazit kroky",
     "rampTuned": "Kroky upravené ručně",
     "rampEven": "Vyrovnat do rovnoměrné rampy",
     "perLap": "{{duration}} na kolo",
