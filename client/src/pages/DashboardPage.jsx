@@ -2384,6 +2384,7 @@ export default function DashboardPage() {
     }
     notifyPlannedWorkoutUpdated(saved);
     setPlanModal(null);
+    return saved;
   }, [planModal, selectedAthleteId, user?.role]);
 
   const handleDashboardPlanDelete = useCallback(async (pw) => {
@@ -2402,7 +2403,7 @@ export default function DashboardPage() {
       const role = String(user?.role || '').toLowerCase();
       const isCoachLike = ['coach', 'tester', 'testing', 'admin'].includes(role);
       const opts = isCoachLike && selectedAthleteId ? { athleteId: selectedAthleteId } : {};
-      const { _id, status, executionData, ...rest } = pw;
+      const { _id, status, executionData, seriesId, ...rest } = pw;
       const created = await createPlannedWorkout({ ...rest, date: newDateStr, status: 'planned', ...opts });
       setPlannedWorkouts(prev => [...prev, created]);
     } catch (_) {}
@@ -2716,10 +2717,10 @@ export default function DashboardPage() {
         user={user}
         userProfile={fitnessProfile}
         athleteId={dashboardDataAthleteId}
-        onPlannedWorkoutChanged={({ type, planned, id }) => {
+        onPlannedWorkoutChanged={({ type, planned, id, announced }) => {
           if (type === 'updated' && planned?._id) {
             setPlannedWorkouts(prev => upsertPlannedWorkoutList(prev, planned));
-            notifyPlannedWorkoutUpdated(planned);
+            if (!announced) notifyPlannedWorkoutUpdated(planned);
             // A plan that just gained a completedTrainingId means a session was
             // recorded by hand a moment ago. The plan list knows; the activity
             // list does not, and without a reload the new session simply does

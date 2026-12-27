@@ -69,6 +69,8 @@ import { lapsToTemplateSteps, suggestDifficulty, templateSportOf, TEMPLATE_DIFFI
 import SaveTemplateDialog from '../WorkoutPlanner/SaveTemplateDialog';
 import { createWorkoutTemplate } from '../../services/workoutPlannerApi';
 import { plannedWorkoutDurationSecs } from '../../utils/planCompliance';
+import { formatStartTime } from '../../utils/planTime';
+import { weeklyDates } from '../../utils/planRepeat';
 import { activityCompletedStats, fmtPlanDuration, userUnitSystem } from '../../utils/activityStatsLine';
 import WeekSummaryCell, { SPORT_COLORS_CELL } from '../training/WeekSummaryCell';
 import { axisLabelValues, paceAxisBounds, powerAxisBounds } from '../../utils/lapChartScale';
@@ -216,7 +218,7 @@ function plannedWorkoutPreviewStats(pw, sportKey) {
   const distStr = distM > 0
     ? (sp.includes('swim') || distM < 1000 ? `${Math.round(distM)} m` : `${(distM / 1000).toFixed(1)} km`)
     : null;
-  const parts = [dur > 0 ? fmtPlanDuration(dur) : null, distStr, Number(pw.targetTss) > 0 ? `${Math.round(Number(pw.targetTss))} TSS` : null].filter(Boolean);
+  const parts = [formatStartTime(pw) || null, dur > 0 ? fmtPlanDuration(dur) : null, distStr, Number(pw.targetTss) > 0 ? `${Math.round(Number(pw.targetTss))} TSS` : null].filter(Boolean);
   return parts.length ? parts.join(' · ') : null;
 }
 
@@ -727,6 +729,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
   const effectiveCategory = linkedActivity?.category || pw.category || null;
   const completedStats = linkedActivity ? activityCompletedStats(linkedActivity) : null;
   const plannedStats = !linkedActivity ? plannedWorkoutPreviewStats(pw, sport) : null;
+  const startsAt = formatStartTime(pw);
   // Once a plan has a ride against it, the card should show the shape that
   // was ridden, not the one that was asked for.
   const actualBars = linkedActivity ? activityProfileBars(linkedActivity) : null;
@@ -1009,6 +1012,7 @@ function PlannedWorkoutCard({ pw, onSelect, onStart, compact = false, showDescri
             )}
           </div>
           <div className="flex items-center gap-3 text-xs text-gray-500">
+            {!linkedActivity && startsAt && <span className="font-semibold tabular-nums">{startsAt}</span>}
             {duration > 0 && <span>{fmtPlanDuration(duration)}</span>}
             {pw.steps?.length > 0 && <span>{t('plannedCard.steps', { count: pw.steps.filter(s => !s.isGroupHeader).length })}</span>}
             {pw.targetTss > 0 && <span>{pw.targetTss} TSS</span>}
@@ -9320,13 +9324,7 @@ export default function CalendarView({
 
   const handleRepeatWorkout = useCallback((pw, weeks) => {
     if (!onCopyPlannedWorkout || !pw.date) return;
-    const base = new Date(pw.date + 'T12:00:00');
-    for (let i = 1; i <= weeks; i++) {
-      const d = new Date(base);
-      d.setDate(d.getDate() + 7 * i);
-      const dateStr = d.toISOString().slice(0, 10);
-      onCopyPlannedWorkout(pw, dateStr);
-    }
+    weeklyDates(pw.date, weeks).forEach((day) => onCopyPlannedWorkout(pw, day));
   }, [onCopyPlannedWorkout]);
 
   const handleSelectActivity = (a) => {

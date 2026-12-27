@@ -140,6 +140,8 @@ export default function WorkoutTemplateLibrary({
   onDeleteTemplate = null,
   onClose = null,
   variant = 'panel',
+  /** Strip only: something to press at the end of the hint line. */
+  action = null,
   onDropOnDay = null,
   setDragOverDay = null,
 }) {
@@ -334,7 +336,10 @@ export default function WorkoutTemplateLibrary({
             </button>
           ))}
         </div>
-        <p className="mt-1 text-[10px] text-slate-400">{tr('library.holdHint')}</p>
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <p className="text-[10px] text-slate-400">{tr('library.holdHint')}</p>
+          {action}
+        </div>
         {ghost && ReactDOM.createPortal(
           <div
             className="fixed z-[10060] pointer-events-none rounded-xl bg-white shadow-xl ring-1 ring-primary/40 px-2.5 py-2 text-[12px] font-semibold text-slate-800 max-w-[180px] truncate"

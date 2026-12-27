@@ -147,6 +147,7 @@
       "summary_one": "{{count}} Einheit · {{before}} → {{after}} TSS",
       "summary_other": "{{count}} Einheiten · {{before}} → {{after}} TSS",
       "period": "+ Tapering-Phase ({{start}} – {{end}})",
+      "already": "Das Tapering ist in diesem Plan schon enthalten.",
       "reschedule": "Umplanen",
       "nothing": "Keine geplanten Einheiten zum Anpassen – trag erst Einheiten in den Kalender ein."
     },

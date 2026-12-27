@@ -49,6 +49,7 @@ import { mergeProfileZones } from '../utils/inferThresholdsFromActivities';
 import { resolveActivityTss } from '../utils/computeTss';
 import { activityOnLocalDay } from '../utils/formFitnessFromActivities';
 import { useAuth } from '../context/AuthProvider';
+import { formatStartTime } from '../utils/planTime';
 import { compareActivitiesChronologically, buildChronologicalDayItems, pairPlannedWithActivities, dedupeCalendarActivities } from '../utils/calendarDayOrdering';
 import { findCompliance, outlineBorder, planSportColor, SPORT_PLAN_COLORS } from '../utils/planCompliance';
 import { plannedDistanceMetres, formatPlannedDistanceMetres } from '../utils/plannedWorkoutDistance';
@@ -646,6 +647,7 @@ function DayActivitiesCard({ date, activities, plannedWorkouts, dayPlans = [], p
                     )}
                     <div style={{ fontSize: 11, color: isPurelyPlanned ? color + 'cc' : 'var(--lc-text-500)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                       {[
+                        formatStartTime(pw) || null,
                         !isPaired && dur ? (isPurelyPlanned ? dur : tr('day.planDur', { dur })) : null,
                         !isPaired && pwDistStr ? pwDistStr : null,
                         !isPaired && pw.targetTss > 0 ? `${pw.targetTss} TSS` : null,
@@ -1022,7 +1024,9 @@ export default function NativeDashboardPage({
         if (!prev?.plannedWorkout || String(prev.plannedWorkout._id) !== String(planned._id)) return prev;
         return { ...prev, plannedWorkout: planned };
       });
-      onPlannedWorkoutChanged && onPlannedWorkoutChanged({ type: 'updated', planned });
+      // Heard, not made here: announcing it again would bring it straight back
+      // to this listener, and round until the stack ran out.
+      onPlannedWorkoutChanged && onPlannedWorkoutChanged({ type: 'updated', planned, announced: true });
     };
     window.addEventListener('activityMetricsUpdated', onMetrics);
     window.addEventListener('plannedWorkoutUpdated', onPlanned);

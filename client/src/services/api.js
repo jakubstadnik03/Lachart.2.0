@@ -1363,14 +1363,22 @@ export const getRaceEvents = (athleteId, params = {}) => {
   return req;
 };
 
+/** A race just written has to be there on the next read, not in ninety seconds. */
+const dropRaceEvents = (res) => {
+  _raceEventsCache.clear();
+  _raceEventsInflight.clear();
+  clearGetCacheMatching('/api/race-events');
+  return res;
+};
+
 export const createRaceEvent = (payload, athleteId) =>
-  api.post('/api/race-events', { ...payload, ...(athleteId ? { athleteId } : {}) });
+  api.post('/api/race-events', { ...payload, ...(athleteId ? { athleteId } : {}) }).then(dropRaceEvents);
 
 export const updateRaceEvent = (id, payload) =>
-  api.put(`/api/race-events/${id}`, payload);
+  api.put(`/api/race-events/${id}`, payload).then(dropRaceEvents);
 
 export const deleteRaceEvent = (id) =>
-  api.delete(`/api/race-events/${id}`);
+  api.delete(`/api/race-events/${id}`).then(dropRaceEvents);
 
 export const getRaceTaperPreview = (raceId, athleteId) =>
   api.get(`/api/race-events/${raceId}/taper-preview`, {

@@ -4778,7 +4778,7 @@ function LactateAssignmentSheet({ measurement, trainings, user = null, getStrava
       {/* Sheet */}
       <div style={{
         position: 'absolute', left: 0, right: 0, bottom: 0,
-        background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.96), rgba(238,240,244,.98))',
+        background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.96), var(--lc-page-a))',
         backdropFilter: 'blur(20px) saturate(160%)',
         WebkitBackdropFilter: 'blur(20px) saturate(160%)',
         borderTopLeftRadius: 22, borderTopRightRadius: 22,

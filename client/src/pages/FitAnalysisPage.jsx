@@ -2547,6 +2547,7 @@ const FitAnalysisPage = () => {
       }
       notifyPlannedWorkoutUpdated(saved);
       setPlanModal(null);
+      return saved;
     } catch (e) {
       // The modal reports it (a refused save for a Free athlete, a network
       // error); swallowing it here left the modal open saying nothing.
@@ -2582,7 +2583,7 @@ const FitAnalysisPage = () => {
       const role = String(user?.role || '').toLowerCase();
       const isCoachLike = ['coach', 'tester', 'testing', 'admin'].includes(role);
       const coachAthleteId = isCoachLike && selectedAthleteId ? selectedAthleteId : null;
-      const { _id, status, executionData, ...rest } = pw;
+      const { _id, status, executionData, seriesId, ...rest } = pw;
       const created = await createPlannedWorkout({ ...rest, date: newDateStr, status: 'planned' }, coachAthleteId);
       setPlannedWorkoutsCalendar(prev => [...prev, created]);
     } catch (_) {}

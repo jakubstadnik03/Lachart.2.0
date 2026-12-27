@@ -1,7 +1,7 @@
 const RaceEvent = require('../models/RaceEvent');
 const PlannedWorkout = require('../models/PlannedWorkout');
 const CalendarPeriod = require('../models/CalendarPeriod');
-const { buildTaperPlan, taperPeriodDates, startOfUtcDay } = require('../utils/taperPlannerUtils');
+const { buildTaperPlan, hasTaperFor, taperPeriodDates, startOfUtcDay } = require('../utils/taperPlannerUtils');
 
 async function previewTaperForRace(raceId, athleteId) {
   const race = await RaceEvent.findById(raceId).lean();
@@ -12,6 +12,19 @@ async function previewTaperForRace(raceId, athleteId) {
   const today = startOfUtcDay(new Date());
   const raceDay = startOfUtcDay(race.date);
   if (raceDay < today) return { ok: false, code: 400, error: 'Race is in the past' };
+
+  const periods = await CalendarPeriod.find({ athleteId: String(athleteId), type: 'Taper' })
+    .select('type notes endDate').lean();
+  if (hasTaperFor(race, periods)) {
+    return {
+      ok: true,
+      race: { id: String(race._id), name: race.name, date: race.date, priority: race.priority },
+      alreadyTapered: true,
+      changes: [],
+      summary: { workouts: 0, tssBefore: 0, tssAfter: 0 },
+      suggestedPeriod: null,
+    };
+  }
 
   const workouts = await PlannedWorkout.find({
     athleteId: String(athleteId),

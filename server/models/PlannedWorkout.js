@@ -86,6 +86,11 @@ const plannedWorkoutSchema = new mongoose.Schema({
       message: 'startTime must be HH:mm',
     },
   },
+  /**
+   * Shared by the copies of a repeated workout. Each one is a plan of its own;
+   * this only lets "the following ones" be found again.
+   */
+  seriesId: { type: String, default: null, maxlength: 64 },
   /** Manual stack order within a calendar day (0 = top). */
   dayOrder: { type: Number, default: 0 },
   sport: {

@@ -49,6 +49,8 @@ import WeekSummaryCell from '../training/WeekSummaryCell';
 import { PlanMiniChart, ActivityMiniChart, CardProfileBand, activityProfileBars } from '../training/WorkoutProfile';
 import { activityCompletedStats } from '../../utils/activityStatsLine';
 import { plannedWorkoutDurationSecs } from '../../utils/planCompliance';
+import { formatStartTime } from '../../utils/planTime';
+import { weeklyDates } from '../../utils/planRepeat';
 import { dayThemePresetColor, periodColor, buildPeriodsByDate } from '../../utils/calendarThemes';
 import { stravaHalfCadenceToSpm } from '../../utils/cadenceDisplay';
 import { findCompliance, outlineBorder } from '../../utils/planCompliance';
@@ -427,6 +429,7 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
   const fmtDist = (m) => m >= 1000 ? `${(m/1000).toFixed(m % 1000 === 0 ? 0 : 1)} km` : `${Math.round(m)} m`;
   const displaySport = linkedActivity ? actSport : pw.sport;
   const displayDurStr = linkedActivity && actSecs > 0 ? secsToHMShort(actSecs) : secsToHMShort(plannedSecs);
+  const startsAt = linkedActivity ? '' : formatStartTime(pw);
   const displayDistStr = linkedActivity && actDistMeters > 0 ? fmtDist(actDistMeters) : '';
   // Prefer activity category (user may add it after completion) over planned workout category
   const effectiveCategory = linkedActivity?.category || pw.category || null;
@@ -611,7 +614,7 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
             )}
           </div>
         )}
-        {!(isCompletedPair && complianceStyle) && (effectiveCategory || displayDurStr || displayDistStr) && (
+        {!(isCompletedPair && complianceStyle) && (effectiveCategory || startsAt || displayDurStr || displayDistStr) && (
           <div className="flex items-center gap-1.5 text-xs flex-wrap" style={{ color: isPurelyPlanned ? planColor + 'cc' : '#6b7280' }}>
             {effectiveCategory && getCategory(effectiveCategory) && (
               <span
@@ -622,6 +625,7 @@ function PlannedMiniCard({ pw, onSelect, onStart, onCopy, onDelete, onRepeat, pa
                 {tc(getCategory(effectiveCategory)?.label)}
               </span>
             )}
+            {startsAt && <span className="font-bold tabular-nums">{startsAt}</span>}
             {displayDurStr && <span className="tabular-nums">{displayDurStr}</span>}
             {displayDurStr && displayDistStr && <span style={{ color: '#d1d5db' }}>·</span>}
             {displayDistStr && <span className="tabular-nums">{displayDistStr}</span>}
@@ -1145,14 +1149,7 @@ const WeeklyCalendar = ({
 
   const handleRepeatWorkout = useCallback((pw, weeks) => {
     if (!onCopyPlannedWorkout || !pw.date) return;
-    const dateOnly = String(pw.date).slice(0, 10);
-    const base = new Date(`${dateOnly}T12:00:00`);
-    if (isNaN(base.getTime())) return;
-    for (let i = 1; i <= weeks; i++) {
-      const d = new Date(base);
-      d.setDate(d.getDate() + 7 * i);
-      onCopyPlannedWorkout(pw, d.toISOString().slice(0, 10));
-    }
+    weeklyDates(pw.date, weeks).forEach((day) => onCopyPlannedWorkout(pw, day));
   }, [onCopyPlannedWorkout]);
 
   const weekRangeMeta = useMemo(() => {

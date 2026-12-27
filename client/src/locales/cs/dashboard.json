@@ -161,6 +161,7 @@
       "summary_many": "{{count}} tréninku · {{before}} → {{after}} TSS",
       "summary_other": "{{count}} tréninků · {{before}} → {{after}} TSS",
       "period": "+ Období ladění ({{start}} – {{end}})",
+      "already": "Plán už ladění před závodem obsahuje.",
       "reschedule": "Přeplánovat",
       "nothing": "Není co upravit — přidejte do kalendáře plánované tréninky."
     },

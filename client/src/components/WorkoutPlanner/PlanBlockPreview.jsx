@@ -20,14 +20,17 @@ import {
   draftCollisions,
   draftSummary,
   draftToPlannedWorkouts,
+  moveDraftSession,
   relabelDraftSession,
   removeDraftSession,
   weekSummary,
 } from '../../utils/planDraft';
+import SportIcon from '../shared/SportIcon';
+import { planWarnings } from '../../utils/racePlan';
 import { projectBlock } from '../../utils/planBlockProjection';
 import { useTranslation } from '../../i18n';
 import Trans from '../../i18n/Trans';
-import { getLocale, weekdayNames } from '../../i18n/format';
+import { formatNumber, getLocale, weekdayNames } from '../../i18n/format';
 import tc from '../../i18n/content';
 
 const PHASE_COLOR = {
@@ -73,7 +76,7 @@ function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
 
   return (
     <div>
-      <div className="flex items-end gap-1.5" style={{ height: 130 }}>
+      <div className="flex items-end" style={{ height: 130, gap: weeks.length > 16 ? 2 : 6 }}>
         {weeks.map((week, i) => {
           const s = summaries[i];
           const h = (valueOf(s) / max) * 100;
@@ -85,7 +88,7 @@ function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
               type="button"
               onClick={() => onSelect(i)}
               title={t('block.weekTooltip', { n: i + 1, tss: s.tss, hours: s.hours, hard: s.hardCount })}
-              className="flex-1 flex flex-col justify-end h-full group"
+              className="flex-1 min-w-0 flex flex-col justify-end h-full group"
             >
               <div className="relative w-full rounded-t transition-all" style={{ height: `${h}%` }}>
                 <div
@@ -112,7 +115,8 @@ function ShapeChart({ weeks, selected, onSelect, metric = 'tss' }) {
               <div
                 className={`mt-1 text-[9px] font-semibold ${active ? 'text-gray-900' : 'text-gray-400'}`}
               >
-                {i + 1}
+                {/* Forty numbers do not fit under forty bars on a phone. */}
+                {weeks.length <= 16 || active || i % 4 === 0 ? i + 1 : '\u00a0'}
               </div>
             </button>
           );
@@ -270,21 +274,30 @@ function WeekDetail({ draft, weekIndex, onChange }) {
           {t('block.weekHeading', { n: weekIndex + 1, label: tc(week.label) })}
         </span>
         <span className="text-[11px] text-gray-500">
-          {t('block.weekStats', { tss: s.tss, hours: s.hours, hard: s.hardCount })}
+          {t('block.weekStats', { tss: s.tss, hours: formatNumber(s.hours), hard: s.hardCount })}
         </span>
       </div>
       <div className="space-y-1">
         {week.sessions.map((session) => (
           <div key={session.id} className="flex items-center gap-2 bg-white rounded-lg px-2 py-1.5">
-            <span className="w-8 shrink-0 text-[10px] font-semibold text-gray-400">
-              {weekdayNames('short', 'en-GB')[session.dayOffset]}
-            </span>
+            <select
+              value={session.dayOffset}
+              onChange={(e) => onChange(moveDraftSession(draft, weekIndex, session.id, Number(e.target.value)))}
+              aria-label={t('block.day')}
+              className="shrink-0 appearance-none bg-transparent text-[11px] font-semibold text-gray-500 rounded px-1 py-1 -ml-1 focus:outline-none focus:ring-1 focus:ring-primary/40"
+            >
+              {weekdayNames('short', 'en-GB').map((name, d) => <option key={name} value={d}>{name}</option>)}
+            </select>
+            <SportIcon sport={session.sport} className="w-3.5 h-3.5 shrink-0" />
             <input
               value={session.title}
               onChange={(e) => onChange(relabelDraftSession(draft, weekIndex, session.id, { title: e.target.value }))}
               className="flex-1 min-w-0 bg-transparent text-xs font-medium text-gray-900 outline-none focus:bg-gray-50 rounded px-1 py-0.5"
             />
-            <span className="text-[10px] text-gray-400 shrink-0">{session.targetTss} TSS</span>
+            <span className="text-[10px] text-gray-500 shrink-0 tabular-nums">
+              {Math.floor(session.plannedDuration / 3600)}:{String(Math.round((session.plannedDuration % 3600) / 60)).padStart(2, '0')}
+            </span>
+            <span className="text-[10px] text-gray-400 shrink-0 tabular-nums">{session.targetTss} TSS</span>
             <button
               type="button"
               onClick={() => onChange(removeDraftSession(draft, weekIndex, session.id))}
@@ -309,6 +322,8 @@ export default function PlanBlockPreview({
   onChange,
   onCommit,
   onDiscard,
+  /** Back to the questions the plan was built from; race plans only. */
+  onEditInputs = null,
   committing = null, // { done, total } while committing
   /** The athlete's real PMC series — the projection continues from its last point. */
   pmcSeries = null,
@@ -321,6 +336,7 @@ export default function PlanBlockPreview({
   const summary = useMemo(() => draftSummary(draft), [draft]);
   const collisions = useMemo(() => draftCollisions(draft, existingPlanned), [draft, existingPlanned]);
   const collisionsByDate = useMemo(() => new Set(collisions.map((c) => c.date)), [collisions]);
+  const warnings = useMemo(() => (draft?.kind === 'race' ? planWarnings(draft, draft.asked) : []), [draft]);
   const projection = useMemo(() => projectBlock(draft, pmcSeries), [draft, pmcSeries]);
 
   const selectWeek = useCallback((i) => {
@@ -345,8 +361,13 @@ export default function PlanBlockPreview({
             </div>
             <h3 className="text-base font-bold text-gray-900">{draft.name}</h3>
             <div className="text-[11px] text-gray-500">
-              {t('block.summary', { weeks: summary.weeks, sessions: summary.sessions, hours: summary.hours, peak: summary.peakWeekTss })}
+              {t('block.summary', { weeks: summary.weeks, sessions: summary.sessions, hours: formatNumber(summary.hours), peak: summary.peakWeekTss })}
             </div>
+            {onEditInputs && !committing ? (
+              <button type="button" onClick={onEditInputs} className="mt-1 text-xs font-semibold text-primary">
+                {t('racePlan.changeAnswers')}
+              </button>
+            ) : null}
           </div>
           <div className="inline-flex p-0.5 rounded-lg bg-gray-100 shrink-0">
             {[
@@ -397,6 +418,13 @@ export default function PlanBlockPreview({
           <DatesPreview draft={draft} collisionsByDate={collisionsByDate} />
         )}
 
+        {warnings.map((w) => (
+          <div key={w.code} className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2">
+            <ExclamationTriangleIcon className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+            <p className="text-[11px] text-gray-700 leading-relaxed">{t(`racePlan.warnings.${w.code}`, Object.fromEntries(Object.entries(w.values || {}).map(([k, v]) => [k, formatNumber(v)])))}</p>
+          </div>
+        ))}
+
         {collisions.length ? (
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2">
             <ExclamationTriangleIcon className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
@@ -425,7 +453,7 @@ export default function PlanBlockPreview({
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onDiscard}
@@ -433,13 +461,13 @@ export default function PlanBlockPreview({
             >
               {t('block.discard')}
             </button>
-            <div className="flex-1 text-[11px] text-gray-500">
+            <div className="flex-1 basis-40 text-[11px] text-gray-500">
               {t('block.savedOnDevice')}
             </div>
             <button
               type="button"
               onClick={onCommit}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:brightness-95"
+              className="grow sm:grow-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:brightness-95"
             >
               <CheckCircleIcon className="w-4 h-4" />
               {t('block.addToCalendar', { count: summary.sessions })}

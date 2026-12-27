@@ -17,8 +17,9 @@ import PlannerWeekRow from '../components/WorkoutPlanner/PlannerWeekRow';
 import PlannerProgressPanel from '../components/WorkoutPlanner/PlannerProgressPanel';
 import PlanBlockPreview from '../components/WorkoutPlanner/PlanBlockPreview';
 import PlannerIntake from '../components/WorkoutPlanner/PlannerIntake';
+import RacePlanWizard from '../components/WorkoutPlanner/RacePlanWizard';
 import {
-  buildBlockDraft, deleteDraft, draftToPlannedWorkouts, listDrafts, saveDraft,
+  buildBlockDraft, deleteDraft, draftForAthlete, draftToPlannedWorkouts, saveDraft,
 } from '../utils/planDraft';
 import { startOfWeek, addDays, filterItemsForWeek, toLocalDateStr } from '../components/WorkoutPlanner/plannerWeekUtils';
 import { buildTrainingHistoryProfile } from '../utils/trainingHistoryProfile';
@@ -26,9 +27,10 @@ import { computePmcFromActivities } from '../utils/formFitnessFromActivities';
 import { attachStepsToPlannedWorkouts } from '../utils/planSessionSteps';
 import {
   getPlannedWorkouts, createPlannedWorkout, updatePlannedWorkout,
-  deletePlannedWorkout, getWorkoutTemplates, deleteWorkoutTemplate,
+  deletePlannedWorkout, getWorkoutTemplates, deleteWorkoutTemplate, savePeriod,
 } from '../services/workoutPlannerApi';
-import api from '../services/api';
+import api, { createRaceEvent } from '../services/api';
+import { usePlannedWorkoutEvents } from '../hooks/usePlannedWorkoutEvents';
 import { useTranslation } from '../i18n';
 import Trans from '../i18n/Trans';
 import { getLocale } from '../i18n/format';
@@ -36,7 +38,7 @@ import { getLocale } from '../i18n/format';
 // that did not, so a workout saved here stayed invisible everywhere else —
 // see the note on dropCalendarCaches for what that cost.
 import {
-  notifyPlannedWorkoutUpdated, notifyPlannedWorkoutDeleted,
+  notifyPlannedWorkoutUpdated, notifyPlannedWorkoutDeleted, upsertPlannedWorkoutList,
 } from '../utils/activityEventPatches';
 import {
   fetchCalendarActivitiesForPmc,
@@ -126,6 +128,7 @@ export default function WorkoutPlannerPage() {
   // and drop the drag-only template sidebar (HTML5 DnD doesn't work on touch).
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
   const stickyRef = useRef(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [dayScrollMargin, setDayScrollMargin] = useState(88);
   useEffect(() => {
     const h = () => setIsMobile(window.innerWidth < 768);
@@ -158,6 +161,7 @@ export default function WorkoutPlannerPage() {
   const [modal, setModal] = useState(null); // { date, workout? }
   const [activityModal, setActivityModal] = useState(null); // { activity, plannedWorkout } — completed detail
   const [context, setContext] = useState({ ftp: 250, lt1Power: null, lt2Power: null });
+  const [lastTestDate, setLastTestDate] = useState(null);
 
   // Arriving from a lactate test: the library is where the new templates
   // live, and the week they were written onto is the one to land on.
@@ -194,10 +198,12 @@ export default function WorkoutPlannerPage() {
       return;
     }
     const cached = readCalendarActivitiesCache(athleteId);
-    if (cached.length) setCalendarActivities(cached);
+    setCalendarActivities(cached);
+    setHistoryLoading(!cached.length);
     fetchCalendarActivitiesForPmc(api, athleteId)
       .then((acts) => { if (acts.length) setCalendarActivities(acts); })
-      .catch(() => { /* keep cache */ });
+      .catch(() => { /* keep cache */ })
+      .finally(() => setHistoryLoading(false));
   }, [athleteId]);
 
   const rangeStart = useMemo(() => addDays(anchorWeek, -PAST_WEEKS * 7), [anchorWeek]);
@@ -234,7 +240,7 @@ export default function WorkoutPlannerPage() {
     const key = rangeStart.toISOString();
     if (scrolledForRangeRef.current === key) return;
     scrolledForRangeRef.current = key;
-    scrollToToday();
+    if (!wizardOpenRef.current) scrollToToday();
   }, [loading, rangeStart, scrollToToday]);
 
   // The library strip is measured after the first paint. Scroll again once its
@@ -243,7 +249,7 @@ export default function WorkoutPlannerPage() {
   useEffect(() => {
     if (!isMobile || dayScrollMargin <= 88 || scrolledForStripRef.current) return;
     scrolledForStripRef.current = true;
-    scrollToToday();
+    if (!wizardOpenRef.current) scrollToToday();
   }, [isMobile, dayScrollMargin, scrollToToday]);
 
   // ── Load athlete context: latest test thresholds + profile zone ranges ──────
@@ -265,6 +271,7 @@ export default function WorkoutPlannerPage() {
           .filter(t => t.lt2Power || t.ltPower || t.lt2?.power || t.thresholds?.lt2Power || t.ftp)
           .sort((a, b) => new Date(b.date) - new Date(a.date));
         const latestTest = withPower[0];
+        setLastTestDate(tests.map((x) => x?.date).filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0] || null);
 
         // ── Profile zone ranges ───────────────────────────────────────────────
         const pz = profileRes.data?.powerZones || {};
@@ -357,18 +364,65 @@ export default function WorkoutPlannerPage() {
   // ── Draft block ───────────────────────────────────────────────────────────
   // A block is built and reviewed entirely in the browser; nothing reaches the
   // calendar until the athlete commits it. Unfinished drafts survive a reload.
-  const [draft, setDraft] = useState(() => listDrafts()[0] || null);
+  // A draft belongs to the athlete it was built for: a coach who switches to
+  // someone else must not add the first athlete's plan to the second's calendar.
+  const isSelf = String(athleteId || '') === String(user?._id || '');
+  const [draft, setDraft] = useState(() => draftForAthlete(athleteId, isSelf));
+  useEffect(() => {
+    setDraft(draftForAthlete(athleteId, isSelf));
+    setLastCommit(null);
+    setIntakeOpen(false);
+    setRaceWizard(null);
+  }, [athleteId, isSelf]);
   const [committing, setCommitting] = useState(null); // { done, total }
   // What the last commit created, so it can be taken back off the calendar.
   const [lastCommit, setLastCommit] = useState(null); // { draft, ids, at, partial? }
   const [undoing, setUndoing] = useState(false);
 
   const updateDraft = useCallback((next) => {
-    setDraft(next);
-    if (next) saveDraft(next);
-  }, []);
+    const own = next && athleteId && !next.athleteId
+      ? { ...next, athleteId: String(athleteId), id: `${next.id}-${athleteId}` }
+      : next;
+    setDraft(own);
+    if (own) saveDraft(own);
+  }, [athleteId]);
 
   const [intakeOpen, setIntakeOpen] = useState(false);
+  const planRef = useRef(null);
+  const showPlan = useCallback(() => {
+    requestAnimationFrame(() => {
+      const el = planRef.current;
+      if (!el) return;
+      el.style.scrollMarginTop = '96px';
+      el.scrollIntoView({ block: 'start', behavior: 'auto' });
+      // On a phone the strip covers the top, and on the web a site header sits
+      // above it: once it is stuck, its bottom edge says how much is hidden.
+      const strip = stickyRef.current?.getBoundingClientRect();
+      const hidden = strip ? strip.bottom + 8 - el.getBoundingClientRect().top : 0;
+      if (hidden <= 0) return;
+      el.style.scrollMarginTop = `${96 + hidden}px`;
+      el.scrollIntoView({ block: 'start', behavior: 'auto' });
+    });
+  }, []);
+  /** The race-plan wizard: null when closed, else what to open it with. */
+  const [raceWizard, setRaceWizard] = useState(null);
+  // Opening the wizard, or getting a plan out of it, brings it on screen.
+  const wizardOpen = Boolean(raceWizard);
+  // The same goes for "added, take it back": it has to be seen to be used.
+  useEffect(() => { if (lastCommit) showPlan(); }, [lastCommit, showPlan]);
+  const wizardOpenRef = useRef(false);
+  useEffect(() => {
+    if (wizardOpen || wizardOpenRef.current) showPlan();
+    wizardOpenRef.current = wizardOpen;
+  }, [wizardOpen, dayScrollMargin, showPlan]);
+  // "Build a plan for this race" on the dashboard lands here.
+  const wantedRace = location.state?.planRace;
+  useEffect(() => {
+    if (!wantedRace) return;
+    setRaceWizard({ raceId: String(wantedRace) });
+    navigate(location.pathname + location.search, { replace: true, state: {} });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantedRace]);
 
   /**
    * What the athlete has actually been doing, read from the activities the
@@ -418,6 +472,24 @@ export default function WorkoutPlannerPage() {
     setDraft(null);
   }, [draft, tr]);
 
+  /**
+   * What a race plan brings besides its sessions: races typed into the wizard,
+   * and the taper marked on the calendar. The mark is also what tells "Apply
+   * taper" on the race card that this plan already comes down before the race.
+   */
+  const saveRaceExtras = useCallback(async (plan) => {
+    const taper = plan.weeks.filter((w) => w.phase === 'taper');
+    const eve = addDays(new Date(`${plan.race.date}T12:00:00`), -1);
+    const jobs = [
+      ...(plan.newRaces || []).map((race) => createRaceEvent(race, coachAthleteId)),
+      ...(taper.length && toLocalISO(eve) >= taper[0].startDate ? [savePeriod({
+        type: 'Taper', startDate: taper[0].startDate, endDate: toLocalISO(eve), notes: plan.race.name, color: '#d97706',
+      }, coachAthleteId)] : []),
+    ];
+    const results = await Promise.allSettled(jobs);
+    if (results.some((x) => x.status === 'rejected')) addNotification(tr('racePlan.raceNotSaved'), 'warning');
+  }, [coachAthleteId, addNotification, tr]);
+
   const commitDraft = useCallback(async () => {
     if (!draft) return;
     // Structure is attached here rather than in the draft: the preview is about
@@ -436,6 +508,7 @@ export default function WorkoutPlannerPage() {
         created.push(saved);
         setCommitting({ done: created.length, total: payloads.length });
       }
+      if (draft.kind === 'race') await saveRaceExtras(draft);
       setPlanned((prev) => [...prev, ...created]);
       created.forEach(notifyPlannedWorkoutUpdated);
       // Keep what was created, and the draft that produced it, so the whole
@@ -445,7 +518,9 @@ export default function WorkoutPlannerPage() {
       deleteDraft(draft.id);
       setDraft(null);
       addNotification(tr('page.sessionsAdded', { count: created.length }), 'success');
-    } catch {
+    } catch (err) {
+      // Refused for the plan, not broken: the upgrade offer has already opened.
+      if (!created.length && ['PREMIUM_REQUIRED', 'FEATURE_REQUIRES_UPGRADE'].includes(err?.response?.data?.code)) return;
       setPlanned((prev) => [...prev, ...created]);
       created.forEach(notifyPlannedWorkoutUpdated);
       setLastCommit(created.length
@@ -458,7 +533,7 @@ export default function WorkoutPlannerPage() {
     } finally {
       setCommitting(null);
     }
-  }, [draft, coachAthleteId, addNotification, tr]);
+  }, [draft, coachAthleteId, saveRaceExtras, addNotification, tr]);
 
   /**
    * Take the whole block back off the calendar.
@@ -500,22 +575,22 @@ export default function WorkoutPlannerPage() {
     }
   }, [lastCommit, coachAthleteId, addNotification, tr]);
 
+  // Repetitions of a session are written outside this page's own handlers.
+  usePlannedWorkoutEvents(setPlanned);
+
   // ── CRUD handlers ─────────────────────────────────────────────────────────
   const handleSave = async (data) => {
     // A failure is reported by the modal itself, next to its Save button —
     // a Free athlete's refused save says what it needs; a network error says
     // what it was.
-    if (modal.workout?._id) {
-      const updated = await updatePlannedWorkout(modal.workout._id, data, coachAthleteId, { inline: true });
-      setPlanned(prev => prev.map(p => p._id === updated._id ? updated : p));
-      notifyPlannedWorkoutUpdated(updated);
-    } else {
-      const created = await createPlannedWorkout(data, coachAthleteId, { inline: true });
-      setPlanned(prev => [...prev, created]);
-      notifyPlannedWorkoutUpdated(created);
-    }
+    const saved = modal.workout?._id
+      ? await updatePlannedWorkout(modal.workout._id, data, coachAthleteId, { inline: true })
+      : await createPlannedWorkout(data, coachAthleteId, { inline: true });
+    setPlanned(prev => upsertPlannedWorkoutList(prev, saved));
+    notifyPlannedWorkoutUpdated(saved);
     setModal(null);
     addNotification(modal.workout?._id ? tr('page.workoutUpdated') : tr('page.workoutPlanned'), 'success');
+    return saved;
   };
 
   // Drag-and-drop a template onto a day → save it straight away, no modal.
@@ -590,6 +665,32 @@ export default function WorkoutPlannerPage() {
   // ── Render ────────────────────────────────────────────────────────────────
   const today = new Date();
 
+  const weekRow = (ws) => (
+      <div id={`planner-week-${toLocalDateStr(ws)}`} key={ws.toISOString()}>
+      <PlannerWeekRow
+        weekStart={ws}
+        planned={planned}
+        trainings={trainings}
+        prevWeekTrainings={filterItemsForWeek(trainings, addDays(ws, -7))}
+        context={context}
+        user={user}
+        userProfile={userProfile}
+        isMobile={isMobile}
+        today={today}
+        dragOverDay={dragOverDay}
+        setDragOverDay={setDragOverDay}
+        onEdit={(day, pw) => setModal({ date: day, workout: pw })}
+        onDelete={handleDelete}
+        onComplete={handleComplete}
+        onStart={(pw) => navigate(`/workout-execution/${pw._id}${urlAthleteId ? `?athleteId=${urlAthleteId}` : ''}`)}
+        onOpenCompleted={openCompleted}
+        onAddDay={(day) => setModal({ date: day, workout: null })}
+        onDropTemplate={saveTemplateOnDay}
+        scrollMarginTop={isMobile ? dayScrollMargin : 210 /* leaves the planning buttons in view */}
+      />
+      </div>
+    );
+
   return (
     <div className="min-h-full bg-slate-50 flex">
       {/* Left: draggable template library — desktop only (drag-and-drop is a
@@ -651,6 +752,15 @@ export default function WorkoutPlannerPage() {
           </div>
           <WorkoutTemplateLibrary
             variant="strip"
+            action={(
+              <button
+                type="button"
+                onClick={() => { if (!draft && !raceWizard) setRaceWizard({}); showPlan(); }}
+                className="shrink-0 -my-1 py-1 text-xs font-semibold text-primary touch-manipulation"
+              >
+                {tr(draft ? 'racePlan.showDraft' : 'racePlan.open')}
+              </button>
+            )}
             templates={templates}
             setDragOverDay={setDragOverDay}
             onDropOnDay={saveTemplateOnDay}
@@ -758,10 +868,38 @@ export default function WorkoutPlannerPage() {
         </div>
       )}
 
+      {/* Stacked weeks — each row: 7-day grid + right summary column */}
+      {weekStarts.slice(0, PAST_WEEKS).map(weekRow)}
+
+      {/* Right above this week, where the planner opens. At the top of the page
+          it sat a month of past weeks away from anything on screen. */}
+      <div ref={planRef}>
       {/* Draft block — review the whole thing before any of it is created. */}
-      {draft ? (
+      {raceWizard ? (
+        <div className="mb-4">
+          <RacePlanWizard
+            profile={historyProfile}
+            loading={historyLoading}
+            ctl={pmcSeries?.length ? pmcSeries[pmcSeries.length - 1].Fitness : null}
+            athleteId={coachAthleteId}
+            lastTestDate={lastTestDate}
+            initial={raceWizard.initial}
+            initialRaceId={raceWizard.raceId}
+            isMobile={isMobile}
+            onBuild={(built) => {
+              if (draft) deleteDraft(draft.id);
+              setRaceWizard(null);
+              updateDraft(built);
+            }}
+            onStep={showPlan}
+            onCancel={() => setRaceWizard(null)}
+          />
+        </div>
+      ) : draft ? (
         <div className="mb-4">
           <PlanBlockPreview
+            key={draft.createdAt}
+            onEditInputs={draft.inputs ? () => setRaceWizard({ initial: draft.inputs }) : null}
             draft={draft}
             existingPlanned={planned}
             onChange={updateDraft}
@@ -813,41 +951,27 @@ export default function WorkoutPlannerPage() {
           />
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => setIntakeOpen(true)}
-          className="mb-4 w-full rounded-2xl border-2 border-dashed border-gray-200 py-3 text-sm font-semibold text-gray-500 hover:border-primary/40 hover:text-primary transition-colors"
-        >
-          {tr('page.planBlock')}
-        </button>
-      )}
-
-      {/* Stacked weeks — each row: 7-day grid + right summary column */}
-      {weekStarts.map((ws) => (
-        <div id={`planner-week-${toLocalDateStr(ws)}`} key={ws.toISOString()}>
-        <PlannerWeekRow
-          weekStart={ws}
-          planned={planned}
-          trainings={trainings}
-          prevWeekTrainings={filterItemsForWeek(trainings, addDays(ws, -7))}
-          context={context}
-          user={user}
-          userProfile={userProfile}
-          isMobile={isMobile}
-          today={today}
-          dragOverDay={dragOverDay}
-          setDragOverDay={setDragOverDay}
-          onEdit={(day, pw) => setModal({ date: day, workout: pw })}
-          onDelete={handleDelete}
-          onComplete={handleComplete}
-          onStart={(pw) => navigate(`/workout-execution/${pw._id}${urlAthleteId ? `?athleteId=${urlAthleteId}` : ''}`)}
-          onOpenCompleted={openCompleted}
-          onAddDay={(day) => setModal({ date: day, workout: null })}
-          onDropTemplate={saveTemplateOnDay}
-          scrollMarginTop={dayScrollMargin}
-        />
+        <div className="mb-4 grid gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setRaceWizard({})}
+            className="rounded-2xl bg-primary/10 px-4 py-3 text-left hover:bg-primary/15 transition-colors"
+          >
+            <span className="block text-sm font-semibold text-primary">{tr('racePlan.open')}</span>
+            <span className="block text-xs text-gray-500">{tr('racePlan.openHint')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIntakeOpen(true)}
+            className="rounded-2xl border-2 border-dashed border-gray-200 px-4 py-3 text-sm font-semibold text-gray-500 hover:border-primary/40 hover:text-primary transition-colors"
+          >
+            {tr('page.planBlock')}
+          </button>
         </div>
-      ))}
+      )}
+      </div>
+
+      {weekStarts.slice(PAST_WEEKS).map(weekRow)}
 
       {isMobile && (
         <PlannerProgressPanel

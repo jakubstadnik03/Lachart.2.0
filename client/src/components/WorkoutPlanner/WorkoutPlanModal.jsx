@@ -30,6 +30,11 @@ import WorkoutBuilder, {
 import api from '../../services/api';
 import { createWorkoutTemplate, exportPlannedWorkout } from '../../services/workoutPlannerApi';
 import SaveTemplateDialog from './SaveTemplateDialog';
+import PlanWhenFields from './PlanWhenFields';
+import PlanSeriesActions, { usePlanSeries } from './PlanSeriesActions';
+import { applyToFollowing, isPlanRefused, repeatPlan } from '../../services/planSeries';
+import { newSeriesId, planDateKey, repeatDates } from '../../utils/planRepeat';
+import { useNotification } from '../../context/NotificationContext';
 import { useCategories } from '../../context/CategoryContext';
 import { useAuth } from '../../context/AuthProvider';
 import { usePremium } from '../../hooks/usePremium';
@@ -37,6 +42,7 @@ import UpgradeModal from '../UpgradeModal';
 import { trackEvent } from '../../utils/analytics';
 import DailyMetricsCard from '../training/DailyMetricsCard';
 import { plannedDistanceMetres } from '../../utils/plannedWorkoutDistance';
+import { formatStartTime } from '../../utils/planTime';
 import { viewerPaceSuffix } from '../../utils/viewerUnits';
 import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
@@ -594,12 +600,19 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
   const [title, setTitle]         = useState(workout?.title || '');
   // The day the plan goes on. Opened from a day it is that day; opened from
   // the library it is today — and either way it can be changed here.
-  const [planDate, setPlanDate]   = useState(() => toLocalISO(date));
+  // An existing plan carries its own day; `date` is that day read through the
+  // local clock, which west of Greenwich is the one before.
+  const openedDay = workout?._id ? planDateKey(workout.date) : toLocalISO(date);
+  const [planDate, setPlanDate]   = useState(openedDay);
   // "" means "that day, no particular hour" — which the calendar feed turns
   // into a midnight block the athlete can drag, rather than an all-day banner
   // that cannot be moved to an hour at all.
   const [planTime, setPlanTime]   = useState(() => workout?.startTime || '');
-  useEffect(() => { setPlanDate(toLocalISO(date)); }, [date]);
+  const [repeat, setRepeat]       = useState({ every: 0, until: '' });
+  const series = usePlanSeries(workout);
+  const [applyAll, setApplyAll]   = useState(false);
+  const { addNotification } = useNotification();
+  useEffect(() => { setPlanDate(openedDay); }, [openedDay]);
   const planDateObj = (() => { const d = new Date(`${planDate}T12:00:00`); return isNaN(d.getTime()) ? date : d; })();
   const [desc, setDesc]           = useState(workout?.description || '');
   // The coach's notes grow to fit what is in them.
@@ -698,6 +711,13 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
     setStep('build');
   };
 
+  const showSeriesResult = (kind, res) => {
+    if (!res) return;
+    if (res.refused) addNotification(tr('modal.premiumRequired'), 'error');
+    else if (res.failed) addNotification(tr('when.partly', { done: res.done, count: res.done + res.failed }), 'error');
+    else addNotification(tr(`when.done_${kind}`, { count: res.done }), 'success');
+  };
+
   const handleSave = async () => {
     if (!title.trim()) return;
     setSaving(true);
@@ -714,14 +734,18 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
       steps: savedSteps, context: effContext, sport,
       typedTss: tss, typedDurationSecs: parseDurStr(plannedDurStr),
     });
+    const dates = repeatDates(planDate, repeat.every, repeat.until);
+    const seriesId = workout?.seriesId || (dates.length ? newSeriesId() : undefined);
+    let saved;
     try {
-      await onSave({
+      saved = await onSave({
         date: planDate,
         startTime: planTime || null,
+        ...(seriesId ? { seriesId } : {}),
         sport,
         title: title.trim(),
         description: desc,
-        comment: comment.trim() || undefined,
+        comment: comment.trim(),
         targetTss:       totals.tss,
         steps:           savedSteps,
         category:        category || null,
@@ -734,8 +758,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
         isLactateTest:   sport === 'lactate' || undefined,
       });
     } catch (err) {
-      const code = err?.response?.data?.code;
-      const refused = err?.response?.status === 403 && (code === 'PREMIUM_REQUIRED' || code === 'FEATURE_REQUIRES_UPGRADE');
+      const refused = isPlanRefused(err);
       setSaveError(refused
         ? { text: tr('modal.premiumRequired'), upgrade: true }
         : { text: err?.response?.data?.error || err?.message || tr('modal.saveFailed') });
@@ -746,6 +769,17 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
       return;
     }
     setSaving(false);
+    // The session itself is saved; its repetitions follow on their own. The
+    // window does not wait for them — a dozen writes would hold it open — so
+    // the outcome is a notification.
+    if (saved?._id) {
+      if (applyAll && series.following.length) {
+        applyToFollowing(saved, series.following).then((res) => showSeriesResult('apply', res)).catch(() => {});
+      }
+      if (dates.length) {
+        repeatPlan(saved, dates, seriesId).then((res) => showSeriesResult('repeat', res)).catch(() => {});
+      }
+    }
     // Show in-app notification for lactate test
     if (sport === 'lactate') {
       setLactateSaved(true);
@@ -870,25 +904,10 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
             )}
             <div className="min-w-0">
               {step === 'build' ? (
-                <label className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium cursor-pointer">
-                  <span>{planDateObj.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-                  <input
-                    type="date"
-                    value={planDate}
-                    onChange={(e) => { if (e.target.value) setPlanDate(e.target.value); }}
-                    aria-label={tr('modal.plannedFor')}
-                    className="text-[11px] text-primary font-semibold bg-transparent border-0 p-0 cursor-pointer outline-none w-[112px]"
-                  />
-                  <span className="text-slate-300">·</span>
-                  <input
-                    type="time"
-                    value={planTime}
-                    onChange={(e) => setPlanTime(e.target.value)}
-                    aria-label={tr('modal.startTimeAria')}
-                    title={tr('modal.startTimeTitle')}
-                    className="text-[11px] text-primary font-semibold bg-transparent border-0 p-0 cursor-pointer outline-none w-[62px]"
-                  />
-                </label>
+                <p className="text-[11px] text-slate-400 font-medium">
+                  {planDateObj.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}
+                  {planTime ? ` · ${formatStartTime({ startTime: planTime })}` : ''}
+                </p>
               ) : (
                 <p className="text-[11px] text-slate-400 font-medium">
                   {date.toLocaleDateString(getLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -1078,6 +1097,26 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                 {titleMissing && (
                   <p className="mt-1.5 text-xs font-medium text-red-500" role="alert">{tr('modal.titleMissing')}</p>
                 )}
+              </div>
+
+              {/* ── Day, hour, repetition ── */}
+              <div className="px-5 pb-3">
+                <PlanWhenFields
+                  date={planDate}
+                  onDate={setPlanDate}
+                  time={planTime}
+                  onTime={setPlanTime}
+                  repeat={repeat}
+                  onRepeat={setRepeat}
+                >
+                  <PlanSeriesActions
+                    plan={workout}
+                    series={series}
+                    apply={applyAll}
+                    onApplyChange={setApplyAll}
+                    onResult={showSeriesResult}
+                  />
+                </PlanWhenFields>
               </div>
 
               {/* ── Sport + planned stats row ── */}
@@ -1518,7 +1557,7 @@ export default function WorkoutPlanModal({ date, workout, onSave, onDelete, onCl
                       if (title.trim()) {
                         setSaving(true);
                         await onSave({
-                          _id: workout._id, date, startTime: planTime || null,
+                          _id: workout._id, date: planDate, startTime: planTime || null,
                           sport, title: title.trim(),
                           description: desc, targetTss: Number(tss) || 0,
                           steps, category: category || null,

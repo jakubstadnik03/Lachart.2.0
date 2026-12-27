@@ -12,6 +12,7 @@ import UpgradeModal from '../components/UpgradeModal';
 import { getZoneHistory, updateUserProfile } from '../services/api';
 import { getPlannedWorkouts, createPlannedWorkout, updatePlannedWorkout, deletePlannedWorkout, getDayPlans, setDayPlan as apiSetDayPlan, deleteDayPlan as apiDeleteDayPlan, getPeriods } from '../services/workoutPlannerApi';
 import { upsertPlannedWorkoutList } from '../utils/activityEventPatches';
+import { usePlannedWorkoutEvents } from '../hooks/usePlannedWorkoutEvents';
 import { usePremium } from '../hooks/usePremium';
 import { useAuth } from '../context/AuthProvider';
 import { useAthleteSelection } from '../context/AthleteSelectionContext';
@@ -511,15 +512,15 @@ const [selectedTitle, setSelectedTitle] = useState(null);
 
   const handleProfilePlanSave = useCallback(async (data) => {
     // Errors reach the modal, which reports them next to its Save button.
-    if (planModal?.workout?._id) {
-      const updated = await updatePlannedWorkout(planModal.workout._id, data, viewedAthleteId, { inline: true });
-      setPlannedWorkouts(prev => prev.map(p => p._id === updated._id ? updated : p));
-    } else {
-      const created = await createPlannedWorkout(data, viewedAthleteId, { inline: true });
-      setPlannedWorkouts(prev => [...prev, created]);
-    }
+    const saved = planModal?.workout?._id
+      ? await updatePlannedWorkout(planModal.workout._id, data, viewedAthleteId, { inline: true })
+      : await createPlannedWorkout(data, viewedAthleteId, { inline: true });
+    setPlannedWorkouts(prev => upsertPlannedWorkoutList(prev, saved));
     setPlanModal(null);
+    return saved;
   }, [planModal, viewedAthleteId]);
+  // Repetitions of a session are written outside this page's own handlers.
+  usePlannedWorkoutEvents(setPlannedWorkouts);
 
   const handleProfilePlanDelete = useCallback(async (pw) => {
     if (!window.confirm(tr('confirmDeletePlan'))) return;
@@ -532,7 +533,7 @@ const [selectedTitle, setSelectedTitle] = useState(null);
 
   const handleProfileCopyPlan = useCallback(async (pw, newDateStr) => {
     try {
-      const { _id, status, executionData, ...rest } = pw;
+      const { _id, status, executionData, seriesId, ...rest } = pw;
       const created = await createPlannedWorkout({ ...rest, date: newDateStr, status: 'planned' }, viewedAthleteId);
       setPlannedWorkouts(prev => [...prev, created]);
     } catch (_) {}
