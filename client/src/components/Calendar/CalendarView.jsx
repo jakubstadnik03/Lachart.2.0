@@ -64,6 +64,7 @@ import { resolveAvgPace, avgSpeedFrom } from '../../utils/activityAvgPace';
 import { distinctiveTitleTokens, isGenericTitle } from '../../utils/compareSimilarity';
 import { buildStructureTitle } from '../../utils/workoutStructureTitle';
 import { titleSuggestions } from '../../utils/titleSuggestions';
+import { dayUnderHeader, listDays, listStartFor, monthKey } from '../../utils/mobileCalendarList';
 import { lapsToTemplateSteps, suggestDifficulty, templateSportOf, TEMPLATE_DIFFICULTIES } from '../../utils/lapsToTemplateSteps';
 import SaveTemplateDialog from '../WorkoutPlanner/SaveTemplateDialog';
 import { createWorkoutTemplate } from '../../services/workoutPlannerApi';
@@ -256,18 +257,14 @@ function addMonths(date, n) {
 function isSameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
 
 /** Month grid with only the weeks that contain days from `anchorDate`'s month (4–6 rows, never a trailing all-grey week). */
-function getCompactMonthDays(anchorDate, { skipLeadingWeek = false } = {}) {
+function getCompactMonthDays(anchorDate) {
   const monthEnd = endOfMonth(anchorDate);
   let weekStart = startOfWeek(startOfMonth(anchorDate));
   const result = [];
-  let isFirstWeek = true;
   while (true) {
-    if (!(skipLeadingWeek && isFirstWeek)) {
-      for (let i = 0; i < 7; i++) result.push(addDays(weekStart, i));
-    }
+    for (let i = 0; i < 7; i++) result.push(addDays(weekStart, i));
     if (addDays(weekStart, 6) >= monthEnd) break;
     weekStart = addDays(weekStart, 7);
-    isFirstWeek = false;
   }
   return result;
 }
@@ -8579,6 +8576,12 @@ export default function CalendarView({
   const monthSentinelTopRef = useRef(null);
   const miniCalScrollRef = useRef(null);
   const miniCalScrollLockRef = useRef(false);
+  const miniCalGestureRef = useRef(false); // a finger moved the grid since it was last centred
+  // The day the list was sent to ('' = the top of the list, 'week:<Monday>' =
+  // that week's summary). It is held there while sessions load in above it,
+  // until the reader touches the screen.
+  const pinnedDayRef = useRef(null);
+  const [scrolledList, setScrolledList] = useState(null); // see listStartFor
   const miniCalCenterPanelRef = useRef(null);
   const [miniCalPanelHeight, setMiniCalPanelHeight] = useState(0);
   const miniCalScrollTimerRef = useRef(null);
@@ -8952,66 +8955,78 @@ export default function CalendarView({
     }
     const scrollTarget = (scrollEl && scrollEl !== document.documentElement) ? scrollEl : window;
 
-    const restoreScrollToDay = (dayKey) => {
-      const el = dayRefs.current[dayKey];
-      if (!el) return;
-      const headerEl = mobileStickyHeaderRef.current;
-      const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 0;
-      const offset = el.getBoundingClientRect().top - headerBottom - 12;
-      let s = el.parentElement;
-      while (s && s !== document.documentElement) {
-        const cs = getComputedStyle(s);
-        if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') {
-          s.scrollBy({ top: offset, behavior: 'auto' });
-          return;
-        }
-        s = s.parentElement;
-      }
-      window.scrollBy({ top: offset, behavior: 'auto' });
-    };
-
     const onScroll = () => {
-      if (isAutoScrollingRef.current) return;
-      // Use the sticky header's bottom as a viewport-fixed reference point.
-      // As the user scrolls, headerBottom stays constant but each day's top changes.
-      const headerEl = mobileStickyHeaderRef.current;
-      const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 0;
-      let best = null;
-      let bestScore = Infinity;
-      Object.entries(dayRefs.current).forEach(([key, el]) => {
-        if (!el) return;
-        const elTop = el.getBoundingClientRect().top;
-        // Consider days whose top is at or below the sticky header
-        if (elTop <= headerBottom + 16) {
-          const score = Math.abs(elTop - headerBottom);
-          if (score < bestScore) { bestScore = score; best = key; }
-        }
-      });
-      if (best && best !== selectedMobileDayRef.current) {
-        setSelectedMobileDay(best);
-        const bestD = new Date(`${best}T12:00:00`);
-        if (!Number.isNaN(bestD.getTime())) {
-          const anchorMonthStart = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1);
-          const bestMonthStart = new Date(bestD.getFullYear(), bestD.getMonth(), 1);
-          const nextMonthStart = addMonths(anchorMonthStart, 1);
-          if (
-            bestMonthStart.getTime() === nextMonthStart.getTime()
-            && bestMonthStart.getTime() !== anchorMonthStart.getTime()
-          ) {
-            isAutoScrollingRef.current = true;
-            setAnchorDate(bestMonthStart);
-            requestAnimationFrame(() => {
-              restoreScrollToDay(best);
-              setTimeout(() => { isAutoScrollingRef.current = false; }, 500);
-            });
-          }
-        }
-      }
+      if (isAutoScrollingRef.current || pinnedDayRef.current != null) return;
+      // The sticky header's bottom stays put while each day's top moves.
+      const headerBottom = mobileStickyHeaderRef.current?.getBoundingClientRect().bottom || 0;
+      const best = dayUnderHeader(
+        Object.entries(dayRefs.current).filter(([, el]) => el).map(([key, el]) => [key, el.getBoundingClientRect().top]),
+        headerBottom,
+      );
+      if (!best || best === selectedMobileDayRef.current) return;
+      selectedMobileDayRef.current = best;
+      setSelectedMobileDay(best);
+      const [y, m] = best.split('-').map(Number);
+      const month = new Date(y, m - 1, 1);
+      if (monthKey(month) === monthKey(anchorDate)) return;
+      // Same start, so nothing above the reader goes away.
+      setScrolledList({ start: listStartFor(anchorDate, scrolledList), month: monthKey(month) });
+      setAnchorDate(month);
     };
 
     scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     return () => scrollTarget.removeEventListener('scroll', onScroll);
-  }, [isMobile, mobileTab, anchorDate]);
+  }, [isMobile, mobileTab, anchorDate, scrolledList]);
+
+  // Put the pinned day (or the top of the list) right under the header.
+  const alignPinnedDay = useCallback(() => {
+    const pin = pinnedDayRef.current;
+    if (pin == null) return;
+    let el = dayRefs.current[pin];
+    if (pin === '') el = dayListRef.current;
+    else if (pin.startsWith('week:')) el = weekSummaryRefs.current[pin.slice(5)];
+    if (!el) return;
+    const headerBottom = mobileStickyHeaderRef.current?.getBoundingClientRect().bottom || 0;
+    const offset = el.getBoundingClientRect().top - headerBottom - (pin === '' ? 0 : 12);
+    if (Math.abs(offset) < 1) return;
+    let s = el.parentElement;
+    while (s && s !== document.documentElement) {
+      const { overflowY } = getComputedStyle(s);
+      if (overflowY === 'auto' || overflowY === 'scroll') break;
+      s = s.parentElement;
+    }
+    (s && s !== document.documentElement ? s : window).scrollBy({ top: offset, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile || mobileTab !== 'calendar') return undefined;
+    const release = () => { pinnedDayRef.current = null; };
+    const events = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
+    events.forEach((name) => window.addEventListener(name, release, { capture: true, passive: true }));
+    const listEl = dayListRef.current;
+    const ro = listEl && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => { if (!isAutoScrollingRef.current) alignPinnedDay(); })
+      : null;
+    if (ro) ro.observe(listEl);
+    return () => {
+      events.forEach((name) => window.removeEventListener(name, release, { capture: true }));
+      ro?.disconnect();
+    };
+  }, [isMobile, mobileTab, alignPinnedDay]);
+
+  // A month picked by hand opens at its first day; one reached by scrolling
+  // leaves the list where the reader has it.
+  const listMonthRef = useRef(monthKey(safeDate(anchorDate)));
+  useLayoutEffect(() => {
+    const month = monthKey(safeDate(anchorDate));
+    if (listMonthRef.current === month) return;
+    listMonthRef.current = month;
+    if (scrolledList?.month === month) return;
+    if (scrolledList) setScrolledList(null);
+    if (!isMobile || mobileTab !== 'calendar' || pinnedDayRef.current != null) return;
+    pinnedDayRef.current = '';
+    alignPinnedDay();
+  }, [anchorDate, scrolledList, isMobile, mobileTab, alignPinnedDay]);
 
   // Scroll-to-bottom/top → advance to next/prev month using IntersectionObserver
   useEffect(() => {
@@ -9086,18 +9101,19 @@ export default function CalendarView({
     setSelectedMobileDay(todayKey);
     setShowMiniCal(true);
     isAutoScrollingRef.current = true;
+    pinnedDayRef.current = todayKey;
     const tryScroll = (attempt = 0) => {
       const el = dayRefs.current[todayKey];
       if (el) {
         scrollToEl(el);
-        setTimeout(() => { isAutoScrollingRef.current = false; }, 700);
+        setTimeout(() => { isAutoScrollingRef.current = false; alignPinnedDay(); }, 700);
         return;
       }
       if (attempt < 15) setTimeout(() => tryScroll(attempt + 1), 60);
       else isAutoScrollingRef.current = false;
     };
     requestAnimationFrame(() => tryScroll());
-  }, [scrollToEl]);
+  }, [scrollToEl, alignPinnedDay]);
 
   // Load the profile whose thresholds score these sessions (FTP, threshold
   // pace, swim LT2). In coach view that is the ATHLETE's profile: it always
@@ -9241,8 +9257,13 @@ export default function CalendarView({
   // Auto-expand the day containing the selected activity AND scroll it
   // into view (used when navigating from the dashboard's "open in calendar"
   // button so the user sees their activity without scrolling manually).
+  // Once per activity: every sync hands over a new list of sessions, and each
+  // one used to drag the calendar back to the selected session.
+  const scrolledToSelectedRef = useRef(null);
   useEffect(() => {
-    if (effectiveSelectedId && activities.length > 0) {
+    if (!effectiveSelectedId) { scrolledToSelectedRef.current = null; return; }
+    if (scrolledToSelectedRef.current === String(effectiveSelectedId)) return;
+    if (activities.length > 0) {
       const selectedActivity = activities.find(a => {
         const id = a.id || a._id;
         return String(id) === String(effectiveSelectedId);
@@ -9251,6 +9272,8 @@ export default function CalendarView({
         const activityDate = new Date(selectedActivity.date || selectedActivity.timestamp || selectedActivity.startDate || Date.now());
         const dateKey = getLocalDateString(activityDate);
         setExpandedDays(prev => new Set([...prev, dateKey]));
+        scrolledToSelectedRef.current = String(effectiveSelectedId);
+        pinnedDayRef.current = null;
         // Defer to next paint so the day cell is mounted/expanded
         requestAnimationFrame(() => {
           const el = dayRefs.current[dateKey];
@@ -9405,8 +9428,8 @@ export default function CalendarView({
     }
   };
 
-  const renderMobileMiniCalMonth = (monthDate, variant = 'calendar', skipLeadingWeek = false) => {
-    const gridDays = getCompactMonthDays(monthDate, { skipLeadingWeek });
+  const renderMobileMiniCalMonth = (monthDate, variant = 'calendar') => {
+    const gridDays = getCompactMonthDays(monthDate);
     const monthIdx = monthDate.getMonth();
     const monthYear = monthDate.getFullYear();
     const dotColors = { run: '#f97316', bike: '#3b82f6', swim: '#06b6d4', elliptical: '#a855f7', other: '#8b5cf6' };
@@ -9443,6 +9466,7 @@ export default function CalendarView({
                   setMobileTab('calendar');
                   setShowMiniCal(true);
                   isAutoScrollingRef.current = true;
+                  pinnedDayRef.current = key;
                   setTimeout(() => {
                     const el = dayRefs.current[key];
                     if (el) scrollToEl(el);
@@ -9455,6 +9479,7 @@ export default function CalendarView({
                 }
                 setSelectedMobileDay(key);
                 isAutoScrollingRef.current = true;
+                pinnedDayRef.current = isSunday && weekSummaryRefs.current[weekKey] ? `week:${weekKey}` : key;
                 setTimeout(() => {
                   const targetEl = (isSunday && weekSummaryRefs.current[weekKey])
                     ? weekSummaryRefs.current[weekKey]
@@ -9624,22 +9649,14 @@ export default function CalendarView({
     return getCompactMonthDays(anchorDate);
   }, [view, anchorDate, isMobile]);
 
-  // Mobile day list: current month + full next month so the user can keep
-  // scrolling into July while June is still the header month (header syncs via scroll spy).
+  // Mobile day list: up to the end of the month after the header's, so there is
+  // always more to scroll into (the header follows via the scroll spy).
   const mobileCalendarListDays = useMemo(() => {
     if (!isMobile) {
       return days.filter((d) => d.getMonth() === anchorDate.getMonth());
     }
-    const start = startOfMonth(anchorDate);
-    const end = endOfMonth(addMonths(anchorDate, 1));
-    const result = [];
-    let d = new Date(start);
-    while (d <= end) {
-      result.push(new Date(d));
-      d = addDays(d, 1);
-    }
-    return result;
-  }, [anchorDate, isMobile, days]);
+    return listDays(listStartFor(anchorDate, scrolledList), anchorDate);
+  }, [anchorDate, scrolledList, isMobile, days]);
 
   // Fullscreen: 16 weeks starting 2 weeks before anchor
   const fullscreenWeeks = useMemo(() => {
@@ -9725,24 +9742,35 @@ export default function CalendarView({
     if (center) setMiniCalPanelHeight(center.offsetHeight);
     if (!el?.children?.[0]) return;
     miniCalScrollLockRef.current = true;
+    miniCalGestureRef.current = false;
+    // Snapping and momentum both pull the grid back to the month it was on, so
+    // they are off while it is centred.
+    el.style.scrollSnapType = 'none';
+    el.style.overflowY = 'hidden';
     el.scrollTop = el.children[0].offsetHeight;
-    requestAnimationFrame(() => { miniCalScrollLockRef.current = false; });
+    requestAnimationFrame(() => {
+      el.style.scrollSnapType = 'y mandatory';
+      el.style.overflowY = '';
+      miniCalScrollLockRef.current = false;
+    });
   }, [anchorDate, isMobile, mobileTab, showMiniCal, showMiniCalCharts]);
 
+  // Only a finger (or wheel) on the grid changes the month: the grid also
+  // scrolls when it is re-centred, and that used to count as a swipe back.
   const handleMiniCalScroll = useCallback(() => {
-    if (miniCalScrollLockRef.current) return;
+    if (miniCalScrollLockRef.current || !miniCalGestureRef.current) return;
     const el = miniCalScrollRef.current;
     if (!el || el.children.length < 3) return;
     if (miniCalScrollTimerRef.current) clearTimeout(miniCalScrollTimerRef.current);
     miniCalScrollTimerRef.current = setTimeout(() => {
-      if (miniCalScrollLockRef.current) return;
+      if (miniCalScrollLockRef.current || !miniCalGestureRef.current) return;
       const prevH = el.children[0].offsetHeight;
       const curH = el.children[1].offsetHeight;
       const st = el.scrollTop;
       if (st <= 12) {
         setDirection(-1);
         setAnchorDate((d) => addMonths(d, -1));
-      } else if (st >= prevH + curH - 12) {
+      } else if (st > prevH + 12 && st >= Math.min(prevH + curH, el.scrollHeight - el.clientHeight) - 12) {
         setDirection(1);
         setAnchorDate((d) => addMonths(d, 1));
       }
@@ -10192,13 +10220,14 @@ export default function CalendarView({
                   <div
                     ref={miniCalScrollRef}
                     onScroll={handleMiniCalScroll}
-                    onTouchStart={handleCalSwipeStart}
+                    onWheel={() => { miniCalGestureRef.current = true; }}
+                    onTouchStart={(e) => { miniCalGestureRef.current = true; handleCalSwipeStart(e); }}
                     onTouchEnd={handleCalSwipeEnd}
                     className="overflow-y-auto overscroll-contain touch-pan-y"
                     style={{
                       maxHeight: miniCalPanelHeight > 0
-                        ? `${miniCalPanelHeight + 38}px`
-                        : `${(miniCalViewportRows + 1) * 38 + 4}px`,
+                        ? `${miniCalPanelHeight}px`
+                        : `${miniCalViewportRows * 38 + 4}px`,
                       scrollSnapType: 'y mandatory',
                       WebkitOverflowScrolling: 'touch',
                     }}
@@ -10209,7 +10238,7 @@ export default function CalendarView({
                         ref={i === 1 ? miniCalCenterPanelRef : undefined}
                         className="snap-start snap-always"
                       >
-                        {renderMobileMiniCalMonth(monthDate, 'calendar', i > 0)}
+                        {renderMobileMiniCalMonth(monthDate, 'calendar')}
                       </div>
                     ))}
                   </div>
@@ -10257,13 +10286,14 @@ export default function CalendarView({
                   <div
                     ref={miniCalScrollRef}
                     onScroll={handleMiniCalScroll}
-                    onTouchStart={handleCalSwipeStart}
+                    onWheel={() => { miniCalGestureRef.current = true; }}
+                    onTouchStart={(e) => { miniCalGestureRef.current = true; handleCalSwipeStart(e); }}
                     onTouchEnd={handleCalSwipeEnd}
                     className="overflow-y-auto overscroll-contain touch-pan-y"
                     style={{
                       maxHeight: miniCalPanelHeight > 0
-                        ? `${miniCalPanelHeight + 38}px`
-                        : `${(miniCalViewportRows + 1) * 38 + 4}px`,
+                        ? `${miniCalPanelHeight}px`
+                        : `${miniCalViewportRows * 38 + 4}px`,
                       scrollSnapType: 'y mandatory',
                       WebkitOverflowScrolling: 'touch',
                     }}
@@ -10274,7 +10304,7 @@ export default function CalendarView({
                         ref={i === 1 ? miniCalCenterPanelRef : undefined}
                         className="snap-start snap-always"
                       >
-                        {renderMobileMiniCalMonth(monthDate, 'charts', i > 0)}
+                        {renderMobileMiniCalMonth(monthDate, 'charts')}
                       </div>
                     ))}
                   </div>
