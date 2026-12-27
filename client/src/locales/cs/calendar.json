@@ -35,6 +35,7 @@
     "noConflicts": "Bez kolizí."
   },
   "race": {
+    "buildPlan": "Sestavit plán na tento závod",
     "feeling": {
       "great": "Skvěle",
       "good": "Dobře",

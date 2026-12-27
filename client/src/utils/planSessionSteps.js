@@ -12,6 +12,7 @@
  * threshold-relative targets that scale to each athlete's own numbers.
  */
 import { buildPresetSteps } from '../components/WorkoutPlanner/WorkoutBuilder';
+import { buildRaceSteps } from './raceSessionSets';
 
 /** Which preset says what each generated session meant. */
 const PRESET_BY_SESSION = {
@@ -152,6 +153,13 @@ export function buildSessionSteps(session) {
  */
 export function attachStepsToPlannedWorkouts(plannedWorkouts) {
   return (Array.isArray(plannedWorkouts) ? plannedWorkouts : []).map((p) => {
+    if (p?.racePlan) {
+      // Sized when the plan was built, so the durations already agree.
+      const { racePlan, key, level, step, ...row } = p;
+      if (key === 'test') return { ...row, isLactateTest: true };
+      const steps = buildRaceSteps(p);
+      return steps ? { ...row, steps } : row;
+    }
     const built = buildSessionSteps(p);
     if (!built) return p;
     return {

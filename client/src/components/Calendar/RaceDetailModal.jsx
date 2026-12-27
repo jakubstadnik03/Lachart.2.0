@@ -4,6 +4,7 @@
  */
 import React, { useMemo, useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { XMarkIcon, PencilIcon, TrashIcon, FlagIcon, ArrowTrendingUpIcon } from '@heroicons/react/24/outline';
 import {
   ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -24,6 +25,9 @@ import { submitRaceFeedback } from '../../services/api';
 import { completedSecs } from '../../utils/completedSessionStats';
 import { useTranslation } from '../../i18n';
 import { getLocale } from '../../i18n/format';
+
+/** Closer than this there is no plan to build, only a taper. */
+const PLAN_FROM_DAYS = 21;
 
 const FEELING_OPTIONS = [
   { id: 'great', labelKey: 'race.feeling.great', emoji: '🔥' },
@@ -97,6 +101,7 @@ export default function RaceDetailModal({
   onFeedbackSaved = null,
 }) {
   const { t } = useTranslation('calendar');
+  const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
 
   // ── Post-race reflection: local override + inline edit form ──────────────
@@ -905,6 +910,20 @@ export default function RaceDetailModal({
         )}
 
         <div className="px-5 py-3 border-t border-gray-100 shrink-0 flex flex-col gap-2">
+          {editable && !editing && daysUntil >= PLAN_FROM_DAYS && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose?.();
+                navigate(isOwnRace ? '/workout-planner' : `/workout-planner?athleteId=${race.athleteId}`, { state: { planRace: race._id } });
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              className="w-full py-2.5 rounded-xl bg-primary text-white text-sm font-semibold"
+              style={{ touchAction: 'manipulation' }}
+            >
+              {t('race.buildPlan')}
+            </button>
+          )}
           {editable && !editing && onSave && (
             <button
               type="button"

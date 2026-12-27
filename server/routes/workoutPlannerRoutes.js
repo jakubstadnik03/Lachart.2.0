@@ -301,7 +301,7 @@ router.post('/planned', verifyToken, requirePlanWorkouts, async (req, res) => {
     const { athleteId } = await resolveAthleteId(req);
     const { date, startTime, sport, title, description, templateId, steps,
             coachNotes, comment, targetTss,
-            plannedDuration, plannedDistance, isLactateTest, category } = req.body;
+            plannedDuration, plannedDistance, isLactateTest, category, seriesId } = req.body;
 
     if (!date || !sport || !title) {
       return res.status(400).json({ error: 'date, sport and title are required' });
@@ -324,6 +324,7 @@ router.post('/planned', verifyToken, requirePlanWorkouts, async (req, res) => {
       createdBy: String(req.user.userId),
       date: new Date(date),
       startTime: normalizeStartTime(startTime),
+      seriesId: seriesId ? String(seriesId) : null,
       dayOrder,
       sport: normalizedSport, title, description,
       templateId: templateId || null,
@@ -369,7 +370,7 @@ router.put('/planned/:id', verifyToken, requirePlanWorkoutsUnlessProgress, async
     const previousDate = pw.date ? new Date(pw.date) : null;
     const coachEditing = String(req.user.userId) !== String(athleteId);
 
-    const fields = ['date','startTime','sport','title','description','steps','status',
+    const fields = ['date','startTime','seriesId','sport','title','description','steps','status',
                     'completedTrainingId','unpaired','coachNotes','comment','targetTss',
                     'plannedDuration','plannedDistance','isLactateTest','category',
                     'executionData','fitTrainingId','stravaActivityId','dayOrder'];

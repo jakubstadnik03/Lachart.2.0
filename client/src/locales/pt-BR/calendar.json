@@ -33,6 +33,7 @@
     "noConflicts": "Sem conflitos."
   },
   "race": {
+    "buildPlan": "Criar um plano para esta prova",
     "feeling": {
       "great": "Ótimo",
       "good": "Bom",

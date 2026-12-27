@@ -51,7 +51,9 @@ function buildTaperPlan(workouts, raceDate, fromDate = new Date()) {
     const d = startOfUtcDay(pw.date);
     if (d < today || d >= raceDay) continue;
 
-    const daysUntil = daysBetweenUtc(today, d);
+    // Days from the session to the RACE. Counted from today, this cut tomorrow
+    // in half and left the last week before the race at full load.
+    const daysUntil = daysBetweenUtc(d, raceDay);
     const factor = taperFactorForDaysUntil(daysUntil);
     if (factor >= 0.999) continue;
 
@@ -102,7 +104,22 @@ function taperPeriodDates(raceDate) {
   };
 }
 
+/**
+ * Is the plan already tapered for this race? Both applying the taper and
+ * building a race plan mark it with a Taper period named after the race;
+ * scaling a second time would cut sessions that are already short.
+ */
+function hasTaperFor(race, periods) {
+  const day = startOfUtcDay(race.date).getTime();
+  return (periods || []).some((p) => {
+    if (p?.type !== 'Taper' || String(p.notes || '').trim() !== String(race.name || '').trim()) return false;
+    const gap = (day - startOfUtcDay(p.endDate).getTime()) / 86400000;
+    return gap >= 0 && gap <= 7;
+  });
+}
+
 module.exports = {
+  hasTaperFor,
   taperFactorForDaysUntil,
   buildTaperPlan,
   taperPeriodDates,

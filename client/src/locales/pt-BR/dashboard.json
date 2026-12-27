@@ -147,6 +147,7 @@
       "summary_one": "{{count}} treino · {{before}} → {{after}} TSS",
       "summary_other": "{{count}} treinos · {{before}} → {{after}} TSS",
       "period": "+ Período de polimento ({{start}} – {{end}})",
+      "already": "Este plano já inclui o polimento antes da prova.",
       "reschedule": "Reprogramar",
       "nothing": "Não há treinos planejados para ajustar — adicione treinos ao calendário."
     },

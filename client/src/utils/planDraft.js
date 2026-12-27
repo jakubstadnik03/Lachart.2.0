@@ -397,6 +397,9 @@ export function draftToPlannedWorkouts(draft) {
         // needs it to know that "Threshold 3x10min" is a run threshold set
         // rather than a title to match against.
         key: s.key,
+        // A race plan's sets depend on the athlete's level and the week.
+        ...(s.level ? { level: s.level, step: s.step } : {}),
+        ...(draft.kind === 'race' ? { racePlan: true } : {}),
       });
     }
   }
@@ -469,6 +472,14 @@ export function listDrafts() {
   } catch {
     return [];
   }
+}
+
+/**
+ * The unfinished draft of one athlete. Drafts saved before they carried an
+ * athlete are shown only to someone planning for themselves.
+ */
+export function draftForAthlete(athleteId, isSelf = true) {
+  return listDrafts().find((d) => (d?.athleteId ? String(d.athleteId) === String(athleteId) : isSelf)) || null;
 }
 
 export function saveDraft(draft) {

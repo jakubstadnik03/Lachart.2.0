@@ -33,6 +33,7 @@
     "noConflicts": "No conflicts."
   },
   "race": {
+    "buildPlan": "Build a plan for this race",
     "feeling": {
       "great": "Great",
       "good": "Good",

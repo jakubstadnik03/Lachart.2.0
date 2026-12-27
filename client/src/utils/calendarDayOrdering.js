@@ -2,6 +2,7 @@ import { resolveSportKey, gymKind } from './sportKey';
 import { getActivityAppId } from './activityEventPatches';
 import { completedSecs } from './completedSessionStats';
 import { plannedWorkoutDurationSecs } from './plannedDuration';
+import { startMinutes } from './planTime';
 
 const INTEGRATION_ACTIVITY_TYPES = new Set([
   'strava', 'garmin', 'fit', 'regular', 'training', 'apple_health',
@@ -61,6 +62,9 @@ function plannedStackSortTime(pw, fallbackIndex = 0) {
  */
 export function dayItemDisplaySortTime(item, fallbackIndex = 0) {
   if (item?.act) return activitySortTime(item.act);
+  // Already ranked by sortPlannedWorkoutsForDay: keep that order, which knows
+  // about start times, rather than reading the raw stack number again.
+  if (item?.pw && item._planRank != null) return 1e15 + item._planRank;
   if (item?.pw) return plannedStackSortTime(item.pw, fallbackIndex);
   return 1e15 + fallbackIndex;
 }
@@ -73,9 +77,14 @@ export function compareDayItemsChronologically(a, b) {
   return (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9);
 }
 
-/** Sort planned workouts for one calendar day (manual stack order). */
+/**
+ * Sort planned workouts for one calendar day: the manual stack order, except
+ * that sessions with a start time stand in time order among themselves. They
+ * trade places only with each other, so a session without a time stays where
+ * the athlete dragged it.
+ */
 export function sortPlannedWorkoutsForDay(planned = []) {
-  return [...(planned || [])].sort((a, b) => {
+  const stacked = [...(planned || [])].sort((a, b) => {
     const oa = Number(a?.dayOrder ?? 0);
     const ob = Number(b?.dayOrder ?? 0);
     if (oa !== ob) return oa - ob;
@@ -84,6 +93,9 @@ export function sortPlannedWorkoutsForDay(planned = []) {
     if (ca !== cb) return ca - cb;
     return String(a?._id ?? '').localeCompare(String(b?._id ?? ''));
   });
+  const timed = stacked.filter((p) => startMinutes(p) != null)
+    .sort((a, b) => startMinutes(a) - startMinutes(b));
+  return timed.length < 2 ? stacked : stacked.map((p) => (startMinutes(p) != null ? timed.shift() : p));
 }
 
 /** Insert dragged planned workout before/after target; returns full id list for the day. */
@@ -683,6 +695,7 @@ export function buildChronologicalDayItems(plannedForDay, acts, pairFn) {
       pw,
       act,
       _sortIdx: idx,
+      _planRank: idx,
     });
   });
 
@@ -697,7 +710,7 @@ export function buildChronologicalDayItems(plannedForDay, acts, pairFn) {
   });
 
   items.sort(compareDayItemsChronologically);
-  items.forEach((item) => { delete item._sortIdx; });
+  items.forEach((item) => { delete item._sortIdx; delete item._planRank; });
 
   return { items, pwToAct, claimed };
 }

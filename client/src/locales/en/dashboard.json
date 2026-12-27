@@ -147,6 +147,7 @@
       "summary_one": "{{count}} workout(s) · {{before}} → {{after}} TSS",
       "summary_other": "{{count}} workout(s) · {{before}} → {{after}} TSS",
       "period": "+ Taper period ({{start}} – {{end}})",
+      "already": "This plan already comes down before the race.",
       "reschedule": "Reschedule",
       "nothing": "No upcoming planned workouts to adjust — add workouts to the calendar."
     },

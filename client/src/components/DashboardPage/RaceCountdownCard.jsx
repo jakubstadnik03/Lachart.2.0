@@ -597,7 +597,7 @@ export default function RaceCountdownCard({
                     </>
                   ) : (
                     <div style={{ fontSize: 12, color: 'var(--lc-amber-ink-2)' }}>
-                      {t('race.taper.nothing')}
+                      {taperPreview?.alreadyTapered ? t('race.taper.already') : t('race.taper.nothing')}
                       <button type="button" onClick={() => setTaperOpen(false)} style={{ marginLeft: 8, fontWeight: 700, background: 'none', border: 'none', color: 'var(--lc-amber-ink)', cursor: 'pointer' }}>{t('common:actions.ok')}</button>
                     </div>
                   )}

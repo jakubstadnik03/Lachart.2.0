@@ -10,6 +10,10 @@ import { SportTile, SPORT_TINT, normSport } from '../native/shared/Tiles';
 import { useCategories } from '../../context/CategoryContext';
 import { WorkoutChart, computeEstTSS } from '../WorkoutPlanner/WorkoutBuilder';
 import { WorkoutSummary, WorkoutLapList, FieldSelect, SPORT_OPTIONS, SportOptIcon } from '../WorkoutPlanner/WorkoutPlanModal';
+import PlanWhenFields from '../WorkoutPlanner/PlanWhenFields';
+import PlanSeriesActions, { usePlanSeries } from '../WorkoutPlanner/PlanSeriesActions';
+import { applyToFollowing, isPlanRefused, repeatPlan } from '../../services/planSeries';
+import { newSeriesId, planDateKey, repeatDates } from '../../utils/planRepeat';
 import api from '../../services/api';
 import TrainingComments from '../TrainingComments';
 import { plannedDistanceMetres } from '../../utils/plannedWorkoutDistance';
@@ -46,6 +50,7 @@ function planStepSecs(steps) {
 
 /** How long the sheet waits for typing to stop before it writes. */
 const AUTOSAVE_QUIET_MS = 900;
+const NO_REPEAT = { every: 0, until: '' };
 
 // Local keyframes — sheet slides up, scrim fades in
 const SHEET_KEYFRAMES = `
@@ -54,13 +59,6 @@ const SHEET_KEYFRAMES = `
 @keyframes ndScrimIn  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ndScrimOut { from { opacity: 1; } to { opacity: 0; } }
 `;
-
-function toLocalDateInput(d) {
-  if (!d) return '';
-  const dd = new Date(d);
-  if (isNaN(dd)) return '';
-  return `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
-}
 
 function secsToHM(secs) {
   if (!secs) return { h: '', m: '' };
@@ -134,6 +132,18 @@ export default function PlannedWorkoutEditor({
   const [title, setTitle]       = useState('');
   const [sport, setSport]       = useState('bike');
   const [date, setDate]         = useState('');
+  const [startTime, setStartTime] = useState('');
+  const [repeat, setRepeat]     = useState(NO_REPEAT);
+  const [repeating, setRepeating] = useState(false);
+  const [seriesNote, setSeriesNote] = useState(null); // { text, ok }
+  // The plan as the server last returned it: what a repetition copies.
+  const latestRef = useRef(null);
+  // Kept here because the sheet is handed the plan as it was when tapped, and
+  // that one knows nothing of a series started from this very sheet.
+  const [seriesId, setSeriesId] = useState(null);
+  const seriesPlan = plannedWorkout ? { ...plannedWorkout, athleteId: plannedWorkout.athleteId || athleteId, seriesId, date } : null;
+  const series = usePlanSeries(seriesPlan);
+  const { t: tp } = useTranslation('planner');
   const [durH, setDurH]         = useState('');
   const [durM, setDurM]         = useState('');
   const [plannedDist, setPlannedDist] = useState('');
@@ -302,7 +312,12 @@ export default function PlannedWorkoutEditor({
       ? raw
       : (ns === 'gym' ? 'strength' : ns);
     setSport(loadedSport);
-    setDate(toLocalDateInput(plannedWorkout.date));
+    setDate(planDateKey(plannedWorkout.date));
+    setStartTime(plannedWorkout.startTime || '');
+    setRepeat(NO_REPEAT);
+    setSeriesNote(null);
+    setSeriesId(plannedWorkout.seriesId || null);
+    latestRef.current = plannedWorkout;
     // Prefer explicit plannedDuration; fall back to computing from steps
     const durSecs = Number(plannedWorkout.plannedDuration) || planStepSecs(plannedWorkout.steps);
     const { h, m } = secsToHM(durSecs);
@@ -416,7 +431,7 @@ export default function PlannedWorkoutEditor({
     }, AUTOSAVE_QUIET_MS);
     return () => { if (autosaveRef.current) { clearTimeout(autosaveRef.current); autosaveRef.current = null; } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, plannedWorkout?._id, title, sport, date, durH, durM, plannedDist, targetTss, description, comment, category]);
+  }, [isOpen, plannedWorkout?._id, title, sport, date, startTime, durH, durM, plannedDist, targetTss, description, comment, category]);
 
   // Unmounted without going through doClose — a parent that simply stopped
   // rendering the sheet. Whatever was still in the debounce is written anyway.
@@ -534,24 +549,27 @@ export default function PlannedWorkoutEditor({
     title: title.trim() || 'Planned workout',
     sport,
     date,                                    // YYYY-MM-DD
+    startTime: startTime || null,            // HH:mm, or no set hour
     plannedDuration: hmToSecs(durH, durM),   // seconds
     plannedDistance: parseDistanceInputToMetres(plannedDist, unitSystem, { isSwim: sport === 'swim' }),
     targetTss: targetTss !== '' ? Number(targetTss) : null,
     description: description.trim(),
-    comment: comment.trim() || undefined,
+    // Sent even when empty: left out, a deleted comment came straight back.
+    comment: comment.trim(),
     category: category || null,
   });
 
   const persist = async ({ close = false } = {}) => {
-    if (!plannedWorkout?._id) { if (close) doClose.current(); return; }
+    if (!plannedWorkout?._id) { if (close) doClose.current(); return null; }
     const payload = buildPayload();
     const key = JSON.stringify(payload);
     // Nothing moved since the last write — closing is then just closing.
-    if (key === savedKeyRef.current) { if (close) doClose.current(); return; }
+    if (key === savedKeyRef.current) { if (close) doClose.current(); return latestRef.current; }
     setSaving(true); setError(null);
     try {
       const updated = await updatePlannedWorkout(plannedWorkout._id, payload, athleteId);
       savedKeyRef.current = key;
+      latestRef.current = updated;
 
       // If the plan is paired with a real activity, mirror the title and
       // category onto it too — the calendar pairs the two and the user
@@ -596,14 +614,57 @@ export default function PlannedWorkoutEditor({
       notifyPlannedWorkoutUpdated(updated);
       setSavedAt(Date.now());
       if (close) doClose.current();
+      return updated;
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || tr('editor.errSaveFailed'));
+      return null;
     } finally {
       setSaving(false);
     }
   };
   persistRef.current = persist;
   buildPayloadRef.current = buildPayload;
+
+  /** What came of writing to several sessions at once, in one line. */
+  const showSeriesResult = (kind, res) => {
+    if (!res) return;
+    if (res.refused) setSeriesNote({ ok: false, text: tp('modal.premiumRequired') });
+    else if (res.failed) setSeriesNote({ ok: false, text: tp('when.partly', { done: res.done, count: res.done + res.failed }) });
+    else setSeriesNote({ ok: true, text: tp(`when.done_${kind}`, { count: res.done }) });
+  };
+
+  // Everything typed so far is written first, so the copies are of what is on
+  // the screen and not of the plan as it was opened.
+  const flush = () => {
+    if (autosaveRef.current) { clearTimeout(autosaveRef.current); autosaveRef.current = null; }
+    return persist();
+  };
+
+  const upcoming = repeatDates(date, repeat.every, repeat.until);
+  const planRepeats = async () => {
+    if (!upcoming.length || repeating) return;
+    setRepeating(true);
+    setSeriesNote(null);
+    try {
+      const source = await flush();
+      if (!source) return;
+      const sid = source.seriesId || newSeriesId();
+      const tagged = source.seriesId
+        ? source
+        : await updatePlannedWorkout(source._id, { seriesId: sid }, athleteId, { inline: true });
+      latestRef.current = tagged;
+      setSeriesId(tagged.seriesId || null);
+      onSaved && onSaved(tagged);
+      showSeriesResult('repeat', await repeatPlan({ athleteId, ...tagged }, upcoming, sid));
+      setRepeat(NO_REPEAT);
+      series.reload();
+    } catch (e) {
+      if (isPlanRefused(e)) showSeriesResult('repeat', { refused: true });
+      else setSeriesNote({ ok: false, text: e?.response?.data?.error || e?.message || tr('editor.errSaveFailed') });
+    } finally {
+      setRepeating(false);
+    }
+  };
 
   const handleDelete = async () => {
     if (!plannedWorkout?._id) return;
@@ -649,7 +710,7 @@ export default function PlannedWorkoutEditor({
         ref={sheetRef}
         style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
-          background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.95), rgba(238,240,244,.98))',
+          background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.95), var(--lc-page-a))',
           backdropFilter: 'blur(28px) saturate(170%)',
           WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           borderTopLeftRadius: 22, borderTopRightRadius: 22,
@@ -995,7 +1056,7 @@ export default function PlannedWorkoutEditor({
               onChange={(k) => setSport(k)}
               options={SPORT_OPTIONS.filter(o => !o.isTest).map(opt => ({
                 key: opt.key,
-                label: opt.label,
+                label: tp(`sportOptions.${opt.key}`),
                 color: opt.color,
                 icon: <SportOptIcon opt={opt} size={14} />,
               }))}
@@ -1012,15 +1073,42 @@ export default function PlannedWorkoutEditor({
             />
           </div>
 
-          {/* Date */}
-          <Field label={tr('common:time.date')}>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              style={input}
+          {/* Day, hour and repetition */}
+          <PlanWhenFields
+            date={date}
+            onDate={setDate}
+            time={startTime}
+            onTime={setStartTime}
+            repeat={repeat}
+            onRepeat={(r) => { setRepeat(r); setSeriesNote(null); }}
+          >
+            {/* The sheet saves as it is edited, but a dozen new sessions are
+                not an edit — those wait for a button. */}
+            {upcoming.length > 0 && (
+              <button
+                type="button"
+                onClick={planRepeats}
+                disabled={repeating}
+                className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-primary text-white text-[13px] font-bold disabled:opacity-60"
+              >
+                {repeating ? tr('common:actions.saving') : tp('when.planRepeats', { count: upcoming.length })}
+              </button>
+            )}
+            {seriesNote && (
+              <p role="status" className={`text-[12px] font-semibold leading-snug ${seriesNote.ok ? 'text-emerald-600' : 'text-red-500'}`}>
+                {seriesNote.text}
+              </p>
+            )}
+            <PlanSeriesActions
+              plan={seriesPlan}
+              series={series}
+              onApply={async (following) => {
+                const source = await flush();
+                return source ? applyToFollowing({ athleteId, ...source }, following) : null;
+              }}
+              onResult={showSeriesResult}
             />
-          </Field>
+          </PlanWhenFields>
 
           {/* Derived planned intensity — pace for run/swim, speed for bike.
               The numbers it is derived from live in the Planned card above. */}

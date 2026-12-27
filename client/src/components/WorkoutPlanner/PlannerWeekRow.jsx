@@ -22,6 +22,7 @@ import {
   PlannerSportIcon,
   plannerSportColor,
 } from './WorkoutPlanModal';
+import { formatStartTime } from '../../utils/planTime';
 import { useTranslation } from '../../i18n';
 import { getLocale, weekdayNames } from '../../i18n/format';
 
@@ -32,6 +33,7 @@ function PlannedCard({ pw, onEdit, onDelete, onComplete, onStart, isMissed = fal
   const tss = plannedWorkoutTss(pw, context);
   const dist = plannedWorkoutDistM(pw);
   const isSkipped = pw.status === 'skipped';
+  const startsAt = formatStartTime(pw);
 
   return (
     <HoverCard content={<WorkoutStepsSummary title={pw.title} sport={pw.sport} steps={pw.steps} note={pw.comment || pw.description || null} />}>
@@ -54,8 +56,9 @@ function PlannedCard({ pw, onEdit, onDelete, onComplete, onStart, isMissed = fal
           {isMissed && <span className="text-[9px] font-bold uppercase text-red-500 shrink-0">{t('common:status.missed')}</span>}
         </div>
         {pw.steps?.length > 0 && <MiniWorkoutChart steps={pw.steps} />}
-        {(dur > 0 || tss > 0 || dist > 0) && (
+        {(startsAt || dur > 0 || tss > 0 || dist > 0) && (
           <div className="flex flex-wrap items-center gap-1 mt-1.5">
+            {startsAt && <span className="text-[10px] font-bold text-slate-700 bg-slate-100 rounded-md px-1.5 py-0.5 tabular-nums">{startsAt}</span>}
             {dur > 0 && <span className="text-[10px] font-medium text-slate-500 bg-slate-100 rounded-md px-1.5 py-0.5 tabular-nums">{fmtDuration(dur)}</span>}
             {tss > 0 && <span className="text-[10px] font-medium text-primary bg-primary/10 rounded-md px-1.5 py-0.5 tabular-nums">{Math.round(tss)} TSS</span>}
             {dist > 0 && <span className="text-[10px] font-medium text-slate-500 bg-slate-100 rounded-md px-1.5 py-0.5 tabular-nums">{fmtDistShort(dist, user)}</span>}

@@ -265,7 +265,7 @@ export default function NativeCheckInSheet({
         style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
           maxHeight: 'calc(100dvh - env(safe-area-inset-top, 0px) - 12px)',
-          background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.97), rgba(238,240,244,.99))',
+          background: 'linear-gradient(180deg, rgba(var(--lc-glass-rgb),.97), var(--lc-page-a))',
           backdropFilter: 'blur(28px) saturate(170%)',
           WebkitBackdropFilter: 'blur(28px) saturate(170%)',
           borderTopLeftRadius: 22, borderTopRightRadius: 22,
