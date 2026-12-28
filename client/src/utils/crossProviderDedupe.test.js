@@ -143,6 +143,31 @@ describe.each([
     }))).toHaveLength(1);
   });
 
+  it('collapses a turbo ride with no distance, and keeps the watch\'s heart rate', () => {
+    const rows = dedupe(offsetPair('2026-08-18T05:30:27.000Z', {
+      strava: { sport: 'Ride', elapsedTime: 1510, movingTime: 1510, distance: 0 },
+      garmin: { sport: 'cycling', elapsedTime: 1505, movingTime: 1505, distance: 0, averageHeartRate: 126 },
+    }));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].avgHeartRate).toBe(126);
+  });
+
+  it('takes the sport from the watch when Strava only says "Workout"', () => {
+    const rows = dedupe(offsetPair('2026-08-18T05:30:27.000Z', {
+      strava: { sport: 'Workout', elapsedTime: 3060, movingTime: 3060, distance: 0, averageHeartRate: 124 },
+      garmin: { sport: 'skiing', elapsedTime: 3060, movingTime: 3060, distance: 12310, averageHeartRate: 125 },
+    }));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].sport).toBe('skiing');
+  });
+
+  it('keeps two sessions without distance whose lengths differ', () => {
+    expect(dedupe(offsetPair('2026-08-18T05:30:27.000Z', {
+      strava: { sport: 'Ride', elapsedTime: 1510, movingTime: 1510, distance: 0 },
+      garmin: { sport: 'cycling', elapsedTime: 1900, movingTime: 1900, distance: 0, averageHeartRate: 126 },
+    }))).toHaveLength(2);
+  });
+
   it('keeps two runs an hour further apart than that', () => {
     // Same numbers, a gap that is not this athlete's offset. Nothing vouches
     // for the pair now, so the numbers have to carry it alone — and 1.7%

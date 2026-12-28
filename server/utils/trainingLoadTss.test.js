@@ -16,6 +16,7 @@ const {
   trainingDurationSeconds,
   mapTrainingToLoad,
 } = require('../controllers/fitnessMetricsController');
+const { mapStravaToLoad, mapGarminToLoad, mapFitToLoad } = require('./trainingLoadRows');
 
 let passed = 0;
 function test(name, fn) {
@@ -107,6 +108,120 @@ test('a swim and a ride on one day are not merged', () => {
     { date: day, sport: 'bike', tss: 70, movingTime: 3600 },
   ]);
   assert.strictEqual(merged.length, 2);
+});
+
+console.log('one session from two services');
+
+// Strava keeps the local wall clock, Garmin the real instant: an hour apart in
+// a Czech winter, for the same swim.
+const at = (iso) => new Date(iso);
+const strava = (o) => mapStravaToLoad({ startDate: at('2026-12-27T09:15:00Z'), sport: 'Swim', ...o }, profile);
+const garmin = (o) => mapGarminToLoad({ startDate: at('2026-12-27T08:15:00Z'), sport: 'swimming', ...o }, profile);
+
+test('a swim whose clocks disagree on the rests at the wall is one swim', () => {
+  const rows = dedupeActivitiesForLoad([
+    garmin({ movingTime: 4320, elapsedTime: 4320, distance: 4625, averageHeartRate: 132 }),
+    strava({ movingTime: 3660, elapsedTime: 4900, distance: 4625, averageHeartRate: 132 }),
+  ]);
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].source, 'strava');
+  assert.strictEqual(rows[0].movingTime, 3660);
+});
+
+test('a TSS the athlete typed survives a copy that comes out higher', () => {
+  const rows = dedupeActivitiesForLoad([
+    strava({ movingTime: 5040, distance: 5600, averageHeartRate: 160, manualTss: 41, tssDisplayMode: 'manual' }),
+    garmin({ movingTime: 5040, distance: 5600, averageHeartRate: 160 }),
+  ]);
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].tss, 41);
+});
+
+test('heart rate only the other service has is used', () => {
+  const bare = strava({ movingTime: 3600, distance: 3000 });
+  const withHr = garmin({ movingTime: 3600, distance: 3000, averageHeartRate: 150 });
+  const [row] = dedupeActivitiesForLoad([bare, withHr]);
+  assert.strictEqual(row.averageHeartRate, 150);
+});
+
+test('two alike sessions from one service are two sessions', () => {
+  const commute = { sport: 'Ride', movingTime: 1500, distance: 9000 };
+  assert.strictEqual(dedupeActivitiesForLoad([
+    strava({ ...commute, startDate: at('2026-12-22T07:00:00Z') }),
+    strava({ ...commute, startDate: at('2026-12-22T17:00:00Z') }),
+  ]).length, 2);
+});
+
+test('both commutes from both services are still two sessions', () => {
+  const s = { sport: 'Ride', movingTime: 1500, distance: 9000 };
+  const g = { sport: 'cycling', movingTime: 1510, distance: 9020 };
+  assert.strictEqual(dedupeActivitiesForLoad([
+    garmin({ ...g, startDate: at('2026-12-22T06:00:00Z') }),
+    strava({ ...s, startDate: at('2026-12-22T07:00:00Z') }),
+    garmin({ ...g, startDate: at('2026-12-22T16:00:00Z') }),
+    strava({ ...s, startDate: at('2026-12-22T17:00:00Z') }),
+  ]).length, 2);
+});
+
+test('different routes from two services stay apart', () => {
+  assert.strictEqual(dedupeActivitiesForLoad([
+    strava({ sport: 'Run', movingTime: 1800, distance: 5000 }),
+    garmin({ sport: 'running', movingTime: 1800, distance: 7000 }),
+  ]).length, 2);
+});
+
+test('a heart rate far apart keeps them apart', () => {
+  assert.strictEqual(dedupeActivitiesForLoad([
+    strava({ movingTime: 3600, distance: 3000, averageHeartRate: 120 }),
+    garmin({ movingTime: 3600, distance: 3000, averageHeartRate: 150 }),
+  ]).length, 2);
+});
+
+test('an uploaded file joins the ride it is a copy of', () => {
+  assert.strictEqual(dedupeActivitiesForLoad([
+    strava({ sport: 'Ride', movingTime: 3600, distance: 30000 }),
+    mapFitToLoad({ timestamp: at('2026-12-27T12:00:00Z'), sport: 'cycling', totalTimerTime: 3620, totalDistance: 30010 }, profile),
+  ]).length, 1);
+});
+
+test('a training names the ride it was made from, whatever its length says', () => {
+  assert.strictEqual(dedupeActivitiesForLoad([
+    strava({ stravaId: 77, sport: 'Ride', movingTime: 7200, averageHeartRate: 140 }),
+    mapTrainingToLoad({ date: at('2026-12-27T09:15:00Z'), sport: 'bike', movingTime: 1800, avgPower: 200, sourceStravaActivityId: '77' }, profile),
+  ]).length, 1);
+});
+
+test('a ride from two services and the two trainings it left behind are one ride', () => {
+  const rows = dedupeActivitiesForLoad([
+    mapTrainingToLoad({ date: at('2026-12-15T14:07:00Z'), sport: 'bike' }, profile),
+    garmin({ startDate: at('2026-12-15T14:07:00Z'), sport: 'cycling', movingTime: 8400, distance: 100974, averageHeartRate: 137 }),
+    strava({ stravaId: 5, startDate: at('2026-12-15T15:07:00Z'), sport: 'VirtualRide', movingTime: 8460, distance: 100970, averageHeartRate: 137, manualTss: 155, tssDisplayMode: 'manual' }),
+    mapTrainingToLoad({ date: at('2026-12-15T15:07:00Z'), sport: 'bike', movingTime: 8460, avgPower: 250 }, profile),
+  ]).filter((r) => r.tss > 0);
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].tss, 155);
+});
+
+test('a hike Garmin calls a run is the same hike', () => {
+  assert.strictEqual(dedupeActivitiesForLoad([
+    strava({ startDate: at('2026-12-20T09:44:00Z'), sport: 'Hike', movingTime: 8100, distance: 9861 }),
+    garmin({ startDate: at('2026-12-20T17:44:00Z'), sport: 'running', movingTime: 9840, distance: 9861 }),
+  ]).length, 1);
+});
+
+test('a Strava "Workout" takes its sport from the watch', () => {
+  const [row] = dedupeActivitiesForLoad([
+    strava({ sport: 'Workout', movingTime: 3060, averageHeartRate: 124 }),
+    garmin({ sport: 'skiing', movingTime: 3060, distance: 12310, averageHeartRate: 125 }),
+  ]);
+  assert.strictEqual(row.sport, 'skiing');
+});
+
+test('Strava heart rate and normalised power are read under the names they are stored by', () => {
+  assert.ok(strava({ movingTime: 3600, averageHeartRate: 150 }).tss > 0);
+  const flat = strava({ sport: 'Ride', movingTime: 3600, averagePower: 200, tssDisplayMode: 'power' });
+  const np = strava({ sport: 'Ride', movingTime: 3600, averagePower: 200, weightedAveragePower: 260, tssDisplayMode: 'power' });
+  assert.ok(np.tss > flat.tss, `${np.tss} should beat ${flat.tss}`);
 });
 
 console.log('reading the duration Training actually stores');

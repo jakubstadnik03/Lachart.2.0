@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import { toDateTimeInput } from '../utils/stravaClock';
 import ReactDOM from 'react-dom';
 import SharedSportIcon, { resolveSportKey, SPORT_ICON_COLORS } from '../components/shared/SportIcon';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -1264,8 +1265,7 @@ export default function NativeDashboardPage({
     const existingResults = Array.isArray(activity.results) ? activity.results : [];
     const initialResults = existingResults.length > 0 ? existingResults : lapsToResults(baseLaps, sport);
     const activityDate = activity.date || activity.startDate || activity.timestamp || new Date();
-    const parsedDate = new Date(activityDate);
-    const dateStr = (Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate).toISOString().slice(0, 16);
+    const dateStr = toDateTimeInput(activityDate);
     const initialData = {
       ...(activity._id && !isStrava ? { _id: activity._id } : {}),
       sport,
@@ -1296,8 +1296,7 @@ export default function NativeDashboardPage({
         const detailSport = (detail.sport_type || detail.sport || sport).toLowerCase();
         const finalSport = detailSport.includes('swim') ? 'swim' : detailSport.includes('run') ? 'run' : 'bike';
         const enrichedDate = detail.start_date_local || detail.start_date || activityDate;
-        const enrichedParsed = new Date(enrichedDate);
-        const enrichedDateStr = (Number.isNaN(enrichedParsed.getTime()) ? parsedDate : enrichedParsed).toISOString().slice(0, 16);
+        const enrichedDateStr = toDateTimeInput(enrichedDate);
         setLactateModal({
           isOpen: true,
           initialData: {

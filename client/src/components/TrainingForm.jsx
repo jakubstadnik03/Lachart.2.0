@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { toDateTimeInput } from '../utils/stravaClock';
 import { motion, useDragControls } from "framer-motion";
 import ReactDOM from "react-dom";
 import { getTrainingTitles } from "../services/api";
@@ -613,7 +614,7 @@ const TrainingForm = ({
     const formattedData = {
       ...initialData,
       sport: sportKey,
-      date: new Date(initialData.date).toISOString().slice(0, 16),
+      date: toDateTimeInput(initialData.date),
       results: rawResults.map((result) => {
         let powerValue = result.power;
         if (

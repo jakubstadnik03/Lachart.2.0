@@ -230,6 +230,7 @@ function buildUserProfile(user) {
     thresholdSwimPace: user.thresholdSwimPace,
     tssDisplayMode: user.trainingPreferences?.tssDisplayMode || 'power',
     tssDisplayModeBySport: user.trainingPreferences?.tssDisplayModeBySport || {},
+    timeZone: user.lastLoginLocation?.timezone || user.registrationLocation?.timezone || null,
   };
 }
 
@@ -261,36 +262,152 @@ function activityDurationSec(activity) {
   );
 }
 
+/** Whose record describes a session best, first wins. Same order as the list. */
+const LOAD_SOURCE_PRIORITY = ['strava', 'garmin', 'coros', 'polar', 'fit', 'apple_health', 'training'];
+
+/** Services that send their own record of a session, with its real start. */
+const PROVIDER_SOURCES = new Set(['strava', 'garmin', 'coros', 'polar', 'apple_health']);
+
+const CONFIDENT_SPORTS = new Set(['bike', 'run', 'swim']);
+
+/** Strava's "Workout" says nothing about the sport; the watch usually knows. */
+const isVagueSport = (sport) => /^(workout|other|generic|training|unknown)?$/i.test(String(sport || '').trim());
+
+function sourceRank(source) {
+  const i = LOAD_SOURCE_PRIORITY.indexOf(source);
+  return i === -1 ? LOAD_SOURCE_PRIORITY.length : i;
+}
+
+/** The closest two durations either record offers; null when one has none. */
+function durationGap(a, b) {
+  const clocks = (r) => [r.movingTime, r.elapsedTime, activityDurationSec(r)]
+    .map(Number).filter((n) => n > 0);
+  const xs = clocks(a);
+  const ys = clocks(b);
+  if (!xs.length || !ys.length) return null;
+  return Math.min(...xs.flatMap((x) => ys.map((y) => Math.abs(x - y))));
+}
+
 /**
- * Drop duplicate workouts (Strava + FIT import of the same session) so daily
- * TSS is not counted twice in CTL / ATL.
+ * Did these two provider records start together?
+ *
+ * Strava rows are saved from the local wall clock, Garmin and the rest hold
+ * the real instant, so one session sits a whole time zone apart in the two.
+ * Every UTC offset is a multiple of a quarter hour, none beyond 14 hours.
+ */
+function startsMatch(a, b) {
+  const gap = Math.abs(new Date(a.startedAt || a.date) - new Date(b.startedAt || b.date)) / 60000;
+  if (gap <= 5) return true;
+  if ((a.source === 'strava') === (b.source === 'strava')) return false;
+  if (gap > 14 * 60 + 5) return false;
+  const off = gap % 30;
+  return off <= 5 || off >= 25;
+}
+
+/** On the athlete's clock or on ours: a training may be dated by either. */
+function shareADay(a, b) {
+  const days = (r) => [localDateKey(r.date), localDateKey(r.startedAt || r.date)];
+  const [x, y] = [days(a), days(b)];
+  return x.some((d) => y.includes(d));
+}
+
+function isSameSession(a, b) {
+  // The training was made from that very ride and says so.
+  if (a.stravaId && a.stravaId === b.linkedStravaId) return true;
+  if (b.stravaId && b.stravaId === a.linkedStravaId) return true;
+  // One service never sends a session twice: two of its records are two
+  // sessions, however alike — the morning and the evening commute.
+  if (a.source && a.source === b.source) return false;
+  const bucketA = normalizeSportBucket(a.sport);
+  const bucketB = normalizeSportBucket(b.sport);
+  const sameSport = bucketA === bucketB;
+  // Garmin files a hike under "running". Only bike, run and swim against each
+  // other are proof of two sports; anything vaguer needs the route to agree.
+  if (!sameSport && CONFIDENT_SPORTS.has(bucketA) && CONFIDENT_SPORTS.has(bucketB)) return false;
+
+  const sameDay = shareADay(a, b);
+  const gap = durationGap(a, b);
+  const longest = Math.max(activityDurationSec(a), activityDurationSec(b), 0);
+  const lengthsAgree = gap != null && gap <= Math.max(180, 0.1 * longest);
+
+  if (PROVIDER_SOURCES.has(a.source) && PROVIDER_SOURCES.has(b.source)) {
+    if (!startsMatch(a, b)) return false;
+    if (a.averageHeartRate > 0 && b.averageHeartRate > 0
+      && Math.abs(a.averageHeartRate - b.averageHeartRate) > 12) return false;
+    // Length alone is not enough to say no. In a pool Strava stops the clock
+    // at the wall and Garmin does not: 61 minutes against 72 for one swim,
+    // which counted it twice. The same metres from the same start settle it.
+    const farthest = Math.max(a.distance || 0, b.distance || 0);
+    const bothMeasured = a.distance > 200 && b.distance > 200;
+    const routeGap = bothMeasured ? Math.abs(a.distance - b.distance) / farthest : null;
+    if (routeGap != null && routeGap <= 0.035) return true;
+    return sameSport && lengthsAgree && (routeGap == null || routeGap <= 0.05);
+  }
+
+  // A file upload or a hand-made training has no start worth comparing.
+  if (!sameDay || !sameSport) return false;
+  return gap == null ? activityDurationSec(a) === activityDurationSec(b) : lengthsAgree;
+}
+
+/** One session out of two records, keeping what the better one is missing. */
+function mergeLoadRows(a, b) {
+  const [best, other] = sourceRank(b.source) < sourceRank(a.source) ? [b, a] : [a, b];
+  if (!best.input || !other.input) {
+    return { ...a, tss: Math.max(Number(a.tss) || 0, Number(b.tss) || 0) };
+  }
+  // Fill the gaps, then work the load out again. Taking the larger of the two
+  // TSS values, as this used to, threw away a number the athlete had typed
+  // whenever the other copy of the session came out higher.
+  const input = { ...best.input };
+  for (const [k, v] of Object.entries(other.input)) {
+    if (input[k] == null || input[k] === 0) input[k] = v;
+  }
+  if (isVagueSport(input.sport) && !isVagueSport(other.input.sport)) input.sport = other.input.sport;
+  return {
+    ...best,
+    sport: input.sport || best.sport,
+    distance: best.distance || other.distance,
+    averageSpeed: best.averageSpeed || other.averageSpeed,
+    averageHeartRate: best.averageHeartRate || other.averageHeartRate,
+    stravaId: best.stravaId || other.stravaId,
+    linkedStravaId: best.linkedStravaId || other.linkedStravaId,
+    input,
+    tss: resolveActivityTss(input, best.profile),
+  };
+}
+
+/**
+ * One row per session, so daily TSS is not counted twice in CTL / ATL.
+ *
+ * The app decides the same question for the calendar in
+ * client/src/utils/calendarDayOrdering.js; the two have to agree, because the
+ * athlete sees both answers on one screen.
  */
 function dedupeActivitiesForLoad(activities) {
-  const kept = [];
-  for (const act of activities) {
-    const actDay = localDateKey(act.date);
-    if (!actDay) continue;
-    const sport = normalizeSportBucket(act.sport);
-    const dur = activityDurationSec(act);
-    const idx = kept.findIndex((k) => {
-      const kDay = localDateKey(k.date);
-      if (kDay !== actDay) return false;
-      if (normalizeSportBucket(k.sport) !== sport) return false;
-      const kDur = activityDurationSec(k);
-      if (!dur || !kDur) return dur === kDur;
-      return Math.abs(dur - kDur) <= Math.max(180, 0.1 * Math.max(dur, kDur));
-    });
-    if (idx === -1) {
-      kept.push({ ...act });
-      continue;
+  // Best source first, so a ride's own records find each other before the
+  // trainings made from it are attached. In date order a training could claim
+  // the Garmin copy and leave the Strava one standing alone beside it.
+  const ordered = activities
+    .filter((act) => localDateKey(act.date))
+    .map((act, i) => ({ act, i }))
+    .sort((x, y) => (sourceRank(x.act.source) - sourceRank(y.act.source)) || (x.i - y.i));
+
+  const sessions = [];
+  for (const { act } of ordered) {
+    // Compared with every record already folded in, so a merged row still
+    // recognises a twin of either half — but never takes a second record from
+    // a service it already has. Trainings are exempt: one ride synced from two
+    // services can have left two of them behind.
+    const match = sessions.find((s) => s.parts.some((r) => isSameSession(r, act))
+      && (!act.source || act.source === 'training' || !s.parts.some((r) => r.source === act.source)));
+    if (match) {
+      match.row = mergeLoadRows(match.row, act);
+      match.parts.push(act);
+    } else {
+      sessions.push({ row: { ...act }, parts: [act] });
     }
-    const existing = kept[idx];
-    const tssA = Number(act.tss) || 0;
-    const tssB = Number(existing.tss) || 0;
-    const mergedTss = Math.max(tssA, tssB);
-    kept[idx] = { ...existing, tss: mergedTss };
   }
-  return kept;
+  return sessions.map((s) => s.row).sort((a, b) => new Date(a.date) - new Date(b.date));
 }
 
 /**

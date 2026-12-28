@@ -546,13 +546,18 @@ export function toWeek(summary = {}) {
   const rangeLabel = summary.subtitle
     || `${monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} – ${sunday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })}`;
   const rangeShort = summary.rangeShort
-    || `${monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} – ${sunday.getDate()}`;
+    // "Dec 28 – 3" names no day at all: say the month again when the week crosses one.
+    || (monday.getMonth() === sunday.getMonth()
+      ? `${monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} – ${sunday.getDate()}`
+      : rangeLabel);
 
   const days = buildDays(weekDays, weekActs, sparkByDate, thresholds);
   const sports = buildSports(weekActs);
   const lactate = buildLactate(summary.tests, monday, sunday, summary.allTests || summary.tests);
 
   return {
+    // "This week", "Last week" or the dates — whichever week was on screen.
+    title: summary.title || null,
     rangeLabel,
     rangeShort,
     weekNo: isoWeekNumber(monday),

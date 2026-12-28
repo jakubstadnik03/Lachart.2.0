@@ -28,7 +28,7 @@ import LactateCurveTemplate from './templates/LactateCurveTemplate';
 import { WEEKLY_STORIES } from './templates/WeeklySummaryStories';
 import { toWeek } from './weeklySummaryToWeek';
 import SharePaletteProvider from './SharePaletteProvider';
-import { shareCanvasColor } from './shareTheme';
+import { shareAccent, shareCanvasColor } from './shareTheme';
 import { activityCanvasColor } from './templates/activityShareChrome';
 import { buildLapShareEntries, isEasyLap, resolveLapSport } from './lapsShareModel';
 import { getStravaActivityDetail } from '../../services/api';
@@ -135,13 +135,14 @@ export default function ActivityShareSheet({
   records = null,
   test = null,
   thresholds = null,
-  accent = '#FC4C02',
+  accent: accentProp = '#FC4C02',
   summary = null, // { title, subtitle, sport, kpis, totals, workouts } → daily/weekly summary card
 }) {
   const { language } = useTranslation('sharing');
   const [heroMetric, setHeroMetric] = useState('distance');
   const [heroSecondary, setHeroSecondary] = useState({ time: true, tss: true, fitness: true, form: false });
   const [shareTheme, setShareTheme] = useState('dark');
+  const accent = shareAccent(accentProp, shareTheme);
   const [topMetric, setTopMetric] = useState('tss');
   const [lapOpts, setLapOpts] = useState(LAP_DEFAULTS);
   const toggleLap = (key) => setLapOpts((prev) => ({ ...prev, [key]: !prev[key] }));

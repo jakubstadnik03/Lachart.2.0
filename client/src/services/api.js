@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL, API_ENDPOINTS } from '../config/api.config';
 import { haptic } from '../utils/haptics';
+import { toStravaStorage, withStravaWallClock } from '../utils/stravaClock';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -442,6 +443,12 @@ api.interceptors.response.use(
         invalidateTestCaches();
       }
     } catch { /* never let cache bookkeeping break a response */ }
+
+    // Every screen fetches the activity list its own way; the Strava clock is
+    // put right here so that none of them has to know about it.
+    if (/\/integrations\/activities(\/similar)?(\?|$)/.test(String(response.config?.url || ''))) {
+      response.data = withStravaWallClock(response.data);
+    }
 
     return response;
   },
@@ -2288,7 +2295,7 @@ export const updateStravaActivity = async (stravaId, payload = {}, athleteId = n
     const params = athleteId ? { athleteId } : {};
     const response = await api.put(
       `/api/integrations/strava/activities/${encodeURIComponent(id)}`,
-      payload,
+      payload?.startDate ? { ...payload, startDate: toStravaStorage(payload.startDate) } : payload,
       { params },
     );
     // The integrations/activities list is heavily cached (120s TTL +

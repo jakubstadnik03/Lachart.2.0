@@ -10,7 +10,7 @@ import { resolveWeekEndValues } from '../../utils/weekFormFitness';
 import { TSS_DISPLAY_MODE_EVENT } from '../../utils/uiPrefs';
 import { completedSecs, completedTss } from '../../utils/completedSessionStats';
 import { useTranslation } from '../../i18n';
-import { getLocale, weekdayNames } from '../../i18n/format';
+import { weekdayNames } from '../../i18n/format';
 
 // Loaded only when someone actually shares — the story renderer pulls in a
 // canvas pipeline that has no business in the dashboard's first paint.
@@ -294,12 +294,9 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
    * it was shared from.
    */
   const shareSummary = useMemo(() => {
-    const rangeShort = `${monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} - ${sunday.getDate()}`;
     return {
       label: tr('weekly.shareLabel'),
       title: weekLabel,
-      subtitle: rangeShort,
-      rangeShort,
       monday: monday.toISOString(),
       sunday: sunday.toISOString(),
       kpis: todayMetrics || null,
@@ -319,7 +316,7 @@ export default function WeeklySummaryCard({ activities = [], plannedWorkouts = [
         <ActivityShareSheet
           open={shareOpen}
           summary={shareSummary}
-          accent="var(--lc-brand-ink)"
+          accent={null}
           onClose={() => setShareOpen(false)}
         />
       </React.Suspense>
