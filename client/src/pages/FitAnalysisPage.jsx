@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { storedStartMs, toDateTimeInput } from '../utils/stravaClock';
 import ReactDOM from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { PencilIcon, CheckIcon, XMarkIcon, ChevronLeftIcon, SparklesIcon } from '@heroicons/react/24/outline';
@@ -3765,13 +3766,12 @@ const FitAnalysisPage = () => {
   /** Find a previously saved Training row linked to this Strava activity. */
   const findSavedTrainingForStrava = (strava, sport) => {
     const stravaId = String(strava?.id || strava?.stravaId || '').replace(/^strava-/i, '');
-    const actDate = new Date(strava?.start_date_local || strava?.start_date || strava?.startDate || Date.now());
-    const actStart = Number.isNaN(actDate.getTime()) ? 0 : actDate.getTime();
+    const actStart = storedStartMs(strava?.start_date_local || strava?.start_date || strava?.startDate) || 0;
     return (regularTrainings || []).find((t) => {
       if (!t) return false;
       if (stravaId && String(t.sourceStravaActivityId || '').replace(/^strava-/i, '') === stravaId) return true;
       if (stravaId && String(t.stravaId || '').replace(/^strava-/i, '') === stravaId) return true;
-      const tStart = new Date(t.date).getTime();
+      const tStart = storedStartMs(t.date);
       return actStart && tStart && Math.abs(tStart - actStart) < 90_000 && String(t.sport) === String(sport);
     }) || null;
   };
@@ -4100,16 +4100,14 @@ const FitAnalysisPage = () => {
                        strava?.start_date ||
                        strava?.startDate ||
                        new Date();
-    const parsedActivityDate = new Date(activityDate);
-    const safeActivityDate = Number.isNaN(parsedActivityDate.getTime()) ? new Date() : parsedActivityDate;
-    const dateStr = safeActivityDate.toISOString().slice(0, 16);
+    const dateStr = toDateTimeInput(activityDate);
 
     const savedTraining = findSavedTrainingForStrava(strava, sport);
     const mergedResults = savedTraining?.results?.length
       ? mergeSavedResultsWithFreshLaps(savedTraining.results, results)
       : results;
 
-    const dayKey = `${safeActivityDate.getFullYear()}-${String(safeActivityDate.getMonth() + 1).padStart(2, '0')}-${String(safeActivityDate.getDate()).padStart(2, '0')}`;
+    const dayKey = dateStr.slice(0, 10);
     const matchPw = (plannedWorkoutsCalendar || []).find((pw) => {
       const pwDate = typeof pw.date === 'string' ? pw.date.slice(0, 10) : '';
       if (pwDate !== dayKey) return false;
@@ -4457,7 +4455,7 @@ const FitAnalysisPage = () => {
       category: selectedTraining.category || '',
       title: selectedTraining.titleManual || selectedTraining.titleAuto || '',
       description: selectedTraining.description || '',
-      date: (() => { const d = new Date(date); return (Number.isNaN(d.getTime()) ? new Date() : d).toISOString().slice(0, 16); })(),
+      date: toDateTimeInput(date),
       results,
     };
     setTrainingFormData({ ...formData, _initialSelectedLap: lapIndex != null ? lapIndex + 1 : null });
@@ -4479,10 +4477,7 @@ const FitAnalysisPage = () => {
       // Resolve the MongoDB _id (may be on _id or via localStorage for regular trainings)
       _id: selectedTraining._id || localStorage.getItem('fitAnalysis_selectedRegularTrainingId') || localStorage.getItem('fitAnalysis_selectedTrainingModelId'),
       title: selectedTraining.titleManual || selectedTraining.title || selectedTraining.titleAuto || '',
-      date: (() => {
-        const d = new Date(selectedTraining.timestamp || selectedTraining.date || Date.now());
-        return (Number.isNaN(d.getTime()) ? new Date() : d).toISOString().slice(0, 16);
-      })(),
+      date: toDateTimeInput(selectedTraining.timestamp || selectedTraining.date),
       results: Array.isArray(selectedTraining.results) ? selectedTraining.results : [],
     };
     setManualFormInitialData(initData);

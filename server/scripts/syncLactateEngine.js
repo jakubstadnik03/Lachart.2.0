@@ -17,9 +17,22 @@ const path = require('path');
 const SRC = path.join(__dirname, '..', '..', 'client', 'src', 'utils', 'lactateThresholdEngine.js');
 const DEST = path.join(__dirname, '..', 'utils', 'lactateThresholdEngine.js');
 
+/**
+ * The one thing the engine borrows from the client's i18n: filling {{name}}
+ * into an English sentence. Reports are written in English, so the server
+ * needs the filling and none of the translating.
+ */
+const INTERPOLATE = `const interpolate = (text, vars) => text.replace(/\\{\\{\\s*([\\w.]+)\\s*\\}\\}/g, (_, name) => {
+  const value = vars ? vars[name] : undefined;
+  return value === undefined || value === null ? '' : String(value);
+});`;
+
 function toCommonJs(src) {
   const names = [];
-  let out = src.replace(/^export (const|function) ([A-Za-z0-9_]+)/gm, (m, kind, name) => {
+  const inlined = src.replace("import { interpolate } from '../i18n';", () => INTERPOLATE);
+  const leftover = inlined.match(/^import .*$/m);
+  if (leftover) throw new Error(`the server cannot import what the client does: ${leftover[0]}`);
+  let out = inlined.replace(/^export (const|function) ([A-Za-z0-9_]+)/gm, (m, kind, name) => {
     names.push(name);
     return `${kind} ${name}`;
   });

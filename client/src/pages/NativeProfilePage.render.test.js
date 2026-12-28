@@ -24,6 +24,10 @@ jest.mock('../services/api', () => ({
   getTestingsByAthleteId: (...a) => mockGetTests(...a),
   updateUserProfile: () => Promise.resolve({}),
   updateAthleteProfile: () => Promise.resolve({}),
+  // The page asks which trackers are connected before it draws the prompts.
+  fetchStravaStatus: () => Promise.resolve(null),
+  fetchGarminStatus: () => Promise.resolve(null),
+  fetchWatchStatus: () => Promise.resolve(null),
 }));
 
 let mockSelected = null;

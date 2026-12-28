@@ -45,6 +45,12 @@ const dayName = (key) => {
   return new Date(2024, 0, 1 + i).toLocaleDateString(getLocale('en'), { weekday: 'short' }).replace('.', '').toUpperCase();
 };
 
+/** SVG text does not wrap or clip, so a long name would run under the TSS. */
+const shortTitle = (title, max = 18) => {
+  const chars = Array.from(String(title));
+  return chars.length > max ? `${chars.slice(0, max - 1).join('').trimEnd()}…` : chars.join('');
+};
+
 // ── tiny SVG text helper ─────────────────────────────────────────────────────
 function Txt({ x, y, size, weight = 700, fill, anchor = 'start', ls, children }) {
   const C = useSharePalette();
@@ -108,7 +114,7 @@ function Footer({ accent, week }) {
     <g>
       <line x1={PAD} y1={y} x2={W - PAD} y2={y} stroke={C.divider} strokeWidth="2" />
       <Txt x={PAD} y={y + 50} size={28} weight={600} fill={C.muted}>{week.handle || 'lachart.net'}</Txt>
-      <rect x={W - PAD - 200} y={y + 28} width="44" height="6" rx="3" fill={accent} />
+      <rect x={W - PAD - Math.max(200, String(week.rangeShort || '').length * 14 + 48)} y={y + 28} width="44" height="6" rx="3" fill={accent} />
       <Txt x={W - PAD} y={y + 50} size={26} weight={600} fill={C.faint} anchor="end">{week.rangeShort}</Txt>
     </g>
   );
@@ -154,7 +160,7 @@ export function WeeklyOverviewStory({ week, accent = '#767EB5', transparent = fa
       <Header accent={accent} chip={tr('week', { n: week.weekNo })} />
 
       {eyebrow(PAD, 320, tr('weekly'), accent)}
-      <Txt x={PAD} y={452} size={128} weight={800} ls="-0.035em">{tr('thisWeek')}</Txt>
+      <Txt x={PAD} y={452} size={128} weight={800} ls="-0.035em">{week.title || tr('thisWeek')}</Txt>
       <Txt x={PAD} y={520} size={38} weight={600} fill={C.muted}>{week.rangeLabel}</Txt>
 
       {/* KPI trio */}
@@ -255,7 +261,7 @@ export function WeeklyDaysStory({ week, accent = '#767EB5', transparent = false,
                   transform={`translate(${PAD + 214}, ${y + rowH / 2 - 42})`} fill="#fff" />
               </g>
             )}
-            <Txt x={PAD + 250} y={y + rowH / 2 - 4} size={40} weight={800}>{String(s0.title).slice(0, 22)}</Txt>
+            <Txt x={PAD + 250} y={y + rowH / 2 - 4} size={40} weight={800}>{shortTitle(s0.title)}</Txt>
             <Txt x={PAD + 250} y={y + rowH / 2 + 40} size={28} weight={500} fill={C.muted}>{sub}</Txt>
             <Txt x={W - PAD - 34} y={y + 64} size={36} weight={800} anchor="end">
               {d.tss}<tspan style={{ fontSize: 22, fontWeight: 600, fill: C.faint }}> TSS</tspan>
@@ -303,7 +309,7 @@ export function WeeklyHeroStory({
       <Vignette transparent={transparent} />
       <Header accent={accent} chip={week.rangeShort} />
 
-      <Txt x={cx} y={620} size={96} weight={800} anchor="middle" ls="-0.03em">{tr('thisWeek')}</Txt>
+      <Txt x={cx} y={620} size={96} weight={800} anchor="middle" ls="-0.03em">{week.title || tr('thisWeek')}</Txt>
       <Txt x={cx} y={700} size={26} weight={700} fill={accent} anchor="middle" ls="5px">{M.label.toUpperCase()}</Txt>
       {/* hero value + unit — single <text> so the unit flows after the digits (no overlap) */}
       <Txt x={cx} y={900} size={M.size} weight={800} anchor="middle" ls="-0.04em">
@@ -360,7 +366,9 @@ export function WeeklySportSplitStory({ week, accent = '#767EB5', transparent = 
   const total = week.sports.reduce((a, s) => a + s.min, 0);
   const cx = W / 2, cy = 760, R = 200, SW = 78, CIRC = 2 * Math.PI * R;
   let acc = 0;
-  const top = 1080, rowH = 150, gap = 22;
+  // Four sports fill the space above the footer; a fifth has to share it.
+  const top = 1080, gap = 22, n = Math.max(1, week.sports.length);
+  const rowH = Math.min(150, (H - 96 - 24 - top - gap * (n - 1)) / n);
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
       <StoryBackground transparent={transparent} theme={theme} />

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import { toDateTimeInput } from '../../utils/stravaClock';
 import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from '../../context/AuthProvider';
@@ -242,7 +243,7 @@ export default function TrainingTable({
       const d = item.date || item.startDate || item.timestamp;
       const dateObj = d ? new Date(d) : null;
       const dayKey = dateObj && !Number.isNaN(dateObj.getTime())
-        ? dateObj.toISOString().slice(0, 10)
+        ? toDateTimeInput(d).slice(0, 10)
         : 'unknown-day';
 
       const key = `${normalizedTitle}|${sportKey}|${dayKey}`;

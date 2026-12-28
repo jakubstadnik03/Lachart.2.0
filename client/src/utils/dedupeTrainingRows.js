@@ -1,3 +1,5 @@
+import { toDateTimeInput } from './stravaClock';
+
 /**
  * One session, one row.
  *
@@ -115,7 +117,7 @@ export function dedupeTrainingRows(rows) {
   // copies that were never told about each other.
   const byTitleDay = new Map();
   p2.forEach((t) => {
-    const k = `${String(t.title || '').trim()}|${new Date(t.date || 0).toDateString()}`;
+    const k = `${String(t.title || '').trim()}|${toDateTimeInput(t.date || 0).slice(0, 10)}`;
     const prev = byTitleDay.get(k);
     if (!prev || trainingRowScore(t) > trainingRowScore(prev)) byTitleDay.set(k, t);
   });

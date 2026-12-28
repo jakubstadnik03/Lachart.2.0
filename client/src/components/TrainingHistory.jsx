@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toDateTimeInput } from '../utils/stravaClock';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthProvider';
 import { resolveDistanceUnitSystem, paceUnit } from '../utils/unitsConverter';
@@ -261,7 +262,7 @@ const TrainingHistory = () => {
         // Pass 3: title + date (same calendar day) — keep highest-score entry
         const byTitleDate = new Map();
         pass2.forEach(t => {
-          const key = `${String(t.title || '').trim()}|${new Date(t.date || 0).toDateString()}`;
+          const key = `${String(t.title || '').trim()}|${toDateTimeInput(t.date || 0).slice(0, 10)}`;
           const prev = byTitleDate.get(key);
           if (!prev || scoreTraining(t) > scoreTraining(prev)) byTitleDate.set(key, t);
         });

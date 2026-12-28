@@ -10,6 +10,7 @@
 // (Summary / Laps / Edit · stats · map · chart · Lactate button).
 
 import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
+import { storedStartMs, toDateTimeInput } from '../utils/stravaClock';
 import ReactDOM from 'react-dom';
 import useNativeTabScrollToTop from '../hooks/useNativeTabScrollToTop';
 import PremiumLock from '../components/PremiumLock';
@@ -1919,7 +1920,7 @@ export default function NativeTrainingPage({
   const dedupBySession = (rows) => {
     const buckets = new Map();
     for (const t of rows) {
-      const when  = getDate(t)?.getTime?.() ?? 0;
+      const when  = storedStartMs(t.date || t.startDate || t.timestamp) || 0;
       const bucket = `${normSport(t.sport)}|${Math.round(when / 90000)}`; // 90 s window
       const score = new Date(t.updatedAt || t.modifiedAt || t.createdAt || when).getTime();
       const prev = buckets.get(bucket);
@@ -2248,13 +2249,13 @@ export default function NativeTrainingPage({
     let linkedTrainingId = null;
     if (Array.isArray(trainings) && trainings.length > 0) {
       const actStravaId = String(clean.stravaId || clean.id || clean._id || '').replace(/^strava-/i, '');
-      const actStart    = getDate(clean)?.getTime?.() ?? 0;
+      const actStart    = storedStartMs(clean.date || clean.startDate || clean.timestamp) || 0;
       const actSport    = normSport(clean.sport || clean.sportType);
       const saved = trainings.find(t => {
         if (!t) return false;
         if (actStravaId && String(t.sourceStravaActivityId || '').replace(/^strava-/i, '') === actStravaId) return true;
         if (actStravaId && String(t.stravaId || '').replace(/^strava-/i, '') === actStravaId) return true;
-        const tStart = getDate(t)?.getTime?.() ?? 0;
+        const tStart = storedStartMs(t.date || t.startDate || t.timestamp) || 0;
         return tStart && actStart && Math.abs(tStart - actStart) < 90_000 && normSport(t.sport) === actSport;
       });
       if (saved && Array.isArray(saved.results) && saved.results.length > 0 && resultsHaveContent(saved.results)) {
@@ -2536,7 +2537,8 @@ export default function NativeTrainingPage({
     const tDate = getDate(t);
     if (isNaN(tDate)) return null;
     const tSport = normSport(t.sport);
-    const tDayKey = `${tDate.getFullYear()}-${tDate.getMonth()}-${tDate.getDate()}`;
+    const storedDay = (row) => toDateTimeInput(row.date || row.startDate || row.timestamp).slice(0, 10);
+    const tDayKey = storedDay(t);
 
     // Skip only if this IS already a Strava/FIT activity (not a manual Training record).
     // Manual training records may have laps[] from TrainingForm but still lack
@@ -2550,9 +2552,7 @@ export default function NativeTrainingPage({
     // have actual execution data (Strava/FIT laps).
     const sameDay = trainings.filter(other => {
       if (other === t) return false;
-      const oDate = getDate(other);
-      const oKey = `${oDate.getFullYear()}-${oDate.getMonth()}-${oDate.getDate()}`;
-      if (oKey !== tDayKey) return false;
+      if (storedDay(other) !== tDayKey) return false;
       if (normSport(other.sport) !== tSport) return false;
       // Has rich execution data?
       const isRich = !!(other.stravaId || other.type === 'fit' || other.type === 'strava' ||

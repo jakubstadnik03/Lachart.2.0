@@ -7,40 +7,23 @@
  * collapse during the layoff - which is exactly what would happen if we
  * recomputed them live.
  *
- * Sources are the same five the calendar and CTL use, deduped the same way, so
+ * Sources are the same ones the calendar and CTL use, deduped the same way, so
  * the baseline agrees with the numbers shown everywhere else in the app.
  */
 
 'use strict';
 
-const mongoose = require('mongoose');
 const User = require('../models/UserModel');
-const FitTraining = require('../models/fitTraining');
-const StravaActivity = require('../models/StravaActivity');
-const GarminActivity = require('../models/GarminActivity');
-const AppleHealthActivity = require('../models/AppleHealthActivity');
 const {
   buildUserProfile,
-  resolveActivityTss,
   dedupeActivitiesForLoad,
   normalizeSportBucket,
 } = require('../utils/activityTss');
+const { fetchLoadSources, toLoadRows } = require('../utils/trainingLoadRows');
 const { calculateFormFitnessData, PMC_WINDOW_DAYS } = require('../controllers/fitnessMetricsController');
 
 /** Weeks of history behind a baseline. Long enough to smooth a taper week. */
 const BASELINE_WEEKS = 8;
-
-function objectIdOrNull(id) {
-  return mongoose.Types.ObjectId.isValid(String(id)) ? new mongoose.Types.ObjectId(String(id)) : null;
-}
-
-async function findByUserIdBothFormats(Model, idStr, idObj, filter, select, sortField) {
-  let rows = await Model.find({ userId: idStr, ...filter }).select(select).sort({ [sortField]: 1 }).lean();
-  if (!rows.length && idObj) {
-    rows = await Model.find({ userId: idObj, ...filter }).select(select).sort({ [sortField]: 1 }).lean();
-  }
-  return rows;
-}
 
 function speedOf(activity) {
   const stored = Number(activity.averageSpeed || activity.avgSpeed || 0);
@@ -72,110 +55,7 @@ function primarySportFor(entry) {
  * effort, and erring low here errs safe.
  */
 async function collectActivities(athleteId, from, to, profile) {
-  const idStr = String(athleteId);
-  const idObj = objectIdOrNull(athleteId);
-  const range = { $gte: from, $lt: to };
-
-  const [fit, strava, garmin, apple] = await Promise.all([
-    FitTraining.find({ athleteId: idStr, timestamp: range })
-      .select('timestamp sport distance totalElapsedTime avgSpeed avgPower normalizedPower avgHeartRate maxHeartRate trainingStressScore manualTss tssDisplayMode')
-      .lean(),
-    findByUserIdBothFormats(
-      StravaActivity, idStr, idObj, { startDate: range },
-      'startDate sport distance movingTime elapsedTime averageSpeed averagePower weighted_average_watts average_heartrate max_heartrate manualTss tssDisplayMode',
-      'startDate',
-    ),
-    findByUserIdBothFormats(
-      GarminActivity, idStr, idObj, { startDate: range },
-      'startDate sport distance movingTime elapsedTime averageSpeed averagePower averageHeartRate manualTss tssDisplayMode',
-      'startDate',
-    ),
-    findByUserIdBothFormats(
-      AppleHealthActivity, idStr, idObj, { startDate: range },
-      'startDate sport type distanceMeters durationSeconds avgHeartRate',
-      'startDate',
-    ),
-  ]);
-
-  const rows = [
-    ...fit.map((t) => ({
-      date: t.timestamp,
-      sport: t.sport,
-      distance: Number(t.distance) || 0,
-      movingTime: Number(t.totalElapsedTime) || 0,
-      averageSpeed: Number(t.avgSpeed) || 0,
-      tss: resolveActivityTss({
-        sport: t.sport,
-        movingTime: t.totalElapsedTime,
-        totalElapsedTime: t.totalElapsedTime,
-        distance: t.distance,
-        avgPower: t.avgPower,
-        normalizedPower: t.normalizedPower,
-        avgHeartRate: t.avgHeartRate,
-        averageHeartRate: t.avgHeartRate,
-        maxHeartRate: t.maxHeartRate,
-        avgSpeed: t.avgSpeed,
-        tss: t.trainingStressScore,
-        trainingStressScore: t.trainingStressScore,
-        manualTss: t.manualTss,
-        tssDisplayMode: t.tssDisplayMode,
-      }, profile),
-    })),
-    ...strava.map((a) => ({
-      date: a.startDate,
-      sport: a.sport,
-      distance: Number(a.distance) || 0,
-      movingTime: Number(a.movingTime || a.elapsedTime) || 0,
-      averageSpeed: Number(a.averageSpeed) || 0,
-      tss: resolveActivityTss({
-        sport: a.sport,
-        movingTime: a.movingTime,
-        elapsedTime: a.elapsedTime,
-        distance: a.distance,
-        averagePower: a.averagePower,
-        weighted_average_watts: a.weighted_average_watts,
-        averageSpeed: a.averageSpeed,
-        average_heartrate: a.average_heartrate,
-        max_heartrate: a.max_heartrate,
-        manualTss: a.manualTss,
-        tssDisplayMode: a.tssDisplayMode,
-      }, profile),
-    })),
-    ...garmin.map((a) => ({
-      date: a.startDate,
-      sport: a.sport,
-      distance: Number(a.distance) || 0,
-      movingTime: Number(a.movingTime || a.elapsedTime) || 0,
-      averageSpeed: Number(a.averageSpeed) || 0,
-      tss: resolveActivityTss({
-        sport: a.sport,
-        movingTime: a.movingTime,
-        elapsedTime: a.elapsedTime,
-        distance: a.distance,
-        averageSpeed: a.averageSpeed,
-        averagePower: a.averagePower,
-        average_heartrate: a.averageHeartRate,
-        avgHeartRate: a.averageHeartRate,
-        manualTss: a.manualTss,
-        tssDisplayMode: a.tssDisplayMode,
-      }, profile),
-    })),
-    ...apple.map((a) => ({
-      date: a.startDate,
-      sport: a.sport || a.type,
-      distance: Number(a.distanceMeters) || 0,
-      movingTime: Number(a.durationSeconds) || 0,
-      averageSpeed: 0,
-      tss: resolveActivityTss({
-        sport: a.sport || a.type,
-        movingTime: a.durationSeconds,
-        distance: a.distanceMeters,
-        avgHeartRate: a.avgHeartRate,
-        average_heartrate: a.avgHeartRate,
-      }, profile),
-    })),
-  ].filter((a) => a.date);
-
+  const rows = toLoadRows(await fetchLoadSources(athleteId, { $gte: from, $lt: to }), profile);
   return dedupeActivitiesForLoad(rows);
 }
 

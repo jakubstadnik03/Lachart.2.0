@@ -297,13 +297,11 @@ export default function WeeklySummaryCarousel({
     const ref = new Date(now);
     ref.setDate(now.getDate() + weekOffset * 7);
     const wb = getWeekBounds(ref);
-    const rangeShort = `${wb.monday.toLocaleDateString(getLocale('en'), { month: 'short', day: 'numeric' })} – ${wb.sunday.getDate()}`;
 
     return {
       label: tr('weekly.shareLabel'),
       title: data.label,
       subtitle: data.range,
-      rangeShort,
       monday: wb.monday.toISOString(),
       sunday: wb.sunday.toISOString(),
       kpis: kpis || null,
@@ -331,7 +329,7 @@ export default function WeeklySummaryCarousel({
     <div style={{ position: 'relative' }}>
       {shareOpen && (
         <Suspense fallback={null}>
-          <ActivityShareSheet open={shareOpen} summary={shareSummary} accent="var(--lc-brand-ink)" onClose={() => setShareOpen(false)} />
+          <ActivityShareSheet open={shareOpen} summary={shareSummary} accent={null} onClose={() => setShareOpen(false)} />
         </Suspense>
       )}
       <style>{`

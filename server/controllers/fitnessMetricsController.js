@@ -1,12 +1,15 @@
-const FitTraining = require('../models/fitTraining');
-const StravaActivity = require('../models/StravaActivity');
-const GarminActivity = require('../models/GarminActivity');
-const AppleHealthActivity = require('../models/AppleHealthActivity');
-const Training = require('../models/training');
 const User = require('../models/UserModel');
 const mongoose = require('mongoose');
 const { buildUserProfile, resolveActivityTss, dedupeActivitiesForLoad } = require('../utils/activityTss');
 const { enrichProfileForTss } = require('../utils/inferThresholdsFromActivities');
+const {
+  fetchLoadSources,
+  importedSessions,
+  toLoadRows,
+  trainingDurationSeconds,
+  mapTrainingToLoad,
+} = require('../utils/trainingLoadRows');
+const { athleteNow } = require('../utils/athleteClock');
 
 function localDateKey(date) {
   const d = new Date(date);
@@ -41,158 +44,6 @@ function matchesSportFilter(sport, filter) {
 // Legacy alias — prefer resolveActivityTss from ../utils/activityTss
 function calculateActivityTSS(activity, userProfile = null) {
   return resolveActivityTss(activity, userProfile);
-}
-
-const FIT_LOAD_SELECT = 'timestamp trainingStressScore totalElapsedTime sport avgPower avgSpeed normalizedPower avgHeartRate maxHeartRate distance tssDisplayMode manualTss';
-const STRAVA_LOAD_SELECT = 'startDate movingTime elapsedTime distance averagePower averageSpeed sport average_heartrate max_heartrate weighted_average_watts manualTss tssDisplayMode';
-const GARMIN_LOAD_SELECT = 'startDate movingTime elapsedTime distance averageSpeed sport averageHeartRate averagePower manualTss tssDisplayMode';
-// LaChart's own Training records — manual entries, watch syncs, lactate
-// sessions. `duration` on this model is an "H:MM:SS" string and `movingTime`
-// the same length in seconds, so both come along; the rest are the rollups a
-// TSS can be derived from when no number was typed.
-const TRAINING_LOAD_SELECT = 'date sport duration movingTime distance avgPower avgHR maxHR tss tssDisplayMode';
-
-/** "H:MM:SS" / "MM:SS" -> seconds. Training stores duration as text. */
-function trainingDurationSeconds(t) {
-  const stored = Number(t?.movingTime);
-  if (Number.isFinite(stored) && stored > 0) return stored;
-  const raw = t?.duration;
-  if (typeof raw === 'number') return raw > 0 ? raw : 0;
-  if (typeof raw !== 'string') return 0;
-  if (!raw.includes(':')) {
-    const n = Number(raw);
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  }
-  const parts = raw.split(':').map(Number);
-  if (parts.some((n) => !Number.isFinite(n))) return 0;
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  if (parts.length === 2) return parts[0] * 60 + parts[1];
-  return 0;
-}
-
-/**
- * A manual training carries load like anything else.
- *
- * Both callers used to map these to `tss: 0`, so every session an athlete
- * entered by hand — or that came off the watch, or was recorded as a lactate
- * test — counted as a rest day in CTL, ATL and the weekly load. The client
- * computes their TSS and the server did not, so the same athlete read 152
- * Fitness on the dashboard against 145 in the Training Calendar, which takes
- * its numbers from here.
- *
- * Double counting is not the risk it looks like: a training linked to a synced
- * ride collapses into it in dedupeActivitiesForLoad, which matches on day,
- * sport and length and keeps the larger TSS — which is why movingTime has to
- * travel with it.
- */
-function mapTrainingToLoad(t, userProfile) {
-  const durationSec = trainingDurationSeconds(t);
-  return {
-    date: t.date,
-    tss: resolveActivityTss({
-      sport: t.sport,
-      movingTime: durationSec,
-      distance: t.distance,
-      avgPower: t.avgPower,
-      averageHeartRate: t.avgHR,
-      avgHeartRate: t.avgHR,
-      maxHeartRate: t.maxHR,
-      tss: t.tss,
-      tssDisplayMode: t.tssDisplayMode,
-    }, userProfile),
-    sport: t.sport || 'generic',
-    movingTime: durationSec,
-  };
-}
-
-async function findByUserIdBothFormats(Model, athleteIdStr, athleteIdObj, filter, select, sortField) {
-  let rows = await Model.find({ userId: athleteIdStr, ...filter }).select(select).sort({ [sortField]: 1 }).lean();
-  if (!rows.length && athleteIdObj) {
-    rows = await Model.find({ userId: athleteIdObj, ...filter }).select(select).sort({ [sortField]: 1 }).lean();
-  }
-  return rows;
-}
-
-function mapFitToLoad(t, userProfile) {
-  return {
-    date: t.timestamp,
-    tss: resolveActivityTss({
-      sport: t.sport,
-      totalElapsedTime: t.totalElapsedTime,
-      movingTime: t.totalElapsedTime,
-      distance: t.distance,
-      avgPower: t.avgPower,
-      normalizedPower: t.normalizedPower,
-      averageHeartRate: t.avgHeartRate,
-      avgHeartRate: t.avgHeartRate,
-      maxHeartRate: t.maxHeartRate,
-      avgSpeed: t.avgSpeed,
-      tss: t.trainingStressScore,
-      trainingStressScore: t.trainingStressScore,
-      manualTss: t.manualTss,
-      tssDisplayMode: t.tssDisplayMode,
-    }, userProfile),
-    sport: t.sport || 'generic',
-    // Duration lets dedupeActivitiesForLoad tell a cross-source duplicate
-    // (same length) from two genuine same-day sessions (different lengths).
-    movingTime: t.totalElapsedTime,
-  };
-}
-
-function mapStravaToLoad(a, userProfile) {
-  return {
-    date: a.startDate,
-    tss: resolveActivityTss({
-      sport: a.sport,
-      movingTime: a.movingTime,
-      elapsedTime: a.elapsedTime,
-      distance: a.distance,
-      averagePower: a.averagePower,
-      weighted_average_watts: a.weighted_average_watts,
-      averageSpeed: a.averageSpeed,
-      average_heartrate: a.average_heartrate,
-      max_heartrate: a.max_heartrate,
-      manualTss: a.manualTss,
-      tssDisplayMode: a.tssDisplayMode,
-    }, userProfile),
-    sport: a.sport || 'generic',
-    movingTime: a.movingTime || a.elapsedTime,
-  };
-}
-
-function mapGarminToLoad(a, userProfile) {
-  return {
-    date: a.startDate,
-    tss: resolveActivityTss({
-      sport: a.sport,
-      movingTime: a.movingTime,
-      elapsedTime: a.elapsedTime,
-      distance: a.distance,
-      averageSpeed: a.averageSpeed,
-      averagePower: a.averagePower,
-      average_heartrate: a.averageHeartRate,
-      avgHeartRate: a.averageHeartRate,
-      manualTss: a.manualTss,
-      tssDisplayMode: a.tssDisplayMode,
-    }, userProfile),
-    sport: a.sport || 'generic',
-    movingTime: a.movingTime || a.elapsedTime,
-  };
-}
-
-function mapAppleHealthToLoad(a, userProfile) {
-  return {
-    date: a.startDate,
-    tss: resolveActivityTss({
-      sport: a.sport || a.type,
-      movingTime: a.durationSeconds,
-      distance: a.distanceMeters,
-      average_heartrate: a.avgHeartRate,
-      avgHeartRate: a.avgHeartRate,
-    }, userProfile),
-    sport: a.sport || a.type || 'generic',
-    movingTime: a.durationSeconds,
-  };
 }
 
 /**
@@ -230,9 +81,7 @@ async function calculateFormFitnessData(athleteId, days = 60, sportFilter = 'all
     // which costs the widest query's worth of history on every call and buys
     // one answer for today.
     const WARMUP_DAYS = 252;
-    const today = new Date();
-    today.setHours(23, 59, 59, 999);
-    const queryStartDate = new Date(today);
+    const queryStartDate = new Date();
     queryStartDate.setDate(queryStartDate.getDate() - (maxDays + WARMUP_DAYS));
     queryStartDate.setHours(0, 0, 0, 0);
     
@@ -253,64 +102,15 @@ async function calculateFormFitnessData(athleteId, days = 60, sportFilter = 'all
     
     const userProfile = buildUserProfile(user);
 
-    // Try both String and ObjectId formats for athleteId
-    const athleteIdStr = String(athleteId);
-    let athleteIdObj = null;
-    try {
-      athleteIdObj = new mongoose.Types.ObjectId(athleteId);
-    } catch (e) {
-      // Not a valid ObjectId, use string
-    }
-
     // Load every source the calendar uses so CTL/ATL match displayed TSS.
-    const dateFilter = { $gte: queryStartDate };
-    const [
-      fitTrainings,
-      stravaActivities,
-      garminActivities,
-      appleHealthActivities,
-      trainings,
-    ] = await Promise.all([
-      FitTraining.find({ athleteId: athleteIdStr, timestamp: dateFilter })
-        .select(FIT_LOAD_SELECT)
-        .sort({ timestamp: 1 })
-        .lean(),
-      findByUserIdBothFormats(StravaActivity, athleteIdStr, athleteIdObj, { startDate: dateFilter }, STRAVA_LOAD_SELECT, 'startDate'),
-      findByUserIdBothFormats(GarminActivity, athleteIdStr, athleteIdObj, { startDate: dateFilter }, GARMIN_LOAD_SELECT, 'startDate'),
-      findByUserIdBothFormats(AppleHealthActivity, athleteIdStr, athleteIdObj, { startDate: dateFilter }, 'startDate durationSeconds distanceMeters sport type avgHeartRate', 'startDate'),
-      Training.find({ athleteId: athleteIdStr, date: dateFilter })
-        .select(TRAINING_LOAD_SELECT)
-        .sort({ date: 1 })
-        .lean(),
-    ]);
-
-    const rawForInference = [...fitTrainings, ...stravaActivities, ...garminActivities, ...appleHealthActivities];
-    const effectiveProfile = enrichProfileForTss(userProfile, rawForInference);
-
-    const allActivities = [
-      ...fitTrainings
-        .filter((t) => matchesSportFilter(t.sport, sportFilter))
-        .map((t) => mapFitToLoad(t, effectiveProfile)),
-      ...stravaActivities
-        .filter((a) => matchesSportFilter(a.sport, sportFilter))
-        .map((a) => mapStravaToLoad(a, effectiveProfile)),
-      ...garminActivities
-        .filter((a) => matchesSportFilter(a.sport, sportFilter))
-        .map((a) => mapGarminToLoad(a, effectiveProfile)),
-      ...appleHealthActivities
-        .filter((a) => matchesSportFilter(a.sport || a.type, sportFilter))
-        .map((a) => mapAppleHealthToLoad(a, effectiveProfile)),
-      ...trainings
-        .filter((t) => {
-          if (sportFilter === 'all') return true;
-          const trainingSport = t.sport || '';
-          if (sportFilter === 'bike') return trainingSport === 'bike';
-          if (sportFilter === 'run') return trainingSport === 'run' || trainingSport === 'walk';
-          if (sportFilter === 'swim') return trainingSport === 'swim';
-          return true;
-        })
-        .map((t) => mapTrainingToLoad(t, effectiveProfile)),
-    ].filter((a) => a.date).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const sources = await fetchLoadSources(athleteId, { $gte: queryStartDate });
+    // The athlete's today, not the server's: late evening in Denver is already
+    // tomorrow in UTC, and an extra empty day costs a seventh of the fatigue.
+    const today = athleteNow({ garmin: sources.garmin, timeZone: userProfile?.timeZone });
+    today.setHours(23, 59, 59, 999);
+    const effectiveProfile = enrichProfileForTss(userProfile, importedSessions(sources));
+    const allActivities = toLoadRows(sources, effectiveProfile)
+      .filter((row) => matchesSportFilter(row.sport, sportFilter));
 
     const dedupedActivities = dedupeActivitiesForLoad(allActivities);
     if (dedupedActivities.length < allActivities.length) {
@@ -519,80 +319,13 @@ async function calculateTrainingStatus(athleteId) {
     
     const userProfile = buildUserProfile(user);
 
-    const today = new Date();
-    const weekAgo = new Date(today);
-    weekAgo.setDate(weekAgo.getDate() - 7);
-    const fourWeeksAgo = new Date(today);
-    fourWeeksAgo.setDate(fourWeeksAgo.getDate() - 28);
+    // A day of slack, because the window below runs on the athlete's clock.
+    const fourWeeksAgo = new Date();
+    fourWeeksAgo.setDate(fourWeeksAgo.getDate() - 29);
 
-    const athleteIdStr = String(athleteId);
-    let athleteIdObj = null;
-    try {
-      athleteIdObj = new mongoose.Types.ObjectId(athleteId);
-    } catch (e) {
-      // Not a valid ObjectId, use string
-    }
-
-    // Get all activities
-    const fitTrainings = await FitTraining.find({ 
-      athleteId: athleteIdStr,
-      timestamp: { $gte: fourWeeksAgo }
-    })
-      .select('timestamp trainingStressScore sport totalElapsedTime avgPower avgSpeed normalizedPower avgHeartRate maxHeartRate')
-      .lean();
-
-    // StravaActivity uses userId
-    let stravaActivities = await StravaActivity.find({ 
-      userId: athleteIdStr,
-      startDate: { $gte: fourWeeksAgo }
-    })
-      .select('startDate movingTime averagePower averageSpeed sport average_heartrate max_heartrate weighted_average_watts manualTss')
-      .lean();
-
-    if (stravaActivities.length === 0 && athleteIdObj) {
-      stravaActivities = await StravaActivity.find({ 
-        userId: athleteIdObj,
-        startDate: { $gte: fourWeeksAgo }
-      })
-        .select('startDate movingTime averagePower averageSpeed sport average_heartrate max_heartrate weighted_average_watts manualTss')
-        .lean();
-    }
-
-    const mapFitTss = (t) => resolveActivityTss({
-      sport: t.sport,
-      totalElapsedTime: t.totalElapsedTime,
-      movingTime: t.totalElapsedTime,
-      avgPower: t.avgPower,
-      normalizedPower: t.normalizedPower,
-      averageHeartRate: t.avgHeartRate,
-      avgHeartRate: t.avgHeartRate,
-      maxHeartRate: t.maxHeartRate,
-      avgSpeed: t.avgSpeed,
-      tss: t.trainingStressScore,
-      trainingStressScore: t.trainingStressScore,
-    }, userProfile);
-
-    const mapStravaTss = (a) => resolveActivityTss({
-      sport: a.sport,
-      movingTime: a.movingTime,
-      averagePower: a.averagePower,
-      weighted_average_watts: a.weighted_average_watts,
-      averageSpeed: a.averageSpeed,
-      average_heartrate: a.average_heartrate,
-      max_heartrate: a.max_heartrate,
-      manualTss: a.manualTss,
-    }, userProfile);
-
-    const allActivities = [
-      ...fitTrainings.map(t => ({
-        date: t.timestamp,
-        tss: mapFitTss(t)
-      })),
-      ...stravaActivities.map(a => ({
-        date: a.startDate,
-        tss: mapStravaTss(a)
-      }))
-    ].filter(a => a.date);
+    const sources = await fetchLoadSources(athleteId, { $gte: fourWeeksAgo });
+    const today = athleteNow({ garmin: sources.garmin, timeZone: userProfile?.timeZone });
+    const allActivities = toLoadRows(sources, enrichProfileForTss(userProfile, importedSessions(sources)));
 
     const dedupedActivities = dedupeActivitiesForLoad(allActivities);
 
@@ -705,62 +438,10 @@ async function calculateWeeklyTrainingLoad(athleteId, months = 3, sportFilter = 
     startDate.setMonth(startDate.getMonth() - months);
     startDate.setHours(0, 0, 0, 0);
 
-    const athleteIdStr = String(athleteId);
-    let athleteIdObj = null;
-    try {
-      athleteIdObj = new mongoose.Types.ObjectId(athleteId);
-    } catch (e) {
-      // Not a valid ObjectId, use string
-    }
-
-    const dateFilter = { $gte: startDate };
-    const [
-      fitTrainings,
-      stravaActivities,
-      garminActivities,
-      appleHealthActivities,
-      trainings,
-    ] = await Promise.all([
-      FitTraining.find({ athleteId: athleteIdStr, timestamp: dateFilter })
-        .select(FIT_LOAD_SELECT)
-        .sort({ timestamp: 1 })
-        .lean(),
-      findByUserIdBothFormats(StravaActivity, athleteIdStr, athleteIdObj, { startDate: dateFilter }, STRAVA_LOAD_SELECT, 'startDate'),
-      findByUserIdBothFormats(GarminActivity, athleteIdStr, athleteIdObj, { startDate: dateFilter }, GARMIN_LOAD_SELECT, 'startDate'),
-      findByUserIdBothFormats(AppleHealthActivity, athleteIdStr, athleteIdObj, { startDate: dateFilter }, 'startDate durationSeconds distanceMeters sport type avgHeartRate', 'startDate'),
-      Training.find({ athleteId: athleteIdStr, date: dateFilter })
-        .select(TRAINING_LOAD_SELECT)
-        .sort({ date: 1 })
-        .lean(),
-    ]);
-
-    const rawForInference = [...fitTrainings, ...stravaActivities, ...garminActivities, ...appleHealthActivities];
-    const effectiveProfile = enrichProfileForTss(userProfile, rawForInference);
-
-    const allActivities = [
-      ...fitTrainings
-        .filter((t) => matchesSportFilter(t.sport, sportFilter))
-        .map((t) => mapFitToLoad(t, effectiveProfile)),
-      ...stravaActivities
-        .filter((a) => matchesSportFilter(a.sport, sportFilter))
-        .map((a) => mapStravaToLoad(a, effectiveProfile)),
-      ...garminActivities
-        .filter((a) => matchesSportFilter(a.sport, sportFilter))
-        .map((a) => mapGarminToLoad(a, effectiveProfile)),
-      ...appleHealthActivities
-        .filter((a) => matchesSportFilter(a.sport || a.type, sportFilter))
-        .map((a) => mapAppleHealthToLoad(a, effectiveProfile)),
-      ...trainings
-        .filter((t) => {
-          if (sportFilter === 'all') return true;
-          const trainingSport = t.sport || '';
-          if (sportFilter === 'bike') return trainingSport === 'bike';
-          if (sportFilter === 'run') return trainingSport === 'run' || trainingSport === 'walk';
-          if (sportFilter === 'swim') return trainingSport === 'swim';
-          return true;
-        })
-        .map((t) => mapTrainingToLoad(t, effectiveProfile)),
-    ].filter((a) => a.date);
+    const sources = await fetchLoadSources(athleteId, { $gte: startDate });
+    const effectiveProfile = enrichProfileForTss(userProfile, importedSessions(sources));
+    const allActivities = toLoadRows(sources, effectiveProfile)
+      .filter((row) => matchesSportFilter(row.sport, sportFilter));
 
     const dedupedActivities = dedupeActivitiesForLoad(allActivities);
 

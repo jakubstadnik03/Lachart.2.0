@@ -13,6 +13,26 @@
  * snapshot, which is the only thing that knows about those days.
  */
 
+/**
+ * The local series with the server's Fitness, Fatigue and Form laid over it.
+ *
+ * Today's numbers already come from the server; every other day came from the
+ * phone's own calculation, so Sunday on a shared card and Monday on the home
+ * screen were read off two different curves. TSS stays local: it is the sum of
+ * the sessions the calendar shows, and the bars have to match those.
+ *
+ * Days the server did not send (it answers for at most 180) stay as they are.
+ */
+export function withServerFitness(local, server) {
+  if (!Array.isArray(local) || !Array.isArray(server) || !server.length) return local;
+  const byDate = new Map(server.filter((d) => d?.date).map((d) => [String(d.date).slice(0, 10), d]));
+  return local.map((d) => {
+    const s = byDate.get(String(d?.date).slice(0, 10));
+    if (!s || !Number.isFinite(Number(s.Fitness))) return d;
+    return { ...d, Fitness: s.Fitness, Fatigue: s.Fatigue, Form: s.Form };
+  });
+}
+
 /** Does the displayed week contain `today`? */
 export function weekContainsToday(monday, sunday, today = new Date()) {
   if (!(monday instanceof Date) || !(sunday instanceof Date)) return false;

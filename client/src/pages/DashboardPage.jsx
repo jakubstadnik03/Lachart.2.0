@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo, lazy, Suspense } from "react";
+import { toDateTimeInput } from '../utils/stravaClock';
 import ReactDOM from 'react-dom';
 import { isCapacitorNative } from '../utils/isNativeApp';
 import { writeFormFitnessToWidget } from '../utils/widgetCache';
@@ -34,6 +35,7 @@ import TrainingTimeline from "../components/DashboardPage/TrainingTimeline";
 import PostRaceFeedbackCard from "../components/DashboardPage/PostRaceFeedbackCard";
 import { useAuth } from '../context/AuthProvider';
 import { computePmcFromActivities } from '../utils/formFitnessFromActivities';
+import { withServerFitness } from '../utils/weekFormFitness';
 import { PMC_MAX_VIEW_DAYS } from '../utils/pmcChartAxes';
 import { mergeProfileZones } from '../utils/inferThresholdsFromActivities';
 import { maybePromptTrainingZonesSetup } from '../utils/trainingZonesSetup';
@@ -839,6 +841,8 @@ export default function DashboardPage() {
   const widestActivityCountRef = useRef(0);
   /** overlayServerMetrics, reachable from recomputeFormFitness above it. */
   const overlayServerMetricsRef = useRef(null);
+  /** The server's daily Fitness/Fatigue/Form for one athlete: { id, rows }. */
+  const serverSeriesRef = useRef(null);
   const [isTrainingFormOpen, setIsTrainingFormOpen] = useState(false);
 
   // For heavy dashboard widgets (TrainingTable, TrainingStats, TrainingGraph, SpiderChart),
@@ -2063,8 +2067,12 @@ export default function DashboardPage() {
     }
     formFitnessRequestGen.current += 1;
     setTodayMetrics(tm);
-    if (series.length) setSparklineData(series);
-    pushFormFitnessWidget(tm, series);
+    const known = serverSeriesRef.current;
+    const merged = known && String(known.id) === String(activeDataAthleteRef.current)
+      ? withServerFitness(series, known.rows)
+      : series;
+    if (merged.length) setSparklineData(merged);
+    pushFormFitnessWidget(tm, merged);
     setFormMetricsLoading(false);
     // These numbers are the offline stand-in, not the answer. The calendar
     // arrives in pieces and each wider piece lands here, overwriting whatever
@@ -2095,7 +2103,12 @@ export default function DashboardPage() {
   const overlayServerMetrics = useCallback(async (targetId) => {
     if (!targetId) return;
     try {
-      const res = await getTodayMetrics(targetId);
+      // The daily series comes along with today's numbers, so the past weeks,
+      // the chart and the share card read the same curve as the home tiles.
+      const [res, seriesRes] = await Promise.all([
+        getTodayMetrics(targetId),
+        getFormFitnessData(targetId, 180, 'all').catch(() => null),
+      ]);
       const d = res?.data ?? res;
       // Only a change of athlete invalidates this answer. It used to be
       // discarded whenever a local recompute had landed while the request was
@@ -2107,6 +2120,11 @@ export default function DashboardPage() {
       // athlete saw Form -31 in the banner and -47 everywhere else.
       if (String(targetId) !== String(activeDataAthleteRef.current)) return;
       if (d && Number.isFinite(Number(d.fitness))) setTodayMetrics(d);
+      const rows = Array.isArray(seriesRes?.data) ? seriesRes.data : seriesRes?.data?.data;
+      if (Array.isArray(rows) && rows.length) {
+        serverSeriesRef.current = { id: targetId, rows };
+        setSparklineData((prev) => withServerFitness(prev, rows));
+      }
     } catch {
       /* offline or refused — the local numbers stand */
     }
@@ -2610,8 +2628,7 @@ export default function DashboardPage() {
     const existing = Array.isArray(activity.results) ? activity.results : [];
     const initialResults = existing.length > 0 ? existing : lapsToResults(baseLaps, sport);
     const activityDate = activity.date || activity.startDate || activity.timestamp || new Date();
-    const parsedDate = new Date(activityDate);
-    const dateStr = (Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate).toISOString().slice(0, 16);
+    const dateStr = toDateTimeInput(activityDate);
     const initialData = {
       ...(activity._id && !isStrava ? { _id: activity._id } : {}),
       sport,
@@ -2640,8 +2657,7 @@ export default function DashboardPage() {
         const detailSport = (detail.sport_type || detail.sport || sport).toLowerCase();
         const finalSport = detailSport.includes('swim') ? 'swim' : detailSport.includes('run') ? 'run' : 'bike';
         const enrichedDate = detail.start_date_local || detail.start_date || activityDate;
-        const enrichedParsed = new Date(enrichedDate);
-        const enrichedDateStr = (Number.isNaN(enrichedParsed.getTime()) ? parsedDate : enrichedParsed).toISOString().slice(0, 16);
+        const enrichedDateStr = toDateTimeInput(enrichedDate);
         setLactateFormModal({
           isOpen: true,
           initialData: {

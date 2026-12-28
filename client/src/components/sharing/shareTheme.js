@@ -17,6 +17,7 @@ export const SHARE_THEMES = {
     pos: '#34D399',
     neg: '#F87171',
     coral: '#FF6B4A',
+    accent: '#8F97D6',
   },
   light: {
     canvas: '#F4F6FB',
@@ -34,6 +35,7 @@ export const SHARE_THEMES = {
     pos: '#059669',
     neg: '#DC2626',
     coral: '#E85D3A',
+    accent: '#5E6590',
   },
 };
 
@@ -43,4 +45,17 @@ export function sharePalette(theme = 'dark') {
 
 export function shareCanvasColor(theme = 'dark') {
   return sharePalette(theme).canvas;
+}
+
+/**
+ * An accent the share picture can actually paint.
+ *
+ * The card is turned into a standalone SVG image, where the page's stylesheet
+ * does not exist: `var(--lc-brand-ink)` resolves to nothing and SVG falls back
+ * to black — black bars and labels on a near-black card. Anything that is not
+ * a colour in its own right gives way to the theme's own accent.
+ */
+export function shareAccent(accent, theme = 'dark') {
+  const own = typeof accent === 'string' && accent.trim() && !/var\(|currentcolor|inherit/i.test(accent);
+  return own ? accent : sharePalette(theme).accent;
 }

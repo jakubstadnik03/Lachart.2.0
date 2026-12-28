@@ -185,6 +185,30 @@ function withLapShape(primary, secondary) {
   return next;
 }
 
+/** Strava's "Workout" names no sport; the watch that recorded it usually does. */
+function namesNoSport(sport) {
+  return /^(workout|other|generic|training|unknown)?$/i.test(String(sport || '').trim());
+}
+
+/**
+ * What the losing copy knew and the winning one did not.
+ *
+ * Strava wins the row, but a session sent on without its heart rate, or as a
+ * bare "Workout", would be scored from nothing while the watch had it all.
+ */
+function withTwinFacts(primary, secondary) {
+  const next = withLapShape(primary, secondary);
+  if (!primary || !secondary) return next;
+  const hr = dupHr(secondary);
+  if (!(dupHr(next) > 0) && hr > 0) {
+    next.avgHeartRate = hr;
+    next.averageHeartRate = hr;
+  }
+  if (!(dupMetres(next) > 0) && dupMetres(secondary) > 0) next.distance = dupMetres(secondary);
+  if (namesNoSport(next.sport) && !namesNoSport(secondary.sport)) next.sport = secondary.sport;
+  return next;
+}
+
 /** Prefer calendar entries with stable prefixed ids (strava-*) over raw Mongo duplicates. */
 function activityDedupeScore(act) {
   let score = 0;
@@ -288,8 +312,16 @@ function isConfidentSport(bucket) {
  */
 export function sessionSignals(act) {
   const ms = dupStartMs(act);
+  const raw = act?.date || act?.startDate || act?.start_date || act?.timestamp;
+  const claimsUtc = typeof raw !== 'string' || /(Z|[+-]\d{2}:?\d{2})$/.test(raw);
+  const wallMs = claimsUtc ? ms : new Date(`${raw}Z`).getTime();
   return {
     act,
+    claimsUtc,
+    // The start as Strava stores it. Trainings and files made from a Strava
+    // ride copied that form, and are matched against it.
+    wallMs,
+    wallDayIdx: dupDayIndex(wallMs),
     src: dupSource(act),
     sport: activitySportBucket(act),
     ms,
@@ -318,6 +350,9 @@ function clocksOffsetByTimezone(A, B) {
   // Exactly one side can be on the offset clock. Garmin and Apple both store
   // real instants, so two of those hours apart are two sessions.
   if (TRUE_UTC_SOURCES.has(A.src) === TRUE_UTC_SOURCES.has(B.src)) return false;
+  // A Strava row read through stravaClock.js is already on the real clock, so
+  // an offset between the two means two sessions again.
+  if (!(TRUE_UTC_SOURCES.has(A.src) ? B : A).claimsUtc) return false;
   const offset = Math.abs(new Date(Math.min(A.ms, B.ms)).getTimezoneOffset()) * 60000;
   if (offset === 0) return false;
   return Math.abs(Math.abs(A.ms - B.ms) - offset) <= 5 * 60 * 1000;
@@ -350,10 +385,17 @@ function sameSessionSignals(A, B) {
   // of a different sport — it abstains rather than vetoing.
   if (isConfidentSport(A.sport) && isConfidentSport(B.sport) && A.sport !== B.sport) return false;
 
-  const startGap = Math.abs(A.ms - B.ms);
+  // With a wall clock on either side, both readings of the pair will do: a
+  // training may have copied Strava's form of the start, and some watches tell
+  // Garmin their offset is zero and send the wall clock too.
+  const eitherClock = !TRUE_UTC_SOURCES.has(A.src) || !TRUE_UTC_SOURCES.has(B.src);
+  const startGap = eitherClock
+    ? Math.min(Math.abs(A.ms - B.ms), Math.abs(A.wallMs - B.wallMs))
+    : Math.abs(A.ms - B.ms);
   const startsTogether = Number.isFinite(startGap) && startGap <= 5 * 60 * 1000;
   const offsetClocks = clocksOffsetByTimezone(A, B);
-  const sameDay = A.dayIdx != null && A.dayIdx === B.dayIdx;
+  const sameDay = A.dayIdx != null
+    && (A.dayIdx === B.dayIdx || (eitherClock && A.wallDayIdx === B.wallDayIdx));
   // Two sessions a day apart are two sessions — unless the clocks are offset,
   // which is exactly how one evening session ends up on two dates.
   if (!sameDay && !offsetClocks) return false;
@@ -390,7 +432,11 @@ function sameSessionSignals(A, B) {
   // recorded twice.
   const routeMatches = mA > 200 && mB > 200 && distGap <= farthest * 0.035;
   const applePair = A.src === 'apple_health' || B.src === 'apple_health';
-  const tier2 = (applePair || durAgrees) && Number.isFinite(startGap)
+  //
+  // A swim is exempt too when both started together: in a pool Strava stops the
+  // clock at the wall and Garmin does not, 38 minutes against 51 for one swim.
+  const poolClocks = startsTogether && A.sport === 'swim' && B.sport === 'swim';
+  const tier2 = (applePair || durAgrees || poolClocks) && Number.isFinite(startGap)
     && startGap <= 15 * 60 * 1000 && routeMatches;
 
   // Tier 3 — the offset-clock pair. The gap is the athlete's UTC offset, the
@@ -407,7 +453,15 @@ function sameSessionSignals(A, B) {
   const tier4 = sameDay && durAgreesTightly
     && bothHaveDistance && distGap <= farthest * 0.01;
 
-  if (!tier1 && !tier2 && !tier3 && !tier4) return false;
+  // Tier 5 — an offset-clock pair with no route to compare: a turbo ride, the
+  // gym. The gap is exactly the athlete's UTC offset and the lengths agree to
+  // two minutes. A heart rate that also agrees stands in for the sport when
+  // the two services name it differently.
+  const hrGap = A.hr > 0 && B.hr > 0 ? Math.abs(A.hr - B.hr) : null;
+  const tier5 = offsetClocks && !bothHaveDistance && hasDur && durGap <= 120
+    && (A.sport === B.sport ? (hrGap == null || hrGap <= 5) : (hrGap != null && hrGap <= 3));
+
+  if (!tier1 && !tier2 && !tier3 && !tier4 && !tier5) return false;
 
   // Heart rate and power only vote when both records carry them. A missing
   // value is not evidence either way, so it abstains rather than blocking.
@@ -515,16 +569,19 @@ export function dedupeCalendarActivities(acts) {
     }
 
     if (activityDedupeScore(act) > activityDedupeScore(twinSig.act)) {
-      merged[twinIdx] = withLapShape(withTrueStart(sig, twinSig), twinSig.act);
+      merged[twinIdx] = withTwinFacts(withTrueStart(sig, twinSig), twinSig.act);
       twinSig.act = merged[twinIdx];
       twinSig.src = sig.src;
+      twinSig.claimsUtc = sig.claimsUtc;
+      twinSig.wallMs = sig.wallMs;
+      twinSig.wallDayIdx = sig.wallDayIdx;
       twinSig.sport = isConfidentSport(sig.sport) ? sig.sport : twinSig.sport;
       twinSig.secs = sig.secs;
       twinSig.metres = sig.metres || twinSig.metres;
       twinSig.hr = sig.hr || twinSig.hr;
       twinSig.watts = sig.watts || twinSig.watts;
     } else {
-      merged[twinIdx] = withLapShape(withTrueStart(twinSig, sig), sig.act);
+      merged[twinIdx] = withTwinFacts(withTrueStart(twinSig, sig), sig.act);
       twinSig.act = merged[twinIdx];
     }
   }

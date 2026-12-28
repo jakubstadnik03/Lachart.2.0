@@ -1,4 +1,4 @@
-import { weekContainsToday, resolveWeekEndValues } from './weekFormFitness';
+import { weekContainsToday, resolveWeekEndValues, withServerFitness } from './weekFormFitness';
 
 /**
  * The home screen prints Fitness / Fatigue / Form twice — status card and week
@@ -104,5 +104,23 @@ describe('resolveWeekEndValues', () => {
   test('nothing anywhere means nothing to show', () => {
     expect(resolveWeekEndValues({ ...current, today, todayMetrics: null, endSnap: null })).toBeNull();
     expect(resolveWeekEndValues()).toBeNull();
+  });
+});
+
+describe('withServerFitness', () => {
+  const local = [
+    { date: '2026-12-27', Fitness: 140, Fatigue: 148, Form: -15, TSS: 102 },
+    { date: '2026-12-28', Fitness: 139, Fatigue: 142, Form: -8, TSS: 101 },
+  ];
+
+  it('takes the curve from the server and the day\'s TSS from the calendar', () => {
+    const out = withServerFitness(local, [{ date: '2026-12-27', Fitness: 141, Fatigue: 149, Form: -16, TSS: 190 }]);
+    expect(out[0]).toMatchObject({ Fitness: 141, Fatigue: 149, Form: -16, TSS: 102 });
+    expect(out[1]).toBe(local[1]);
+  });
+
+  it('leaves the local numbers alone when the server sent nothing', () => {
+    expect(withServerFitness(local, [])).toBe(local);
+    expect(withServerFitness(local, null)).toBe(local);
   });
 });
