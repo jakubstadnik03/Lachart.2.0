@@ -117,6 +117,31 @@ describe('editing a saved test', () => {
   });
 });
 
+describe('values that cannot be right', () => {
+  const saveWith = async (field, value, extra) => {
+    const onSave = jest.fn(() => Promise.resolve());
+    await open(savedTreadmillTest(extra), onSave);
+    await click(button('Edit'));
+    const before = field === 'lactate' ? '3' : '15.0';
+    const input = [...container.querySelectorAll('input')].find((i) => i.value === before);
+    await setValue(input, value);
+    await click(button('Save Changes'));
+    return onSave;
+  };
+
+  it('does not save a lactate that lost its decimal point', async () => {
+    expect(await saveWith('lactate', '186')).not.toHaveBeenCalled();
+  });
+
+  it('does not save a year typed wrong', async () => {
+    expect(await saveWith('lactate', '3.1', { date: '2626-04-24T00:00:00.000Z' })).not.toHaveBeenCalled();
+  });
+
+  it('saves the same edit when the values are plausible', async () => {
+    expect(await saveWith('lactate', '3.1')).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('a new test', () => {
   it('saves the stage length the step wizard set', async () => {
     const onSave = jest.fn(() => Promise.resolve());

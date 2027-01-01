@@ -17,6 +17,9 @@ const garminWellnessSchema = new mongoose.Schema(
     /** Daily heart-rate minimum (overnight low). */
     sleepingHeartRate: { type: Number, default: null },
     sleepMinutes: { type: Number, default: null },
+    /** When that sleep began and ended, epoch ms: tells a nap from a revised night. */
+    sleepStart: { type: Number, default: null },
+    sleepEnd: { type: Number, default: null },
     /** Per-stage minutes, e.g. { coreMin, deepMin, remMin, awakeMin, unspecifiedMin }. */
     sleepStages: { type: mongoose.Schema.Types.Mixed, default: null },
     /** Time-ordered hypnogram: [{ stage, start, end }] with epoch-ms boundaries. */

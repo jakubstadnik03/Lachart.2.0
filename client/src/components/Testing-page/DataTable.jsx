@@ -8,7 +8,7 @@ import { useAuth } from '../../context/AuthProvider';
 import { getEffectiveLactateInputMode, getLactateDisplayMode } from '../../utils/lactateTestInputMode';
 import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
 import { computeLactateThresholds } from './lactateThresholdSegmented';
-import { analyzeLactateTest, withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
+import { analyzeLactateTest, lowestBikeWatts, withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
 import { useTranslation } from '../../i18n';
 import Trans from '../../i18n/Trans';
 
@@ -2768,6 +2768,8 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
       };
     }
   
+    const lowestWatts = lowestBikeWatts(results);
+
     // Filter out empty rows - rows where power or lactate is missing, empty, or 0
     let validResults = results.filter(r => {
       if (!r) return false;
@@ -2796,7 +2798,7 @@ const interpolate = (x0, y0, x1, y1, targetY) => {
       if (isPaceSport) {
         if (powerNum <= 0 || powerNum < 60) return false; // Minimum reasonable pace is ~60 seconds
       } else {
-        if (powerNum <= 0 || powerNum < 50) return false; // Minimum reasonable power is ~50W
+        if (powerNum <= 0 || powerNum < lowestWatts) return false;
       }
       
       if (lactateNum <= 0 || lactateNum > 20) return false; // Lactate should be 0.1-20 mmol/L

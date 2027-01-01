@@ -272,6 +272,10 @@
       "generated_other": "{{count}} Stufen erstellt.",
       "confirmDelete": "Möchtest du diesen Test wirklich löschen? Das lässt sich nicht rückgängig machen.",
       "deleted": "Test gelöscht",
+      "lactateTooHigh": "Laktat {{value}} mmol/l ist zu hoch (max. {{max}})",
+      "dateInvalid": "Prüfe das Testdatum",
+      "stageLactateInvalid": "Stufe {{stage}}: Laktat „{{value}}“ muss zwischen 0 und {{max}} mmol/l liegen",
+      "stagePaceInvalid": "Stufe {{stage}}: Pace „{{value}}“ ist ungültig, Format M:SS",
       "secondsRange": "Sekunden müssen zwischen 0 und 59 liegen (eingegeben: „{{value}}“)",
       "paceFormat": "Format MM:SS verwenden (z. B. 5:30) – „{{value}}“ ist keine gültige Pace",
       "anomalousRow": "Dieser Wert liegt unter einer früheren Stufe – vermutlich ein Tippfehler (z. B. 196 statt 296). Er wird nicht in die Laktatkurve einbezogen."

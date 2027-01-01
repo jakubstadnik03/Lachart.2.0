@@ -284,6 +284,10 @@
       "generated_other": "Vygenerováno {{count}} stupňů.",
       "confirmDelete": "Opravdu chcete tento test smazat? Tuto akci nelze vrátit zpět.",
       "deleted": "Test smazán",
+      "lactateTooHigh": "Laktát {{value}} mmol/l je příliš vysoký (max. {{max}})",
+      "dateInvalid": "Zkontroluj datum testu",
+      "stageLactateInvalid": "Stupeň {{stage}}: laktát „{{value}}“ musí být 0–{{max}} mmol/l",
+      "stagePaceInvalid": "Stupeň {{stage}}: tempo „{{value}}“ není platné, zadej ho jako M:SS",
       "secondsRange": "Sekundy musí být 0–59 (zadáno „{{value}}“)",
       "paceFormat": "Použijte formát MM:SS (např. 5:30) – „{{value}}“ není platné tempo",
       "anomalousRow": "Tato hodnota je nižší než u některého z předchozích stupňů – nejspíš překlep (např. 196 místo 296). Do laktátové křivky se nezapočítá."

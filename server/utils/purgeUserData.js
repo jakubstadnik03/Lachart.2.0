@@ -70,6 +70,7 @@ const OWNED = [
   ['../models/StravaSyncLog', 'userId'],
   ['../models/GarminActivity', 'userId'],
   ['../models/GarminStream', 'userId'],
+  ['../models/GarminTraceArchive', 'userId'],
   ['../models/GarminWellness', 'userId'],
   ['../models/AppleHealthActivity', 'userId'],
   ['../models/WatchActivity', 'userId'],

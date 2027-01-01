@@ -16,6 +16,7 @@ import { shouldPromptTrackerConnect, markTrackerPromptShown } from '../../utils/
 import { useTranslation } from '../../i18n';
 import Trans from '../../i18n/Trans';
 import tc from '../../i18n/content';
+import { MAX_LACTATE_MMOL, isPlausibleLactate, isPlausibleTestDate, stageEntryErrors } from '../../utils/testEntryLimits';
 
 // Tutorial steps configuration
 const tutorialSteps = [
@@ -1154,8 +1155,25 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
       if (isNaN(baseLaNum) || baseLaNum <= 0) {
         errors.push(t('form.notify.baseLaInvalid'));
         setHighlightedField('baseLa');
+      } else if (!isPlausibleLactate(baseLaNum)) {
+        errors.push(t('form.notify.lactateTooHigh', { value: baseLaRaw, max: MAX_LACTATE_MMOL }));
+        setHighlightedField('baseLa');
       }
     }
+
+    if (formData.date && !isPlausibleTestDate(formData.date)) {
+      errors.push(t('form.notify.dateInvalid'));
+    }
+
+    stageEntryErrors(rows, { sport: formData.sport, inputMode }).forEach(({ index, field, value }) => {
+      if (field === 'lactate') {
+        errors.push(t('form.notify.stageLactateInvalid', { stage: index + 1, value, max: MAX_LACTATE_MMOL }));
+        return;
+      }
+      const message = t('form.notify.paceFormat', { value });
+      setPaceInputErrors(prev => ({ ...prev, [index]: prev[index] || message }));
+      errors.push(t('form.notify.stagePaceInvalid', { stage: index + 1, value }));
+    });
     
     if (errors.length > 0) {
       errors.forEach(error => addNotification(error, 'error'));
@@ -2022,7 +2040,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
           rows={2}
       />
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 min-w-0">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2 min-w-0">
           <div className="relative min-w-0">
             <label className="block text-xs font-medium text-gray-700 mb-0.5">{t('common:time.date')}</label>
         <input
@@ -2186,7 +2204,7 @@ function TestingForm({ testData, onTestDataChange, onSave, onGlucoseColumnChange
           <summary className="cursor-pointer px-2 py-1.5 text-xs font-semibold text-gray-700 select-none">
             <Trans i18nKey="testing:form.protocol.heading" components={{ opt: <span className="text-gray-400 font-normal" /> }} />
           </summary>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2 pt-1">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2 p-2 pt-1">
             <div className="min-w-0">
               <label className="block text-[11px] font-medium text-gray-600 mb-0.5">{t('form.protocol.restingHr')}</label>
               <input

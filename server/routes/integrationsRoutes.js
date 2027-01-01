@@ -22,6 +22,7 @@ const {
 } = require('../utils/similarActivities');
 const { usedTitlesPipeline, mergeUsedTitles } = require('../utils/usedTitles');
 const GarminStream = require('../models/GarminStream');
+const GarminTraceArchive = require('../models/GarminTraceArchive');
 const GarminWellness = require('../models/GarminWellness');
 const { resolveUserPlan } = require('../middleware/featureGate');
 const { resolveCoachedAccess } = require('../utils/coachedAccess');
@@ -1197,7 +1198,32 @@ function mapGarminSleep(entry) {
   }
   const resp = Number(entry.averageRespirationValue);
   if (Number.isFinite(resp) && resp > 0) patch.respiratoryRate = Math.round(resp * 10) / 10;
+  const startSec = Number(entry.startTimeInSeconds);
+  if (patch.sleepMinutes && Number.isFinite(startSec) && startSec > 0) {
+    patch.sleepStart = startSec * 1000;
+    patch.sleepEnd = (startSec + (Number(entry.durationInSeconds) || asleepSec + awake)) * 1000;
+  }
   return patch;
+}
+
+/**
+ * Is this sleep a nap beside the one already stored for the day?
+ *
+ * Garmin sends every sleep of a calendar day as its own record and the day has
+ * one row, so an afternoon nap replaced the night. Only a shorter sleep at a
+ * different time is a nap: one that overlaps the stored sleep is Garmin
+ * revising that same night, and a revision may well be shorter.
+ */
+function isNapBeside(stored, patch) {
+  if (!(stored?.sleepMinutes > patch.sleepMinutes)) return false;
+  const segments = stored.sleepSegments || [];
+  const start = stored.sleepStart ?? segments[0]?.start;
+  const end = stored.sleepEnd ?? (segments.length ? Math.max(...segments.map((s) => s.end)) : null);
+  if (start == null || end == null || patch.sleepStart == null) {
+    // Nothing says when one of them was; only a clearly shorter one is a nap.
+    return patch.sleepMinutes < stored.sleepMinutes / 2;
+  }
+  return patch.sleepStart >= end || patch.sleepEnd <= start;
 }
 
 /** Map a Garmin `hrv` summary → wellness patch (overnight average HRV in ms). */
@@ -1229,11 +1255,17 @@ async function upsertGarminWellness(user, summaryType, entry) {
   const patch = mapGarminWellnessEntry(summaryType, entry);
   if (!patch || Object.keys(patch).length === 0) return false;
   patch.source = 'garmin';
-  await GarminWellness.updateOne(
-    { userId: user._id, date },
-    { $set: patch },
-    { upsert: true }
-  );
+  const stored = patch.sleepMinutes
+    ? await GarminWellness.findOne({ userId: user._id, date })
+      .select('sleepMinutes sleepStart sleepEnd sleepSegments').lean()
+    : null;
+  if (!isNapBeside(stored, patch)) {
+    await GarminWellness.updateOne(
+      { userId: user._id, date },
+      { $set: patch },
+      { upsert: true }
+    );
+  }
   await User.updateOne(
     { _id: user._id },
     { $set: { 'garmin.lastWellnessSyncAt': new Date() } }
@@ -1268,6 +1300,7 @@ async function triggerGarminWellnessBackfill(user, days = 30) {
     const startSec = endSec - days * 24 * 3600;
     const base = getGarminWellnessApiBaseUrl();
     const types = ['dailies', 'sleeps', 'hrv'];
+    let refused = 0;
     for (const t of types) {
       // Garmin caps each backfill request to ≤90 days; `days` default is well under.
       await axios.get(`${base}/rest/backfill/${t}`, {
@@ -1276,9 +1309,12 @@ async function triggerGarminWellnessBackfill(user, days = 30) {
         timeout: 30000,
         validateStatus: (s) => s === 202 || s === 200 || s === 409,
       }).catch((e) => {
+        refused += 1;
         console.warn(`[Garmin wellness backfill] ${t} failed:`, e?.response?.data || e.message);
       });
     }
+    if (refused) return { queued: false, reason: 'request_failed' };
+    await User.updateOne({ _id: user._id }, { $set: { 'garmin.wellnessBackfillAt': new Date() } });
     return { queued: true };
   } catch (e) {
     console.warn('[Garmin wellness backfill] token error:', e?.message);
@@ -4413,6 +4449,52 @@ function parseGarminActivityDetails(detail) {
   return { garminId, summary, streams, laps };
 }
 
+const garminTraceRequests = new Map();
+const GARMIN_TRACE_RETRY_MS = 24 * 3600 * 1000;
+
+/** Ask Garmin to re-deliver one activity's samples, at most once a day each. */
+async function requestGarminTrace(userId, activity) {
+  const startSec = Math.floor(new Date(activity?.startDate).getTime() / 1000);
+  if (!Number.isFinite(startSec)) return false;
+  const key = `${userId}:${activity.garminId}`;
+  const now = Date.now();
+  if (now - (garminTraceRequests.get(key) || 0) < GARMIN_TRACE_RETRY_MS) return false;
+  if (garminTraceRequests.size > 5000) garminTraceRequests.clear();
+  garminTraceRequests.set(key, now);
+
+  const user = await User.findById(userId);
+  if (!user?.garmin?.accessToken) return false;
+  try {
+    const tokenData = await getValidGarminToken(user);
+    await axios.get(`${getGarminWellnessApiBaseUrl()}/rest/backfill/activityDetails`, {
+      headers: { Authorization: `${tokenData.tokenType} ${tokenData.accessToken}` },
+      params: {
+        summaryStartTimeInSeconds: startSec - 60,
+        summaryEndTimeInSeconds: startSec + (Number(activity.elapsedTime) || 0) + 60,
+      },
+      timeout: 30000,
+    });
+    return true;
+  } catch (e) {
+    console.warn(`[Garmin] trace for ${activity.garminId} not re-sent:`, e?.response?.data || e.message);
+    return false;
+  }
+}
+
+/**
+ * A details record for a workout we already have must not undo the athlete's
+ * work: lactate typed against a lap, or a corrected duration. What is stored
+ * wins; the delivery only fills gaps.
+ */
+function keepStoredGarminEdits(doc, existing) {
+  if (!existing?.laps?.length) return doc;
+  delete doc.laps;
+  for (const field of ['startDate', 'movingTime', 'elapsedTime', 'distance', 'averagePower']) {
+    if (existing[field] != null) delete doc[field];
+  }
+  return doc;
+}
+
 // Store parsed details: merge laps + summary onto the GarminActivity (keyed by
 // garminId, so it updates the existing summary doc) and upsert the streams.
 async function upsertGarminActivityDetails(user, detail) {
@@ -4431,6 +4513,11 @@ async function upsertGarminActivityDetails(user, detail) {
     if (fromLaps != null) doc.averagePower = fromLaps;
     else delete doc.averagePower;
   }
+
+  const existing = await GarminActivity.findOne({ userId: user._id, garminId })
+    .select('laps startDate movingTime elapsedTime distance averagePower')
+    .lean();
+  keepStoredGarminEdits(doc, existing);
 
   const resUp = await GarminActivity.updateOne(
     { userId: user._id, garminId },
@@ -4464,11 +4551,10 @@ router.post('/garmin/sync', verifyToken, async (req, res) => {
 
     // Wellness backfill piggybacks on manual sync so accounts connected before
     // wellness support (or whose callback-time permission check failed) still
-    // get sleep/RHR/HRV history. Throttled to once a day; Garmin answers 409
-    // for duplicate windows, which the helper tolerates.
-    const lastWellness = user.garmin?.lastWellnessSyncAt;
-    if (user.garmin?.refreshToken
-        && (!lastWellness || Date.now() - new Date(lastWellness).getTime() > 24 * 3600 * 1000)) {
+    // get sleep/RHR/HRV history. Asked until Garmin has accepted it once. The
+    // last delivery says nothing about that: daily pushes keep it fresh while
+    // the history before the connection is still missing.
+    if (user.garmin?.refreshToken && !user.garmin?.wellnessBackfillAt) {
       triggerGarminWellnessBackfill(user, 30).catch(() => {});
     }
 
@@ -6385,6 +6471,7 @@ router.delete('/garmin/activities/:id', verifyToken, async (req, res) => {
     const [actDel, streamDel] = await Promise.all([
       GarminActivity.deleteOne({ userId: userIdMatch(targetUserId), garminId: String(id) }),
       GarminStream.deleteOne({ userId: targetUserId, garminId: String(id) }).catch(() => ({ deletedCount: 0 })),
+      GarminTraceArchive.deleteOne({ userId: targetUserId, garminId: String(id) }).catch(() => null),
     ]);
 
     if (actDel.deletedCount === 0) {
@@ -6400,6 +6487,23 @@ router.delete('/garmin/activities/:id', verifyToken, async (req, res) => {
     res.status(500).json({ error: err?.message || 'Failed to delete activity' });
   }
 });
+
+/** Strava's detail shape from our own columns, for a row stored without `raw`. */
+function storedStravaDetail(activity) {
+  return {
+    id: activity.stravaId,
+    name: activity.name,
+    sport_type: activity.sport,
+    type: activity.sport,
+    start_date: activity.startDate,
+    moving_time: activity.movingTime,
+    elapsed_time: activity.elapsedTime,
+    distance: activity.distance,
+    average_speed: activity.averageSpeed,
+    average_heartrate: activity.averageHeartRate,
+    average_watts: activity.averagePower,
+  };
+}
 
 router.get('/strava/activities/:id', verifyToken, async (req, res) => {
   try {
@@ -6559,7 +6663,10 @@ router.get('/strava/activities/:id', verifyToken, async (req, res) => {
     // Use target user's Strava token (athlete's token if coach viewing athlete's activity)
     // This is critical: coach must use athlete's Strava token, not their own
     let token = await getValidStravaToken(targetUser);
-    if (!token) {
+    // Without a token nothing can be fetched, but the workout is still ours to
+    // show: serve what is stored. Losing the connection must not lock history.
+    const storedOnly = !token;
+    if (storedOnly && !savedActivity) {
       // 401 would trigger app-wide logout; this is Strava OAuth state, not LaChart JWT.
       return res.status(400).json({ 
         error: 'Strava not connected or token invalid',
@@ -6571,7 +6678,8 @@ router.get('/strava/activities/:id', verifyToken, async (req, res) => {
     
     // ── Cache check (avoid hammering Strava: 100 req / 15 min limit) ──
     const cacheKey = `${targetUserId}:${stravaId}`;
-    const wantsRefreshEarly = String(req.query?.refresh || '') === '1';
+    // A refresh drops the stored copy first, so it needs a way to get a new one.
+    const wantsRefreshEarly = !storedOnly && String(req.query?.refresh || '') === '1';
     // When the user force-refreshes, bust the in-memory cache so we go straight
     // to Strava instead of returning a stale (possibly streams-empty) cached copy.
     if (wantsRefreshEarly) invalidateStravaActivityCache(targetUserId, stravaId);
@@ -6585,8 +6693,11 @@ router.get('/strava/activities/:id', verifyToken, async (req, res) => {
 
     // Prefer the persisted Strava raw payload — activities are immutable once
     // recorded, and user-side title/description/category are stored separately.
-    if (!cached && !req.query?.refresh && savedActivity?.raw && Object.keys(savedActivity.raw).length > 5) {
+    if (!cached && (storedOnly || !req.query?.refresh) && savedActivity?.raw && Object.keys(savedActivity.raw).length > 5) {
       detailResp = { data: savedActivity.raw };
+    }
+    if (!cached && !detailResp && storedOnly) {
+      detailResp = { data: storedStravaDetail(savedActivity) };
     }
     if (!cached && !detailResp) try {
       detailResp = await stravaGetInteractive(`https://www.strava.com/api/v3/activities/${stravaId}`, {
@@ -6646,7 +6757,7 @@ router.get('/strava/activities/:id', verifyToken, async (req, res) => {
       //    once recorded). Only call Strava when we don't have it yet, then
       //    write back to DB so future reads — even after a server restart —
       //    are free.
-      const wantsRefresh = String(req.query?.refresh || '') === '1';
+      const wantsRefresh = wantsRefreshEarly;
       let streamFromDb = null;
       if (!wantsRefresh) {
         streamFromDb = await StravaStream.findOne({ userId: targetUser._id, stravaId }).lean();
@@ -6677,6 +6788,8 @@ router.get('/strava/activities/:id', verifyToken, async (req, res) => {
 
       if (dbStreamsHaveTimeSeries && !dbStreamsMissingHr) {
         streamsData = streamFromDb.streams;
+      } else if (storedOnly) {
+        streamsData = streamFromDb?.streams || {};
       } else {
         try {
           streamsData = await fetchStravaActivityStreams(token, stravaId, { bypass: wantsRefresh });
@@ -6734,7 +6847,7 @@ router.get('/strava/activities/:id', verifyToken, async (req, res) => {
         ? savedActivity.laps : null;
       if (persistedLaps && !wantsRefresh) {
         laps = persistedLaps;
-      } else {
+      } else if (!storedOnly) {
         try {
           const lapsResp = await stravaGetInteractive(`https://www.strava.com/api/v3/activities/${stravaId}/laps`, {
             headers: { Authorization: `Bearer ${token}` }
@@ -6766,7 +6879,8 @@ router.get('/strava/activities/:id', verifyToken, async (req, res) => {
       }
 
       // Cache the Strava-side data; saved title/description/category come from DB
-      setCachedStravaActivity(cacheKey, { detail: detailResp.data, streams: streamsData, laps });
+      // — but not a stored-only answer, which would outlive a reconnect.
+      if (!storedOnly) setCachedStravaActivity(cacheKey, { detail: detailResp.data, streams: streamsData, laps });
     }
     
     // Get saved title, description and laps with lactate from database (if not already loaded)
@@ -7197,7 +7311,13 @@ router.get('/garmin/activities/:id', verifyToken, async (req, res) => {
     const activity = await GarminActivity.findOne({ userId: targetUserId, garminId }).lean();
     if (!activity) return res.status(404).json({ error: 'Garmin activity not found' });
 
-    const streamDoc = await GarminStream.findOne({ userId: targetUserId, garminId }).lean();
+    let streamDoc = await GarminStream.findOne({ userId: targetUserId, garminId }).lean();
+    if (!streamDoc) {
+      streamDoc = await GarminTraceArchive.findOne({ userId: targetUserId, garminId }).lean();
+      // Expired before the archive existed: ask Garmin to send it again. It
+      // arrives by webhook, so this answer goes out without it.
+      if (!streamDoc) requestGarminTrace(targetUserId, activity).catch(() => {});
+    }
     const headline = garminHeadline(activity, streamDoc?.streams);
 
     res.json({
@@ -9382,3 +9502,7 @@ module.exports.mapGarminDaily = mapGarminDaily;
 module.exports.toPendingLactateRow = toPendingLactateRow;
 module.exports.dedupePendingLactate = dedupePendingLactate;
 module.exports.lapsMissingLactate = lapsMissingLactate;
+// Exported for garminStoredData.test.js
+module.exports.mapGarminSleep = mapGarminSleep;
+module.exports.isNapBeside = isNapBeside;
+module.exports.keepStoredGarminEdits = keepStoredGarminEdits;
