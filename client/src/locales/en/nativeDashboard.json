@@ -464,6 +464,11 @@
       "form": "Fitness {{fitness}} · Fatigue {{fatigue}}",
       "missing": "Not in last night's data, so it does not count",
       "capTitle": "Held at {{limit}} today",
+      "capTitlePast": "Held at {{limit}} that day",
+      "missingPast": "Not in that night's data, so it does not count",
+      "prevDay": "Previous day",
+      "nextDay": "Next day",
+      "noData": "no data",
       "capBody": "The parts below average {{raw}}, but there is a warning sign: {{reasons}}.",
       "how": "HRV and resting HR are compared with your own average of up to 28 days. 75 and more is a day for quality, 50–74 is training to plan, below 50 an easy day.",
       "names": {

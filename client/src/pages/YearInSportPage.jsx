@@ -62,7 +62,7 @@ export default function YearInSportPage() {
       </p>
       {(failed || story) && (
         <div className="flex gap-2.5">
-          {failed && <button type="button" onClick={load} className="h-12 px-6 rounded-xl bg-white font-bold" style={{ color: INK }}>{t('page.retry')}</button>}
+          {failed && <button type="button" onClick={load} className="h-12 px-6 rounded-xl bg-[#fff] font-bold" style={{ color: INK }}>{t('page.retry')}</button>}
           <button type="button" onClick={close} className="h-12 px-6 rounded-xl border border-white/40 font-semibold">{t('page.back')}</button>
         </div>
       )}

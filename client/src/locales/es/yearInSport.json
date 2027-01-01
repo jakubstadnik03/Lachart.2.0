@@ -88,8 +88,7 @@
   "card": {
     "title": "Tu {{year}} deportivo",
     "body": "Horas, promedios, récords y lactato a pantalla completa.",
-    "cta": "Reproducir",
-    "dismiss": "Ocultar tarjeta"
+    "cta": "Reproducir"
   },
   "week": {
     "title": "en tu semana más grande",

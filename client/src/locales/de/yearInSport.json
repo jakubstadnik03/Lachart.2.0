@@ -88,8 +88,7 @@
   "card": {
     "title": "Dein Sportjahr {{year}}",
     "body": "Stunden, Durchschnittswerte, Rekorde und Laktat im Vollbild.",
-    "cta": "Abspielen",
-    "dismiss": "Karte ausblenden"
+    "cta": "Abspielen"
   },
   "week": {
     "title": "in deiner größten Woche",

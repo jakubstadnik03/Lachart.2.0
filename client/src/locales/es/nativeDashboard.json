@@ -464,6 +464,11 @@
       "form": "Fitness {{fitness}} · Fatiga {{fatigue}}",
       "missing": "Falta en los datos de anoche, así que no cuenta",
       "capTitle": "Hoy limitado a {{limit}}",
+      "capTitlePast": "Ese día limitado a {{limit}}",
+      "missingPast": "Falta en los datos de esa noche, así que no cuenta",
+      "prevDay": "Día anterior",
+      "nextDay": "Día siguiente",
+      "noData": "sin datos",
       "capBody": "La media de los valores de abajo es {{raw}}, pero hay una señal de aviso: {{reasons}}.",
       "how": "La VFC y la FC en reposo se comparan con tu propia media de hasta 28 días. Desde 75 es un día para calidad, 50–74 entrenar según el plan y por debajo de 50 un día suave.",
       "names": {

@@ -104,8 +104,7 @@
   "card": {
     "title": "Váš rok {{year}} ve sportu",
     "body": "Hodiny, průměry, rekordy a laktát přes celou obrazovku.",
-    "cta": "Přehrát",
-    "dismiss": "Skrýt kartu"
+    "cta": "Přehrát"
   },
   "week": {
     "title": "ve vašem největším týdnu",

@@ -88,8 +88,7 @@
   "card": {
     "title": "Your {{year}} in sport",
     "body": "Hours, averages, records and lactate, full screen.",
-    "cta": "Play",
-    "dismiss": "Hide this card"
+    "cta": "Play"
   },
   "week": {
     "title": "in your biggest week",

@@ -19,11 +19,11 @@ test('seen on another device counts, and next year starts again', () => {
   expect(offer({ user: seen, now: new Date(2028, 0, 2) })).toMatchObject({ year: 2027, autoOpen: true });
 });
 
-test('the card stays until it is put away', () => {
+test('the card stays after the story was seen, also for those who once put it away', () => {
   writeStoryState('u1', 2026, { seen: true });
   expect(offer()).toMatchObject({ card: true, autoOpen: false });
   writeStoryState('u1', 2026, { dismissed: true });
-  expect(offer()).toMatchObject({ card: false, autoOpen: false });
+  expect(offer()).toMatchObject({ card: true, autoOpen: false });
 });
 
 test('a new account, a deep link and an admin looking in are left alone', () => {

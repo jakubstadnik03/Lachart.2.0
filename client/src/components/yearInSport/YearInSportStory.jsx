@@ -55,7 +55,7 @@ function MarkProgress({ progress }) {
         </svg>
         {DOTS.map((x) => <span key={x} className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full" style={{ left: `${x * 100}%`, top: `${100 - markY(x) * 92}%`, background: '#7390FF' }} />)}
       </motion.div>
-      <motion.span className="absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full bg-white" style={{ left, top, boxShadow: '0 0 0 4px rgba(255,255,255,.22)' }} />
+      <motion.span className="absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full bg-[#fff]" style={{ left, top, boxShadow: '0 0 0 4px rgba(255,255,255,.22)' }} />
     </div>
   );
 }
@@ -96,7 +96,7 @@ function EndSlide({ story, busy, onShare, onReplay, onClose }) {
         <ShareCard story={story} />
       </div>
       <div className="mt-5 flex flex-wrap justify-center gap-2.5 pointer-events-auto">
-        <button type="button" onClick={onShare} disabled={busy} className={`h-12 px-7 rounded-xl bg-white font-semibold text-[16px] disabled:opacity-60 ${RING}`} style={{ color: INK }}>
+        <button type="button" onClick={onShare} disabled={busy} className={`h-12 px-7 rounded-xl bg-[#fff] font-semibold text-[16px] disabled:opacity-60 ${RING}`} style={{ color: INK }}>
           {busy ? t('end.sharing') : t('end.share')}
         </button>
         <button type="button" onClick={onReplay} className={`h-12 px-5 rounded-xl border border-white/30 font-medium text-[16px] ${RING}`}>{t('end.replay')}</button>
@@ -219,7 +219,7 @@ export default function YearInSportStory({ story, name, onClose }) {
             <span key={s} className="flex-1 h-[3px] rounded-full bg-white/30 overflow-hidden">
               <span
                 key={i === index ? `on-${index}` : 'off'}
-                className="block h-full bg-white origin-left rounded-full"
+                className="block h-full bg-[#fff] origin-left rounded-full"
                 style={i === index && !still && !isEnd
                   ? { animation: `lcYearBar ${SLIDE_MS}ms linear forwards`, animationPlayState: paused || holding || busy ? 'paused' : 'running' }
                   : { transform: `scaleX(${i <= index ? 1 : 0})` }}
@@ -254,7 +254,7 @@ export default function YearInSportStory({ story, name, onClose }) {
           {!isEnd && id !== 'intro' && <Slide id={id} story={story} />}
         </Fit>
       </div>
-      <p role="status" className={`absolute left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-white text-[15px] font-medium pointer-events-none transition-opacity ${note ? 'opacity-100' : 'opacity-0'}`} style={{ color: INK, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)' }}>{note}</p>
+      <p role="status" className={`absolute left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-[#fff] text-[15px] font-medium pointer-events-none transition-opacity ${note ? 'opacity-100' : 'opacity-0'}`} style={{ color: INK, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)' }}>{note}</p>
     </div>
   );
 }

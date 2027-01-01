@@ -1,6 +1,7 @@
 /**
  * Near-black ink throughout, with the cyan-to-violet of the LaChart mark as the
- * one light in it. Coral is kept for what matters most on a page.
+ * one light in it. Coral is kept for what matters most on a page. The story is
+ * dark in both themes, so its white is bg-[#fff]: dark mode repaints .bg-white.
  */
 export const INK = '#0C1020';
 export const LILAC = '#B9C0E0';

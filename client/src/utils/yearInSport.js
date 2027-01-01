@@ -43,7 +43,7 @@ export function storyOffer({ user, ownDashboard, impersonating = false, search =
   const seen = state.seen || Number(user.onboarding?.yearInSportSeen) >= year;
   return {
     year,
-    card: !state.dismissed,
+    card: true,
     // A link that asks for something else on Home came first.
     autoOpen: !seen && !impersonating && !/[?&]open/i.test(search),
   };
