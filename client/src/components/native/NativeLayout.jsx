@@ -41,6 +41,7 @@ import {
 import { formatProfileFullName } from '../../utils/profileName';
 import i18n, { useTranslation } from '../../i18n';
 import { Capacitor } from '@capacitor/core';
+import { HARD_REFRESH_EVENT } from '../../utils/hardRefresh';
 import { useLiveMotion } from '../../utils/liveMotion';
 import { THEME_PREFERENCES, useAppliedTheme, useThemePreference } from '../../utils/themeMode';
 
@@ -961,7 +962,12 @@ const NativeLayout = ({ athletes = [], athleteStatuses = {}, effectiveAthleteId,
       }
     };
     window.addEventListener('pushNotificationReceived', onPush);
-    return () => { clearInterval(t); window.removeEventListener('pushNotificationReceived', onPush); };
+    window.addEventListener(HARD_REFRESH_EVENT, loadNotifs);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener('pushNotificationReceived', onPush);
+      window.removeEventListener(HARD_REFRESH_EVENT, loadNotifs);
+    };
   }, [isAuthenticated, loadNotifs, addNotification]);
 
   // Auto-mark all read 1.5s after opening the sheet

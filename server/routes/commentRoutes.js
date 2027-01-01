@@ -186,13 +186,13 @@ router.delete('/:commentId', verifyToken, async (req, res) => {
 
 // ─── Training Comments ───────────────────────────────────────────────────────
 
-// GET /api/comments/training/counts?ids=id1,id2,...
-// Batch count comments for multiple training IDs
-router.get('/training/counts', verifyToken, async (req, res) => {
+// Batch count comments for multiple training IDs.
+// POST takes them in the body: a long history (1,500 sessions) makes an address
+// no proxy accepts. GET ?ids=id1,id2 stays for app versions already installed.
+async function trainingCommentCounts(req, res) {
   try {
-    const { ids } = req.query;
-    if (!ids) return res.status(200).json({});
-    const idList = ids.split(',').map(s => s.trim()).filter(Boolean);
+    const raw = req.method === 'POST' ? req.body?.ids : String(req.query.ids || '').split(',');
+    const idList = (Array.isArray(raw) ? raw : []).map(s => String(s).trim()).filter(Boolean);
     if (idList.length === 0) return res.status(200).json({});
 
     const counts = await TrainingComment.aggregate([
@@ -204,10 +204,13 @@ router.get('/training/counts', verifyToken, async (req, res) => {
     counts.forEach(c => { result[c._id] = c.count; });
     return res.status(200).json(result);
   } catch (err) {
-    console.error('GET /api/comments/training/counts error:', err);
+    console.error(`${req.method} /api/comments/training/counts error:`, err);
     return res.status(500).json({ error: err.message });
   }
-});
+}
+// Before the /training/:trainingId routes, which would take "counts" for an id.
+router.get('/training/counts', verifyToken, trainingCommentCounts);
+router.post('/training/counts', verifyToken, trainingCommentCounts);
 
 // GET /api/comments/training/:trainingId
 router.get('/training/:trainingId', verifyToken, async (req, res) => {

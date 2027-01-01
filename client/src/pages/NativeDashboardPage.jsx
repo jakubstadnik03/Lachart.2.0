@@ -22,6 +22,8 @@ import HealthEpisodeCard from '../components/NativeDashboard/HealthEpisodeCard';
 import WellnessDetailSheet from '../components/shared/WellnessDetailSheet';
 import { DayEnergyStrip, EnergySheet } from '../components/NativeDashboard/DayEnergy';
 import { buildDailyEnergy } from '../utils/dailyEnergy';
+import PullToRefresh from '../components/native/PullToRefresh';
+import { HARD_REFRESH_EVENT } from '../utils/hardRefresh';
 import YearInSportPrompt from '../components/yearInSport/YearInSportPrompt';
 import OnboardingChecklist from '../components/NativeDashboard/OnboardingChecklist';
 import DailyCoachCard from '../components/DashboardPage/DailyCoachCard';
@@ -716,7 +718,7 @@ export default function NativeDashboardPage({
   onPlannedWorkoutChanged,        // (updatedOrDeletedId) => void — for parent to refresh
   athleteId       = null,         // selected athlete id (coach view) or own id
   stravaConnected = false,        // gates the manual-sync refresh button
-  onRequestStravaSync = null,     // () => Promise — full dashboard refresh (+ Strava when connected)
+  onRefresh = null,               // () => Promise — re-reads everything on Home
   onPlanWorkout = null,           // (date) => void — opens planned-workout form for that date
   onEditPlanStructure = null,     // (pw) => void — opens the full builder (steps, templates) for a plan
   dayPlans = [],                  // [{ date, title, category, notes }] — day-level themes
@@ -750,6 +752,14 @@ export default function NativeDashboardPage({
     return () => { cancelled = true; };
   }, [activities]);
 
+  // A hard refresh starts the cards that load their own data over.
+  const [refreshNo, setRefreshNo] = useState(0);
+  useEffect(() => {
+    const onHardRefresh = () => setRefreshNo((n) => n + 1);
+    window.addEventListener(HARD_REFRESH_EVENT, onHardRefresh);
+    return () => window.removeEventListener(HARD_REFRESH_EVENT, onHardRefresh);
+  }, []);
+
   // Apple Health / Garmin wellness rows → shown for the selected day in the card.
   const [wellnessByDate, setWellnessByDate] = useState({});
   useEffect(() => {
@@ -778,7 +788,7 @@ export default function NativeDashboardPage({
       window.removeEventListener('appleHealth:synced', load);
       window.removeEventListener('garmin:synced', load);
     };
-  }, [athleteId]);
+  }, [athleteId, refreshNo]);
   // The same rows as a chronological list, for the morning readiness score.
   const wellnessDays = useMemo(
     () => Object.values(wellnessByDate).sort((a, b) => String(a.date).localeCompare(String(b.date))),
@@ -1199,7 +1209,7 @@ export default function NativeDashboardPage({
       } catch { /* races are decorative here — ignore */ }
     })();
     return () => { cancelled = true; };
-  }, [athleteId, user?._id]);
+  }, [athleteId, user?._id, refreshNo]);
 
   // ── + Lactate from activity modal: open TrainingForm prefilled with laps ──
   const [lactateModal, setLactateModal] = useState({ isOpen: false, initialData: null });
@@ -1338,55 +1348,6 @@ export default function NativeDashboardPage({
     }
   }, [athleteId, user, lapsToResults, tr]);
 
-  // ── Pull-to-refresh: swipe down at scrollTop=0 → reload calendar + Form/Fitness ────
-  const [refreshing, setRefreshing] = useState(false);
-  const handleDashboardRefresh = useCallback(async () => {
-    if (refreshing || !onRequestStravaSync) return;
-    setRefreshing(true);
-    try { await onRequestStravaSync(); } finally { setRefreshing(false); }
-  }, [refreshing, onRequestStravaSync]);
-
-  const [pullDist, setPullDist] = useState(0);
-  const pullStateRef = useRef({ startY: 0, pulling: false });
-  const PULL_THRESHOLD = 70;
-
-  useEffect(() => {
-    if (!onRequestStravaSync) return;
-    const scroller = pageRef.current?.parentElement;
-    if (!scroller) return;
-
-    const onStart = (e) => {
-      if (scroller.scrollTop > 0) { pullStateRef.current.pulling = false; return; }
-      pullStateRef.current = { startY: e.touches[0].clientY, pulling: true };
-    };
-    const onMove = (e) => {
-      if (!pullStateRef.current.pulling) return;
-      if (scroller.scrollTop > 0) { pullStateRef.current.pulling = false; setPullDist(0); return; }
-      const dy = e.touches[0].clientY - pullStateRef.current.startY;
-      if (dy <= 0) { setPullDist(0); return; }
-      setPullDist(Math.min(dy * 0.5, PULL_THRESHOLD * 1.6));
-    };
-    const onEnd = () => {
-      if (!pullStateRef.current.pulling) return;
-      pullStateRef.current.pulling = false;
-      if (pullDist >= PULL_THRESHOLD && !refreshing) {
-        handleDashboardRefresh();
-      }
-      setPullDist(0);
-    };
-
-    scroller.addEventListener('touchstart', onStart, { passive: true });
-    scroller.addEventListener('touchmove', onMove, { passive: true });
-    scroller.addEventListener('touchend', onEnd, { passive: true });
-    scroller.addEventListener('touchcancel', onEnd, { passive: true });
-    return () => {
-      scroller.removeEventListener('touchstart', onStart);
-      scroller.removeEventListener('touchmove', onMove);
-      scroller.removeEventListener('touchend', onEnd);
-      scroller.removeEventListener('touchcancel', onEnd);
-    };
-  }, [onRequestStravaSync, pullDist, refreshing, handleDashboardRefresh]);
-
   const handleLactateSubmit = useCallback(async (formData) => {
     try {
       setLactateSubmitting(true);
@@ -1445,36 +1406,7 @@ export default function NativeDashboardPage({
       <style>{SLIDE_IN_STYLE + NATIVE_DASHBOARD_KEYFRAMES}</style>
 
       <div ref={pageRef} className="lc-themed" style={styles.page}>
-        {/* ── Pull-to-refresh indicator — shows while user drags down or syncing ── */}
-        {(pullDist > 0 || refreshing) && (
-          <div style={{
-            position: 'absolute', top: 8, left: 0, right: 0,
-            display: 'flex', justifyContent: 'center', pointerEvents: 'none',
-            zIndex: 5,
-            opacity: refreshing ? 1 : Math.min(pullDist / PULL_THRESHOLD, 1),
-            transform: `translateY(${refreshing ? 0 : Math.min(pullDist * 0.4, 18)}px)`,
-            transition: refreshing ? 'opacity .2s' : 'none',
-          }}>
-            <div style={{
-              width: 28, height: 28, borderRadius: 14,
-              background: 'rgba(var(--lc-glass-rgb),.85)',
-              backdropFilter: 'blur(10px) saturate(170%)',
-              WebkitBackdropFilter: 'blur(10px) saturate(170%)',
-              border: '1px solid rgba(var(--lc-glass-rgb),.7)',
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              color: 'var(--lc-brand-ink)',
-            }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
-                   style={refreshing
-                     ? { animation: 'ndSpin 0.9s linear infinite' }
-                     : { transform: `rotate(${Math.min(pullDist / PULL_THRESHOLD, 1) * 360}deg)`, transition: 'transform .05s' }}>
-                <path d="M21 12a9 9 0 1 1-3-6.7" />
-                <path d="M21 4v5h-5" />
-              </svg>
-            </div>
-          </div>
-        )}
+        <PullToRefresh onRefresh={onRefresh} />
 
         {/* ── Cards (staggered fade-in) ── */}
         <div style={{ ...styles.body, ...bodyResponsive }}>
@@ -1528,7 +1460,7 @@ export default function NativeDashboardPage({
               {/* The trace reader is the primary source; these let it fall back
                   to the laps of what the page already holds when a back
                   catalogue's traces have not arrived from Strava yet. */}
-              <ZoneDistCard
+              <ZoneDistCard key={`ZoneDistCard-${refreshNo}`}
                 athleteId={athleteId || null}
                 activities={activities}
                 userProfile={fitnessProfile}
@@ -1546,7 +1478,7 @@ export default function NativeDashboardPage({
                   tr('locks.races.u2'),
                 ]}
               >
-                <RaceCountdownCard
+                <RaceCountdownCard key={`RaceCountdownCard-${refreshNo}`}
                   athleteId={athleteId || user?._id || user?.id}
                   currentCTL={todayMetrics?.fitness}
                   currentForm={todayMetrics?.form}
@@ -1564,7 +1496,7 @@ export default function NativeDashboardPage({
             {/* Training Timeline — the shape of the block behind today */}
             <div style={{ ...cardEntry(3), ...snapStyle }}>
               <TrainingTimeline
-                key={`nttl-${athleteId || user?._id || user?.id || 'self'}`}
+                key={`nttl-${athleteId || user?._id || user?.id || 'self'}-${refreshNo}`}
                 athleteId={athleteId || user?._id || user?.id}
                 activities={activities}
                 plannedWorkouts={plannedWorkouts}
@@ -1595,7 +1527,7 @@ export default function NativeDashboardPage({
 
             {/* Apple Health wellness (iOS, when connected) */}
             <div style={{ ...cardEntry(5) }}>
-              <AppleHealthWellnessCard loading={loading} />
+              <AppleHealthWellnessCard key={`AppleHealthWellnessCard-${refreshNo}`} loading={loading} />
             </div>
           </>
         ) : (
@@ -1604,7 +1536,7 @@ export default function NativeDashboardPage({
           {/* Hidden when the checklist renders nothing, so an empty slot does
               not add a gap above Today. */}
           <div className="nd-empty-slot" style={{ ...cardEntry(0), ...snapStyle }}>
-            <OnboardingChecklist
+            <OnboardingChecklist key={`OnboardingChecklist-${refreshNo}`}
               user={user}
               tests={tests}
               plannedWorkouts={plannedWorkouts}
@@ -1626,7 +1558,7 @@ export default function NativeDashboardPage({
               No wrapper div: the card renders nothing at all when healthy, and
               an empty wrapper would still cost a gap and a dead snap point. */}
           <HealthEpisodeCard
-            key={`nhec-${athleteId || user?._id || user?.id || 'self'}`}
+            key={`nhec-${athleteId || user?._id || user?.id || 'self'}-${refreshNo}`}
             athleteId={athleteId || user?._id || user?.id}
             loading={loading}
             style={{ ...cardEntry(0), ...snapStyle }}
@@ -1635,7 +1567,7 @@ export default function NativeDashboardPage({
           {/* Daily wellness check-in: the "check in" prompt when one is due,
               the trend once there are answers. Renders nothing otherwise. */}
           <WellnessCheckInCard
-            key={`nwci-${athleteId || user?._id || user?.id || 'self'}`}
+            key={`nwci-${athleteId || user?._id || user?.id || 'self'}-${refreshNo}`}
             athleteId={athleteId || null}
             variant="native"
             style={{ ...cardEntry(0), ...snapStyle }}
@@ -1670,7 +1602,7 @@ export default function NativeDashboardPage({
                   />
                 ) : (
                   <DailyCoachCard
-                    key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
+                    key={`ndcc-${athleteId || user?._id || user?.id || 'self'}-${refreshNo}`}
                     athleteId={athleteId || user?._id || user?.id}
                     user={user}
                     todayMetrics={todayMetrics}
@@ -1687,7 +1619,7 @@ export default function NativeDashboardPage({
               />
             ) : (
             <DailyCoachCard
-              key={`ndcc-${athleteId || user?._id || user?.id || 'self'}`}
+              key={`ndcc-${athleteId || user?._id || user?.id || 'self'}-${refreshNo}`}
               athleteId={athleteId || user?._id || user?.id}
               user={user}
               todayMetrics={todayMetrics}
@@ -1750,7 +1682,7 @@ export default function NativeDashboardPage({
 
           {/* Post-race feedback — self-hides unless a race is waiting for one */}
           <div style={{ ...cardEntry(2), ...snapStyle }}>
-            <PostRaceFeedbackCard
+            <PostRaceFeedbackCard key={`PostRaceFeedbackCard-${refreshNo}`}
               athleteId={athleteId || user?._id || user?.id}
               focusRaceId={raceFeedbackFocusId}
               compact
@@ -1821,7 +1753,7 @@ export default function NativeDashboardPage({
           <div style={styles.sectionLabel}>{tr('page.yourZones')}</div>
           <div style={{ ...cardEntry(5) }}>
             {Array.isArray(tests) && tests.length > 0 ? (
-              <LastTestCard tests={tests} />
+              <LastTestCard key={`LastTestCard-${refreshNo}`} tests={tests} />
             ) : !loading && (
               <button type="button" onClick={() => navigate('/testing')} style={styles.emptyZones}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--lc-ink)' }}>{tr('page.noTest.title')}</div>

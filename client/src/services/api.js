@@ -490,7 +490,7 @@ api.interceptors.response.use(
       if (!lastLogged) {
         if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('api_network_error_logged', '1');
         console.warn(
-          '[API] Network or CORS error. If running on localhost, set ALLOW_LOCALHOST_ORIGIN=true on the server or use the same origin.'
+          `[API] Network or CORS error on ${String(error.config?.url || '').split('?')[0]}. If running on localhost, set ALLOW_LOCALHOST_ORIGIN=true on the server or use the same origin.`
         );
       }
     } else if (
@@ -1345,6 +1345,12 @@ export const getTodayMetrics = (athleteId) =>
 const _raceEventsInflight = new Map();
 const _raceEventsCache = new Map();
 const RACE_EVENTS_CACHE_MS = 90 * 1000;
+
+/** Forget the races held here, so the next read asks the server. */
+export function clearRaceEventsCache() {
+  _raceEventsCache.clear();
+  _raceEventsInflight.clear();
+}
 
 export const getRaceEvents = (athleteId, params = {}) => {
   const key = `${athleteId || 'self'}:${JSON.stringify(params)}`;
@@ -2506,7 +2512,7 @@ export const reactivateSubscription = async () => {
 export const getTrainingComments = (trainingId) => api.get(`/api/comments/training/${trainingId}`);
 export const addTrainingComment = (trainingId, text, trainingType = 'training') => api.post(`/api/comments/training/${trainingId}`, { text, trainingType });
 export const deleteTrainingComment = (commentId) => api.delete(`/api/comments/training-comment/${commentId}`);
-export const getTrainingCommentCounts = (ids) => api.get(`/api/comments/training/counts?ids=${ids.join(',')}`);
+export const getTrainingCommentCounts = (ids) => api.post('/api/comments/training/counts', { ids });
 
 // In-app Notifications
 export const getNotifications = () => api.get('/api/notifications');
