@@ -93,7 +93,7 @@ import DailyMetricsCard from '../training/DailyMetricsCard';
 import { localCalendarDateKey } from '../../utils/calendarDateKeys';
 import { useAuth } from '../../context/AuthProvider';
 import ZonesNudgeSheet, { zonesNudgeDismissedThisSession } from '../training/ZonesNudgeSheet';
-import { profileNeedsTrainingZones } from '../../utils/trainingZonesSetup';
+import { ATHLETE_PROFILE_UPDATED_EVENT, profileNeedsTrainingZones, zonesProfileFor } from '../../utils/trainingZonesSetup';
 import { useCategories, hexToRgba } from '../../context/CategoryContext';
 import { activityAccentColor } from '../../utils/activityAccentColor';
 import { DAY_THEME_PRESETS, dayThemePresetColor, PERIOD_TYPES, periodColor, buildPeriodsByDate } from '../../utils/calendarThemes';
@@ -2994,6 +2994,20 @@ function resolveCommentsTarget(activity, plannedWorkout) {
   return { trainingId: id, trainingType: 'training' };
 }
 
+/** Goes up when that athlete's profile is saved, so what was loaded is reloaded. */
+function useAthleteProfileVersion(athleteId) {
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    if (!athleteId) return undefined;
+    const onUpdated = (e) => {
+      if (String(e?.detail?.athleteId || '') === String(athleteId)) setVersion((v) => v + 1);
+    };
+    window.addEventListener(ATHLETE_PROFILE_UPDATED_EVENT, onUpdated);
+    return () => window.removeEventListener(ATHLETE_PROFILE_UPDATED_EVENT, onUpdated);
+  }, [athleteId]);
+  return version;
+}
+
 export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWorkout, onClose, onEditPlanned, onAddLactate, onPlannedSaved, onCompletedSaved = null, onOpenFull = null, athleteId = null, onDeleted = null, highlightMetric: highlightMetricProp = null, radarWatts: radarWattsProp = null, profile: profileProp = null }) {
   const a = activity;
   const { t } = useTranslation('calendar');
@@ -3908,6 +3922,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
 
   // ── Activity data (use merged = summary + full detail) ──
   const [loadedProfile, setLoadedProfile] = useState(null);
+  const profileVersion = useAthleteProfileVersion(athleteId);
 
   useEffect(() => {
     if (profileProp) {
@@ -3929,9 +3944,12 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
     };
     load();
     return () => { cancelled = true; };
-  }, [profileProp, athleteId, authUser?._id, authUser?.id]);
+  }, [profileProp, athleteId, authUser?._id, authUser?.id, profileVersion]);
 
-  const tssProfile = profileProp || loadedProfile || authUser;
+  const athleteProfile = profileProp || loadedProfile;
+  const tssProfile = athleteProfile || (viewingSomeoneElse ? null : authUser);
+  const zonesProfile = zonesProfileFor({ viewingSomeoneElse, athleteProfile, viewer: authUser });
+  const zonesAthleteId = viewingSomeoneElse ? athleteId : null;
 
   // The editor opens at the top of the left column, and the button that opens
   // it can be most of a column further down — so from the Planned section it
@@ -5849,8 +5867,8 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
             )}
 
             {/* Time in zones */}
-            {chartTraining?.records?.length > 30 && (
-              <TimeInZonesBar records={chartTraining.records} sport={merged?.sport} authUser={authUser} />
+            {chartTraining?.records?.length > 30 && zonesProfile && (
+              <TimeInZonesBar records={chartTraining.records} sport={merged?.sport} authUser={zonesProfile} athleteId={zonesAthleteId} />
             )}
 
 
@@ -5920,7 +5938,7 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
           <ActivityPeaksTab
             records={chartTraining.records}
             sport={merged?.sport || sport}
-            authUser={authUser}
+            authUser={zonesProfile}
             durationSec={dur}
             onPeakFocus={(sel) => {
               if (sel?.type === 'peak' && sel.focusTimeSec != null) {
@@ -6752,12 +6770,15 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                           paceSecondsFromSpeedMps={paceSecondsFromSpeedMps}
                           paceUnitShort={paceUnitShort}
                         />
-                        <TimeInZonesBar
-                          records={chartTraining.records}
-                          sport={merged?.sport}
-                          authUser={authUser}
-                          className="pt-1"
-                        />
+                        {zonesProfile && (
+                          <TimeInZonesBar
+                            records={chartTraining.records}
+                            sport={merged?.sport}
+                            authUser={zonesProfile}
+                            athleteId={zonesAthleteId}
+                            className="pt-1"
+                          />
+                        )}
                       </div>
                     )}
                     {showPeaks && !hasRunSplits && (
@@ -6775,12 +6796,15 @@ export function ActivityFullModal({ activity, plannedWorkout: initialPlannedWork
                           />
                         </div>
                         <div className="w-full md:w-[20rem] shrink-0">
-                          <TimeInZonesBar
-                            records={chartTraining.records}
-                            sport={merged?.sport}
-                            authUser={authUser}
-                            className="min-w-0"
-                          />
+                          {zonesProfile && (
+                            <TimeInZonesBar
+                              records={chartTraining.records}
+                              sport={merged?.sport}
+                              authUser={zonesProfile}
+                              athleteId={zonesAthleteId}
+                              className="min-w-0"
+                            />
+                          )}
                         </div>
                       </>
                     )}
@@ -9128,6 +9152,7 @@ export default function CalendarView({
   const { user: calendarAuthUser } = useAuth() || {};
   const selfId = String(user?._id || user?.id || calendarAuthUser?._id || calendarAuthUser?.id || '');
   const profileAthleteId = athleteId && selfId && String(athleteId) !== selfId ? String(athleteId) : null;
+  const profileVersion = useAthleteProfileVersion(profileAthleteId);
   useEffect(() => {
     let cancelled = false;
     setUserProfile(null);
@@ -9141,7 +9166,7 @@ export default function CalendarView({
     };
     loadUserProfile();
     return () => { cancelled = true; };
-  }, [profileAthleteId]);
+  }, [profileAthleteId, profileVersion]);
 
   useEffect(() => {
     localStorage.setItem('calendarView_categoryFilter', categoryFilter || 'all');
