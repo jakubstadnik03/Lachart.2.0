@@ -464,6 +464,11 @@
       "form": "Fitness {{fitness}} · Ermüdung {{fatigue}}",
       "missing": "Fehlt in den Daten der letzten Nacht und zählt daher nicht",
       "capTitle": "Heute auf {{limit}} begrenzt",
+      "capTitlePast": "An dem Tag auf {{limit}} begrenzt",
+      "missingPast": "Fehlt in den Daten dieser Nacht und zählt daher nicht",
+      "prevDay": "Vorheriger Tag",
+      "nextDay": "Nächster Tag",
+      "noData": "keine Daten",
       "capBody": "Der Schnitt der Werte unten ist {{raw}}, aber es gibt ein Warnzeichen: {{reasons}}.",
       "how": "HRV und Ruhepuls werden mit deinem eigenen Schnitt aus bis zu 28 Tagen verglichen. Ab 75 ist ein Tag für Qualität, 50–74 Training nach Plan, unter 50 ein lockerer Tag.",
       "names": {

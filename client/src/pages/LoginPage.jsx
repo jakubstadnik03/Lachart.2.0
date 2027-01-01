@@ -54,6 +54,9 @@ const LoginPage = () => {
 
   // Získáme původní cíl navigace, pokud existuje
   const from = location.state?.from?.pathname || "/dashboard";
+  // The "Year of sport" email links straight to the story; a login on the way
+  // must not lose it. Everyone else still starts on the dashboard.
+  const home = from === '/year-in-sport' ? from : '/dashboard';
 
   // Check for invitation token in URL
   // Lock body scroll on native so WKWebView doesn't rubber-band
@@ -179,7 +182,7 @@ const LoginPage = () => {
                 // Don't remove the token yet, let the AcceptCoachInvitation page handle it
                 navigate(`/accept-coach-invitation/${pendingInvitationToken}`, { replace: true });
               } else {
-                navigate("/dashboard", { replace: true });
+                navigate(home, { replace: true });
               }
             }
           } else {
@@ -192,7 +195,7 @@ const LoginPage = () => {
               // Don't remove the token yet, let the AcceptCoachInvitation page handle it
               navigate(`/accept-coach-invitation/${pendingInvitationToken}`, { replace: true });
             } else {
-              navigate("/dashboard", { replace: true });
+              navigate(home, { replace: true });
             }
           }
         } catch (loginError) {
@@ -299,7 +302,7 @@ const LoginPage = () => {
                 // Don't remove the token yet, let the AcceptCoachInvitation page handle it
                 navigate(`/accept-coach-invitation/${pendingInvitationToken}`, { replace: true });
               } else {
-                navigate("/dashboard", { replace: true });
+                navigate(home, { replace: true });
               }
             }
           } else {
@@ -312,7 +315,7 @@ const LoginPage = () => {
               // Don't remove the token yet, let the AcceptCoachInvitation page handle it
               navigate(`/accept-coach-invitation/${pendingInvitationToken}`, { replace: true });
             } else {
-              navigate("/dashboard", { replace: true });
+              navigate(home, { replace: true });
             }
           }
         } catch (loginError) {
@@ -1190,7 +1193,7 @@ const LoginPage = () => {
           if (pendingInvitationToken) {
             navigate(`/accept-coach-invitation/${pendingInvitationToken}`, { replace: true });
           } else {
-            navigate("/dashboard", { replace: true });
+            navigate(home, { replace: true });
           }
         }}
         onSkip={() => {
@@ -1200,7 +1203,7 @@ const LoginPage = () => {
           if (pendingInvitationToken) {
             navigate(`/accept-coach-invitation/${pendingInvitationToken}`, { replace: true });
           } else {
-            navigate("/dashboard", { replace: true });
+            navigate(home, { replace: true });
           }
         }}
       />

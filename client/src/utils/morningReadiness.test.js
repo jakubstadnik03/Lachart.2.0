@@ -1,5 +1,6 @@
 import {
   buildMorningReadiness,
+  buildReadinessHistory,
   dropImplausibleRhr,
   formComponent,
   formatThreshold,
@@ -217,5 +218,32 @@ describe('dropImplausibleRhr', () => {
       now,
     });
     expect(model.markers.find((m) => m.key === 'rhr')?.value).toBe(48);
+  });
+});
+
+describe('buildReadinessHistory', () => {
+  const load = [{ date: '2026-12-15', Fitness: 60, Fatigue: 70, Form: -10 }, { date: '2026-12-16', Fitness: 61, Fatigue: 52, Form: 9 }];
+
+  test('a past day scores as it did on its own morning', () => {
+    const wellness = rows(40, { hrvMs: 60, restingHeartRate: 48, sleepMinutes: 450 });
+    wellness[wellness.length - 2].hrvMs = 75; // 16 Dec
+    wellness[wellness.length - 1].hrvMs = 20; // today must not reach back
+    const history = buildReadinessHistory({ wellness, load, activities: [ride], days: 3, now: NOW });
+    expect(history.map((d) => d.date)).toEqual(['2026-12-14', '2026-12-15', '2026-12-16']);
+    const then = buildMorningReadiness({
+      wellness: wellness.slice(0, -1), todayMetrics: { fitness: 61, form: 9 }, activities: [ride], now: new Date(2026, 11, 16, 8),
+    });
+    expect(history[2].model.score).toBe(then.score);
+    expect(history[2].model.markers).toEqual(then.markers);
+    expect(history[2].model.ceiling).toBeNull();
+    expect(history[2].metrics.fatigue).toBe(52);
+    expect(history[0].model.markers.map((m) => m.key)).toEqual(['hrv', 'rhr', 'sleep']);
+  });
+
+  test('a day without its own night does not borrow the one before', () => {
+    const wellness = rows(20, { hrvMs: 60 }).filter((r) => r.date !== '2026-12-16' && r.date !== '2026-12-14');
+    const history = buildReadinessHistory({ wellness, load, activities: [ride], days: 3, now: NOW });
+    expect(history[2].model.markers.map((m) => m.key)).toEqual(['form']);
+    expect(history[0].model).toBeNull();
   });
 });

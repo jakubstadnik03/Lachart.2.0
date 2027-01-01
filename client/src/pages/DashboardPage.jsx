@@ -8,6 +8,7 @@ import { mapExternalActivitiesToCalendar } from '../utils/mapExternalActivityToC
 import { buildCalendarActivitiesFromTrainings } from '../utils/calendarActivitiesFromTrainings';
 import { dedupeTrainingHistory } from '../utils/dedupeTrainingHistory';
 import { looksLikeIntervalSession } from '../utils/intervalSessionScore';
+import YearInSportPrompt from '../components/yearInSport/YearInSportPrompt';
 import NativeDashboardPage from './NativeDashboardPage';
 import { useAthleteSelection } from '../context/AthleteSelectionContext';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -2733,6 +2734,7 @@ export default function DashboardPage() {
         user={user}
         userProfile={fitnessProfile}
         athleteId={dashboardDataAthleteId}
+        modalOpen={Boolean(activeModal)}
         onPlannedWorkoutChanged={({ type, planned, id, announced }) => {
           if (type === 'updated' && planned?._id) {
             setPlannedWorkouts(prev => upsertPlannedWorkoutList(prev, planned));
@@ -2864,6 +2866,7 @@ export default function DashboardPage() {
       className="mx-auto w-full max-w-[1600px] px-2 sm:px-4 py-4 md:p-6"
     >
       <TrialBanner />
+      <YearInSportPrompt user={user} ownDashboard={!isCoachViewingOtherAthlete} blocked={Boolean(activeModal)} className="mb-4" />
       {/* CoachDashboardHeader is now shown globally in Layout (CoachAthleteBar) */}
       {isCoachLikeRole &&
         selectedAthleteId &&

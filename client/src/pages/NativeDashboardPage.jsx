@@ -9,7 +9,7 @@ import { getLocale } from '../i18n/format';
 import StatusHeroCard    from '../components/NativeDashboard/StatusHeroCard';
 import ReadinessSlide    from '../components/NativeDashboard/ReadinessSlide';
 import ReadinessSheet    from '../components/NativeDashboard/ReadinessSheet';
-import { buildMorningReadiness } from '../utils/morningReadiness';
+import { HISTORY_DAYS, buildMorningReadiness, buildReadinessHistory } from '../utils/morningReadiness';
 import { writeReadinessToWidget } from '../utils/widgetReadiness';
 import WeekStrip         from '../components/NativeDashboard/WeekStrip';
 import WeeklySummaryCard from '../components/NativeDashboard/WeeklySummaryCard';
@@ -22,6 +22,7 @@ import HealthEpisodeCard from '../components/NativeDashboard/HealthEpisodeCard';
 import WellnessDetailSheet from '../components/shared/WellnessDetailSheet';
 import { DayEnergyStrip, EnergySheet } from '../components/NativeDashboard/DayEnergy';
 import { buildDailyEnergy } from '../utils/dailyEnergy';
+import YearInSportPrompt from '../components/yearInSport/YearInSportPrompt';
 import OnboardingChecklist from '../components/NativeDashboard/OnboardingChecklist';
 import DailyCoachCard from '../components/DashboardPage/DailyCoachCard';
 import { PlanMiniChart } from '../components/training/WorkoutProfile';
@@ -41,7 +42,7 @@ import PremiumLock from '../components/PremiumLock';
 import FormTeaser from '../components/NativeDashboard/FormTeaser';
 import { NATIVE_DASHBOARD_KEYFRAMES, cardEntry } from '../components/NativeDashboard/animations';
 import TrainingForm from '../components/TrainingForm';
-import { getStravaActivityDetail, addTraining, updateTraining, getTrainingCommentCounts } from '../services/api';
+import { getStravaActivityDetail, addTraining, updateTraining, getTrainingCommentCounts, getFormFitnessData } from '../services/api';
 import { fetchWellness } from '../services/wellnessData';
 import { useCategories, hexToRgba } from '../context/CategoryContext';
 import { dayThemePresetColor, periodColor, buildPeriodsByDate } from '../utils/calendarThemes';
@@ -724,6 +725,7 @@ export default function NativeDashboardPage({
   periods = [],                   // [{ _id, startDate, endDate, type, color, notes }]
   onPeriodSave = null,            // (payload) => Promise — upsert a period
   onPeriodDelete = null,          // (periodId) => Promise — remove a period
+  modalOpen = false,              // one of Home's own modals is up
   onTaperApplied = null,          // () => void — refresh plans after taper apply
 }) {
   const navigate      = useNavigate();
@@ -1168,7 +1170,24 @@ export default function NativeDashboardPage({
   const [races, setRaces] = useState([]);
   const [selectedRace, setSelectedRace] = useState(null); // day-card ribbon → detail modal
   const [wellnessDetailMetric, setWellnessDetailMetric] = useState(null); // TODAY-card wellness → detail sheet
+  const [wellnessDetailDate, setWellnessDetailDate] = useState(null); // the day it opens on; null = the latest
   const [readinessOpen, setReadinessOpen] = useState(false); // readiness slide → what the score is made of
+  // Fitness, fatigue and form of each past day, read only once someone looks.
+  const [loadHistory, setLoadHistory] = useState([]);
+  const readinessAthleteId = athleteId || user?._id;
+  useEffect(() => { setLoadHistory([]); }, [readinessAthleteId]);
+  useEffect(() => {
+    if (!readinessOpen || !readinessAthleteId) return undefined;
+    let cancelled = false;
+    getFormFitnessData(readinessAthleteId, HISTORY_DAYS)
+      .then(({ data }) => { if (!cancelled) setLoadHistory(Array.isArray(data) ? data : []); })
+      .catch((e) => console.warn('[readiness] no load history:', e?.message));
+    return () => { cancelled = true; };
+  }, [readinessOpen, readinessAthleteId]);
+  const readinessHistory = useMemo(
+    () => (readinessOpen ? buildReadinessHistory({ wellness: wellnessDays, load: loadHistory, activities }) : []),
+    [readinessOpen, wellnessDays, loadHistory, activities],
+  );
   const [energyDate, setEnergyDate] = useState(null); // day card calories → two-week sheet
   useEffect(() => {
     let cancelled = false;
@@ -1596,6 +1615,11 @@ export default function NativeDashboardPage({
             />
           </div>
 
+          {/* January only: the year's story, which also opens itself once. */}
+          <div className="nd-empty-slot" style={{ ...cardEntry(0), ...snapStyle }}>
+            <YearInSportPrompt user={user} ownDashboard={!athleteId || String(athleteId) === String(user?._id || user?.id)} blocked={modalOpen} />
+          </div>
+
           {/* Open injury or illness, self-hiding when nothing is open.
               It sits above everything else because an athlete with something
               open needs today's ceiling before they read today's suggestion.
@@ -1989,8 +2013,9 @@ export default function NativeDashboardPage({
         open={readinessOpen}
         model={readinessModel}
         todayMetrics={todayMetrics}
+        history={readinessHistory}
         onClose={() => setReadinessOpen(false)}
-        onOpenMetric={(m) => setWellnessDetailMetric(m)}
+        onOpenMetric={(m, date) => { setWellnessDetailDate(date); setWellnessDetailMetric(m); }}
         onOpenForm={() => {
           setReadinessOpen(false);
           statusHeroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2001,8 +2026,9 @@ export default function NativeDashboardPage({
       <WellnessDetailSheet
         open={Boolean(wellnessDetailMetric)}
         initialMetric={wellnessDetailMetric || 'sleep'}
+        initialDate={wellnessDetailDate}
         athleteId={athleteId}
-        onClose={() => setWellnessDetailMetric(null)}
+        onClose={() => { setWellnessDetailMetric(null); setWellnessDetailDate(null); }}
       />
 
       {/* Daily calories, two weeks, from the day card's energy strip */}

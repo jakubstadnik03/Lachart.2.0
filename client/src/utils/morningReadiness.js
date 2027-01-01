@@ -320,3 +320,37 @@ export function buildMorningReadiness({
     hasZones: !!(zones && (zones.lt1Power || zones.lt2Power || zones.lt1Pace || zones.lt2Pace || zones.lt1Swim || zones.lt2Swim)),
   };
 }
+
+/** How far back the sheet goes: the 90 days of nights Home loads, less the 28 a baseline needs. */
+export const HISTORY_DAYS = 60;
+
+/**
+ * The same score for the days before today, oldest first, today excluded.
+ *
+ * Each day is judged by what was known up to it, never by later nights, and a
+ * day without its own night is scored on load alone: the "yesterday will do"
+ * rule of freshWellness is for a morning that has not synced yet. There is no
+ * ceiling, because only today's thresholds are at hand.
+ *
+ * @param {Array} load  form-fitness rows { date, Fitness, Fatigue, Form }
+ * @returns {Array<{ date:string, metrics:object, model:object|null }>}
+ */
+export function buildReadinessHistory({ wellness = [], load = [], activities = [], days = HISTORY_DAYS, now = new Date() } = {}) {
+  const nights = (wellness || []).filter((d) => d?.date).map((d) => ({ ...d, date: String(d.date).slice(0, 10) }));
+  const loadByDay = new Map((load || []).map((r) => [String(r.date).slice(0, 10), r]));
+  const out = [];
+  for (let back = days; back >= 1; back -= 1) {
+    const noon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 12);
+    const date = dayKey(noon);
+    const row = loadByDay.get(date);
+    const metrics = row ? { fitness: row.Fitness, fatigue: row.Fatigue, form: row.Form } : {};
+    const model = buildMorningReadiness({
+      wellness: nights.some((n) => n.date === date) ? nights.filter((n) => n.date <= date) : [],
+      todayMetrics: metrics,
+      activities,
+      now: noon,
+    });
+    out.push({ date, metrics, model: model && { ...model, ceiling: null } });
+  }
+  return out;
+}

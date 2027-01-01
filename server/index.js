@@ -277,6 +277,7 @@ const { startRetestReminderScheduler } = require('./services/retestReminderSched
 const { startCancelFeedbackScheduler } = require('./services/cancelFeedbackScheduler');
 const { startPredictedCurveScheduler } = require('./services/predictedCurveScheduler');
 const { startTrackerConnectScheduler } = require('./services/trackerConnectScheduler');
+const { startYearInSportScheduler } = require('./services/yearInSportScheduler');
 const { startThresholdShiftScheduler } = require('./services/thresholdShiftScheduler');
 const { startRaceReminderScheduler } = require('./services/raceReminderScheduler');
 const { startTrainingAlertScheduler } = require('./services/trainingAlertScheduler');
@@ -316,6 +317,7 @@ app.use('/api/wellness-check-ins', wellnessCheckInRoutes);
 app.use('/api/atp',               atpRoutes);
 app.use('/api/daily-card',        dailyCardRoutes);
 app.use('/api/timeline',          timelineRoutes);
+app.use('/api/year-in-sport',     require('./routes/yearInSportRoutes'));
 app.use('/api/daily-metrics',     dailyMetricRoutes);
 app.use('/api/analytics',         require('./routes/analyticsRoutes'));
 
@@ -400,6 +402,9 @@ startPredictedCurveScheduler();
 // "Zones ready — connect Strava/Garmin/Apple Health" for athletes with a test
 // and no tracker. Off by default (ENABLE_TRACKER_CONNECT_SCHEDULER=true after preview).
 startTrackerConnectScheduler();
+
+// "Your year in sport", January only. Off unless ENABLE_YEAR_IN_SPORT_SCHEDULER=true.
+startYearInSportScheduler();
 
 // "Your threshold has moved" — a push to an athlete about their own curve,
 // so on in production like the other notification schedulers. The service is

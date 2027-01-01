@@ -329,6 +329,8 @@ const userSchema = new mongoose.Schema({
      *  wholesale, so the modal came back on every single sign-in. */
     whatsNewSeenTag: { type: String, default: null },
     featureTourDone: { type: Boolean, default: false },
+    /** The last year whose full-screen recap this person has opened. */
+    yearInSportSeen: { type: Number, default: null },
     welcomePaywallDone: { type: Boolean, default: false },
     /**
      * Which of the two coach products this account came for — 'testing'
@@ -522,6 +524,10 @@ const userSchema = new mongoose.Schema({
      *  leaves that issue's queue. Counts rather than dates, because any date in
      *  retentionEmails reads to utils/marketingThrottle as a marketing send. */
     productUpdateFailures:   { type: Map, of: Number, default: undefined },
+    /** The January "your year in sport" letter, year → sentAt, so it can come
+     *  back every winter. Failures are counts, for the same reason as above. */
+    yearInSport:             { type: Map, of: Date, default: undefined },
+    yearInSportFailures:     { type: Map, of: Number, default: undefined },
     /** Automated web-only re-engagement drip (app → Strava → planning). */
     appReengagementStep1Sent: { type: Date, default: null },
     appReengagementStep2Sent: { type: Date, default: null },

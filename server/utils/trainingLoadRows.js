@@ -24,16 +24,17 @@ const { resolveActivityTss } = require('./activityTss');
 const { averagePowerFromLaps } = require('./lapAveragePower');
 const { garminOffsetMinutes, toWallClock, zoneOffsetMinutes } = require('./athleteClock');
 
+// Titles and the climb carry no load; the year in sport tells its story with them.
 const SELECT = {
-  fit: 'timestamp trainingStressScore totalElapsedTime totalTimerTime totalDistance sport avgPower avgSpeed normalizedPower avgHeartRate maxHeartRate tssDisplayMode manualTss',
-  strava: 'stravaId startDate movingTime elapsedTime distance averagePower weightedAveragePower averageSpeed averageHeartRate sport manualTss tssDisplayMode',
+  fit: 'titleManual titleAuto totalAscent timestamp trainingStressScore totalElapsedTime totalTimerTime totalDistance sport avgPower avgSpeed normalizedPower avgHeartRate maxHeartRate tssDisplayMode manualTss',
+  strava: 'name titleManual total_elevation_gain stravaId startDate movingTime elapsedTime distance averagePower weightedAveragePower averageSpeed averageHeartRate sport manualTss tssDisplayMode',
   // Garmin's ride summary has no power; the laps do. See lapAveragePower.js.
-  garmin: 'garminId startDate movingTime elapsedTime distance averageSpeed sport averageHeartRate averagePower manualTss tssDisplayMode laps.average_watts laps.avgPower laps.moving_time laps.elapsed_time raw.startTimeOffsetInSeconds',
-  apple: 'startDate durationSeconds distanceMeters sport type avgHeartRate',
-  watch: 'source startDate movingTime elapsedTime distance averageSpeed sport averageHeartRate averagePower manualTss tssDisplayMode',
+  garmin: 'name titleManual garminId startDate movingTime elapsedTime distance averageSpeed sport averageHeartRate averagePower manualTss tssDisplayMode laps.average_watts laps.avgPower laps.moving_time laps.elapsed_time raw.startTimeOffsetInSeconds raw.totalElevationGainInMeters',
+  apple: 'name titleManual startDate durationSeconds distanceMeters sport type avgHeartRate',
+  watch: 'name titleManual source startDate movingTime elapsedTime distance averageSpeed sport averageHeartRate averagePower manualTss tssDisplayMode',
   // `duration` on Training is an "H:MM:SS" string and `movingTime` the same
   // length in seconds, so both come along.
-  training: 'date sport duration movingTime distance avgPower avgHR maxHR tss tssDisplayMode sourceStravaActivityId',
+  training: 'title elevation date sport duration movingTime distance avgPower avgHR maxHR tss tssDisplayMode sourceStravaActivityId',
 };
 
 /** "H:MM:SS" / "MM:SS" -> seconds. Training stores duration as text. */
@@ -92,6 +93,8 @@ const mapFitToLoad = (t, profile) => loadRow('fit', t.timestamp, {
   trainingStressScore: t.trainingStressScore,
   manualTss: t.manualTss,
   tssDisplayMode: t.tssDisplayMode,
+  title: t.titleManual || t.titleAuto,
+  elevation: t.totalAscent,
 }, profile);
 
 /** Strava, Garmin and the watch clouds share one document shape. */
@@ -106,6 +109,8 @@ const mapExternalToLoad = (source, a, profile, ids) => loadRow(source, a.startDa
   averageHeartRate: a.averageHeartRate,
   manualTss: a.manualTss,
   tssDisplayMode: a.tssDisplayMode,
+  title: a.titleManual || a.name,
+  elevation: a.total_elevation_gain || a.raw?.totalElevationGainInMeters,
 }, profile, ids);
 
 const mapStravaToLoad = (a, profile) => mapExternalToLoad('strava', a, profile, {
@@ -136,6 +141,7 @@ const mapAppleHealthToLoad = (a, profile) => onAthleteClock(loadRow('apple_healt
   movingTime: a.durationSeconds,
   distance: a.distanceMeters,
   averageHeartRate: a.avgHeartRate,
+  title: a.titleManual || a.name,
 }, profile), a.startDate, zoneOffsetMinutes(profile?.timeZone, a.startDate));
 
 /**
@@ -155,6 +161,8 @@ const mapTrainingToLoad = (t, profile) => loadRow('training', t.date, {
   maxHeartRate: t.maxHR,
   tss: t.tss,
   tssDisplayMode: t.tssDisplayMode,
+  title: t.title,
+  elevation: t.elevation,
 }, profile, {
   linkedStravaId: t.sourceStravaActivityId != null ? String(t.sourceStravaActivityId) : null,
 });

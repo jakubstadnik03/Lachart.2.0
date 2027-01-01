@@ -486,6 +486,11 @@
       "form": "Fitness {{fitness}} · Únava {{fatigue}}",
       "missing": "V datech z dnešní noci chybí, takže se nepočítá",
       "capTitle": "Dnes omezeno na {{limit}}",
+      "capTitlePast": "Ten den omezeno na {{limit}}",
+      "missingPast": "V datech z té noci chybí, takže se nepočítá",
+      "prevDay": "Předchozí den",
+      "nextDay": "Další den",
+      "noData": "bez dat",
       "capBody": "Průměr hodnot níže je {{raw}}, ale je tu varovný signál: {{reasons}}.",
       "how": "HRV a klidový tep se porovnávají s tvým vlastním průměrem až za 28 dní. Od 75 je den na kvalitu, 50–74 trénink podle plánu, pod 50 lehký den.",
       "names": {

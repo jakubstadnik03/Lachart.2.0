@@ -118,7 +118,7 @@ function insightText(metric, stats, status) {
   }
 }
 
-export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sleep', athleteId = null }) {
+export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sleep', initialDate = null, athleteId = null }) {
   const { language } = useTranslation('health');
   const [metricId, setMetricId] = useState(initialMetric);
   const [rangeDays, setRangeDays] = useState(30);
@@ -130,6 +130,13 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
   const scrollRef = useRef(null);
 
   useEffect(() => { if (open) { setMetricId(initialMetric); setSelectedIdx(null); setDragY(0); } }, [open, initialMetric]);
+
+  // Opened on an older day: show a range that reaches it.
+  useEffect(() => {
+    if (!open || !initialDate) return;
+    const age = Math.ceil((Date.now() - new Date(`${initialDate}T00:00:00`).getTime()) / 86400000);
+    setRangeDays(RANGES.find((r) => r >= 30 && r >= age) || RANGES[RANGES.length - 1]);
+  }, [open, initialDate]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -159,11 +166,13 @@ export default function WellnessDetailSheet({ open, onClose, initialMetric = 'sl
 
   const resolvedIdx = useMemo(() => {
     if (selectedIdx != null && windowRows[selectedIdx]) return selectedIdx;
+    const asked = initialDate ? windowRows.findIndex((r) => r.date === initialDate && r[metric.key] > 0) : -1;
+    if (asked >= 0) return asked;
     for (let i = windowRows.length - 1; i >= 0; i -= 1) {
       if (windowRows[i][metric.key] != null && windowRows[i][metric.key] > 0) return i;
     }
     return windowRows.length - 1;
-  }, [selectedIdx, windowRows, metric]);
+  }, [selectedIdx, windowRows, metric, initialDate]);
 
   const selectedRow = resolvedIdx >= 0 ? windowRows[resolvedIdx] : null;
   const selVal = selectedRow ? selectedRow[metric.key] : null;

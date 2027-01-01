@@ -1,0 +1,118 @@
+{
+  "sport": {
+    "bike": "Ciclismo",
+    "run": "Corrida",
+    "swim": "Natação",
+    "walk": "Caminhada e trilha",
+    "other": "Todo o resto"
+  },
+  "sessions_one": "{{n}} treino",
+  "sessions_other": "{{n}} treinos",
+  "intro": {
+    "line": "{{name}}, este foi o seu ano no esporte.",
+    "noName": "Este foi o seu ano no esporte.",
+    "hint": "Toque para avançar, segure para pausar."
+  },
+  "hours": {
+    "title_one": "hora de treino",
+    "title_other": "horas de treino",
+    "nonstop_one": "Isso é {{n}} dia sem parar.",
+    "nonstop_other": "Isso são {{n}} dias sem parar.",
+    "more": "{{pct}}% mais tempo do que em {{year}}.",
+    "before": "Em {{year}} foram {{hours}} h.",
+    "best": "Mês mais forte: {{month}}, {{time}}"
+  },
+  "days": {
+    "title_one": "dia com treino",
+    "title_other": "dias com treino",
+    "active_one": "{{n}} dia com treino",
+    "active_other": "{{n}} dias com treino",
+    "streak_one": "Maior sequência: {{n}} dia, de {{from}} a {{to}}",
+    "streak_other": "Maior sequência: {{n}} dias, de {{from}} a {{to}}",
+    "weekday": "Dia mais frequente: {{day}}"
+  },
+  "sports": {
+    "title": "Para onde foi o tempo"
+  },
+  "avg": {
+    "title": "Suas médias do ano inteiro",
+    "hr": "média de {{hr}} bpm"
+  },
+  "records": {
+    "title": "Para lembrar",
+    "longest": "Treino mais longo",
+    "climbed": "Subida acumulada",
+    "everest": "{{n}}× o Everest a partir do nível do mar",
+    "far": {
+      "bike": "Pedal mais longo",
+      "run": "Corrida mais longa",
+      "swim": "Nado mais longo"
+    }
+  },
+  "lactate": {
+    "tests_one": "{{n}} teste de lactato",
+    "tests_other": "{{n}} testes de lactato",
+    "samples_one": "{{n}} amostra de sangue",
+    "samples_other": "{{n}} amostras de sangue",
+    "lt2": "LT2: {{sport}}",
+    "gainW": "{{value}} W a mais do que em {{date}}.",
+    "gainS": "Mais rápido do que os {{from}} de {{date}}.",
+    "peak": "Maior valor: {{value}} mmol/L, {{date}}"
+  },
+  "end": {
+    "title": "Assim foi {{year}}.",
+    "share": "Compartilhar",
+    "sharing": "Preparando…",
+    "replay": "Ver de novo",
+    "done": "Concluir",
+    "downloaded": "Imagem baixada.",
+    "shareFailed": "Não foi possível compartilhar a imagem. Tente de novo.",
+    "shareText": "Meu {{year}} no esporte",
+    "cardAlt": "Imagem de resumo de {{year}}"
+  },
+  "aria": {
+    "story": "Seu {{year}} no esporte",
+    "next": "Próximo",
+    "prev": "Anterior",
+    "pause": "Pausar",
+    "play": "Reproduzir",
+    "close": "Fechar"
+  },
+  "page": {
+    "loading": "Montando o seu {{year}}…",
+    "empty": "Ainda não há treinos suficientes em {{year}} para uma história.",
+    "failed": "Não foi possível carregar o seu ano.",
+    "retry": "Tentar de novo",
+    "back": "Voltar ao início"
+  },
+  "card": {
+    "title": "Seu {{year}} no esporte",
+    "body": "Horas, médias, recordes e lactato em tela cheia.",
+    "cta": "Reproduzir"
+  },
+  "week": {
+    "title": "na sua maior semana",
+    "from": "Semana de {{date}}",
+    "average": "Uma semana média teve {{time}}.",
+    "day": "Maior dia: {{date}}, {{time}}"
+  },
+  "fitness": {
+    "title": "{{sport}} a {{hr}} bpm, de outubro a dezembro",
+    "from": "De janeiro a março era {{value}}.",
+    "steady": "Estável o ano todo.",
+    "upW": "{{pct}}% mais potência com a mesma frequência cardíaca.",
+    "downW": "{{pct}}% menos potência com a mesma frequência cardíaca.",
+    "upP": "{{pct}}% mais rápido com a mesma frequência cardíaca.",
+    "downP": "{{pct}}% mais lento com a mesma frequência cardíaca.",
+    "other": "{{sport}} a {{hr}} bpm: antes {{from}}, agora {{to}}"
+  },
+  "thresholds": {
+    "title": "Seus limiares: {{sport}}",
+    "measured": "medido",
+    "fromTraining": "estimativa pelo treino",
+    "estimate": "O treino desde o último teste aponta para um LT2 de cerca de {{lt2}}.",
+    "same": "O treino desde o último teste diz o mesmo que o teste.",
+    "basis_one": "Estimado pela frequência cardíaca em {{n}} treino. Um novo teste vai confirmar.",
+    "basis_other": "Estimado pela frequência cardíaca em {{n}} treinos. Um novo teste vai confirmar."
+  }
+}

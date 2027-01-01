@@ -82,6 +82,7 @@ const WorkoutExecutionPage = lazy(() => import('./pages/WorkoutExecutionPage'));
 const FitAnalysisPage = lazy(() => import('./pages/FitAnalysisPage'));
 const LactateTestingPage = lazy(() => import('./pages/LactateTestingPage'));
 const LactateStatisticsPage = lazy(() => import('./pages/LactateStatisticsPage'));
+const YearInSport = lazy(() => import('./pages/YearInSportPage'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 // Loading component for Suspense fallback
@@ -265,8 +266,9 @@ function AppRoutes() {
       location.pathname.startsWith('/accept-coach-invitation/')
     );
 
-    // Only save protected routes
-    if (!isPublicRoute) {
+    // Only save protected routes. The yearly story is something you open, not
+    // a place the app should reopen on.
+    if (!isPublicRoute && location.pathname !== '/year-in-sport') {
       const routeToSave = location.pathname + location.search;
       localStorage.setItem('lastRoute', routeToSave);
     }
@@ -337,6 +339,9 @@ function AppRoutes() {
         <Route path="/blog/how-often-lactate-test" element={<HowOftenLactateTest />} />
         <Route path="/blog/critical-power-vs-ftp-vs-lthr" element={<CriticalPowerVsFtpVsLthr />} />
         <Route path="/blog/trainingpeaks-alternatives" element={<TrainingPeaksAlternatives />} />
+
+        {/* Full screen, so outside the Layout: no menu, no tab bar */}
+        <Route path="/year-in-sport" element={<ProtectedRoute><YearInSport /></ProtectedRoute>} />
 
         {/* Chráněné routy s Layoutem */}
         <Route

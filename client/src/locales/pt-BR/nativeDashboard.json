@@ -464,6 +464,11 @@
       "form": "Fitness {{fitness}} · Fadiga {{fatigue}}",
       "missing": "Não veio nos dados da última noite, então não conta",
       "capTitle": "Hoje limitado a {{limit}}",
+      "capTitlePast": "Nesse dia limitado a {{limit}}",
+      "missingPast": "Não veio nos dados daquela noite, então não conta",
+      "prevDay": "Dia anterior",
+      "nextDay": "Próximo dia",
+      "noData": "sem dados",
       "capBody": "A média dos valores abaixo é {{raw}}, mas há um sinal de alerta: {{reasons}}.",
       "how": "A VFC e a FC de repouso são comparadas com a sua própria média de até 28 dias. A partir de 75 é um dia para qualidade, 50–74 treino conforme o plano, abaixo de 50 um dia leve.",
       "names": {

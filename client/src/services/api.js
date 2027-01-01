@@ -2662,3 +2662,9 @@ export const deleteDailyMetric = async (date, athleteId = null) => {
   const { data } = await api.delete(`/api/daily-metrics/${date}`, { params });
   return data;
 };
+
+/** The signed-in athlete's own year: hours, averages, records, lactate. */
+export const getYearInSport = async (year) => {
+  const { data } = await api.get('/api/year-in-sport', { params: { year }, cacheTtlMs: 10 * 60 * 1000 });
+  return data;
+};
