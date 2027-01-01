@@ -1,0 +1,119 @@
+{
+  "sport": {
+    "bike": "Radfahren",
+    "run": "Laufen",
+    "swim": "Schwimmen",
+    "walk": "Gehen und Wandern",
+    "other": "Alles andere"
+  },
+  "sessions_one": "{{n}} Einheit",
+  "sessions_other": "{{n}} Einheiten",
+  "intro": {
+    "line": "{{name}}, das war dein Sportjahr.",
+    "noName": "Das war dein Sportjahr.",
+    "hint": "Tippen für weiter, halten für Pause."
+  },
+  "hours": {
+    "title_one": "Stunde Training",
+    "title_other": "Stunden Training",
+    "nonstop_one": "Das ist {{n}} Tag ohne Pause.",
+    "nonstop_other": "Das sind {{n}} Tage ohne Pause.",
+    "more": "{{pct}} % mehr Zeit als {{year}}.",
+    "before": "{{year}} waren es {{hours}} h.",
+    "best": "Stärkster Monat: {{month}}, {{time}}"
+  },
+  "days": {
+    "title_one": "Tag mit Training",
+    "title_other": "Tage mit Training",
+    "active_one": "{{n}} Tag mit Training",
+    "active_other": "{{n}} Tage mit Training",
+    "streak_one": "Längste Serie: {{n}} Tag, {{from}} bis {{to}}",
+    "streak_other": "Längste Serie: {{n}} Tage, {{from}} bis {{to}}",
+    "weekday": "Am häufigsten: {{day}}"
+  },
+  "sports": {
+    "title": "Wohin die Zeit ging"
+  },
+  "avg": {
+    "title": "Deine Durchschnittswerte im ganzen Jahr",
+    "hr": "Ø {{hr}} bpm"
+  },
+  "records": {
+    "title": "Die bleiben in Erinnerung",
+    "longest": "Längste Einheit",
+    "climbed": "Höhenmeter",
+    "everest": "{{n}}× Mount Everest ab Meereshöhe",
+    "far": {
+      "bike": "Weiteste Radfahrt",
+      "run": "Weitester Lauf",
+      "swim": "Weiteste Schwimmeinheit"
+    }
+  },
+  "lactate": {
+    "tests_one": "{{n}} Laktattest",
+    "tests_other": "{{n}} Laktattests",
+    "samples_one": "{{n}} Blutprobe",
+    "samples_other": "{{n}} Blutproben",
+    "lt2": "LT2: {{sport}}",
+    "gainW": "{{value}} W mehr als am {{date}}.",
+    "gainS": "Schneller als {{from}} am {{date}}.",
+    "peak": "Höchster Wert: {{value}} mmol/l, {{date}}"
+  },
+  "end": {
+    "title": "Das war {{year}}.",
+    "share": "Teilen",
+    "sharing": "Wird vorbereitet…",
+    "replay": "Noch einmal",
+    "done": "Fertig",
+    "downloaded": "Bild heruntergeladen.",
+    "shareFailed": "Das Bild konnte nicht geteilt werden. Bitte versuche es noch einmal.",
+    "shareText": "Mein Sportjahr {{year}}",
+    "cardAlt": "Übersichtsbild für {{year}}"
+  },
+  "aria": {
+    "story": "Dein Sportjahr {{year}}",
+    "next": "Weiter",
+    "prev": "Zurück",
+    "pause": "Pause",
+    "play": "Abspielen",
+    "close": "Schließen"
+  },
+  "page": {
+    "loading": "Dein Jahr {{year}} wird zusammengestellt…",
+    "empty": "Für {{year}} gibt es noch nicht genug Training für eine Story.",
+    "failed": "Dein Jahr konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "back": "Zurück zur Übersicht"
+  },
+  "card": {
+    "title": "Dein Sportjahr {{year}}",
+    "body": "Stunden, Durchschnittswerte, Rekorde und Laktat im Vollbild.",
+    "cta": "Abspielen",
+    "dismiss": "Karte ausblenden"
+  },
+  "week": {
+    "title": "in deiner größten Woche",
+    "from": "Woche ab {{date}}",
+    "average": "Eine durchschnittliche Woche hatte {{time}}.",
+    "day": "Größter Tag: {{date}}, {{time}}"
+  },
+  "fitness": {
+    "title": "{{sport}} bei {{hr}} bpm, Oktober bis Dezember",
+    "from": "Von Januar bis März waren es {{value}}.",
+    "steady": "Das ganze Jahr stabil.",
+    "upW": "{{pct}} % mehr Leistung bei gleicher Herzfrequenz.",
+    "downW": "{{pct}} % weniger Leistung bei gleicher Herzfrequenz.",
+    "upP": "{{pct}} % schneller bei gleicher Herzfrequenz.",
+    "downP": "{{pct}} % langsamer bei gleicher Herzfrequenz.",
+    "other": "{{sport}} bei {{hr}} bpm: vorher {{from}}, jetzt {{to}}"
+  },
+  "thresholds": {
+    "title": "Deine Schwellen: {{sport}}",
+    "measured": "gemessen",
+    "fromTraining": "Schätzung aus dem Training",
+    "estimate": "Das Training seit dem letzten Test deutet auf LT2 um {{lt2}} hin.",
+    "same": "Das Training seit dem letzten Test zeigt dasselbe wie der Test.",
+    "basis_one": "Geschätzt aus der Herzfrequenz in {{n}} Einheit. Ein neuer Test bestätigt es.",
+    "basis_other": "Geschätzt aus der Herzfrequenz in {{n}} Einheiten. Ein neuer Test bestätigt es."
+  }
+}

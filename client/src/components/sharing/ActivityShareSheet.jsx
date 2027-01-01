@@ -19,7 +19,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Capacitor } from '@capacitor/core';
-import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import RouteStatsTemplate from './templates/RouteStatsTemplate';
 import StatsOnlyTemplate from './templates/StatsOnlyTemplate';
@@ -27,6 +26,7 @@ import LapsElevationLactateTemplate from './templates/LapsElevationLactateTempla
 import LactateCurveTemplate from './templates/LactateCurveTemplate';
 import { WEEKLY_STORIES } from './templates/WeeklySummaryStories';
 import { toWeek } from './weeklySummaryToWeek';
+import { dataUrlToBase64, loadSvgImage, shareImage } from './shareImage';
 import SharePaletteProvider from './SharePaletteProvider';
 import { shareAccent, shareCanvasColor } from './shareTheme';
 import { activityCanvasColor } from './templates/activityShareChrome';
@@ -53,19 +53,6 @@ const LAP_DEFAULTS = { style: 'bars', metric: 'main', values: true, lactate: tru
 
 // ── Capture helpers ────────────────────────────────────────────────────────
 
-function ensureSvgNamespaces(xml) {
-  // Ensure xmlns is present — Safari refuses to load otherwise.
-  if (!/\sxmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(xml)) {
-    xml = xml.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-  }
-  if (!/\sxmlns:xlink="/.test(xml)) {
-    xml = xml.replace('<svg ', '<svg xmlns:xlink="http://www.w3.org/1999/xlink" ');
-  }
-  // Strip xmlns:NS1 garbage React occasionally leaves behind on nested SVGs
-  xml = xml.replace(/xmlns:NS\d+="[^"]*"\s*/g, '').replace(/NS\d+:/g, '');
-  return xml;
-}
-
 // Blob URL is much lighter on iOS WebView memory than a base64 <img src> —
 // the dataUrl decodes via a different path that keeps a large string alive
 // in memory for as long as the <img> is mounted, which was making rapid
@@ -76,23 +63,7 @@ function blobToObjectUrl(blob) {
 
 async function svgMarkupToPng(rawMarkup, { transparent = false, theme = 'dark', activityStyle = false } = {}) {
   console.log('[share] svgMarkupToPng: markup length=', rawMarkup.length);
-  const xml = ensureSvgNamespaces(rawMarkup);
-  // Use UTF-8 data URL — avoids the URL.createObjectURL → blob race
-  // condition I saw on iOS where the Image onload sometimes never fires.
-  const dataUrl =
-    'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
-
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  // Race the load against a 6 s timeout. Some iOS WKWebView builds silently
-  // hang on Image.src for SVGs with certain text declarations — without the
-  // race, the share button would just spin forever with no visible error.
-  await new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('SVG render timed out (6 s)')), 6000);
-    img.onload = () => { clearTimeout(t); resolve(); };
-    img.onerror = () => { clearTimeout(t); reject(new Error('Image decode failed')); };
-    img.src = dataUrl;
-  });
+  const img = await loadSvgImage(rawMarkup);
   console.log('[share] svgToPng: image loaded, drawing to canvas');
 
   const canvas = document.createElement('canvas');
@@ -117,11 +88,6 @@ async function svgMarkupToPng(rawMarkup, { transparent = false, theme = 'dark', 
   console.log('[share] svgToPng: blob size=', blob?.size);
   const objectUrl = blob ? blobToObjectUrl(blob) : null;
   return { dataUrl: pngDataUrl, blob, objectUrl };
-}
-
-function dataUrlToBase64(dataUrl) {
-  const idx = dataUrl.indexOf(',');
-  return idx === -1 ? dataUrl : dataUrl.slice(idx + 1);
 }
 
 // ── Component ──────────────────────────────────────────────────────────────
@@ -477,31 +443,7 @@ export default function ActivityShareSheet({
   // files, which opens the native sheet (Save Image, Copy, Messages…). We
   // try that first and only fall back to Filesystem+Capacitor Share if the
   // Web Share API can't take files on this platform.
-  const shareBlob = async (blob, dataUrl, fileName) => {
-    const file = blob ? new File([blob], fileName, { type: 'image/png' }) : null;
-    // 1) Web Share API with files — works in iOS WKWebView, no native plugin.
-    if (file && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'LaChart' });
-      return 'shared';
-    }
-    // 2) Native fallback via Capacitor (only if Filesystem is actually present).
-    if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable?.('Filesystem')) {
-      const written = await Filesystem.writeFile({
-        path: fileName, data: dataUrlToBase64(dataUrl), directory: Directory.Cache, recursive: true,
-      });
-      await Share.share({ title: 'LaChart', text: tr('s.myAct'), files: [written.uri], dialogTitle: tr('s.title') });
-      return 'shared';
-    }
-    // 3) Plain Web Share (no files) or <a download> on desktop web.
-    if (file && typeof navigator.share === 'function') {
-      await navigator.share({ files: [file], title: 'LaChart' });
-      return 'shared';
-    }
-    const link = document.createElement('a');
-    link.href = dataUrl; link.download = fileName;
-    document.body.appendChild(link); link.click(); link.remove();
-    return 'downloaded';
-  };
+  const shareBlob = (blob, dataUrl, fileName) => shareImage(blob, dataUrl, fileName, { text: tr('s.myAct'), dialogTitle: tr('s.title') });
 
   const handleShare = async () => {
     if (busy || inflightRef.current) return;

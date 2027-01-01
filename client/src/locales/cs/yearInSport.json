@@ -1,0 +1,137 @@
+{
+  "sport": {
+    "bike": "Kolo",
+    "run": "Běh",
+    "swim": "Plavání",
+    "walk": "Chůze a turistika",
+    "other": "Ostatní"
+  },
+  "sessions_one": "{{n}} trénink",
+  "sessions_few": "{{n}} tréninky",
+  "sessions_many": "{{n}} tréninku",
+  "sessions_other": "{{n}} tréninků",
+  "intro": {
+    "line": "{{name}}, tohle byl váš rok ve sportu.",
+    "noName": "Tohle byl váš rok ve sportu.",
+    "hint": "Klepnutím dál, podržením pauza."
+  },
+  "hours": {
+    "title_one": "hodina tréninku",
+    "title_few": "hodiny tréninku",
+    "title_many": "hodiny tréninku",
+    "title_other": "hodin tréninku",
+    "nonstop_one": "To je {{n}} den bez přestávky.",
+    "nonstop_few": "To jsou {{n}} dny bez přestávky.",
+    "nonstop_many": "To je {{n}} dne bez přestávky.",
+    "nonstop_other": "To je {{n}} dní bez přestávky.",
+    "more": "O {{pct}} % víc času než v roce {{year}}.",
+    "before": "V roce {{year}} to bylo {{hours}} h.",
+    "best": "Nejsilnější měsíc: {{month}}, {{time}}"
+  },
+  "days": {
+    "title_one": "den s tréninkem",
+    "title_few": "dny s tréninkem",
+    "title_many": "dne s tréninkem",
+    "title_other": "dní s tréninkem",
+    "active_one": "{{n}} den s tréninkem",
+    "active_few": "{{n}} dny s tréninkem",
+    "active_many": "{{n}} dne s tréninkem",
+    "active_other": "{{n}} dní s tréninkem",
+    "streak_one": "Nejdelší série: {{n}} den, {{from}} až {{to}}",
+    "streak_few": "Nejdelší série: {{n}} dny, {{from}} až {{to}}",
+    "streak_many": "Nejdelší série: {{n}} dne, {{from}} až {{to}}",
+    "streak_other": "Nejdelší série: {{n}} dní, {{from}} až {{to}}",
+    "weekday": "Nejčastější den: {{day}}"
+  },
+  "sports": {
+    "title": "Kam ten čas šel"
+  },
+  "avg": {
+    "title": "Vaše průměry za celý rok",
+    "hr": "průměrný tep {{hr}} bpm"
+  },
+  "records": {
+    "title": "Stojí za zapamatování",
+    "longest": "Nejdelší trénink",
+    "climbed": "Nastoupáno",
+    "everest": "{{n}}× Mount Everest od hladiny moře",
+    "far": {
+      "bike": "Nejdelší jízda",
+      "run": "Nejdelší běh",
+      "swim": "Nejdelší plavání"
+    }
+  },
+  "lactate": {
+    "tests_one": "{{n}} laktátový test",
+    "tests_few": "{{n}} laktátové testy",
+    "tests_many": "{{n}} laktátového testu",
+    "tests_other": "{{n}} laktátových testů",
+    "samples_one": "{{n}} odběr krve",
+    "samples_few": "{{n}} odběry krve",
+    "samples_many": "{{n}} odběru krve",
+    "samples_other": "{{n}} odběrů krve",
+    "lt2": "LT2: {{sport}}",
+    "gainW": "O {{value}} W víc než {{date}}.",
+    "gainS": "Rychleji než {{from}} z {{date}}.",
+    "peak": "Nejvyšší hodnota: {{value}} mmol/l, {{date}}"
+  },
+  "end": {
+    "title": "To byl rok {{year}}.",
+    "share": "Sdílet",
+    "sharing": "Připravuji…",
+    "replay": "Přehrát znovu",
+    "done": "Hotovo",
+    "downloaded": "Obrázek je stažený.",
+    "shareFailed": "Obrázek se nepodařilo sdílet. Zkuste to znovu.",
+    "shareText": "Můj rok {{year}} ve sportu",
+    "cardAlt": "Souhrnný obrázek roku {{year}}"
+  },
+  "aria": {
+    "story": "Váš rok {{year}} ve sportu",
+    "next": "Další",
+    "prev": "Předchozí",
+    "pause": "Pozastavit",
+    "play": "Přehrát",
+    "close": "Zavřít"
+  },
+  "page": {
+    "loading": "Skládám váš rok {{year}}…",
+    "empty": "V roce {{year}} zatím není dost tréninků na příběh.",
+    "failed": "Váš rok se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "back": "Zpět na přehled"
+  },
+  "card": {
+    "title": "Váš rok {{year}} ve sportu",
+    "body": "Hodiny, průměry, rekordy a laktát přes celou obrazovku.",
+    "cta": "Přehrát",
+    "dismiss": "Skrýt kartu"
+  },
+  "week": {
+    "title": "ve vašem největším týdnu",
+    "from": "Týden od {{date}}",
+    "average": "Průměrný týden měl {{time}}.",
+    "day": "Největší den: {{date}}, {{time}}"
+  },
+  "fitness": {
+    "title": "{{sport}} při tepu {{hr}}, říjen až prosinec",
+    "from": "V lednu až březnu to bylo {{value}}.",
+    "steady": "Celý rok stabilní.",
+    "upW": "O {{pct}} % vyšší výkon při stejném tepu.",
+    "downW": "O {{pct}} % nižší výkon při stejném tepu.",
+    "upP": "O {{pct}} % rychleji při stejném tepu.",
+    "downP": "O {{pct}} % pomaleji při stejném tepu.",
+    "other": "{{sport}} při tepu {{hr}}: dříve {{from}}, teď {{to}}"
+  },
+  "thresholds": {
+    "title": "Vaše prahy: {{sport}}",
+    "measured": "změřeno",
+    "fromTraining": "odhad z tréninku",
+    "estimate": "Trénink od posledního testu ukazuje LT2 kolem {{lt2}}.",
+    "same": "Trénink od posledního testu ukazuje totéž co test.",
+    "basis_one": "Odhad podle tepu z {{n}} tréninku. Potvrdí ho nový test.",
+    "basis_few": "Odhad podle tepu ze {{n}} tréninků. Potvrdí ho nový test.",
+    "basis_many": "Odhad podle tepu z {{n}} tréninku. Potvrdí ho nový test.",
+    "basis_other": "Odhad podle tepu z {{n}} tréninků. Potvrdí ho nový test."
+  }
+}

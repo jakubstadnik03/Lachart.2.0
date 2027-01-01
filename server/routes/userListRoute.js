@@ -1065,7 +1065,8 @@ router.put("/edit-profile", verifyToken, async (req, res) => {
                 iosLaunchDone: ob.iosLaunchDone === true || current.iosLaunchDone === true,
                 // A tag, not a boolean: dismissing the January deck must not
                 // suppress the next release's deck.
-                whatsNewSeenTag: ob.whatsNewSeenTag || current.whatsNewSeenTag || null
+                whatsNewSeenTag: ob.whatsNewSeenTag || current.whatsNewSeenTag || null,
+                yearInSportSeen: Math.max(Number(ob.yearInSportSeen) || 0, Number(current.yearInSportSeen) || 0) || null
             };
         }
 

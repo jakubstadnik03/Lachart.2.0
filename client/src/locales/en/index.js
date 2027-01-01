@@ -22,7 +22,8 @@ import guide from './guide.json';
 import support from './support.json';
 import insights from './insights.json';
 import report from './report.json';
+import yearInSport from './yearInSport.json';
 
-const resources = { common, nav, auth, onboarding, settings, profile, dashboard, dashboardCharts, nativeDashboard, calendar, planner, testing, testAnalysis, training, liveTest, health, atp, workout, athletes, sharing, guide, support, insights, report };
+const resources = { common, nav, auth, onboarding, settings, profile, dashboard, dashboardCharts, nativeDashboard, calendar, planner, testing, testAnalysis, training, liveTest, health, atp, workout, athletes, sharing, guide, support, insights, report, yearInSport };
 
 export default resources;

@@ -22,6 +22,7 @@ import HealthEpisodeCard from '../components/NativeDashboard/HealthEpisodeCard';
 import WellnessDetailSheet from '../components/shared/WellnessDetailSheet';
 import { DayEnergyStrip, EnergySheet } from '../components/NativeDashboard/DayEnergy';
 import { buildDailyEnergy } from '../utils/dailyEnergy';
+import YearInSportPrompt from '../components/yearInSport/YearInSportPrompt';
 import OnboardingChecklist from '../components/NativeDashboard/OnboardingChecklist';
 import DailyCoachCard from '../components/DashboardPage/DailyCoachCard';
 import { PlanMiniChart } from '../components/training/WorkoutProfile';
@@ -724,6 +725,7 @@ export default function NativeDashboardPage({
   periods = [],                   // [{ _id, startDate, endDate, type, color, notes }]
   onPeriodSave = null,            // (payload) => Promise — upsert a period
   onPeriodDelete = null,          // (periodId) => Promise — remove a period
+  modalOpen = false,              // one of Home's own modals is up
   onTaperApplied = null,          // () => void — refresh plans after taper apply
 }) {
   const navigate      = useNavigate();
@@ -1594,6 +1596,11 @@ export default function NativeDashboardPage({
               onConnect={() => setShowStravaConnect(true)}
               onPlanWorkout={onPlanWorkout}
             />
+          </div>
+
+          {/* January only: the year's story, which also opens itself once. */}
+          <div className="nd-empty-slot" style={{ ...cardEntry(0), ...snapStyle }}>
+            <YearInSportPrompt user={user} ownDashboard={!athleteId || String(athleteId) === String(user?._id || user?.id)} blocked={modalOpen} />
           </div>
 
           {/* Open injury or illness, self-hiding when nothing is open.

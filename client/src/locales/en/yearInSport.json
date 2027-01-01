@@ -1,0 +1,119 @@
+{
+  "sport": {
+    "bike": "Cycling",
+    "run": "Running",
+    "swim": "Swimming",
+    "walk": "Walking and hiking",
+    "other": "Everything else"
+  },
+  "sessions_one": "{{n}} session",
+  "sessions_other": "{{n}} sessions",
+  "intro": {
+    "line": "{{name}}, this was your year in sport.",
+    "noName": "This was your year in sport.",
+    "hint": "Tap to go on, hold to pause."
+  },
+  "hours": {
+    "title_one": "hour of training",
+    "title_other": "hours of training",
+    "nonstop_one": "That is {{n}} day without stopping.",
+    "nonstop_other": "That is {{n}} days without stopping.",
+    "more": "{{pct}}% more time than in {{year}}.",
+    "before": "In {{year}} it was {{hours}} h.",
+    "best": "Biggest month: {{month}}, {{time}}"
+  },
+  "days": {
+    "title_one": "day you trained",
+    "title_other": "days you trained",
+    "active_one": "{{n}} day trained",
+    "active_other": "{{n}} days trained",
+    "streak_one": "Longest streak: {{n}} day, {{from}} to {{to}}",
+    "streak_other": "Longest streak: {{n}} days, {{from}} to {{to}}",
+    "weekday": "Most often on: {{day}}"
+  },
+  "sports": {
+    "title": "Where the time went"
+  },
+  "avg": {
+    "title": "Your averages, all year",
+    "hr": "{{hr}} bpm average heart rate"
+  },
+  "records": {
+    "title": "The ones to remember",
+    "longest": "Longest session",
+    "climbed": "Climbed",
+    "everest": "{{n}}× Mount Everest from sea level",
+    "far": {
+      "bike": "Farthest ride",
+      "run": "Farthest run",
+      "swim": "Farthest swim"
+    }
+  },
+  "lactate": {
+    "tests_one": "{{n}} lactate test",
+    "tests_other": "{{n}} lactate tests",
+    "samples_one": "{{n}} blood sample",
+    "samples_other": "{{n}} blood samples",
+    "lt2": "LT2: {{sport}}",
+    "gainW": "{{value}} W more than on {{date}}.",
+    "gainS": "Faster than the {{from}} of {{date}}.",
+    "peak": "Highest reading: {{value}} mmol/L, {{date}}"
+  },
+  "end": {
+    "title": "That was {{year}}.",
+    "share": "Share",
+    "sharing": "Preparing…",
+    "replay": "Play again",
+    "done": "Done",
+    "downloaded": "Image downloaded.",
+    "shareFailed": "The image could not be shared. Please try again.",
+    "shareText": "My {{year}} in sport",
+    "cardAlt": "Summary image of {{year}}"
+  },
+  "aria": {
+    "story": "Your {{year}} in sport",
+    "next": "Next",
+    "prev": "Previous",
+    "pause": "Pause",
+    "play": "Play",
+    "close": "Close"
+  },
+  "page": {
+    "loading": "Putting your {{year}} together…",
+    "empty": "There is not enough training in {{year}} for a story yet.",
+    "failed": "Your year could not be loaded.",
+    "retry": "Try again",
+    "back": "Back to Home"
+  },
+  "card": {
+    "title": "Your {{year}} in sport",
+    "body": "Hours, averages, records and lactate, full screen.",
+    "cta": "Play",
+    "dismiss": "Hide this card"
+  },
+  "week": {
+    "title": "in your biggest week",
+    "from": "The week of {{date}}",
+    "average": "An average week was {{time}}.",
+    "day": "Biggest day: {{date}}, {{time}}"
+  },
+  "fitness": {
+    "title": "{{sport}} at {{hr}} bpm, October to December",
+    "from": "January to March it was {{value}}.",
+    "steady": "Steady all year.",
+    "upW": "{{pct}}% more power for the same heart rate.",
+    "downW": "{{pct}}% less power for the same heart rate.",
+    "upP": "{{pct}}% faster for the same heart rate.",
+    "downP": "{{pct}}% slower for the same heart rate.",
+    "other": "{{sport}} at {{hr}} bpm: {{from}} before, {{to}} now"
+  },
+  "thresholds": {
+    "title": "Your thresholds: {{sport}}",
+    "measured": "measured",
+    "fromTraining": "estimate from training",
+    "estimate": "Training since the last test points to LT2 around {{lt2}}.",
+    "same": "Training since the last test says the same as the test.",
+    "basis_one": "Estimated from heart rate in {{n}} session. A new test will confirm it.",
+    "basis_other": "Estimated from heart rate in {{n}} sessions. A new test will confirm it."
+  }
+}
