@@ -5,11 +5,16 @@ import { getYearInSport } from '../../services/api';
 import { getReturnSession } from '../../utils/impersonation';
 import { storyOffer } from '../../utils/yearInSport';
 import SHARE_LOGO_URI from '../sharing/shareLogoUri';
-import { INK, LILAC, field } from './palette';
 
 /** Long enough for Home to be there first. */
 const SETTLE_MS = 1200;
 const GIVE_UP_MS = 20000;
+
+const CARD = {
+  background: 'linear-gradient(100deg, rgba(102,233,251,.14), rgba(123,130,255,.16)), rgba(var(--lc-glass-rgb),.65)',
+  border: '1px solid rgba(var(--lc-glass-rgb),.7)',
+  boxShadow: 'var(--lc-card-shadow)',
+};
 
 /** Something else has the screen, or someone is typing: not now. */
 function screenTaken() {
@@ -62,14 +67,20 @@ export default function YearInSportPrompt({ user, ownDashboard, blocked = false,
 
   if (!story || !card) return null;
 
+  // A card among the others, in their colours: only the tint is the story's.
   return (
-    <div className={`relative overflow-hidden rounded-2xl text-white ${className}`} style={{ background: field('intro') }}>
-      <img src={SHARE_LOGO_URI} alt="" className="absolute right-6 bottom-5 w-[104px] h-auto" draggable={false} />
-      <button type="button" onClick={() => navigate('/year-in-sport', { state: { story, source: 'card' } })} className="relative block w-full text-left p-5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
-        <span className="block text-[22px] font-semibold leading-tight tracking-tight">{t('card.title', { year })}</span>
-        <span className="block mt-1 text-[15px] leading-snug max-w-[30ch]" style={{ color: LILAC }}>{t('card.body')}</span>
-        <span className="inline-block mt-4 rounded-lg bg-[#fff] px-4 py-2 text-[15px] font-semibold" style={{ color: INK }}>{t('card.cta')}</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={() => navigate('/year-in-sport', { state: { story, source: 'card' } })}
+      className={`flex w-full items-center gap-3 rounded-[18px] p-3.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#767EB5] ${className}`}
+      style={CARD}
+    >
+      <img src={SHARE_LOGO_URI} alt="" className="h-auto w-11 shrink-0" draggable={false} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] font-bold leading-tight" style={{ color: 'var(--lc-ink)' }}>{t('card.title', { year })}</span>
+        <span className="mt-0.5 block text-[13px] leading-snug" style={{ color: 'var(--lc-text-500)' }}>{t('card.body')}</span>
+      </span>
+      <span className="shrink-0 rounded-full px-3.5 py-1.5 text-[14px] font-semibold" style={{ background: 'rgba(var(--lc-brand-rgb),.16)', color: 'var(--lc-brand-ink)' }}>{t('card.cta')}</span>
+    </button>
   );
 }

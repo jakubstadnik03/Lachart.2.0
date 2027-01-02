@@ -54,6 +54,7 @@ import WorkoutPlanModal from "../components/WorkoutPlanner/WorkoutPlanModal";
 import { getPlannedWorkouts, createPlannedWorkout, updatePlannedWorkout, deletePlannedWorkout, getDayPlans, setDayPlan as apiSetDayPlan, deleteDayPlan as apiDeleteDayPlan, getPeriods, savePeriod as apiSavePeriod, deletePeriod as apiDeletePeriod, getWorkoutTemplates } from '../services/workoutPlannerApi';
 import DashboardEmptyWelcome from "../components/DashboardPage/DashboardEmptyWelcome";
 import { garminLinked } from '../utils/syncSources';
+import { clearHomeCaches, HARD_REFRESH_EVENT, syncLinkedSources } from '../utils/hardRefresh';
 import { Skeleton } from "../components/common/Skeleton";
 import { buildActivityMatcher, getActivityAppId, metricsPatchFromDetail, patchCalendarCache, upsertPlannedWorkoutList, removePlannedWorkoutFromList, notifyPlannedWorkoutUpdated, notifyPlannedWorkoutDeleted } from '../utils/activityEventPatches';
 import { TSS_DISPLAY_MODE_EVENT, clearFormFitnessCache } from '../utils/uiPrefs';
@@ -2177,7 +2178,7 @@ export default function DashboardPage() {
   }, [applyCalendarFormFitness, pushFormFitnessWidget, overlayServerMetrics]);
 
   /** Native pull-to-refresh: reload activities + recompute CTL/ATL/TSB from calendar TSS. */
-  const refreshNativeDashboard = useCallback(async ({ syncStrava = false } = {}) => {
+  const refreshNativeDashboard = useCallback(async () => {
     const targetId = dashboardDataAthleteId;
     if (!targetId) return null;
 
@@ -2198,23 +2199,6 @@ export default function DashboardPage() {
       localStorage.removeItem(`calendarData_timestamp_${targetId}`);
     } catch (_) {}
 
-    if (syncStrava && user?.strava?.accessToken) {
-      try {
-        const result = await autoSyncStravaActivities({ force: true });
-        if (result?.error) {
-          addNotification(i18n.t('dashboard:page.notify.stravaSyncError', { error: result.error }), 'error');
-        } else if (result?.imported > 0 || result?.updated > 0) {
-          maybeNotifyStravaActivitiesImported(result.imported, user?.notifications, result.latestActivityId);
-          addNotification(
-            i18n.t('dashboard:page.notify.stravaImported', { count: Number(result.imported) || 0 }),
-            'success',
-          );
-        }
-      } catch (e) {
-        console.log('Strava sync during dashboard refresh failed:', e);
-      }
-    }
-
     const trainingsResult = await loadTrainings(targetId);
     const acts = await loadCalendarData(targetId, trainingsResult?.regularTrainings, trainingsResult?.allTrainings);
     const plannedResult = await loadDashboardPlannedWorkouts({ force: true });
@@ -2232,8 +2216,6 @@ export default function DashboardPage() {
     return acts;
   }, [
     dashboardDataAthleteId,
-    user,
-    addNotification,
     loadTrainings,
     loadCalendarData,
     loadDashboardPlannedWorkouts,
@@ -2241,14 +2223,44 @@ export default function DashboardPage() {
     getFitnessProfile,
   ]);
 
-  const performManualStravaSync = useCallback(async () => {
+  /**
+   * The pull on Home: a hard refresh. Every saved copy is dropped, every linked
+   * source is asked for what is new, and everything on the page is read again.
+   */
+  const hardRefreshHome = useCallback(async () => {
+    const targetId = dashboardDataAthleteId;
+    if (!targetId || !user?._id) return;
     try {
-      const acts = await refreshNativeDashboard({ syncStrava: !!user?.strava?.accessToken });
-      // Confirm it every time. Saying nothing when the refresh found no
-      // activities is indistinguishable from the gesture not working at all,
-      // which is exactly how it read to someone whose data had not loaded.
-      addNotification(acts?.length ? i18n.t('dashboard:page.notify.refreshed') : i18n.t('dashboard:page.notify.upToDate'), 'info');
-      return acts;
+      // The profile goes first: while the server does not answer, nothing is
+      // thrown away and Home keeps what it shows.
+      const { data: profile } = await api.get('/user/profile', { noCache: true, timeout: 30000 });
+      if (profile?._id) window.dispatchEvent(new CustomEvent('userUpdated', { detail: profile }));
+      clearHomeCaches(targetId);
+
+      const own = String(targetId) === String(user._id);
+      const [synced] = await Promise.all([
+        own ? syncLinkedSources(profile || user) : { changed: false },
+        refreshNativeDashboard(),
+        loadTests(targetId),
+        loadAthlete(targetId),
+      ]);
+      // The first read ran beside the sync and cannot hold what the sync brought.
+      if (synced.changed) {
+        clearHomeCaches(targetId);
+        await refreshNativeDashboard();
+      }
+      window.dispatchEvent(new CustomEvent(HARD_REFRESH_EVENT));
+
+      const { strava } = synced;
+      if (strava?.error) {
+        addNotification(i18n.t('dashboard:page.notify.stravaSyncError', { error: strava.error }), 'error');
+      } else if (strava?.imported > 0) {
+        maybeNotifyStravaActivitiesImported(strava.imported, user?.notifications, strava.latestActivityId);
+        addNotification(i18n.t('dashboard:page.notify.stravaImported', { count: Number(strava.imported) || 0 }), 'success');
+      } else {
+        // Confirm it every time: silence reads as a gesture that did nothing.
+        addNotification(i18n.t('dashboard:page.notify.refreshed'), 'success');
+      }
     } catch (e) {
       console.log('Dashboard refresh failed:', e);
       addNotification(
@@ -2257,9 +2269,8 @@ export default function DashboardPage() {
           : i18n.t('dashboard:page.notify.refreshFailed'),
         'error',
       );
-      return { imported: 0, updated: 0, error: e?.message };
     }
-  }, [user?.strava?.accessToken, refreshNativeDashboard, addNotification]);
+  }, [dashboardDataAthleteId, user, refreshNativeDashboard, loadTests, loadAthlete, addNotification]);
 
   useEffect(() => {
     syncDailyTrainingReminder(plannedWorkouts, user?.notifications).catch(() => {});
@@ -2760,7 +2771,7 @@ export default function DashboardPage() {
           setPlanModal({ date: d, workout: pw });
         }}
         stravaConnected={stravaConnected}
-        onRequestStravaSync={performManualStravaSync}
+        onRefresh={hardRefreshHome}
         dayPlans={dayPlans}
         onDayPlanSave={handleDayPlanSave}
         onDayPlanDelete={handleDayPlanDelete}
