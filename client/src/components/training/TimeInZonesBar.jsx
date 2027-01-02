@@ -153,7 +153,12 @@ export function zoneIndex(value, bands, invert) {
 
 // ── Component ──────────────────────────────────────────────────────────────
 
-export default function TimeInZonesBar({ records, sport, authUser, className = '' }) {
+/**
+ * `authUser` is the profile the zones are read from: the person who did the
+ * session. `athleteId` is set when that is not the viewer, so that "set up
+ * zones" opens that athlete's zones and not the coach's own.
+ */
+export default function TimeInZonesBar({ records, sport, authUser, athleteId = null, className = '' }) {
   useTranslation('training'); // re-render on a language change
   // Detect which metrics are usable in this activity
   const available = useMemo(() => {
@@ -307,7 +312,11 @@ export default function TimeInZonesBar({ records, sport, authUser, className = '
           </div>
           <button
             type="button"
-            onClick={() => requestTrainingZonesModal({ source: 'time-in-zones' })}
+            onClick={() => requestTrainingZonesModal({
+              source: 'time-in-zones',
+              force: true,
+              ...(athleteId ? { athleteId: String(athleteId), profile: authUser } : {}),
+            })}
             className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-primary text-white hover:bg-primary-dark active:scale-95 transition-all"
           >
             {tr('tiz.setup')}

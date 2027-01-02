@@ -388,7 +388,8 @@ const TrainingZonesModal = ({ isOpen, onClose, onSubmit, userData, forAthlete = 
   }, [power, sport.pace, paceSport]);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={forAthlete ? t('zonesModal.titleFor', { name: forAthlete }) : t('zonesModal.title')}>
+    // Above the activity modal (10001): "Set up zones" there opens this one.
+    <Modal isOpen={isOpen} onClose={onClose} zIndex={10020} title={forAthlete ? t('zonesModal.titleFor', { name: forAthlete }) : t('zonesModal.title')}>
       <form onSubmit={handleSubmit} className="space-y-5" style={{ fontFamily: FONT }}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] leading-snug" style={{ color: IOS.secondary }}>

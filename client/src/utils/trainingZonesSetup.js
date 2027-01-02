@@ -107,6 +107,16 @@ export function maybePromptAthleteZonesSetup(viewer, athleteProfile) {
   return true;
 }
 
+/**
+ * Whose zones a session is read against: always those of the person who did
+ * it. For somebody else's session there is no falling back to the viewer —
+ * a coach's own zones on an athlete's ride look right and are wrong — so this
+ * is null until the athlete's profile is there.
+ */
+export function zonesProfileFor({ viewingSomeoneElse, athleteProfile, viewer }) {
+  return (viewingSomeoneElse ? athleteProfile : viewer) || null;
+}
+
 /** Save zones the modal produced onto an athlete, and tell the page. */
 export async function saveAthleteZones(athleteId, formData) {
   // Loaded here rather than at the top: this module is pure otherwise, and

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 
-const Modal = ({ isOpen, onClose, title, children, bodyRef, bottomFade = false, swipeToDismiss = true }) => {
+const Modal = ({ isOpen, onClose, title, children, bodyRef, bottomFade = false, swipeToDismiss = true, zIndex = 9999 }) => {
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef({ y: 0, active: false });
@@ -71,7 +71,8 @@ const Modal = ({ isOpen, onClose, title, children, bodyRef, bottomFade = false, 
 
   return ReactDOM.createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-end justify-center p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 flex items-end justify-center p-0 sm:items-center sm:p-4"
+      style={{ zIndex }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
