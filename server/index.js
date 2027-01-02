@@ -270,6 +270,7 @@ const { startTesterOutreachScheduler } = require('./services/coachTesterOutreach
 const { startProductUpdateScheduler } = require('./services/productUpdateScheduler');
 const { startGarminTokenRefreshScheduler } = require('./services/garminTokenRefreshScheduler');
 const { startStreamBackfillScheduler } = require('./services/streamBackfillScheduler');
+const { startGarminTraceArchiveScheduler } = require('./services/garminTraceArchiveScheduler');
 const { startWinBackScheduler } = require('./services/winBackScheduler');
 const { startPremiumScheduler } = require('./services/premiumScheduler');
 const { startCoachFollowUpScheduler } = require('./services/coachFollowUpScheduler');
@@ -383,6 +384,8 @@ startGarminTokenRefreshScheduler();
 // the request that draws the chart: that request arrives exactly when
 // interactive Strava traffic peaks, so the bulk lane was refused every time.
 startStreamBackfillScheduler();
+// Garmin traces cannot be fetched again, so they are archived before they expire.
+startGarminTraceArchiveScheduler();
 
 // One-time win-back to lapsed free accounts. OFF unless ENABLE_WINBACK_SCHEDULER=true
 // — a 435-person campaign is a deliberate decision, not a deploy side effect.

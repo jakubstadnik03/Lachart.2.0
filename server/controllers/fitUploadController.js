@@ -509,32 +509,29 @@ async function getFitTrainings(req, res) {
       // Try both userId.toString() and String(userId) to handle different formats
       // Some older / malformed FIT imports may have missing `timestamp`.
       // Include those by falling back to `uploadDate` so users still see their trainings list.
-      let trainings = await FitTraining.find({
-        athleteId: targetAthleteIdStr,
+      // Sorted by `timestamp` alone, which the { athleteId, timestamp } index
+      // already provides. Adding uploadDate to the sort made Mongo hold every
+      // full document in memory, and an athlete with a thousand files got a 500.
+      const recentFor = (athleteId) => FitTraining.find({
+        athleteId,
         $or: [
           { timestamp: { $gte: twoYearsAgo } },
-          { timestamp: { $exists: false }, uploadDate: { $gte: twoYearsAgo } },
-          { timestamp: null, uploadDate: { $gte: twoYearsAgo } },
+          { timestamp: null, uploadDate: { $gte: twoYearsAgo } }, // null also matches a missing field
         ]
       })
-        .sort({ timestamp: -1, uploadDate: -1 })
+        .sort({ timestamp: -1 })
         .limit(1000) // Limit to 1000 most recent trainings
         .select('-records'); // Don't send all records by default
 
+      let trainings = await recentFor(targetAthleteIdStr);
+
       // If no results and userId is ObjectId, try with ObjectId.toString() format
       if (trainings.length === 0 && userId && userId.toString && userId.toString() !== targetAthleteIdStr) {
-        trainings = await FitTraining.find({
-          athleteId: userId.toString(),
-          $or: [
-            { timestamp: { $gte: twoYearsAgo } },
-            { timestamp: { $exists: false }, uploadDate: { $gte: twoYearsAgo } },
-            { timestamp: null, uploadDate: { $gte: twoYearsAgo } },
-          ]
-        })
-          .sort({ timestamp: -1, uploadDate: -1 })
-          .limit(1000)
-          .select('-records');
+        trainings = await recentFor(userId.toString());
       }
+
+      const ms = (d) => (d ? new Date(d).getTime() : 0);
+      trainings.sort((a, b) => ms(b.timestamp) - ms(a.timestamp) || ms(b.uploadDate) - ms(a.uploadDate));
 
       console.log(`Found ${trainings.length} FIT trainings for athleteId: ${targetAthleteIdStr}`);
 

@@ -63,7 +63,7 @@ assert.strictEqual(notAnId.$in.length, 1, 'a non-ObjectId matches as a string on
 const covered = new Set(OWNED.map(([p]) => p.split('/').pop()));
 for (const missed of [
   'PlannedWorkout', 'DayPlan', 'CalendarPeriod', 'Notification',
-  'GarminActivity', 'GarminStream', 'GarminWellness',
+  'GarminActivity', 'GarminStream', 'GarminTraceArchive', 'GarminWellness',
   'AppleHealthActivity', 'AppleHealthWellness',
   'FieldLactateMeasurement', 'StravaStream', 'ThresholdDriftRead',
 ]) {

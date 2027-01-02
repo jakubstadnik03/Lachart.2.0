@@ -272,6 +272,10 @@
       "generated_other": "{{count}} estágios gerados.",
       "confirmDelete": "Tem certeza de que quer excluir este teste? Esta ação não pode ser desfeita.",
       "deleted": "Teste excluído",
+      "lactateTooHigh": "Lactato {{value}} mmol/L é alto demais (máx. {{max}})",
+      "dateInvalid": "Confira a data do teste",
+      "stageLactateInvalid": "Estágio {{stage}}: o lactato \"{{value}}\" deve ficar entre 0 e {{max}} mmol/L",
+      "stagePaceInvalid": "Estágio {{stage}}: o pace \"{{value}}\" não é válido, use M:SS",
       "secondsRange": "Os segundos devem ficar entre 0 e 59 (você digitou \"{{value}}\")",
       "paceFormat": "Use o formato MM:SS (ex.: 5:30) — \"{{value}}\" não é um pace válido",
       "anomalousRow": "Este valor é menor que o de um estágio anterior — provavelmente um erro de digitação (ex.: 196 em vez de 296). Ele ficará fora da curva de lactato."

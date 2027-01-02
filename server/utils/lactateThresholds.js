@@ -4,7 +4,7 @@
  * - Focuses on deterministic threshold values for reports/emails
  */
 
-const { analyzeLactateTest, withShortenedLastLevel } = require('./lactateThresholdEngine');
+const { analyzeLactateTest, lowestBikeWatts, withShortenedLastLevel } = require('./lactateThresholdEngine');
 
 // Linear interpolation helper
 function interpolate(x0, y0, x1, y1, targetY) {
@@ -260,6 +260,7 @@ function calculateThresholds(testData) {
   const sport = testData?.sport || 'bike';
   const isPaceSport = sport === 'run' || sport === 'swim';
   const resultsRaw = withShortenedLastLevel(testData);
+  const lowestWatts = lowestBikeWatts(resultsRaw);
 
   let validResults = resultsRaw
     .map(r => {
@@ -280,7 +281,7 @@ function calculateThresholds(testData) {
       if (isPaceSport) {
         if (r.power <= 0 || r.power < 60) return false;
       } else {
-        if (r.power <= 0 || r.power < 50) return false;
+        if (r.power <= 0 || r.power < lowestWatts) return false;
       }
       if (r.lactate <= 0 || r.lactate > 20) return false;
       return true;

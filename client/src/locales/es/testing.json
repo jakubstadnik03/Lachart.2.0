@@ -272,6 +272,10 @@
       "generated_other": "Se han generado {{count}} escalones.",
       "confirmDelete": "¿Seguro que quieres eliminar este test? Esta acción no se puede deshacer.",
       "deleted": "Test eliminado",
+      "lactateTooHigh": "El lactato {{value}} mmol/L es demasiado alto (máx. {{max}})",
+      "dateInvalid": "Revisa la fecha del test",
+      "stageLactateInvalid": "Escalón {{stage}}: el lactato «{{value}}» debe estar entre 0 y {{max}} mmol/L",
+      "stagePaceInvalid": "Escalón {{stage}}: el ritmo «{{value}}» no es válido, usa M:SS",
       "secondsRange": "Los segundos deben estar entre 0 y 59 (has puesto «{{value}}»)",
       "paceFormat": "Usa el formato MM:SS (p. ej., 5:30): «{{value}}» no es un ritmo válido",
       "anomalousRow": "Este valor es inferior al de un escalón anterior; probablemente es una errata (p. ej., 196 en vez de 296). No se incluirá en la curva de lactato."

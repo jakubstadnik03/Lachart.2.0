@@ -403,6 +403,37 @@ function dropOutOfOrderStages(stages) {
   return keep.length >= 4 ? keep : stages;
 }
 
+const USUAL_LOWEST_WATTS = 50;
+const LOWEST_REAL_WATTS = 10;
+/** How many of the test's own steps a low stage may sit below the next one. */
+const LOW_STAGE_MAX_STEPS = 2;
+
+/**
+ * The lowest bike load this test's stages can be read from.
+ *
+ * Normally 50 W, because a smaller number is mostly a typo: "21" for 210, or
+ * "2.6" for 260. But a rehab patient or a beginner really starts at 20 W, and
+ * cutting those stages moved their thresholds. A typo sits far from the other
+ * stages, a real low stage is one step under the next, so the steps decide.
+ */
+function lowestBikeWatts(rows) {
+  const loads = [...new Set((rows || [])
+    .filter((r) => r && r.intervalType !== 'recovery' && positiveNumber(r.lactate) != null)
+    .map((r) => positiveNumber(r.power))
+    .filter((p) => p != null && p >= LOWEST_REAL_WATTS))].sort((a, b) => a - b);
+  if (loads.length < 3) return USUAL_LOWEST_WATTS;
+
+  const step = median(loads.slice(1).map((p, i) => p - loads[i]));
+  let floor = USUAL_LOWEST_WATTS;
+  for (let i = loads.length - 1; i >= 0; i--) {
+    if (loads[i] >= USUAL_LOWEST_WATTS) continue;
+    const next = loads[i + 1];
+    if (next != null && next - loads[i] > step * LOW_STAGE_MAX_STEPS) break;
+    floor = loads[i];
+  }
+  return floor;
+}
+
 /** Within this share of its planned length a level counts as finished: sampling a few seconds early is not stopping. */
 const SHORT_LEVEL_SHARE = 0.9;
 /** Earlier levels within this ratio of each other are a fixed-length protocol. */
@@ -717,4 +748,4 @@ function analyzeLactateTest({ sport = 'bike', stages = [], baseLactate = null } 
   };
 }
 
-module.exports = { LT1_RISE_MMOL, LT1_TARGET_MIN_MMOL, LT1_MIN_ABOVE_BASE, LT1_CAP_MIN_MMOL, LT1_CAP_MAX_MMOL, LT1_CROSSING_WEIGHT, LT2_MIN_MMOL, LT2_MAX_MMOL, OBLA_MMOL, OBLA_FALLBACK_MMOL, IAT_RISE_MMOL, MIN_LT2_OVER_LT1, isPaceSport, toIntensity, fromIntensity, isotonic, monotoneCubic, interpolateAt, firstCrossing, dmaxOnCurve, logLogBreakpoint, segmentedBreakpoints, heartRateCurvePoints, heartRateAtIntensity, dropOutOfOrderStages, SHORT_LEVEL_SHARE, SAME_LENGTH_RATIO, shortenedLastLevel, withShortenedLastLevel, shortenedLevelNote, analyzeLactateTest };
+module.exports = { LT1_RISE_MMOL, LT1_TARGET_MIN_MMOL, LT1_MIN_ABOVE_BASE, LT1_CAP_MIN_MMOL, LT1_CAP_MAX_MMOL, LT1_CROSSING_WEIGHT, LT2_MIN_MMOL, LT2_MAX_MMOL, OBLA_MMOL, OBLA_FALLBACK_MMOL, IAT_RISE_MMOL, MIN_LT2_OVER_LT1, isPaceSport, toIntensity, fromIntensity, isotonic, monotoneCubic, interpolateAt, firstCrossing, dmaxOnCurve, logLogBreakpoint, segmentedBreakpoints, heartRateCurvePoints, heartRateAtIntensity, dropOutOfOrderStages, lowestBikeWatts, SHORT_LEVEL_SHARE, SAME_LENGTH_RATIO, shortenedLastLevel, withShortenedLastLevel, shortenedLevelNote, analyzeLactateTest };

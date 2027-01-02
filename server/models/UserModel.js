@@ -180,6 +180,8 @@ const userSchema = new mongoose.Schema({
     // HISTORICAL_DATA_EXPORT, HEALTH_EXPORT. Populated from /rest/user/permissions.
     permissions: { type: [String], default: undefined },
     permissionsCheckedAt: { type: Date, default: null },
+    // When Garmin accepted the request for the wellness history before the connection.
+    wellnessBackfillAt: { type: Date, default: null },
     // Last time a Garmin Health API wellness summary (sleep/RHR/HRV) landed.
     lastWellnessSyncAt: { type: Date, default: null }
   },

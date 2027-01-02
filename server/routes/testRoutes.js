@@ -266,6 +266,8 @@ router.post(
             const d = new Date(payload.date);
             if (!isNaN(d.getTime())) payload.date = d;
         }
+        const entryError = require('../utils/testEntryLimits').testEntryError(payload);
+        if (entryError) return res.status(400).json({ error: entryError });
         // The free-plan cap lives in requireQuotaSlot('tests') above, which reads
         // QUOTA_LIMITS in middleware/featureGate.js. A second copy used to sit
         // here with the limit written out as `>= 1`; when the free plan moved to

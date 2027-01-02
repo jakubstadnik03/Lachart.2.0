@@ -30,7 +30,7 @@ import TestSection from './TestSection';
 import TrainingGlossary from '../DashboardPage/TrainingGlossary';
 import { useAuth } from '../../context/AuthProvider';
 import { getEffectiveLactateInputMode, getLactateDisplayMode } from '../../utils/lactateTestInputMode';
-import { shortenedLastLevel, shortenedLevelNote, withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
+import { lowestBikeWatts, shortenedLastLevel, shortenedLevelNote, withShortenedLastLevel } from '../../utils/lactateThresholdEngine';
 import { resolveDistanceUnitSystem } from '../../utils/unitsConverter';
 import { parseLtInput, paceSecondsToDisplaySeconds, displaySecondsToPaceSeconds } from './ltOverrideInput';
 import UpgradeModal from '../UpgradeModal';
@@ -1476,6 +1476,7 @@ const LactateCurveCalculator = ({
   // (e.g. a low-intensity cool-down measurement) — they're saved on the test
   // but must NOT feed the curve fit or LT1/LT2 calc, otherwise the polynomial
   // gets distorted and the X axis shows a duplicate low-power point.
+  const lowestWatts = lowestBikeWatts(results);
   const allResultsForDisplay = results.filter(r => {
     if (!r) return false;
     if (r.intervalType === 'recovery') return false;
@@ -1507,7 +1508,7 @@ const LactateCurveCalculator = ({
     if (isPaceSport) {
       if (powerNum <= 0 || powerNum < 60) return false;
     } else {
-      if (powerNum <= 0 || powerNum < 50) return false;
+      if (powerNum <= 0 || powerNum < lowestWatts) return false;
     }
     if (lactateNum <= 0 || lactateNum > 20) return false;
     return true;
@@ -1544,8 +1545,7 @@ const LactateCurveCalculator = ({
       // For pace sports, power should be positive (seconds) - minimum reasonable pace is ~60 seconds (1 min/km)
       if (powerNum <= 0 || powerNum < 60) return false;
     } else {
-      // For bike, power should be positive (watts) - minimum reasonable power is ~50W
-      if (powerNum <= 0 || powerNum < 50) return false;
+      if (powerNum <= 0 || powerNum < lowestWatts) return false;
     }
     
     // Lactate should be positive and reasonable (0.1 - 20 mmol/L)
